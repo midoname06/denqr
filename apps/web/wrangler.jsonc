@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Nome del Worker su Cloudflare: compare nella dashboard e nell'URL
+  // *.workers.dev di default finché non colleghi il dominio custom.
+  "name": "denqr-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Le uniche variabili che il Worker legge lato server sono quelle con
+  // prefisso NEXT_PUBLIC_ (le altre restano nel .env di apps/api, il web
+  // non parla mai col database). Impostale con:
+  //   npx wrangler secret put NEXT_PUBLIC_API_URL
+  // oppure qui in chiaro, dato che non sono segrete (sono URL pubblici).
+  "vars": {
+    "NEXT_PUBLIC_API_URL": "https://api.TUODOMINIO.it",
+    "NEXT_PUBLIC_REDIRECT_URL": "https://TUODOMINIOCORTO.it"
+  }
+}

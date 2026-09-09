@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+.turbo
+**/.turbo
+.git
+.scratch
+uploads
+**/uploads
+*.log
+.env
+.env.local
+.DS_Store

@@ -1,0 +1,446 @@
+import { Buffer } from 'node:buffer';
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { Resvg } from '@resvg/resvg-js';
+import { PDFDocument } from 'pdf-lib';
+import {
+  AppError,
+  DEFAULT_DESIGN,
+  ErrorCode,
+  QR_TYPES,
+  buildMatrix,
+  encodeQrContent,
+  getPlugin,
+  parseDesign,
+  parsePayload,
+  renderSvg,
+  validateDesign,
+} from '@qrv/core';
+import { Prisma, prisma } from '@qrv/db';
+import { authenticate, ctx, requireRole, requireVerifiedEmail } from '../lib/context.js';
+import { AuditAction, audit } from '../lib/audit.js';
+import {
+  archiveQr,
+  changeDestination,
+  createQr,
+  deleteQr,
+  duplicateQr,
+  invalidateQrCache,
+  renderQr,
+  updateDesign,
+} from '../services/qrService.js';
+
+const createSchema = z.object({
+  name: z.string().trim().min(1, 'Dai un nome al QR Code').max(120),
+  type: z.string().trim().min(1),
+  mode: z.enum(['static', 'dynamic']),
+  payload: z.unknown(),
+  design: z.unknown().optional(),
+  folderId: z.string().nullable().optional(),
+  campaignId: z.string().nullable().optional(),
+  password: z.string().min(4).max(72).nullable().optional(),
+  startsAt: z.string().datetime().nullable().optional(),
+  expiresAt: z.string().datetime().nullable().optional(),
+  maxScans: z.number().int().positive().nullable().optional(),
+  utm: z.record(z.string()).nullable().optional(),
+  rules: z.unknown().optional(),
+});
+
+const listSchema = z.object({
+  search: z.string().trim().max(120).optional(),
+  status: z.enum(['active', 'paused', 'expired', 'archived', 'all']).default('all'),
+  type: z.string().optional(),
+  mode: z.enum(['static', 'dynamic', 'all']).default('all'),
+  folderId: z.string().optional(),
+  sort: z.enum(['recent', 'scans', 'name']).default('recent'),
+  page: z.coerce.number().int().min(1).default(1),
+  perPage: z.coerce.number().int().min(1).max(100).default(20),
+});
+
+/**
+ * Rotte pubbliche: il builder sulle pagine marketing (come nella FASE 1)
+ * deve poter mostrare tipi e anteprima anche a un visitatore non loggato.
+ * Solo il salvataggio richiede autenticazione.
+ */
+export async function publicQrRoutes(app: FastifyInstance): Promise<void> {
+  app.get('/types', async () =>
+    QR_TYPES.map((t) => ({
+      id: t.id,
+      slug: t.slug,
+      name: t.name,
+      category: t.category,
+      supportsStatic: t.supportsStatic,
+      supportsDynamic: t.supportsDynamic,
+      hostedPage: t.hostedPage,
+    })),
+  );
+
+  app.post('/preview', async (request) => {
+    const input = z
+      .object({
+        type: z.string(),
+        mode: z.enum(['static', 'dynamic']).default('static'),
+        payload: z.unknown(),
+        design: z.unknown().optional(),
+      })
+      .parse(request.body);
+
+    const plugin = getPlugin(input.type);
+    const payload = parsePayload(plugin.id, input.payload);
+    const design = parseDesign({ ...DEFAULT_DESIGN, ...(input.design ?? {}) });
+
+    const content = encodeQrContent({
+      typeId: plugin.id,
+      mode: input.mode,
+      payload,
+      // Codice fittizio: serve solo a dare la lunghezza reale all'anteprima.
+      shortCode: input.mode === 'dynamic' ? 'PREVIEW' : null,
+      redirectBaseUrl: process.env.REDIRECT_URL ?? 'http://localhost:4001',
+    });
+
+    const matrix = buildMatrix(content, design.errorCorrection);
+    const validation = validateDesign(design, matrix);
+
+    return {
+      svg: renderSvg(matrix, design, { idPrefix: 'preview' }),
+      content,
+      modules: matrix.size,
+      version: matrix.version,
+      validation,
+    };
+  });
+}
+
+export async function qrRoutes(app: FastifyInstance): Promise<void> {
+  app.addHook('preHandler', authenticate);
+
+  /* ------------------------------------------------------------- lista -- */
+  app.get('/', async (request) => {
+    const context = ctx(request);
+    const q = listSchema.parse(request.query);
+
+    const where: Prisma.QrCodeWhereInput = {
+      ...(q.status === 'all' ? { status: { not: 'archived' } } : { status: q.status }),
+      ...(q.mode === 'all' ? {} : { mode: q.mode }),
+      ...(q.type ? { type: q.type } : {}),
+      ...(q.folderId ? { folderId: q.folderId } : {}),
+      ...(q.search
+        ? {
+            OR: [
+              { name: { contains: q.search, mode: 'insensitive' } },
+              { shortCode: { contains: q.search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
+    const orderBy: Prisma.QrCodeOrderByWithRelationInput =
+      q.sort === 'scans'
+        ? { scanCount: 'desc' }
+        : q.sort === 'name'
+          ? { name: 'asc' }
+          : { updatedAt: 'desc' };
+
+    const [items, total] = await Promise.all([
+      context.db.qrCode.findMany({
+        where,
+        orderBy,
+        skip: (q.page - 1) * q.perPage,
+        take: q.perPage,
+        include: {
+          destinations: { where: { isActive: true }, take: 1 },
+          design: true,
+          folder: { select: { id: true, name: true, color: true } },
+        },
+      }),
+      context.db.qrCode.count({ where }),
+    ]);
+
+    return {
+      items: items.map(serializeQr),
+      pagination: {
+        page: q.page,
+        perPage: q.perPage,
+        total,
+        pages: Math.ceil(total / q.perPage),
+      },
+    };
+  });
+
+  /* --------------------------------------------------------- creazione -- */
+  app.post('/', async (request, reply) => {
+    const context = requireRole(request, 'member');
+    const input = createSchema.parse(request.body);
+
+    // Un QR dinamico richiede l'email verificata: riduce gli abusi.
+    if (input.mode === 'dynamic') requireVerifiedEmail(request);
+
+    const { qr, warnings } = await createQr(context, input as never);
+    return reply.status(201).send({ qr: serializeQr(qr), warnings });
+  });
+
+  /* --------------------------------------------------------- dettaglio -- */
+  app.get('/:id', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+
+    const qr = await context.db.qrCode.findFirst({
+      where: { id },
+      include: {
+        destinations: { orderBy: { createdAt: 'desc' }, take: 20 },
+        design: true,
+        folder: { select: { id: true, name: true, color: true } },
+      },
+    });
+    if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+    const rendered = await renderQr(qr.id);
+    return {
+      qr: serializeQr(qr),
+      history: qr.destinations.map((d) => ({
+        id: d.id,
+        payload: d.payload,
+        isActive: d.isActive,
+        createdAt: d.createdAt,
+      })),
+      svg: rendered.svg,
+      content: rendered.content,
+    };
+  });
+
+  /* --------------------------------------------------------- modifica -- */
+  app.patch('/:id', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const input = z
+      .object({
+        name: z.string().trim().min(1).max(120).optional(),
+        folderId: z.string().nullable().optional(),
+        campaignId: z.string().nullable().optional(),
+        status: z.enum(['active', 'paused']).optional(),
+        password: z.string().min(4).max(72).nullable().optional(),
+        startsAt: z.string().datetime().nullable().optional(),
+        expiresAt: z.string().datetime().nullable().optional(),
+        maxScans: z.number().int().positive().nullable().optional(),
+        utm: z.record(z.string()).nullable().optional(),
+      })
+      .parse(request.body);
+
+    const existing = await context.db.qrCode.findFirst({ where: { id } });
+    if (!existing) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+    if (input.password !== undefined && input.password !== null) {
+      context.entitlements.assertFeature('password_protection');
+    }
+    if (input.expiresAt || input.startsAt) {
+      context.entitlements.assertFeature('expiration');
+    }
+    if (input.utm && Object.keys(input.utm).length > 0) {
+      context.entitlements.assertFeature('utm');
+    }
+    if (input.folderId) {
+      context.entitlements.assertFeature('folders');
+    }
+
+    const argon2 = await import('argon2');
+
+    const updated = await prisma.qrCode.update({
+      where: { id: existing.id },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.folderId !== undefined ? { folderId: input.folderId } : {}),
+        ...(input.campaignId !== undefined ? { campaignId: input.campaignId } : {}),
+        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(input.startsAt !== undefined
+          ? { startsAt: input.startsAt ? new Date(input.startsAt) : null }
+          : {}),
+        ...(input.expiresAt !== undefined
+          ? { expiresAt: input.expiresAt ? new Date(input.expiresAt) : null }
+          : {}),
+        ...(input.maxScans !== undefined ? { maxScans: input.maxScans } : {}),
+        ...(input.utm !== undefined
+          ? { utm: (input.utm ?? Prisma.DbNull) as Prisma.InputJsonValue }
+          : {}),
+        ...(input.password !== undefined
+          ? { passwordHash: input.password ? await argon2.default.hash(input.password) : null }
+          : {}),
+      },
+      include: { destinations: { where: { isActive: true } }, design: true },
+    });
+
+    await invalidateQrCache(updated.shortCode);
+    await audit({
+      orgId: context.orgId,
+      userId: context.userId,
+      action: AuditAction.QR_UPDATED,
+      targetType: 'qr',
+      targetId: updated.id,
+      metadata: { fields: Object.keys(input) },
+    });
+
+    return { qr: serializeQr(updated) };
+  });
+
+  /* ------------------------------------------------ cambio destinazione -- */
+  app.post('/:id/destination', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { payload, rules } = z
+      .object({ payload: z.unknown(), rules: z.unknown().optional() })
+      .parse(request.body);
+
+    const qr = await changeDestination(context, id, payload, rules);
+    return { qr: serializeQr(qr) };
+  });
+
+  /* ------------------------------------------------------------ design -- */
+  app.patch('/:id/design', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const result = await updateDesign(context, id, request.body);
+    return result;
+  });
+
+  /* ------------------------------------------------- azioni sul record -- */
+  app.post('/:id/duplicate', async (request, reply) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const copy = await duplicateQr(context, id);
+    return reply.status(201).send({ qr: serializeQr(copy) });
+  });
+
+  app.post('/:id/archive', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    await archiveQr(context, id);
+    return { ok: true };
+  });
+
+  app.delete('/:id', async (request) => {
+    const context = requireRole(request, 'admin');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    await deleteQr(context, id);
+    return { ok: true };
+  });
+
+  /* ------------------------------------------------------------ export -- */
+  app.get('/:id/export', async (request, reply) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { format, size } = z
+      .object({
+        format: z.enum(['svg', 'png', 'pdf']).default('png'),
+        size: z.coerce.number().int().min(128).max(4096).default(1024),
+      })
+      .parse(request.query);
+
+    context.entitlements.assertFormat(format);
+
+    const qr = await context.db.qrCode.findFirst({ where: { id } });
+    if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+    const { svg } = await renderQr(qr.id);
+    const fileName = slugify(qr.name) || 'qr-code';
+
+    if (format === 'svg') {
+      return reply
+        .header('content-type', 'image/svg+xml; charset=utf-8')
+        .header('content-disposition', `attachment; filename="${fileName}.svg"`)
+        .send(svg);
+    }
+
+    const png = new Resvg(svg, { fitTo: { mode: 'width', value: size } })
+      .render()
+      .asPng();
+
+    if (format === 'png') {
+      return reply
+        .header('content-type', 'image/png')
+        .header('content-disposition', `attachment; filename="${fileName}.png"`)
+        .send(Buffer.from(png));
+    }
+
+    // PDF: il PNG viene centrato su una pagina A4.
+    const pdf = await PDFDocument.create();
+    const page = pdf.addPage([595.28, 841.89]);
+    const image = await pdf.embedPng(png);
+    const side = 300;
+    page.drawImage(image, {
+      x: (page.getWidth() - side) / 2,
+      y: (page.getHeight() - side) / 2,
+      width: side,
+      height: side,
+    });
+    const bytes = await pdf.save();
+
+    return reply
+      .header('content-type', 'application/pdf')
+      .header('content-disposition', `attachment; filename="${fileName}.pdf"`)
+      .send(Buffer.from(bytes));
+  });
+}
+
+/* ------------------------------------------------------------ helpers -- */
+
+/**
+ * Forma minima richiesta dal serializzatore: le rotte fanno `select`
+ * diversi (la lista non carica tutte le colonne della cartella), quindi qui
+ * dichiariamo solo i campi effettivamente letti.
+ */
+interface SerializableQr {
+  id: string;
+  name: string;
+  type: string;
+  mode: string;
+  status: string;
+  shortCode: string | null;
+  scanCount: number;
+  uniqueCount: number;
+  passwordHash: string | null;
+  startsAt: Date | null;
+  expiresAt: Date | null;
+  maxScans: number | null;
+  utm: unknown;
+  createdAt: Date;
+  updatedAt: Date;
+  destinations?: { payload: unknown }[];
+  design?: { design: unknown } | null;
+  folder?: { id: string; name: string; color: string } | null;
+}
+
+function serializeQr(qr: SerializableQr) {
+  const destination = qr.destinations?.[0];
+  return {
+    id: qr.id,
+    name: qr.name,
+    type: qr.type,
+    mode: qr.mode,
+    status: qr.status,
+    shortCode: qr.shortCode,
+    shortUrl: qr.shortCode
+      ? `${process.env.REDIRECT_URL ?? 'http://localhost:4001'}/${qr.shortCode}`
+      : null,
+    payload: destination?.payload ?? null,
+    design: qr.design?.design ?? DEFAULT_DESIGN,
+    folder: qr.folder ?? null,
+    scans: qr.scanCount,
+    uniqueScans: qr.uniqueCount,
+    hasPassword: Boolean(qr.passwordHash),
+    startsAt: qr.startsAt,
+    expiresAt: qr.expiresAt,
+    maxScans: qr.maxScans,
+    utm: qr.utm ?? null,
+    createdAt: qr.createdAt,
+    updatedAt: qr.updatedAt,
+  };
+}
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+}

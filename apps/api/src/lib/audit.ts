@@ -1,0 +1,58 @@
+import { prisma, type Prisma } from '@qrv/db';
+
+/**
+ * Registro delle azioni sensibili (punto 34 del brief).
+ * Non deve mai far fallire l'operazione principale: in caso di errore
+ * logghiamo e proseguiamo.
+ */
+export const AuditAction = {
+  QR_CREATED: 'qr.created',
+  QR_UPDATED: 'qr.updated',
+  QR_DESTINATION_CHANGED: 'qr.destination_changed',
+  QR_DESIGN_CHANGED: 'qr.design_changed',
+  QR_ARCHIVED: 'qr.archived',
+  QR_DELETED: 'qr.deleted',
+  QR_DUPLICATED: 'qr.duplicated',
+  FOLDER_CREATED: 'folder.created',
+  FOLDER_DELETED: 'folder.deleted',
+  FILE_UPLOADED: 'file.uploaded',
+  FILE_DELETED: 'file.deleted',
+  SUBSCRIPTION_CHANGED: 'subscription.changed',
+  MEMBER_INVITED: 'member.invited',
+  MEMBER_ROLE_CHANGED: 'member.role_changed',
+  MEMBER_REMOVED: 'member.removed',
+  API_KEY_CREATED: 'api_key.created',
+  API_KEY_REVOKED: 'api_key.revoked',
+  DOMAIN_ADDED: 'domain.added',
+  LOGIN: 'auth.login',
+  LOGOUT: 'auth.logout',
+  PASSWORD_CHANGED: 'auth.password_changed',
+} as const;
+
+export type AuditActionValue = (typeof AuditAction)[keyof typeof AuditAction];
+
+export async function audit(input: {
+  orgId: string;
+  userId?: string | null;
+  action: AuditActionValue;
+  targetType?: string;
+  targetId?: string;
+  metadata?: Prisma.InputJsonValue;
+  ip?: string;
+}): Promise<void> {
+  try {
+    await prisma.auditLog.create({
+      data: {
+        orgId: input.orgId,
+        userId: input.userId ?? null,
+        action: input.action,
+        targetType: input.targetType ?? null,
+        targetId: input.targetId ?? null,
+        metadata: input.metadata,
+        ip: input.ip ?? null,
+      },
+    });
+  } catch (error) {
+    console.warn('[audit] scrittura non riuscita:', (error as Error).message);
+  }
+}

@@ -1,0 +1,176 @@
+@import 'tailwindcss';
+
+/* =========================================================================
+   QR-VERIFY — DESIGN SYSTEM
+   Tutti i valori sono estratti dai mockup della cartella allegata
+   (campionamento pixel + misurazione tipografica). NON modificare.
+   ========================================================================= */
+
+@theme {
+  /* ---------- Colori: brand ---------- */
+  --color-navy-900: #0c1b29; /* navbar, hero, bande scure */
+  --color-navy-800: #0d2032; /* footer, stat band, CTA band */
+  --color-navy-700: #12293e; /* superfici scure elevate */
+  --color-navy-600: #1b374f; /* bordi / divider su scuro */
+
+  --color-yellow-500: #fdb312; /* CTA primaria, heading hero */
+  --color-yellow-400: #feb714; /* hover / bottoni pieni */
+  --color-yellow-300: #fecb18; /* pill "REGISTRATI" */
+  --color-yellow-100: #fff6e0; /* tinta soft per icon tile */
+
+  --color-red-500: #fd292c; /* blob, accenti, icone */
+  --color-red-100: #ffecec;
+
+  --color-indigo-500: #3d5df9; /* stato selezionato (chip/tab) */
+  --color-indigo-100: #eaeeff;
+
+  --color-green-500: #22c55e; /* delta positivi, success */
+  --color-green-100: #e7f9ee;
+
+  /* ---------- Colori: superfici e testo ---------- */
+  --color-canvas: #fbfbfb; /* sfondo pagina */
+  --color-surface: #ffffff; /* card */
+  --color-line: #edeef0; /* bordi card / divider */
+  --color-line-strong: #e5e7eb; /* bordi input */
+  --color-ink: #0c1b29; /* testo primario */
+  --color-ink-muted: #64748b; /* testo secondario */
+  --color-ink-subtle: #94a3b8; /* placeholder, hint */
+
+  /* ---------- Tipografia ---------- */
+  --font-sans:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --text-display: 4.5rem; /* 72px — H1 hero */
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 900;
+
+  --text-h1: 3rem; /* 48px */
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.01em;
+
+  --text-h2: 2rem; /* 32px — "Cosa vuoi creare?" */
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.01em;
+
+  --text-section: 1.25rem; /* 20px — titoli sezione MAIUSCOLI */
+  --text-section--line-height: 1.3;
+  --text-section--letter-spacing: 0.01em;
+
+  --text-lead: 1.1875rem; /* 19px — sottotitolo hero */
+  --text-lead--line-height: 1.6;
+
+  /* ---------- Raggi ---------- */
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --radius-pill: 999px;
+
+  /* ---------- Ombre ---------- */
+  --shadow-card: 0 1px 2px rgba(12, 27, 41, 0.04);
+  --shadow-raised: 0 4px 16px rgba(12, 27, 41, 0.06);
+  --shadow-pop: 0 12px 32px rgba(12, 27, 41, 0.12);
+
+  /* ---------- Layout ---------- */
+  --container-site: 1280px;
+  --spacing-nav: 76px; /* altezza navbar */
+}
+
+/* =========================================================================
+   BASE
+   ========================================================================= */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Focus visibile coerente col DS: non altera il layout dei componenti. */
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-subtle);
+  }
+}
+
+/* =========================================================================
+   UTILITY DI SISTEMA
+   ========================================================================= */
+
+@utility container-site {
+  width: 100%;
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (width >= 768px) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Titolo di sezione ricorrente: maiuscolo, bold, centrato. */
+@utility section-title {
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  text-align: center;
+}
+
+/* Nasconde la scrollbar mantenendo lo scroll (chip row mobile). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes qrv-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-fade-up {
+  animation: qrv-fade-up 0.28s ease-out both;
+}
+
+/* Loader dell'anteprima: cinque barre che si accorciano in sequenza.
+   Le barre restano visibili anche a movimento ridotto: è il segnale che
+   il codice si sta ridisegnando, non una decorazione. */
+@keyframes qrv-bars {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.46);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

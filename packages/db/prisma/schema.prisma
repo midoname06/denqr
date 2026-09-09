@@ -1,0 +1,591 @@
+// =============================================================================
+// QR-VERIFY — schema multi-tenant
+// Ogni tabella di dominio porta organizationId: l'isolamento è garantito
+// dall'estensione Prisma in src/tenant.ts, che rifiuta le query senza tenant.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  // Supabase: usa la stringa "Connection pooling" (porta 6543) con
+  // ?pgbouncer=true&connection_limit=10 — con connection_limit=1 le
+  // richieste concorrenti (dashboard, più fetch in parallelo) si accodano
+  // sulla stessa connessione e vanno in timeout: verificato dal vivo.
+  url       = env("DATABASE_URL")
+  // Le migrazioni richiedono la connessione diretta (porta 5432).
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+// ----------------------------------------------------------------- identità --
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  emailVerifiedAt DateTime?
+  passwordHash    String?
+  name            String
+  avatarUrl       String?
+  locale          String    @default("it")
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  oauthAccounts OauthAccount[]
+  sessions      Session[]
+  tokens        VerificationToken[]
+  memberships   OrganizationMember[]
+  ownedOrgs     Organization[]       @relation("OrganizationOwner")
+  createdQrs    QrCode[]             @relation("QrCreatedBy")
+  auditLogs     AuditLog[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model OauthAccount {
+  id             String   @id @default(cuid())
+  userId         String
+  provider       String // google | github
+  providerUserId String
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  /// SHA-256 del token: il valore in chiaro vive solo nel cookie.
+  tokenHash String   @unique
+  userId    String
+  orgId     String?
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model VerificationToken {
+  id        String              @id @default(cuid())
+  tokenHash String              @unique
+  userId    String
+  purpose   VerificationPurpose
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@map("verification_tokens")
+}
+
+// ----------------------------------------------------------------- tenancy --
+
+model Organization {
+  id                String   @id @default(cuid())
+  name              String
+  slug              String   @unique
+  ownerId           String
+  /// Giorni di conservazione degli eventi di scansione (GDPR).
+  analyticsRetentionDays Int  @default(365)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  owner         User                 @relation("OrganizationOwner", fields: [ownerId], references: [id])
+  members       OrganizationMember[]
+  invitations   Invitation[]
+  subscription  Subscription?
+  invoices      Invoice[]
+  usageCounters UsageCounter[]
+  qrCodes       QrCode[]
+  folders       Folder[]
+  templates     Template[]
+  campaigns     Campaign[]
+  files         UploadedFile[]
+  scanEvents    QrScanEvent[]
+  scanDaily     QrScanDaily[]
+  apiKeys       ApiKey[]
+  customDomains CustomDomain[]
+  bulkJobs      BulkJob[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+
+  @@index([ownerId])
+  @@map("organizations")
+}
+
+enum OrgRole {
+  owner
+  admin
+  member
+  viewer
+}
+
+model OrganizationMember {
+  id        String   @id @default(cuid())
+  orgId     String
+  userId    String
+  role      OrgRole  @default(member)
+  createdAt DateTime @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, userId])
+  @@index([userId])
+  @@map("organization_members")
+}
+
+model Invitation {
+  id         String    @id @default(cuid())
+  orgId      String
+  email      String
+  role       OrgRole   @default(member)
+  tokenHash  String    @unique
+  invitedBy  String
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, email])
+  @@map("invitations")
+}
+
+// ----------------------------------------------------------------- billing --
+
+model Plan {
+  id              String   @id @default(cuid())
+  code            String   @unique // free | starter | pro | business | enterprise
+  name            String
+  description     String
+  priceMonthly    Int      @default(0) // centesimi
+  priceYearly     Int      @default(0)
+  currency        String   @default("eur")
+  stripeProductId String?
+  stripePriceMonthlyId String?
+  stripePriceYearlyId  String?
+  /// Limiti e flag letti dall'EntitlementService. Nessun controllo su plan.code
+  /// deve esistere nel codice applicativo.
+  features        Json
+  sortOrder       Int      @default(0)
+  isPublic        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+enum SubscriptionStatus {
+  active
+  trialing
+  past_due
+  canceled
+  incomplete
+  unpaid
+}
+
+model Subscription {
+  id                   String             @id @default(cuid())
+  orgId                String             @unique
+  planId               String
+  status               SubscriptionStatus @default(active)
+  interval             String             @default("month")
+  stripeCustomerId     String?
+  stripeSubscriptionId String?            @unique
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  cancelAtPeriodEnd    Boolean            @default(false)
+  canceledAt           DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  plan         Plan         @relation(fields: [planId], references: [id])
+
+  @@index([stripeCustomerId])
+  @@map("subscriptions")
+}
+
+model Invoice {
+  id              String   @id @default(cuid())
+  orgId           String
+  stripeInvoiceId String?  @unique
+  number          String
+  amountDue       Int
+  amountPaid      Int
+  currency        String   @default("eur")
+  status          String
+  hostedInvoiceUrl String?
+  pdfUrl          String?
+  issuedAt        DateTime
+  createdAt       DateTime @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, issuedAt])
+  @@map("invoices")
+}
+
+/// Contatori d'uso per periodo (quota QR dinamici, scansioni, storage...).
+model UsageCounter {
+  id        String   @id @default(cuid())
+  orgId     String
+  metric    String // dynamic_qr | scans | storage_bytes | api_calls
+  period    String // "2026-09" oppure "all" per i contatori assoluti
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, metric, period])
+  @@map("usage_counters")
+}
+
+// ---------------------------------------------------------------------- qr --
+
+enum QrMode {
+  static
+  dynamic
+}
+
+enum QrStatus {
+  active
+  paused
+  expired
+  archived
+}
+
+enum ExpiredBehavior {
+  landing // pagina "QR scaduto" configurabile
+  redirect // reindirizza a un URL di fallback
+}
+
+model QrCode {
+  id     String @id @default(cuid())
+  orgId  String
+  /// Slug del tipo dal registry in @qrv/core (url, vcard, wifi, ...).
+  type   String
+  name   String
+  mode   QrMode
+  status QrStatus @default(active)
+
+  /// Presente solo sui QR dinamici: è il codice stampato.
+  shortCode String? @unique
+
+  folderId   String?
+  campaignId String?
+
+  /// Argon2id della password che protegge il redirect (solo dinamici).
+  passwordHash    String?
+  startsAt        DateTime?
+  expiresAt       DateTime?
+  expiredBehavior ExpiredBehavior @default(landing)
+  expiredRedirectUrl String?
+  /// Limite di scansioni oltre il quale il QR si disattiva.
+  maxScans        Int?
+
+  scanCount   Int @default(0)
+  uniqueCount Int @default(0)
+
+  utm Json? // { source, medium, campaign, term, content }
+
+  createdBy String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  archivedAt DateTime?
+
+  organization Organization    @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  creator      User            @relation("QrCreatedBy", fields: [createdBy], references: [id])
+  folder       Folder?         @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  campaign     Campaign?       @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  destinations QrDestination[]
+  design       QrDesign?
+  scanEvents   QrScanEvent[]
+  scanDaily    QrScanDaily[]
+
+  @@index([orgId, status, createdAt])
+  @@index([orgId, folderId])
+  @@index([orgId, type])
+  @@map("qr_codes")
+}
+
+/// Storico delle destinazioni: cambiare destinazione aggiunge una riga e
+/// disattiva la precedente, così l'audit resta completo.
+model QrDestination {
+  id        String   @id @default(cuid())
+  qrId      String
+  orgId     String
+  /// Payload specifico del tipo, validato dallo schema Zod del registry.
+  payload   Json
+  /// Regole dello smart URL: [{ when: {...}, payload: {...} }] per priorità.
+  rules     Json?
+  priority  Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdBy String
+  createdAt DateTime @default(now())
+
+  qrCode QrCode @relation(fields: [qrId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, isActive, priority])
+  @@map("qr_destinations")
+}
+
+model QrDesign {
+  id         String   @id @default(cuid())
+  qrId       String   @unique
+  orgId      String
+  /// Formato identico al tipo QrDesign di @qrv/core.
+  design     Json
+  templateId String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  qrCode   QrCode    @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  template Template? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  @@map("qr_designs")
+}
+
+model Folder {
+  id        String   @id @default(cuid())
+  orgId     String
+  name      String
+  color     String   @default("#0C1B29")
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  parent       Folder?      @relation("FolderTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Folder[]     @relation("FolderTree")
+  qrCodes      QrCode[]
+
+  @@unique([orgId, name, parentId])
+  @@index([orgId])
+  @@map("folders")
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  orgId     String
+  name      String
+  design    Json
+  isShared  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  designs      QrDesign[]
+
+  @@index([orgId])
+  @@map("templates")
+}
+
+model Campaign {
+  id          String    @id @default(cuid())
+  orgId       String
+  name        String
+  description String?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  utmDefaults Json?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  qrCodes      QrCode[]
+
+  @@index([orgId])
+  @@map("campaigns")
+}
+
+// --------------------------------------------------------------- analytics --
+
+/// Evento grezzo di scansione. Nessun IP: solo visitorHash pseudonimo.
+model QrScanEvent {
+  id          String   @id @default(cuid())
+  qrId        String
+  orgId       String
+  ts          DateTime @default(now())
+  country     String?
+  countryName String?
+  city        String?
+  latitude    Float?
+  longitude   Float?
+  deviceType  String? // mobile | tablet | desktop
+  os          String?
+  browser     String?
+  language    String?
+  referrer    String?
+  utm         Json?
+  /// HMAC(ip + userAgent + shortCode + salt del giorno): permette il conteggio
+  /// degli utenti unici senza conservare dati personali.
+  visitorHash String?
+  isUnique    Boolean  @default(false)
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, ts])
+  @@index([orgId, ts])
+  @@index([orgId, country])
+  @@map("qr_scan_events")
+}
+
+/// Rollup giornaliero: alimenta i grafici della dashboard senza scansionare
+/// la tabella degli eventi.
+model QrScanDaily {
+  id      String   @id @default(cuid())
+  qrId    String
+  orgId   String
+  day     DateTime @db.Date
+  scans   Int      @default(0)
+  uniques Int      @default(0)
+  byCountry Json?
+  byDevice  Json?
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([qrId, day])
+  @@index([orgId, day])
+  @@map("qr_scan_daily")
+}
+
+// -------------------------------------------------------------------- file --
+
+model UploadedFile {
+  id           String   @id @default(cuid())
+  orgId        String
+  key          String   @unique // chiave nell'object storage
+  originalName String
+  mimeType     String
+  size         Int
+  checksum     String?
+  scanStatus   String   @default("pending") // pending | clean | infected
+  uploadedBy   String
+  createdAt    DateTime @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@map("uploaded_files")
+}
+
+// ------------------------------------------- estensioni (fasi successive) --
+
+model ApiKey {
+  id         String    @id @default(cuid())
+  orgId      String
+  name       String
+  prefix     String    @unique
+  keyHash    String
+  scopes     String[]
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdBy  String
+  createdAt  DateTime  @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@map("api_keys")
+}
+
+model CustomDomain {
+  id           String    @id @default(cuid())
+  orgId        String
+  domain       String    @unique
+  status       String    @default("pending") // pending | verified | failed
+  verifyToken  String
+  verifiedAt   DateTime?
+  sslStatus    String    @default("pending")
+  createdAt    DateTime  @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@map("custom_domains")
+}
+
+model BulkJob {
+  id           String   @id @default(cuid())
+  orgId        String
+  type         String // create | update
+  status       String   @default("queued")
+  totalRows    Int      @default(0)
+  processedRows Int     @default(0)
+  failedRows   Int      @default(0)
+  inputFileKey String?
+  resultFileKey String?
+  errors       Json?
+  createdBy    String
+  createdAt    DateTime @default(now())
+  finishedAt   DateTime?
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@map("bulk_jobs")
+}
+
+// ------------------------------------------------------ audit e notifiche --
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  orgId      String
+  userId     String?
+  action     String // qr.created | qr.destination_changed | subscription.updated ...
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([orgId, createdAt])
+  @@index([orgId, action])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  orgId     String
+  userId    String?
+  type      String
+  title     String
+  body      String
+  readAt    DateTime?
+  metadata  Json?
+  createdAt DateTime  @default(now())
+
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([orgId, createdAt])
+  @@map("notifications")
+}

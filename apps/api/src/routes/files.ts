@@ -1,0 +1,114 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { AppError, ErrorCode } from '@qrv/core';
+import { prisma } from '@qrv/db';
+import { authenticate, requireRole } from '../lib/context.js';
+import { storage } from '../adapters/storage.js';
+
+/**
+ * File caricati dagli utenti: la foto della vCard e il documento del QR
+ * "File" (PDF, immagine, Word, Excel…) passano dallo stesso endpoint.
+ *
+ * Lo storage e il modello `UploadedFile` esistevano già: qui si aggiunge
+ * l'anello che mancava, cioè le due rotte HTTP.
+ *
+ * La lettura è **pubblica**: sia la foto di un biglietto da visita sia il
+ * documento di un QR File finiscono su una pagina che chiunque scansiona
+ * deve poter vedere, quindi metterla dietro alla sessione la renderebbe
+ * invisibile proprio a chi è destinata. La chiave è un id opaco, non
+ * indovinabile, e non elenchiamo mai i file di un'organizzazione.
+ */
+
+/** Immagini per i renderer nostri, più i formati documento del QR "File". */
+const TIPI_AMMESSI = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  // Il tipo "Music": mp3/wav, coi mimetype che i browser riportano davvero.
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/wave',
+  'audio/vnd.wave',
+]);
+
+export async function publicFileRoutes(app: FastifyInstance): Promise<void> {
+  app.get('/:id', async (request, reply) => {
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const record = await prisma.uploadedFile.findUnique({ where: { id } });
+    if (!record) throw new AppError(ErrorCode.NOT_FOUND, 'File non trovato');
+
+    const body = await storage.get(record.key);
+    return reply
+      .header('content-type', record.mimeType)
+      // Immutabile: la chiave cambia a ogni caricamento, quindi il file
+      // dietro a un id non cambia mai.
+      .header('cache-control', 'public, max-age=31536000, immutable')
+      .send(body);
+  });
+}
+
+export async function fileRoutes(app: FastifyInstance): Promise<void> {
+  app.addHook('preHandler', authenticate);
+
+  app.post('/', async (request, reply) => {
+    const context = requireRole(request, 'member');
+
+    const parte = await request.file();
+    if (!parte) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Nessun file ricevuto');
+
+    if (!TIPI_AMMESSI.has(parte.mimetype)) {
+      throw new AppError(
+        ErrorCode.VALIDATION_FAILED,
+        'Formato non supportato: usa PDF, JPG, PNG, Word, Excel, MP3 o WAV.',
+      );
+    }
+
+    const body = await parte.toBuffer();
+
+    /* Due limiti diversi, entrambi del piano: quanto può pesare un singolo
+       file e quanto spazio totale resta all'organizzazione. */
+    const maxSingolo = context.entitlements.features.file_upload_max_bytes;
+    if (body.byteLength > maxSingolo) {
+      throw new AppError(
+        ErrorCode.VALIDATION_FAILED,
+        `L'immagine supera il limite di ${Math.round(maxSingolo / 1024 / 1024)} MB del tuo piano.`,
+      );
+    }
+    context.entitlements.assertQuota('storage_bytes', body.byteLength);
+
+    const salvato = await storage.put({
+      body,
+      contentType: parte.mimetype,
+      originalName: parte.filename,
+      orgId: context.orgId,
+    });
+
+    const record = await prisma.uploadedFile.create({
+      data: {
+        orgId: context.orgId,
+        key: salvato.key,
+        originalName: parte.filename,
+        mimeType: parte.mimetype,
+        size: salvato.size,
+        checksum: salvato.checksum,
+        uploadedBy: context.userId,
+      },
+    });
+
+    return reply.status(201).send({
+      file: {
+        id: record.id,
+        url: `/api/v1/files/${record.id}`,
+        mimeType: record.mimeType,
+        size: record.size,
+      },
+    });
+  });
+}

@@ -1,0 +1,110 @@
+import { createHash } from 'node:crypto';
+import { UAParser } from 'ua-parser-js';
+import { prisma } from '@qrv/db';
+import { config } from './config.js';
+import { lookupGeo } from './geoip.js';
+
+/**
+ * Registrazione dell'evento di scansione.
+ *
+ * Non blocca mai il redirect: viene chiamata dopo aver già risposto al
+ * client (fire-and-forget dal punto di vista dell'utente). Nessun IP
+ * grezzo viene salvato: solo un hash pseudonimo con rotazione giornaliera.
+ */
+
+/** Cambia ogni giorno: rende il collegamento fra scansioni non permanente. */
+function dailySalt(): string {
+  const day = new Date().toISOString().slice(0, 10);
+  return createHash('sha256').update(`${config.ANALYTICS_SALT}:${day}`).digest('hex');
+}
+
+function visitorHash(ip: string, userAgent: string, shortCode: string): string {
+  return createHash('sha256')
+    .update(`${dailySalt()}:${ip}:${userAgent}:${shortCode}`)
+    .digest('hex')
+    .slice(0, 32);
+}
+
+export interface ScanInput {
+  qrId: string;
+  orgId: string;
+  shortCode: string;
+  ip: string;
+  userAgent: string;
+  referrer?: string;
+  utm?: Record<string, string> | null;
+}
+
+export async function recordScan(input: ScanInput): Promise<void> {
+  try {
+    const [geo, hash] = await Promise.all([
+      lookupGeo(input.ip),
+      Promise.resolve(visitorHash(input.ip, input.userAgent, input.shortCode)),
+    ]);
+
+    const parsed = UAParser(input.userAgent);
+    const deviceType = parsed.device.type ?? (parsed.device.model ? 'mobile' : 'desktop');
+
+    // "Unico" = non era già stato visto oggi per questo QR.
+    const seenToday = await prisma.qrScanEvent.findFirst({
+      where: {
+        qrId: input.qrId,
+        visitorHash: hash,
+        ts: { gte: new Date(new Date().setHours(0, 0, 0, 0)) },
+      },
+      select: { id: true },
+    });
+    const isUnique = !seenToday;
+
+    await prisma.$transaction([
+      prisma.qrScanEvent.create({
+        data: {
+          qrId: input.qrId,
+          orgId: input.orgId,
+          country: geo.country,
+          countryName: geo.countryName,
+          city: geo.city,
+          latitude: geo.latitude,
+          longitude: geo.longitude,
+          deviceType,
+          os: parsed.os.name ?? null,
+          browser: parsed.browser.name ?? null,
+          language: null,
+          referrer: input.referrer ?? null,
+          utm: input.utm ?? undefined,
+          visitorHash: hash,
+          isUnique,
+        },
+      }),
+      prisma.qrCode.update({
+        where: { id: input.qrId },
+        data: {
+          scanCount: { increment: 1 },
+          ...(isUnique ? { uniqueCount: { increment: 1 } } : {}),
+        },
+      }),
+      prisma.qrScanDaily.upsert({
+        where: { qrId_day: { qrId: input.qrId, day: startOfDay(new Date()) } },
+        create: {
+          qrId: input.qrId,
+          orgId: input.orgId,
+          day: startOfDay(new Date()),
+          scans: 1,
+          uniques: isUnique ? 1 : 0,
+        },
+        update: {
+          scans: { increment: 1 },
+          ...(isUnique ? { uniques: { increment: 1 } } : {}),
+        },
+      }),
+    ]);
+  } catch (error) {
+    // Un errore di analytics non deve mai far fallire il redirect: era
+    // già stato servito al client prima di questa chiamata.
+    console.error('[analytics] registrazione scansione fallita:', (error as Error).message);
+  }
+}
+
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}

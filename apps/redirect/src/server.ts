@@ -1,0 +1,186 @@
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import { AppError, ErrorCode } from '@qrv/core';
+import { recordScan } from './analytics.js';
+import { lookupGeo } from './geoip.js';
+import { cache, resolveQr, watchInvalidations } from './resolver.js';
+import {
+  expiredPage,
+  notFoundPage,
+  notStartedPage,
+  passwordPage,
+  pausedPage,
+  scanLimitPage,
+} from './pages/states.js';
+
+/**
+ * Servizio di redirect: un solo compito, farlo bene e in fretta.
+ *
+ *   GET /:shortCode
+ *     → lookup QR (cache calda: Redis/in-memory, altrimenti Postgres)
+ *     → controlli (attivo, finestra, password, limite scansioni)
+ *     → rules engine (Smart URL)
+ *     → redirect 302, oppure pagina di stato
+ *     → evento di scansione registrato in modo asincrono (non blocca la risposta)
+ */
+export async function buildRedirectServer(): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: { level: 'info' },
+    trustProxy: true,
+  });
+
+  await app.register(helmet, { contentSecurityPolicy: false });
+  await app.register(cors, { origin: true });
+
+  app.get('/health', async () => ({
+    status: 'ok',
+    cache: cache.driver,
+    timestamp: new Date().toISOString(),
+  }));
+
+  const handler = async (
+    request: FastifyRequest<{ Params: { shortCode: string }; Querystring: { password?: string }; Body?: { password?: string } }>,
+    reply: FastifyReply,
+  ) => {
+    const shortCode = request.params.shortCode;
+    const password = request.body?.password ?? request.query.password;
+
+    const ip = clientIp(request);
+    const userAgent = request.headers['user-agent'] ?? '';
+    const language = (request.headers['accept-language'] ?? '').split(',')[0]?.trim() || null;
+    const device = deviceKind(userAgent);
+    const os = osName(userAgent);
+
+    /* Il lookup geografico serve *prima* di decidere la destinazione, non
+       solo dopo per le statistiche: le regole Smart URL su paese, città e
+       geo-fencing si valutano qui. Prima passavamo `ip` (con un cast che
+       zittiva il tipo sbagliato) e il motore riceveva sempre paese nullo,
+       quindi nessuna regola geografica poteva scattare. Senza
+       `GEOIP_MMDB_PATH` il lookup torna vuoto in un istante e le regole
+       geografiche semplicemente non corrispondono. */
+    const geo = await lookupGeo(ip);
+
+    let outcome;
+    try {
+      outcome = await resolveQr(shortCode, {
+        country: geo.country,
+        city: geo.city,
+        latitude: geo.latitude,
+        longitude: geo.longitude,
+        language,
+        device,
+        os,
+        password,
+      });
+    } catch (error) {
+      if (error instanceof AppError && error.code === ErrorCode.QR_PASSWORD_INVALID) {
+        return reply
+          .status(401)
+          .type('text/html; charset=utf-8')
+          .send(passwordPage(shortCode, 'Password non corretta. Riprova.'));
+      }
+      throw error;
+    }
+
+    if (!outcome) {
+      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+    }
+
+    switch (outcome.kind) {
+      case 'password-required':
+        return reply.type('text/html; charset=utf-8').send(passwordPage(shortCode));
+
+      case 'not-started':
+        return reply.status(403).type('text/html; charset=utf-8').send(notStartedPage());
+
+      case 'paused':
+        return reply.status(403).type('text/html; charset=utf-8').send(pausedPage());
+
+      case 'scan-limit-reached':
+        return reply.status(403).type('text/html; charset=utf-8').send(scanLimitPage());
+
+      case 'expired':
+        if (outcome.fallbackUrl) {
+          void recordScan({
+            qrId: outcome.qr.id,
+            orgId: outcome.qr.orgId,
+            shortCode,
+            ip,
+            userAgent,
+            utm: outcome.qr.utm,
+          });
+          return reply.redirect(outcome.fallbackUrl, 302);
+        }
+        return reply.status(410).type('text/html; charset=utf-8').send(expiredPage());
+
+      case 'redirect':
+        // Rispondiamo SUBITO: l'evento si registra dopo, senza rallentare l'utente.
+        reply.redirect(outcome.url, 302);
+        void recordScan({
+          qrId: outcome.qr.id,
+          orgId: outcome.qr.orgId,
+          shortCode,
+          ip,
+          userAgent,
+          referrer: request.headers.referer,
+          utm: outcome.qr.utm,
+        });
+        return;
+
+      case 'hosted':
+        // Pagina pubblica generata dalla piattaforma (vCard, link in bio, file…).
+        // Placeholder in attesa di M7 (Fase 2 dei tipi con pagina ospitata).
+        void recordScan({
+          qrId: outcome.qr.id,
+          orgId: outcome.qr.orgId,
+          shortCode,
+          ip,
+          userAgent,
+          utm: outcome.qr.utm,
+        });
+        return reply
+          .type('text/html; charset=utf-8')
+          .send(`<!doctype html><meta charset="utf-8"><p>Pagina "${outcome.qr.type}" in arrivo.</p>`);
+    }
+  };
+
+  app.get('/:shortCode', handler);
+  app.post('/:shortCode', handler); // submit del form password
+
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof AppError) {
+      request.log.warn({ err: error }, error.message);
+      return reply.status(error.status).send({ error: { code: error.code, message: error.message } });
+    }
+    request.log.error({ err: error }, 'errore non gestito nel redirect');
+    return reply.status(500).send({ error: { code: 'INTERNAL', message: 'Errore interno' } });
+  });
+
+  await watchInvalidations();
+
+  return app;
+}
+
+function clientIp(request: { headers: Record<string, unknown>; ip: string }): string {
+  const forwarded = request.headers['x-forwarded-for'];
+  if (typeof forwarded === 'string') return forwarded.split(',')[0]!.trim();
+  return request.ip;
+}
+
+function deviceKind(userAgent: string): string {
+  const ua = userAgent.toLowerCase();
+  if (/ipad|tablet/.test(ua)) return 'tablet';
+  if (/mobi|iphone|android/.test(ua)) return 'mobile';
+  return 'desktop';
+}
+
+function osName(userAgent: string): string | null {
+  const ua = userAgent.toLowerCase();
+  if (ua.includes('iphone') || ua.includes('ipad')) return 'iOS';
+  if (ua.includes('android')) return 'Android';
+  if (ua.includes('mac os')) return 'macOS';
+  if (ua.includes('windows')) return 'Windows';
+  if (ua.includes('linux')) return 'Linux';
+  return null;
+}

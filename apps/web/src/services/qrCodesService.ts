@@ -1,0 +1,124 @@
+import type { QrDesign } from '@/types/qr';
+import type { QrCodeRecord, QrStatus } from '@/types/qr';
+import { DEFAULT_DESIGN } from '@/types/qr';
+import { api } from '@/lib/api';
+
+/**
+ * qrCodesService — lista e azioni sui QR salvati, contro l'API reale.
+ * Il registry dei tipi del server e quello del builder condividono quasi
+ * tutti gli id; solo `url` (server) ↔ `website` (builder) differisce.
+ */
+
+const BACKEND_TO_FRONTEND_TYPE: Record<string, string> = { url: 'website' };
+
+function toFrontendTypeId(typeId: string): string {
+  return BACKEND_TO_FRONTEND_TYPE[typeId] ?? typeId;
+}
+
+export interface QrListQuery {
+  search?: string;
+  status?: QrStatus | 'all';
+  typeId?: string | 'all';
+  folderId?: string | 'all';
+  sort?: 'recent' | 'scans' | 'name';
+}
+
+interface ApiQrListItem {
+  id: string;
+  name: string;
+  type: string;
+  mode: 'static' | 'dynamic';
+  status: string;
+  shortCode: string | null;
+  shortUrl: string | null;
+  payload: unknown;
+  design: unknown;
+  folder: { id: string; name: string; color: string } | null;
+  scans: number;
+  uniqueScans: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Riassunto leggibile della destinazione, per la colonna "target" della tabella. */
+function summarizeTarget(payload: unknown): string {
+  if (payload && typeof payload === 'object') {
+    const obj = payload as Record<string, unknown>;
+    for (const key of ['url', 'to', 'phone', 'ssid', 'address', 'title', 'company', 'venue']) {
+      const value = obj[key];
+      if (typeof value === 'string' && value) return value;
+    }
+    if (typeof obj.firstName === 'string' || typeof obj.lastName === 'string') {
+      return [obj.firstName, obj.lastName].filter(Boolean).join(' ');
+    }
+  }
+  return '—';
+}
+
+function mapRecord(item: ApiQrListItem): QrCodeRecord {
+  return {
+    id: item.id,
+    name: item.name,
+    typeId: toFrontendTypeId(item.type),
+    mode: item.mode,
+    // Il tipo frontend non prevede "archived": la lista non lo restituisce mai di default.
+    status: item.status as QrStatus,
+    target: summarizeTarget(item.payload),
+    shortUrl: item.shortUrl ?? '',
+    scans: item.scans,
+    uniqueScans: item.uniqueScans,
+    folderId: item.folder?.id ?? null,
+    createdAt: item.createdAt,
+    updatedAt: item.updatedAt,
+    design: (item.design as QrDesign | undefined) ?? DEFAULT_DESIGN,
+    backendType: item.type,
+    payload: item.payload,
+    shortCode: item.shortCode,
+  };
+}
+
+export async function listQrCodes(query: QrListQuery = {}): Promise<QrCodeRecord[]> {
+  const res = await api<{ items: ApiQrListItem[] }>('/api/v1/qr', {
+    query: {
+      search: query.search,
+      status: query.status ?? 'all',
+      type: query.typeId && query.typeId !== 'all' ? toBackendTypeId(query.typeId) : undefined,
+      folderId: query.folderId && query.folderId !== 'all' ? query.folderId : undefined,
+      mode: 'all',
+      sort: query.sort ?? 'recent',
+      perPage: 100,
+    },
+  });
+  return res.items.map(mapRecord);
+}
+
+const FRONTEND_TO_BACKEND_TYPE: Record<string, string> = { website: 'url' };
+
+function toBackendTypeId(typeId: string): string {
+  return FRONTEND_TO_BACKEND_TYPE[typeId] ?? typeId;
+}
+
+export async function updateQrStatus(
+  id: string,
+  status: QrStatus,
+): Promise<{ id: string; status: QrStatus }> {
+  // L'API accetta solo active/paused da questa rotta: "expired" è calcolato
+  // dal server in base a data/limite di scansioni, non impostabile a mano.
+  await api(`/api/v1/qr/${id}`, {
+    method: 'PATCH',
+    body: { status: status === 'expired' ? 'active' : status },
+  });
+  return { id, status };
+}
+
+export async function deleteQrCode(id: string): Promise<{ id: string }> {
+  await api(`/api/v1/qr/${id}`, { method: 'DELETE' });
+  return { id };
+}
+
+export async function duplicateQrCode(id: string): Promise<QrCodeRecord> {
+  const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}/duplicate`, {
+    method: 'POST',
+  });
+  return mapRecord(res.qr);
+}

@@ -1,0 +1,249 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
+import { PageHeader } from '@/components/dashboard/PageHeader';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { Table } from '@/components/ui/Table';
+import { Badge } from '@/components/ui/Badge';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/EmptyState';
+import { Alert } from '@/components/ui/Alert';
+import { useSession } from '@/hooks/useSession';
+import { getBilling, openPortal, type BillingSnapshot } from '@/services/billingService';
+import { friendlyError } from '@/lib/api';
+import { formatDate } from '@/utils/format';
+
+const STATUS_LABEL: Record<string, string> = {
+  paid: 'Pagata',
+  open: 'In attesa',
+  draft: 'Bozza',
+  uncollectible: 'Insoluta',
+  void: 'Annullata',
+};
+
+/** Fatturazione — piano, quote reali e storico fatture dell'organizzazione. */
+export function FatturazionePage() {
+  const { me } = useSession();
+  const [billing, setBilling] = useState<BillingSnapshot | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [openingPortal, setOpeningPortal] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getBilling()
+      .then((res) => {
+        if (active) setBilling(res);
+      })
+      .catch((err) => {
+        if (active) setError(friendlyError(err, 'Impossibile caricare la fatturazione.'));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handlePortal() {
+    setOpeningPortal(true);
+    setError(null);
+    try {
+      const { url } = await openPortal();
+      window.location.href = url;
+    } catch (err) {
+      setError(friendlyError(err, 'Portale pagamenti non disponibile.'));
+    } finally {
+      setOpeningPortal(false);
+    }
+  }
+
+  const planName = billing?.subscription?.plan.name ?? me?.entitlements.planName ?? '—';
+  const periodEnd = billing?.subscription?.currentPeriodEnd;
+  const quotas = me?.entitlements.quotas;
+
+  return (
+    <>
+      <PageHeader
+        title="Fatturazione"
+        description="Gestisci il tuo piano e scarica le fatture."
+      />
+
+      {error && (
+        <Alert tone="error" className="mb-4">
+          {error}
+        </Alert>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+        <Card padding="lg">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <Badge tone="yellow" uppercase>
+                Piano attivo
+              </Badge>
+              <h2 className="mt-3 text-[22px] font-extrabold text-ink">{planName}</h2>
+              <p className="mt-1 text-[13px] text-ink-muted">
+                {periodEnd
+                  ? `Rinnovo il ${formatDate(periodEnd)}`
+                  : billing?.subscription
+                    ? `Stato: ${billing.subscription.status}`
+                    : 'Nessun rinnovo programmato'}
+              </p>
+            </div>
+            <ButtonLink to="/prezzi" variant="primary" size="md">
+              Cambia piano
+            </ButtonLink>
+          </div>
+
+          <div className="mt-7 space-y-5">
+            {quotas ? (
+              <>
+                <Usage
+                  label="QR Code dinamici"
+                  used={quotas.dynamic_qr.used}
+                  total={quotas.dynamic_qr.limit}
+                />
+                <Usage
+                  label="Spazio di archiviazione"
+                  used={quotas.storage.used}
+                  total={quotas.storage.limit}
+                  format={formatBytes}
+                />
+                <Usage label="Membri del team" used={quotas.team.used} total={quotas.team.limit} />
+              </>
+            ) : (
+              <>
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </>
+            )}
+          </div>
+        </Card>
+
+        <Card padding="lg">
+          <CardHeader title="Metodo di pagamento" />
+          {billing?.stripeConfigured ? (
+            <>
+              <p className="text-[13px] text-ink-muted">
+                Gestisci carta e metodo di pagamento dal portale sicuro di Stripe.
+              </p>
+              <Button
+                variant="outline"
+                size="md"
+                fullWidth
+                className="mt-4"
+                loading={openingPortal}
+                onClick={handlePortal}
+              >
+                Apri portale pagamenti
+              </Button>
+            </>
+          ) : (
+            <p className="text-[12px] leading-relaxed text-ink-subtle">
+              Il billing gira in modalità locale: nessuna chiave Stripe è
+              configurata sul server. I cambi di piano vengono applicati
+              subito, senza un pagamento reale — utile per sviluppare e
+              provare le quote. Configurando Stripe, questa sezione userà il
+              portale pagamenti reale.
+            </p>
+          )}
+        </Card>
+      </div>
+
+      <Card padding="none" className="mt-4">
+        <div className="p-5 pb-0">
+          <CardHeader title="Storico fatture" />
+        </div>
+        {!billing ? (
+          <div className="space-y-3 p-5">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ) : billing.invoices.length === 0 ? (
+          <p className="px-5 pb-5 text-[13px] text-ink-muted">
+            Nessuna fattura ancora emessa.
+          </p>
+        ) : (
+          <Table
+            columns={[
+              {
+                key: 'number',
+                header: 'Numero',
+                render: (r) => <span className="font-semibold">{r.number}</span>,
+              },
+              { key: 'date', header: 'Data', render: (r) => formatDate(r.issuedAt) },
+              {
+                key: 'amount',
+                header: 'Importo',
+                render: (r) =>
+                  new Intl.NumberFormat('it-IT', { style: 'currency', currency: r.currency }).format(
+                    r.amountPaid / 100,
+                  ),
+              },
+              {
+                key: 'status',
+                header: 'Stato',
+                render: (r) => (
+                  <Badge tone={r.status === 'paid' ? 'green' : 'yellow'}>
+                    {STATUS_LABEL[r.status] ?? r.status}
+                  </Badge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: <span className="sr-only">Azioni</span>,
+                align: 'right',
+                render: (r) =>
+                  r.hostedInvoiceUrl ? (
+                    <a
+                      href={r.hostedInvoiceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[12px] font-semibold text-indigo-500 hover:bg-canvas"
+                    >
+                      <Download size={14} /> PDF
+                    </a>
+                  ) : null,
+              },
+            ]}
+            rows={billing.invoices}
+          />
+        )}
+      </Card>
+    </>
+  );
+}
+
+function Usage({
+  label,
+  used,
+  total,
+  format = (n: number) => n.toLocaleString('it-IT'),
+}: {
+  label: string;
+  used: number;
+  total: number | null;
+  format?: (n: number) => string;
+}) {
+  const pct = total ? Math.min(100, Math.round((used / total) * 100)) : 0;
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <span className="text-[13px] font-medium text-ink">{label}</span>
+        <span className="text-[12.5px] text-ink-muted">
+          {format(used)} / {total === null ? 'illimitato' : format(total)}
+        </span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-pill bg-canvas">
+        <div className="h-full rounded-pill bg-yellow-500" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 MB';
+  const mb = bytes / (1024 * 1024);
+  if (mb < 1024) return `${mb.toFixed(0)} MB`;
+  return `${(mb / 1024).toFixed(1)} GB`;
+}

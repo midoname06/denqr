@@ -1,0 +1,26 @@
+import { config as loadEnv } from 'dotenv';
+import { resolve } from 'node:path';
+import { z } from 'zod';
+
+loadEnv({ path: resolve(process.cwd(), '../../.env') });
+loadEnv({ path: resolve(process.cwd(), '.env') });
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(4001),
+  APP_URL: z.string().url().default('http://localhost:3000'),
+  REDIRECT_URL: z.string().url().default('http://localhost:4001'),
+  DATABASE_URL: z.string().min(1),
+  REDIS_URL: z.string().optional(),
+  ANALYTICS_SALT: z.string().min(16),
+  GEOIP_MMDB_PATH: z.string().optional(),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  console.error('\n❌ Configurazione non valida in apps/redirect:');
+  for (const issue of parsed.error.issues) console.error(`  • ${issue.path.join('.')}: ${issue.message}`);
+  process.exit(1);
+}
+
+export const config = parsed.data;

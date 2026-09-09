@@ -1,0 +1,30 @@
+{
+  "name": "qr-verify",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "setup:env": "node scripts/setup-env.mjs",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @qrv/db generate",
+    "db:migrate": "pnpm --filter @qrv/db migrate",
+    "db:push": "pnpm --filter @qrv/db push",
+    "db:seed": "pnpm --filter @qrv/db seed",
+    "db:studio": "pnpm --filter @qrv/db studio",
+    "db:reset": "pnpm --filter @qrv/db reset",
+    "services:up": "docker compose -f infra/docker-compose.yml up -d",
+    "services:down": "docker compose -f infra/docker-compose.yml down",
+    "stripe:bootstrap": "pnpm --filter @qrv/api stripe:bootstrap"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  }
+}

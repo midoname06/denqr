@@ -1,0 +1,461 @@
+import {
+  buildMatrix as coreBuildMatrix,
+  encodeQrContent,
+  parseDesign,
+  renderSvg,
+  type Rule,
+} from '@qrv/core';
+import type { QrDesign } from '@/types/qr';
+import type { SmartRuleDraft } from '@/components/qr/SmartUrlField';
+import { ApiError, REDIRECT_URL, api, apiBlob, saveBlob } from '@/lib/api';
+
+/**
+ * qrService — motore QR reale (`@qrv/core`) per l'anteprima istantanea,
+ * API reale (`apps/api`) per generazione, salvataggio ed export.
+ *
+ * La preview funziona SEMPRE, anche senza sessione e senza rete: incorpora
+ * lo stesso encoder usato dal server, quindi è un QR realmente scansionabile
+ * fin dal primo carattere digitato, non un pattern finto.
+ *
+ * La generazione "ufficiale" (persistita, con quota verificata) richiede
+ * un'organizzazione autenticata: un visitatore anonimo sulle pagine
+ * pubbliche ottiene comunque un QR generato e scaricabile, semplicemente
+ * non salvato nella dashboard — vedi `generateQr`.
+ */
+
+export interface GenerateQrInput {
+  typeId: string;
+  /** Valori del form specifici del tipo. */
+  data: Record<string, unknown>;
+  design: QrDesign;
+  /** QR dinamico (tracciabile) oppure statico. */
+  mode?: 'static' | 'dynamic';
+  name?: string;
+}
+
+export interface GeneratedQr {
+  id: string;
+  /** `null` per i QR generati senza sessione (non persistiti). */
+  persisted: boolean;
+  typeId: string;
+  name: string;
+  matrix: boolean[][];
+  design: QrDesign;
+  mode: 'static' | 'dynamic';
+  shortUrl: string;
+}
+
+/** I tipi dei mockup e quelli del registry server condividono quasi tutti gli id. */
+const TYPE_ID_ALIAS: Record<string, string> = { website: 'url', music: 'mp3', smarturl: 'url' };
+
+function toBackendTypeId(typeId: string): string {
+  return TYPE_ID_ALIAS[typeId] ?? typeId;
+}
+
+/** Campi del builder che sono metadati UI, non parte del payload del tipo. */
+const META_FIELDS = new Set(['mode', 'track', 'smartTipo', 'smartTimezone', 'smartRules']);
+
+/**
+ * Le bozze di `SmartUrlField` diventano `rules` vere per il motore in
+ * `packages/core/src/rules.ts` — già reale e già valutato a ogni scansione
+ * in `apps/redirect`, gli mancava solo un modo per essere compilato dal
+ * sito. La priorità segue l'ordine in cui l'utente ha aggiunto i blocchi:
+ * la prima regola che corrisponde vince.
+ *
+ * Una bozza incompleta viene semplicemente saltata: meglio un QR con meno
+ * regole di quelle disegnate che una regola storta che dirotta le
+ * scansioni dove non deve.
+ */
+function regoleSmartUrl(tipo: unknown, timezone: unknown, bozze: unknown): Rule[] | undefined {
+  if (!Array.isArray(bozze) || typeof tipo !== 'string') return undefined;
+  const regole: Rule[] = [];
+  const fuso = typeof timezone === 'string' && timezone.trim() ? timezone.trim() : undefined;
+
+  for (const bozza of bozze as SmartRuleDraft[]) {
+    if (!bozza?.url?.trim()) continue;
+    const url = bozza.url.trim();
+    const base = { priority: regole.length, match: 'all' as const, payload: { url } };
+
+    if (tipo === 'location' && bozza.paese?.trim()) {
+      /* Città facoltativa: con entrambe, devono valere tutte e due
+         (`match: 'all'`), così "IT + Milano" non scatta a Roma. */
+      const conditions: Rule['conditions'] = [
+        { field: 'country', operator: 'eq', value: bozza.paese.trim().toUpperCase() },
+      ];
+      if (bozza.citta?.trim()) {
+        conditions.push({ field: 'city', operator: 'eq', value: bozza.citta.trim() });
+      }
+      regole.push({ ...base, conditions });
+    } else if (tipo === 'language' && bozza.lingua?.trim()) {
+      regole.push({
+        ...base,
+        conditions: [{ field: 'language', operator: 'eq', value: bozza.lingua.trim().toLowerCase() }],
+      });
+    } else if (tipo === 'time' && bozza.daOra && bozza.aOra && bozza.aOra > bozza.daOra) {
+      regole.push({
+        ...base,
+        timezone: fuso,
+        conditions: [{ field: 'time', operator: 'between', value: [bozza.daOra, bozza.aOra] }],
+      });
+    } else if (tipo === 'scans' && Number(bozza.scansioni) > 0) {
+      regole.push({
+        ...base,
+        conditions: [{ field: 'scans', operator: 'gte', value: Number(bozza.scansioni) }],
+      });
+    } else if (
+      tipo === 'geofence' &&
+      typeof bozza.lat === 'number' &&
+      typeof bozza.lng === 'number' &&
+      Number(bozza.raggio) > 0
+    ) {
+      regole.push({
+        ...base,
+        conditions: [
+          {
+            field: 'geo',
+            operator: 'within',
+            value: [bozza.lat, bozza.lng, Number(bozza.raggio)],
+          },
+        ],
+      });
+    }
+  }
+
+  /* Le soglie di scansione vanno controllate dalla più alta alla più bassa:
+     con "≥100" prima di "≥500", a 600 scansioni vincerebbe sempre la prima. */
+  if (tipo === 'scans') {
+    regole.sort((a, b) => Number(b.conditions[0]!.value) - Number(a.conditions[0]!.value));
+    regole.forEach((r, i) => {
+      r.priority = i;
+    });
+  }
+
+  return regole.length > 0 ? regole : undefined;
+}
+
+function splitFormData(data: Record<string, unknown>) {
+  const payload: Record<string, unknown> = {};
+  let mode: 'static' | 'dynamic' | undefined;
+  let password: string | undefined;
+  let smartTipo: unknown;
+  let smartTimezone: unknown;
+  let smartRules: unknown;
+
+  for (const [key, value] of Object.entries(data)) {
+    if (key === 'mode' && (value === 'static' || value === 'dynamic')) {
+      mode = value;
+      continue;
+    }
+    if (key === 'password' && typeof value === 'string' && value.trim()) {
+      password = value.trim();
+      continue;
+    }
+    if (key === 'smartTipo') {
+      smartTipo = value;
+      continue;
+    }
+    if (key === 'smartTimezone') {
+      smartTimezone = value;
+      continue;
+    }
+    if (key === 'smartRules') {
+      smartRules = value;
+      continue;
+    }
+    if (META_FIELDS.has(key)) continue;
+    payload[key] = value;
+  }
+
+  return {
+    payload,
+    mode,
+    password,
+    rules: regoleSmartUrl(smartTipo, smartTimezone, smartRules),
+  };
+}
+
+/**
+ * Il form vCard espone un campo per social (linkedin, instagram, whatsapp,
+ * twitter), ma lo schema reale (`packages/core`) si aspetta un array
+ * `social: [{ label, url }]` — senza questa conversione i link social
+ * venivano inviati come chiavi sconosciute e Zod le scartava in silenzio,
+ * mai finite nel vCard scaricato.
+ */
+const VCARD_SOCIAL_LABELS: Record<string, string> = {
+  linkedin: 'LinkedIn',
+  instagram: 'Instagram',
+  whatsapp: 'WhatsApp',
+  twitter: 'X (Twitter)',
+};
+
+function withVcardSocialLinks(
+  backendType: string,
+  payload: Record<string, unknown>,
+): Record<string, unknown> {
+  if (backendType !== 'vcard') return payload;
+
+  const rest = { ...payload };
+  const social: { label: string; url: string }[] = [];
+  for (const key of Object.keys(VCARD_SOCIAL_LABELS)) {
+    const value = rest[key];
+    delete rest[key];
+    if (typeof value === 'string' && value.trim()) {
+      social.push({ label: VCARD_SOCIAL_LABELS[key]!, url: value.trim() });
+    }
+  }
+  return social.length > 0 ? { ...rest, social } : rest;
+}
+
+/** Serializza i dati del form in una stringa stabile per l'anteprima live. */
+export function payloadOf(input: Pick<GenerateQrInput, 'typeId' | 'data'>): string {
+  const { payload } = splitFormData(input.data);
+  const entries = Object.entries(payload)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${String(v)}`);
+  return entries.length > 0 ? entries.join('&') : 'denqr';
+}
+
+/**
+ * Matrice reale per l'anteprima: qualunque stringa produce un QR valido, a
+ * differenza della generazione ufficiale non applica alcuna validazione di
+ * schema (serve solo a mostrare qualcosa mentre l'utente digita).
+ */
+export function buildMatrix(payload: string): boolean[][] {
+  try {
+    return coreBuildMatrix(payload || 'denqr', 'medium').cells;
+  } catch {
+    return coreBuildMatrix('denqr', 'medium').cells;
+  }
+}
+
+interface ApiQr {
+  id: string;
+  name: string;
+  type: string;
+  mode: 'static' | 'dynamic';
+  shortCode: string | null;
+  shortUrl: string | null;
+  payload: unknown;
+}
+
+/**
+ * Genera un QR Code.
+ *
+ * - **Con sessione**: `POST /api/v1/qr` — validato, persistito, soggetto a
+ *   quota di piano. Errori reali (`QUOTA_EXCEEDED`, campi non validi…)
+ *   vengono rilanciati così come arrivano dall'API.
+ * - **Senza sessione** (pagine pubbliche, visitatore anonimo): generazione
+ *   locale con lo stesso encoder — il QR è reale e scaricabile, solo non
+ *   salvato. Nessun errore per l'utente anonimo: è il comportamento
+ *   previsto, non un fallback silenzioso di un guasto.
+ */
+export async function generateQr(input: GenerateQrInput): Promise<GeneratedQr> {
+  const { payload: rawPayload, mode: dataMode, rules } = splitFormData(input.data);
+  const mode = input.mode ?? dataMode ?? 'static';
+  const name = input.name?.trim() || 'QR Code senza nome';
+  const backendType = toBackendTypeId(input.typeId);
+  const payload = withVcardSocialLinks(backendType, rawPayload);
+
+  try {
+    const res = await api<{ qr: ApiQr }>('/api/v1/qr', {
+      method: 'POST',
+      body: { name, type: backendType, mode, payload, design: input.design, rules },
+    });
+
+    const content = encodeQrContent({
+      typeId: res.qr.type,
+      mode: res.qr.mode,
+      payload: res.qr.payload,
+      shortCode: res.qr.shortCode,
+      redirectBaseUrl: REDIRECT_URL,
+    });
+
+    return {
+      id: res.qr.id,
+      persisted: true,
+      typeId: input.typeId,
+      name: res.qr.name,
+      matrix: buildMatrix(content),
+      design: input.design,
+      mode: res.qr.mode,
+      shortUrl: res.qr.shortUrl ?? '',
+    };
+  } catch (error) {
+    // Un visitatore senza sessione non deve vedere un errore per questo:
+    // la generazione locale è il comportamento atteso, non un ripiego.
+    if (error instanceof ApiError && error.code === 'UNAUTHENTICATED') {
+      return generateLocalQr(backendType, input.typeId, name, mode, payload, input.design);
+    }
+
+    /* Server irraggiungibile (`fetch` fallisce prima di avere una risposta,
+       quindi non è un `ApiError`). Un QR **statico** non ha bisogno del
+       server: il contenuto è il dato stesso e a disegnarlo è il renderer
+       locale — l'unica cosa che si perde è il salvataggio in dashboard, e
+       `persisted: false` lo dice già. Bloccarlo sarebbe una dipendenza
+       inventata: prima l'utente restava fermo davanti a "Generazione non
+       riuscita" pur avendo tutto il necessario in mano.
+
+       Il **dinamico** invece il server ce l'ha per forza: è un link nostro
+       con uno shortCode reale. Lì l'errore va mostrato, altrimenti si torna
+       a consegnare un codice statico travestito da dinamico. */
+    if (!(error instanceof ApiError) && mode === 'static') {
+      return generateLocalQr(backendType, input.typeId, name, mode, payload, input.design);
+    }
+
+    throw error;
+  }
+}
+
+function generateLocalQr(
+  backendType: string,
+  typeId: string,
+  name: string,
+  mode: 'static' | 'dynamic',
+  payload: Record<string, unknown>,
+  design: QrDesign,
+): GeneratedQr {
+  let content: string;
+  try {
+    content = encodeQrContent({
+      typeId: backendType,
+      mode: 'static', // senza sessione non esiste uno shortCode reale
+      payload,
+      redirectBaseUrl: REDIRECT_URL,
+    });
+  } catch {
+    content = payloadOf({ typeId, data: payload });
+  }
+
+  return {
+    id: `local_${Date.now().toString(36)}`,
+    persisted: false,
+    typeId,
+    name,
+    matrix: buildMatrix(content),
+    design,
+    mode,
+    shortUrl: '',
+  };
+}
+
+export type DownloadFormat = 'png' | 'svg' | 'pdf' | 'eps';
+
+/**
+ * Scarica il QR Code nel browser.
+ *
+ * - **Persistito**: file generato dal server (`GET /qr/:id/export`) — la
+ *   stessa pipeline usata per PNG/SVG/PDF reali.
+ * - **Non persistito** (anonimo): SVG generato al volo lato client con lo
+ *   stesso renderer del server; PNG ottenuto rasterizzando quell'SVG su
+ *   `<canvas>`, nel browser. PDF non è disponibile senza un account: non
+ *   vale la pena imbarcare una libreria PDF lato client solo per questo.
+ */
+/**
+ * Allinea il disegno salvato sul server a quello che l'utente vede.
+ *
+ * Il disegno viaggia col `POST /qr` solo al momento della generazione: tutto
+ * quello che si personalizza dopo (logo, colori, occhi, cornice) restava nel
+ * browser e basta. L'export però lo disegna il server, che quindi produceva
+ * il codice *com'era alla generazione* — file senza logo e senza nessuna
+ * delle scelte fatte al passo "Personalizza". Prima di esportare, quindi, si
+ * manda su il disegno corrente.
+ */
+async function allineaDesign(qrId: string, design: QrDesign): Promise<void> {
+  await api(`/api/v1/qr/${qrId}/design`, { method: 'PATCH', body: design });
+}
+
+export async function downloadQr(
+  qr: GeneratedQr,
+  format: DownloadFormat,
+): Promise<{ ok: true; fileName: string }> {
+  const fileName = `${slugify(qr.name)}.${format}`;
+
+  if (qr.persisted) {
+    await allineaDesign(qr.id, qr.design);
+    const { blob, fileName: serverName } = await apiBlob(`/api/v1/qr/${qr.id}/export`, {
+      query: { format },
+    });
+    saveBlob(blob, serverName ?? fileName);
+    return { ok: true, fileName: serverName ?? fileName };
+  }
+
+  if (format === 'pdf' || format === 'eps') {
+    throw new ApiError(
+      'FEATURE_NOT_AVAILABLE',
+      'Accedi per scaricare in PDF ed EPS e salvare i tuoi QR Code.',
+      403,
+    );
+  }
+
+  const svg = matrixToSvg(qr);
+
+  if (format === 'svg') {
+    saveBlob(new Blob([svg], { type: 'image/svg+xml' }), fileName);
+    return { ok: true, fileName };
+  }
+
+  const pngBlob = await svgToPng(svg, 1024);
+  saveBlob(pngBlob, fileName);
+  return { ok: true, fileName };
+}
+
+function matrixToSvg(qr: GeneratedQr): string {
+  /* La matrice è già quella giusta: l'ha costruita `generateQr` con il
+     contenuto reale. Prima qui si ricostruiva da `data: {}` — cioè da un
+     payload vuoto, con ripiego sulla stringa 'denqr' — quindi il file
+     scaricato conteneva un codice che non portava alla destinazione
+     dell'utente: si scaricava un QR che non funzionava. */
+  const design = parseDesign(qr.design);
+  return renderSvg(
+    { cells: qr.matrix, size: qr.matrix.length, version: 0 },
+    design,
+    { idPrefix: qr.id },
+  );
+}
+
+/** Rasterizza un SVG su canvas: unico modo per ottenere un PNG nel browser. */
+function svgToPng(svg: string, size: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const svgBlob = new Blob([svg], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        reject(new Error('Canvas non disponibile'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Conversione in PNG non riuscita'));
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Impossibile caricare l’SVG per la conversione'));
+    };
+    img.src = url;
+  });
+}
+
+function slugify(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'qr-code'
+  );
+}
+
+export { ApiError };

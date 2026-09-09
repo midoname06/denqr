@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "denqr-api",
+  "main": "worker.ts",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Il container va costruito dal Dockerfile in questa stessa cartella.
+  // La build context deve però essere la radice del monorepo (i pacchetti
+  // @qrv/* servono a runtime) — verifica che il tuo comando di deploy usi
+  // `--build-context` o esegui `wrangler deploy` dalla radice del repo
+  // passando `--config apps/api/wrangler.jsonc`.
+  "containers": [
+    {
+      "class_name": "ApiContainer",
+      "image": "./Dockerfile",
+      "max_instances": 1,
+      "instance_type": "basic"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "API_CONTAINER", "class_name": "ApiContainer" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ApiContainer"] }]
+}

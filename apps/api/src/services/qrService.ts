@@ -1,0 +1,381 @@
+import argon2 from 'argon2';
+import {
+  AppError,
+  DEFAULT_DESIGN,
+  ErrorCode,
+  assertModeSupported,
+  buildMatrix,
+  encodeQrContent,
+  generateShortCode,
+  getPlugin,
+  parseDesign,
+  parsePayload,
+  renderSvg,
+  rulesSchema,
+  validateDesign,
+  type QrDesign,
+} from '@qrv/core';
+import { prisma, type Prisma } from '@qrv/db';
+import { config } from '../config.js';
+import { QR_INVALIDATE_CHANNEL, cache, qrCacheKey } from '../adapters/cache.js';
+import type { RequestContext } from '../lib/context.js';
+import { AuditAction, audit } from '../lib/audit.js';
+
+/**
+ * Logica di dominio dei QR Code. Le rotte restano sottili: qui stanno le
+ * regole (quote, modalità supportate, storico delle destinazioni, cache).
+ */
+
+export interface CreateQrInput {
+  name: string;
+  type: string;
+  mode: 'static' | 'dynamic';
+  payload: unknown;
+  design?: unknown;
+  folderId?: string | null;
+  campaignId?: string | null;
+  password?: string | null;
+  startsAt?: string | null;
+  expiresAt?: string | null;
+  maxScans?: number | null;
+  utm?: Record<string, string> | null;
+  rules?: unknown;
+}
+
+/** Genera uno short code garantito univoco. */
+async function allocateShortCode(): Promise<string> {
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const code = generateShortCode(attempt < 8 ? 7 : 9);
+    const taken = await prisma.qrCode.findUnique({ where: { shortCode: code } });
+    if (!taken) return code;
+  }
+  throw new AppError(ErrorCode.INTERNAL, 'Impossibile generare uno short code univoco');
+}
+
+/** Rimuove la configurazione dalla cache dei nodi di redirect. */
+export async function invalidateQrCache(shortCode: string | null): Promise<void> {
+  if (!shortCode) return;
+  await cache.del(qrCacheKey(shortCode));
+  await cache.publish(QR_INVALIDATE_CHANNEL, shortCode);
+}
+
+/**
+ * Verifica che le funzioni richieste siano incluse nel piano.
+ * Tutto passa dall'EntitlementService: nessun controllo sul codice del piano.
+ */
+function assertOptionsAllowed(context: RequestContext, input: Partial<CreateQrInput>): void {
+  const { entitlements } = context;
+  if (input.password) entitlements.assertFeature('password_protection');
+  if (input.expiresAt || input.startsAt) entitlements.assertFeature('expiration');
+  if (input.utm && Object.keys(input.utm).length > 0) entitlements.assertFeature('utm');
+  if (Array.isArray(input.rules) && input.rules.length > 0) {
+    entitlements.assertFeature('smart_url');
+  }
+}
+
+export async function createQr(context: RequestContext, input: CreateQrInput) {
+  const plugin = getPlugin(input.type);
+  assertModeSupported(plugin.id, input.mode);
+
+  // Il payload viene validato dallo schema del tipo prima di toccare il DB.
+  const payload = parsePayload(plugin.id, input.payload);
+
+  if (input.mode === 'dynamic') {
+    context.entitlements.assertQuota('dynamic_qr_limit');
+  }
+  assertOptionsAllowed(context, input);
+
+  const design = parseDesign({ ...DEFAULT_DESIGN, ...(input.design ?? {}) });
+  const rules = input.rules ? rulesSchema.parse(input.rules) : null;
+
+  const shortCode = input.mode === 'dynamic' ? await allocateShortCode() : null;
+
+  // Prima di salvare verifichiamo che il codice sia davvero generabile.
+  const content = encodeQrContent({
+    typeId: plugin.id,
+    mode: input.mode,
+    payload,
+    shortCode,
+    redirectBaseUrl: config.REDIRECT_URL,
+  });
+  const matrix = buildMatrix(content, design.errorCorrection);
+  const check = validateDesign(design, matrix);
+  if (!check.ok) {
+    throw new AppError(
+      ErrorCode.QR_UNREADABLE_DESIGN,
+      'Il design scelto rende il QR Code illeggibile',
+      { details: { issues: check.issues } },
+    );
+  }
+
+  const qr = await prisma.qrCode.create({
+    data: {
+      orgId: context.orgId,
+      name: input.name.trim(),
+      type: plugin.id,
+      mode: input.mode,
+      shortCode,
+      folderId: input.folderId ?? null,
+      campaignId: input.campaignId ?? null,
+      passwordHash: input.password ? await argon2.hash(input.password) : null,
+      startsAt: input.startsAt ? new Date(input.startsAt) : null,
+      expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+      maxScans: input.maxScans ?? null,
+      utm: (input.utm ?? undefined) as Prisma.InputJsonValue | undefined,
+      createdBy: context.userId,
+      destinations: {
+        create: {
+          orgId: context.orgId,
+          payload: payload as Prisma.InputJsonValue,
+          rules: (rules ?? undefined) as Prisma.InputJsonValue | undefined,
+          isActive: true,
+          createdBy: context.userId,
+        },
+      },
+      design: {
+        create: { orgId: context.orgId, design: design as unknown as Prisma.InputJsonValue },
+      },
+    },
+    include: { destinations: { where: { isActive: true } }, design: true },
+  });
+
+  await audit({
+    orgId: context.orgId,
+    userId: context.userId,
+    action: AuditAction.QR_CREATED,
+    targetType: 'qr',
+    targetId: qr.id,
+    metadata: { type: plugin.id, mode: input.mode },
+  });
+
+  return { qr, warnings: check.issues };
+}
+
+/**
+ * Cambia la destinazione di un QR dinamico.
+ * Non sovrascrive: disattiva la riga corrente e ne crea una nuova, così lo
+ * storico resta completo e l'audit è verificabile.
+ */
+export async function changeDestination(
+  context: RequestContext,
+  qrId: string,
+  payload: unknown,
+  rules?: unknown,
+) {
+  const qr = await context.db.qrCode.findFirst({
+    where: { id: qrId },
+    include: { destinations: { where: { isActive: true } } },
+  });
+  if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+  if (qr.mode === 'static') {
+    throw new AppError(
+      ErrorCode.QR_STATIC_NOT_EDITABLE,
+      'Un QR statico contiene i dati nel codice stesso: per cambiarli devi generarne uno nuovo.',
+    );
+  }
+
+  const parsed = parsePayload(qr.type, payload);
+  const parsedRules = rules ? rulesSchema.parse(rules) : null;
+  if (parsedRules && parsedRules.length > 0) {
+    context.entitlements.assertFeature('smart_url');
+  }
+
+  await prisma.$transaction([
+    prisma.qrDestination.updateMany({
+      where: { qrId: qr.id, orgId: context.orgId, isActive: true },
+      data: { isActive: false },
+    }),
+    prisma.qrDestination.create({
+      data: {
+        qrId: qr.id,
+        orgId: context.orgId,
+        payload: parsed as Prisma.InputJsonValue,
+        rules: (parsedRules ?? undefined) as Prisma.InputJsonValue | undefined,
+        isActive: true,
+        createdBy: context.userId,
+      },
+    }),
+    prisma.qrCode.update({ where: { id: qr.id }, data: { updatedAt: new Date() } }),
+  ]);
+
+  await invalidateQrCache(qr.shortCode);
+
+  await audit({
+    orgId: context.orgId,
+    userId: context.userId,
+    action: AuditAction.QR_DESTINATION_CHANGED,
+    targetType: 'qr',
+    targetId: qr.id,
+    metadata: { previous: qr.destinations[0]?.payload ?? null },
+  });
+
+  return prisma.qrCode.findUniqueOrThrow({
+    where: { id: qr.id },
+    include: { destinations: { where: { isActive: true } }, design: true },
+  });
+}
+
+export async function updateDesign(
+  context: RequestContext,
+  qrId: string,
+  designInput: unknown,
+) {
+  const qr = await context.db.qrCode.findFirst({ where: { id: qrId } });
+  if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+  const design = parseDesign(designInput);
+  const content = await buildContentFor(qr.id);
+  const matrix = buildMatrix(content, design.errorCorrection);
+  const check = validateDesign(design, matrix);
+  if (!check.ok) {
+    throw new AppError(
+      ErrorCode.QR_UNREADABLE_DESIGN,
+      'Il design scelto rende il QR Code illeggibile',
+      { details: { issues: check.issues } },
+    );
+  }
+
+  await prisma.qrDesign.upsert({
+    where: { qrId: qr.id },
+    create: {
+      qrId: qr.id,
+      orgId: context.orgId,
+      design: design as unknown as Prisma.InputJsonValue,
+    },
+    update: { design: design as unknown as Prisma.InputJsonValue },
+  });
+
+  await audit({
+    orgId: context.orgId,
+    userId: context.userId,
+    action: AuditAction.QR_DESIGN_CHANGED,
+    targetType: 'qr',
+    targetId: qr.id,
+  });
+
+  return { design, warnings: check.issues };
+}
+
+/** Contenuto codificato nel QR (short URL per i dinamici). */
+export async function buildContentFor(qrId: string): Promise<string> {
+  const qr = await prisma.qrCode.findUniqueOrThrow({
+    where: { id: qrId },
+    include: { destinations: { where: { isActive: true }, take: 1 } },
+  });
+
+  return encodeQrContent({
+    typeId: qr.type,
+    mode: qr.mode,
+    payload: qr.destinations[0]?.payload ?? {},
+    shortCode: qr.shortCode,
+    redirectBaseUrl: config.REDIRECT_URL,
+  });
+}
+
+/** SVG pronto per l'export o l'anteprima. */
+export async function renderQr(qrId: string, overrides?: Partial<QrDesign>) {
+  const [content, record] = await Promise.all([
+    buildContentFor(qrId),
+    prisma.qrDesign.findUnique({ where: { qrId } }),
+  ]);
+
+  const design = parseDesign({ ...(record?.design as object | undefined), ...overrides });
+  const matrix = buildMatrix(content, design.errorCorrection);
+  return {
+    svg: renderSvg(matrix, design, { idPrefix: qrId.slice(-8) }),
+    design,
+    matrix,
+    content,
+  };
+}
+
+export async function archiveQr(context: RequestContext, qrId: string) {
+  const qr = await context.db.qrCode.findFirst({ where: { id: qrId } });
+  if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+  await prisma.qrCode.update({
+    where: { id: qr.id },
+    data: { status: 'archived', archivedAt: new Date() },
+  });
+  await invalidateQrCache(qr.shortCode);
+
+  await audit({
+    orgId: context.orgId,
+    userId: context.userId,
+    action: AuditAction.QR_ARCHIVED,
+    targetType: 'qr',
+    targetId: qr.id,
+  });
+}
+
+export async function deleteQr(context: RequestContext, qrId: string) {
+  const qr = await context.db.qrCode.findFirst({ where: { id: qrId } });
+  if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+  // La cancellazione elimina anche eventi e destinazioni (onDelete: Cascade).
+  await prisma.qrCode.delete({ where: { id: qr.id } });
+  await invalidateQrCache(qr.shortCode);
+
+  await audit({
+    orgId: context.orgId,
+    userId: context.userId,
+    action: AuditAction.QR_DELETED,
+    targetType: 'qr',
+    targetId: qr.id,
+    metadata: { name: qr.name, type: qr.type },
+  });
+}
+
+export async function duplicateQr(context: RequestContext, qrId: string) {
+  const source = await context.db.qrCode.findFirst({
+    where: { id: qrId },
+    include: { destinations: { where: { isActive: true }, take: 1 }, design: true },
+  });
+  if (!source) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+
+  if (source.mode === 'dynamic') {
+    context.entitlements.assertQuota('dynamic_qr_limit');
+  }
+
+  const copy = await prisma.qrCode.create({
+    data: {
+      orgId: context.orgId,
+      name: `${source.name} (copia)`,
+      type: source.type,
+      mode: source.mode,
+      shortCode: source.mode === 'dynamic' ? await allocateShortCode() : null,
+      folderId: source.folderId,
+      campaignId: source.campaignId,
+      utm: (source.utm ?? undefined) as Prisma.InputJsonValue | undefined,
+      createdBy: context.userId,
+      destinations: {
+        create: {
+          orgId: context.orgId,
+          payload: (source.destinations[0]?.payload ?? {}) as Prisma.InputJsonValue,
+          rules: (source.destinations[0]?.rules ?? undefined) as Prisma.InputJsonValue | undefined,
+          isActive: true,
+          createdBy: context.userId,
+        },
+      },
+      design: {
+        create: {
+          orgId: context.orgId,
+          design: (source.design?.design ?? DEFAULT_DESIGN) as Prisma.InputJsonValue,
+        },
+      },
+    },
+    include: { destinations: { where: { isActive: true } }, design: true },
+  });
+
+  await audit({
+    orgId: context.orgId,
+    userId: context.userId,
+    action: AuditAction.QR_DUPLICATED,
+    targetType: 'qr',
+    targetId: copy.id,
+    metadata: { sourceId: source.id },
+  });
+
+  return copy;
+}

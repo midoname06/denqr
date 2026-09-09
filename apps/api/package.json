@@ -1,0 +1,50 @@
+{
+  "name": "@qrv/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "stripe:bootstrap": "tsx src/scripts/bootstrap-stripe.ts",
+    "cf:deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.717.0",
+    "@aws-sdk/s3-request-presigner": "^3.717.0",
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^10.0.2",
+    "@fastify/helmet": "^13.0.1",
+    "@fastify/multipart": "^9.0.2",
+    "@fastify/rate-limit": "^10.2.1",
+    "@fastify/swagger": "^9.4.0",
+    "@fastify/swagger-ui": "^5.2.0",
+    "@qrv/cache": "workspace:*",
+    "@qrv/core": "workspace:*",
+    "@qrv/db": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2",
+    "argon2": "^0.41.1",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.0",
+    "fastify-type-provider-zod": "^4.0.2",
+    "nodemailer": "^6.9.16",
+    "pdf-lib": "^1.17.1",
+    "stripe": "^17.5.0",
+    "ua-parser-js": "^2.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@cloudflare/containers": "^0.0.29",
+    "@qrv/config": "workspace:*",
+    "@types/node": "^22.10.2",
+    "@types/nodemailer": "^6.4.17",
+    "simple-icons": "^16.29.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8",
+    "wrangler": "^4.125.0"
+  }
+}

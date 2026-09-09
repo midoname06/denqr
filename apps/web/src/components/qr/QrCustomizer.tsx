@@ -1,0 +1,1094 @@
+'use client';
+
+import { useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+  ChevronRight,
+  Frame,
+  Grid2x2,
+  Image as ImageIcon,
+  Info,
+  LayoutGrid,
+  Palette,
+  ScanEye,
+  X,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { EyeStyle, FrameStyle, PatternStyle, QrDesign } from '@/types/qr';
+import { Input, Select } from '@/components/ui/Field';
+import { FileDrop } from '@/components/ui/FileDrop';
+import { Checkbox } from '@/components/ui/RadioCard';
+import { BRAND_LOGOS } from '@/mock/brandLogos';
+import { QrPreview } from './QrPreview';
+import { cn } from '@/utils/cn';
+import { frameBox, renderEyeSvg } from '@qrv/core';
+import { buildMatrix } from '@/services/qrService';
+
+/** Payload fisso per le anteprime delle opzioni: conta solo la forma, non il contenuto. */
+const SAMPLE_PAYLOAD = 'denqr';
+
+/* -------------------------------------------------------------------------
+   Pannello "PERSONALIZZA IL TUO QR CODE".
+   Nei mockup è una lista di righe con icona colorata, etichetta e chevron:
+   Colori · Logo · Forma · Occhi · Cornice · Aggiungi CTA.
+   Ogni riga apre il proprio pannello di controlli.
+   ------------------------------------------------------------------------- */
+
+type PanelId = 'colors' | 'logo' | 'pattern' | 'eyes' | 'frame' | 'templates';
+
+/** Logo ufficiale di un marchio, per i modelli pronti. */
+function logoDi(id: string): string | null {
+  return BRAND_LOGOS.find((b) => b.id === id)?.src ?? null;
+}
+
+/**
+ * Combinazioni pronte: applicano in un colpo forma, occhi, colori, logo e
+ * cornice. Sono nostre, costruite sul renderer reale come tutto il resto —
+ * non sono immagini: la miniatura è già il codice che otterrai.
+ *
+ * Sono quasi tutte a cornice piena e colorata perché è quello che le rende
+ * leggibili in griglia: una miniatura di soli moduli neri, a 90px, diventa
+ * una macchia grigia indistinguibile dalle altre.
+ */
+const TEMPLATES: { id: string; label: string; design: Partial<QrDesign> }[] = [
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#C13584', gradient: '#F77737', gradientDirection: 'linear', eyeColor: '#833AB4', logo: logoDi('instagram'), frame: 'card', frameColor: '#C13584', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'tiktok',
+    label: 'TikTok',
+    design: { pattern: 'square', eyeStyle: 'rounded-lg-square', foreground: '#111111', gradient: null, eyeColor: '#25F4EE', logo: logoDi('tiktok'), frame: 'top', frameColor: '#111111', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'facebook',
+    label: 'Facebook',
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#0866FF', gradient: null, eyeColor: null, logo: logoDi('facebook'), frame: 'card', frameColor: '#0866FF', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'youtube',
+    label: 'YouTube',
+    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#FF0000', gradient: null, eyeColor: '#111111', logo: logoDi('youtube'), frame: 'card', frameColor: '#FF0000', frameText: 'GUARDA' },
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#128C7E', gradient: '#25D366', gradientDirection: 'linear', eyeColor: null, logo: logoDi('whatsapp'), frame: 'card', frameColor: '#25D366', frameText: 'SCRIVICI' },
+  },
+  {
+    id: 'spotify',
+    label: 'Spotify',
+    design: { pattern: 'pixel', eyeStyle: 'rounded', foreground: '#191414', gradient: null, eyeColor: '#1DB954', logo: logoDi('spotify'), frame: 'card', frameColor: '#191414', frameText: 'PLAYLIST' },
+  },
+  {
+    id: 'telegram',
+    label: 'Telegram',
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg-dot', foreground: '#26A5E4', gradient: null, eyeColor: null, logo: logoDi('telegram'), frame: 'card', frameColor: '#26A5E4', frameText: 'UNISCITI' },
+  },
+  {
+    id: 'x',
+    label: 'X',
+    design: { pattern: 'square', eyeStyle: 'square-dot', foreground: '#000000', gradient: null, eyeColor: null, logo: logoDi('x'), frame: 'card', frameColor: '#000000', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'pinterest',
+    label: 'Pinterest',
+    design: { pattern: 'dots', eyeStyle: 'circle-square', foreground: '#BD081C', gradient: null, eyeColor: null, logo: logoDi('pinterest'), frame: 'card', frameColor: '#BD081C', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'discord',
+    label: 'Discord',
+    design: { pattern: 'floral', eyeStyle: 'leaf', foreground: '#5865F2', gradient: null, eyeColor: null, logo: logoDi('discord'), frame: 'card', frameColor: '#5865F2', frameText: 'ENTRA' },
+  },
+  {
+    id: 'twitch',
+    label: 'Twitch',
+    design: { pattern: 'bars', eyeStyle: 'rounded-lg', foreground: '#9146FF', gradient: null, eyeColor: null, logo: logoDi('twitch'), frame: 'card', frameColor: '#9146FF', frameText: 'LIVE' },
+  },
+  {
+    id: 'reddit',
+    label: 'Reddit',
+    design: { pattern: 'diamond', eyeStyle: 'star', foreground: '#FF4500', gradient: null, eyeColor: '#111111', logo: logoDi('reddit'), frame: 'card', frameColor: '#FF4500', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'email',
+    label: 'Email',
+    design: { pattern: 'square', eyeStyle: 'rounded', foreground: '#EA4335', gradient: null, eyeColor: null, logo: logoDi('gmail'), frame: 'card', frameColor: '#EA4335', frameText: 'SCRIVICI' },
+  },
+  {
+    id: 'mappa',
+    label: 'Mappa',
+    design: { pattern: 'classy', eyeStyle: 'drop', foreground: '#1A73E8', gradient: null, eyeColor: '#EA4335', logo: logoDi('googlemaps'), frame: 'card', frameColor: '#1A73E8', frameText: 'TROVACI' },
+  },
+  {
+    id: 'app-store',
+    label: 'App Store',
+    design: { pattern: 'maze', eyeStyle: 'rounded', foreground: '#0D96F6', gradient: null, eyeColor: null, logo: logoDi('appstore'), frame: 'card', frameColor: '#0D96F6', frameText: 'SCARICA' },
+  },
+  {
+    id: 'google-play',
+    label: 'Google Play',
+    design: { pattern: 'pixel', eyeStyle: 'rounded-lg', foreground: '#01875F', gradient: null, eyeColor: null, logo: logoDi('googleplay'), frame: 'card', frameColor: '#01875F', frameText: 'SCARICA' },
+  },
+  {
+    id: 'paypal',
+    label: 'PayPal',
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#003087', gradient: '#009CDE', gradientDirection: 'linear', eyeColor: null, logo: logoDi('paypal'), frame: 'card', frameColor: '#003087', frameText: 'PAGA' },
+  },
+  {
+    id: 'yelp',
+    label: 'Recensioni',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#FF1A1A', gradient: null, eyeColor: null, logo: logoDi('yelp'), frame: 'card', frameColor: '#FF1A1A', frameText: 'RECENSISCI' },
+  },
+  {
+    id: 'notte',
+    label: 'Notte',
+    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#0C1B29', gradient: null, eyeColor: '#3D5DF9', logo: null, frame: 'card', frameColor: '#3D5DF9', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'tramonto',
+    label: 'Tramonto',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#FD292C', gradient: '#FDB312', gradientDirection: 'linear', eyeColor: null, logo: null, frame: 'card', frameColor: '#FD292C', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'foresta',
+    label: 'Foresta',
+    design: { pattern: 'floral', eyeStyle: 'leaf', foreground: '#15803D', gradient: null, eyeColor: null, logo: null, frame: 'outline-bottom', frameColor: '#15803D', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'solare',
+    label: 'Solare',
+    design: { pattern: 'bars', eyeStyle: 'rounded-lg', foreground: '#0C1B29', gradient: null, eyeColor: '#FDB312', logo: null, frame: 'card', frameColor: '#FDB312', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'neon',
+    label: 'Neon',
+    design: { pattern: 'stars', eyeStyle: 'dotted', foreground: '#7C3AED', gradient: '#E1306C', gradientDirection: 'radial', eyeColor: null, logo: null, frame: 'card', frameColor: '#7C3AED', frameText: 'SCANSIONA' },
+  },
+];
+
+/** Design neutro applicato dalla casella "×" della griglia modelli. */
+const NESSUN_MODELLO: Partial<QrDesign> = {
+  pattern: 'square',
+  eyeStyle: 'square',
+  foreground: '#0C1B29',
+  gradient: null,
+  eyeColor: null,
+  logo: null,
+  frame: 'none',
+};
+
+/** Ordine ed etichette dei tab come nel mockup "Personalizza". */
+const ROWS: {
+  id: PanelId;
+  label: string;
+  icon: LucideIcon;
+  color: string;
+  /** Riga informativa mostrata sotto i tab. */
+  hint: string;
+}[] = [
+  {
+    id: 'pattern',
+    label: 'Modello',
+    icon: Grid2x2,
+    color: '#7C3AED',
+    hint: 'Scegli la forma dei moduli. Il resto del disegno (occhi, colori, logo, cornice) si personalizza dai tab qui accanto.',
+  },
+  {
+    id: 'eyes',
+    label: 'Occhi',
+    icon: ScanEye,
+    color: '#D946EF',
+    hint: 'Gli occhi sono i tre quadrati agli angoli: sono quelli che lo scanner cerca per primi.',
+  },
+  {
+    id: 'logo',
+    label: 'Logo',
+    icon: ImageIcon,
+    color: '#22C55E',
+    hint: 'Aggiungi il tuo logo al centro del codice. Resta leggibile grazie alla correzione d’errore.',
+  },
+  {
+    id: 'colors',
+    label: 'Colori',
+    icon: Palette,
+    color: '#3B82F6',
+    hint: 'Usa i colori del tuo brand. Mantieni un buon contrasto con lo sfondo, o il codice non si legge.',
+  },
+  {
+    id: 'frame',
+    label: 'Cornice',
+    icon: Frame,
+    color: '#6366F1',
+    hint: 'Una cornice con un invito all’azione aiuta le persone a capire che il codice va scansionato.',
+  },
+  {
+    id: 'templates',
+    label: 'Modelli',
+    icon: LayoutGrid,
+    color: '#0EA5E9',
+    hint: 'Scegli un modello predefinito (opzionale): applica forma, occhi, colori, logo e cornice in un colpo solo. Puoi sempre ritoccarlo dopo.',
+  },
+];
+
+const SWATCHES = [
+  '#0C1B29',
+  '#3D5DF9',
+  '#22C55E',
+  '#FD292C',
+  '#7C3AED',
+  '#FDB312',
+  '#0EA5E9',
+  '#E1306C',
+];
+
+const PATTERNS: { id: PatternStyle; label: string }[] = [
+  { id: 'square', label: 'Standard' },
+  { id: 'dots', label: 'Punti' },
+  { id: 'stars', label: 'Stelle' },
+  { id: 'rounded', label: 'Arrotondato' },
+  { id: 'classy', label: 'Moderno' },
+  { id: 'pixel', label: 'Pixel Rounded' },
+  { id: 'bars', label: 'Linee' },
+  { id: 'maze', label: 'Labirinto' },
+  { id: 'floral', label: 'Floreale' },
+  { id: 'diamond', label: 'Diamante' },
+];
+
+const EYES: { id: EyeStyle; label: string }[] = [
+  { id: 'square', label: 'Quadrato' },
+  { id: 'square-dot', label: 'Quadrato · punto' },
+  { id: 'rounded', label: 'Arrotondato' },
+  { id: 'rounded-dot', label: 'Arrotondato · punto' },
+  { id: 'rounded-lg', label: 'Morbido' },
+  { id: 'rounded-lg-dot', label: 'Morbido · punto' },
+  { id: 'rounded-lg-square', label: 'Morbido · quadrato' },
+  { id: 'circle', label: 'Cerchio' },
+  { id: 'circle-square', label: 'Cerchio · quadrato' },
+  { id: 'leaf', label: 'Foglia' },
+  { id: 'leaf-mirror', label: 'Foglia speculare' },
+  { id: 'leaf-dot', label: 'Foglia · punto' },
+  { id: 'drop', label: 'Goccia' },
+  { id: 'star', label: 'Stella' },
+  { id: 'dotted', label: 'Puntinato' },
+];
+
+const FRAMES: { id: FrameStyle; label: string }[] = [
+  { id: 'none', label: 'Nessuna' },
+  { id: 'scan', label: 'Mirino' },
+  { id: 'bottom', label: 'Etichetta' },
+  { id: 'top', label: 'Etichetta sopra' },
+  { id: 'badge', label: 'Pill' },
+  { id: 'bottom-arrow', label: 'Fumetto' },
+  { id: 'ribbon', label: 'Nastro' },
+  { id: 'outline', label: 'Bordo' },
+  { id: 'outline-bottom', label: 'Bordo + testo' },
+  { id: 'card', label: 'Card piena' },
+  { id: 'card-top', label: 'Card, testo sopra' },
+  { id: 'blob', label: 'Macchia' },
+  { id: 'circle', label: 'Cerchio' },
+  { id: 'circle-solid', label: 'Cerchio pieno' },
+  { id: 'circle-ring', label: 'Anello' },
+  { id: 'circle-dotted', label: 'Cerchio punteggiato' },
+];
+
+/**
+ * Cornici che disegnano l'etichetta come elemento separato: solo per queste
+ * ha senso un secondo colore, ed è per queste che nel riferimento compare il
+ * campo colore in più.
+ */
+const CORNICI_A_DUE_COLORI = new Set<FrameStyle>([
+  'scan',
+  'bottom',
+  'top',
+  'badge',
+  'bottom-arrow',
+  'ribbon',
+  'outline-bottom',
+  'circle-ring',
+  'circle-dotted',
+]);
+
+const FRAME_FONTS: QrDesign['frameFont'][] = [
+  'Inter',
+  'Arial',
+  'Arial Black',
+  'Courier New',
+  'Georgia',
+  'Impact',
+  'Tahoma',
+  'Times New Roman',
+  'Verdana',
+];
+
+export function QrCustomizer({
+  design,
+  onChange,
+  layout = 'list',
+  title,
+  className,
+}: {
+  design: QrDesign;
+  onChange: (patch: Partial<QrDesign>) => void;
+  /**
+   * Titolo alternativo (la home dei mockup lo usa in minuscolo).
+   * `null` lo toglie del tutto: serve a chi ha già un'intestazione propria
+   * sopra al pannello — altrimenti il titolo comparirebbe due volte.
+   */
+  title?: string | null;
+  /**
+   * `list` = colonna stretta del builder a 3 colonne (accordion verticale).
+   * `grid` = card larga sotto il builder a 2 colonne (mockup TikTok/vCard).
+   * `tabs` = barra orizzontale + un solo pannello visibile (sezione a piena
+   * larghezza sotto form+anteprima, come "PASSO 2" di QR Code Tiger).
+   */
+  layout?: 'list' | 'grid' | 'tabs';
+  className?: string;
+}) {
+  const [open, setOpen] = useState<PanelId | null>(null);
+  const [active, setActive] = useState<PanelId>('pattern');
+
+  if (layout === 'tabs') {
+    return (
+      <div className={className}>
+        {title !== null && (
+          <h3
+            className={cn(
+              'mb-3.5 text-[15px] font-bold tracking-[0.02em] text-ink',
+              !title && 'uppercase',
+            )}
+          >
+            {title ?? 'Personalizza il tuo QR Code'}
+          </h3>
+        )}
+
+        {/* Barra a compartimenti (segmented control): la casella attiva si
+            stacca con uno sfondo bianco + rilievo sottile sulla base grigia,
+            invece della vecchia pillola nera isolata in mezzo a tab di
+            solo testo — quella lettura "una scelta sperduta tra le altre"
+            era il difetto segnalato. L'icona prende il colore della sezione
+            solo da attiva: da ferma resta grigia come l'etichetta, così le
+            sei categorie non "sparano" colore tutte insieme. */}
+        <div
+          role="tablist"
+          aria-label="Sezioni di personalizzazione"
+          className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-input bg-canvas p-1"
+        >
+          {ROWS.map((row) => {
+            const isActive = row.id === active;
+            return (
+              <button
+                key={row.id}
+                role="tab"
+                type="button"
+                aria-selected={isActive}
+                onClick={() => setActive(row.id)}
+                className={cn(
+                  'flex shrink-0 items-center gap-1.5 rounded-[7px] px-3 py-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-150',
+                  isActive
+                    ? 'bg-white text-ink shadow-card'
+                    : 'text-ink-muted hover:text-ink',
+                )}
+              >
+                <row.icon
+                  size={15}
+                  strokeWidth={2}
+                  color={isActive ? row.color : undefined}
+                  className={cn(!isActive && 'text-ink-subtle')}
+                  aria-hidden
+                />
+                {row.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Riga informativa: spiega a cosa serve il tab aperto. */}
+        <p className="mt-4 flex items-start gap-2 rounded-input bg-indigo-100/50 px-3.5 py-2.5 text-[12.5px] leading-snug text-ink-muted">
+          <Info size={14} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
+          {ROWS.find((r) => r.id === active)?.hint}
+        </p>
+
+        <div className="mt-5">
+          <Panel id={active} design={design} onChange={onChange} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={className}>
+      {title !== null && (
+        <h3
+          className={cn(
+            'mb-4 text-[15px] font-bold tracking-[0.02em] text-ink',
+            !title && 'uppercase',
+          )}
+        >
+          {title ?? 'Personalizza il tuo QR Code'}
+        </h3>
+      )}
+
+      <ul
+        className={cn(
+          layout === 'list'
+            ? 'divide-y divide-line'
+            : 'grid gap-x-8 md:grid-cols-2 lg:grid-cols-3',
+        )}
+      >
+        {ROWS.map((row) => {
+          const isOpen = open === row.id;
+          return (
+            <li key={row.id} className={cn(layout === 'grid' && 'border-b border-line')}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? null : row.id)}
+                className="flex w-full items-center gap-3 py-3.5 text-left transition-colors hover:text-indigo-500"
+              >
+                <row.icon size={18} color={row.color} strokeWidth={1.9} aria-hidden />
+                <span className="flex-1 text-[13.5px] font-medium text-ink">
+                  {row.label}
+                </span>
+                <ChevronRight
+                  size={16}
+                  className={cn(
+                    'text-ink-subtle transition-transform',
+                    isOpen && 'rotate-90',
+                  )}
+                  aria-hidden
+                />
+              </button>
+
+              {isOpen && (
+                <div className="animate-fade-up pb-5">
+                  <Panel id={row.id} design={design} onChange={onChange} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function Panel({
+  id,
+  design,
+  onChange,
+}: {
+  id: PanelId;
+  design: QrDesign;
+  onChange: (patch: Partial<QrDesign>) => void;
+}) {
+  switch (id) {
+    case 'colors': {
+      const transparente = design.background === 'transparent';
+      return (
+        <div className="space-y-5">
+          {/* Tinta unita o gradiente, come scelta esclusiva. */}
+          <div className="flex flex-wrap items-center gap-5">
+            <RadioLine
+              label="Colore pieno"
+              checked={!design.gradient}
+              onSelect={() => onChange({ gradient: null })}
+            />
+            <RadioLine
+              label="Gradiente"
+              checked={Boolean(design.gradient)}
+              onSelect={() => onChange({ gradient: design.gradient ?? '#3D5DF9' })}
+            />
+            <Checkbox
+              checked={design.eyeColor !== null}
+              onChange={(on) => onChange({ eyeColor: on ? design.foreground : null })}
+              label="Colore occhi personalizzato"
+            />
+          </div>
+
+          <SwatchRow
+            label={design.gradient ? 'Primo colore' : 'Colore principale'}
+            value={design.foreground}
+            onChange={(foreground) => onChange({ foreground })}
+          />
+
+          {design.gradient && (
+            <>
+              <SwatchRow
+                label="Secondo colore"
+                value={design.gradient}
+                onChange={(gradient) => onChange({ gradient })}
+              />
+              <OptionRow
+                label="Tipo di sfumatura"
+                options={[
+                  { id: 'linear' as const, label: 'Lineare' },
+                  { id: 'radial' as const, label: 'Radiale' },
+                ]}
+                value={design.gradientDirection}
+                onChange={(gradientDirection) => onChange({ gradientDirection })}
+              />
+            </>
+          )}
+
+          {design.eyeColor !== null && (
+            <SwatchRow
+              label="Colore degli occhi"
+              value={design.eyeColor}
+              onChange={(eyeColor) => onChange({ eyeColor })}
+            />
+          )}
+
+          <div className="rounded-input border border-line p-4">
+            <SwatchRow
+              label="Sfondo"
+              value={transparente ? '#FFFFFF' : design.background}
+              swatches={['#FFFFFF', '#FBFBFB', '#0C1B29', '#FFF6E0', '#EAEEFF']}
+              onChange={(background) => onChange({ background })}
+            />
+            <Checkbox
+              className="mt-3"
+              checked={transparente}
+              onChange={(on) => onChange({ background: on ? 'transparent' : '#FFFFFF' })}
+              label="Sfondo trasparente"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    case 'logo': {
+      const brandAttivo = BRAND_LOGOS.find((b) => b.src === design.logo);
+      return (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <FileDrop
+              compact
+              className="flex-1"
+              accept="image/png,image/jpeg"
+              title="Carica il tuo logo"
+              hint="PNG o JPG, consigliati 300×300 px"
+              // Il file caricato dall'utente non passa ancora per un upload
+              // reale, quindi qui si mostra solo il nome scelto.
+              value={design.logo && !brandAttivo ? design.logo : null}
+              onChange={(name) => onChange({ logo: name })}
+            />
+            {design.logo && (
+              <button
+                type="button"
+                onClick={() => onChange({ logo: null })}
+                className="rounded-input border border-line-strong px-3 py-2 text-[12.5px] font-semibold text-ink-muted hover:border-ink-subtle"
+              >
+                Rimuovi logo
+              </button>
+            )}
+          </div>
+
+          <div>
+            <p className="mb-3 text-[12.5px] font-medium text-ink">
+              Oppure usa uno dei loghi disponibili
+            </p>
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(60px,1fr))] gap-2.5">
+              {BRAND_LOGOS.map((b) => {
+                const attivo = design.logo === b.src;
+                return (
+                  <li key={b.id}>
+                    <button
+                      type="button"
+                      title={b.label}
+                      aria-label={b.label}
+                      aria-pressed={attivo}
+                      onClick={() => onChange({ logo: attivo ? null : b.src })}
+                      className={cn(
+                        'flex w-full items-center justify-center rounded-card border bg-white p-2 transition-all',
+                        attivo
+                          ? 'border-indigo-500 ring-2 ring-indigo-500/30'
+                          : 'border-line hover:border-ink-subtle hover:shadow-card',
+                      )}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- PNG incorporato, niente da ottimizzare */}
+                      <img src={b.src} alt="" className="size-9 rounded-[8px]" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-3 text-[11.5px] leading-snug text-ink-subtle">
+              I marchi appartengono ai rispettivi proprietari: usali solo per i
+              tuoi profili. LinkedIn e Amazon non sono in elenco perché non
+              rilasciano un’icona utilizzabile — per quelli carica il file.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    case 'pattern':
+      return (
+        <VisualOptionRow
+          label="Forma dei moduli"
+          options={PATTERNS}
+          value={design.pattern}
+          onChange={(pattern) => onChange({ pattern })}
+          previewDesign={(pattern) => ({ ...design, pattern, logo: null, frame: 'none' })}
+        />
+      );
+
+    case 'eyes':
+      return (
+        <IconOptionRow
+          label="Stile degli occhi"
+          options={EYES}
+          value={design.eyeStyle}
+          onChange={(eyeStyle) => onChange({ eyeStyle })}
+          renderIcon={(eyeStyle) => <EyeGlyph eyeStyle={eyeStyle} />}
+        />
+      );
+
+    case 'frame':
+      return (
+        <div className="space-y-5">
+          <IconOptionRow
+            label="Tipo di cornice"
+            options={FRAMES}
+            value={design.frame}
+            onChange={(frame) => onChange({ frame })}
+            renderIcon={(frame) => (
+              <QrPreview
+                payload={SAMPLE_PAYLOAD}
+                design={{
+                  ...design,
+                  frame,
+                  logo: null,
+                  frameText: design.frameText || 'SCAN ME',
+                }}
+                size={64}
+                /* `showBrackets={false}` forza `frame: 'none'` dentro
+                   QrPreview: qui la cornice È il contenuto del riquadro,
+                   quindi va lasciata disegnare. */
+                showBrackets={frame !== 'none'}
+              />
+            )}
+          />
+
+          {/* Colore, testo e carattere stanno in un unico riquadro sotto la
+              griglia: la griglia sceglie la forma, il riquadro raccoglie
+              tutto quello che la riempie. */}
+          <div className="space-y-3 rounded-input border border-line p-4">
+            <div className="flex flex-wrap items-center gap-5">
+              <RadioLine
+                label="Colore pieno"
+                checked={!design.frameGradient}
+                onSelect={() => onChange({ frameGradient: null })}
+              />
+              <RadioLine
+                label="Gradiente"
+                checked={Boolean(design.frameGradient)}
+                onSelect={() => onChange({ frameGradient: design.frameGradient ?? '#3D5DF9' })}
+              />
+            </div>
+
+            <HexColorField
+              value={design.frameColor}
+              onChange={(frameColor) => onChange({ frameColor })}
+            />
+            {design.frameGradient && (
+              <HexColorField
+                value={design.frameGradient}
+                onChange={(frameGradient) => onChange({ frameGradient })}
+              />
+            )}
+            {/* Secondo colore: solo per le cornici che hanno un'etichetta
+                disegnata a parte, dove serve davvero. */}
+            {CORNICI_A_DUE_COLORI.has(design.frame) && (
+              <HexColorField
+                value={design.frameSecondary ?? design.frameColor}
+                onChange={(frameSecondary) => onChange({ frameSecondary })}
+              />
+            )}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Testo cornice (limitato a 15 caratteri)"
+                value={design.frameText}
+                maxLength={15}
+                counter={`${design.frameText.length}/15`}
+                onChange={(e) => onChange({ frameText: e.target.value })}
+              />
+              <Select
+                label="Carattere del testo del frame"
+                value={design.frameFont}
+                onChange={(e) => onChange({ frameFont: e.target.value as QrDesign['frameFont'] })}
+                options={FRAME_FONTS.map((f) => ({ value: f, label: f }))}
+              />
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'templates': {
+      /** Un modello è "attivo" se tutte le sue impostazioni sono quelle correnti. */
+      const attivo = (t: Partial<QrDesign>) =>
+        (Object.keys(t) as (keyof QrDesign)[]).every((k) => design[k] === t[k]);
+
+      /* Le cornici con etichetta rendono il disegno più alto che largo: per
+         riempire la casella allo stesso modo, la miniatura si dimensiona
+         sull'altezza disponibile, non sulla larghezza. */
+      const larghezzaMiniatura = (f: FrameStyle) =>
+        f === 'none' || f === 'outline' || f === 'circle' ? 92 : 82;
+
+      /* Il logo è centrato nella griglia di moduli (`logoBounds` nel core),
+         non nel riquadro della miniatura: le cornici con etichetta solo sopra
+         o solo sotto ("Top", "Card"...) aggiungono spazio da un lato solo, e
+         quello spinge il codice — e il logo — verso il bordo opposto invece
+         che al centro della casella. Si calcola qui lo scostamento con la
+         stessa geometria del renderer (`frameBox`) e lo si compensa con un
+         translateY sulla miniatura, così il logo torna visivamente centrato
+         in ogni modello. */
+      const nModuli = buildMatrix(SAMPLE_PAYLOAD).length;
+      const total = nModuli + 2 * 2; // margine fisso delle miniature (vedi QrPreview: margin 2)
+
+      return (
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+          {/* Casella "nessun modello": riporta il codice al design neutro
+              senza toccare quello che l'utente ha scelto negli altri tab
+              (testo della cornice, correzione d'errore, sfondo). */}
+          <button
+            type="button"
+            aria-label="Nessun modello"
+            title="Nessun modello"
+            onClick={() => onChange(NESSUN_MODELLO)}
+            className="flex aspect-square items-center justify-center rounded-card border border-line bg-white text-ink-subtle transition-all hover:border-ink-subtle hover:text-ink"
+          >
+            <X size={22} strokeWidth={2.5} aria-hidden />
+          </button>
+
+          {TEMPLATES.map((t) => {
+            const anteprima = { ...design, ...t.design } as QrDesign;
+            const scelto = attivo(t.design);
+            const larghezza = larghezzaMiniatura(anteprima.frame);
+            const box = frameBox(anteprima.frame, anteprima.frameText, total);
+            const scala = larghezza / (total + box.left + box.right);
+            const scostamentoPx = ((box.bottom - box.top) / 2) * scala;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-label={t.label}
+                aria-pressed={scelto}
+                title={t.label}
+                onClick={() => onChange(t.design)}
+                className={cn(
+                  'flex aspect-square items-center justify-center overflow-hidden rounded-card border bg-white p-1.5 transition-all hover:shadow-card',
+                  scelto
+                    ? 'border-indigo-500 ring-2 ring-indigo-500/30'
+                    : 'border-line hover:border-ink-subtle',
+                )}
+              >
+                <div style={{ transform: `translateY(${scostamentoPx}px)` }}>
+                  <QrPreview
+                    payload={SAMPLE_PAYLOAD}
+                    design={anteprima}
+                    size={larghezza}
+                    showBrackets={anteprima.frame !== 'none'}
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+  }
+}
+
+function SwatchRow({
+  label,
+  value,
+  swatches = SWATCHES,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  swatches?: string[];
+  onChange: (color: string) => void;
+}) {
+  return (
+    <div>
+      <p className="mb-2 text-[12.5px] font-medium text-ink">{label}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {swatches.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={`Colore ${c}`}
+            aria-pressed={value.toLowerCase() === c.toLowerCase()}
+            onClick={() => onChange(c)}
+            className={cn(
+              'size-8 rounded-input border transition-transform',
+              value.toLowerCase() === c.toLowerCase()
+                ? 'scale-110 border-ink'
+                : 'border-line-strong hover:scale-105',
+            )}
+            style={{ backgroundColor: c }}
+          />
+        ))}
+        <label className="flex cursor-pointer items-center gap-2 rounded-pill border border-line-strong px-3 py-1.5 text-[12px] font-medium text-ink">
+          <span
+            className="size-4 rounded-pill"
+            style={{
+              background:
+                'conic-gradient(#FD292C,#FDB312,#22C55E,#3D5DF9,#7C3AED,#FD292C)',
+            }}
+            aria-hidden
+          />
+          Personalizza
+          <input
+            type="color"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="sr-only"
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
+
+function OptionRow<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div>
+      <p className="mb-2 text-[12.5px] font-medium text-ink">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={o.id === value}
+            onClick={() => onChange(o.id)}
+            className={cn(
+              'rounded-input border px-3 py-1.5 text-[12px] font-semibold transition-colors',
+              o.id === value
+                ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500'
+                : 'border-line-strong text-ink-muted hover:border-ink-subtle',
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Griglia di sole icone, senza etichetta di testo sotto — la stessa struttura
+ * misurata sul vivo su QR Code Tiger per "Occhi" e "Cornice": riquadro quasi
+ * quadrato di 85px, bordo sottile grigio, bordo pieno colorato da attivo,
+ * disposizione a `flex-wrap` (non una griglia a colonne fisse). A differenza
+ * loro — che usano un'icona statica generica — ogni riquadro qui resta un
+ * vero mini-QR con lo stile applicato: coerente con "l'anteprima è la verità"
+ * di PRODUCT.md, non un'illustrazione scollegata da quello che ottieni.
+ */
+function IconOptionRow<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  renderIcon,
+}: {
+  label: string;
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  /** Cosa disegnare dentro al riquadro: un glifo o un mini-QR, dipende dal tab. */
+  renderIcon: (id: T) => ReactNode;
+}) {
+  return (
+    <div>
+      <p className="mb-3 text-[12.5px] font-medium text-ink">{label}</p>
+      <div className="grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
+        {options.map((o) => {
+          const active = o.id === value;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={active}
+              aria-label={o.label}
+              title={o.label}
+              onClick={() => onChange(o.id)}
+              className={cn(
+                'flex aspect-square items-center justify-center rounded-[3px] bg-white p-2.5 transition-colors',
+                active
+                  ? 'border-2 border-indigo-500'
+                  : 'border border-line hover:border-ink-subtle',
+              )}
+            >
+              {renderIcon(o.id)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Il singolo occhio, disegnato dal renderer del core (`renderEyeSvg`): nella
+ * galleria "Occhi" conta la forma del mirino, non il codice attorno.
+ */
+function EyeGlyph({ eyeStyle }: { eyeStyle: EyeStyle }) {
+  return (
+    <span
+      className="block size-full [&>svg]:size-full"
+      aria-hidden
+      // SVG generato dal nostro renderer, non contenuto arbitrario.
+      dangerouslySetInnerHTML={{ __html: renderEyeSvg(eyeStyle, 'var(--color-ink)') }}
+    />
+  );
+}
+
+/**
+ * Campo esadecimale accanto agli swatch preimpostati: quadratino colorato
+ * (apre il selettore nativo) + valore in chiaro, come nel pannello colore di
+ * QR Code Tiger — lì il colore non è solo un pallino da indovinare, si legge.
+ */
+function HexColorField({
+  value,
+  onChange,
+  className,
+}: {
+  value: string;
+  onChange: (hex: string) => void;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'flex items-center gap-2.5 rounded-input border border-line-strong bg-white px-3 py-2',
+        className,
+      )}
+    >
+      <label
+        className="relative size-7 shrink-0 cursor-pointer rounded-[4px] border border-line-strong"
+        style={{ backgroundColor: value }}
+      >
+        <input
+          type="color"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="sr-only"
+        />
+      </label>
+      <input
+        type="text"
+        value={value}
+        spellCheck={false}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Colore in esadecimale"
+        className="w-full min-w-0 border-0 bg-transparent text-[13px] font-medium text-ink outline-none"
+      />
+    </div>
+  );
+}
+
+/**
+ * Come `OptionRow`, ma ogni opzione mostra un vero mini-QR con quello stile
+ * applicato invece di un'etichetta testuale — come le gallerie "Modello" e
+ * "Occhi" viste in QR Code Tiger (video di riferimento).
+ */
+function VisualOptionRow<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  previewDesign,
+}: {
+  label: string;
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  /** Costruisce il design della singola miniatura a partire dall'id opzione. */
+  previewDesign: (id: T) => QrDesign;
+}) {
+  return (
+    <div>
+      <p className="mb-3 text-[12.5px] font-medium text-ink">{label}</p>
+      {/* auto-fill invece di un numero fisso di colonne: la stessa griglia
+          si adatta sia alla colonna stretta dell'accordion (3 per riga)
+          sia al pannello largo sotto il builder (fino a 6 per riga) */}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-3">
+        {options.map((o) => {
+          const active = o.id === value;
+          return (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(o.id)}
+              className={cn(
+                // border sempre a 1px (evita che la card "salti" di dimensione
+                // al passaggio attivo/inattivo): la selezione si vede
+                // dall'anello esterno, non da uno spessore diverso.
+                'flex flex-col items-center gap-2 rounded-card border bg-white p-3 transition-all',
+                active
+                  ? 'border-indigo-500 bg-indigo-100/40 shadow-card ring-2 ring-indigo-500/30'
+                  : 'border-line hover:border-ink-subtle hover:shadow-card',
+              )}
+            >
+              <QrPreview
+                payload={SAMPLE_PAYLOAD}
+                design={previewDesign(o.id)}
+                size={72}
+                showBrackets={false}
+              />
+              <span
+                className={cn(
+                  'text-[11.5px] font-semibold',
+                  active ? 'text-indigo-500' : 'text-ink-muted',
+                )}
+              >
+                {o.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Radio singolo con etichetta, per le scelte esclusive del tab Colori. */
+function RadioLine({
+  label,
+  checked,
+  onSelect,
+}: {
+  label: string;
+  checked: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2">
+      <input
+        type="radio"
+        checked={checked}
+        onChange={onSelect}
+        className="size-4 accent-indigo-500"
+      />
+      <span className="text-[13px] text-ink">{label}</span>
+    </label>
+  );
+}

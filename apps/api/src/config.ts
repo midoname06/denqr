@@ -1,0 +1,85 @@
+import { config as loadEnv } from 'dotenv';
+import { resolve } from 'node:path';
+import { z } from 'zod';
+
+// Le variabili stanno nella root del monorepo: un solo .env per tutte le app.
+loadEnv({ path: resolve(process.cwd(), '../../.env') });
+loadEnv({ path: resolve(process.cwd(), '.env') });
+
+const bool = (fallback: boolean) =>
+  z
+    .string()
+    .optional()
+    .transform((v) => (v === undefined || v === '' ? fallback : v === 'true' || v === '1'));
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(4000),
+
+  APP_URL: z.string().url().default('http://localhost:3000'),
+  API_URL: z.string().url().default('http://localhost:4000'),
+  REDIRECT_URL: z.string().url().default('http://localhost:4001'),
+
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL è obbligatoria: vedi infra/env.template'),
+
+  REDIS_URL: z.string().optional(),
+
+  AUTH_SECRET: z.string().min(32, 'AUTH_SECRET deve essere lungo almeno 32 caratteri'),
+  SESSION_TTL_DAYS: z.coerce.number().default(30),
+
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GITHUB_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_SECRET: z.string().optional(),
+
+  ANALYTICS_SALT: z.string().min(16),
+  GEOIP_MMDB_PATH: z.string().optional(),
+
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  LOCAL_STORAGE_PATH: z.string().default('./uploads'),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default('us-east-1'),
+  S3_BUCKET: z.string().default('denqr'),
+  S3_ACCESS_KEY_ID: z.string().optional(),
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  S3_FORCE_PATH_STYLE: bool(true),
+
+  MAIL_DRIVER: z.enum(['log', 'smtp']).default('log'),
+  SMTP_HOST: z.string().default('localhost'),
+  SMTP_PORT: z.coerce.number().default(1025),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  SMTP_SECURE: bool(false),
+  MAIL_FROM: z.string().default('DenQr <no-reply@denqr.it>'),
+
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_PUBLISHABLE_KEY: z.string().optional(),
+});
+
+const parsed = schema.safeParse(process.env);
+
+if (!parsed.success) {
+  const issues = parsed.error.issues
+    .map((i) => `  • ${i.path.join('.')}: ${i.message}`)
+    .join('\n');
+  console.error(`\n❌ Configurazione non valida:\n${issues}\n`);
+  console.error('   Genera il file con:  pnpm setup:env\n');
+  process.exit(1);
+}
+
+export const config = parsed.data;
+
+export const isProduction = config.NODE_ENV === 'production';
+export const isTest = config.NODE_ENV === 'test';
+
+/** Stripe è configurato solo se abbiamo la chiave segreta. */
+export const hasStripe = Boolean(config.STRIPE_SECRET_KEY);
+
+/** OAuth attivo per provider. */
+export const oauthProviders = {
+  google: Boolean(config.GOOGLE_CLIENT_ID && config.GOOGLE_CLIENT_SECRET),
+  github: Boolean(config.GITHUB_CLIENT_ID && config.GITHUB_CLIENT_SECRET),
+};
+
+export type Config = typeof config;

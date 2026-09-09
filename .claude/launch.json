@@ -1,0 +1,38 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "qr-verify",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": [
+        "pnpm",
+        "--filter",
+        "@qrv/web",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "qr-api",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": [
+        "pnpm",
+        "--filter",
+        "@qrv/api",
+        "dev"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "qr-redirect",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": [
+        "pnpm",
+        "--filter",
+        "@qrv/redirect",
+        "dev"
+      ],
+      "port": 4001
+    }
+  ]
+}

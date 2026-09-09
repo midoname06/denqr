@@ -1,0 +1,22 @@
+import { buildRedirectServer } from './server.js';
+import { config } from './config.js';
+import { cache } from './resolver.js';
+
+const app = await buildRedirectServer();
+
+try {
+  await app.listen({ port: config.PORT, host: '0.0.0.0' });
+  app.log.info(`Redirect pronto su ${config.REDIRECT_URL}  ·  cache=${cache.driver}`);
+} catch (error) {
+  app.log.error(error);
+  process.exit(1);
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, async () => {
+    app.log.info('arresto in corso…');
+    await app.close();
+    await cache.close();
+    process.exit(0);
+  });
+}

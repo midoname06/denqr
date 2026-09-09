@@ -1,0 +1,105 @@
+import cookie from '@fastify/cookie';
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import multipart from '@fastify/multipart';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { config, hasStripe, isProduction } from './config.js';
+import { cache } from './adapters/cache.js';
+import { storage } from './adapters/storage.js';
+import { mailer } from './adapters/mail.js';
+import { billing } from './adapters/billing.js';
+import { registerErrorHandler } from './lib/http.js';
+import { authRoutes } from './routes/auth.js';
+import { meRoutes } from './routes/me.js';
+import { publicQrRoutes, qrRoutes } from './routes/qr.js';
+import { folderRoutes } from './routes/folders.js';
+import { fileRoutes, publicFileRoutes } from './routes/files.js';
+import { analyticsRoutes } from './routes/analytics.js';
+import { billingRoutes, publicBillingRoutes } from './routes/billing.js';
+import { webhookRoutes } from './routes/webhooks.js';
+
+export async function buildServer(): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: isProduction
+      ? { level: 'info' }
+      : {
+          level: 'info',
+          transport: undefined,
+          // Log compatto e leggibile in sviluppo
+          serializers: {
+            req: (r) => ({ method: r.method, url: r.url }),
+            res: (r) => ({ statusCode: r.statusCode }),
+          },
+        },
+    trustProxy: true,
+    bodyLimit: 25 * 1024 * 1024,
+  });
+
+  await app.register(helmet, { contentSecurityPolicy: false });
+
+  await app.register(cors, {
+    origin: [config.APP_URL, config.REDIRECT_URL],
+    credentials: true,
+  });
+
+  await app.register(cookie, { secret: config.AUTH_SECRET });
+  /* Serve a `request.file()` nelle rotte di upload. Il tetto qui è una
+     rete di sicurezza del trasporto: il limite vero, per piano, lo applica
+     la rotta dopo aver letto il file. */
+  await app.register(multipart, { limits: { fileSize: 12 * 1024 * 1024, files: 1 } });
+
+  await app.register(rateLimit, {
+    max: 300,
+    timeWindow: '1 minute',
+    // Le rotte di autenticazione hanno un limite più stretto (vedi sotto).
+    keyGenerator: (request) => request.ip,
+  });
+
+  registerErrorHandler(app);
+
+  /* --------------------------------------------------------- diagnostica -- */
+  app.get('/health', async () => ({
+    status: 'ok',
+    version: 'v1',
+    drivers: {
+      cache: cache.driver,
+      storage: storage.driver,
+      mail: mailer.driver,
+      billing: billing.driver,
+    },
+    stripe: hasStripe ? 'configurato' : 'modalità locale',
+    timestamp: new Date().toISOString(),
+  }));
+
+  /* -------------------------------------------------------------- rotte -- */
+  await app.register(
+    async (api) => {
+      await api.register(
+        async (auth) => {
+          // Brute force: 20 tentativi al minuto per IP sulle rotte di accesso.
+          await auth.register(rateLimit, { max: 20, timeWindow: '1 minute' });
+          await auth.register(authRoutes);
+        },
+        { prefix: '/auth' },
+      );
+
+      await api.register(meRoutes, { prefix: '/me' });
+      await api.register(publicQrRoutes, { prefix: '/qr' });
+      await api.register(qrRoutes, { prefix: '/qr' });
+      await api.register(folderRoutes, { prefix: '/folders' });
+      await api.register(publicFileRoutes, { prefix: '/files' });
+      await api.register(fileRoutes, { prefix: '/files' });
+      await api.register(analyticsRoutes, { prefix: '/analytics' });
+      await api.register(publicBillingRoutes, { prefix: '/billing' });
+      await api.register(billingRoutes, { prefix: '/billing' });
+
+      // Scope isolato: qui il body arriva come Buffer grezzo (serve alla
+      // verifica della firma Stripe) invece che come JSON già parsificato.
+      await api.register(webhookRoutes, { prefix: '/webhooks' });
+    },
+    { prefix: '/api/v1' },
+  );
+
+  return app;
+}

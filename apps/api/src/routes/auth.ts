@@ -1,0 +1,307 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { AppError, ErrorCode } from '@qrv/core';
+import { prisma } from '@qrv/db';
+import { config } from '../config.js';
+import {
+  SESSION_COOKIE,
+  consumeVerificationToken,
+  createSession,
+  destroyAllSessions,
+  destroySession,
+  hashPassword,
+  issueVerificationToken,
+  passwordPolicy,
+  sessionCookieOptions,
+  verifyPassword,
+} from '../lib/auth.js';
+import { authenticate, ctx } from '../lib/context.js';
+import { emails } from '../lib/emails.js';
+import { AuditAction, audit } from '../lib/audit.js';
+import { clientIp } from '../lib/http.js';
+
+const registerSchema = z.object({
+  name: z.string().trim().min(2, 'Inserisci il tuo nome').max(80),
+  email: z.string().trim().toLowerCase().email('Indirizzo email non valido'),
+  password: z.string().min(8),
+  organizationName: z.string().trim().min(2).max(80).optional(),
+});
+
+const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(1),
+});
+
+/** Slug leggibile e univoco per l'organizzazione. */
+async function uniqueSlug(base: string): Promise<string> {
+  const root =
+    base
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'workspace';
+
+  for (let i = 0; i < 50; i++) {
+    const candidate = i === 0 ? root : `${root}-${i + 1}`;
+    const exists = await prisma.organization.findUnique({ where: { slug: candidate } });
+    if (!exists) return candidate;
+  }
+  return `${root}-${Date.now().toString(36)}`;
+}
+
+export async function authRoutes(app: FastifyInstance): Promise<void> {
+  /* ------------------------------------------------------- registrazione -- */
+  app.post('/register', async (request, reply) => {
+    const input = registerSchema.parse(request.body);
+
+    const policyError = passwordPolicy.check(input.password);
+    if (policyError) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, policyError, {
+        details: { field: 'password' },
+      });
+    }
+
+    const existing = await prisma.user.findUnique({ where: { email: input.email } });
+    if (existing) {
+      throw new AppError(ErrorCode.EMAIL_TAKEN, 'Esiste già un account con questa email');
+    }
+
+    const freePlan = await prisma.plan.findUnique({ where: { code: 'free' } });
+    if (!freePlan) {
+      throw new AppError(ErrorCode.INTERNAL, 'Piani non configurati: esegui `pnpm db:seed`');
+    }
+
+    const slug = await uniqueSlug(input.organizationName ?? input.name);
+
+    // Utente, organizzazione, membership e sottoscrizione Free in un'unica
+    // transazione: non deve mai restare un utente senza workspace.
+    const { user, org } = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email: input.email,
+          name: input.name,
+          passwordHash: await hashPassword(input.password),
+        },
+      });
+
+      const org = await tx.organization.create({
+        data: {
+          name: input.organizationName ?? `Area di ${input.name.split(' ')[0]}`,
+          slug,
+          ownerId: user.id,
+        },
+      });
+
+      await tx.organizationMember.create({
+        data: { orgId: org.id, userId: user.id, role: 'owner' },
+      });
+
+      await tx.subscription.create({
+        data: { orgId: org.id, planId: freePlan.id, status: 'active' },
+      });
+
+      return { user, org };
+    });
+
+    const token = await issueVerificationToken({
+      userId: user.id,
+      purpose: 'EMAIL_VERIFICATION',
+      ttlMinutes: 60 * 24,
+    });
+    await emails.verifyEmail(user.email, user.name, token);
+
+    const session = await createSession({
+      userId: user.id,
+      orgId: org.id,
+      ip: clientIp(request),
+      userAgent: request.headers['user-agent'],
+    });
+
+    reply.setCookie(SESSION_COOKIE, session.token, {
+      ...sessionCookieOptions,
+      expires: session.expiresAt,
+    });
+
+    await audit({
+      orgId: org.id,
+      userId: user.id,
+      action: AuditAction.LOGIN,
+      ip: clientIp(request),
+    });
+
+    return reply.status(201).send({
+      user: { id: user.id, email: user.email, name: user.name, emailVerified: false },
+      organization: { id: org.id, name: org.name, slug: org.slug },
+    });
+  });
+
+  /* -------------------------------------------------------------- login -- */
+  app.post('/login', async (request, reply) => {
+    const input = loginSchema.parse(request.body);
+
+    const user = await prisma.user.findUnique({
+      where: { email: input.email },
+      include: { memberships: true },
+    });
+
+    // Messaggio identico in entrambi i casi: non riveliamo se l'email esiste.
+    const invalid = new AppError(
+      ErrorCode.INVALID_CREDENTIALS,
+      'Email o password non corretti',
+    );
+
+    if (!user?.passwordHash) throw invalid;
+    if (!(await verifyPassword(user.passwordHash, input.password))) throw invalid;
+
+    const orgId = user.memberships[0]?.orgId ?? null;
+
+    const session = await createSession({
+      userId: user.id,
+      orgId,
+      ip: clientIp(request),
+      userAgent: request.headers['user-agent'],
+    });
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+
+    reply.setCookie(SESSION_COOKIE, session.token, {
+      ...sessionCookieOptions,
+      expires: session.expiresAt,
+    });
+
+    if (orgId) {
+      await audit({
+        orgId,
+        userId: user.id,
+        action: AuditAction.LOGIN,
+        ip: clientIp(request),
+      });
+    }
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        emailVerified: Boolean(user.emailVerifiedAt),
+      },
+    };
+  });
+
+  /* ------------------------------------------------------------- logout -- */
+  app.post('/logout', async (request, reply) => {
+    const token = request.cookies[SESSION_COOKIE];
+    if (token) await destroySession(token);
+    reply.clearCookie(SESSION_COOKIE, sessionCookieOptions);
+    return { ok: true };
+  });
+
+  /* --------------------------------------------------- verifica email -- */
+  app.post('/verify-email', async (request) => {
+    const { token } = z.object({ token: z.string().min(10) }).parse(request.body);
+    const userId = await consumeVerificationToken(token, 'EMAIL_VERIFICATION');
+
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: { emailVerifiedAt: new Date() },
+    });
+
+    await emails.welcome(user.email, user.name);
+    return { ok: true };
+  });
+
+  app.post('/resend-verification', { preHandler: authenticate }, async (request) => {
+    const context = ctx(request);
+    if (context.emailVerified) return { ok: true, alreadyVerified: true };
+
+    const token = await issueVerificationToken({
+      userId: context.userId,
+      purpose: 'EMAIL_VERIFICATION',
+      ttlMinutes: 60 * 24,
+    });
+    await emails.verifyEmail(context.email, context.name, token);
+    return { ok: true };
+  });
+
+  /* ------------------------------------------------------ reset password -- */
+  app.post('/forgot-password', async (request) => {
+    const { email } = z
+      .object({ email: z.string().trim().toLowerCase().email() })
+      .parse(request.body);
+
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    // Rispondiamo sempre ok: non riveliamo quali indirizzi sono registrati.
+    if (user) {
+      const token = await issueVerificationToken({
+        userId: user.id,
+        purpose: 'PASSWORD_RESET',
+        ttlMinutes: 60,
+      });
+      await emails.resetPassword(user.email, user.name, token);
+    }
+
+    return { ok: true };
+  });
+
+  app.post('/reset-password', async (request) => {
+    const { token, password } = z
+      .object({ token: z.string().min(10), password: z.string().min(8) })
+      .parse(request.body);
+
+    const policyError = passwordPolicy.check(password);
+    if (policyError) throw new AppError(ErrorCode.VALIDATION_FAILED, policyError);
+
+    const userId = await consumeVerificationToken(token, 'PASSWORD_RESET');
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: await hashPassword(password) },
+    });
+
+    // Chi cambia password viene disconnesso da tutti i dispositivi.
+    await destroyAllSessions(userId);
+    return { ok: true };
+  });
+
+  /* ---------------------------------------------------- cambio password -- */
+  app.post('/change-password', { preHandler: authenticate }, async (request) => {
+    const context = ctx(request);
+    const { currentPassword, newPassword } = z
+      .object({ currentPassword: z.string().min(1), newPassword: z.string().min(8) })
+      .parse(request.body);
+
+    const policyError = passwordPolicy.check(newPassword);
+    if (policyError) throw new AppError(ErrorCode.VALIDATION_FAILED, policyError);
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: context.userId } });
+    if (!user.passwordHash || !(await verifyPassword(user.passwordHash, currentPassword))) {
+      throw new AppError(ErrorCode.INVALID_CREDENTIALS, 'La password attuale non è corretta');
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(newPassword) },
+    });
+
+    await audit({
+      orgId: context.orgId,
+      userId: context.userId,
+      action: AuditAction.PASSWORD_CHANGED,
+      ip: clientIp(request),
+    });
+
+    return { ok: true };
+  });
+
+  /* --------------------------------------------------------------- OAuth -- */
+  app.get('/providers', async () => ({
+    google: Boolean(config.GOOGLE_CLIENT_ID),
+    github: Boolean(config.GITHUB_CLIENT_ID),
+  }));
+}
