@@ -18,6 +18,7 @@ import { fileRoutes, publicFileRoutes } from './routes/files.js';
 import { analyticsRoutes } from './routes/analytics.js';
 import { billingRoutes, publicBillingRoutes } from './routes/billing.js';
 import { adminRoutes } from './routes/admin.js';
+import { publicRoutes } from './routes/public.js';
 import { webhookRoutes } from './routes/webhooks.js';
 
 export async function buildServer(): Promise<FastifyInstance> {
@@ -83,6 +84,16 @@ export async function buildServer(): Promise<FastifyInstance> {
           await auth.register(authRoutes);
         },
         { prefix: '/auth' },
+      );
+
+      await api.register(
+        async (pub) => {
+          // Modulo contatti e newsletter sono aperti a chiunque: 5 invii al
+          // minuto per IP bastano a una persona e fermano gli abusi.
+          await pub.register(rateLimit, { max: 5, timeWindow: '1 minute' });
+          await pub.register(publicRoutes);
+        },
+        { prefix: '/public' },
       );
 
       await api.register(meRoutes, { prefix: '/me' });

@@ -25,6 +25,8 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { IconTile } from '@/components/ui/IconTile';
 import { CONTACT_CHANNELS, HOME_FAQ } from '@/mock/pageContent';
+import { sendContactMessage } from '@/services/publicService';
+import { friendlyError } from '@/lib/api';
 
 const INFO = [
   { icon: Phone, label: 'Telefono', value: '+39 0123 456 789', note: 'Lun - Ven, 10:00 - 18:00' },
@@ -45,6 +47,35 @@ const SOCIALS = [Facebook, Twitter, Instagram, Youtube];
 /** Pagina Contatti — mockup s20. */
 export function ContattiPage() {
   const [sent, setSent] = useState(false);
+  const [invio, setInvio] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  async function invia(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const dati = new FormData(form);
+    setInvio(true);
+    setErrore(null);
+    try {
+      await sendContactMessage({
+        nome: String(dati.get('nome') ?? ''),
+        cognome: String(dati.get('cognome') ?? ''),
+        email: String(dati.get('email') ?? ''),
+        telefono: String(dati.get('telefono') ?? '') || undefined,
+        oggetto: String(dati.get('oggetto') ?? ''),
+        messaggio: String(dati.get('messaggio') ?? ''),
+        website: String(dati.get('website') ?? ''),
+      });
+      setSent(true);
+      form.reset();
+    } catch (err) {
+      setErrore(
+        friendlyError(err, 'Non siamo riusciti a inviare il messaggio. Riprova tra poco.'),
+      );
+    } finally {
+      setInvio(false);
+    }
+  }
 
   return (
     <>
@@ -84,34 +115,57 @@ export function ContattiPage() {
               </div>
             </div>
 
-            <form
-              className="grid gap-4 sm:grid-cols-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
-            >
-              <Input label="Nome" required placeholder="Mario" />
-              <Input label="Cognome" required placeholder="Rossi" />
-              <Input label="Email" type="email" required placeholder="nome@esempio.it" />
-              <Input label="Telefono" type="tel" placeholder="+39 333 123 4567" />
+            <form className="grid gap-4 sm:grid-cols-2" onSubmit={invia}>
+              <Input name="nome" label="Nome" required placeholder="Mario" />
+              <Input name="cognome" label="Cognome" required placeholder="Rossi" />
+              <Input
+                name="email"
+                label="Email"
+                type="email"
+                required
+                placeholder="nome@esempio.com"
+              />
+              <Input
+                name="telefono"
+                label="Telefono"
+                type="tel"
+                placeholder="+39 333 123 4567"
+              />
               <Input
                 containerClassName="sm:col-span-2"
+                name="oggetto"
                 label="Oggetto"
                 required
                 placeholder="Come possiamo aiutarti?"
               />
               <Textarea
                 containerClassName="sm:col-span-2"
+                name="messaggio"
                 label="Messaggio"
                 required
                 rows={6}
                 placeholder="Scrivi qui il tuo messaggio…"
               />
 
+              {/* Trappola per i bot: invisibile e fuori dal giro dei Tab, una
+                  persona non la compila mai. Se arriva piena, scartiamo. */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden
+                className="hidden"
+              />
+
               {sent && (
                 <Alert tone="success" title="Messaggio inviato" className="sm:col-span-2">
                   Grazie! Il nostro team ti risponderà entro 24 ore lavorative.
+                </Alert>
+              )}
+              {errore && (
+                <Alert tone="error" title="Invio non riuscito" className="sm:col-span-2">
+                  {errore}
                 </Alert>
               )}
 
@@ -120,9 +174,10 @@ export function ContattiPage() {
                   type="submit"
                   variant="primary"
                   size="md"
+                  disabled={invio}
                   iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
                 >
-                  Invia messaggio
+                  {invio ? 'Invio in corso…' : 'Invia messaggio'}
                 </Button>
                 <p className="flex items-center gap-1.5 text-[12px] text-ink-subtle">
                   <ShieldCheck size={14} aria-hidden />

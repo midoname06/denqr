@@ -729,6 +729,41 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
+  /** Iscritti alla newsletter dal footer del sito pubblico. */
+  app.get('/newsletter', async (request) => {
+    const q = paginazione
+      .extend({ search: z.string().trim().max(120).optional() })
+      .parse(request.query);
+
+    const where = q.search
+      ? { email: { contains: q.search, mode: 'insensitive' as const } }
+      : {};
+
+    const [totale, attivi, righe] = await Promise.all([
+      prisma.newsletterSubscriber.count({ where }),
+      prisma.newsletterSubscriber.count({ where: { ...where, unsubscribedAt: null } }),
+      prisma.newsletterSubscriber.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        ...saltaEPrendi(q),
+      }),
+    ]);
+
+    return {
+      totale,
+      attivi,
+      page: q.page,
+      perPage: q.perPage,
+      righe: righe.map((s) => ({
+        id: s.id,
+        email: s.email,
+        source: s.source,
+        iscrittoIl: s.createdAt.toISOString(),
+        disiscrittoIl: s.unsubscribedAt?.toISOString() ?? null,
+      })),
+    };
+  });
+
   /** Elenco piani, per i selettori del pannello. */
   app.get('/plans', async () => {
     const piani = await prisma.plan.findMany({

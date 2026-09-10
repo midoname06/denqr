@@ -7,6 +7,7 @@ import {
   Building2,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   QrCode,
   ScanLine,
@@ -30,6 +31,7 @@ const NAV = [
   { to: '/admin/organizzazioni', label: 'Organizzazioni', icon: Building2 },
   { to: '/admin/qr-code', label: 'QR Code', icon: QrCode },
   { to: '/admin/scansioni', label: 'Scansioni', icon: ScanLine },
+  { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   { to: '/admin/audit', label: 'Registro attività', icon: ScrollText },
 ];
 

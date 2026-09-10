@@ -11,6 +11,12 @@ export interface MailMessage {
   subject: string;
   html: string;
   text: string;
+  /**
+   * Indirizzo a cui va la risposta quando è diverso dal mittente. Serve al
+   * modulo contatti: l'email parte da no-reply@denqr.com (l'unico dominio che
+   * possiamo firmare), ma premendo "Rispondi" si scrive a chi ha compilato.
+   */
+  replyTo?: string;
 }
 
 export interface Mailer {
@@ -28,6 +34,7 @@ class LogMailer implements Mailer {
         '',
         '┌──────────────────────────── EMAIL ────────────────────────────',
         `│ A:       ${message.to}`,
+        ...(message.replyTo ? [`│ Rispondi a: ${message.replyTo}`] : []),
         `│ Oggetto: ${message.subject}`,
         ...message.text.split('\n').map((line) => `│ ${line}`),
         ...(links.length ? ['│', ...links.map((l) => `│ 🔗 ${l}`)] : []),
@@ -50,7 +57,8 @@ class SmtpMailer implements Mailer {
   });
 
   async send(message: MailMessage): Promise<void> {
-    await this.transport.sendMail({ from: config.MAIL_FROM, ...message });
+    const { replyTo, ...rest } = message;
+    await this.transport.sendMail({ from: config.MAIL_FROM, replyTo, ...rest });
   }
 }
 
@@ -78,6 +86,7 @@ class ResendMailer implements Mailer {
         subject: message.subject,
         html: message.html,
         text: message.text,
+        ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
       }),
     });
     if (!res.ok) {

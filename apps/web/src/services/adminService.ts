@@ -249,6 +249,27 @@ export function listAdminAudit(
   return api<Pagina<AdminAuditRow>>('/api/v1/admin/audit', { query: { ...q } });
 }
 
+/* ------------------------------------------------------------- newsletter -- */
+
+export interface AdminNewsletterRow {
+  id: string;
+  email: string;
+  source: string;
+  iscrittoIl: string;
+  disiscrittoIl: string | null;
+}
+
+export interface AdminNewsletterPage extends Pagina<AdminNewsletterRow> {
+  /** Iscritti che non si sono disiscritti: il numero che conta per un invio. */
+  attivi: number;
+}
+
+export function listAdminNewsletter(
+  q: { page?: number; perPage?: number; search?: string } = {},
+): Promise<AdminNewsletterPage> {
+  return api<AdminNewsletterPage>('/api/v1/admin/newsletter', { query: { ...q } });
+}
+
 /* ------------------------------------------------------------------ piani -- */
 
 export interface AdminPlan {

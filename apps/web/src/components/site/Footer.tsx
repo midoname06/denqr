@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
 import { Logo } from './Logo';
+import { subscribeNewsletter } from '@/services/publicService';
+import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
 
 const COLUMNS = [
@@ -55,7 +57,25 @@ const SOCIALS = [
 /** Footer navy dei mockup: brand + 4 colonne link + newsletter + copyright. */
 export function Footer() {
   const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState('');
   const [sent, setSent] = useState(false);
+  const [invio, setInvio] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  async function iscrivi(e: React.FormEvent) {
+    e.preventDefault();
+    setInvio(true);
+    setErrore(null);
+    try {
+      await subscribeNewsletter(email, website);
+      setSent(true);
+      setEmail('');
+    } catch (err) {
+      setErrore(friendlyError(err, 'Iscrizione non riuscita. Riprova tra poco.'));
+    } finally {
+      setInvio(false);
+    }
+  }
 
   return (
     <footer className="bg-navy-800 text-white">
@@ -107,13 +127,7 @@ export function Footer() {
             <p className="mb-4 text-[13px] text-white/70">
               Ricevi aggiornamenti e novità
             </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSent(true);
-              }}
-              className="flex"
-            >
+            <form onSubmit={iscrivi} className="flex">
               <label htmlFor="newsletter-email" className="sr-only">
                 La tua email
               </label>
@@ -126,11 +140,24 @@ export function Footer() {
                 placeholder="La tua email"
                 className="h-11 min-w-0 flex-1 rounded-l-input bg-white px-3.5 text-[13px] text-ink placeholder:text-ink-subtle focus:outline-none"
               />
+              {/* Trappola per i bot: nascosta e fuori dal giro dei Tab. */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                className="hidden"
+              />
               <button
                 type="submit"
+                disabled={invio}
                 aria-label="Iscriviti alla newsletter"
                 className={cn(
                   'flex h-11 w-12 items-center justify-center rounded-r-input bg-yellow-500 text-navy-900 transition-colors hover:bg-yellow-400',
+                  invio && 'cursor-not-allowed opacity-60',
                 )}
               >
                 <ArrowRight size={18} strokeWidth={2.5} />
@@ -139,11 +166,12 @@ export function Footer() {
             <p
               role="status"
               className={cn(
-                'mt-2 text-[12px] text-green-500 transition-opacity',
-                sent ? 'opacity-100' : 'opacity-0',
+                'mt-2 text-[12px] transition-opacity',
+                errore ? 'text-red-400' : 'text-green-500',
+                sent || errore ? 'opacity-100' : 'opacity-0',
               )}
             >
-              Iscrizione registrata. Grazie!
+              {errore ?? 'Iscrizione registrata. Grazie!'}
             </p>
           </div>
         </div>

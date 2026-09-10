@@ -60,6 +60,19 @@ async function send(message: MailMessage): Promise<void> {
   await mailer.send(message);
 }
 
+/**
+ * Neutralizza l'HTML nel testo scritto da terzi. Obbligatorio per il modulo
+ * contatti: lì il contenuto arriva da un form pubblico e finisce dentro il
+ * corpo di un'email, quindi senza escape chiunque potrebbe iniettare markup.
+ */
+function esc(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 /** Trasforma il testo in uno o più paragrafi HTML con la spaziatura del template. */
 function p(...paragraphs: string[]): string {
   return paragraphs
@@ -202,6 +215,56 @@ export const emails = {
         title: 'Sei stato invitato',
         body: p(`Ti hanno invitato a collaborare nell’area di lavoro <b>${orgName}</b> su DenQr.`),
         cta: { label: 'Accetta invito', url },
+      }),
+    });
+  },
+
+  /**
+   * Messaggio del modulo contatti, recapitato alla casella dello staff.
+   * Il mittente resta no-reply@denqr.com (l'unico dominio che sappiamo
+   * firmare con SPF/DKIM), ma `replyTo` punta a chi ha scritto: premendo
+   * "Rispondi" si risponde davvero al cliente.
+   */
+  async contactMessage(input: {
+    nome: string;
+    email: string;
+    telefono?: string;
+    oggetto: string;
+    messaggio: string;
+  }) {
+    const righe = [
+      ['Nome', input.nome],
+      ['Email', input.email],
+      ['Telefono', input.telefono || '—'],
+    ] as const;
+
+    await send({
+      to: config.CONTACT_TO,
+      replyTo: input.email,
+      subject: `[Contatti] ${input.oggetto}`,
+      text: [
+        `Da: ${input.nome} <${input.email}>`,
+        `Telefono: ${input.telefono || '—'}`,
+        `Oggetto: ${input.oggetto}`,
+        '',
+        input.messaggio,
+      ].join('\n'),
+      html: layout({
+        title: 'Nuovo messaggio dal sito',
+        body:
+          `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 16px">${righe
+            .map(
+              ([etichetta, valore]) =>
+                `<tr><td style="padding:4px 12px 4px 0;color:#64748B;font-size:13px;white-space:nowrap">${etichetta}</td>` +
+                `<td style="padding:4px 0;font-size:14px;color:#0C1B29"><b>${esc(valore)}</b></td></tr>`,
+            )
+            .join('')}</table>` +
+          `<p style="margin:0 0 6px;color:#64748B;font-size:13px">Oggetto</p>` +
+          `<p style="margin:0 0 16px;font-size:15px"><b>${esc(input.oggetto)}</b></p>` +
+          `<p style="margin:0 0 6px;color:#64748B;font-size:13px">Messaggio</p>` +
+          `<div style="border-left:3px solid #FDB312;padding:2px 0 2px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(
+            input.messaggio,
+          )}</div>`,
       }),
     });
   },

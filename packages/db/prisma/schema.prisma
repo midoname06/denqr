@@ -593,3 +593,22 @@ model Notification {
   @@index([orgId, createdAt])
   @@map("notifications")
 }
+
+/// Iscritti alla newsletter dal sito pubblico. Non sono utenti registrati:
+/// serve solo l'indirizzo, senza account né organizzazione. `ip` e `createdAt`
+/// sono la prova del consenso; la disiscrizione non cancella la riga, così un
+/// reinvio non riporta dentro chi era uscito.
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  locale         String    @default("it")
+  /// Punto del sito da cui è arrivata l'iscrizione (footer, landing, …).
+  source         String    @default("footer")
+  ip             String?
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([createdAt])
+  @@map("newsletter_subscribers")
+}
