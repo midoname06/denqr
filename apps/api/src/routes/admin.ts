@@ -6,9 +6,9 @@ import { authenticate, ctx, requireAdmin } from '../lib/context.js';
 import { issueVerificationToken } from '../lib/auth.js';
 import { emails } from '../lib/emails.js';
 import {
-  audienceAttiva,
   disiscriviContatto,
   sincronizzaContatto,
+  sincronizzazioneAttiva,
 } from '../adapters/audience.js';
 
 /**
@@ -760,7 +760,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       page: q.page,
       perPage: q.perPage,
       /** Dice al pannello se mostrare il pulsante di sincronizzazione. */
-      sincronizzazioneAttiva: audienceAttiva(),
+      sincronizzazioneAttiva: sincronizzazioneAttiva(),
       righe: righe.map((s) => ({
         id: s.id,
         email: s.email,
@@ -785,7 +785,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     });
 
     // Anche su Resend, o continuerebbe a ricevere le campagne.
-    if (audienceAttiva()) {
+    if (sincronizzazioneAttiva()) {
       await disiscriviContatto(iscritto.email).catch((errore) =>
         console.error('[audience] disiscrizione fallita:', errore),
       );
@@ -802,10 +802,10 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
    * durante qualche iscrizione.
    */
   app.post('/newsletter/sync', async () => {
-    if (!audienceAttiva()) {
+    if (!sincronizzazioneAttiva()) {
       throw new AppError(
         ErrorCode.VALIDATION_FAILED,
-        'Sincronizzazione non configurata: manca RESEND_AUDIENCE_ID fra le variabili dell’API.',
+        'Sincronizzazione non disponibile: manca la chiave API Resend fra le variabili dell’API.',
       );
     }
 

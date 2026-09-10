@@ -1,22 +1,22 @@
 import { config } from '../config.js';
 
 /**
- * Sincronizzazione della lista contatti su Resend (Audiences).
+ * Sincronizzazione della lista contatti su Resend.
  *
  * Il database resta la fonte di verità: qui teniamo allineata la copia su
  * Resend, che serve solo a spedire le campagne (Broadcasts). Se un domani si
  * cambia provider, gli iscritti sono comunque tutti in `newsletter_subscribers`.
  *
- * Tutto è opzionale: senza `RESEND_AUDIENCE_ID` le funzioni non fanno nulla e
- * il sito continua a funzionare identico. Così il deploy non si rompe prima che
- * l'audience sia stata creata.
+ * Resend ha una sola lista contatti per account (nessuna "audience" da creare o
+ * da identificare): basta la chiave API. Senza chiave la sincronizzazione è
+ * spenta e il sito funziona identico.
  */
 
 const BASE = 'https://api.resend.com';
 
 /** Vero quando la sincronizzazione è configurata e può essere tentata. */
-export function audienceAttiva(): boolean {
-  return Boolean(config.RESEND_AUDIENCE_ID && chiave());
+export function sincronizzazioneAttiva(): boolean {
+  return Boolean(chiave());
 }
 
 function chiave(): string {
@@ -54,16 +54,16 @@ export interface ContattoAudience {
 }
 
 /**
- * Aggiunge o aggiorna un contatto nell'audience.
+ * Aggiunge o aggiorna un contatto nella lista.
  *
- * Resend risponde 200 anche se il contatto esiste già, quindi è idempotente e
- * si può richiamare senza controllare prima.
+ * `POST /contacts` risponde 200 anche se il contatto esiste già e ne aggiorna i
+ * campi, quindi è idempotente e si può richiamare senza controllare prima.
  */
 export async function sincronizzaContatto(contatto: ContattoAudience): Promise<void> {
-  if (!audienceAttiva()) return;
+  if (!sincronizzazioneAttiva()) return;
 
   const [nome, ...resto] = (contatto.nome ?? '').trim().split(' ');
-  await chiamata('POST', `/audiences/${config.RESEND_AUDIENCE_ID}/contacts`, {
+  await chiamata('POST', '/contacts', {
     email: contatto.email,
     first_name: nome || undefined,
     last_name: resto.join(' ') || undefined,
@@ -72,14 +72,14 @@ export async function sincronizzaContatto(contatto: ContattoAudience): Promise<v
 }
 
 /**
- * Segna un contatto come disiscritto su Resend.
+ * Segna un contatto come disiscritto su Resend, indirizzandolo per email.
  *
  * Non lo cancelliamo: se sparisse, un reinvio del modulo lo riporterebbe dentro
  * iscritto, e Resend perderebbe la traccia del "non scrivermi più".
  */
 export async function disiscriviContatto(email: string): Promise<void> {
-  if (!audienceAttiva()) return;
-  await chiamata('PATCH', `/audiences/${config.RESEND_AUDIENCE_ID}/contacts/${encodeURIComponent(email)}`, {
+  if (!sincronizzazioneAttiva()) return;
+  await chiamata('PATCH', `/contacts/${encodeURIComponent(email)}`, {
     unsubscribed: true,
   });
 }

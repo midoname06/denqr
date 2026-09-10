@@ -201,10 +201,9 @@ export function AdminNewsletterPage() {
       )}
       {dati && !dati.sincronizzazioneAttiva && (
         <Alert tone="info" title="Sincronizzazione con Resend non attiva" className="mb-5">
-          Gli iscritti restano solo qui: per mandare campagne va aggiunta la
-          variabile <b>RESEND_AUDIENCE_ID</b> al servizio <b>@qrv/api</b> su
-          Railway, con l’ID dell’audience creata su Resend. Nel frattempo puoi
-          esportare il CSV e importarlo a mano.
+          Gli iscritti restano solo qui: manca la chiave API Resend fra le
+          variabili del servizio <b>@qrv/api</b> su Railway. Nel frattempo puoi
+          esportare il CSV e importarlo a mano su Resend.
         </Alert>
       )}
 

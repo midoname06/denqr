@@ -56,13 +56,7 @@ const schema = z.object({
   MAIL_FROM: z.string().default('DenQr <no-reply@denqr.com>'),
   /** Casella che riceve i messaggi del modulo contatti del sito pubblico. */
   CONTACT_TO: z.string().email().default('supporto@denqr.com'),
-  /**
-   * Audience Resend su cui tenere allineati gli iscritti alla newsletter.
-   * Se manca, la sincronizzazione è semplicemente spenta: il sito funziona
-   * uguale e i contatti restano nel database.
-   */
-  RESEND_AUDIENCE_ID: z.string().optional(),
-  /** Segreto della firma dei webhook Resend (Svix). */
+  /** Segreto della firma dei webhook Resend (Svix), per le disiscrizioni. */
   RESEND_WEBHOOK_SECRET: z.string().optional(),
 
   STRIPE_SECRET_KEY: z.string().optional(),
