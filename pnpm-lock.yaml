@@ -80,6 +80,9 @@ importers:
       stripe:
         specifier: ^17.5.0
         version: 17.7.0
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.13
       ua-parser-js:
         specifier: ^2.0.0
         version: 2.0.10
@@ -102,9 +105,6 @@ importers:
       simple-icons:
         specifier: ^16.29.0
         version: 16.29.0
-      tsx:
-        specifier: ^4.19.2
-        version: 4.23.13
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -147,6 +147,9 @@ importers:
       maxmind:
         specifier: ^4.3.24
         version: 4.3.29
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.13
       ua-parser-js:
         specifier: ^2.0.0
         version: 2.0.10
@@ -163,9 +166,6 @@ importers:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.1
-      tsx:
-        specifier: ^4.19.2
-        version: 4.23.13
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
