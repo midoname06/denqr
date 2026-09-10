@@ -44,7 +44,10 @@ const schema = z.object({
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: bool(true),
 
-  MAIL_DRIVER: z.enum(['log', 'smtp']).default('log'),
+  // `resend` usa l'API HTTP (porta 443, mai bloccata dagli host); `smtp` è il
+  // fallback generico; `log` stampa in console per lo sviluppo.
+  MAIL_DRIVER: z.enum(['log', 'smtp', 'resend']).default('log'),
+  RESEND_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_USER: z.string().optional(),

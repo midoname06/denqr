@@ -14,7 +14,7 @@ export interface MailMessage {
 }
 
 export interface Mailer {
-  readonly driver: 'log' | 'smtp';
+  readonly driver: 'log' | 'smtp' | 'resend';
   send(message: MailMessage): Promise<void>;
 }
 
@@ -54,5 +54,48 @@ class SmtpMailer implements Mailer {
   }
 }
 
-export const mailer: Mailer =
-  config.MAIL_DRIVER === 'smtp' ? new SmtpMailer() : new LogMailer();
+/**
+ * Invio via API HTTP di Resend (https://api.resend.com). Usa la porta 443,
+ * che nessun host blocca — a differenza delle porte SMTP (25/465/587), spesso
+ * filtrate in uscita su Railway, Render e simili.
+ */
+class ResendMailer implements Mailer {
+  readonly driver = 'resend' as const;
+
+  async send(message: MailMessage): Promise<void> {
+    // La chiave API di Resend può stare in RESEND_API_KEY o, per riuso, nella
+    // stessa SMTP_PASSWORD già impostata quando si usava il driver smtp.
+    const apiKey = config.RESEND_API_KEY ?? config.SMTP_PASSWORD ?? '';
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: config.MAIL_FROM,
+        to: [message.to],
+        subject: message.subject,
+        html: message.html,
+        text: message.text,
+      }),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      throw new Error(`Resend ${res.status}: ${detail}`);
+    }
+  }
+}
+
+function creaMailer(): Mailer {
+  switch (config.MAIL_DRIVER) {
+    case 'resend':
+      return new ResendMailer();
+    case 'smtp':
+      return new SmtpMailer();
+    default:
+      return new LogMailer();
+  }
+}
+
+export const mailer: Mailer = creaMailer();
