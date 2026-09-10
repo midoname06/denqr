@@ -54,7 +54,7 @@ export const QR_CODES: QrCodeRecord[] = [
     typeId: 'vcard',
     mode: 'dynamic',
     status: 'active',
-    target: 'mario.rossi@denqr.it',
+    target: 'mario.rossi@denqr.com',
     shortUrl: 'qrv.it/mrossi',
     scans: 962,
     uniqueScans: 810,

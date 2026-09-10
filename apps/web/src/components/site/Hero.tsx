@@ -79,11 +79,13 @@ export function Hero({
 
       <div
         className={cn(
-          'container-site relative grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]',
-          compact ? 'py-12 lg:py-16' : 'py-14 lg:py-20',
+          'container-site relative grid items-center gap-6 lg:grid-cols-[1.05fr_1fr] lg:gap-10',
+          compact ? 'py-8 lg:py-12' : 'py-10 lg:py-14',
           // Altezza uniforme su desktop: ogni pagina ha lo stesso hero,
-          // cambiano solo testo e illustrazione.
-          'lg:min-h-[526px]',
+          // cambiano solo testo e illustrazione. Sotto `lg` le due colonne si
+          // impilano, quindi le altezze si sommano: lì niente minimo, o l'hero
+          // si mangia l'intero schermo prima che si veda il contenuto.
+          'lg:min-h-[440px]',
         )}
       >
         <div className="relative">
@@ -121,7 +123,7 @@ export function Hero({
           {/* Stessa scala su tutte le pagine (prima le pagine tipo usavano
               `text-display` a 72px e la home 40px: due hero di altezza
               diversa a parità di struttura). */}
-          <h1 className="text-[36px] leading-[1.05] font-black tracking-[-0.01em] sm:text-[44px] lg:text-[52px]">
+          <h1 className="text-[31px] leading-[1.06] font-black tracking-[-0.01em] sm:text-[38px] lg:text-[46px]">
             <span className={inlineAccent ? 'text-yellow-500' : 'block'}>
               {title}
             </span>
@@ -133,29 +135,35 @@ export function Hero({
               ))}
           </h1>
 
-          {/* Riserva lo spazio del sottotitolo più lungo del sito (3 righe):
-              testi più corti non accorciano l'hero, e nessun testo viene
-              troncato. */}
+          {/* Riserva lo spazio del sottotitolo più lungo del sito: testi più
+              corti non accorciano l'hero, e nessun testo viene troncato. Il
+              minimo vale solo da `lg`, dove le colonne sono affiancate. */}
           {subtitle && (
-            <p className="mt-5 max-w-lg text-[15.5px] leading-relaxed text-white/80 lg:min-h-[80px] lg:text-[16.5px]">
+            <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-white/80 lg:mt-5 lg:min-h-[56px] lg:text-[16px]">
               {subtitle}
             </p>
           )}
 
+          {/* Su schermi stretti i bullet stanno su una riga ciascuno e le
+              descrizioni raddoppiavano l'altezza dell'hero: lì restano solo
+              icona + etichetta, compatte. Le descrizioni tornano da `sm`. */}
           {bullets && bullets.length > 0 && (
-            <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-4">
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5 sm:gap-x-6 sm:gap-y-3.5 lg:mt-6">
               {bullets.map(({ icon: Icon, label, description }) => (
-                <li key={label} className="flex max-w-44 items-start gap-2.5">
+                <li
+                  key={label}
+                  className="flex items-center gap-2.5 sm:max-w-44 sm:items-start"
+                >
                   <span
-                    className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-pill border border-yellow-500/50 text-yellow-500"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-pill border border-yellow-500/50 text-yellow-500 sm:mt-0.5 sm:size-8"
                     aria-hidden
                   >
-                    <Icon size={15} />
+                    <Icon size={14} className="sm:size-[15px]" />
                   </span>
                   <span>
                     <span className="block text-[13px] font-bold">{label}</span>
                     {description && (
-                      <span className="block text-[12px] leading-snug text-white/65">
+                      <span className="hidden text-[12px] leading-snug text-white/65 sm:block">
                         {description}
                       </span>
                     )}
@@ -170,7 +178,7 @@ export function Hero({
               to={cta.to}
               variant="primary"
               size="lg"
-              className="mt-8"
+              className="mt-6 lg:mt-7"
               iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
             >
               {cta.label}
@@ -178,8 +186,8 @@ export function Hero({
           )}
 
           {showSocials && (
-            <div className="mt-10">
-              <p className="mb-3 text-[11px] font-bold tracking-[0.1em] text-white/60 uppercase">
+            <div className="mt-6 lg:mt-8">
+              <p className="mb-2.5 text-[11px] font-bold tracking-[0.1em] text-white/60 uppercase">
                 Seguici su
               </p>
               <ul className="flex gap-3">

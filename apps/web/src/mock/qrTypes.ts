@@ -819,7 +819,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
     fields: [
       { name: 'company', label: 'Nome azienda', kind: 'text', placeholder: 'DenQr Srl', required: true },
       { name: 'claim', label: 'Claim', kind: 'text', placeholder: 'La soluzione completa per i tuoi QR Code' },
-      { name: 'website', label: 'Sito web', kind: 'url', placeholder: 'https://www.denqr.it' },
+      { name: 'website', label: 'Sito web', kind: 'url', placeholder: 'https://www.denqr.com' },
     ],
   },
   {

@@ -28,7 +28,9 @@ import { CONTACT_CHANNELS, HOME_FAQ } from '@/mock/pageContent';
 
 const INFO = [
   { icon: Phone, label: 'Telefono', value: '+39 0123 456 789', note: 'Lun - Ven, 10:00 - 18:00' },
-  { icon: Mail, label: 'Email', value: 'supporto@denqr.it', note: 'Ti rispondiamo entro 24h' },
+  // La posta vive su denqr.com (Cloudflare Email Routing): il dominio .it è
+  // solo un redirect 301 e non ha record MX, quindi lì le email rimbalzano.
+  { icon: Mail, label: 'Email', value: 'supporto@denqr.com', note: 'Ti rispondiamo entro 24h' },
   { icon: MapPin, label: 'Indirizzo', value: 'Via dell’Innovazione, 21', note: '20121 Milano, Italia' },
   {
     icon: Clock,

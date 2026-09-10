@@ -37,9 +37,12 @@ export function HeroArt({
         // native diverse (es. 553x664 vs 512x582), quindi con un solo tetto
         // massimo ogni pagina rendeva un hero di altezza diversa.
         'w-auto max-w-full object-contain object-bottom',
+        // Sotto `lg` l'illustrazione sta SOTTO il testo, non accanto: la sua
+        // altezza si somma a quella della colonna testo, quindi qui resta
+        // molto più contenuta che su desktop.
         size === 'lg'
-          ? 'h-[300px] sm:h-[420px] lg:h-[500px]'
-          : 'h-[260px] sm:h-[340px] lg:h-[420px]',
+          ? 'h-[175px] sm:h-[205px] lg:h-[420px]'
+          : 'h-[160px] sm:h-[185px] lg:h-[360px]',
         className,
       )}
     />

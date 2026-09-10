@@ -314,7 +314,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 <Input
                   label="Il tuo sito web"
                   type="url"
-                  placeholder="https://www.denqr.it"
+                  placeholder="https://www.denqr.com"
                   containerClassName="sm:col-span-2"
                   {...campo('website')}
                 />

@@ -15,7 +15,7 @@ export const CURRENT_USER: User = {
   id: 'u_001',
   firstName: 'Mario',
   lastName: 'Rossi',
-  email: 'mario.rossi@denqr.it',
+  email: 'mario.rossi@denqr.com',
   company: 'DenQr Srl',
   role: 'Marketing Manager',
   plan: 'pro',

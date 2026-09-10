@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { label: 'Shop', to: '/prezzi' },
   { label: 'About', to: '/chi-siamo' },
   { label: 'Risorse', to: '/risorse' },
+  { label: 'Contatti', to: '/contatti' },
 ];
 
 /**
