@@ -151,7 +151,7 @@ export function Footer() {
 
       <div className="border-t border-white/10 py-6">
         <p className="container-site text-center text-[12.5px] text-white/60">
-          © {new Date().getFullYear()} QR Verify. Tutti i diritti riservati.
+          © {new Date().getFullYear()} DenQr. Tutti i diritti riservati.
         </p>
       </div>
     </footer>

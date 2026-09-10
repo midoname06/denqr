@@ -50,7 +50,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
   SMTP_SECURE: bool(false),
-  MAIL_FROM: z.string().default('DenQr <no-reply@denqr.it>'),
+  MAIL_FROM: z.string().default('DenQr <no-reply@denqr.com>'),
 
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),

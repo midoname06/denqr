@@ -14,7 +14,7 @@ function layout(title: string, body: string, cta?: { label: string; url: string 
     <tr><td align="center">
       <table role="presentation" width="100%" style="max-width:520px;background:#fff;border:1px solid #EDEEF0;border-radius:12px;overflow:hidden">
         <tr><td style="background:${BRAND.navy};padding:20px 28px">
-          <span style="color:#fff;font-size:18px;font-weight:800;letter-spacing:-0.01em">QR<span style="color:${BRAND.yellow}">·</span>VERIFY</span>
+          <span style="color:#fff;font-size:18px;font-weight:800;letter-spacing:-0.01em">Den<span style="color:${BRAND.yellow}">Qr</span></span>
         </td></tr>
         <tr><td style="padding:28px">
           <h1 style="margin:0 0 12px;font-size:20px;font-weight:800">${title}</h1>

@@ -20,6 +20,17 @@ import { emails } from '../lib/emails.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 
+/**
+ * L'invio email non deve mai far fallire il flusso di autenticazione: se il
+ * provider SMTP è irraggiungibile o mal configurato, l'utente ottiene comunque
+ * l'account (e può usare "resend-verification"). L'errore resta nei log.
+ */
+function inviaEmail(promise: Promise<void>): void {
+  promise.catch((error) => {
+    console.error('[email] invio fallito:', error);
+  });
+}
+
 const registerSchema = z.object({
   name: z.string().trim().min(2, 'Inserisci il tuo nome').max(80),
   email: z.string().trim().toLowerCase().email('Indirizzo email non valido'),
@@ -110,7 +121,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       purpose: 'EMAIL_VERIFICATION',
       ttlMinutes: 60 * 24,
     });
-    await emails.verifyEmail(user.email, user.name, token);
+    inviaEmail(emails.verifyEmail(user.email, user.name, token));
 
     const session = await createSession({
       userId: user.id,
@@ -211,7 +222,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       data: { emailVerifiedAt: new Date() },
     });
 
-    await emails.welcome(user.email, user.name);
+    inviaEmail(emails.welcome(user.email, user.name));
     return { ok: true };
   });
 
@@ -224,7 +235,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       purpose: 'EMAIL_VERIFICATION',
       ttlMinutes: 60 * 24,
     });
-    await emails.verifyEmail(context.email, context.name, token);
+    inviaEmail(emails.verifyEmail(context.email, context.name, token));
     return { ok: true };
   });
 
@@ -243,7 +254,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         purpose: 'PASSWORD_RESET',
         ttlMinutes: 60,
       });
-      await emails.resetPassword(user.email, user.name, token);
+      inviaEmail(emails.resetPassword(user.email, user.name, token));
     }
 
     return { ok: true };

@@ -48,7 +48,7 @@ export function pageLayout(input: { title: string; body: string }): string {
 </style>
 </head>
 <body>
-  <div class="brand">QR<b>·</b>VERIFY</div>
+  <div class="brand">Den<b>Qr</b></div>
   <div class="card">${input.body}</div>
 </body>
 </html>`;
