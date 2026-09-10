@@ -156,3 +156,15 @@ export function requireVerifiedEmail(request: FastifyRequest): RequestContext {
   }
   return context;
 }
+
+/**
+ * Hook: blocca l'intero gruppo di rotte finché l'email non è confermata.
+ * Va aggiunto DOPO `authenticate`. Non applicarlo a `/me` né alle rotte
+ * `/auth/*` (verifica, reinvio, logout devono restare raggiungibili).
+ */
+export async function requireVerified(
+  request: FastifyRequest,
+  _reply: FastifyReply,
+): Promise<void> {
+  requireVerifiedEmail(request);
+}

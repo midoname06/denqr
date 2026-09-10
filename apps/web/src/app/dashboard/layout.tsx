@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
+import { ConfermaEmailWall } from '@/components/dashboard/ConfermaEmailWall';
 import { NavLink } from '@/components/site/NavLink';
 import { ButtonLink } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -48,7 +49,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { status, me } = useSession();
+  const { status, me, refresh } = useSession();
   const unread = NOTIFICATIONS.filter((n) => n.unread).length;
 
   useEffect(() => {
@@ -63,6 +64,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="size-8 animate-spin rounded-pill border-2 border-line-strong border-t-indigo-500" />
       </div>
     );
+  }
+
+  // Nessun accesso alla dashboard finché l'email non è confermata.
+  if (!me.user.emailVerified) {
+    return <ConfermaEmailWall email={me.user.email} onRicontrolla={refresh} />;
   }
 
   const initials = me.user.name

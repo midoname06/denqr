@@ -17,7 +17,7 @@ import {
   validateDesign,
 } from '@qrv/core';
 import { Prisma, prisma } from '@qrv/db';
-import { authenticate, ctx, requireRole, requireVerifiedEmail } from '../lib/context.js';
+import { authenticate, ctx, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import {
   archiveQr,
@@ -113,6 +113,7 @@ export async function publicQrRoutes(app: FastifyInstance): Promise<void> {
 
 export async function qrRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
+  app.addHook('preHandler', requireVerified);
 
   /* ------------------------------------------------------------- lista -- */
   app.get('/', async (request) => {

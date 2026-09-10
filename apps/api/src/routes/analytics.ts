@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
-import { authenticate, ctx } from '../lib/context.js';
+import { authenticate, ctx, requireVerified } from '../lib/context.js';
 
 const rangeSchema = z.object({
   from: z.coerce.date().optional(),
@@ -19,6 +19,7 @@ function defaultRange(input: { from?: Date; to?: Date }) {
 
 export async function analyticsRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
+  app.addHook('preHandler', requireVerified);
 
   /**
    * Panoramica: totali, serie temporale, top paesi/città, ripartizione

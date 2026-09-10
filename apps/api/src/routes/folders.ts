@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
-import { authenticate, ctx, requireRole } from '../lib/context.js';
+import { authenticate, ctx, requireRole, requireVerified } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
 
 const createSchema = z.object({
@@ -16,6 +16,7 @@ const createSchema = z.object({
 
 export async function folderRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
+  app.addHook('preHandler', requireVerified);
 
   app.get('/', async (request) => {
     const context = ctx(request);

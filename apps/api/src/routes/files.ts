@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
-import { authenticate, requireRole } from '../lib/context.js';
+import { authenticate, requireRole, requireVerified } from '../lib/context.js';
 import { storage } from '../adapters/storage.js';
 
 /**
@@ -56,6 +56,7 @@ export async function publicFileRoutes(app: FastifyInstance): Promise<void> {
 
 export async function fileRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
+  app.addHook('preHandler', requireVerified);
 
   app.post('/', async (request, reply) => {
     const context = requireRole(request, 'member');

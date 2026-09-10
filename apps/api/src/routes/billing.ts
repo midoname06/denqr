@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '@qrv/db';
-import { authenticate, ctx, requireRole } from '../lib/context.js';
+import { authenticate, ctx, requireRole, requireVerified } from '../lib/context.js';
 import { hasStripe } from '../config.js';
 import {
   billingSnapshot,
@@ -31,6 +31,7 @@ export async function publicBillingRoutes(app: FastifyInstance): Promise<void> {
 
 export async function billingRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
+  app.addHook('preHandler', requireVerified);
 
   app.get('/', async (request) => {
     const context = ctx(request);
