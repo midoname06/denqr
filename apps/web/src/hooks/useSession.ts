@@ -1,52 +1,73 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCurrentUser, type MeResponse } from '@/services/meService';
 
-export type SessionStatus = 'loading' | 'authenticated' | 'unauthenticated';
+export type SessionStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'error';
 
 /**
- * Sessione dell'utente per le pagine protette (dashboard).
+ * Sessione dell'utente.
  *
- * Interroga `GET /me` al montaggio; se non c'è una sessione valida
- * reindirizza a `/login`. `redirect: false` permette di leggere lo stato
- * senza forzare il redirect (usato dalla navbar pubblica, in futuro).
+ * Interroga `GET /me` al montaggio. Distingue tre esiti:
+ *
+ * - **authenticated**: sessione valida, `me` popolato.
+ * - **unauthenticated**: il server ha risposto 401. Solo qui, con
+ *   `redirect: true`, si va a `/login`.
+ * - **error**: rete giù, timeout o 5xx (es. API in riavvio su Railway). NON è
+ *   un logout: la sessione può benissimo essere ancora valida. Riproviamo un
+ *   paio di volte in silenzio e, se serve, restiamo dove siamo invece di
+ *   buttare fuori l'utente. È il bug che faceva "disconnettere" navigando tra
+ *   le sezioni.
+ *
+ * `redirect: false` legge lo stato senza forzare il redirect (navbar pubblica).
  */
 export function useSession(options: { redirect?: boolean } = {}) {
   const { redirect = true } = options;
   const router = useRouter();
   const [status, setStatus] = useState<SessionStatus>('loading');
   const [me, setMe] = useState<MeResponse | null>(null);
+  const tentativi = useRef(0);
 
-  const refresh = useCallback(async () => {
-    const res = await getCurrentUser();
-    if (res) {
-      setMe(res);
-      setStatus('authenticated');
-    } else {
-      setMe(null);
-      setStatus('unauthenticated');
-      if (redirect) router.replace('/login');
-    }
-    return res;
-  }, [redirect, router]);
+  const valuta = useCallback(
+    async (permettiRetry: boolean): Promise<MeResponse | null> => {
+      try {
+        const res = await getCurrentUser();
+        tentativi.current = 0;
+        if (res) {
+          setMe(res);
+          setStatus('authenticated');
+        } else {
+          setMe(null);
+          setStatus('unauthenticated');
+          if (redirect) router.replace('/login');
+        }
+        return res;
+      } catch {
+        // Errore transitorio: riprova fino a 2 volte con backoff, poi
+        // segnala 'error' senza toccare la sessione né reindirizzare.
+        if (permettiRetry && tentativi.current < 2) {
+          tentativi.current += 1;
+          await new Promise((r) => setTimeout(r, 800 * tentativi.current));
+          return valuta(true);
+        }
+        setStatus((prec) => (prec === 'authenticated' ? 'authenticated' : 'error'));
+        return null;
+      }
+    },
+    [redirect, router],
+  );
+
+  const refresh = useCallback(() => valuta(false), [valuta]);
 
   useEffect(() => {
-    let active = true;
-    getCurrentUser().then((res) => {
-      if (!active) return;
-      if (res) {
-        setMe(res);
-        setStatus('authenticated');
-      } else {
-        setMe(null);
-        setStatus('unauthenticated');
-        if (redirect) router.replace('/login');
-      }
-    });
+    let attivo = true;
+    void (async () => {
+      if (!attivo) return;
+      await valuta(true);
+    })();
     return () => {
-      active = false;
+      attivo = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montaggio
   }, []);

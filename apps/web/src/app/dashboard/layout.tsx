@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { ConfermaEmailWall } from '@/components/dashboard/ConfermaEmailWall';
+import { SessionePersa } from '@/components/dashboard/SessionePersa';
 import { NavLink } from '@/components/site/NavLink';
 import { ButtonLink } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -56,6 +57,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // Server irraggiungibile (non un 401): non è un logout, offriamo di riprovare.
+  if (status === 'error') {
+    return <SessionePersa onRiprova={refresh} />;
+  }
 
   // In attesa della verifica sessione, o durante il redirect a /login,
   // non mostriamo la shell della dashboard con dati inesistenti.
@@ -147,35 +153,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
         </nav>
 
-        <div className="mt-6 rounded-card bg-white/5 p-4">
-          <p className="text-[12px] font-bold text-white">
-            Piano {me.entitlements.planName}
-          </p>
-          <p className="mt-1 text-[11.5px] text-white/60">
-            {dynamicQuota.limit === null
-              ? `${dynamicQuota.used} QR dinamici creati (illimitati)`
-              : `${dynamicQuota.used} di ${dynamicQuota.limit} QR dinamici usati`}
-          </p>
-          {dynamicQuota.limit !== null && (
-            <div className="mt-3 h-1.5 overflow-hidden rounded-pill bg-white/15">
-              <div
-                className="h-full rounded-pill bg-yellow-500"
-                style={{
-                  width: `${Math.min(100, (dynamicQuota.used / Math.max(1, dynamicQuota.limit)) * 100)}%`,
-                }}
-              />
-            </div>
-          )}
-          <ButtonLink
-            to="/prezzi"
-            variant="onDark"
-            size="sm"
-            fullWidth
-            className="mt-3"
-          >
-            {me.entitlements.planCode === 'free' ? 'Passa a un piano superiore' : 'Gestisci piano'}
-          </ButtonLink>
-        </div>
+        {/* Riquadro piano e quota: allo staff di piattaforma non interessa
+            "passa a un piano superiore" — hanno accesso a tutto dal pannello. */}
+        {!me.user.isAdmin && (
+          <div className="mt-6 rounded-card bg-white/5 p-4">
+            <p className="text-[12px] font-bold text-white">
+              Piano {me.entitlements.planName}
+            </p>
+            <p className="mt-1 text-[11.5px] text-white/60">
+              {dynamicQuota.limit === null
+                ? `${dynamicQuota.used} QR dinamici creati (illimitati)`
+                : `${dynamicQuota.used} di ${dynamicQuota.limit} QR dinamici usati`}
+            </p>
+            {dynamicQuota.limit !== null && (
+              <div className="mt-3 h-1.5 overflow-hidden rounded-pill bg-white/15">
+                <div
+                  className="h-full rounded-pill bg-yellow-500"
+                  style={{
+                    width: `${Math.min(100, (dynamicQuota.used / Math.max(1, dynamicQuota.limit)) * 100)}%`,
+                  }}
+                />
+              </div>
+            )}
+            <ButtonLink to="/prezzi" variant="onDark" size="sm" fullWidth className="mt-3">
+              {me.entitlements.planCode === 'free'
+                ? 'Passa a un piano superiore'
+                : 'Gestisci piano'}
+            </ButtonLink>
+          </div>
+        )}
       </aside>
 
       {open && (

@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, Search, X } from 'lucide-react';
+import { LayoutDashboard, Menu, Search, ShieldAlert, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
 import { ButtonLink } from '@/components/ui/Button';
+import { useSession } from '@/hooks/useSession';
 import { cn } from '@/utils/cn';
 
 // Niente più pagina "Servizi": ogni tipo di QR si crea dalla home
@@ -28,6 +29,11 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState('');
   const pathname = usePathname();
+  // `redirect: false`: sul sito pubblico non si viene mai buttati al login,
+  // serve solo a sapere se mostrare "Accedi" o "Vai alla dashboard".
+  const { status, me } = useSession({ redirect: false });
+  const loggato = status === 'authenticated' && !!me;
+  const casa = me?.user.isAdmin ? '/admin' : '/dashboard';
 
   useEffect(() => {
     setMobileOpen(false);
@@ -90,15 +96,36 @@ export function Navbar() {
         </form>
 
         <div className="ml-auto flex items-center gap-3 md:ml-4">
-          <Link
-            href="/login"
-            className="hidden text-[12.5px] font-semibold tracking-[0.04em] text-white uppercase transition-colors hover:text-yellow-500 sm:block"
-          >
-            Login
-          </Link>
-          <ButtonLink to="/registrati" size="sm" variant="primary" className="hidden sm:inline-flex">
-            Registrati
-          </ButtonLink>
+          {loggato ? (
+            <ButtonLink
+              to={casa}
+              size="sm"
+              variant="primary"
+              className="hidden sm:inline-flex"
+              iconLeft={
+                me?.user.isAdmin ? <ShieldAlert size={15} /> : <LayoutDashboard size={15} />
+              }
+            >
+              {me?.user.isAdmin ? 'Pannello staff' : 'Dashboard'}
+            </ButtonLink>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="hidden text-[12.5px] font-semibold tracking-[0.04em] text-white uppercase transition-colors hover:text-yellow-500 sm:block"
+              >
+                Login
+              </Link>
+              <ButtonLink
+                to="/registrati"
+                size="sm"
+                variant="primary"
+                className="hidden sm:inline-flex"
+              >
+                Registrati
+              </ButtonLink>
+            </>
+          )}
 
           <button
             type="button"
@@ -136,19 +163,29 @@ export function Navbar() {
             >
               Tipi di QR Code
             </Link>
-            <Link
-              href="/dashboard"
-              className="border-b border-navy-600 py-3.5 text-[14px] font-semibold tracking-[0.04em] text-white uppercase"
-            >
-              Dashboard
-            </Link>
+            {loggato && (
+              <Link
+                href={casa}
+                className="border-b border-navy-600 py-3.5 text-[14px] font-semibold tracking-[0.04em] text-white uppercase"
+              >
+                {me?.user.isAdmin ? 'Pannello staff' : 'Dashboard'}
+              </Link>
+            )}
             <div className="mt-5 flex gap-3">
-              <ButtonLink to="/login" variant="onDark" size="md" fullWidth>
-                Login
-              </ButtonLink>
-              <ButtonLink to="/registrati" variant="primary" size="md" fullWidth>
-                Registrati
-              </ButtonLink>
+              {loggato ? (
+                <ButtonLink to={casa} variant="primary" size="md" fullWidth>
+                  {me?.user.isAdmin ? 'Pannello staff' : 'Vai alla dashboard'}
+                </ButtonLink>
+              ) : (
+                <>
+                  <ButtonLink to="/login" variant="onDark" size="md" fullWidth>
+                    Login
+                  </ButtonLink>
+                  <ButtonLink to="/registrati" variant="primary" size="md" fullWidth>
+                    Registrati
+                  </ButtonLink>
+                </>
+              )}
             </div>
           </nav>
         </div>

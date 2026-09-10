@@ -1,4 +1,4 @@
-import { api } from '@/lib/api';
+import { ApiError, api } from '@/lib/api';
 
 export interface MeUser {
   id: string;
@@ -41,11 +41,26 @@ export interface MeResponse {
   entitlements: Entitlements;
 }
 
-/** Profilo dell'utente autenticato. `null` se non c'è una sessione valida. */
+/**
+ * Profilo dell'utente autenticato.
+ *
+ * - `MeResponse` → sessione valida
+ * - `null` → il server ha risposto "non autenticato" (401): sessione davvero
+ *   assente o scaduta
+ * - **lancia** → errore di rete, timeout o 5xx: NON sappiamo se la sessione è
+ *   valida. Chi chiama non deve trattarlo come logout — vedi `useSession`.
+ *
+ * La distinzione è il motivo per cui prima l'utente veniva sbattuto fuori
+ * navigando tra le sezioni: un `/me` fallito per un blip di rete o per un
+ * riavvio dell'API su Railway veniva letto come "non loggato".
+ */
 export async function getCurrentUser(): Promise<MeResponse | null> {
   try {
     return await api<MeResponse>('/api/v1/me');
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 401 || error.code === 'UNAUTHENTICATED')) {
+      return null;
+    }
+    throw error;
   }
 }

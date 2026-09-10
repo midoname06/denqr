@@ -22,6 +22,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { useSession } from '@/hooks/useSession';
+import { SessionePersa } from '@/components/dashboard/SessionePersa';
 import { logout } from '@/services/authService';
 import { cn } from '@/utils/cn';
 
@@ -44,11 +45,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { status, me } = useSession();
+  const { status, me, refresh } = useSession();
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  if (status === 'error') {
+    return <SessionePersa onRiprova={refresh} />;
+  }
 
   if (status !== 'authenticated' || !me) {
     return (

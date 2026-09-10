@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -9,9 +9,10 @@ import { Input } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/RadioCard';
 import { Alert } from '@/components/ui/Alert';
+import { useSession } from '@/hooks/useSession';
 import { login } from '@/services/authService';
 
-/** Login — FASE 1: autenticazione simulata da `authService` (nessun backend). */
+/** Login — l'autenticazione vera è in `authService` → `apps/api`. */
 export function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -19,6 +20,26 @@ export function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Se sei già loggato, questa pagina non ha senso: ti manda dove devi stare.
+  // Prima non lo faceva e, arrivandoci dalla navbar, sembrava di essere stati
+  // sloggati e costretti a rientrare.
+  const { status, me } = useSession({ redirect: false });
+  const giaConnesso = status === 'authenticated' && !!me;
+
+  useEffect(() => {
+    if (giaConnesso) {
+      router.replace(me!.user.isAdmin ? '/admin' : '/dashboard');
+    }
+  }, [giaConnesso, me, router]);
+
+  if (giaConnesso) {
+    return (
+      <Card padding="lg" className="text-center text-[13.5px] text-ink-muted">
+        Sei già connesso, ti stiamo portando alla tua area…
+      </Card>
+    );
+  }
 
   return (
     <Card padding="lg">
