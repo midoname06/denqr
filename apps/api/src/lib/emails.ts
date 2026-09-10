@@ -6,30 +6,51 @@ import { mailer, type MailMessage } from '../adapters/mail.js';
  * i client di posta non gestiscono bene CSS esterno.
  */
 
-const BRAND = { navy: '#0C1B29', yellow: '#FDB312', muted: '#64748B' };
+const BRAND = { navy: '#0C1B29', yellow: '#FDB312', muted: '#64748B', line: '#EDEEF0' };
 
-function layout(title: string, body: string, cta?: { label: string; url: string }): string {
-  return `<!doctype html><html lang="it"><body style="margin:0;background:#FBFBFB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:${BRAND.navy}">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px">
+/** Asset grafici serviti dal sito (apps/web/public/email). */
+const ASSET = (name: string) => `${config.APP_URL}/email/${name}`;
+
+interface LayoutOptions {
+  title: string;
+  /** HTML del corpo (paragrafi già formattati). */
+  body: string;
+  cta?: { label: string; url: string };
+  /** Nome file dell'illustrazione da mostrare sopra il titolo, es. 'onboarding.png'. */
+  hero?: string;
+}
+
+function layout({ title, body, cta, hero }: LayoutOptions): string {
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:0;background:#F1F1F3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${BRAND.navy}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F1F3;padding:36px 16px">
     <tr><td align="center">
-      <table role="presentation" width="100%" style="max-width:520px;background:#fff;border:1px solid #EDEEF0;border-radius:12px;overflow:hidden">
-        <tr><td style="background:${BRAND.navy};padding:20px 28px">
-          <span style="color:#fff;font-size:18px;font-weight:800;letter-spacing:-0.01em">Den<span style="color:${BRAND.yellow}">Qr</span></span>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid ${BRAND.line};border-radius:16px;overflow:hidden">
+        <tr><td align="center" bgcolor="${BRAND.navy}" style="background:${BRAND.navy};padding:26px 28px">
+          <img src="${ASSET('logo.png')}" width="132" height="32" alt="DenQr" style="display:block;border:0;height:auto;width:132px">
         </td></tr>
-        <tr><td style="padding:28px">
-          <h1 style="margin:0 0 12px;font-size:20px;font-weight:800">${title}</h1>
-          <div style="font-size:14px;line-height:1.6;color:#334155">${body}</div>
+        ${
+          hero
+            ? `<tr><td style="padding:0"><img src="${ASSET(hero)}" width="520" alt="" style="display:block;border:0;width:100%;height:auto"></td></tr>`
+            : ''
+        }
+        <tr><td style="padding:30px 30px 34px">
+          <h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;font-weight:800;color:${BRAND.navy}">${title}</h1>
+          <div style="font-size:14px;line-height:1.65;color:#3A4A5A">${body}</div>
           ${
             cta
-              ? `<div style="margin-top:24px"><a href="${cta.url}" style="display:inline-block;background:${BRAND.yellow};color:${BRAND.navy};text-decoration:none;font-weight:700;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;padding:14px 28px;border-radius:999px">${cta.label}</a></div>
-                 <p style="margin-top:20px;font-size:12px;color:${BRAND.muted}">Se il pulsante non funziona, copia questo indirizzo nel browser:<br><span style="word-break:break-all">${cta.url}</span></p>`
+              ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td bgcolor="${BRAND.yellow}" style="border-radius:999px">
+                   <a href="${cta.url}" style="display:inline-block;background:${BRAND.yellow};color:${BRAND.navy};text-decoration:none;font-weight:700;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;padding:14px 30px;border-radius:999px">${cta.label}</a>
+                 </td></tr></table>
+                 <p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted}">Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:<br><a href="${cta.url}" style="color:${BRAND.muted};word-break:break-all">${cta.url}</a></p>`
               : ''
           }
         </td></tr>
-        <tr><td style="padding:18px 28px;border-top:1px solid #EDEEF0;font-size:12px;color:${BRAND.muted}">
+        <tr><td style="padding:18px 30px 22px;border-top:1px solid ${BRAND.line};font-size:12px;line-height:1.6;color:${BRAND.muted}">
           Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.
         </td></tr>
       </table>
+      <p style="margin:18px 0 0;font-size:11px;color:#9AA6B2">© ${new Date().getFullYear()} DenQr · <a href="${config.APP_URL}" style="color:#9AA6B2;text-decoration:none">denqr.com</a></p>
     </td></tr>
   </table>
 </body></html>`;
@@ -39,6 +60,13 @@ async function send(message: MailMessage): Promise<void> {
   await mailer.send(message);
 }
 
+/** Trasforma il testo in uno o più paragrafi HTML con la spaziatura del template. */
+function p(...paragraphs: string[]): string {
+  return paragraphs
+    .map((t, i) => `<p style="margin:${i === 0 ? '0' : '12px 0 0'}">${t}</p>`)
+    .join('');
+}
+
 export const emails = {
   async verifyEmail(to: string, name: string, token: string) {
     const url = `${config.APP_URL}/verifica-email?token=${token}`;
@@ -46,11 +74,15 @@ export const emails = {
       to,
       subject: 'Conferma il tuo indirizzo email',
       text: `Ciao ${name}, conferma il tuo indirizzo email: ${url}`,
-      html: layout(
-        `Ciao ${name},`,
-        'Benvenuto in DenQr. Conferma il tuo indirizzo email per attivare i QR Code dinamici e le statistiche.',
-        { label: 'Conferma email', url },
-      ),
+      html: layout({
+        title: `Ciao ${name}, benvenuto in DenQr`,
+        body: p(
+          'Manca solo un passaggio: conferma il tuo indirizzo email per attivare l’account e iniziare a creare QR Code dinamici e a vedere le statistiche.',
+          'Il link è valido per 24 ore.',
+        ),
+        cta: { label: 'Conferma email', url },
+        hero: 'onboarding.png',
+      }),
     });
   },
 
@@ -60,11 +92,14 @@ export const emails = {
       to,
       subject: 'Reimposta la tua password',
       text: `Ciao ${name}, reimposta la password: ${url} (valido 1 ora)`,
-      html: layout(
-        `Ciao ${name},`,
-        'Abbiamo ricevuto una richiesta di reimpostazione della password. Il link è valido per un’ora. Se non sei stato tu, ignora questa email.',
-        { label: 'Reimposta password', url },
-      ),
+      html: layout({
+        title: `Ciao ${name},`,
+        body: p(
+          'Abbiamo ricevuto una richiesta di reimpostazione della password per il tuo account DenQr. Il link è valido per un’ora.',
+          'Se non sei stato tu, ignora pure questa email: la password resta invariata.',
+        ),
+        cta: { label: 'Reimposta password', url },
+      }),
     });
   },
 
@@ -73,11 +108,14 @@ export const emails = {
       to,
       subject: 'Benvenuto in DenQr',
       text: `Ciao ${name}, il tuo account è attivo. Crea il tuo primo QR Code: ${config.APP_URL}/dashboard`,
-      html: layout(
-        `Account attivo, ${name}!`,
-        'Puoi creare QR Code statici illimitati e fino a 3 QR dinamici tracciabili con il piano Free.',
-        { label: 'Vai alla dashboard', url: `${config.APP_URL}/dashboard` },
-      ),
+      html: layout({
+        title: `Account attivo, ${name}!`,
+        body: p(
+          'Il tuo indirizzo è confermato. Da ora puoi creare QR Code statici illimitati e fino a 3 QR dinamici tracciabili con il piano Free.',
+        ),
+        cta: { label: 'Vai alla dashboard', url: `${config.APP_URL}/dashboard` },
+        hero: 'onboarding.png',
+      }),
     });
   },
 
@@ -86,11 +124,13 @@ export const emails = {
       to,
       subject: 'Stai per esaurire i QR Code dinamici',
       text: `Hai usato ${used} dei ${limit} QR dinamici del tuo piano.`,
-      html: layout(
-        'Quota quasi esaurita',
-        `Hai usato <b>${used}</b> dei <b>${limit}</b> QR Code dinamici inclusi nel tuo piano. Passa a un piano superiore per continuare a crearne.`,
-        { label: 'Vedi i piani', url: `${config.APP_URL}/prezzi` },
-      ),
+      html: layout({
+        title: 'Quota quasi esaurita',
+        body: p(
+          `Hai usato <b>${used}</b> dei <b>${limit}</b> QR Code dinamici inclusi nel tuo piano. Passa a un piano superiore per continuare a crearne.`,
+        ),
+        cta: { label: 'Vedi i piani', url: `${config.APP_URL}/prezzi` },
+      }),
     });
   },
 
@@ -99,11 +139,13 @@ export const emails = {
       to,
       subject: `Pagamento ricevuto — piano ${planName}`,
       text: `Abbiamo ricevuto il pagamento di ${amount} per il piano ${planName}.`,
-      html: layout(
-        'Pagamento ricevuto',
-        `Abbiamo registrato il pagamento di <b>${amount}</b> per il piano <b>${planName}</b>. Trovi la fattura nella sezione Fatturazione.`,
-        { label: 'Vai alla fatturazione', url: `${config.APP_URL}/dashboard/fatturazione` },
-      ),
+      html: layout({
+        title: 'Pagamento ricevuto',
+        body: p(
+          `Abbiamo registrato il pagamento di <b>${amount}</b> per il piano <b>${planName}</b>. Trovi la fattura nella sezione Fatturazione.`,
+        ),
+        cta: { label: 'Vai alla fatturazione', url: `${config.APP_URL}/dashboard/fatturazione` },
+      }),
     });
   },
 
@@ -112,11 +154,13 @@ export const emails = {
       to,
       subject: 'Pagamento non riuscito',
       text: `Il pagamento del piano ${planName} non è andato a buon fine.`,
-      html: layout(
-        'Pagamento non riuscito',
-        `Non siamo riusciti ad addebitare il rinnovo del piano <b>${planName}</b>. Aggiorna il metodo di pagamento per evitare la sospensione dei QR dinamici.`,
-        { label: 'Aggiorna pagamento', url: `${config.APP_URL}/dashboard/fatturazione` },
-      ),
+      html: layout({
+        title: 'Pagamento non riuscito',
+        body: p(
+          `Non siamo riusciti ad addebitare il rinnovo del piano <b>${planName}</b>. Aggiorna il metodo di pagamento per evitare la sospensione dei QR dinamici.`,
+        ),
+        cta: { label: 'Aggiorna pagamento', url: `${config.APP_URL}/dashboard/fatturazione` },
+      }),
     });
   },
 
@@ -125,11 +169,13 @@ export const emails = {
       to,
       subject: 'Abbonamento scaduto',
       text: `Il piano ${planName} è scaduto. I dati restano al sicuro.`,
-      html: layout(
-        'Abbonamento scaduto',
-        `Il piano <b>${planName}</b> è terminato. I QR Code dinamici oltre la quota gratuita sono stati sospesi, ma <b>nessun dato è stato cancellato</b>: riattivando l’abbonamento tornano subito attivi.`,
-        { label: 'Riattiva il piano', url: `${config.APP_URL}/prezzi` },
-      ),
+      html: layout({
+        title: 'Abbonamento scaduto',
+        body: p(
+          `Il piano <b>${planName}</b> è terminato. I QR Code dinamici oltre la quota gratuita sono stati sospesi, ma <b>nessun dato è stato cancellato</b>: riattivando l’abbonamento tornano subito attivi.`,
+        ),
+        cta: { label: 'Riattiva il piano', url: `${config.APP_URL}/prezzi` },
+      }),
     });
   },
 
@@ -138,11 +184,11 @@ export const emails = {
       to,
       subject: `"${qrName}" ha superato ${scans} scansioni`,
       text: `Il QR Code "${qrName}" ha raggiunto ${scans} scansioni.`,
-      html: layout(
-        'Nuova soglia raggiunta',
-        `Il QR Code <b>${qrName}</b> ha raggiunto <b>${scans}</b> scansioni.`,
-        { label: 'Vedi le statistiche', url: `${config.APP_URL}/dashboard/analytics` },
-      ),
+      html: layout({
+        title: 'Nuova soglia raggiunta',
+        body: p(`Il QR Code <b>${qrName}</b> ha raggiunto <b>${scans}</b> scansioni.`),
+        cta: { label: 'Vedi le statistiche', url: `${config.APP_URL}/dashboard/analytics` },
+      }),
     });
   },
 
@@ -152,11 +198,11 @@ export const emails = {
       to,
       subject: `Invito a collaborare su ${orgName}`,
       text: `Sei stato invitato in ${orgName}: ${url}`,
-      html: layout(
-        'Sei stato invitato',
-        `Ti hanno invitato a collaborare nell’area di lavoro <b>${orgName}</b> su DenQr.`,
-        { label: 'Accetta invito', url },
-      ),
+      html: layout({
+        title: 'Sei stato invitato',
+        body: p(`Ti hanno invitato a collaborare nell’area di lavoro <b>${orgName}</b> su DenQr.`),
+        cta: { label: 'Accetta invito', url },
+      }),
     });
   },
 };
