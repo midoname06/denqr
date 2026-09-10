@@ -433,15 +433,19 @@ export const QR_TYPES: QrTypeDefinition[] = [
     ],
   },
   {
+    /* Assorbita da "File" (slug "file"), che carica già qualsiasi file,
+       immagini comprese. Il blocco resta `ritirato` così un QR "Immagine"
+       già creato continua a trovare il proprio nome in dashboard; chi apre
+       /genera/immagine viene reindirizzato a /genera/file (SLUG_ALIASES). */
     id: 'image',
     slug: 'immagine',
+    ritirato: true,
     name: 'Immagine',
     chipLabel: 'Immagine',
     description: 'Mostra un’immagine o una foto',
     icon: Image,
     color: '#3B82F6',
     category: 'media',
-    tag: 'Contenuti visivi',
     dynamic: true,
     fields: [
       {
@@ -449,19 +453,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         label: 'Carica la tua immagine',
         kind: 'file',
         accept: 'image/*',
-        hint: 'PNG, JPG, JPEG, GIF, WebP · Max 5MB',
         required: true,
-      },
-      {
-        name: 'size',
-        label: 'Dimensione QR Code',
-        kind: 'radio',
-        defaultValue: 'medium',
-        options: [
-          { value: 'small', label: 'Piccolo (512px)' },
-          { value: 'medium', label: 'Medio (1024px)' },
-          { value: 'large', label: 'Grande (2048px)' },
-        ],
       },
     ],
   },
@@ -500,14 +492,14 @@ export const QR_TYPES: QrTypeDefinition[] = [
     slug: 'file',
     name: 'File',
     chipLabel: 'File',
-    description: 'Condividi un documento, un’immagine o un file da scaricare',
+    description: 'Condividi un documento, un’immagine, un PDF o un file da scaricare',
     icon: FileText,
     color: '#EF4444',
     category: 'media',
-    tag: 'Ideale per documenti',
+    tag: 'Documenti e immagini',
     dynamic: true,
     fields: [
-      { name: 'fileId', label: 'Carica File', kind: 'file-upload-card', required: true },
+      { name: 'fileId', label: 'Carica il tuo file', kind: 'file-upload-card', required: true },
       /* Nessuna scelta Statico/Dinamico: il file vive sui nostri server
          (serve un id da rileggere), quindi il QR "File" esiste solo in
          versione dinamica — come per vCard e Più Links. */
@@ -880,7 +872,15 @@ export const QR_TYPES: QrTypeDefinition[] = [
 export const QR_TYPES_ATTIVI = QR_TYPES.filter((t) => !t.ritirato);
 
 export const QR_TYPES_BY_SLUG = new Map(QR_TYPES_ATTIVI.map((t) => [t.slug, t]));
-export const QR_TYPES_BY_ID = new Map(QR_TYPES_ATTIVI.map((t) => [t.id, t]));
+/* Include anche i tipi ritirati: la dashboard deve poter dare un nome a un QR
+   creato quando quel tipo era ancora offerto (es. "Immagine", "PDF"). */
+export const QR_TYPES_BY_ID = new Map(QR_TYPES.map((t) => [t.id, t]));
+
+/** Vecchi slug che ora puntano a un tipo più generico. */
+export const SLUG_ALIASES: Record<string, string> = {
+  immagine: 'file',
+  pdf: 'file',
+};
 
 export function getQrType(slug: string): QrTypeDefinition | undefined {
   return QR_TYPES_BY_SLUG.get(slug);

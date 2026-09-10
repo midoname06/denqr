@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Hero } from '@/components/site/Hero';
 import { HeroArt } from '@/components/site/HeroArt';
 import { hasHeroArt } from '@/components/site/heroArtNames';
@@ -17,7 +17,7 @@ import { QrBuilder } from '@/components/qr/QrBuilder';
 import { VCardBuilder } from '@/components/qr/VCardBuilder';
 import { MultiLinkBuilder } from '@/components/qr/MultiLinkBuilder';
 import { QrPreview } from '@/components/qr/QrPreview';
-import { getQrType } from '@/mock/qrTypes';
+import { SLUG_ALIASES, getQrType } from '@/mock/qrTypes';
 import { getPageContent } from '@/mock/pageContent';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D } from '@/mock/analytics';
 
@@ -33,6 +33,9 @@ import { DASHBOARD_TOTALS, DEVICES, SCANS_30D } from '@/mock/analytics';
  * comunque, perché il render iniziale avviene comunque lato server.
  */
 export function QrTypePage({ slug }: { slug: string }) {
+  // Vecchi slug (es. "immagine", "pdf") → tipo più generico ("file").
+  if (SLUG_ALIASES[slug]) redirect(`/genera/${SLUG_ALIASES[slug]}`);
+
   const type = getQrType(slug);
   const content = getPageContent(slug);
 

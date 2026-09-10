@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Menu, Search, ShieldAlert, X } from 'lucide-react';
+import { LayoutDashboard, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
 import { ButtonLink } from '@/components/ui/Button';
 import { useSession } from '@/hooks/useSession';
+import { logout } from '@/services/authService';
 import { cn } from '@/utils/cn';
 
 // Niente più pagina "Servizi": ogni tipo di QR si crea dalla home
@@ -34,6 +35,13 @@ export function Navbar() {
   const { status, me } = useSession({ redirect: false });
   const loggato = status === 'authenticated' && !!me;
   const casa = me?.user.isAdmin ? '/admin' : '/dashboard';
+
+  async function esci() {
+    await logout();
+    // Ricarica pulita: `useSession` verifica solo al montaggio, un semplice
+    // cambio di rotta lo lascerebbe con lo stato "loggato" appena svuotato.
+    window.location.assign('/');
+  }
 
   useEffect(() => {
     setMobileOpen(false);
@@ -97,17 +105,27 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-3 md:ml-4">
           {loggato ? (
-            <ButtonLink
-              to={casa}
-              size="sm"
-              variant="primary"
-              className="hidden sm:inline-flex"
-              iconLeft={
-                me?.user.isAdmin ? <ShieldAlert size={15} /> : <LayoutDashboard size={15} />
-              }
-            >
-              {me?.user.isAdmin ? 'Pannello staff' : 'Dashboard'}
-            </ButtonLink>
+            <>
+              <button
+                type="button"
+                onClick={() => void esci()}
+                className="hidden items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-white/85 uppercase transition-colors hover:text-yellow-500 sm:flex"
+              >
+                <LogOut size={14} strokeWidth={2.5} aria-hidden />
+                Esci
+              </button>
+              <ButtonLink
+                to={casa}
+                size="sm"
+                variant="primary"
+                className="hidden sm:inline-flex"
+                iconLeft={
+                  me?.user.isAdmin ? <ShieldAlert size={15} /> : <LayoutDashboard size={15} />
+                }
+              >
+                {me?.user.isAdmin ? 'Pannello staff' : 'Dashboard'}
+              </ButtonLink>
+            </>
           ) : (
             <>
               <Link
@@ -163,30 +181,35 @@ export function Navbar() {
             >
               Tipi di QR Code
             </Link>
-            {loggato && (
-              <Link
-                href={casa}
-                className="border-b border-navy-600 py-3.5 text-[14px] font-semibold tracking-[0.04em] text-white uppercase"
-              >
-                {me?.user.isAdmin ? 'Pannello staff' : 'Dashboard'}
-              </Link>
-            )}
-            <div className="mt-5 flex gap-3">
-              {loggato ? (
+            {loggato ? (
+              <div className="mt-5 flex flex-col gap-3">
                 <ButtonLink to={casa} variant="primary" size="md" fullWidth>
                   {me?.user.isAdmin ? 'Pannello staff' : 'Vai alla dashboard'}
                 </ButtonLink>
-              ) : (
-                <>
-                  <ButtonLink to="/login" variant="onDark" size="md" fullWidth>
-                    Login
-                  </ButtonLink>
-                  <ButtonLink to="/registrati" variant="primary" size="md" fullWidth>
-                    Registrati
-                  </ButtonLink>
-                </>
-              )}
-            </div>
+                <ButtonLink
+                  to="/"
+                  variant="onDark"
+                  size="md"
+                  fullWidth
+                  iconLeft={<LogOut size={15} strokeWidth={2.5} />}
+                  onClick={(e: React.MouseEvent) => {
+                    e.preventDefault();
+                    void esci();
+                  }}
+                >
+                  Esci
+                </ButtonLink>
+              </div>
+            ) : (
+              <div className="mt-5 flex gap-3">
+                <ButtonLink to="/login" variant="onDark" size="md" fullWidth>
+                  Login
+                </ButtonLink>
+                <ButtonLink to="/registrati" variant="primary" size="md" fullWidth>
+                  Registrati
+                </ButtonLink>
+              </div>
+            )}
           </nav>
         </div>
       )}
