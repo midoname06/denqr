@@ -21,6 +21,7 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
         email: context.email,
         name: context.name,
         emailVerified: context.emailVerified,
+        isAdmin: context.isAdmin,
       },
       organization: {
         id: context.orgId,

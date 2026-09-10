@@ -17,6 +17,7 @@ import { folderRoutes } from './routes/folders.js';
 import { fileRoutes, publicFileRoutes } from './routes/files.js';
 import { analyticsRoutes } from './routes/analytics.js';
 import { billingRoutes, publicBillingRoutes } from './routes/billing.js';
+import { adminRoutes } from './routes/admin.js';
 import { webhookRoutes } from './routes/webhooks.js';
 
 export async function buildServer(): Promise<FastifyInstance> {
@@ -93,6 +94,7 @@ export async function buildServer(): Promise<FastifyInstance> {
       await api.register(analyticsRoutes, { prefix: '/analytics' });
       await api.register(publicBillingRoutes, { prefix: '/billing' });
       await api.register(billingRoutes, { prefix: '/billing' });
+      await api.register(adminRoutes, { prefix: '/admin' });
 
       // Scope isolato: qui il body arriva come Buffer grezzo (serve alla
       // verifica della firma Stripe) invece che come JSON già parsificato.

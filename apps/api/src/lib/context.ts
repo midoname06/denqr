@@ -14,6 +14,8 @@ export interface RequestContext {
   email: string;
   name: string;
   emailVerified: boolean;
+  /** Staff della piattaforma: può usare le rotte /admin su tutti i tenant. */
+  isAdmin: boolean;
   orgId: string;
   orgName: string;
   role: OrgRole;
@@ -100,6 +102,13 @@ export async function authenticate(
     throw new AppError(ErrorCode.UNAUTHENTICATED, 'Sessione scaduta: accedi di nuovo');
   }
 
+  if (session.user.suspendedAt) {
+    throw new AppError(
+      ErrorCode.FORBIDDEN,
+      'Questo account è stato sospeso. Contatta l’assistenza.',
+    );
+  }
+
   const memberships = session.user.memberships;
   if (memberships.length === 0) {
     throw new AppError(ErrorCode.FORBIDDEN, 'Nessuna organizzazione associata all’account');
@@ -116,6 +125,7 @@ export async function authenticate(
     email: session.user.email,
     name: session.user.name,
     emailVerified: Boolean(session.user.emailVerifiedAt),
+    isAdmin: session.user.isAdmin,
     orgId: membership.orgId,
     orgName: membership.organization.name,
     role: membership.role,
@@ -167,4 +177,21 @@ export async function requireVerified(
   _reply: FastifyReply,
 ): Promise<void> {
   requireVerifiedEmail(request);
+}
+
+/**
+ * Hook: riserva un gruppo di rotte allo staff della piattaforma.
+ * Va aggiunto DOPO `authenticate`. A differenza di `requireRole` (che guarda il
+ * ruolo *dentro un'organizzazione*), qui si controlla `user.isAdmin`, che vale
+ * su tutti i tenant. Le rotte admin usano `prisma` diretto, non `context.db`.
+ */
+export async function requireAdmin(
+  request: FastifyRequest,
+  _reply: FastifyReply,
+): Promise<void> {
+  const context = ctx(request);
+  if (!context.isAdmin) {
+    // Stesso messaggio di un 403 qualsiasi: non riveliamo l'esistenza del pannello.
+    throw new AppError(ErrorCode.FORBIDDEN, 'Non hai i permessi necessari per questa operazione');
+  }
 }

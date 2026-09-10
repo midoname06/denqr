@@ -166,6 +166,15 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     if (!user?.passwordHash) throw invalid;
     if (!(await verifyPassword(user.passwordHash, input.password))) throw invalid;
 
+    // Il controllo sospensione va DOPO la verifica della password: altrimenti
+    // rivelerebbe quali indirizzi esistono a chi prova password a caso.
+    if (user.suspendedAt) {
+      throw new AppError(
+        ErrorCode.FORBIDDEN,
+        'Questo account è stato sospeso. Contatta l’assistenza.',
+      );
+    }
+
     const orgId = user.memberships[0]?.orgId ?? null;
 
     const session = await createSession({

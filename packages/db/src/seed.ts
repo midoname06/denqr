@@ -113,8 +113,10 @@ async function main() {
       name: 'Mario Rossi',
       passwordHash,
       emailVerifiedAt: new Date(),
+      // In sviluppo l'utente demo è anche staff, così /admin è subito visitabile.
+      isAdmin: true,
     },
-    update: { passwordHash, emailVerifiedAt: new Date() },
+    update: { passwordHash, emailVerifiedAt: new Date(), isAdmin: true },
   });
 
   const teammate = await prisma.user.upsert({

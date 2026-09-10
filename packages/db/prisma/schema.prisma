@@ -30,6 +30,10 @@ model User {
   avatarUrl       String?
   locale          String    @default("it")
   lastLoginAt     DateTime?
+  /// Staff della piattaforma: accede al pannello /admin e vede tutti i tenant.
+  isAdmin         Boolean   @default(false)
+  /// Account sospeso: la sessione viene rifiutata e non può più accedere.
+  suspendedAt     DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 

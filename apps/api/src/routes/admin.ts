@@ -1,0 +1,740 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { AppError, ErrorCode } from '@qrv/core';
+import { prisma } from '@qrv/db';
+import { authenticate, ctx, requireAdmin } from '../lib/context.js';
+import { issueVerificationToken } from '../lib/auth.js';
+import { emails } from '../lib/emails.js';
+
+/**
+ * Pannello di piattaforma (`/api/v1/admin`).
+ *
+ * A differenza di tutte le altre rotte, qui si usa `prisma` diretto e NON
+ * `context.db`: lo staff deve vedere attraverso i tenant, non dentro uno solo.
+ * L'accesso è chiuso da `requireAdmin` (flag `user.isAdmin`), che è una cosa
+ * diversa dal ruolo `admin` dentro un'organizzazione.
+ */
+
+const GIORNO = 86_400_000;
+
+const paginazione = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  perPage: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+function saltaEPrendi(q: { page: number; perPage: number }) {
+  return { skip: (q.page - 1) * q.perPage, take: q.perPage };
+}
+
+/** L'invio email non deve far fallire l'azione admin: l'errore resta nei log. */
+function inviaEmail(promise: Promise<void>): void {
+  promise.catch((error) => console.error('[admin][email] invio fallito:', error));
+}
+
+export async function adminRoutes(app: FastifyInstance): Promise<void> {
+  app.addHook('preHandler', authenticate);
+  app.addHook('preHandler', requireAdmin);
+
+  /* ------------------------------------------------------------ panoramica -- */
+  app.get('/overview', async () => {
+    const ora = new Date();
+    const da7 = new Date(ora.getTime() - 7 * GIORNO);
+    const da30 = new Date(ora.getTime() - 30 * GIORNO);
+
+    const [
+      utenti,
+      utentiVerificati,
+      utentiSospesi,
+      utenti7,
+      utenti30,
+      organizzazioni,
+      qrTotali,
+      qrDinamici,
+      scansioniTotali,
+      scansioni7,
+      scansioni30,
+      perPiano,
+      spazio,
+      giornaliero,
+      ultimiUtenti,
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.user.count({ where: { emailVerifiedAt: { not: null } } }),
+      prisma.user.count({ where: { suspendedAt: { not: null } } }),
+      prisma.user.count({ where: { createdAt: { gte: da7 } } }),
+      prisma.user.count({ where: { createdAt: { gte: da30 } } }),
+      prisma.organization.count(),
+      prisma.qrCode.count(),
+      prisma.qrCode.count({ where: { mode: 'dynamic' } }),
+      prisma.qrScanEvent.count(),
+      prisma.qrScanEvent.count({ where: { ts: { gte: da7 } } }),
+      prisma.qrScanEvent.count({ where: { ts: { gte: da30 } } }),
+      prisma.subscription.groupBy({
+        by: ['planId', 'status'],
+        _count: { _all: true },
+      }),
+      prisma.uploadedFile.aggregate({ _sum: { size: true } }),
+      prisma.qrScanDaily.groupBy({
+        by: ['day'],
+        where: { day: { gte: da30 } },
+        _sum: { scans: true, uniques: true },
+        orderBy: { day: 'asc' },
+      }),
+      prisma.user.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 8,
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          emailVerifiedAt: true,
+          createdAt: true,
+        },
+      }),
+    ]);
+
+    const piani = await prisma.plan.findMany({
+      select: { id: true, code: true, name: true, sortOrder: true },
+      orderBy: { sortOrder: 'asc' },
+    });
+    const nomePiano = new Map(piani.map((p) => [p.id, p]));
+
+    return {
+      utenti: {
+        totali: utenti,
+        verificati: utentiVerificati,
+        sospesi: utentiSospesi,
+        ultimi7: utenti7,
+        ultimi30: utenti30,
+      },
+      organizzazioni,
+      qr: { totali: qrTotali, dinamici: qrDinamici, statici: qrTotali - qrDinamici },
+      scansioni: { totali: scansioniTotali, ultimi7: scansioni7, ultimi30: scansioni30 },
+      spazioBytes: spazio._sum.size ?? 0,
+      piani: piani.map((p) => ({
+        code: p.code,
+        name: p.name,
+        attivi: perPiano
+          .filter((s) => s.planId === p.id && ['active', 'trialing'].includes(s.status))
+          .reduce((acc, s) => acc + s._count._all, 0),
+        totali: perPiano
+          .filter((s) => s.planId === p.id)
+          .reduce((acc, s) => acc + s._count._all, 0),
+      })),
+      serie: giornaliero.map((g) => ({
+        giorno: g.day.toISOString().slice(0, 10),
+        scansioni: g._sum.scans ?? 0,
+        uniche: g._sum.uniques ?? 0,
+      })),
+      ultimiUtenti: ultimiUtenti.map((u) => ({
+        id: u.id,
+        email: u.email,
+        name: u.name,
+        verificato: Boolean(u.emailVerifiedAt),
+        createdAt: u.createdAt.toISOString(),
+      })),
+      // Serve alla UI per non far sparire i piani mancanti dalla mappa.
+      pianiNoti: [...nomePiano.values()].map((p) => p.code),
+    };
+  });
+
+  /* ---------------------------------------------------------------- utenti -- */
+  app.get('/users', async (request) => {
+    const q = paginazione
+      .extend({
+        search: z.string().trim().max(120).optional(),
+        stato: z.enum(['tutti', 'verificati', 'non_verificati', 'sospesi', 'staff']).default('tutti'),
+        sort: z.enum(['recenti', 'vecchi', 'accesso']).default('recenti'),
+      })
+      .parse(request.query);
+
+    const where = {
+      ...(q.search
+        ? {
+            OR: [
+              { email: { contains: q.search, mode: 'insensitive' as const } },
+              { name: { contains: q.search, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
+      ...(q.stato === 'verificati' ? { emailVerifiedAt: { not: null } } : {}),
+      ...(q.stato === 'non_verificati' ? { emailVerifiedAt: null } : {}),
+      ...(q.stato === 'sospesi' ? { suspendedAt: { not: null } } : {}),
+      ...(q.stato === 'staff' ? { isAdmin: true } : {}),
+    };
+
+    const orderBy =
+      q.sort === 'vecchi'
+        ? { createdAt: 'asc' as const }
+        : q.sort === 'accesso'
+          ? { lastLoginAt: 'desc' as const }
+          : { createdAt: 'desc' as const };
+
+    const [totale, righe] = await Promise.all([
+      prisma.user.count({ where }),
+      prisma.user.findMany({
+        where,
+        orderBy,
+        ...saltaEPrendi(q),
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          emailVerifiedAt: true,
+          suspendedAt: true,
+          isAdmin: true,
+          lastLoginAt: true,
+          createdAt: true,
+          memberships: {
+            select: {
+              role: true,
+              organization: {
+                select: {
+                  id: true,
+                  name: true,
+                  subscription: { select: { status: true, plan: { select: { code: true, name: true } } } },
+                  _count: { select: { qrCodes: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      totale,
+      page: q.page,
+      perPage: q.perPage,
+      righe: righe.map((u) => {
+        const principale = u.memberships[0]?.organization;
+        return {
+          id: u.id,
+          email: u.email,
+          name: u.name,
+          verificato: Boolean(u.emailVerifiedAt),
+          sospeso: Boolean(u.suspendedAt),
+          isAdmin: u.isAdmin,
+          lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
+          createdAt: u.createdAt.toISOString(),
+          organizzazione: principale
+            ? { id: principale.id, name: principale.name, qr: principale._count.qrCodes }
+            : null,
+          piano: principale?.subscription
+            ? {
+                code: principale.subscription.plan.code,
+                name: principale.subscription.plan.name,
+                status: principale.subscription.status,
+              }
+            : null,
+        };
+      }),
+    };
+  });
+
+  app.get('/users/:id', async (request) => {
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+
+    const utente = await prisma.user.findUnique({
+      where: { id },
+      include: {
+        memberships: {
+          include: {
+            organization: {
+              include: {
+                subscription: { include: { plan: true } },
+                _count: { select: { qrCodes: true, members: true, scanEvents: true } },
+              },
+            },
+          },
+        },
+        oauthAccounts: { select: { provider: true, createdAt: true } },
+        _count: { select: { sessions: true, createdQrs: true } },
+      },
+    });
+    if (!utente) throw new AppError(ErrorCode.NOT_FOUND, 'Utente non trovato');
+
+    const orgIds = utente.memberships.map((m) => m.orgId);
+    const [ultimiQr, ultimiEventi] = await Promise.all([
+      orgIds.length
+        ? prisma.qrCode.findMany({
+            where: { orgId: { in: orgIds } },
+            orderBy: { createdAt: 'desc' },
+            take: 10,
+            select: {
+              id: true,
+              name: true,
+              type: true,
+              mode: true,
+              status: true,
+              scanCount: true,
+              createdAt: true,
+            },
+          })
+        : [],
+      orgIds.length
+        ? prisma.auditLog.findMany({
+            where: { userId: id },
+            orderBy: { createdAt: 'desc' },
+            take: 15,
+            select: { id: true, action: true, targetType: true, ip: true, createdAt: true },
+          })
+        : [],
+    ]);
+
+    return {
+      utente: {
+        id: utente.id,
+        email: utente.email,
+        name: utente.name,
+        locale: utente.locale,
+        verificato: Boolean(utente.emailVerifiedAt),
+        emailVerifiedAt: utente.emailVerifiedAt?.toISOString() ?? null,
+        sospeso: Boolean(utente.suspendedAt),
+        suspendedAt: utente.suspendedAt?.toISOString() ?? null,
+        isAdmin: utente.isAdmin,
+        haPassword: Boolean(utente.passwordHash),
+        oauth: utente.oauthAccounts.map((o) => o.provider),
+        lastLoginAt: utente.lastLoginAt?.toISOString() ?? null,
+        createdAt: utente.createdAt.toISOString(),
+        sessioniAttive: utente._count.sessions,
+        qrCreati: utente._count.createdQrs,
+      },
+      organizzazioni: utente.memberships.map((m) => ({
+        id: m.organization.id,
+        name: m.organization.name,
+        slug: m.organization.slug,
+        ruolo: m.role,
+        proprietario: m.organization.ownerId === utente.id,
+        qr: m.organization._count.qrCodes,
+        membri: m.organization._count.members,
+        scansioni: m.organization._count.scanEvents,
+        piano: m.organization.subscription
+          ? {
+              code: m.organization.subscription.plan.code,
+              name: m.organization.subscription.plan.name,
+              status: m.organization.subscription.status,
+              currentPeriodEnd:
+                m.organization.subscription.currentPeriodEnd?.toISOString() ?? null,
+            }
+          : null,
+      })),
+      ultimiQr: ultimiQr.map((q) => ({
+        id: q.id,
+        name: q.name,
+        type: q.type,
+        mode: q.mode,
+        status: q.status,
+        scans: q.scanCount,
+        createdAt: q.createdAt.toISOString(),
+      })),
+      attivita: ultimiEventi.map((e) => ({
+        id: e.id,
+        action: e.action,
+        targetType: e.targetType,
+        ip: e.ip,
+        createdAt: e.createdAt.toISOString(),
+      })),
+    };
+  });
+
+  app.patch('/users/:id', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+    const input = z
+      .object({
+        name: z.string().trim().min(2).max(80).optional(),
+        verificato: z.boolean().optional(),
+        sospeso: z.boolean().optional(),
+        isAdmin: z.boolean().optional(),
+      })
+      .parse(request.body);
+
+    // Rete di sicurezza: nessuno si chiude fuori da solo.
+    if (id === context.userId && (input.sospeso === true || input.isAdmin === false)) {
+      throw new AppError(
+        ErrorCode.VALIDATION_FAILED,
+        'Non puoi sospendere né togliere i permessi al tuo stesso account',
+      );
+    }
+
+    const esistente = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+    if (!esistente) throw new AppError(ErrorCode.NOT_FOUND, 'Utente non trovato');
+
+    const utente = await prisma.user.update({
+      where: { id },
+      data: {
+        ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.verificato !== undefined
+          ? { emailVerifiedAt: input.verificato ? new Date() : null }
+          : {}),
+        ...(input.sospeso !== undefined
+          ? { suspendedAt: input.sospeso ? new Date() : null }
+          : {}),
+        ...(input.isAdmin !== undefined ? { isAdmin: input.isAdmin } : {}),
+      },
+    });
+
+    // Sospendere deve avere effetto subito, non alla scadenza del cookie.
+    if (input.sospeso === true) {
+      await prisma.session.deleteMany({ where: { userId: id } }).catch(() => undefined);
+    }
+
+    return {
+      utente: {
+        id: utente.id,
+        name: utente.name,
+        verificato: Boolean(utente.emailVerifiedAt),
+        sospeso: Boolean(utente.suspendedAt),
+        isAdmin: utente.isAdmin,
+      },
+    };
+  });
+
+  app.delete('/users/:id', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+    const { force } = z.object({ force: z.boolean().default(false) }).parse(request.body ?? {});
+
+    if (id === context.userId) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, 'Non puoi eliminare il tuo stesso account');
+    }
+
+    const utente = await prisma.user.findUnique({
+      where: { id },
+      include: {
+        ownedOrgs: {
+          select: { id: true, name: true, _count: { select: { qrCodes: true, scanEvents: true } } },
+        },
+      },
+    });
+    if (!utente) throw new AppError(ErrorCode.NOT_FOUND, 'Utente non trovato');
+
+    // Le organizzazioni possedute non hanno cascade sul proprietario: senza
+    // `force` ci fermiamo e diciamo esattamente cosa verrebbe distrutto.
+    if (utente.ownedOrgs.length > 0 && !force) {
+      throw new AppError(
+        ErrorCode.VALIDATION_FAILED,
+        'Questo utente possiede delle organizzazioni: eliminarlo cancella anche quelle e tutti i loro QR Code e statistiche.',
+        {
+          details: {
+            organizzazioni: utente.ownedOrgs.map((o) => ({
+              id: o.id,
+              name: o.name,
+              qr: o._count.qrCodes,
+              scansioni: o._count.scanEvents,
+            })),
+          },
+        },
+      );
+    }
+
+    await prisma.$transaction(async (tx) => {
+      if (utente.ownedOrgs.length > 0) {
+        await tx.organization.deleteMany({
+          where: { id: { in: utente.ownedOrgs.map((o) => o.id) } },
+        });
+      }
+      await tx.user.delete({ where: { id } });
+    });
+
+    return { ok: true };
+  });
+
+  /** Rimanda l'email di verifica o quella di reimpostazione password. */
+  app.post('/users/:id/email', async (request) => {
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+    const { tipo } = z
+      .object({ tipo: z.enum(['verifica', 'reset-password']) })
+      .parse(request.body);
+
+    const utente = await prisma.user.findUnique({ where: { id } });
+    if (!utente) throw new AppError(ErrorCode.NOT_FOUND, 'Utente non trovato');
+
+    if (tipo === 'verifica') {
+      if (utente.emailVerifiedAt) {
+        return { ok: true, giaVerificato: true };
+      }
+      const token = await issueVerificationToken({
+        userId: utente.id,
+        purpose: 'EMAIL_VERIFICATION',
+        ttlMinutes: 60 * 24,
+      });
+      inviaEmail(emails.verifyEmail(utente.email, utente.name, token));
+    } else {
+      const token = await issueVerificationToken({
+        userId: utente.id,
+        purpose: 'PASSWORD_RESET',
+        ttlMinutes: 60,
+      });
+      inviaEmail(emails.resetPassword(utente.email, utente.name, token));
+    }
+
+    return { ok: true };
+  });
+
+  /* -------------------------------------------------------- organizzazioni -- */
+  app.get('/organizations', async (request) => {
+    const q = paginazione
+      .extend({
+        search: z.string().trim().max(120).optional(),
+        planCode: z.string().trim().max(40).optional(),
+      })
+      .parse(request.query);
+
+    const where = {
+      ...(q.search ? { name: { contains: q.search, mode: 'insensitive' as const } } : {}),
+      ...(q.planCode && q.planCode !== 'tutti'
+        ? { subscription: { plan: { code: q.planCode } } }
+        : {}),
+    };
+
+    const [totale, righe] = await Promise.all([
+      prisma.organization.count({ where }),
+      prisma.organization.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        ...saltaEPrendi(q),
+        include: {
+          owner: { select: { id: true, email: true, name: true } },
+          subscription: { include: { plan: { select: { code: true, name: true } } } },
+          _count: { select: { qrCodes: true, members: true, scanEvents: true, files: true } },
+        },
+      }),
+    ]);
+
+    return {
+      totale,
+      page: q.page,
+      perPage: q.perPage,
+      righe: righe.map((o) => ({
+        id: o.id,
+        name: o.name,
+        slug: o.slug,
+        proprietario: { id: o.owner.id, email: o.owner.email, name: o.owner.name },
+        piano: o.subscription
+          ? {
+              code: o.subscription.plan.code,
+              name: o.subscription.plan.name,
+              status: o.subscription.status,
+              currentPeriodEnd: o.subscription.currentPeriodEnd?.toISOString() ?? null,
+            }
+          : null,
+        qr: o._count.qrCodes,
+        membri: o._count.members,
+        scansioni: o._count.scanEvents,
+        file: o._count.files,
+        createdAt: o.createdAt.toISOString(),
+      })),
+    };
+  });
+
+  /** Cambio piano d'ufficio (upgrade manuale, rimborso, piano di cortesia). */
+  app.patch('/organizations/:id/plan', async (request) => {
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+    const { planCode, status } = z
+      .object({
+        planCode: z.string().trim().min(1),
+        status: z
+          .enum(['active', 'trialing', 'past_due', 'canceled', 'incomplete', 'unpaid'])
+          .default('active'),
+      })
+      .parse(request.body);
+
+    const [org, piano] = await Promise.all([
+      prisma.organization.findUnique({ where: { id }, select: { id: true } }),
+      prisma.plan.findUnique({ where: { code: planCode }, select: { id: true, name: true } }),
+    ]);
+    if (!org) throw new AppError(ErrorCode.NOT_FOUND, 'Organizzazione non trovata');
+    if (!piano) throw new AppError(ErrorCode.NOT_FOUND, 'Piano non trovato');
+
+    const sottoscrizione = await prisma.subscription.upsert({
+      where: { orgId: id },
+      create: { orgId: id, planId: piano.id, status },
+      update: { planId: piano.id, status },
+      include: { plan: { select: { code: true, name: true } } },
+    });
+
+    return {
+      piano: {
+        code: sottoscrizione.plan.code,
+        name: sottoscrizione.plan.name,
+        status: sottoscrizione.status,
+      },
+    };
+  });
+
+  /* ------------------------------------------------------------- qr code -- */
+  app.get('/qr', async (request) => {
+    const q = paginazione
+      .extend({
+        search: z.string().trim().max(120).optional(),
+        mode: z.enum(['tutti', 'static', 'dynamic']).default('tutti'),
+        status: z.enum(['tutti', 'active', 'paused', 'expired', 'archived']).default('tutti'),
+        sort: z.enum(['recenti', 'scansioni']).default('recenti'),
+      })
+      .parse(request.query);
+
+    const where = {
+      ...(q.search
+        ? {
+            OR: [
+              { name: { contains: q.search, mode: 'insensitive' as const } },
+              { shortCode: { contains: q.search, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
+      ...(q.mode !== 'tutti' ? { mode: q.mode } : {}),
+      ...(q.status !== 'tutti' ? { status: q.status } : {}),
+    };
+
+    const [totale, righe] = await Promise.all([
+      prisma.qrCode.count({ where }),
+      prisma.qrCode.findMany({
+        where,
+        orderBy: q.sort === 'scansioni' ? { scanCount: 'desc' } : { createdAt: 'desc' },
+        ...saltaEPrendi(q),
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          mode: true,
+          status: true,
+          shortCode: true,
+          scanCount: true,
+          uniqueCount: true,
+          createdAt: true,
+          organization: { select: { id: true, name: true } },
+        },
+      }),
+    ]);
+
+    return {
+      totale,
+      page: q.page,
+      perPage: q.perPage,
+      righe: righe.map((r) => ({
+        id: r.id,
+        name: r.name,
+        type: r.type,
+        mode: r.mode,
+        status: r.status,
+        shortCode: r.shortCode,
+        scans: r.scanCount,
+        uniques: r.uniqueCount,
+        createdAt: r.createdAt.toISOString(),
+        organizzazione: r.organization,
+      })),
+    };
+  });
+
+  /** Moderazione: mettere in pausa o archiviare un QR abusivo. */
+  app.patch('/qr/:id', async (request) => {
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+    const { status } = z
+      .object({ status: z.enum(['active', 'paused', 'archived']) })
+      .parse(request.body);
+
+    const esistente = await prisma.qrCode.findUnique({ where: { id }, select: { id: true } });
+    if (!esistente) throw new AppError(ErrorCode.NOT_FOUND, 'QR Code non trovato');
+
+    const qr = await prisma.qrCode.update({ where: { id }, data: { status } });
+    return { qr: { id: qr.id, status: qr.status } };
+  });
+
+  /* ---------------------------------------------------- scansioni e audit -- */
+  app.get('/scans', async (request) => {
+    const q = paginazione.parse(request.query);
+
+    const [totale, righe] = await Promise.all([
+      prisma.qrScanEvent.count(),
+      prisma.qrScanEvent.findMany({
+        orderBy: { ts: 'desc' },
+        ...saltaEPrendi(q),
+        select: {
+          id: true,
+          ts: true,
+          country: true,
+          countryName: true,
+          city: true,
+          deviceType: true,
+          os: true,
+          browser: true,
+          isUnique: true,
+          qrCode: { select: { id: true, name: true, shortCode: true } },
+          organization: { select: { id: true, name: true } },
+        },
+      }),
+    ]);
+
+    return {
+      totale,
+      page: q.page,
+      perPage: q.perPage,
+      righe: righe.map((e) => ({
+        id: e.id,
+        ts: e.ts.toISOString(),
+        paese: e.countryName ?? e.country,
+        citta: e.city,
+        dispositivo: e.deviceType,
+        os: e.os,
+        browser: e.browser,
+        unico: e.isUnique,
+        qr: e.qrCode,
+        organizzazione: e.organization,
+      })),
+    };
+  });
+
+  app.get('/audit', async (request) => {
+    const q = paginazione
+      .extend({ action: z.string().trim().max(60).optional() })
+      .parse(request.query);
+
+    const where = q.action && q.action !== 'tutti' ? { action: q.action } : {};
+
+    const [totale, righe] = await Promise.all([
+      prisma.auditLog.count({ where }),
+      prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        ...saltaEPrendi(q),
+        select: {
+          id: true,
+          action: true,
+          targetType: true,
+          targetId: true,
+          ip: true,
+          createdAt: true,
+          user: { select: { id: true, email: true, name: true } },
+          organization: { select: { id: true, name: true } },
+        },
+      }),
+    ]);
+
+    return {
+      totale,
+      page: q.page,
+      perPage: q.perPage,
+      righe: righe.map((a) => ({
+        id: a.id,
+        action: a.action,
+        targetType: a.targetType,
+        targetId: a.targetId,
+        ip: a.ip,
+        createdAt: a.createdAt.toISOString(),
+        utente: a.user,
+        organizzazione: a.organization,
+      })),
+    };
+  });
+
+  /** Elenco piani, per i selettori del pannello. */
+  app.get('/plans', async () => {
+    const piani = await prisma.plan.findMany({
+      orderBy: { sortOrder: 'asc' },
+      select: { code: true, name: true, priceMonthly: true, isPublic: true },
+    });
+    return { piani };
+  });
+}

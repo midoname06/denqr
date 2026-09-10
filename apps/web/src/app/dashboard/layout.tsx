@@ -14,6 +14,7 @@ import {
   QrCode,
   Search,
   Settings,
+  ShieldAlert,
   TrendingUp,
   Upload,
   User,
@@ -130,6 +131,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </li>
             ))}
           </ul>
+
+          {/* Scorciatoia al pannello di piattaforma: la vede solo lo staff. */}
+          {me.user.isAdmin && (
+            <>
+              <p className="mt-7 mb-2 px-3 text-[10.5px] font-bold tracking-[0.1em] text-red-500 uppercase">
+                Staff
+              </p>
+              <ul className="space-y-1">
+                <li>
+                  <SidebarLink to="/admin" label="Amministrazione" icon={ShieldAlert} />
+                </li>
+              </ul>
+            </>
+          )}
         </nav>
 
         <div className="mt-6 rounded-card bg-white/5 p-4">

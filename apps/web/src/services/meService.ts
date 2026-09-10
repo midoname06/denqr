@@ -5,6 +5,8 @@ export interface MeUser {
   email: string;
   name: string;
   emailVerified: boolean;
+  /** Staff della piattaforma: sblocca il pannello /admin. */
+  isAdmin: boolean;
 }
 
 export interface MeOrganization {
