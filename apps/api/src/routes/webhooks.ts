@@ -1,8 +1,9 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type Stripe from 'stripe';
 import { prisma } from '@qrv/db';
 import { billing, stripeClient } from '../adapters/billing.js';
-import { hasStripe } from '../config.js';
+import { config, hasStripe } from '../config.js';
 import { emails } from '../lib/emails.js';
 import { applyPlanChange } from '../services/billingService.js';
 
@@ -60,6 +61,85 @@ export async function webhookRoutes(app: FastifyInstance): Promise<void> {
     }
 
     return reply.status(200).send({ received: true });
+  });
+
+  /**
+   * Webhook Resend: riporta nel database le disiscrizioni fatte dal link
+   * "unsubscribe" delle campagne. Senza questo, chi si toglie da Resend
+   * risulterebbe ancora iscritto da noi e verrebbe rimesso nella lista alla
+   * prima sincronizzazione.
+   */
+  app.post('/resend', async (request, reply) => {
+    const corpo = request.body as Buffer;
+
+    if (!config.RESEND_WEBHOOK_SECRET) {
+      // Non configurato: rispondiamo 200 per non far accumulare tentativi
+      // falliti su Resend, ma non tocchiamo niente.
+      return reply.status(200).send({ ok: true, note: 'webhook Resend non configurato' });
+    }
+
+    if (!verificaFirmaResend(request.headers, corpo)) {
+      return reply.status(400).send({ error: 'firma non valida' });
+    }
+
+    const evento = JSON.parse(corpo.toString('utf8')) as {
+      type?: string;
+      data?: { email?: string; unsubscribed?: boolean };
+    };
+    const email = evento.data?.email?.trim().toLowerCase();
+    if (!email) return reply.status(200).send({ received: true });
+
+    request.log.info({ type: evento.type, email }, 'webhook Resend ricevuto');
+
+    // `contact.deleted` vale come disiscrizione: il contatto non è più
+    // raggiungibile via Resend, quindi non deve tornare nella lista.
+    const disiscritto =
+      evento.type === 'contact.deleted' || evento.data?.unsubscribed === true;
+
+    await prisma.newsletterSubscriber.updateMany({
+      where: { email },
+      data: { unsubscribedAt: disiscritto ? new Date() : null },
+    });
+
+    return reply.status(200).send({ received: true });
+  });
+}
+
+/**
+ * Verifica la firma Svix usata da Resend.
+ *
+ * Si firma `${id}.${timestamp}.${body}` in HMAC-SHA256 con il segreto (che
+ * arriva come `whsec_<base64>`). L'header può contenere più firme separate da
+ * spazio, nella forma `v1,<base64>`: ne basta una valida.
+ */
+function verificaFirmaResend(
+  headers: Record<string, unknown>,
+  corpo: Buffer,
+): boolean {
+  const id = headers['svix-id'];
+  const timestamp = headers['svix-timestamp'];
+  const firme = headers['svix-signature'];
+  if (typeof id !== 'string' || typeof timestamp !== 'string' || typeof firme !== 'string') {
+    return false;
+  }
+
+  // Finestra di 5 minuti: blocca il replay di una richiesta intercettata.
+  const eta = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(eta) || eta > 300) return false;
+
+  const segreto = config.RESEND_WEBHOOK_SECRET!.replace(/^whsec_/, '');
+  const atteso = createHmac('sha256', Buffer.from(segreto, 'base64'))
+    .update(`${id}.${timestamp}.${corpo.toString('utf8')}`)
+    .digest('base64');
+
+  const attesoBuf = Buffer.from(atteso);
+  return firme.split(' ').some((parte) => {
+    const valore = parte.split(',')[1];
+    if (!valore) return false;
+    const buf = Buffer.from(valore);
+    // Confronto a tempo costante: evita di far trapelare la firma corretta
+    // misurando quanto ci mette a fallire.
+    return buf.length === attesoBuf.length && timingSafeEqual(buf, attesoBuf);
   });
 }
 

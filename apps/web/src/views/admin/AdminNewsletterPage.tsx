@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Mail, Search } from 'lucide-react';
+import { Download, Mail, RefreshCw, Search } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Paginazione } from '@/components/admin/Paginazione';
 import { Card } from '@/components/ui/Card';
@@ -13,6 +13,8 @@ import { Input } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import {
   listAdminNewsletter,
+  syncAdminNewsletter,
+  unsubscribeAdminNewsletter,
   type AdminNewsletterRow,
 } from '@/services/adminService';
 import { friendlyError } from '@/lib/api';
@@ -26,11 +28,14 @@ export function AdminNewsletterPage() {
   const [dati, setDati] = useState<{
     totale: number;
     attivi: number;
+    sincronizzazioneAttiva: boolean;
     righe: AdminNewsletterRow[];
   } | null>(null);
   const [caricamento, setCaricamento] = useState(true);
   const [errore, setErrore] = useState<string | null>(null);
+  const [avviso, setAvviso] = useState<string | null>(null);
   const [esporto, setEsporto] = useState(false);
+  const [sincronizzo, setSincronizzo] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -44,7 +49,12 @@ export function AdminNewsletterPage() {
     setCaricamento(true);
     listAdminNewsletter({ page, perPage: 50, search })
       .then((res) => {
-        setDati({ totale: res.totale, attivi: res.attivi, righe: res.righe });
+        setDati({
+          totale: res.totale,
+          attivi: res.attivi,
+          sincronizzazioneAttiva: res.sincronizzazioneAttiva,
+          righe: res.righe,
+        });
         setErrore(null);
       })
       .catch((err) => setErrore(friendlyError(err, 'Impossibile caricare gli iscritti.')))
@@ -52,6 +62,42 @@ export function AdminNewsletterPage() {
   }, [page, search]);
 
   useEffect(carica, [carica]);
+
+  /** Riallinea su Resend chi si era iscritto prima della sincronizzazione. */
+  async function sincronizza() {
+    setSincronizzo(true);
+    setErrore(null);
+    setAvviso(null);
+    try {
+      const res = await syncAdminNewsletter();
+      if (!res.errori.length) {
+        setAvviso(`${res.sincronizzati} contatti allineati su Resend.`);
+        return;
+      }
+      // Quando Resend rifiuta (chiave scaduta, audience cancellata) l'errore è
+      // lo stesso per tutti: ripeterlo per ogni contatto renderebbe il
+      // messaggio illeggibile. Mostriamo la causa una volta sola.
+      const causa = res.errori[0]!.split(': ').slice(1).join(': ') || res.errori[0]!;
+      setErrore(
+        `${res.sincronizzati} di ${res.totale} sincronizzati. ${res.totale - res.sincronizzati} non riusciti — ${causa}`,
+      );
+    } catch (err) {
+      setErrore(friendlyError(err, 'Sincronizzazione non riuscita.'));
+    } finally {
+      setSincronizzo(false);
+    }
+  }
+
+  async function disiscrivi(riga: AdminNewsletterRow) {
+    setErrore(null);
+    try {
+      await unsubscribeAdminNewsletter(riga.id);
+      setAvviso(`${riga.email} non riceverà più le campagne.`);
+      carica();
+    } catch (err) {
+      setErrore(friendlyError(err, 'Disiscrizione non riuscita.'));
+    }
+  }
 
   /** Scarica tutti gli iscritti attivi come CSV, pronto per Resend o Loops. */
   async function esportaCsv() {
@@ -115,10 +161,24 @@ export function AdminNewsletterPage() {
     {
       key: 'iscritto',
       header: 'Iscritto il',
-      align: 'right',
       render: (r) => (
         <span className="text-[12.5px] text-ink-muted">{formatDateTime(r.iscrittoIl)}</span>
       ),
+    },
+    {
+      key: 'azioni',
+      header: '',
+      align: 'right',
+      render: (r) =>
+        r.disiscrittoIl ? null : (
+          <button
+            type="button"
+            onClick={() => void disiscrivi(r)}
+            className="text-[12px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-red-500 hover:underline"
+          >
+            Disiscrivi
+          </button>
+        ),
     },
   ];
 
@@ -132,6 +192,19 @@ export function AdminNewsletterPage() {
       {errore && (
         <Alert tone="error" className="mb-5">
           {errore}
+        </Alert>
+      )}
+      {avviso && (
+        <Alert tone="success" className="mb-5">
+          {avviso}
+        </Alert>
+      )}
+      {dati && !dati.sincronizzazioneAttiva && (
+        <Alert tone="info" title="Sincronizzazione con Resend non attiva" className="mb-5">
+          Gli iscritti restano solo qui: per mandare campagne va aggiunta la
+          variabile <b>RESEND_AUDIENCE_ID</b> al servizio <b>@qrv/api</b> su
+          Railway, con l’ID dell’audience creata su Resend. Nel frattempo puoi
+          esportare il CSV e importarlo a mano.
         </Alert>
       )}
 
@@ -148,6 +221,17 @@ export function AdminNewsletterPage() {
             <span className="text-[12.5px] text-ink-muted">
               <b className="text-ink">{dati.attivi}</b> attivi su {dati.totale}
             </span>
+          )}
+          {dati?.sincronizzazioneAttiva && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={sincronizza}
+              disabled={sincronizzo || !dati || dati.totale === 0}
+              iconLeft={<RefreshCw size={14} />}
+            >
+              {sincronizzo ? 'Sincronizzo…' : 'Sincronizza su Resend'}
+            </Button>
           )}
           <Button
             variant="outline"

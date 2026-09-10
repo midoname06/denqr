@@ -5,6 +5,11 @@ import { prisma } from '@qrv/db';
 import { authenticate, ctx, requireAdmin } from '../lib/context.js';
 import { issueVerificationToken } from '../lib/auth.js';
 import { emails } from '../lib/emails.js';
+import {
+  audienceAttiva,
+  disiscriviContatto,
+  sincronizzaContatto,
+} from '../adapters/audience.js';
 
 /**
  * Pannello di piattaforma (`/api/v1/admin`).
@@ -754,6 +759,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       attivi,
       page: q.page,
       perPage: q.perPage,
+      /** Dice al pannello se mostrare il pulsante di sincronizzazione. */
+      sincronizzazioneAttiva: audienceAttiva(),
       righe: righe.map((s) => ({
         id: s.id,
         email: s.email,
@@ -762,6 +769,68 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         disiscrittoIl: s.unsubscribedAt?.toISOString() ?? null,
       })),
     };
+  });
+
+  /**
+   * Disiscrive un contatto a mano, per quando lo chiede scrivendo invece di
+   * usare il link nelle campagne. La riga resta: cancellarla lo farebbe
+   * rientrare al primo reinvio del modulo.
+   */
+  app.post('/newsletter/:id/unsubscribe', async (request) => {
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+
+    const iscritto = await prisma.newsletterSubscriber.update({
+      where: { id },
+      data: { unsubscribedAt: new Date() },
+    });
+
+    // Anche su Resend, o continuerebbe a ricevere le campagne.
+    if (audienceAttiva()) {
+      await disiscriviContatto(iscritto.email).catch((errore) =>
+        console.error('[audience] disiscrizione fallita:', errore),
+      );
+    }
+
+    return { ok: true };
+  });
+
+  /**
+   * Riallinea su Resend tutti gli iscritti presenti nel database.
+   *
+   * Serve per i contatti raccolti prima che la sincronizzazione automatica
+   * fosse attiva, e come rete di sicurezza se Resend è stato irraggiungibile
+   * durante qualche iscrizione.
+   */
+  app.post('/newsletter/sync', async () => {
+    if (!audienceAttiva()) {
+      throw new AppError(
+        ErrorCode.VALIDATION_FAILED,
+        'Sincronizzazione non configurata: manca RESEND_AUDIENCE_ID fra le variabili dell’API.',
+      );
+    }
+
+    const iscritti = await prisma.newsletterSubscriber.findMany({
+      orderBy: { createdAt: 'asc' },
+    });
+
+    let sincronizzati = 0;
+    const errori: string[] = [];
+
+    // In sequenza, non in parallelo: Resend limita le richieste al secondo e
+    // una raffica farebbe fallire metà lista.
+    for (const iscritto of iscritti) {
+      try {
+        await sincronizzaContatto({
+          email: iscritto.email,
+          disiscritto: Boolean(iscritto.unsubscribedAt),
+        });
+        sincronizzati++;
+      } catch (errore) {
+        errori.push(`${iscritto.email}: ${(errore as Error).message}`);
+      }
+    }
+
+    return { totale: iscritti.length, sincronizzati, errori: errori.slice(0, 10) };
   });
 
   /** Elenco piani, per i selettori del pannello. */

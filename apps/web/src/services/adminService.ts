@@ -262,12 +262,30 @@ export interface AdminNewsletterRow {
 export interface AdminNewsletterPage extends Pagina<AdminNewsletterRow> {
   /** Iscritti che non si sono disiscritti: il numero che conta per un invio. */
   attivi: number;
+  /** `false` quando manca RESEND_AUDIENCE_ID fra le variabili dell'API. */
+  sincronizzazioneAttiva: boolean;
 }
 
 export function listAdminNewsletter(
   q: { page?: number; perPage?: number; search?: string } = {},
 ): Promise<AdminNewsletterPage> {
   return api<AdminNewsletterPage>('/api/v1/admin/newsletter', { query: { ...q } });
+}
+
+export interface SyncNewsletterResult {
+  totale: number;
+  sincronizzati: number;
+  errori: string[];
+}
+
+/** Riallinea su Resend tutti gli iscritti già presenti nel database. */
+export function syncAdminNewsletter(): Promise<SyncNewsletterResult> {
+  return api<SyncNewsletterResult>('/api/v1/admin/newsletter/sync', { method: 'POST' });
+}
+
+/** Disiscrive un contatto a mano (quando lo chiede scrivendo). */
+export function unsubscribeAdminNewsletter(id: string): Promise<void> {
+  return api(`/api/v1/admin/newsletter/${id}/unsubscribe`, { method: 'POST' });
 }
 
 /* ------------------------------------------------------------------ piani -- */
