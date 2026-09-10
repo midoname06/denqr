@@ -705,6 +705,87 @@ const CONTENT: Record<string, QrPageContent> = {
       'Unisciti a migliaia di professionisti che utilizzano DenQr per fare networking in modo intelligente.',
     ctaLabel: 'Crea la tua vCard ora',
   },
+
+  /* ------------------------------ X (Twitter) ----------------------------- */
+  'x-twitter': {
+    heroTitle: 'QR',
+    heroAccent: 'X (TWITTER)',
+    heroSubtitle:
+      'Porta chi ti incontra sul tuo profilo X con un solo scan. Niente handle da digitare, niente ricerche: la fotocamera basta.',
+    heroVisual: 'phone',
+    showSocials: true,
+    builderColumns: 2,
+    formTitle: 'Configura il tuo QR X',
+    formSubtitle: 'Incolla il link del tuo profilo: va bene sia x.com sia twitter.com.',
+    previewCaption: 'Scansiona per seguirmi su X',
+    featuresTitle: 'Perché usare un QR per X?',
+    features: [
+      { icon: UserPlus, color: INDIGO, title: 'Più follower', description: 'Chi inquadra il codice arriva sul tuo profilo pronto per seguirti.' },
+      { icon: Link2, color: SKY, title: 'Zero attriti', description: 'Nessun handle da ricordare o scrivere: un tocco e sei lì.' },
+      { icon: Palette, color: YELLOW, title: 'In linea col brand', description: 'Colori, logo e forma del QR come li vuoi tu.' },
+      { icon: BarChart3, color: RED, title: 'Scansioni tracciate', description: 'Con il QR dinamico vedi quante persone lo usano, quando e da dove.' },
+      { icon: RefreshCw, color: PURPLE, title: 'Link modificabile', description: 'Cambi account o passi a un profilo aziendale? Aggiorni la destinazione senza rifare il codice.' },
+      { icon: ShieldCheck, color: GREEN, title: 'Affidabile', description: 'Reindirizzamento sicuro e sempre funzionante.' },
+    ],
+    useCasesTitle: 'Dove metterlo',
+    useCases: [
+      { icon: CreditCard, color: INDIGO, title: 'Biglietti da visita', description: 'Aggiungi il QR accanto al tuo nome.' },
+      { icon: Printer, color: RED, title: 'Volantini e poster', description: 'Fai crescere il seguito dal materiale stampato.' },
+      { icon: Megaphone, color: PURPLE, title: 'Slide e conferenze', description: 'Chiudi l’intervento con il QR sul profilo.' },
+      { icon: Ticket, color: PINK, title: 'Stand ed eventi', description: 'Chi passa dal tuo stand ti trova in un attimo.' },
+      { icon: Store, color: YELLOW, title: 'Vetrina e negozio', description: 'Invita i clienti a seguirti per gli aggiornamenti.' },
+      { icon: Mail, color: GREEN, title: 'Firma email', description: 'Un QR discreto sotto la firma.' },
+      { icon: Share2, color: SKY, title: 'Altri social', description: 'Rimanda a X dalle storie e dai post degli altri canali.' },
+      { icon: Globe, color: RED, title: 'Sito e blog', description: 'Nel footer o nella pagina contatti.' },
+    ],
+    ctaTitle: 'Pronto a far crescere il tuo',
+    ctaAccent: 'profilo X?',
+    ctaDescription: 'Crea il QR Code del tuo profilo e trasforma ogni incontro in un follower.',
+    ctaLabel: 'Crea il tuo QR X',
+  },
+
+  /* ------------------------------ Google Form ---------------------------- */
+  'google-form': {
+    eyebrow: 'QR Google Form',
+    heroTitle: 'QR',
+    heroAccent: 'GOOGLE FORM',
+    heroSubtitle:
+      'Fai aprire il tuo modulo o sondaggio Google con un solo scan. Nessun link lunghissimo da copiare: le risposte arrivano prima.',
+    heroBullets: [
+      { icon: MousePointerClick, label: 'Un tocco e il modulo è aperto' },
+      { icon: BarChart3, label: 'Vedi quante scansioni riceve' },
+      { icon: RefreshCw, label: 'Cambi il form senza rifare il QR' },
+    ],
+    heroVisual: 'phone',
+    builderColumns: 2,
+    formTitle: 'Inserisci il link del Google Form',
+    formSubtitle: 'Su Google Form: pulsante “Invia” → icona del collegamento → copia il link.',
+    previewCaption: 'Scansiona per compilare il modulo',
+    featuresTitle: 'Perché usare un QR per il tuo Google Form?',
+    features: [
+      { icon: TrendingUp, color: INDIGO, title: 'Più risposte', description: 'Togli l’attrito del link da digitare e più persone completano il modulo.' },
+      { icon: Printer, color: RED, title: 'Funziona sulla carta', description: 'Volantini, cartelli, ricevute: il QR porta al form senza scrivere nulla.' },
+      { icon: BarChart3, color: YELLOW, title: 'Scansioni tracciate', description: 'Con il QR dinamico sai quante volte è stato inquadrato e da dove.' },
+      { icon: RefreshCw, color: SKY, title: 'Modulo sostituibile', description: 'Nuova edizione del sondaggio? Aggiorni il link, il QR stampato resta valido.' },
+      { icon: Palette, color: PURPLE, title: 'Personalizzabile', description: 'Adatta colori, logo e forma al tuo brand o all’evento.' },
+      { icon: ShieldCheck, color: GREEN, title: 'Sicuro', description: 'Reindirizzamento affidabile verso il dominio ufficiale di Google.' },
+    ],
+    useCasesTitle: 'Dove usarlo',
+    useCases: [
+      { icon: Ticket, color: PINK, title: 'Feedback eventi', description: 'Un cartello all’uscita: com’è andata?' },
+      { icon: UtensilsCrossed, color: GREEN, title: 'Recensioni al tavolo', description: 'Il QR sullo scontrino o sul segnaposto.' },
+      { icon: UserPlus, color: INDIGO, title: 'Iscrizioni e liste d’attesa', description: 'Corsi, workshop, prove gratuite.' },
+      { icon: Store, color: YELLOW, title: 'Sondaggi in negozio', description: 'Alla cassa o in vetrina.' },
+      { icon: Briefcase, color: SKY, title: 'Onboarding e HR', description: 'Moduli per nuovi collaboratori o candidati.' },
+      { icon: CalendarDays, color: RED, title: 'Prenotazioni', description: 'Richieste di appuntamento o partecipazione.' },
+      { icon: Megaphone, color: PURPLE, title: 'Ricerche di mercato', description: 'Raccogli opinioni sul campo, in fiera o per strada.' },
+      { icon: FileText, color: GREEN, title: 'Materiale formativo', description: 'Quiz e verifiche in aula.' },
+    ],
+    ctaTitle: 'Pronto a raccogliere',
+    ctaAccent: 'più risposte?',
+    ctaDescription: 'Crea il QR Code del tuo Google Form e mettilo dove i tuoi utenti lo trovano.',
+    ctaLabel: 'Crea il tuo QR Google Form',
+  },
 };
 
 /** Contenuto di default per i tipi non presenti nei mockup: stesso DS, stessi blocchi. */
