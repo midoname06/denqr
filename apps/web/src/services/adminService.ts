@@ -288,6 +288,11 @@ export function unsubscribeAdminNewsletter(id: string): Promise<void> {
   return api(`/api/v1/admin/newsletter/${id}/unsubscribe`, { method: 'POST' });
 }
 
+/** Elimina del tutto un iscritto (indirizzi di prova, richieste GDPR). */
+export function deleteAdminNewsletter(id: string): Promise<void> {
+  return api(`/api/v1/admin/newsletter/${id}`, { method: 'DELETE' });
+}
+
 /* ------------------------------------------------------------------ piani -- */
 
 export interface AdminPlan {

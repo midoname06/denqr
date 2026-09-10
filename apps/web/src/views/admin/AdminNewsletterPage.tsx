@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import {
+  deleteAdminNewsletter,
   listAdminNewsletter,
   syncAdminNewsletter,
   unsubscribeAdminNewsletter,
@@ -99,6 +100,18 @@ export function AdminNewsletterPage() {
     }
   }
 
+  async function elimina(riga: AdminNewsletterRow) {
+    if (!confirm(`Eliminare del tutto ${riga.email}? L'operazione non è reversibile.`)) return;
+    setErrore(null);
+    try {
+      await deleteAdminNewsletter(riga.id);
+      setAvviso(`${riga.email} eliminato.`);
+      carica();
+    } catch (err) {
+      setErrore(friendlyError(err, 'Eliminazione non riuscita.'));
+    }
+  }
+
   /** Scarica tutti gli iscritti attivi come CSV, pronto per Resend o Loops. */
   async function esportaCsv() {
     setEsporto(true);
@@ -169,16 +182,26 @@ export function AdminNewsletterPage() {
       key: 'azioni',
       header: '',
       align: 'right',
-      render: (r) =>
-        r.disiscrittoIl ? null : (
+      render: (r) => (
+        <span className="flex justify-end gap-3">
+          {!r.disiscrittoIl && (
+            <button
+              type="button"
+              onClick={() => void disiscrivi(r)}
+              className="text-[12px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
+            >
+              Disiscrivi
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => void disiscrivi(r)}
+            onClick={() => void elimina(r)}
             className="text-[12px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-red-500 hover:underline"
           >
-            Disiscrivi
+            Elimina
           </button>
-        ),
+        </span>
+      ),
     },
   ];
 

@@ -795,6 +795,25 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
   });
 
   /**
+   * Elimina del tutto un iscritto: per gli indirizzi di prova e le richieste
+   * di cancellazione dati (GDPR), dove la disiscrizione non basta.
+   */
+  app.delete('/newsletter/:id', async (request) => {
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+
+    const iscritto = await prisma.newsletterSubscriber.delete({ where: { id } });
+
+    // Via anche da Resend, altrimenti resterebbe raggiungibile dalle campagne.
+    if (sincronizzazioneAttiva()) {
+      await disiscriviContatto(iscritto.email).catch((errore) =>
+        console.error('[audience] rimozione fallita:', errore),
+      );
+    }
+
+    return { ok: true };
+  });
+
+  /**
    * Riallinea su Resend tutti gli iscritti presenti nel database.
    *
    * Serve per i contatti raccolti prima che la sincronizzazione automatica
