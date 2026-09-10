@@ -21,15 +21,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@prisma/client": "^6.1.0"
+    "@prisma/client": "^6.1.0",
+    "argon2": "^0.41.1",
+    "prisma": "^6.1.0",
+    "tsx": "^4.19.2"
   },
   "devDependencies": {
     "@qrv/config": "workspace:*",
-    "prisma": "^6.1.0",
-    "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "@types/node": "^22.10.2",
-    "argon2": "^0.41.1"
+    "@types/node": "^22.10.2"
   },
   "prisma": { "schema": "prisma/schema.prisma" }
 }

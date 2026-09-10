@@ -97,6 +97,12 @@ async function main() {
   }
   console.log(`  ✓ ${PLANS.length} piani`);
 
+  // In produzione vogliamo solo i piani, non i dati demo (QR finti, eventi, ecc.).
+  if (process.env.SEED_PLANS_ONLY === '1' || process.env.SEED_PLANS_ONLY === 'true') {
+    console.log('\n✅ Seed piani completato (SEED_PLANS_ONLY)');
+    return;
+  }
+
   // ------------------------------------------------------------ utente --
   const passwordHash = await argon2.hash(DEMO_PASSWORD, { type: argon2.argon2id });
 
