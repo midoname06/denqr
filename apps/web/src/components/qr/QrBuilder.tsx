@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Download, FolderPlus, Info, ScanLine } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Download, FolderPlus, Info, ScanLine } from 'lucide-react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
 import { useSession } from '@/hooks/useSession';
@@ -16,6 +16,7 @@ import { QrPreview } from './QrPreview';
 import { QrCustomizer } from './QrCustomizer';
 import { DynamicQrUpsell } from './DynamicQrUpsell';
 import { LimiteDinamiciDialog } from './LimiteDinamiciDialog';
+import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
 import { api } from '@/lib/api';
 import { listFolders, type ApiFolder } from '@/services/foldersService';
@@ -112,6 +113,7 @@ export function QrBuilder({
   const builder = useQrBuilder(effectiveType);
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const [saveOpen, setSaveOpen] = useState(false);
+  const [salvaUpsellOpen, setSalvaUpsellOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [limiteOpen, setLimiteOpen] = useState(false);
   /** Passo visibile del percorso (0 = dati, 1 = personalizza, 2 = scarica). */
@@ -410,20 +412,44 @@ export function QrBuilder({
                   >
                     Scarica QR Code
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    uppercase={false}
-                    className="text-indigo-500"
-                    iconLeft={<FolderPlus size={15} />}
-                    onClick={async () => {
-                      setMovedTo(null);
-                      if (!builder.result) await builder.generate();
-                      setSaveOpen(true);
-                    }}
-                  >
-                    Salva nella dashboard
-                  </Button>
+                  {/* Da loggati il QR è già salvato nel momento in cui viene
+                      generato (è l'API a crearlo): un "Salva" qui farebbe
+                      credere il contrario e spingerebbe a crearne un doppione.
+                      Resta solo la scelta della cartella, che è l'unica cosa
+                      ancora da decidere. Da ospiti il bottone spiega che serve
+                      un account. */}
+                  {isAuthenticated && builder.result?.persisted ? (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500">
+                        <CheckCircle2 size={15} aria-hidden />
+                        Salvato nella dashboard
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        uppercase={false}
+                        className="text-indigo-500"
+                        iconLeft={<FolderPlus size={15} />}
+                        onClick={() => {
+                          setMovedTo(null);
+                          setSaveOpen(true);
+                        }}
+                      >
+                        Sposta in una cartella
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      uppercase={false}
+                      className="text-indigo-500"
+                      iconLeft={<FolderPlus size={15} />}
+                      onClick={() => setSalvaUpsellOpen(true)}
+                    >
+                      Salva nella dashboard
+                    </Button>
+                  )}
                 </div>
 
                 <p role="status" className="mt-2 min-h-4 text-[12px] text-green-500">
@@ -563,6 +589,8 @@ export function QrBuilder({
           <p className="text-[13px] text-ink-muted">Generazione in corso…</p>
         )}
       </Modal>
+
+      <SalvaDashboardUpsell open={salvaUpsellOpen} onClose={() => setSalvaUpsellOpen(false)} />
 
       <DynamicQrUpsell
         open={upsellOpen}
