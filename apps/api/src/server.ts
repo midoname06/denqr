@@ -11,6 +11,7 @@ import { mailer } from './adapters/mail.js';
 import { billing } from './adapters/billing.js';
 import { registerErrorHandler } from './lib/http.js';
 import { authRoutes } from './routes/auth.js';
+import { oauthRoutes } from './routes/oauth.js';
 import { meRoutes } from './routes/me.js';
 import { publicQrRoutes, qrRoutes } from './routes/qr.js';
 import { folderRoutes } from './routes/folders.js';
@@ -82,6 +83,7 @@ export async function buildServer(): Promise<FastifyInstance> {
           // Brute force: 20 tentativi al minuto per IP sulle rotte di accesso.
           await auth.register(rateLimit, { max: 20, timeWindow: '1 minute' });
           await auth.register(authRoutes);
+          await auth.register(oauthRoutes);
         },
         { prefix: '/auth' },
       );

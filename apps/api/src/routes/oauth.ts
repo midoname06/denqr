@@ -1,0 +1,216 @@
+import type { FastifyInstance, FastifyReply } from 'fastify';
+import { prisma } from '@qrv/db';
+import { config, isProduction } from '../config.js';
+import {
+  SESSION_COOKIE,
+  createSession,
+  generateToken,
+  safeEqual,
+  sessionCookieOptions,
+} from '../lib/auth.js';
+import { AuditAction, audit } from '../lib/audit.js';
+import { clientIp } from '../lib/http.js';
+import { uniqueSlug } from './auth.js';
+
+/**
+ * Accesso con Google (OAuth 2.0, flusso "authorization code").
+ *
+ *   GET /auth/google            → manda l'utente al consenso Google
+ *   GET /auth/google/callback   → Google torna qui con `code`; da lì sessione
+ *
+ * Tre casi al ritorno, in ordine:
+ *   1. account Google già collegato          → accesso
+ *   2. esiste un utente con la stessa email  → collega e accedi
+ *   3. nessuno dei due                        → crea utente + organizzazione
+ *
+ * L'email che arriva da Google è già verificata da loro: l'utente creato qui
+ * nasce con `emailVerifiedAt` valorizzato e salta il muro di conferma.
+ *
+ * Gli errori non producono JSON: chi arriva qui è un browser che ha seguito
+ * un redirect, quindi si torna alla pagina di login con `?errore=…`.
+ */
+
+const STATE_COOKIE = 'qrv_oauth_state';
+const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+const TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
+
+function redirectUri(): string {
+  return `${config.API_URL}/api/v1/auth/google/callback`;
+}
+
+function tornaAlLogin(reply: FastifyReply, errore: string): FastifyReply {
+  return reply.redirect(`${config.APP_URL}/login?errore=${encodeURIComponent(errore)}`);
+}
+
+interface GoogleUserinfo {
+  sub: string;
+  email?: string;
+  email_verified?: boolean;
+  name?: string;
+  picture?: string;
+}
+
+export async function oauthRoutes(app: FastifyInstance): Promise<void> {
+  app.get('/google', async (_request, reply) => {
+    if (!config.GOOGLE_CLIENT_ID || !config.GOOGLE_CLIENT_SECRET) {
+      return tornaAlLogin(reply, 'google_non_configurato');
+    }
+
+    // Anti-CSRF: lo stato va in un cookie di 10 minuti e deve tornare
+    // identico da Google, altrimenti qualcuno sta forzando il callback.
+    const state = generateToken(24);
+    reply.setCookie(STATE_COOKIE, state, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProduction,
+      path: '/api/v1/auth/google',
+      maxAge: 600,
+    });
+
+    const url = new URL(AUTH_URL);
+    url.searchParams.set('client_id', config.GOOGLE_CLIENT_ID);
+    url.searchParams.set('redirect_uri', redirectUri());
+    url.searchParams.set('response_type', 'code');
+    url.searchParams.set('scope', 'openid email profile');
+    url.searchParams.set('state', state);
+    url.searchParams.set('prompt', 'select_account');
+
+    return reply.redirect(url.toString());
+  });
+
+  app.get('/google/callback', async (request, reply) => {
+    const query = request.query as { code?: string; state?: string; error?: string };
+    const atteso = request.cookies[STATE_COOKIE];
+    reply.clearCookie(STATE_COOKIE, { path: '/api/v1/auth/google' });
+
+    if (query.error) return tornaAlLogin(reply, 'google_rifiutato');
+    if (!query.code || !query.state || !atteso || !safeEqual(query.state, atteso)) {
+      return tornaAlLogin(reply, 'google_stato');
+    }
+
+    /* ---------------------------------------- code → token → profilo -- */
+    let profilo: GoogleUserinfo;
+    try {
+      const tokenRes = await fetch(TOKEN_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code: query.code,
+          client_id: config.GOOGLE_CLIENT_ID!,
+          client_secret: config.GOOGLE_CLIENT_SECRET!,
+          redirect_uri: redirectUri(),
+          grant_type: 'authorization_code',
+        }),
+      });
+      if (!tokenRes.ok) throw new Error(`token ${tokenRes.status}`);
+      const token = (await tokenRes.json()) as { access_token?: string };
+      if (!token.access_token) throw new Error('access_token assente');
+
+      const infoRes = await fetch(USERINFO_URL, {
+        headers: { authorization: `Bearer ${token.access_token}` },
+      });
+      if (!infoRes.ok) throw new Error(`userinfo ${infoRes.status}`);
+      profilo = (await infoRes.json()) as GoogleUserinfo;
+    } catch (errore) {
+      request.log.error({ errore }, 'scambio token Google fallito');
+      return tornaAlLogin(reply, 'google_token');
+    }
+
+    const email = profilo.email?.trim().toLowerCase();
+    if (!email) return tornaAlLogin(reply, 'google_email');
+
+    /* --------------------------------------------- trova o crea utente -- */
+    const collegato = await prisma.oauthAccount.findUnique({
+      where: { provider_providerUserId: { provider: 'google', providerUserId: profilo.sub } },
+      include: { user: { include: { memberships: true } } },
+    });
+
+    let user = collegato?.user ?? null;
+
+    if (!user) {
+      const esistente = await prisma.user.findUnique({
+        where: { email },
+        include: { memberships: true },
+      });
+
+      if (esistente) {
+        // Stessa email di un account già registrato con password: si collega
+        // Google a quell'account. Google ha verificato l'email, quindi se
+        // mancava la conferma la consideriamo fatta.
+        await prisma.$transaction([
+          prisma.oauthAccount.create({
+            data: { userId: esistente.id, provider: 'google', providerUserId: profilo.sub },
+          }),
+          prisma.user.update({
+            where: { id: esistente.id },
+            data: {
+              emailVerifiedAt: esistente.emailVerifiedAt ?? (profilo.email_verified ? new Date() : null),
+              avatarUrl: esistente.avatarUrl ?? profilo.picture ?? null,
+            },
+          }),
+        ]);
+        user = esistente;
+      } else {
+        const freePlan = await prisma.plan.findUnique({ where: { code: 'free' } });
+        if (!freePlan) return tornaAlLogin(reply, 'piani_mancanti');
+
+        const nome = profilo.name?.trim() || email.split('@')[0]!;
+        const slug = await uniqueSlug(nome);
+
+        // Stessa transazione della registrazione classica: mai un utente
+        // senza organizzazione.
+        user = await prisma.$transaction(async (tx) => {
+          const creato = await tx.user.create({
+            data: {
+              email,
+              name: nome,
+              passwordHash: null,
+              avatarUrl: profilo.picture ?? null,
+              emailVerifiedAt: profilo.email_verified ? new Date() : null,
+            },
+          });
+          const org = await tx.organization.create({
+            data: { name: `Area di ${nome.split(' ')[0]}`, slug, ownerId: creato.id },
+          });
+          await tx.organizationMember.create({
+            data: { orgId: org.id, userId: creato.id, role: 'owner' },
+          });
+          await tx.subscription.create({
+            data: { orgId: org.id, planId: freePlan.id, status: 'active' },
+          });
+          await tx.oauthAccount.create({
+            data: { userId: creato.id, provider: 'google', providerUserId: profilo.sub },
+          });
+          return tx.user.findUniqueOrThrow({
+            where: { id: creato.id },
+            include: { memberships: true },
+          });
+        });
+      }
+    }
+
+    if (user.suspendedAt) return tornaAlLogin(reply, 'sospeso');
+
+    const orgId = user.memberships[0]?.orgId ?? null;
+    const session = await createSession({
+      userId: user.id,
+      orgId,
+      ip: clientIp(request),
+      userAgent: request.headers['user-agent'],
+    });
+
+    reply.setCookie(SESSION_COOKIE, session.token, {
+      ...sessionCookieOptions,
+      expires: session.expiresAt,
+    });
+
+    if (orgId) {
+      await audit({ orgId, userId: user.id, action: AuditAction.LOGIN, ip: clientIp(request) });
+    }
+    await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+
+    return reply.redirect(`${config.APP_URL}${user.isAdmin ? '/admin' : '/dashboard'}`);
+  });
+}
+

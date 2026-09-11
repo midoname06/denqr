@@ -44,7 +44,7 @@ const loginSchema = z.object({
 });
 
 /** Slug leggibile e univoco per l'organizzazione. */
-async function uniqueSlug(base: string): Promise<string> {
+export async function uniqueSlug(base: string): Promise<string> {
   const root =
     base
       .toLowerCase()

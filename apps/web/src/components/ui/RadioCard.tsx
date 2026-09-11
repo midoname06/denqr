@@ -137,11 +137,14 @@ export function Checkbox({
   onChange,
   label,
   className,
+  tone = 'indigo',
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: ReactNode;
   className?: string;
+  /** Colore della spunta: `yellow` per i form di accesso, come nel mockup. */
+  tone?: 'indigo' | 'yellow';
 }) {
   return (
     <label className={cn('flex cursor-pointer items-start gap-2.5', className)}>
@@ -149,7 +152,10 @@ export function Checkbox({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border-line-strong accent-indigo-500"
+        className={cn(
+          'mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border-line-strong',
+          tone === 'yellow' ? 'accent-yellow-500' : 'accent-indigo-500',
+        )}
       />
       <span className="text-[13px] leading-snug text-ink">{label}</span>
     </label>
