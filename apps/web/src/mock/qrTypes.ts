@@ -103,6 +103,13 @@ export interface QrTypeDefinition {
   fields: QrFieldSchema[];
 }
 
+/**
+ * Scelta Statico/Dinamico mostrata all'utente.
+ *
+ * Va solo sui tipi in cui entrambe le versioni hanno senso: il contenuto sta
+ * dentro il QR (statico) **oppure** dietro un nostro short link (dinamico,
+ * modificabile e tracciabile). Tipicamente i tipi "un link e basta".
+ */
 const DYNAMIC_CHOICE: QrFieldSchema = {
   name: 'mode',
   label: 'Tipo di QR Code',
@@ -120,6 +127,22 @@ const DYNAMIC_CHOICE: QrFieldSchema = {
       description: 'Modificabile e tracciabile in qualsiasi momento.',
     },
   ],
+};
+
+/**
+ * Nessuna scelta: il tipo esiste **solo** in versione dinamica.
+ *
+ * Serve quando il contenuto vive sui nostri server e va riletto da un id
+ * (pagina ospitata, file caricato, regole Smart URL): un QR statico non
+ * potrebbe contenerlo. Campo nascosto e non un default implicito perché
+ * `useQrBuilder` altrimenti manderebbe `mode: 'static'` e il server lo
+ * rifiuterebbe.
+ */
+const SOLO_DINAMICO: QrFieldSchema = {
+  name: 'mode',
+  label: 'Tipo di QR Code',
+  kind: 'hidden',
+  defaultValue: 'dynamic',
 };
 
 export const QR_TYPES: QrTypeDefinition[] = [
@@ -218,6 +241,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
       { name: 'website', label: 'Sito web', kind: 'url', placeholder: 'https://www.esempio.it', group: 'Contatti' },
       { name: 'address', label: 'Indirizzo', kind: 'text', placeholder: 'Via Roma 10, Milano', group: 'Indirizzo' },
       { name: 'linkedin', label: 'LinkedIn', kind: 'url', placeholder: 'https://linkedin.com/in/…', group: 'Social & Web' },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -265,7 +289,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
     color: '#0EA5E9',
     category: 'base',
     inChipRow: true,
-    dynamic: false,
+    dynamic: true,
     fields: [
       {
         name: 'phone',
@@ -274,6 +298,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         placeholder: '+39 333 123 4567',
         required: true,
       },
+      DYNAMIC_CHOICE,
     ],
   },
   {
@@ -303,6 +328,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         placeholder: 'Ciao! Vorrei ricevere maggiori informazioni.',
         maxLength: 150,
       },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -414,6 +440,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         placeholder: 'https://play.google.com/store/apps/details?id=your-app',
       },
       { name: 'logo', label: 'Aggiungi logo (opzionale)', kind: 'file', accept: 'image/png,image/jpeg' },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -505,7 +532,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
       /* Nessuna scelta Statico/Dinamico: il file vive sui nostri server
          (serve un id da rileggere), quindi il QR "File" esiste solo in
          versione dinamica — come per vCard e Più Links. */
-      { name: 'mode', label: 'Tipo di QR Code', kind: 'hidden', defaultValue: 'dynamic' },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -526,7 +553,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
       { name: 'url', label: 'Oppure link al menu online', kind: 'url', placeholder: 'https://…' },
       /* Pagina ospitata: esiste solo come QR dinamico. Senza questo campo
          useQrBuilder manda `mode: 'static'` di default e il server lo rifiuta. */
-      { name: 'mode', label: 'Tipo di QR Code', kind: 'hidden', defaultValue: 'dynamic' },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -549,6 +576,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         required: true,
       },
       { name: 'business', label: 'Nome attività', kind: 'text', placeholder: 'Es. Bar Centrale' },
+      DYNAMIC_CHOICE,
     ],
   },
   {
@@ -603,7 +631,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
       /* Pagina ospitata sui nostri server (serve un id da rileggere): solo
          QR dinamico, come "File" e "Music". Senza questo campo useQrBuilder
          manda `mode: 'static'` di default e il server lo rifiuta. */
-      { name: 'mode', label: 'Tipo di QR Code', kind: 'hidden', defaultValue: 'dynamic' },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -632,7 +660,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         accept: '.mp3,.wav,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/wave',
         hint: 'Il QR Code MP3 è disponibile solo in versione dinamica: il file audio resta sui nostri server e il codice continua a puntarci anche se lo sostituisci.',
       },
-      { name: 'mode', label: 'Tipo di QR Code', kind: 'hidden', defaultValue: 'dynamic' },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -688,6 +716,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         hint: 'Inserisci l’URL completo della tua pagina Facebook.',
         required: true,
       },
+      DYNAMIC_CHOICE,
     ],
   },
   {
@@ -754,6 +783,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         hint: 'Aggiungi il link del profilo, video o audio TikTok che vuoi collegare.',
         required: true,
       },
+      DYNAMIC_CHOICE,
     ],
   },
   {
@@ -797,6 +827,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         placeholder: 'https://linkedin.com/in/tuonome',
         required: true,
       },
+      DYNAMIC_CHOICE,
     ],
   },
   {
@@ -879,7 +910,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
       { name: 'title', label: 'Titolo del coupon', kind: 'text', placeholder: 'Es. -20% su tutto', required: true },
       { name: 'code', label: 'Codice sconto', kind: 'text', placeholder: 'PRIMAVERA20', span: 'half' },
       { name: 'expiry', label: 'Valido fino al', kind: 'text', placeholder: 'gg/mm/aaaa', span: 'half' },
-      { name: 'mode', label: 'Tipo di QR Code', kind: 'hidden', defaultValue: 'dynamic' },
+      SOLO_DINAMICO,
     ],
   },
   {
@@ -909,7 +940,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         hint: 'La destinazione usata quando nessuna regola per dispositivo corrisponde.',
         required: true,
       },
-      { name: 'mode', label: 'Tipo di QR Code', kind: 'hidden', defaultValue: 'dynamic' },
+      SOLO_DINAMICO,
     ],
   },
 ];
