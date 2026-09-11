@@ -10,6 +10,7 @@ import {
 } from '../lib/auth.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
+import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
 import { uniqueSlug } from './auth.js';
 
 /**
@@ -186,6 +187,15 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
             where: { id: creato.id },
             include: { memberships: true },
           });
+        });
+
+        // Nuovo account: entra anche nella newsletter, come chi si registra
+        // con email e password.
+        iscriviNewsletterSenzaBloccare({
+          email: user.email,
+          nome: user.name,
+          source: 'google',
+          ip: clientIp(request),
         });
       }
     }

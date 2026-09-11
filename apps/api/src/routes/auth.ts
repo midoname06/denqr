@@ -17,6 +17,7 @@ import {
 } from '../lib/auth.js';
 import { authenticate, ctx } from '../lib/context.js';
 import { emails } from '../lib/emails.js';
+import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 
@@ -122,6 +123,16 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       ttlMinutes: 60 * 24,
     });
     inviaEmail(emails.verifyEmail(user.email, user.name, token));
+
+    // Chi si registra entra anche nella newsletter: è così che il sito lo
+    // vuole, senza una scelta separata nel form. Come l'invio email, non deve
+    // mai far fallire la registrazione.
+    iscriviNewsletterSenzaBloccare({
+      email: user.email,
+      nome: user.name,
+      source: 'registrazione',
+      ip: clientIp(request),
+    });
 
     const session = await createSession({
       userId: user.id,

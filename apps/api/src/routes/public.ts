@@ -1,13 +1,9 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
-import { prisma } from '@qrv/db';
-import {
-  sincronizzaContatto,
-  sincronizzaInBackground,
-} from '../adapters/audience.js';
 import { emails } from '../lib/emails.js';
 import { clientIp } from '../lib/http.js';
+import { iscriviNewsletter } from '../lib/newsletter.js';
 
 /**
  * Rotte del sito pubblico: nessuna autenticazione, chiunque può chiamarle.
@@ -81,22 +77,7 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
 
     if (website) return { ok: true };
 
-    // `update` non tocca `unsubscribedAt`: chi si era disiscritto resta fuori
-    // finché non lo chiede esplicitamente, e un doppio invio non è un errore.
-    const iscritto = await prisma.newsletterSubscriber.upsert({
-      where: { email },
-      create: { email, ip: clientIp(request), source: 'footer' },
-      update: {},
-    });
-
-    // In background: se Resend è irraggiungibile l'iscrizione resta comunque
-    // salvata, e si riallinea con la sincronizzazione manuale dal pannello.
-    sincronizzaInBackground(
-      sincronizzaContatto({
-        email: iscritto.email,
-        disiscritto: Boolean(iscritto.unsubscribedAt),
-      }),
-    );
+    await iscriviNewsletter({ email, ip: clientIp(request), source: 'footer' });
 
     return { ok: true };
   });
