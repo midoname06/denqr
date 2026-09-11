@@ -19,7 +19,6 @@ import {
   Plus,
   QrCode,
   Search,
-  Settings2,
   Trash2,
 } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
@@ -607,28 +606,30 @@ export function QrListPage() {
                           </Button>
                         )}
                         {row.mode === 'dynamic' && (
-                          <Dropdown
-                            align="left"
-                            className="inline-flex"
-                            trigger={() => (
-                              <span className="inline-flex h-8 items-center gap-1.5 rounded-input border border-line-strong bg-surface px-3 text-[12.5px] font-semibold text-ink transition-colors hover:border-indigo-500">
-                                <Settings2 size={14} />
-                                Impostazioni
-                              </span>
-                            )}
-                            items={[
-                              {
-                                label: row.expiresAt ? 'Cambia scadenza' : 'Imposta una scadenza',
-                                icon: <CalendarClock size={15} />,
-                                onSelect: () => apriImpostazione(row, 'scadenza'),
-                              },
-                              {
-                                label: row.hasPassword ? 'Cambia password' : 'Proteggi con password',
-                                icon: <Lock size={15} />,
-                                onSelect: () => apriImpostazione(row, 'password'),
-                              },
-                            ]}
-                          />
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            rounded="input"
+                            uppercase={false}
+                            className={row.expiresAt ? 'border-yellow-500 text-yellow-600' : undefined}
+                            iconLeft={<CalendarClock size={14} />}
+                            onClick={() => apriImpostazione(row, 'scadenza')}
+                          >
+                            {row.expiresAt ? 'Scadenza' : 'Imposta scadenza'}
+                          </Button>
+                        )}
+                        {row.mode === 'dynamic' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            rounded="input"
+                            uppercase={false}
+                            className={row.hasPassword ? 'border-indigo-500 text-indigo-500' : undefined}
+                            iconLeft={<Lock size={14} />}
+                            onClick={() => apriImpostazione(row, 'password')}
+                          >
+                            {row.hasPassword ? 'Password' : 'Proteggi'}
+                          </Button>
                         )}
 
                         <div className="ml-auto flex items-center gap-2">
