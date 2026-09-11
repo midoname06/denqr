@@ -56,23 +56,28 @@ export function LoginPage() {
   }
 
   return (
-    <Card padding="lg" className="shadow-[0_24px_60px_-20px_rgba(12,27,41,0.25)] sm:p-10">
+    <Card
+      padding="none"
+      className="border-line p-7 shadow-[0_10px_40px_-18px_rgba(12,27,41,0.18)] sm:p-9"
+    >
       <div className="hidden lg:block">
-        <Logo tone="light" />
+        <Logo tone="light" size="sm" />
       </div>
 
-      <p className="mt-7 text-[11.5px] font-bold tracking-[0.14em] text-ink-muted uppercase lg:mt-9">
-        Accesso al tuo account
-      </p>
-      <h1 className="mt-2 text-[34px] leading-tight font-black tracking-[-0.01em] text-ink">
-        Bentornato!
-      </h1>
-      <p className="mt-2 max-w-[400px] text-[15px] leading-relaxed text-ink-muted">
-        Accedi al tuo account DenQr per continuare e gestire i tuoi QR Code.
-      </p>
+      <div className="lg:mt-7">
+        <p className="text-[11px] font-bold tracking-[0.1em] text-ink-muted uppercase">
+          Accesso al tuo account
+        </p>
+        <h1 className="mt-1.5 text-[30px] leading-tight font-black tracking-[-0.01em] text-ink">
+          Bentornato
+        </h1>
+        <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">
+          Accedi per continuare a gestire i tuoi QR Code.
+        </p>
+      </div>
 
       <form
-        className="mt-7 space-y-4"
+        className="mt-7 space-y-3.5"
         onSubmit={async (e) => {
           e.preventDefault();
           setLoading(true);
@@ -91,8 +96,8 @@ export function LoginPage() {
           aria-label="Indirizzo email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          iconLeft={<Mail size={18} />}
-          className="h-14 text-[15px]"
+          iconLeft={<Mail size={17} />}
+          className="h-12 text-[14.5px] placeholder:text-ink-muted"
         />
         <Input
           type={mostraPassword ? 'text' : 'password'}
@@ -102,25 +107,26 @@ export function LoginPage() {
           aria-label="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          iconLeft={<Lock size={18} />}
+          iconLeft={<Lock size={17} />}
           iconRight={
             <button
               type="button"
               onClick={() => setMostraPassword((v) => !v)}
               aria-label={mostraPassword ? 'Nascondi password' : 'Mostra password'}
-              className="flex size-8 items-center justify-center rounded-pill text-ink-subtle transition-colors hover:text-ink"
+              aria-pressed={mostraPassword}
+              className="flex size-8 items-center justify-center rounded-pill text-ink-muted transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:outline-none"
             >
-              {mostraPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              {mostraPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           }
-          className="h-14 text-[15px]"
+          className="h-12 text-[14.5px] placeholder:text-ink-muted"
         />
 
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 pt-0.5">
           <Checkbox checked={remember} onChange={setRemember} label="Ricordami" tone="yellow" />
           <Link
             href="/password-dimenticata"
-            className="text-[13px] font-semibold text-yellow-600 hover:underline"
+            className="text-[13px] font-semibold text-yellow-600 underline-offset-2 hover:underline"
           >
             Password dimenticata?
           </Link>
@@ -135,26 +141,27 @@ export function LoginPage() {
           fullWidth
           loading={loading}
           uppercase={false}
-          className="h-14 text-[16px] font-bold"
-          iconRight={<ArrowRight size={18} strokeWidth={2.5} />}
+          className="mt-1 h-12 text-[15px] font-bold"
+          iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
         >
           Accedi
         </Button>
       </form>
 
-      <div className="my-6 flex items-center gap-4">
+      <div className="my-5 flex items-center gap-3">
         <span className="h-px flex-1 bg-line" aria-hidden />
-        <span className="text-[13px] text-ink-subtle">oppure</span>
+        <span className="text-[12.5px] text-ink-muted">oppure</span>
         <span className="h-px flex-1 bg-line" aria-hidden />
       </div>
 
       <GoogleButton />
 
-      <p className="mt-7 text-center text-[14px] text-ink-muted">
+      {/* Sotto `lg` il link "Registrati" in alto è nascosto: sta qui. */}
+      <p className="mt-6 text-center text-[13.5px] text-ink-muted lg:hidden">
         Non hai ancora un account?{' '}
         <Link
           href="/registrati"
-          className="inline-flex items-center gap-1 font-bold text-yellow-600 hover:underline"
+          className="inline-flex items-center gap-1 font-bold text-yellow-600 underline-offset-2 hover:underline"
         >
           Registrati
           <ArrowRight size={14} strokeWidth={2.5} aria-hidden />

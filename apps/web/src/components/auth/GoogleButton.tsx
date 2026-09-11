@@ -21,7 +21,7 @@ export function GoogleButton({ label = 'Continua con Google' }: { label?: string
   return (
     <a
       href={`${API_URL}/api/v1/auth/google`}
-      className="flex h-13 w-full items-center justify-center gap-3 rounded-input border border-line-strong bg-white text-[15px] font-semibold text-ink transition-colors hover:border-navy-900 hover:bg-canvas"
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-input border border-line-strong bg-white text-[14.5px] font-semibold text-ink transition-colors hover:border-ink-subtle hover:bg-canvas focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:outline-none"
     >
       <GoogleG />
       {label}
