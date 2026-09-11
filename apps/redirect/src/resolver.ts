@@ -25,6 +25,13 @@ export interface QrRedirectConfig {
   payload: unknown;
   rules: Rule[] | null;
   utm: Record<string, string> | null;
+  /**
+   * Codice del piano dell'organizzazione (`free`, `starter`, `pro`…).
+   * Sul piano Free il redirect passa da una pagina con il marchio DenQr
+   * prima della destinazione. Aggiornato con la cache (5 minuti): dopo un
+   * upgrade la pagina può comparire ancora per qualche minuto.
+   */
+  planCode: string;
 }
 
 const CACHE_TTL_SECONDS = 300;
@@ -34,7 +41,10 @@ export const cache: Cache = createCache(config.REDIS_URL);
 async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
   const qr = await prisma.qrCode.findUnique({
     where: { shortCode },
-    include: { destinations: { where: { isActive: true }, take: 1 } },
+    include: {
+      destinations: { where: { isActive: true }, take: 1 },
+      organization: { select: { subscription: { select: { plan: { select: { code: true } } } } } },
+    },
   });
   if (!qr) return null;
 
@@ -58,6 +68,7 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
     payload: destination?.payload ?? {},
     rules: rules?.success ? rules.data : null,
     utm: (qr.utm as Record<string, string> | null) ?? null,
+    planCode: qr.organization.subscription?.plan.code ?? 'free',
   };
 }
 

@@ -3,6 +3,8 @@ import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { AppError, ErrorCode } from '@qrv/core';
 import { recordScan } from './analytics.js';
+import { config } from './config.js';
+import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { cache, loadQrConfig, resolveQr, watchInvalidations } from './resolver.js';
 import { icsText, renderHosted, vcfText } from './pages/hosted/index.js';
@@ -117,7 +119,15 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
 
       case 'redirect':
         // Rispondiamo SUBITO: l'evento si registra dopo, senza rallentare l'utente.
-        reply.redirect(outcome.url, 302);
+        // Piano Free: due secondi di marchio DenQr prima della destinazione.
+        if (outcome.qr.planCode === 'free') {
+          void reply
+            .header('cache-control', 'no-store')
+            .type('text/html; charset=utf-8')
+            .send(brandingPage(outcome.url, config.APP_URL));
+        } else {
+          void reply.redirect(outcome.url, 302);
+        }
         void recordScan({
           qrId: outcome.qr.id,
           orgId: outcome.qr.orgId,
