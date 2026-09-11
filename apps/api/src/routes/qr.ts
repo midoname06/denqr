@@ -19,6 +19,7 @@ import {
 import { Prisma, prisma } from '@qrv/db';
 import { authenticate, ctx, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
+import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import {
   archiveQr,
   changeDestination,
@@ -177,6 +178,22 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     if (input.mode === 'dynamic') requireVerifiedEmail(request);
 
     const { qr, warnings } = await createQr(context, input as never);
+
+    // Evento di prodotto per le Automations di Resend: distingue il primo QR
+    // (attivazione) dai successivi, senza bisogno di una tabella a parte —
+    // basta contare quelli che l'organizzazione ha già.
+    const numeroTotale = await context.db.qrCode.count();
+    inviaEventoSenzaBloccare({
+      evento: 'qr.created',
+      email: context.email,
+      payload: {
+        tipo: qr.type,
+        dinamico: input.mode === 'dynamic',
+        numero_totale: numeroTotale,
+        primo_qr: numeroTotale === 1,
+      },
+    });
+
     return reply.status(201).send({ qr: serializeQr(qr), warnings });
   });
 

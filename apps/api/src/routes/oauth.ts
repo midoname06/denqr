@@ -11,6 +11,7 @@ import {
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
+import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import { uniqueSlug } from './auth.js';
 
 /**
@@ -196,6 +197,15 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
           nome: user.name,
           source: 'google',
           ip: clientIp(request),
+          proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
+        });
+
+        // Stesso evento della registrazione classica: fa partire la stessa
+        // welcome series nelle Automations di Resend.
+        inviaEventoSenzaBloccare({
+          evento: 'user.registered',
+          email: user.email,
+          payload: { nome: user.name, piano: 'free', origine: 'google' },
         });
       }
     }
@@ -219,6 +229,9 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
       await audit({ orgId, userId: user.id, action: AuditAction.LOGIN, ip: clientIp(request) });
     }
     await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+
+    // Anche qui: alimenta il "Wait for Event" delle Automations di re-engagement.
+    inviaEventoSenzaBloccare({ evento: 'login', email: user.email });
 
     return reply.redirect(`${config.APP_URL}${user.isAdmin ? '/admin' : '/dashboard'}`);
   });

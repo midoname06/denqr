@@ -1,15 +1,18 @@
 import { config } from '../config.js';
 
 /**
- * Sincronizzazione della lista contatti su Resend.
+ * Sincronizzazione della lista contatti su Resend, ed eventi di prodotto per
+ * le sue Automations (email di ciclo di vita: benvenuto, "non hai ancora
+ * creato un QR", ecc. — vedi la memoria `email-lifecycle-strada-b`).
  *
  * Il database resta la fonte di verità: qui teniamo allineata la copia su
- * Resend, che serve solo a spedire le campagne (Broadcasts). Se un domani si
- * cambia provider, gli iscritti sono comunque tutti in `newsletter_subscribers`.
+ * Resend, che serve solo a spedire le campagne (Broadcasts) e a far scattare
+ * le Automations. Se un domani si cambia provider, gli iscritti sono comunque
+ * tutti in `newsletter_subscribers`.
  *
  * Resend ha una sola lista contatti per account (nessuna "audience" da creare o
- * da identificare): basta la chiave API. Senza chiave la sincronizzazione è
- * spenta e il sito funziona identico.
+ * da identificare): basta la chiave API. Senza chiave tutto qui dentro è
+ * no-op e il sito funziona identico.
  */
 
 const BASE = 'https://api.resend.com';
@@ -51,6 +54,13 @@ export interface ContattoAudience {
   nome?: string;
   /** `true` = disiscritto: Resend lo esclude dalle campagne senza perderlo. */
   disiscritto?: boolean;
+  /**
+   * Proprietà personalizzate del contatto (es. `piano`, `registrato_il`):
+   * usabili come condizioni nelle Automations e come variabili nei template,
+   * senza dover passare ogni volta un evento. Solo stringhe: è il formato
+   * che Resend richiede per `properties`.
+   */
+  proprieta?: Record<string, string>;
 }
 
 /**
@@ -68,6 +78,39 @@ export async function sincronizzaContatto(contatto: ContattoAudience): Promise<v
     first_name: nome || undefined,
     last_name: resto.join(' ') || undefined,
     unsubscribed: contatto.disiscritto ?? false,
+    properties: contatto.proprieta,
+  });
+}
+
+/**
+ * Manda un evento di prodotto a Resend: fa scattare le Automations la cui
+ * trigger corrisponde a `evento` (nome esatto, es. `user.registered`).
+ *
+ * Il contatto non deve esistere ancora: se non c'è, Resend lo crea al volo
+ * quando l'automazione parte. Nessuna chiamata separata a `sincronizzaContatto`
+ * è quindi necessaria prima di questa.
+ */
+export async function inviaEvento(input: {
+  evento: string;
+  email: string;
+  payload?: Record<string, unknown>;
+}): Promise<void> {
+  if (!sincronizzazioneAttiva()) return;
+  await chiamata('POST', '/events/send', {
+    event: input.evento,
+    email: input.email,
+    payload: input.payload,
+  });
+}
+
+/**
+ * Come `inviaEvento`, ma non deve mai far fallire il flusso che lo genera
+ * (registrazione, creazione di un QR, login…): un problema con Resend non
+ * deve impedire l'azione vera dell'utente.
+ */
+export function inviaEventoSenzaBloccare(input: Parameters<typeof inviaEvento>[0]): void {
+  inviaEvento(input).catch((errore) => {
+    console.error(`[audience] evento "${input.evento}" non inviato:`, errore);
   });
 }
 

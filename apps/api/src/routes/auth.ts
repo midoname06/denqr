@@ -18,6 +18,7 @@ import {
 import { authenticate, ctx } from '../lib/context.js';
 import { emails } from '../lib/emails.js';
 import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
+import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 
@@ -132,6 +133,16 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       nome: user.name,
       source: 'registrazione',
       ip: clientIp(request),
+      proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
+    });
+
+    // Evento di prodotto per le Automations di Resend (welcome series, "non
+    // hai ancora creato un QR"…): vedi la memoria email-lifecycle-strada-b
+    // per i nomi degli eventi e come collegarli a una sequenza nel dashboard.
+    inviaEventoSenzaBloccare({
+      evento: 'user.registered',
+      email: user.email,
+      payload: { nome: user.name, piano: 'free', organizzazione: org.name },
     });
 
     const session = await createSession({
@@ -214,6 +225,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
+    // Abilita il pattern "Wait for Event" nelle Automations di Resend: una
+    // sequenza di re-engagement può partire da user.registered e aspettare
+    // un evento login con un limite di tempo, senza bisogno di un cron qui.
+    inviaEventoSenzaBloccare({ evento: 'login', email: user.email });
+
     return {
       user: {
         id: user.id,
@@ -243,6 +259,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     });
 
     inviaEmail(emails.welcome(user.email, user.name));
+    inviaEventoSenzaBloccare({ evento: 'email.verified', email: user.email, payload: { nome: user.name } });
     return { ok: true };
   });
 

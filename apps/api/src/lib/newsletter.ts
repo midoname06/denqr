@@ -16,6 +16,11 @@ export async function iscriviNewsletter(input: {
   /** Da dove arriva l'iscrizione: 'footer' | 'registrazione' | 'google'. */
   source: string;
   ip?: string;
+  /**
+   * Proprietà del contatto su Resend (es. `piano`, `registrato_il`): usabili
+   * come condizioni nelle Automations senza dover inseguire un evento.
+   */
+  proprieta?: Record<string, string>;
 }): Promise<void> {
   const iscritto = await prisma.newsletterSubscriber.upsert({
     where: { email: input.email },
@@ -28,6 +33,7 @@ export async function iscriviNewsletter(input: {
       email: iscritto.email,
       nome: input.nome,
       disiscritto: Boolean(iscritto.unsubscribedAt),
+      proprieta: input.proprieta,
     }),
   );
 }
