@@ -27,10 +27,13 @@ const schema = z.object({
   AUTH_SECRET: z.string().min(32, 'AUTH_SECRET deve essere lungo almeno 32 caratteri'),
   SESSION_TTL_DAYS: z.coerce.number().default(30),
 
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
-  GITHUB_CLIENT_ID: z.string().optional(),
-  GITHUB_CLIENT_SECRET: z.string().optional(),
+  // `.trim()`: incollando le chiavi nel pannello di Railway ci scappa uno
+  // spazio in testa o in coda, e Google risponde "invalid_client" senza dire
+  // perché. Successo davvero, meglio non farlo succedere di nuovo.
+  GOOGLE_CLIENT_ID: z.string().trim().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().trim().optional(),
+  GITHUB_CLIENT_ID: z.string().trim().optional(),
+  GITHUB_CLIENT_SECRET: z.string().trim().optional(),
 
   ANALYTICS_SALT: z.string().min(16),
   GEOIP_MMDB_PATH: z.string().optional(),
