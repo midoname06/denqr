@@ -368,13 +368,15 @@ async function allineaDesign(qrId: string, design: QrDesign): Promise<void> {
 export async function downloadQr(
   qr: GeneratedQr,
   format: DownloadFormat,
+  /** Lato in pixel del PNG (i vettoriali lo ignorano). */
+  size = 1024,
 ): Promise<{ ok: true; fileName: string }> {
   const fileName = `${slugify(qr.name)}.${format}`;
 
   if (qr.persisted) {
     await allineaDesign(qr.id, qr.design);
     const { blob, fileName: serverName } = await apiBlob(`/api/v1/qr/${qr.id}/export`, {
-      query: { format },
+      query: { format, size },
     });
     saveBlob(blob, serverName ?? fileName);
     return { ok: true, fileName: serverName ?? fileName };
@@ -395,7 +397,7 @@ export async function downloadQr(
     return { ok: true, fileName };
   }
 
-  const pngBlob = await svgToPng(svg, 1024);
+  const pngBlob = await svgToPng(svg, size);
   saveBlob(pngBlob, fileName);
   return { ok: true, fileName };
 }

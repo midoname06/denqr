@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2, Download, FolderPlus, Info, ScanLine } from 'lucide-react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
@@ -17,13 +17,12 @@ import { QrCustomizer } from './QrCustomizer';
 import { DynamicQrUpsell } from './DynamicQrUpsell';
 import { LimiteDinamiciDialog } from './LimiteDinamiciDialog';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
+import { DownloadDialog } from './DownloadDialog';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
 import { api } from '@/lib/api';
 import { listFolders, type ApiFolder } from '@/services/foldersService';
 import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
-
-const FORMATS: DownloadFormat[] = ['png', 'svg', 'pdf'];
 
 /**
  * Tipi che un visitatore senza account può generare (solo in versione
@@ -114,6 +113,7 @@ export function QrBuilder({
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const [saveOpen, setSaveOpen] = useState(false);
   const [salvaUpsellOpen, setSalvaUpsellOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [limiteOpen, setLimiteOpen] = useState(false);
   /** Passo visibile del percorso (0 = dati, 1 = personalizza, 2 = scarica). */
@@ -123,9 +123,6 @@ export function QrBuilder({
   const [movedTo, setMovedTo] = useState<string | null>(null);
   const [folders, setFolders] = useState<ApiFolder[]>([]);
   const [folderId, setFolderId] = useState('');
-  /** Formato scelto nel pannello anteprima (il bottone scarica quello). */
-  const [format, setFormat] = useState<DownloadFormat>('png');
-  const uid = useId();
   /**
    * Lampo di caricamento sull'anteprima a ogni cambio di design.
    *
@@ -381,34 +378,13 @@ export function QrBuilder({
                   </p>
                 )}
 
-                <fieldset className="mt-5 flex flex-wrap items-center gap-4">
-                  <legend className="sr-only">Formato del file</legend>
-                  {FORMATS.map((f) => (
-                    <label
-                      key={f}
-                      className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-semibold text-ink uppercase"
-                    >
-                      <input
-                        type="radio"
-                        name={`${uid}-format`}
-                        value={f}
-                        checked={format === f}
-                        onChange={() => setFormat(f)}
-                        className="size-4 accent-indigo-500"
-                      />
-                      {f}
-                    </label>
-                  ))}
-                </fieldset>
-
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <Button
                     variant="dark"
                     size="md"
                     rounded="input"
-                    loading={builder.downloading === format}
                     iconLeft={<Download size={15} />}
-                    onClick={() => void builder.download(format)}
+                    onClick={() => setDownloadOpen(true)}
                   >
                     Scarica QR Code
                   </Button>
@@ -591,6 +567,41 @@ export function QrBuilder({
       </Modal>
 
       <SalvaDashboardUpsell open={salvaUpsellOpen} onClose={() => setSalvaUpsellOpen(false)} />
+
+      <DownloadDialog
+        open={downloadOpen}
+        onClose={() => setDownloadOpen(false)}
+        nome={builder.result?.name ?? type.name}
+        matrix={builder.result?.matrix}
+        design={builder.design}
+        loading={builder.downloading !== null}
+        formatiDisponibili={
+          (me?.entitlements?.features as { download_formats?: DownloadFormat[] } | undefined)
+            ?.download_formats ?? ['png', 'svg']
+        }
+        onFormatoBloccato={(f) =>
+          setBloccata(
+            !me
+              ? {
+                  titolo: `Serve un account per scaricare in ${f.toUpperCase()}`,
+                  testo: 'PDF ed EPS vengono generati dal server per un tuo QR salvato: registrati gratis e ritrovi anche tutti i tuoi codici nella dashboard.',
+                  motivo: 'registrati',
+                }
+              : {
+                  titolo: `Il formato ${f.toUpperCase()} è dei piani a pagamento`,
+                  testo:
+                    f === 'pdf'
+                      ? 'Il PDF pronto da stampare è incluso dal piano Starter in su. PNG e SVG restano sempre disponibili.'
+                      : 'L’EPS per tipografie e Illustrator è incluso dal piano Pro in su.',
+                  motivo: 'piano',
+                },
+          )
+        }
+        onDownload={async (format, size) => {
+          await builder.download(format, size);
+          setDownloadOpen(false);
+        }}
+      />
 
       <DynamicQrUpsell
         open={upsellOpen}

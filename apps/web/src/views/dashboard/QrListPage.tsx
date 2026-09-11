@@ -48,6 +48,8 @@ import { useSession } from '@/hooks/useSession';
 import { segnalaQrCambiati } from '@/lib/eventi';
 import { Checkbox } from '@/components/ui/RadioCard';
 import { FunzionePremiumDialog, type FunzioneBloccata } from '@/components/qr/FunzionePremiumDialog';
+import { DownloadDialog } from '@/components/qr/DownloadDialog';
+import type { DownloadFormat } from '@/services/qrService';
 import { listFolders, type ApiFolder } from '@/services/foldersService';
 import { apiBlob, friendlyError, saveBlob } from '@/lib/api';
 import type { QrCodeRecord, QrStatus } from '@/types/qr';
@@ -84,6 +86,7 @@ export function QrListPage() {
   const [valoreImpostazione, setValoreImpostazione] = useState('');
   const [savingImpostazione, setSavingImpostazione] = useState(false);
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
+  const [daScaricare, setDaScaricare] = useState<QrCodeRecord | null>(null);
   const [sort, setSort] = useState<'recent' | 'scans' | 'name'>('recent');
   const [folders, setFolders] = useState<ApiFolder[]>([]);
 
@@ -136,11 +139,11 @@ export function QrListPage() {
   const aggiorna = (id: string, patch: Partial<QrCodeRecord>) =>
     setTutti((prev) => prev?.map((r) => (r.id === id ? { ...r, ...patch } : r)) ?? prev);
 
-  async function handleDownload(row: QrCodeRecord, format: 'png' | 'svg' | 'pdf' = 'png') {
+  async function handleDownload(row: QrCodeRecord, format: DownloadFormat = 'png', size = 1024) {
     setBusy(`dl-${row.id}`);
     setActionError(null);
     try {
-      const { blob, fileName } = await apiBlob(`/api/v1/qr/${row.id}/export`, { query: { format } });
+      const { blob, fileName } = await apiBlob(`/api/v1/qr/${row.id}/export`, { query: { format, size } });
       saveBlob(blob, fileName ?? `${row.name}.${format}`);
     } catch (err) {
       setActionError(friendlyError(err, 'Download non riuscito.'));
@@ -559,7 +562,7 @@ export function QrListPage() {
                           uppercase={false}
                           loading={busy === `dl-${row.id}`}
                           iconLeft={<Download size={14} />}
-                          onClick={() => void handleDownload(row, 'png')}
+                          onClick={() => setDaScaricare(row)}
                         >
                           Scarica
                         </Button>
@@ -640,8 +643,6 @@ export function QrListPage() {
                             )}
                             items={[
                               { label: 'Anteprima grande', icon: <QrCode size={15} />, onSelect: () => setPreview(row) },
-                              { label: 'Scarica SVG', icon: <Download size={15} />, onSelect: () => void handleDownload(row, 'svg') },
-                              { label: 'Scarica PDF', icon: <Download size={15} />, onSelect: () => void handleDownload(row, 'pdf') },
                               { label: 'Duplica', icon: <Copy size={15} />, divider: true, onSelect: () => void handleDuplicate(row) },
                             ]}
                           />
@@ -678,10 +679,12 @@ export function QrListPage() {
             <Button
               variant="primary"
               iconLeft={<Download size={15} />}
-              loading={Boolean(preview && busy === `dl-${preview.id}`)}
-              onClick={() => preview && void handleDownload(preview, 'png')}
+              onClick={() => {
+                if (preview) setDaScaricare(preview);
+                setPreview(null);
+              }}
             >
-              Scarica PNG
+              Scarica
             </Button>
           </>
         }
@@ -845,6 +848,33 @@ export function QrListPage() {
       </Modal>
 
       <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />
+
+      <DownloadDialog
+        open={Boolean(daScaricare)}
+        onClose={() => setDaScaricare(null)}
+        nome={daScaricare?.name ?? 'qr-code'}
+        matrix={daScaricare ? buildQrPreview(daScaricare)?.matrix : undefined}
+        design={daScaricare?.design}
+        loading={Boolean(daScaricare && busy === `dl-${daScaricare.id}`)}
+        formatiDisponibili={
+          (funzioni as { download_formats?: DownloadFormat[] } | undefined)?.download_formats ?? ['png', 'svg']
+        }
+        onFormatoBloccato={(f) =>
+          setBloccata({
+            titolo: `Il formato ${f.toUpperCase()} è dei piani a pagamento`,
+            testo:
+              f === 'pdf'
+                ? 'Il PDF pronto da stampare è incluso dal piano Starter in su. PNG e SVG restano sempre disponibili.'
+                : 'L’EPS per tipografie e Illustrator è incluso dal piano Pro in su.',
+            motivo: 'piano',
+          })
+        }
+        onDownload={async (format, size) => {
+          if (!daScaricare) return;
+          await handleDownload(daScaricare, format, size);
+          setDaScaricare(null);
+        }}
+      />
 
       {/* ----------------------------------------------- nel cestino -- */}
       <Modal

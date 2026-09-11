@@ -112,7 +112,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
   }, [missingRequired, type.id, type.name, data, design]);
 
   const download = useCallback(
-    async (format: DownloadFormat) => {
+    async (format: DownloadFormat, size = 1024) => {
       setDownloading(format);
       setLastDownload(null);
       const qr = result ?? (await generate());
@@ -124,7 +124,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
         /* `qr.design` è quello della generazione: il file deve seguire invece
          il disegno *corrente*, altrimenti si scarica qualcosa di diverso da
          quello che si vede nell'anteprima. */
-      const res = await downloadQr({ ...qr, design }, format);
+      const res = await downloadQr({ ...qr, design }, format, size);
         setLastDownload(res.fileName);
       } catch (err) {
         setStatus('error');
