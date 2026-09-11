@@ -37,11 +37,21 @@ export function Modal({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
+  /* `onClose` è quasi sempre una arrow inline, quindi cambia a ogni render
+     del genitore: se fosse una dipendenza dell'effetto, questo ripartirebbe
+     a ogni tasto digitato in un campo del dialogo e rimetterebbe il focus
+     sul primo elemento (la X), "bloccando" la scrittura. Lo si legge da un
+     ref, e l'effetto dipende solo da `open`. */
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
       if (e.key !== 'Tab' || !panelRef.current) return;
 
       const focusables = panelRef.current.querySelectorAll<HTMLElement>(
@@ -62,13 +72,16 @@ export function Modal({
     document.addEventListener('keydown', onKey);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    panelRef.current?.querySelector<HTMLElement>('button, input, a')?.focus();
+    // Prima il campo da compilare, se c'è; altrimenti il primo bottone.
+    const panel = panelRef.current;
+    const campo = panel?.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select');
+    (campo ?? panel?.querySelector<HTMLElement>('button, a'))?.focus();
 
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = previousOverflow;
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
