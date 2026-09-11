@@ -52,7 +52,12 @@ async function chiamata(
 export interface ContattoAudience {
   email: string;
   nome?: string;
-  /** `true` = disiscritto: Resend lo esclude dalle campagne senza perderlo. */
+  /**
+   * `true` = disiscritto: Resend lo esclude dalle campagne senza perderlo.
+   * Se omesso il flag NON viene toccato: un aggiornamento di sole proprietà
+   * (es. il piano dopo un pagamento) non deve mai riattivare chi si era
+   * disiscritto.
+   */
   disiscritto?: boolean;
   /**
    * Proprietà personalizzate del contatto (es. `piano`, `registrato_il`):
@@ -77,7 +82,7 @@ export async function sincronizzaContatto(contatto: ContattoAudience): Promise<v
     email: contatto.email,
     first_name: nome || undefined,
     last_name: resto.join(' ') || undefined,
-    unsubscribed: contatto.disiscritto ?? false,
+    unsubscribed: contatto.disiscritto,
     properties: contatto.proprieta,
   });
 }

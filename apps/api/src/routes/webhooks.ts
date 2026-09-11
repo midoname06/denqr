@@ -6,6 +6,7 @@ import { billing, stripeClient } from '../adapters/billing.js';
 import { config, hasStripe } from '../config.js';
 import { emails } from '../lib/emails.js';
 import { applyPlanChange } from '../services/billingService.js';
+import { inviaEventoSenzaBloccare, sincronizzaContatto, sincronizzaInBackground } from '../adapters/audience.js';
 
 /**
  * Webhook Stripe (punto 27 del brief).
@@ -179,6 +180,17 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session): Promise<vo
       plan.name,
       formatAmount(session.amount_total, session.currency),
     );
+
+    // Ciclo di vita (Resend Automations): chi paga esce dalle sequenze di
+    // upsell e il contatto porta il piano aggiornato per le condizioni.
+    inviaEventoSenzaBloccare({
+      evento: 'plan.purchased',
+      email: org.owner.email,
+      payload: { piano: plan.code, importo: formatAmount(session.amount_total, session.currency) },
+    });
+    sincronizzaInBackground(
+      sincronizzaContatto({ email: org.owner.email, proprieta: { piano: plan.code } }),
+    );
   }
 }
 
@@ -189,14 +201,36 @@ async function onSubscriptionUpdated(subscription: Stripe.Subscription): Promise
   const record = await prisma.subscription.findUnique({ where: { orgId } });
   if (!record) return;
 
+  const stato = mapStripeStatus(subscription.status);
+  const finePeriodo = new Date(subscription.current_period_end * 1000);
+
   await prisma.subscription.update({
     where: { orgId },
     data: {
-      status: mapStripeStatus(subscription.status),
-      currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+      status: stato,
+      currentPeriodEnd: finePeriodo,
       cancelAtPeriodEnd: subscription.cancel_at_period_end,
     },
   });
+
+  // Inizio prova: l'unico momento in cui serve sapere quando scade. Non c'è
+  // una colonna `trialEndsAt` apposta — in prova, `currentPeriodEnd` È la
+  // scadenza della prova (Stripe la chiama così). L'automazione su Resend fa
+  // "Delay fino a scade_il − 3 giorni → email", senza cron da questa parte.
+  if (stato === 'trialing' && record.status !== 'trialing') {
+    const org = await prisma.organization.findUnique({ where: { id: orgId }, include: { owner: true } });
+    if (org) {
+      const scadeIl = finePeriodo.toISOString().slice(0, 10);
+      inviaEventoSenzaBloccare({
+        evento: 'trial.started',
+        email: org.owner.email,
+        payload: { scade_il: scadeIl, nome: org.owner.name },
+      });
+      sincronizzaInBackground(
+        sincronizzaContatto({ email: org.owner.email, proprieta: { prova_scade_il: scadeIl } }),
+      );
+    }
+  }
 }
 
 async function onSubscriptionDeleted(subscription: Stripe.Subscription): Promise<void> {
@@ -214,7 +248,13 @@ async function onSubscriptionDeleted(subscription: Stripe.Subscription): Promise
     where: { id: orgId },
     include: { owner: true },
   });
-  if (org) await emails.subscriptionExpired(org.owner.email, freePlan.name);
+  if (org) {
+    await emails.subscriptionExpired(org.owner.email, freePlan.name);
+    inviaEventoSenzaBloccare({ evento: 'subscription.ended', email: org.owner.email });
+    sincronizzaInBackground(
+      sincronizzaContatto({ email: org.owner.email, proprieta: { piano: 'free' } }),
+    );
+  }
 }
 
 async function onInvoicePaid(invoice: Stripe.Invoice): Promise<void> {
