@@ -111,6 +111,12 @@ export async function updateQrStatus(
   return { id, status };
 }
 
+/** Rinomina un QR salvato (solo il nome: destinazione e design restano). */
+export async function renameQrCode(id: string, name: string): Promise<{ id: string; name: string }> {
+  await api(`/api/v1/qr/${id}`, { method: 'PATCH', body: { name } });
+  return { id, name };
+}
+
 export async function deleteQrCode(id: string): Promise<{ id: string }> {
   await api(`/api/v1/qr/${id}`, { method: 'DELETE' });
   return { id };

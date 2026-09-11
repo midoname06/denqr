@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Download, Globe, MapPin, ScanLine, Users } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { StatCard } from '@/components/dashboard/StatCard';
@@ -29,7 +30,10 @@ const RANGE_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '12m': 365 };
 /** Statistiche — grafici, provenienza e dispositivi, tutti dall'API reale. */
 export function AnalyticsPage() {
   const [range, setRange] = useState('30d');
-  const [qrId, setQrId] = useState('all');
+  // `?qr=<id>` arriva dal pulsante "Statistiche" della lista: la pagina si
+  // apre già filtrata su quel codice invece di far cercare nel menu.
+  const searchParams = useSearchParams();
+  const [qrId, setQrId] = useState(searchParams.get('qr') ?? 'all');
   const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
   const [qrCodes, setQrCodes] = useState<QrCodeRecord[]>([]);
   const [error, setError] = useState<string | null>(null);

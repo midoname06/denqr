@@ -1,24 +1,25 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Globe, QrCode, ScanLine, Users } from 'lucide-react';
 import Link from 'next/link';
-import { PageHeader } from '@/components/dashboard/PageHeader';
-import { StatCard } from '@/components/dashboard/StatCard';
+import { ArrowRight, ArrowUpRight, Plus, QrCode, ScanLine, Sparkles } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
-import { DonutChart, LineChart } from '@/components/ui/Chart';
+import { DonutChart, LineChart, Sparkline } from '@/components/ui/Chart';
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { Alert } from '@/components/ui/Alert';
+import { QrPreview } from '@/components/qr/QrPreview';
 import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
 import { QR_STATUS_LABEL } from '@/mock/qrCodes';
+import { useSession } from '@/hooks/useSession';
 import { listQrCodes } from '@/services/qrCodesService';
 import { getOverview, type AnalyticsOverview } from '@/services/analyticsService';
 import { friendlyError } from '@/lib/api';
+import { buildQrPreview } from '@/lib/qrPreview';
 import type { QrCodeRecord } from '@/types/qr';
 import { formatDateTime, formatNumber } from '@/utils/format';
+import { cn } from '@/utils/cn';
 
 const STATUS_TONE = { active: 'green', paused: 'yellow', expired: 'neutral' } as const;
 const DEVICE_COLORS: Record<string, string> = {
@@ -27,24 +28,27 @@ const DEVICE_COLORS: Record<string, string> = {
   tablet: '#64748B',
 };
 
-/** Panoramica della dashboard: totali, grafici, top QR e scansioni recenti, tutti reali. */
+/**
+ * Panoramica della dashboard.
+ *
+ * Tre riquadri in testa rispondono alle tre domande che un utente si fa
+ * appena entra: che piano ho e quanto mi resta, quante scansioni ho fatto,
+ * quanti QR dinamici posso ancora creare. Sotto, l'andamento e i codici.
+ * Tutti i numeri sono reali: nessun segnaposto.
+ */
 export function DashboardHomePage() {
+  const { me } = useSession({ redirect: false });
   const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
-  const [topQr, setTopQr] = useState<QrCodeRecord[]>([]);
-  const [totalQr, setTotalQr] = useState<number | null>(null);
+  const [qrCodes, setQrCodes] = useState<QrCodeRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      getOverview(),
-      listQrCodes({ sort: 'scans' }),
-    ])
+    Promise.all([getOverview(), listQrCodes({ sort: 'scans' })])
       .then(([ov, all]) => {
         if (!active) return;
         setOverview(ov);
-        setTopQr(all.slice(0, 5));
-        setTotalQr(all.length);
+        setQrCodes(all);
       })
       .catch((err) => {
         if (active) setError(friendlyError(err, 'Impossibile caricare la panoramica.'));
@@ -54,7 +58,14 @@ export function DashboardHomePage() {
     };
   }, []);
 
+  const nome = me?.user.name.split(' ')[0] ?? '';
+  const quota = me?.entitlements.quotas.dynamic_qr;
+  const piano = me?.entitlements;
+  const dinamiciAttivi = qrCodes?.filter((q) => q.mode === 'dynamic' && q.status === 'active').length;
+  const topQr = qrCodes?.slice(0, 5) ?? [];
+
   const series = overview?.series.map((s) => ({ label: s.date.slice(5), value: s.scans })) ?? [];
+  const sparkline = overview?.series.slice(-14).map((s) => s.scans) ?? [];
   const devices =
     overview?.devices
       .filter((d) => d.type)
@@ -64,22 +75,29 @@ export function DashboardHomePage() {
         color: DEVICE_COLORS[d.type ?? ''] ?? '#94A3B8',
       })) ?? [];
 
+  const quotaPiena = Boolean(quota && quota.limit !== null && quota.remaining === 0);
+
   return (
     <>
-      <PageHeader
-        title="Panoramica"
-        description="Un colpo d’occhio sulle performance dei tuoi QR Code."
-        actions={
-          <ButtonLink
-            to="/genera"
-            variant="primary"
-            size="md"
-            iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
-          >
-            Nuovo QR Code
-          </ButtonLink>
-        }
-      />
+      {/* ------------------------------------------------------- saluto -- */}
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[24px] leading-tight font-extrabold tracking-[-0.01em] text-ink">
+            {nome ? `Ciao, ${nome}` : 'Panoramica'}
+          </h1>
+          <p className="mt-1 text-[13.5px] text-ink-muted">
+            Ecco come stanno andando i tuoi QR Code.
+          </p>
+        </div>
+        <ButtonLink
+          to="/genera"
+          variant="primary"
+          size="md"
+          iconLeft={<Plus size={15} strokeWidth={2.5} />}
+        >
+          Nuovo QR Code
+        </ButtonLink>
+      </div>
 
       {error && (
         <Alert tone="error" className="mb-4">
@@ -87,51 +105,164 @@ export function DashboardHomePage() {
         </Alert>
       )}
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <li>
-          <StatCard
-            icon={QrCode}
-            color="#3D5DF9"
-            label="QR Code creati"
-            value={totalQr === null ? '—' : formatNumber(totalQr)}
+      {/* ----------------------------------------- tre riquadri in testa -- */}
+      <div className="grid gap-4 md:grid-cols-3">
+        {/* Piano: l'unico riquadro scuro, perché è l'unico che chiede
+            un'azione (passare di piano) invece di riportare un numero. */}
+        <Card tone="dark" padding="md" className="relative overflow-hidden bg-navy-900">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-pill bg-yellow-500/15"
           />
-        </li>
-        <li>
-          <StatCard
-            icon={ScanLine}
-            color="#FDB312"
-            label="Scansioni totali"
-            value={overview ? formatNumber(overview.totals.scans) : '—'}
-          />
-        </li>
-        <li>
-          <StatCard
-            icon={Users}
-            color="#22C55E"
-            label="Scansioni uniche"
-            value={overview ? formatNumber(overview.totals.uniqueScans) : '—'}
-          />
-        </li>
-        <li>
-          <StatCard
-            icon={Globe}
-            color="#FD292C"
-            label="Ultimi 7 giorni"
-            value={overview ? formatNumber(overview.totals.last7Days) : '—'}
-          />
-        </li>
-      </ul>
+          <p className="text-[12px] font-semibold text-white/60">Il tuo piano</p>
+          <div className="mt-1 flex items-baseline gap-2">
+            <p className="text-[24px] leading-none font-extrabold">{piano?.planName ?? '—'}</p>
+            <Badge tone="green">Attivo</Badge>
+          </div>
 
+          {quota && (
+            <>
+              <p className="mt-4 text-[12.5px] text-white/70">
+                {quota.limit === null
+                  ? `${formatNumber(quota.used)} QR dinamici creati, senza limite`
+                  : `${quota.used} di ${quota.limit} QR dinamici usati`}
+              </p>
+              {quota.limit !== null && (
+                <div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-white/15">
+                  <div
+                    className={cn(
+                      'h-full rounded-pill transition-[width] duration-300',
+                      quotaPiena ? 'bg-red-500' : 'bg-yellow-500',
+                    )}
+                    style={{ width: `${Math.min(100, (quota.used / Math.max(1, quota.limit)) * 100)}%` }}
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {piano && !me?.user.isAdmin && (
+            <ButtonLink
+              to={piano.planCode === 'free' ? '/prezzi' : '/dashboard/fatturazione'}
+              variant={piano.planCode === 'free' ? 'primary' : 'onDark'}
+              size="sm"
+              className="mt-5"
+              iconRight={<ArrowRight size={14} strokeWidth={2.5} />}
+            >
+              {piano.planCode === 'free' ? 'Passa a un piano superiore' : 'Gestisci piano'}
+            </ButtonLink>
+          )}
+        </Card>
+
+        {/* Scansioni totali */}
+        <Card padding="md" className="flex flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[12px] font-semibold text-ink-muted">Scansioni totali</p>
+              <p className="mt-1 text-[32px] leading-none font-extrabold tracking-[-0.02em] text-ink">
+                {overview ? formatNumber(overview.totals.scans) : '—'}
+              </p>
+            </div>
+            <span className="flex size-10 items-center justify-center rounded-input bg-yellow-100 text-yellow-600">
+              <ScanLine size={19} aria-hidden />
+            </span>
+          </div>
+
+          {overview ? (
+            <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-ink-muted">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-0.5 font-bold',
+                  overview.totals.last7Days > 0 ? 'text-green-500' : 'text-ink-subtle',
+                )}
+              >
+                {overview.totals.last7Days > 0 && <ArrowUpRight size={13} strokeWidth={2.5} />}
+                {formatNumber(overview.totals.last7Days)}
+              </span>
+              negli ultimi 7 giorni · {formatNumber(overview.totals.uniqueScans)} uniche
+            </p>
+          ) : (
+            <Skeleton className="mt-3 h-4 w-40" />
+          )}
+
+          <div className="mt-auto pt-4">
+            {sparkline.some((v) => v > 0) ? (
+              <Sparkline data={sparkline} color="#FDB312" />
+            ) : (
+              <p className="text-[12px] text-ink-subtle">
+                Le prime scansioni compariranno qui.
+              </p>
+            )}
+          </div>
+        </Card>
+
+        {/* QR dinamici: attivi e rimanenti, come li conta il piano. */}
+        <Card padding="md" className="flex flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-[12px] font-semibold text-ink-muted">QR Code dinamici</p>
+            <span className="flex size-10 items-center justify-center rounded-input bg-indigo-100 text-indigo-500">
+              <QrCode size={19} aria-hidden />
+            </span>
+          </div>
+
+          <div className="mt-1 flex items-end gap-6">
+            <div>
+              <p className="text-[32px] leading-none font-extrabold tracking-[-0.02em] text-ink">
+                {dinamiciAttivi === undefined ? '—' : dinamiciAttivi}
+              </p>
+              <p className="mt-1 text-[12px] text-ink-muted">attivi</p>
+            </div>
+            <div className="h-9 w-px bg-line" aria-hidden />
+            <div>
+              <p
+                className={cn(
+                  'text-[32px] leading-none font-extrabold tracking-[-0.02em]',
+                  quotaPiena ? 'text-red-500' : 'text-ink',
+                )}
+              >
+                {!quota ? '—' : quota.limit === null ? '∞' : quota.remaining}
+              </p>
+              <p className="mt-1 text-[12px] text-ink-muted">rimanenti</p>
+            </div>
+          </div>
+
+          <div className="mt-auto pt-4">
+            {quotaPiena ? (
+              <ButtonLink
+                to="/prezzi"
+                variant="outline"
+                size="sm"
+                uppercase={false}
+                iconLeft={<Sparkles size={14} />}
+              >
+                Aumenta il limite
+              </ButtonLink>
+            ) : (
+              <ButtonLink
+                to="/genera"
+                variant="outline"
+                size="sm"
+                uppercase={false}
+                iconRight={<ArrowRight size={14} strokeWidth={2.5} />}
+              >
+                Crea un QR dinamico
+              </ButtonLink>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      {/* ------------------------------------------- andamento + device -- */}
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Card padding="md">
           <CardHeader
-            title="Scansioni ultimi 30 giorni"
+            title="Scansioni negli ultimi 30 giorni"
             action={
               <Link
                 href="/dashboard/analytics"
                 className="text-[12.5px] font-semibold text-indigo-500 hover:underline"
               >
-                Dettagli
+                Tutte le statistiche
               </Link>
             }
           />
@@ -148,7 +279,10 @@ export function DashboardHomePage() {
             devices.length > 0 ? (
               <DonutChart slices={devices} tone="light" size={140} />
             ) : (
-              <p className="text-[13px] text-ink-muted">Ancora nessuna scansione registrata.</p>
+              <p className="text-[13px] text-ink-muted">
+                Quando qualcuno scansionerà un tuo QR dinamico, qui vedrai da che
+                dispositivo lo ha fatto.
+              </p>
             )
           ) : (
             <Skeleton className="h-36 w-36 rounded-pill" />
@@ -156,11 +290,12 @@ export function DashboardHomePage() {
         </Card>
       </div>
 
+      {/* ------------------------------------- i tuoi QR + scansioni recenti -- */}
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <Card padding="none">
           <div className="p-5 pb-0">
             <CardHeader
-              title="QR Code più scansionati"
+              title="I tuoi QR Code più scansionati"
               action={
                 <Link
                   href="/dashboard/qr-code"
@@ -171,33 +306,52 @@ export function DashboardHomePage() {
               }
             />
           </div>
-          {topQr.length === 0 ? (
-            <p className="px-5 pb-5 text-[13px] text-ink-muted">
-              Non hai ancora nessun QR Code.{' '}
-              <Link href="/genera" className="font-semibold text-indigo-500 hover:underline">
-                Creane uno
-              </Link>
-              .
-            </p>
+
+          {qrCodes === null ? (
+            <div className="space-y-3 p-5">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </div>
+          ) : topQr.length === 0 ? (
+            <div className="px-5 pb-6 pt-2">
+              <p className="text-[13px] text-ink-muted">
+                Non hai ancora nessun QR Code. Il primo si crea in meno di un minuto.
+              </p>
+              <ButtonLink to="/genera" variant="primary" size="sm" className="mt-3">
+                Crea il primo QR Code
+              </ButtonLink>
+            </div>
           ) : (
             <ul className="divide-y divide-line">
               {topQr.map((qr) => {
                 const type = QR_TYPES_BY_ID.get(qr.typeId);
                 return (
-                  <li key={qr.id} className="flex items-center gap-3 px-5 py-3.5">
-                    {type && <IconTile icon={type.icon} color={type.color} size="md" />}
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold text-ink">
-                        {qr.name}
-                      </p>
-                      <p className="truncate text-[12px] text-ink-muted">{qr.target}</p>
+                  <li key={qr.id} className="flex items-center gap-4 px-5 py-3">
+                    <div className="shrink-0 rounded-input border border-line bg-white p-1">
+                      <QrPreview
+                        matrix={buildQrPreview(qr)?.matrix}
+                        payload={qr.id}
+                        design={qr.design}
+                        size={44}
+                        showBrackets={false}
+                      />
                     </div>
-                    <Badge tone={STATUS_TONE[qr.status]}>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-semibold text-ink">{qr.name}</p>
+                      <p className="truncate text-[12px] text-ink-muted">
+                        {type?.name ?? qr.typeId} · {qr.target}
+                      </p>
+                    </div>
+                    <Badge tone={STATUS_TONE[qr.status]} className="hidden sm:inline-flex">
                       {QR_STATUS_LABEL[qr.status]}
                     </Badge>
-                    <p className="w-20 text-right text-[13px] font-bold text-ink">
-                      {formatNumber(qr.scans)}
-                    </p>
+                    <div className="w-16 text-right">
+                      <p className="text-[14px] leading-none font-extrabold text-ink">
+                        {formatNumber(qr.scans)}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-ink-subtle">scansioni</p>
+                    </div>
                   </li>
                 );
               })}
@@ -209,14 +363,19 @@ export function DashboardHomePage() {
           <div className="p-5 pb-0">
             <CardHeader title="Scansioni recenti" />
           </div>
-          {!overview || overview.recentScans.length === 0 ? (
-            <p className="px-5 pb-5 text-[13px] text-ink-muted">
-              {overview ? 'Ancora nessuna scansione registrata.' : 'Caricamento…'}
+          {!overview ? (
+            <div className="space-y-3 p-5">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ) : overview.recentScans.length === 0 ? (
+            <p className="px-5 pb-6 pt-2 text-[13px] text-ink-muted">
+              Ancora nessuna scansione registrata.
             </p>
           ) : (
             <ul className="divide-y divide-line">
               {overview.recentScans.map((s) => (
-                <li key={s.id} className="px-5 py-3.5">
+                <li key={s.id} className="px-5 py-3">
                   <p className="truncate text-[13px] font-semibold text-ink">{s.qrName}</p>
                   <p className="mt-0.5 text-[12px] text-ink-muted">
                     {[s.city, s.device].filter(Boolean).join(' · ') || 'Origine sconosciuta'} ·{' '}

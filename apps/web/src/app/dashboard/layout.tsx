@@ -84,7 +84,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     .slice(0, 2)
     .join('')
     .toUpperCase();
-  const dynamicQuota = me.entitlements.quotas.dynamic_qr;
 
   return (
     <div className="min-h-screen bg-canvas lg:flex">
@@ -153,35 +152,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
         </nav>
 
-        {/* Riquadro piano e quota: allo staff di piattaforma non interessa
-            "passa a un piano superiore" — hanno accesso a tutto dal pannello. */}
-        {!me.user.isAdmin && (
-          <div className="mt-6 rounded-card bg-white/5 p-4">
-            <p className="text-[12px] font-bold text-white">
-              Piano {me.entitlements.planName}
-            </p>
-            <p className="mt-1 text-[11.5px] text-white/60">
-              {dynamicQuota.limit === null
-                ? `${dynamicQuota.used} QR dinamici creati (illimitati)`
-                : `${dynamicQuota.used} di ${dynamicQuota.limit} QR dinamici usati`}
-            </p>
-            {dynamicQuota.limit !== null && (
-              <div className="mt-3 h-1.5 overflow-hidden rounded-pill bg-white/15">
-                <div
-                  className="h-full rounded-pill bg-yellow-500"
-                  style={{
-                    width: `${Math.min(100, (dynamicQuota.used / Math.max(1, dynamicQuota.limit)) * 100)}%`,
-                  }}
-                />
-              </div>
-            )}
-            <ButtonLink to="/prezzi" variant="onDark" size="sm" fullWidth className="mt-3">
-              {me.entitlements.planCode === 'free'
-                ? 'Passa a un piano superiore'
-                : 'Gestisci piano'}
-            </ButtonLink>
-          </div>
-        )}
+        {/* Il riquadro "piano e quota" che stava qui è ora il primo dei tre
+            riquadri della Panoramica: qui restava un doppione nascosto in
+            fondo, sotto la piega su ogni portatile. */}
       </aside>
 
       {open && (
