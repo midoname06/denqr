@@ -23,23 +23,46 @@ const VANTAGGI = [
  * tracciabile e non più modificabile credendo il contrario. Meglio fermarsi
  * qui e dirlo.
  */
-export function DynamicQrUpsell({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function DynamicQrUpsell({
+  open,
+  onClose,
+  /**
+   * `dinamico`: l'ospite ha scelto il QR dinamico.
+   * `tipo`: l'ospite è su un tipo riservato agli account (vCard, SMS, testo…),
+   * dove non esiste nemmeno la versione statica gratuita.
+   */
+  motivo = 'dinamico',
+}: {
+  open: boolean;
+  onClose: () => void;
+  motivo?: 'dinamico' | 'tipo';
+}) {
+  const perTipo = motivo === 'tipo';
   return (
-    <Modal open={open} onClose={onClose} title="Passa al QR dinamico" size="lg" bare>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={perTipo ? 'Serve un account gratuito' : 'Passa al QR dinamico'}
+      size="lg"
+      bare
+    >
       <div className="grid sm:grid-cols-[1.05fr_0.95fr]">
         {/* ------------------------------- testo ------------------------------- */}
         <div className="order-2 flex flex-col justify-center p-7 sm:order-1 sm:p-9">
           <p className="text-[12px] font-bold tracking-[0.14em] text-indigo-500 uppercase">
-            QR dinamico
+            {perTipo ? 'Account gratuito' : 'QR dinamico'}
           </p>
 
           <h2 className="mt-3 text-[26px] leading-[1.15] font-extrabold tracking-[-0.01em] text-ink sm:text-[30px]">
-            Crea un account gratuito per generare QR dinamici
+            {perTipo
+              ? 'Crea un account gratuito per questo tipo di QR Code'
+              : 'Crea un account gratuito per generare QR dinamici'}
           </h2>
 
           <p className="mt-3 text-[13.5px] leading-relaxed text-ink-muted">
-            Il QR dinamico punta a un link tuo che puoi cambiare quando vuoi: per
-            questo ha bisogno di un account a cui appartenere.
+            {perTipo
+              ? 'Questo tipo di codice è riservato agli utenti registrati: ci vuole un minuto, ed è gratis. I dati che hai già inserito restano.'
+              : 'Il QR dinamico punta a un link tuo che puoi cambiare quando vuoi: per questo ha bisogno di un account a cui appartenere.'}
           </p>
 
           <ul className="mt-6 space-y-3">
@@ -72,13 +95,22 @@ export function DynamicQrUpsell({ open, onClose }: { open: boolean; onClose: () 
           </p>
 
           {/* Uscita onesta: il QR statico resta disponibile subito, senza account. */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="mt-4 text-[12.5px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
-          >
-            Continua con un QR statico
-          </button>
+          {perTipo ? (
+            <Link
+              href="/genera"
+              className="mt-4 text-center text-[12.5px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
+            >
+              Vedi i tipi disponibili senza account
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-4 text-[12.5px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
+            >
+              Continua con un QR statico
+            </button>
+          )}
         </div>
 
         {/* ------------------------------- foto -------------------------------- */}

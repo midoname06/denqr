@@ -15,6 +15,7 @@ import { QrForm } from './QrForm';
 import { QrPreview } from './QrPreview';
 import { QrCustomizer } from './QrCustomizer';
 import { DynamicQrUpsell } from './DynamicQrUpsell';
+import { LimiteDinamiciDialog } from './LimiteDinamiciDialog';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
 import { api } from '@/lib/api';
 import { listFolders, type ApiFolder } from '@/services/foldersService';
@@ -22,6 +23,23 @@ import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
 
 const FORMATS: DownloadFormat[] = ['png', 'svg', 'pdf'];
+
+/**
+ * Tipi che un visitatore senza account può generare (solo in versione
+ * statica). Tutti gli altri chiedono di registrarsi già al primo "Genera":
+ * lista decisa dal prodotto, non derivata dai piani.
+ */
+const TIPI_PER_OSPITI = new Set([
+  'website',
+  'google-form',
+  'review',
+  'wifi',
+  'email',
+  'event',
+  'facebook',
+  'youtube',
+  'instagram',
+]);
 
 /**
  * QrBuilder — il cuore del prodotto, come percorso a passi.
@@ -95,6 +113,7 @@ export function QrBuilder({
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const [saveOpen, setSaveOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
+  const [limiteOpen, setLimiteOpen] = useState(false);
   /** Passo visibile del percorso (0 = dati, 1 = personalizza, 2 = scarica). */
   const [passo, setPasso] = useState(0);
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
@@ -123,6 +142,19 @@ export function QrBuilder({
      come dinamico — l'utente si portava a casa un codice non tracciabile
      credendo il contrario. */
   const chiedeDinamico = builder.data.mode === 'dynamic';
+
+  /* Un ospite può generare solo i tipi della lista, e solo statici. Sugli
+     altri il pop-up di registrazione spiega perché, invece di un QR che
+     sembra fatto e non lo è. */
+  const isGuest = sessionStatus === 'unauthenticated';
+  const tipoRiservato = isGuest && !TIPI_PER_OSPITI.has(type.id);
+
+  /* Quota dinamici del piano: `remaining === 0` vuol dire pieno. Con
+     `limit === null` (piano illimitato) non c'è nulla da controllare. */
+  const quotaDinamici = me?.entitlements?.quotas?.dynamic_qr;
+  const dinamiciEsauriti = Boolean(
+    quotaDinamici && quotaDinamici.limit !== null && quotaDinamici.remaining === 0,
+  );
 
   /**
    * Funzioni riservate: si accendono solo se l'account le ha davvero.
@@ -184,6 +216,19 @@ export function QrBuilder({
   };
 
   const cambiaCampo = (nome: string, valore: unknown) => {
+    /* Il pop-up scatta appena si sceglie "Dinamico", non a fine form: chi
+       non può averlo lo sa subito e non compila per niente. L'opzione non
+       viene selezionata, il form resta su "Statico". */
+    if (nome === 'mode' && valore === 'dynamic') {
+      if (isGuest) {
+        setUpsellOpen(true);
+        return;
+      }
+      if (dinamiciEsauriti) {
+        setLimiteOpen(true);
+        return;
+      }
+    }
     if (valore === true) {
       const motivo = perchePuoiNo(nome);
       if (motivo) {
@@ -234,12 +279,22 @@ export function QrBuilder({
   ];
 
   const generaEAvanza = async () => {
-    if (chiedeDinamico && sessionStatus === 'unauthenticated') {
+    if (isGuest && (chiedeDinamico || tipoRiservato)) {
       setUpsellOpen(true);
       return;
     }
+    if (chiedeDinamico && dinamiciEsauriti) {
+      setLimiteOpen(true);
+      return;
+    }
     const qr = await builder.generate();
-    if (qr) setPasso(1);
+    if (qr) {
+      setPasso(1);
+      return;
+    }
+    // Il conteggio locale può essere vecchio (QR creati in un'altra scheda):
+    // l'API resta l'arbitro, e il suo rifiuto apre lo stesso pop-up.
+    if (builder.lastErrorCode() === 'QUOTA_EXCEEDED' && chiedeDinamico) setLimiteOpen(true);
   };
 
   return (
@@ -509,7 +564,18 @@ export function QrBuilder({
         )}
       </Modal>
 
-      <DynamicQrUpsell open={upsellOpen} onClose={() => setUpsellOpen(false)} />
+      <DynamicQrUpsell
+        open={upsellOpen}
+        onClose={() => setUpsellOpen(false)}
+        motivo={tipoRiservato ? 'tipo' : 'dinamico'}
+      />
+
+      <LimiteDinamiciDialog
+        open={limiteOpen}
+        onClose={() => setLimiteOpen(false)}
+        piano={me?.entitlements?.planName ?? 'Free'}
+        limite={quotaDinamici?.limit ?? 3}
+      />
 
       <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />
 

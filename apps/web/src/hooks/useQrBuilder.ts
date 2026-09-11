@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { ApiError } from '@/lib/api';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import type { QrDesign } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
@@ -33,6 +34,12 @@ export function useQrBuilder(type: QrTypeDefinition) {
   const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
   const [status, setStatus] = useState<BuilderStatus>('idle');
   const [error, setError] = useState<string | null>(null);
+  /** Codice dell'ultimo errore API (es. `QUOTA_EXCEEDED`): il builder decide
+      se mostrare un semplice avviso o un pop-up dedicato. */
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  /* Copia sincrona: chi fa `await generate()` legge il codice subito dopo,
+     prima che React abbia ridisegnato con il nuovo stato. */
+  const errorCodeRef = useRef<string | null>(null);
   const [result, setResult] = useState<GeneratedQr | null>(null);
   const [downloading, setDownloading] = useState<DownloadFormat | null>(null);
   const [lastDownload, setLastDownload] = useState<string | null>(null);
@@ -81,6 +88,8 @@ export function useQrBuilder(type: QrTypeDefinition) {
     }
     setStatus('loading');
     setError(null);
+    setErrorCode(null);
+    errorCodeRef.current = null;
     try {
       const qr = await generateQr({
         typeId: type.id,
@@ -94,6 +103,9 @@ export function useQrBuilder(type: QrTypeDefinition) {
       return qr;
     } catch (err) {
       setStatus('error');
+      const code = err instanceof ApiError ? err.code : null;
+      setErrorCode(code);
+      errorCodeRef.current = code;
       setError(friendlyError(err, 'Generazione non riuscita. Riprova tra qualche istante.'));
       return null;
     }
@@ -131,6 +143,9 @@ export function useQrBuilder(type: QrTypeDefinition) {
     updateDesign,
     status,
     error,
+    errorCode,
+    /** Codice dell'ultimo errore, leggibile subito dopo `await generate()`. */
+    lastErrorCode: () => errorCodeRef.current,
     result,
     livePayload,
     missingRequired,
