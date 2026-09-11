@@ -123,4 +123,8 @@ export interface QrCodeRecord {
   backendType?: string;
   payload?: unknown;
   shortCode?: string | null;
+  /** Protezione con password attiva (l'hash resta sul server). */
+  hasPassword?: boolean;
+  /** Scadenza impostata dall'utente (ISO), o null. */
+  expiresAt?: string | null;
 }

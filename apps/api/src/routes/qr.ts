@@ -28,6 +28,7 @@ import {
   duplicateQr,
   invalidateQrCache,
   renderQr,
+  restoreQr,
   updateDesign,
 } from '../services/qrService.js';
 
@@ -331,6 +332,13 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     const context = requireRole(request, 'member');
     const { id } = z.object({ id: z.string() }).parse(request.params);
     await archiveQr(context, id);
+    return { ok: true };
+  });
+
+  app.post('/:id/restore', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    await restoreQr(context, id);
     return { ok: true };
   });
 

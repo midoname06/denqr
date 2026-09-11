@@ -309,6 +309,34 @@ export async function archiveQr(context: RequestContext, qrId: string) {
   });
 }
 
+/**
+ * Riporta un QR dal cestino: torna attivo con lo stesso shortCode, quindi le
+ * copie stampate ricominciano a funzionare senza ristampare nulla.
+ */
+export async function restoreQr(context: RequestContext, qrId: string) {
+  const qr = await context.db.qrCode.findFirst({ where: { id: qrId } });
+  if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+  if (qr.status !== 'archived') return;
+
+  // Un dinamico ripristinato conta di nuovo nella quota del piano.
+  if (qr.mode === 'dynamic') context.entitlements.assertQuota('dynamic_qr_limit');
+
+  await prisma.qrCode.update({
+    where: { id: qr.id },
+    data: { status: 'active', archivedAt: null },
+  });
+  await invalidateQrCache(qr.shortCode);
+
+  await audit({
+    orgId: context.orgId,
+    userId: context.userId,
+    action: AuditAction.QR_UPDATED,
+    targetType: 'qr',
+    targetId: qr.id,
+    metadata: { restored: true },
+  });
+}
+
 export async function deleteQr(context: RequestContext, qrId: string) {
   const qr = await context.db.qrCode.findFirst({ where: { id: qrId } });
   if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');

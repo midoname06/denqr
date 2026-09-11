@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { Suspense, useCallback, useEffect, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Bell,
   CreditCard,
@@ -15,6 +15,7 @@ import {
   Search,
   Settings,
   ShieldAlert,
+  Trash2,
   TrendingUp,
   Upload,
   User,
@@ -30,6 +31,10 @@ import { Badge } from '@/components/ui/Badge';
 import { NOTIFICATIONS } from '@/mock/account';
 import { useSession } from '@/hooks/useSession';
 import { logout } from '@/services/authService';
+import { listQrCodes } from '@/services/qrCodesService';
+import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
+import type { QrCodeRecord } from '@/types/qr';
+import { QR_CAMBIATI } from '@/lib/eventi';
 import { cn } from '@/utils/cn';
 
 const NAV = [
@@ -42,21 +47,56 @@ const NAV = [
 ];
 
 const NAV_SECONDARY = [
+  { to: '/dashboard/cestino', label: 'Cestino', icon: Trash2 },
   { to: '/dashboard/fatturazione', label: 'Fatturazione', icon: CreditCard },
   { to: '/dashboard/impostazioni', label: 'Impostazioni', icon: Settings },
 ];
 
+
 /** DashboardLayout — sidebar navy + header bianco, costruiti col DS dei mockup. */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // `useSearchParams` nella shell vuole un confine Suspense (Next 15).
+  return (
+    <Suspense fallback={null}>
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
+  );
+}
+
+function DashboardShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { status, me, refresh } = useSession();
   const unread = NOTIFICATIONS.filter((n) => n.unread).length;
+  const [ricerca, setRicerca] = useState('');
+
+  /* Conteggi per tipo sotto "I miei QR Code", come QR Tiger: si vede a
+     colpo d'occhio cosa si ha, e un clic filtra la lista. */
+  const [perTipo, setPerTipo] = useState<{ id: string; n: number }[]>([]);
+  const caricaConteggi = useCallback(() => {
+    listQrCodes()
+      .then((tutti: QrCodeRecord[]) => {
+        const m = new Map<string, number>();
+        for (const q of tutti) m.set(q.typeId, (m.get(q.typeId) ?? 0) + 1);
+        setPerTipo([...m.entries()].map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n));
+      })
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (status !== 'authenticated') return;
+    caricaConteggi();
+    window.addEventListener(QR_CAMBIATI, caricaConteggi);
+    return () => window.removeEventListener(QR_CAMBIATI, caricaConteggi);
+  }, [status, caricaConteggi]);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  const tipoAttivo = pathname === '/dashboard/qr-code' ? searchParams.get('tipo') : null;
 
   // Server irraggiungibile (non un 401): non è un logout, offriamo di riprovare.
   if (status === 'error') {
@@ -122,6 +162,54 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {NAV.map((item) => (
               <li key={item.to}>
                 <SidebarLink {...item} />
+                {item.to === '/dashboard/qr-code' && perTipo.length > 0 && (
+                  <ul className="mt-1 mb-2 ml-4 space-y-0.5 border-l border-white/10 pl-2">
+                    {/* Al massimo 8 tipi: oltre, la sidebar diventerebbe una
+                        seconda pagina. Gli altri si raggiungono dalla lista. */}
+                    {perTipo.slice(0, 8).map(({ id, n }) => {
+                      const tipo = QR_TYPES_BY_ID.get(id);
+                      const Icona = tipo?.icon ?? QrCode;
+                      const attivo = tipoAttivo === id;
+                      return (
+                        <li key={id}>
+                          <button
+                            type="button"
+                            onClick={() => router.push(`/dashboard/qr-code?tipo=${encodeURIComponent(id)}`)}
+                            aria-current={attivo ? 'page' : undefined}
+                            className={cn(
+                              'flex w-full items-center gap-2.5 rounded-input px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
+                              attivo
+                                ? 'bg-white/10 font-semibold text-white'
+                                : 'text-white/60 hover:bg-white/5 hover:text-white',
+                            )}
+                          >
+                            <Icona size={14} strokeWidth={2} aria-hidden className="shrink-0" />
+                            <span className="flex-1 truncate">{tipo?.name ?? id}</span>
+                            <span
+                              className={cn(
+                                'min-w-5 rounded-pill px-1.5 py-px text-center text-[10.5px] font-bold',
+                                attivo ? 'bg-yellow-500 text-navy-900' : 'bg-white/10 text-white/70',
+                              )}
+                            >
+                              {n}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                    {perTipo.length > 8 && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => router.push('/dashboard/qr-code')}
+                          className="w-full rounded-input px-2.5 py-1.5 text-left text-[12px] text-white/50 hover:text-white"
+                        >
+                          + {perTipo.length - 8} altri tipi
+                        </button>
+                      </li>
+                    )}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
@@ -181,7 +269,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             <form
               role="search"
-              onSubmit={(e) => e.preventDefault()}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = ricerca.trim();
+                router.push(q ? `/dashboard/qr-code?q=${encodeURIComponent(q)}` : '/dashboard/qr-code');
+              }}
               className="relative hidden max-w-xs flex-1 sm:block"
             >
               <label htmlFor="dash-search" className="sr-only">
@@ -190,6 +282,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <input
                 id="dash-search"
                 type="search"
+                value={ricerca}
+                onChange={(e) => setRicerca(e.target.value)}
                 placeholder="Cerca QR Code…"
                 className="h-10 w-full rounded-pill border border-line-strong bg-canvas pr-4 pl-9 text-[13px] focus:border-indigo-500 focus:outline-none"
               />

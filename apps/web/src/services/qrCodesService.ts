@@ -17,7 +17,7 @@ function toFrontendTypeId(typeId: string): string {
 
 export interface QrListQuery {
   search?: string;
-  status?: QrStatus | 'all';
+  status?: QrStatus | 'all' | 'archived';
   typeId?: string | 'all';
   folderId?: string | 'all';
   sort?: 'recent' | 'scans' | 'name';
@@ -36,6 +36,8 @@ interface ApiQrListItem {
   folder: { id: string; name: string; color: string } | null;
   scans: number;
   uniqueScans: number;
+  hasPassword?: boolean;
+  expiresAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,6 +76,8 @@ function mapRecord(item: ApiQrListItem): QrCodeRecord {
     backendType: item.type,
     payload: item.payload,
     shortCode: item.shortCode,
+    hasPassword: item.hasPassword ?? false,
+    expiresAt: item.expiresAt ?? null,
   };
 }
 
@@ -115,6 +119,39 @@ export async function updateQrStatus(
 export async function renameQrCode(id: string, name: string): Promise<{ id: string; name: string }> {
   await api(`/api/v1/qr/${id}`, { method: 'PATCH', body: { name } });
   return { id, name };
+}
+
+/** Sposta nel cestino: chi scansiona vede "non trovato", ma il codice si può ripristinare. */
+export async function archiveQrCode(id: string): Promise<{ id: string }> {
+  await api(`/api/v1/qr/${id}/archive`, { method: 'POST' });
+  return { id };
+}
+
+/** Riporta un QR dal cestino: stesso shortCode, le stampe tornano a funzionare. */
+export async function restoreQrCode(id: string): Promise<{ id: string }> {
+  await api(`/api/v1/qr/${id}/restore`, { method: 'POST' });
+  return { id };
+}
+
+/** Cambia la destinazione di un QR dinamico (il codice stampato resta uguale). */
+export async function changeQrDestination(id: string, payload: unknown): Promise<QrCodeRecord> {
+  const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}/destination`, {
+    method: 'POST',
+    body: { payload },
+  });
+  return mapRecord(res.qr);
+}
+
+/** Scadenza e password: `null` toglie l'impostazione. */
+export async function updateQrSettings(
+  id: string,
+  settings: { expiresAt?: string | null; password?: string | null },
+): Promise<QrCodeRecord> {
+  const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}`, {
+    method: 'PATCH',
+    body: settings,
+  });
+  return mapRecord(res.qr);
 }
 
 export async function deleteQrCode(id: string): Promise<{ id: string }> {

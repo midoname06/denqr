@@ -1,0 +1,207 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { RotateCcw, Trash2 } from 'lucide-react';
+import { PageHeader } from '@/components/dashboard/PageHeader';
+import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Alert } from '@/components/ui/Alert';
+import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
+import { Modal } from '@/components/ui/Modal';
+import { QrPreview } from '@/components/qr/QrPreview';
+import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
+import { deleteQrCode, listQrCodes, restoreQrCode } from '@/services/qrCodesService';
+import { friendlyError } from '@/lib/api';
+import { segnalaQrCambiati } from '@/lib/eventi';
+import { buildQrPreview } from '@/lib/qrPreview';
+import type { QrCodeRecord } from '@/types/qr';
+import { formatDate, formatNumber } from '@/utils/format';
+
+/**
+ * Cestino: i QR spostati qui dalla lista. Un dinamico nel cestino risponde
+ * "non trovato" a chi lo scansiona, ma tiene il suo shortCode: ripristinato,
+ * le stampe ricominciano a funzionare. L'eliminazione definitiva è solo qui,
+ * a due passi dal pulsante rosso della lista.
+ */
+export function CestinoPage() {
+  const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<QrCodeRecord | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    listQrCodes({ status: 'archived' })
+      .then((res) => active && setRows(res))
+      .catch((err) => active && setError(friendlyError(err, 'Impossibile caricare il cestino.')));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function ripristina(qr: QrCodeRecord) {
+    setBusy(qr.id);
+    setError(null);
+    try {
+      await restoreQrCode(qr.id);
+      setRows((prev) => prev?.filter((r) => r.id !== qr.id) ?? prev);
+      segnalaQrCambiati();
+    } catch (err) {
+      setError(friendlyError(err, 'Impossibile ripristinare il QR Code.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function eliminaDefinitivamente() {
+    if (!toDelete) return;
+    setBusy(toDelete.id);
+    setError(null);
+    try {
+      await deleteQrCode(toDelete.id);
+      setRows((prev) => prev?.filter((r) => r.id !== toDelete.id) ?? prev);
+      setToDelete(null);
+    } catch (err) {
+      setError(friendlyError(err, 'Impossibile eliminare il QR Code.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Cestino"
+        description={
+          rows === null
+            ? 'Caricamento…'
+            : rows.length === 0
+              ? 'Nessun QR Code nel cestino'
+              : `${rows.length} QR Code nel cestino · i dinamici qui dentro non funzionano`
+        }
+      />
+
+      {error && (
+        <Alert tone="error" className="mb-4">
+          {error}
+        </Alert>
+      )}
+
+      {rows === null ? (
+        <div className="space-y-3">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </div>
+      ) : rows.length === 0 ? (
+        <Card padding="none">
+          <EmptyState
+            icon={Trash2}
+            title="Il cestino è vuoto"
+            description="Quando sposti un QR Code nel cestino lo trovi qui: puoi ripristinarlo o eliminarlo per sempre."
+            action={
+              <ButtonLink to="/dashboard/qr-code" variant="outline" size="md" uppercase={false}>
+                Vai ai miei QR Code
+              </ButtonLink>
+            }
+          />
+        </Card>
+      ) : (
+        <ul className="space-y-3">
+          {rows.map((row) => {
+            const type = QR_TYPES_BY_ID.get(row.typeId);
+            return (
+              <li key={row.id}>
+                <Card padding="none" className="overflow-hidden">
+                  <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center md:p-5">
+                    <div className="shrink-0 self-start rounded-input border border-line bg-white p-1.5 opacity-60 grayscale">
+                      <QrPreview
+                        matrix={buildQrPreview(row)?.matrix}
+                        payload={row.id}
+                        design={row.design}
+                        size={72}
+                        showBrackets={false}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="truncate text-[15px] font-bold text-ink">{row.name}</h2>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <Badge tone="neutral">{type?.name ?? row.typeId}</Badge>
+                        <Badge tone={row.mode === 'dynamic' ? 'indigo' : 'neutral'}>
+                          {row.mode === 'dynamic' ? 'Dinamico' : 'Statico'}
+                        </Badge>
+                        <Badge tone="red">Nel cestino</Badge>
+                      </div>
+                      <p className="mt-2 truncate text-[12.5px] text-ink-muted" title={row.target}>
+                        {row.target}
+                      </p>
+                      <p className="mt-0.5 text-[12px] text-ink-subtle">
+                        {formatNumber(row.scans)} scansioni · creato il {formatDate(row.createdAt)}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        rounded="input"
+                        uppercase={false}
+                        loading={busy === row.id}
+                        iconLeft={<RotateCcw size={14} />}
+                        onClick={() => void ripristina(row)}
+                      >
+                        Ripristina
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => setToDelete(row)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-[12.5px] font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+                      >
+                        <Trash2 size={14} />
+                        Elimina per sempre
+                      </button>
+                    </div>
+                  </div>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <Modal
+        open={Boolean(toDelete)}
+        onClose={() => (busy ? undefined : setToDelete(null))}
+        size="sm"
+        title="Eliminare per sempre?"
+        description="Il QR Code, le sue scansioni e le statistiche vengono cancellati. Non si può annullare."
+        footer={
+          <>
+            <Button variant="outline" disabled={Boolean(busy)} onClick={() => setToDelete(null)}>
+              Annulla
+            </Button>
+            <Button
+              variant="dark"
+              loading={Boolean(toDelete && busy === toDelete.id)}
+              className="!bg-red-500 hover:!bg-red-500/90"
+              iconLeft={<Trash2 size={14} />}
+              onClick={() => void eliminaDefinitivamente()}
+            >
+              Elimina definitivamente
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[13px] text-ink-muted">
+          Stai per eliminare <strong className="text-ink">{toDelete?.name}</strong>
+          {toDelete && toDelete.scans > 0 && (
+            <>
+              {' '}
+              con le sue <strong className="text-ink">{formatNumber(toDelete.scans)} scansioni</strong>
+            </>
+          )}
+          .
+        </p>
+      </Modal>
+    </>
+  );
+}
