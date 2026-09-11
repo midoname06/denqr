@@ -1,0 +1,93 @@
+import { LegalPage } from '@/components/legal/LegalPage';
+
+/** Termini e condizioni d'uso del servizio. */
+export function TerminiPage() {
+  return (
+    <LegalPage eyebrow="Condizioni d’uso" title="Termini di servizio" updated="11 settembre 2026">
+      <p>
+        Questi termini regolano l’uso di <strong>DenQr</strong>, il servizio disponibile su{' '}
+        <a href="https://denqr.com">denqr.com</a> per creare, personalizzare e monitorare QR Code.
+        Creando un account o usando il servizio accetti quanto segue.
+      </p>
+
+      <h2>1. Il servizio</h2>
+      <p>
+        DenQr permette di generare QR Code <strong>statici</strong> (il contenuto è dentro il codice)
+        e <strong>dinamici</strong> (il codice punta a un indirizzo breve gestito da noi, che puoi
+        modificare e di cui puoi vedere le statistiche). Alcune funzionalità sono riservate ai piani
+        a pagamento, come indicato nella pagina dei prezzi.
+      </p>
+
+      <h2>2. Account</h2>
+      <ul>
+        <li>Devi avere almeno 16 anni e fornire informazioni veritiere.</li>
+        <li>Sei responsabile della riservatezza delle tue credenziali e di tutto ciò che avviene con il tuo account.</li>
+        <li>Puoi accedere anche con un account Google: in tal caso valgono anche i termini di Google.</li>
+        <li>Puoi eliminare il tuo account in qualsiasi momento dalle impostazioni o scrivendoci.</li>
+      </ul>
+
+      <h2>3. Uso consentito</h2>
+      <p>Non puoi usare DenQr per creare QR Code che rimandino a contenuti:</p>
+      <ul>
+        <li>illegali, diffamatori, violenti o che incitino all’odio;</li>
+        <li>di phishing, malware, truffe o che imitino altri soggetti;</li>
+        <li>che violino diritti d’autore, marchi o la privacy di terzi;</li>
+        <li>pornografici o comunque non adatti a un pubblico generale senza adeguato avviso.</li>
+      </ul>
+      <p>
+        Ci riserviamo di sospendere o disattivare i QR Code e gli account che violano queste regole,
+        con o senza preavviso a seconda della gravità.
+      </p>
+
+      <h2>4. Contenuti</h2>
+      <p>
+        I contenuti che inserisci nei QR Code (link, testi, file) restano tuoi. Ci concedi solo la
+        licenza tecnica necessaria a conservarli, mostrarli e servirli a chi scansiona il codice.
+        Sei tu responsabile della loro liceità.
+      </p>
+
+      <h2>5. Piani, pagamenti e rinnovi</h2>
+      <ul>
+        <li>I piani a pagamento si rinnovano automaticamente alla scadenza del periodo scelto, salvo disdetta prima del rinnovo.</li>
+        <li>I pagamenti sono gestiti da Stripe; non conserviamo i dati della tua carta.</li>
+        <li>Puoi cambiare piano o disdire in qualsiasi momento dalla sezione Fatturazione: la disdetta ha effetto alla fine del periodo già pagato.</li>
+        <li>Salvo diversa indicazione di legge, gli importi già pagati non sono rimborsabili.</li>
+      </ul>
+
+      <h2>6. QR Code dinamici e continuità</h2>
+      <p>
+        I QR Code dinamici funzionano finché il tuo account e il piano che li include sono attivi.
+        Se un piano scade, i QR Code dinamici eccedenti i limiti del piano gratuito vengono
+        <strong> messi in pausa</strong>, non cancellati: tornano attivi riattivando il piano.
+      </p>
+
+      <h2>7. Disponibilità e limiti di responsabilità</h2>
+      <p>
+        Facciamo il possibile per mantenere il servizio sempre disponibile, ma non possiamo
+        garantire l’assenza di interruzioni. Nei limiti consentiti dalla legge, non rispondiamo di
+        danni indiretti, perdita di profitto o di dati derivanti dall’uso o dall’impossibilità
+        d’uso del servizio. In ogni caso la nostra responsabilità complessiva non supera quanto hai
+        pagato a DenQr nei 12 mesi precedenti.
+      </p>
+
+      <h2>8. Modifiche al servizio e ai termini</h2>
+      <p>
+        Possiamo modificare il servizio e questi termini. Le modifiche rilevanti ti saranno
+        comunicate via email con almeno 15 giorni di anticipo; continuando a usare il servizio dopo
+        tale data le accetti.
+      </p>
+
+      <h2>9. Legge applicabile e foro</h2>
+      <p>
+        Questi termini sono regolati dalla legge italiana. Per i consumatori resta fermo il foro del
+        luogo di residenza; negli altri casi è competente il foro di Milano.
+      </p>
+
+      <h2>10. Contatti</h2>
+      <p>
+        Per domande su questi termini: <a href="mailto:supporto@denqr.com">supporto@denqr.com</a>.
+        Per i dati personali vedi la <a href="/privacy">Privacy Policy</a>.
+      </p>
+    </LegalPage>
+  );
+}

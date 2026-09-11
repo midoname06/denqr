@@ -40,9 +40,9 @@ const COLUMNS = [
     title: 'Supporto',
     links: [
       { label: 'Centro assistenza', to: '/contatti' },
-      { label: 'Privacy Policy', to: '/contatti' },
-      { label: 'Termini di servizio', to: '/contatti' },
-      { label: 'Cookie Policy', to: '/contatti' },
+      { label: 'Privacy Policy', to: '/privacy' },
+      { label: 'Termini di servizio', to: '/termini' },
+      { label: 'Cookie Policy', to: '/privacy#cookie' },
     ],
   },
 ];

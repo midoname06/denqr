@@ -92,11 +92,11 @@ export function RegistratiPage() {
           label={
             <>
               Accetto i{' '}
-              <Link href="/contatti" className="font-semibold text-indigo-500 hover:underline">
+              <Link href="/termini" className="font-semibold text-indigo-500 hover:underline">
                 Termini di servizio
               </Link>{' '}
               e la{' '}
-              <Link href="/contatti" className="font-semibold text-indigo-500 hover:underline">
+              <Link href="/privacy" className="font-semibold text-indigo-500 hover:underline">
                 Privacy Policy
               </Link>
               .
