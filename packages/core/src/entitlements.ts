@@ -17,6 +17,8 @@ export const planFeaturesSchema = z.object({
   analytics_retention_days: z.number().int(),
   download_formats: z.array(z.string()),
   folders: z.boolean(),
+  // `.default(null)`: le righe piano già salvate non hanno la chiave.
+  folder_limit: z.number().int().nullable().default(null),
   templates: z.boolean(),
   bulk: z.boolean(),
   api: z.boolean(),
@@ -52,6 +54,7 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   dynamic_qr_limit: 'QR Code dinamici',
   scans_per_dynamic_qr: 'scansioni per QR Code',
   folders: 'le cartelle',
+  folder_limit: 'cartelle',
   templates: 'i template',
   bulk: 'la generazione massiva',
   api: "l'API",

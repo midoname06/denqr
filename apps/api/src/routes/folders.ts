@@ -38,6 +38,8 @@ export async function folderRoutes(app: FastifyInstance): Promise<void> {
   app.post('/', async (request, reply) => {
     const context = requireRole(request, 'member');
     context.entitlements.assertFeature('folders');
+    // Free 2, Starter 10, Pro illimitate: il conteggio arriva da loadEntitlements.
+    context.entitlements.assertQuota('folder_limit');
 
     const input = createSchema.parse(request.body);
 

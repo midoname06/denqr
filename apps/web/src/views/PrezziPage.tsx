@@ -1,75 +1,124 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { ArrowRight, Check, Minus, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Hero } from '@/components/site/Hero';
 import { CtaBand, Section } from '@/components/site/Sections';
 import { HeroArt } from '@/components/site/HeroArt';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
 import { Accordion } from '@/components/ui/Accordion';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { useSession } from '@/hooks/useSession';
 import { getPublicPlans, startCheckout, type ApiPlan } from '@/services/billingService';
 import { friendlyError } from '@/lib/api';
 import { HOME_FAQ } from '@/mock/pageContent';
 import { cn } from '@/utils/cn';
 
+type Intervallo = 'month' | 'year';
+
+/** Il piano messo in evidenza: quello giusto per chi stampa davvero. */
+const CONSIGLIATO = 'starter';
+
 /**
- * Elenco puntato marketing per piano: `features` dell'API è un contratto
- * tecnico (limiti ed entitlement), non testo — le due cose restano separate
- * di proposito, come da entitlement service.
+ * Elenco puntato per scheda: cosa si guadagna passando a quel piano.
+ * `features` dell'API è un contratto tecnico, non testo: le due cose
+ * restano separate di proposito.
  */
-const PLAN_COPY: Record<string, string[]> = {
+const PUNTI: Record<string, string[]> = {
   free: [
     'QR Code statici illimitati',
-    '3 QR dinamici, 500 scansioni l’uno',
+    '3 QR dinamici, 500 scansioni ciascuno',
+    'Logo, colori e cornici personalizzati',
+    'File PDF, immagini e MP3 (500 MB)',
+    'Statistiche di base, 30 giorni',
     'Download PNG e SVG',
-    'Analytics di base',
   ],
   starter: [
-    'Tutto del piano Free',
-    '20 QR Code dinamici',
-    'Scansioni illimitate',
-    'Cartelle e template',
-    'Download anche in PDF',
+    'Tutto del piano Free, e in più:',
+    '25 QR dinamici, scansioni illimitate',
+    'Scadenza programmata sui codici',
+    'Bulk QR: fino a 100 codici alla volta',
+    'Statistiche avanzate, 90 giorni',
+    'Download anche in PDF · 2 GB di spazio',
   ],
   pro: [
-    '150 QR Code dinamici',
-    'Bulk QR e API',
-    'Password e scadenza',
-    'Smart URL e parametri UTM',
-    'Avvisi di scansione',
-  ],
-  business: [
-    '750 QR Code dinamici',
-    'Team fino a 10 persone',
-    'Dominio personalizzato',
-    'Geofencing e integrazioni',
-    'Supporto prioritario',
-  ],
-  enterprise: [
-    'Limiti su misura',
-    'SSO e permessi avanzati',
-    'SLA dedicato',
-    'Assistenza dedicata',
+    'Tutto del piano Starter, e in più:',
+    '100 QR dinamici',
+    'Protezione con password',
+    'Regole per paese e città (Smart URL)',
+    'API per integrare DenQr nei tuoi sistemi',
+    'Bulk fino a 1.000 · 10 GB · supporto prioritario',
   ],
 };
 
-/** Pagina Prezzi — piani reali dal database, checkout reale se autenticati. */
+const MB = 1024 * 1024;
+const GB = 1024 * MB;
+
+function spazio(bytes: number): string {
+  return bytes >= GB ? `${Math.round(bytes / GB)} GB` : `${Math.round(bytes / MB)} MB`;
+}
+
+function euro(cents: number): string {
+  return (cents / 100).toFixed(2).replace('.', ',');
+}
+
+/**
+ * Righe della tabella di confronto. Ogni cella è derivata dalle `features`
+ * vere del piano: se un limite cambia in `plans.ts`, cambia anche qui.
+ */
+type Cella = boolean | string;
+const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPlan) => Cella }[] = [
+  { etichetta: 'QR Code statici', valore: () => 'Illimitati' },
+  { etichetta: 'QR Code dinamici', valore: (f) => String(f.dynamic_qr_limit ?? '∞') },
+  {
+    etichetta: 'Scansioni per QR dinamico',
+    valore: (f) => (f.scans_per_dynamic_qr == null ? 'Illimitate' : `${f.scans_per_dynamic_qr}`),
+  },
+  { etichetta: 'Spazio per i file', valore: (f) => spazio(Number(f.storage_bytes)) },
+  { etichetta: 'Upload file (PDF, immagini)', valore: () => true },
+  { etichetta: 'MP3 e audio', valore: () => true },
+  { etichetta: 'Modifica destinazione', valore: () => true },
+  { etichetta: 'QR personalizzato (logo, colori, cornici)', valore: () => true },
+  {
+    etichetta: 'Statistiche scansioni',
+    valore: (f) =>
+      Number(f.analytics_retention_days) <= 30
+        ? 'Base · 30 giorni'
+        : `Avanzate · ${Number(f.analytics_retention_days) >= 365 ? '1 anno' : `${f.analytics_retention_days} giorni`}`,
+  },
+  { etichetta: 'Scadenza programmata', valore: (f) => f.expiration === true },
+  { etichetta: 'Password sul QR', valore: (f) => f.password_protection === true },
+  { etichetta: 'Regole per paese e città', valore: (f) => f.geofencing === true },
+  {
+    etichetta: 'Bulk QR (codici alla volta)',
+    valore: (f) => (f.bulk === true ? Number(f.bulk_batch_limit).toLocaleString('it-IT') : false),
+  },
+  { etichetta: 'API', valore: (f) => f.api === true },
+  {
+    etichetta: 'Cartelle',
+    valore: (f) => (f.folders !== true ? false : f.folder_limit == null ? 'Illimitate' : String(f.folder_limit)),
+  },
+  {
+    etichetta: 'Formati di download',
+    valore: (f) => (f.download_formats as string[]).map((x) => x.toUpperCase()).join(', '),
+  },
+  { etichetta: 'Supporto', valore: (_f, p) => (p.priceMonthly === 0 ? 'Standard' : 'Prioritario') },
+];
+
+/** Pagina Prezzi: piani reali dal database, checkout reale se autenticati. */
 export function PrezziPage() {
   const router = useRouter();
   const { status, me } = useSession({ redirect: false });
   const [plans, setPlans] = useState<ApiPlan[] | null>(null);
+  const [intervallo, setIntervallo] = useState<Intervallo>('year');
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getPublicPlans()
-      .then((res) => setPlans(res.plans))
+      .then((res) => setPlans(res.plans.filter((p) => p.isPublic).sort((a, b) => a.sortOrder - b.sortOrder)))
       .catch(() => setPlans([]));
   }, []);
 
@@ -77,16 +126,14 @@ export function PrezziPage() {
 
   async function handleSelect(plan: ApiPlan) {
     setError(null);
-
     if (status !== 'authenticated') {
       router.push('/registrati');
       return;
     }
     if (plan.code === currentPlanCode) return;
-
     setPendingPlan(plan.code);
     try {
-      const { url } = await startCheckout({ planCode: plan.code });
+      const { url } = await startCheckout({ planCode: plan.code, interval: intervallo });
       window.location.href = url;
     } catch (err) {
       setError(friendlyError(err, 'Impossibile avviare il cambio piano.'));
@@ -100,120 +147,244 @@ export function PrezziPage() {
         breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Prezzi' }]}
         title="PREZZI"
         titleAccent="SEMPLICI E CHIARI"
-        subtitle="Inizia gratis, passa a Pro quando ti serve tracciare. Nessun costo nascosto, disdici quando vuoi."
+        subtitle="Inizia gratis, passa a un piano quando ti serve tracciare di più. Disdici quando vuoi."
         cta={{ label: 'Inizia gratuitamente', to: '/registrati' }}
         compact
-        visual={
-          <HeroArt
-            name="personalizza"
-            size="md"
-            alt="Pannello di personalizzazione di un QR Code"
-          />
-        }
+        visual={<HeroArt name="personalizza" size="md" alt="Pannello di personalizzazione di un QR Code" />}
       />
 
       <Section>
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 className="text-[30px] leading-tight font-black tracking-[-0.01em] text-ink sm:text-[36px]">
+            Scegli il tuo piano
+          </h2>
+          <p className="mt-3 text-[15px] text-ink-muted">
+            Tre piani, nessun costo nascosto. Con il pagamento annuale hai due mesi gratis.
+          </p>
+
+          {/* --------------------------------------------- mensile / annuale -- */}
+          <div
+            role="radiogroup"
+            aria-label="Periodo di fatturazione"
+            className="mt-7 inline-flex rounded-pill border border-line-strong bg-surface p-1 shadow-card"
+          >
+            {(
+              [
+                { id: 'year', label: 'Annuale', badge: '2 mesi gratis' },
+                { id: 'month', label: 'Mensile' },
+              ] as { id: Intervallo; label: string; badge?: string }[]
+            ).map((o) => {
+              const attivo = intervallo === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={attivo}
+                  onClick={() => setIntervallo(o.id)}
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-pill px-4 py-2 text-[13.5px] font-semibold transition-colors',
+                    attivo ? 'bg-navy-900 text-white' : 'text-ink-muted hover:text-ink',
+                  )}
+                >
+                  {o.label}
+                  {o.badge && (
+                    <span
+                      className={cn(
+                        'rounded-pill px-2 py-0.5 text-[11px] font-bold',
+                        attivo ? 'bg-yellow-500 text-navy-900' : 'bg-yellow-100 text-yellow-600',
+                      )}
+                    >
+                      {o.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {error && (
-          <Alert tone="error" className="mb-5">
+          <Alert tone="error" className="mx-auto mt-8 max-w-3xl">
             {error}
           </Alert>
         )}
 
+        {/* ------------------------------------------------------- schede -- */}
         {plans === null ? (
-          <ul className="grid gap-5 lg:grid-cols-3">
+          <ul className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i}>
-                <Skeleton className="h-96 w-full rounded-card" />
+                <Skeleton className="h-[520px] w-full rounded-panel" />
               </li>
             ))}
           </ul>
         ) : (
-          <ul className="grid gap-5 lg:grid-cols-3">
-            {plans
-              .filter((p) => p.isPublic)
-              .map((plan) => {
-                const highlighted = plan.code === 'pro';
-                const isCurrent = plan.code === currentPlanCode;
-                return (
-                  <li key={plan.id}>
-                    <Card
-                      padding="lg"
-                      className={cn(
-                        'flex h-full flex-col',
-                        highlighted && 'border-yellow-500 shadow-raised',
-                      )}
-                    >
+          <ul className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3 lg:items-end">
+            {plans.map((plan) => {
+              const consigliato = plan.code === CONSIGLIATO;
+              const attuale = plan.code === currentPlanCode;
+              const gratis = plan.priceMonthly === 0;
+              const alMese = intervallo === 'year' ? plan.priceYearly / 12 : plan.priceMonthly;
+              return (
+                <li key={plan.id} className={cn(consigliato && 'lg:-mt-6')}>
+                  <div
+                    className={cn(
+                      'flex h-full flex-col overflow-hidden rounded-panel border bg-surface',
+                      consigliato ? 'border-navy-900 shadow-pop' : 'border-line shadow-card',
+                    )}
+                  >
+                    {consigliato && (
+                      <p className="flex items-center justify-center gap-1.5 bg-navy-900 py-2 text-[12px] font-bold tracking-[0.04em] text-yellow-500 uppercase">
+                        <Sparkles size={13} aria-hidden />
+                        Consigliato
+                      </p>
+                    )}
+
+                    <div className="flex flex-1 flex-col p-6 sm:p-7">
                       <div className="flex items-center justify-between gap-3">
-                        <h2 className="text-[18px] font-extrabold text-ink">{plan.name}</h2>
-                        {highlighted && (
-                          <Badge tone="yellow" uppercase>
-                            Più scelto
-                          </Badge>
-                        )}
-                        {isCurrent && (
-                          <Badge tone="green" uppercase>
-                            Piano attuale
-                          </Badge>
+                        <h3 className="text-[20px] font-extrabold text-ink">{plan.name}</h3>
+                        {attuale && (
+                          <span className="rounded-pill bg-green-100 px-2.5 py-1 text-[11px] font-bold text-green-500 uppercase">
+                            Il tuo piano
+                          </span>
                         )}
                       </div>
+                      <p className="mt-1.5 min-h-10 text-[13px] leading-relaxed text-ink-muted">{plan.description}</p>
 
-                      <p className="mt-4 flex items-baseline gap-1.5">
-                        <span className="text-[40px] leading-none font-black text-ink">
-                          €{plan.priceMonthly / 100}
+                      <p className="mt-5 flex items-baseline gap-1.5">
+                        <span className="text-[44px] leading-none font-black tracking-[-0.02em] text-ink">
+                          {gratis ? '€0' : `€${euro(alMese)}`}
                         </span>
-                        <span className="text-[13px] text-ink-muted">al mese</span>
+                        <span className="text-[13px] text-ink-muted">/mese</span>
+                      </p>
+                      <p className="mt-1.5 min-h-4 text-[12px] text-ink-subtle">
+                        {gratis
+                          ? 'Per sempre, senza carta di credito'
+                          : intervallo === 'year'
+                            ? `€${euro(plan.priceYearly)} all’anno · risparmi €${euro(plan.priceMonthly * 12 - plan.priceYearly)}`
+                            : 'Fatturazione mensile, disdici quando vuoi'}
                       </p>
 
-                      <p className="mt-3 text-[13px] leading-relaxed text-ink-muted">
-                        {plan.description}
-                      </p>
+                      <div className="my-6 h-px bg-line" />
 
-                      <ul className="mt-6 space-y-2.5">
-                        {(PLAN_COPY[plan.code] ?? []).map((f) => (
-                          <li key={f} className="flex items-start gap-2.5">
-                            <Check
-                              size={15}
-                              strokeWidth={3}
-                              className="mt-0.5 shrink-0 text-green-500"
-                              aria-hidden
-                            />
-                            <span className="text-[13px] text-ink">{f}</span>
-                          </li>
-                        ))}
+                      <p className="text-[13px] font-bold text-ink">Cosa include:</p>
+                      <ul className="mt-3 space-y-2.5">
+                        {(PUNTI[plan.code] ?? []).map((punto, i) => {
+                          const intro = i === 0 && punto.endsWith(':');
+                          return (
+                            <li key={punto} className="flex items-start gap-2.5">
+                              {intro ? (
+                                <span className="mt-0.5 size-[15px] shrink-0" aria-hidden />
+                              ) : (
+                                <Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
+                              )}
+                              <span className={cn('text-[13px] leading-snug', intro ? 'font-semibold text-ink-muted' : 'text-ink')}>
+                                {punto}
+                              </span>
+                            </li>
+                          );
+                        })}
                       </ul>
 
-                      {isCurrent ? (
-                        <Button variant="outline" size="md" fullWidth disabled className="mt-auto pt-0">
-                          Piano attuale
-                        </Button>
-                      ) : (
-                        <Button
-                          variant={highlighted ? 'primary' : 'outline'}
-                          size="md"
-                          fullWidth
-                          loading={pendingPlan === plan.code}
-                          onClick={() => void handleSelect(plan)}
-                          className="mt-auto pt-0"
-                        >
-                          {plan.priceMonthly === 0 ? 'Inizia gratis' : `Scegli ${plan.name}`}
-                        </Button>
-                      )}
-                    </Card>
-                  </li>
-                );
-              })}
+                      <div className="mt-auto pt-7">
+                        {attuale ? (
+                          <Button variant="outline" size="md" fullWidth disabled uppercase={false}>
+                            Piano attuale
+                          </Button>
+                        ) : (
+                          <Button
+                            variant={consigliato ? 'primary' : gratis ? 'outline' : 'dark'}
+                            size="md"
+                            fullWidth
+                            uppercase={false}
+                            loading={pendingPlan === plan.code}
+                            onClick={() => void handleSelect(plan)}
+                            iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
+                          >
+                            {gratis ? 'Inizia gratis' : `Scegli ${plan.name}`}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Section>
 
-      <Section title="Domande frequenti sui piani" tone="canvas">
+      {/* ---------------------------------------------- tabella confronto -- */}
+      {plans && plans.length > 0 && (
+        <Section title="Confronta i piani" tone="canvas">
+          <div className="mx-auto max-w-5xl overflow-x-auto rounded-panel border border-line bg-surface shadow-card">
+            <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
+              <thead>
+                <tr className="border-b border-line">
+                  <th scope="col" className="px-5 py-4 text-left text-[12px] font-bold tracking-[0.06em] text-ink-subtle uppercase">
+                    Funzione
+                  </th>
+                  {plans.map((p) => (
+                    <th
+                      key={p.id}
+                      scope="col"
+                      className={cn(
+                        'px-5 py-4 text-center text-[15px] font-extrabold text-ink',
+                        p.code === CONSIGLIATO && 'bg-yellow-100/60',
+                      )}
+                    >
+                      {p.name}
+                      <span className="mt-0.5 block text-[12px] font-semibold text-ink-muted">
+                        {p.priceMonthly === 0 ? 'Gratis' : `€${euro(p.priceMonthly)}/mese`}
+                      </span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {RIGHE.map((riga) => (
+                  <tr key={riga.etichetta} className="border-b border-line last:border-b-0">
+                    <th scope="row" className="px-5 py-3.5 text-left font-medium text-ink">
+                      {riga.etichetta}
+                    </th>
+                    {plans.map((p) => {
+                      const v = riga.valore(p.features, p);
+                      return (
+                        <td
+                          key={p.id}
+                          className={cn('px-5 py-3.5 text-center', p.code === CONSIGLIATO && 'bg-yellow-100/40')}
+                        >
+                          {v === true ? (
+                            <span className="inline-flex size-6 items-center justify-center rounded-pill bg-green-100 text-green-500">
+                              <Check size={14} strokeWidth={3} aria-label="Incluso" />
+                            </span>
+                          ) : v === false ? (
+                            <span className="inline-flex size-6 items-center justify-center rounded-pill bg-canvas text-ink-subtle">
+                              <Minus size={14} strokeWidth={3} aria-label="Non incluso" />
+                            </span>
+                          ) : (
+                            <span className="font-semibold text-ink">{v}</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      )}
+
+      <Section title="Domande frequenti sui piani">
         <Accordion items={HOME_FAQ} />
       </Section>
 
       <CtaBand
         title="Hai bisogno di un piano"
         accent="su misura?"
-        description="Parla con il nostro team per volumi elevati, più utenti e integrazioni dedicate."
+        description="Per volumi elevati, più utenti o integrazioni dedicate parla con noi."
         cta={{ label: 'Contattaci', to: '/contatti' }}
       />
     </>
