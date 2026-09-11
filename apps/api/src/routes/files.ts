@@ -50,6 +50,12 @@ export async function publicFileRoutes(app: FastifyInstance): Promise<void> {
       // Immutabile: la chiave cambia a ogni caricamento, quindi il file
       // dietro a un id non cambia mai.
       .header('cache-control', 'public, max-age=31536000, immutable')
+      /* Helmet mette `same-origin` su tutta l'API, e col browser va bene
+         per le risposte JSON. Questi però sono asset pubblici che vengono
+         incorporati da un'altra origine — le pagine ospitate su
+         qr.denqr.com mostrano foto, loghi e PDF caricati qui — e con
+         `same-origin` il browser li scarta in silenzio (immagine rotta). */
+      .header('cross-origin-resource-policy', 'cross-origin')
       .send(body);
   });
 }

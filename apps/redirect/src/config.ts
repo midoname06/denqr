@@ -9,6 +9,8 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4001),
   APP_URL: z.string().url().default('http://localhost:3000'),
+  /** Serve alle pagine ospitate per i link ai file caricati (foto, PDF, audio). */
+  API_URL: z.string().url().default('http://localhost:4000'),
   REDIRECT_URL: z.string().url().default('http://localhost:4001'),
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().optional(),

@@ -119,6 +119,6 @@ ${voci.join('\n')}
 ];
 `;
 
-const dest = resolve(process.cwd(), '../../apps/web/src/mock/brandLogos.ts');
+const dest = resolve(process.cwd(), '../../packages/core/src/brand-logos.ts');
 writeFileSync(dest, out);
 console.log(`\nScritto ${dest} — ${BRANDS.length} loghi, ${(out.length / 1024).toFixed(0)} KB`);

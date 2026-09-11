@@ -1,0 +1,146 @@
+import { getPlugin, parsePayload } from '@qrv/core';
+import { config } from '../../config.js';
+import type { QrRedirectConfig } from '../../resolver.js';
+import { appStorePage } from './appstore.js';
+import { eventPage } from './event.js';
+import { filePage } from './file.js';
+import { multilinkPage } from './multilink.js';
+import { esc, fileUrl, firma, hostedShell, hrefSicuro } from './shared.js';
+import { vcardPage } from './vcard.js';
+
+/**
+ * Smista i QR con pagina ospitata al renderer del loro tipo.
+ *
+ * Ogni renderer riceve il payload già validato dallo schema del plugin
+ * (`parsePayload`): così un payload salvato con un campo in meno non fa
+ * cadere la pagina, prende i default. I tipi ritirati dal catalogo
+ * (menu, coupon, business…) hanno una pagina generica: i QR già stampati
+ * devono continuare ad aprire qualcosa di sensato.
+ */
+
+export type EsitoOspitato = { html: string } | { redirect: string };
+
+export interface ContestoOspitato {
+  shortCode: string;
+  /** Sistema operativo di chi scansiona, dal user agent. */
+  os: string | null;
+}
+
+/** `qr.denqr.com/<shortCode>/contatto.vcf` — il file vCard per "Salva contatto". */
+export function vcfUrl(shortCode: string): string {
+  return `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}/contatto.vcf`;
+}
+
+/** `qr.denqr.com/<shortCode>/evento.ics` — il file calendario. */
+export function icsUrl(shortCode: string): string {
+  return `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}/evento.ics`;
+}
+
+export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): EsitoOspitato {
+  const d = parsePayload(qr.type, qr.payload) as Record<string, any>;
+
+  switch (qr.type) {
+    case 'vcard':
+      return { html: vcardPage(d as any, { vcfUrl: vcfUrl(ctx.shortCode) }) };
+
+    case 'multilink':
+    case 'linkinbio':
+      return { html: multilinkPage(normalizzaMultilink(d)) };
+
+    case 'file':
+    case 'pdf':
+    case 'image':
+    case 'mp3':
+      if (d.directDownload) return { redirect: fileUrl(d.fileId) };
+      return { html: filePage(d as any) };
+
+    case 'event':
+      return { html: eventPage(d as any, { icsUrl: icsUrl(ctx.shortCode) }) };
+
+    case 'appstore': {
+      // Dispositivo riconosciuto e negozio disponibile: dritti al negozio.
+      if (ctx.os === 'iOS' && d.ios) return { redirect: hrefSicuro(d.ios) };
+      if (ctx.os === 'Android' && d.android) return { redirect: hrefSicuro(d.android) };
+      return { html: appStorePage(d as any) };
+    }
+
+    default:
+      return { html: paginaGenerica(qr.type, d) };
+  }
+}
+
+/* "Link Social" (ritirato) e "Più Links" condividono il renderer: il primo
+   ha `title/subtitle/avatarFileId`, il secondo `heading/description/
+   logoFileId`. Qui si allineano sui nomi del secondo. */
+function normalizzaMultilink(d: Record<string, any>) {
+  return {
+    title: d.title ?? '',
+    subtitle: d.subtitle ?? '',
+    logoFileId: d.logoFileId ?? d.avatarFileId ?? '',
+    theme: (['pieno', 'contorno', 'griglia', 'compatto'] as const).includes(d.theme) ? d.theme : 'pieno',
+    links: Array.isArray(d.links) ? d.links : [],
+    heading: d.heading ?? '',
+    headingColor: d.headingColor ?? '',
+    description: d.description ?? d.bio ?? '',
+    descriptionColor: d.descriptionColor ?? '',
+    bgType: d.bgType ?? 'solid',
+    bgColor: d.bgColor ?? '',
+    bgColor2: d.bgColor2 ?? '',
+    bgImageFileId: d.bgImageFileId ?? '',
+    noLogo: Boolean(d.noLogo),
+    videoUrl: d.videoUrl ?? '',
+    metaTitle: d.metaTitle ?? '',
+    metaDescription: d.metaDescription ?? '',
+    hoursEnabled: Boolean(d.hoursEnabled),
+    hoursFrom: d.hoursFrom ?? '',
+    hoursTo: d.hoursTo ?? '',
+  };
+}
+
+/** Pagina di ripiego per i tipi ospitati senza un renderer dedicato. */
+function paginaGenerica(tipo: string, d: Record<string, any>): string {
+  let nome = tipo;
+  try {
+    nome = getPlugin(tipo).name;
+  } catch {
+    /* tipo sconosciuto: resta l'id */
+  }
+  const titolo = d.title ?? d.venue ?? d.company ?? d.appName ?? nome;
+  const testo = d.description ?? d.claim ?? '';
+  const link = d.url ?? d.website ?? d.redeemUrl ?? '';
+  const fileId = d.fileId ?? '';
+
+  const body = `
+  <article class="card">
+    <p class="tipo">${esc(nome)}</p>
+    <h1>${esc(String(titolo))}</h1>
+    ${testo ? `<p class="descr">${esc(String(testo))}</p>` : ''}
+    ${fileId ? `<a class="btn btn-primary" href="${esc(fileUrl(String(fileId)))}" target="_blank" rel="noopener">Apri il documento</a>` : ''}
+    ${link ? `<a class="btn ${fileId ? 'btn-outline' : 'btn-primary'}" href="${esc(hrefSicuro(String(link)))}" target="_blank" rel="noopener">Apri il link</a>` : ''}
+  </article>
+  ${firma('chiaro')}`;
+
+  const css = `
+    .card { background:#fff; border-radius:22px; padding:28px 24px; box-shadow:0 24px 60px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:10px; }
+    .tipo { margin:0; font-size:11.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#94A3B8; }
+    h1 { margin:0; font-size:22px; font-weight:800; letter-spacing:-.01em; }
+    .descr { margin:0; font-size:15px; line-height:1.55; color:#64748B; white-space:pre-line; }
+    .btn { margin-top:8px; } .btn + .btn { margin-top:0; }
+  `;
+  return hostedShell({ title: String(titolo), css, body });
+}
+
+/** Contenuto del file .vcf: lo stesso testo del QR statico. */
+export function vcfText(qr: QrRedirectConfig): string | null {
+  if (qr.type !== 'vcard') return null;
+  const plugin = getPlugin('vcard');
+  return plugin.encodeStatic?.(parsePayload('vcard', qr.payload)) ?? null;
+}
+
+/** Contenuto del file .ics: il VEVENT del QR statico dentro un VCALENDAR. */
+export function icsText(qr: QrRedirectConfig): string | null {
+  if (qr.type !== 'event') return null;
+  const vevent = getPlugin('event').encodeStatic?.(parsePayload('event', qr.payload));
+  if (!vevent) return null;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DenQr//IT', vevent, 'END:VCALENDAR'].join('\r\n');
+}

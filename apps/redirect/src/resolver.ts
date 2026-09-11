@@ -1,5 +1,5 @@
 import argon2 from 'argon2';
-import { AppError, ErrorCode, matchRule, resolveDestination, rulesSchema, type Rule } from '@qrv/core';
+import { AppError, ErrorCode, hostedUrl, matchRule, resolveDestination, rulesSchema, type Rule } from '@qrv/core';
 import { createCache, QR_INVALIDATE_CHANNEL, qrCacheKey, type Cache } from '@qrv/cache';
 import { prisma } from '@qrv/db';
 import { config } from './config.js';
@@ -190,5 +190,11 @@ export async function resolveQr(
     shortCode,
   });
 
-  return destination ? { kind: 'redirect', url: destination, qr } : { kind: 'hosted', qr };
+  /* Alcuni plugin (App Store senza fallback) rispondono con l'URL della
+     pagina ospitata invece che con `null`: è comunque "mostra la pagina",
+     e la pagina la serviamo qui, non sul sito. */
+  if (!destination || destination === hostedUrl(config.APP_URL, shortCode)) {
+    return { kind: 'hosted', qr };
+  }
+  return { kind: 'redirect', url: destination, qr };
 }

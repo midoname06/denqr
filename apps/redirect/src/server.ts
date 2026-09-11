@@ -4,7 +4,8 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import { AppError, ErrorCode } from '@qrv/core';
 import { recordScan } from './analytics.js';
 import { lookupGeo } from './geoip.js';
-import { cache, resolveQr, watchInvalidations } from './resolver.js';
+import { cache, loadQrConfig, resolveQr, watchInvalidations } from './resolver.js';
+import { icsText, renderHosted, vcfText } from './pages/hosted/index.js';
 import {
   expiredPage,
   notFoundPage,
@@ -128,25 +129,59 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         });
         return;
 
-      case 'hosted':
-        // Pagina pubblica generata dalla piattaforma (vCard, link in bio, file…).
-        // Placeholder in attesa di M7 (Fase 2 dei tipi con pagina ospitata).
+      case 'hosted': {
+        // Pagina pubblica generata dalla piattaforma: vCard, Più Links,
+        // File, Evento, App Store. Per alcuni casi (download diretto,
+        // negozio riconosciuto dal dispositivo) il renderer chiede un
+        // redirect invece della pagina.
         void recordScan({
           qrId: outcome.qr.id,
           orgId: outcome.qr.orgId,
           shortCode,
           ip,
           userAgent,
+          referrer: request.headers.referer,
           utm: outcome.qr.utm,
         });
+        const esito = renderHosted(outcome.qr, { shortCode, os });
+        if ('redirect' in esito) return reply.redirect(esito.redirect, 302);
         return reply
           .type('text/html; charset=utf-8')
-          .send(`<!doctype html><meta charset="utf-8"><p>Pagina "${outcome.qr.type}" in arrivo.</p>`);
+          .header('cache-control', 'no-store')
+          .send(esito.html);
+      }
     }
   };
 
   app.get('/:shortCode', handler);
   app.post('/:shortCode', handler); // submit del form password
+
+  /* File scaricabili dalle pagine ospitate. Passano dalla stessa cache del
+     redirect e non contano come scansione: sono un secondo tocco sulla
+     pagina già aperta, non una nuova inquadratura del codice. Un data URI
+     non basterebbe: iOS Safari non apre i .vcf/.ics inline, vuole una
+     risposta HTTP col content-type giusto. */
+  app.get<{ Params: { shortCode: string } }>('/:shortCode/contatto.vcf', async (request, reply) => {
+    const qr = await loadQrConfig(request.params.shortCode);
+    const testo = qr && qr.status === 'active' ? vcfText(qr) : null;
+    if (!testo) return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+    return reply
+      .type('text/vcard; charset=utf-8')
+      .header('content-disposition', 'attachment; filename="contatto.vcf"')
+      .header('cache-control', 'no-store')
+      .send(testo);
+  });
+
+  app.get<{ Params: { shortCode: string } }>('/:shortCode/evento.ics', async (request, reply) => {
+    const qr = await loadQrConfig(request.params.shortCode);
+    const testo = qr && qr.status === 'active' ? icsText(qr) : null;
+    if (!testo) return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+    return reply
+      .type('text/calendar; charset=utf-8')
+      .header('content-disposition', 'attachment; filename="evento.ics"')
+      .header('cache-control', 'no-store')
+      .send(testo);
+  });
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof AppError) {
