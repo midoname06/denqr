@@ -15,7 +15,10 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().optional(),
   ANALYTICS_SALT: z.string().min(16),
+  /** Database MaxMind proprio (es. GeoLite2-City). Se manca, vedi GEOIP_AUTO_DOWNLOAD. */
   GEOIP_MMDB_PATH: z.string().optional(),
+  /** `0` per non scaricare DB-IP Lite all'avvio (default: lo scarica). */
+  GEOIP_AUTO_DOWNLOAD: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -1,8 +1,12 @@
 import { buildRedirectServer } from './server.js';
 import { config } from './config.js';
 import { cache } from './resolver.js';
+import { preparaGeoIp } from './geoip.js';
 
 const app = await buildRedirectServer();
+
+// Il database geografico si scarica in background: il server ascolta subito.
+preparaGeoIp();
 
 try {
   await app.listen({ port: config.PORT, host: '0.0.0.0' });

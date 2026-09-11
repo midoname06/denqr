@@ -36,7 +36,12 @@ export function PrivacyPage() {
         <li>
           Data e ora della scansione, paese e città approssimativi (ricavati dall’IP), tipo di
           dispositivo, sistema operativo e browser. L’indirizzo IP completo{' '}
-          <strong>non viene conservato</strong>.
+          <strong>non viene conservato</strong>. La geolocalizzazione approssimativa usa il
+          database{' '}
+          <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer">
+            IP Geolocation by DB-IP
+          </a>{' '}
+          (licenza CC BY 4.0), consultato localmente: l’IP non viene inviato a DB-IP.
         </li>
       </ul>
       <h3>Se ci scrivi o ti iscrivi alla newsletter</h3>
