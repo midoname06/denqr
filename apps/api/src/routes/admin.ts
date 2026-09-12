@@ -5,6 +5,14 @@ import { prisma } from '@qrv/db';
 import { authenticate, ctx, requireAdmin } from '../lib/context.js';
 import { issueVerificationToken } from '../lib/auth.js';
 import { emails } from '../lib/emails.js';
+import { AuditAction, audit } from '../lib/audit.js';
+import { impostaManutenzione, leggiManutenzione } from '../lib/manutenzione.js';
+import {
+  creaBackup,
+  eliminaBackup,
+  listaBackup,
+  urlDownloadBackup,
+} from '../services/backupService.js';
 import {
   disiscriviContatto,
   sincronizzaContatto,
@@ -39,6 +47,57 @@ function inviaEmail(promise: Promise<void>): void {
 export async function adminRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
   app.addHook('preHandler', requireAdmin);
+
+  /* ---------------------------------------------------------- manutenzione -- */
+  app.get('/manutenzione', async () => leggiManutenzione());
+
+  app.put('/manutenzione', async (request) => {
+    const context = ctx(request);
+    const input = z
+      .object({ attiva: z.boolean(), messaggio: z.string().trim().max(300).optional() })
+      .parse(request.body);
+    const stato = await impostaManutenzione(input);
+    await audit({
+      orgId: context.orgId,
+      userId: context.userId,
+      action: AuditAction.MAINTENANCE_CHANGED,
+      metadata: { attiva: stato.attiva, messaggio: stato.messaggio },
+    });
+    return stato;
+  });
+
+  /* ---------------------------------------------------------------- backup -- */
+  app.get('/backups', async () => ({ backups: await listaBackup() }));
+
+  app.post('/backups', async (request) => {
+    const context = ctx(request);
+    const backup = await creaBackup('manuale', context.userId);
+    await audit({
+      orgId: context.orgId,
+      userId: context.userId,
+      action: AuditAction.BACKUP_CREATED,
+      metadata: { id: backup.id, sizeBytes: backup.sizeBytes },
+    });
+    return backup;
+  });
+
+  app.get('/backups/:id/download', async (request) => {
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    return { url: await urlDownloadBackup(id) };
+  });
+
+  app.delete('/backups/:id', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    await eliminaBackup(id);
+    await audit({
+      orgId: context.orgId,
+      userId: context.userId,
+      action: AuditAction.BACKUP_DELETED,
+      metadata: { id },
+    });
+    return { ok: true };
+  });
 
   /* ------------------------------------------------------------ panoramica -- */
   app.get('/overview', async () => {

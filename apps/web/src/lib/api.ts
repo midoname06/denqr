@@ -137,6 +137,8 @@ export function friendlyError(error: unknown, fallback = 'Si è verificato un er
         return error.message;
       case 'RATE_LIMITED':
         return 'Troppe richieste: riprova fra qualche istante.';
+      case 'MAINTENANCE':
+        return error.message || 'Il sito è in manutenzione: riprova tra poco.';
       default:
         return error.message || fallback;
     }

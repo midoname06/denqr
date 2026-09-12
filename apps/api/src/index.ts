@@ -5,6 +5,7 @@ import { storage } from './adapters/storage.js';
 import { mailer } from './adapters/mail.js';
 import { billing } from './adapters/billing.js';
 import { syncPlans } from '@qrv/db';
+import { backupAutomaticoSeServe } from './services/backupService.js';
 
 const app = await buildServer();
 
@@ -27,6 +28,11 @@ try {
   app.log.error(error);
   process.exit(1);
 }
+
+// Backup automatico giornaliero: controlla ogni ora, agisce se l'ultimo ha
+// più di 24 ore (così un riavvio non ne crea uno in più).
+void backupAutomaticoSeServe(app.log);
+setInterval(() => void backupAutomaticoSeServe(app.log), 60 * 60 * 1000).unref();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {

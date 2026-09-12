@@ -305,3 +305,49 @@ export interface AdminPlan {
 export function listAdminPlans(): Promise<{ piani: AdminPlan[] }> {
   return api<{ piani: AdminPlan[] }>('/api/v1/admin/plans');
 }
+
+/* ------------------------------------------------------------ manutenzione -- */
+
+export interface StatoManutenzione {
+  attiva: boolean;
+  messaggio: string;
+  dal: string | null;
+}
+
+export function getAdminManutenzione(): Promise<StatoManutenzione> {
+  return api('/api/v1/admin/manutenzione');
+}
+
+export function setAdminManutenzione(input: {
+  attiva: boolean;
+  messaggio?: string;
+}): Promise<StatoManutenzione> {
+  return api('/api/v1/admin/manutenzione', { method: 'PUT', body: input });
+}
+
+/* ------------------------------------------------------------------ backup -- */
+
+export interface AdminBackup {
+  id: string;
+  sizeBytes: number;
+  tabelle: Record<string, number>;
+  origine: 'manuale' | 'automatico';
+  createdById: string | null;
+  createdAt: string;
+}
+
+export function listAdminBackups(): Promise<{ backups: AdminBackup[] }> {
+  return api('/api/v1/admin/backups');
+}
+
+export function createAdminBackup(): Promise<AdminBackup> {
+  return api('/api/v1/admin/backups', { method: 'POST' });
+}
+
+export function downloadAdminBackup(id: string): Promise<{ url: string }> {
+  return api(`/api/v1/admin/backups/${id}/download`);
+}
+
+export function deleteAdminBackup(id: string): Promise<void> {
+  return api(`/api/v1/admin/backups/${id}`, { method: 'DELETE' });
+}

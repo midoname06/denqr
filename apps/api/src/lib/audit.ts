@@ -27,6 +27,9 @@ export const AuditAction = {
   LOGIN: 'auth.login',
   LOGOUT: 'auth.logout',
   PASSWORD_CHANGED: 'auth.password_changed',
+  MAINTENANCE_CHANGED: 'platform.maintenance_changed',
+  BACKUP_CREATED: 'platform.backup_created',
+  BACKUP_DELETED: 'platform.backup_deleted',
 } as const;
 
 export type AuditActionValue = (typeof AuditAction)[keyof typeof AuditAction];

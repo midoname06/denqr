@@ -15,6 +15,8 @@ import {
   ShieldAlert,
   Users,
   X,
+  Construction,
+  DatabaseBackup,
 } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { NavLink } from '@/components/site/NavLink';
@@ -34,6 +36,8 @@ const NAV = [
   { to: '/admin/scansioni', label: 'Scansioni', icon: ScanLine },
   { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
   { to: '/admin/audit', label: 'Registro attività', icon: ScrollText },
+  { to: '/admin/backup', label: 'Backup', icon: DatabaseBackup },
+  { to: '/admin/manutenzione', label: 'Manutenzione', icon: Construction },
 ];
 
 /**

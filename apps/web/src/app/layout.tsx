@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '@/styles/index.css';
+import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <ManutenzioneGate>{children}</ManutenzioneGate>
+      </body>
     </html>
   );
 }

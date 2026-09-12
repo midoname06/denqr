@@ -40,6 +40,8 @@ export const ErrorCode = {
 
   INVALID_CSV: 'INVALID_CSV',
   BULK_FAILED: 'BULK_FAILED',
+
+  MAINTENANCE: 'MAINTENANCE',
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -94,6 +96,8 @@ function defaultStatus(code: ErrorCodeValue): number {
       return 422;
     case ErrorCode.RATE_LIMITED:
       return 429;
+    case ErrorCode.MAINTENANCE:
+      return 503;
     default:
       return 500;
   }

@@ -612,3 +612,29 @@ model NewsletterSubscriber {
   @@index([createdAt])
   @@map("newsletter_subscribers")
 }
+
+/// Impostazioni di piattaforma lette dallo staff (es. `manutenzione`).
+/// Una riga per chiave, valore JSON: non serve una colonna per impostazione.
+model PlatformSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("platform_settings")
+}
+
+/// Backup del database fatto dall'applicazione (JSON Lines compresso, sullo
+/// storage dei file). `tabelle` = righe esportate per tabella.
+model PlatformBackup {
+  id          String   @id @default(cuid())
+  storageKey  String   @unique
+  sizeBytes   Int
+  tabelle     Json
+  /// `manuale` (bottone dello staff) o `automatico` (ogni 24 ore).
+  origine     String   @default("manuale")
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("platform_backups")
+}

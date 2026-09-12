@@ -21,6 +21,7 @@ import { billingRoutes, publicBillingRoutes } from './routes/billing.js';
 import { adminRoutes } from './routes/admin.js';
 import { publicRoutes } from './routes/public.js';
 import { webhookRoutes } from './routes/webhooks.js';
+import { bloccoManutenzione, leggiManutenzione } from './lib/manutenzione.js';
 
 export async function buildServer(): Promise<FastifyInstance> {
   const app = Fastify({
@@ -78,6 +79,15 @@ export async function buildServer(): Promise<FastifyInstance> {
   /* -------------------------------------------------------------- rotte -- */
   await app.register(
     async (api) => {
+      // Manutenzione: chiude tutto tranne webhook, staff, sessione e file
+      // pubblici (i QR su qr.denqr.com non passano di qui e non si fermano).
+      api.addHook('onRequest', bloccoManutenzione);
+
+      api.get('/stato', async () => {
+        const m = await leggiManutenzione();
+        return { manutenzione: { attiva: m.attiva, messaggio: m.messaggio } };
+      });
+
       await api.register(
         async (auth) => {
           // Brute force: 20 tentativi al minuto per IP sulle rotte di accesso.
