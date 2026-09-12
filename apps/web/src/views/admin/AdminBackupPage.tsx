@@ -161,6 +161,14 @@ export function AdminBackupPage() {
         elimini. Il file è in formato JSON Lines compresso (.jsonl.gz): una riga per record, tabella per tabella.
       </Alert>
 
+      <Alert tone="secure" className="mb-4">
+        <strong>Ripristino:</strong> non è un bottone qui, apposta — è un'operazione che riscrive tutto il
+        database e va fatta con calma. Dalla Console di Railway del servizio <code>@qrv/api</code>:{' '}
+        <code>pnpm restore:backup --id &lt;idBackup&gt;</code> per vedere cosa contiene senza toccare nulla,
+        poi con <code>--conferma</code> aggiunto per farlo davvero. Prima di scrivere qualunque cosa lo script
+        crea da solo un backup dello stato attuale, così è comunque recuperabile.
+      </Alert>
+
       <Card padding="none">
         {!righe ? (
           <div className="space-y-3 p-6">
