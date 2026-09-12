@@ -111,6 +111,14 @@ export async function createSubscriptionIntent(
 
   const metadata = { orgId: context.orgId, planCode: plan.code };
   const expand = ['latest_invoice.payment_intent'];
+  // Senza questo elenco esplicito Stripe limita l'abbonamento alla sola
+  // carta: gli altri metodi attivi in Stripe → Fatture (PayPal, Klarna,
+  // Link) non compaiono da soli nel Payment Element.
+  const paymentMethodTypes: Stripe.SubscriptionCreateParams.PaymentSettings.PaymentMethodType[] = [
+    'card',
+    'paypal',
+    'link',
+  ];
   let subscription: Stripe.Subscription;
 
   const vivo = record?.stripeSubscriptionId && STATI_STRIPE_VIVI.includes(record.status);
@@ -126,6 +134,7 @@ export async function createSubscriptionIntent(
         items: [{ id: item.id, price: priceId }],
         proration_behavior: 'always_invoice',
         payment_behavior: 'default_incomplete',
+        payment_settings: { payment_method_types: paymentMethodTypes },
         cancel_at_period_end: false,
         metadata,
         expand,
@@ -148,7 +157,10 @@ export async function createSubscriptionIntent(
       customer: customerId!,
       items: [{ price: priceId! }],
       payment_behavior: 'default_incomplete',
-      payment_settings: { save_default_payment_method: 'on_subscription' },
+      payment_settings: {
+        save_default_payment_method: 'on_subscription',
+        payment_method_types: paymentMethodTypes,
+      },
       metadata,
       expand,
     });
