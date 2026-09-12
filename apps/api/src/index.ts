@@ -6,6 +6,7 @@ import { mailer } from './adapters/mail.js';
 import { billing } from './adapters/billing.js';
 import { syncPlans } from '@qrv/db';
 import { backupAutomaticoSeServe } from './services/backupService.js';
+import { pulisciAuditVecchi } from './lib/audit.js';
 
 const app = await buildServer();
 
@@ -33,6 +34,14 @@ try {
 // più di 24 ore (così un riavvio non ne crea uno in più).
 void backupAutomaticoSeServe(app.log);
 setInterval(() => void backupAutomaticoSeServe(app.log), 60 * 60 * 1000).unref();
+
+// Registro attività: si tengono 180 giorni, il resto va via una volta al giorno.
+const pulizia = () =>
+  pulisciAuditVecchi()
+    .then((n) => n > 0 && app.log.info(`registro attività: eliminate ${n} righe vecchie`))
+    .catch((error) => app.log.error({ error }, 'pulizia registro attività fallita'));
+void pulizia();
+setInterval(() => void pulizia(), 24 * 60 * 60 * 1000).unref();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {

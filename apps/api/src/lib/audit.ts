@@ -43,8 +43,9 @@ export async function audit(input: {
   metadata?: Prisma.InputJsonValue;
   ip?: string;
 }): Promise<void> {
-  try {
-    await prisma.auditLog.create({
+  // In background: la risposta all'utente non aspetta il registro.
+  void prisma.auditLog
+    .create({
       data: {
         orgId: input.orgId,
         userId: input.userId ?? null,
@@ -54,8 +55,17 @@ export async function audit(input: {
         metadata: input.metadata,
         ip: input.ip ?? null,
       },
+    })
+    .catch((error: unknown) => {
+      console.warn('[audit] scrittura non riuscita:', (error as Error).message);
     });
-  } catch (error) {
-    console.warn('[audit] scrittura non riuscita:', (error as Error).message);
-  }
+}
+
+const GIORNI_RETENTION = 180;
+
+/** Cancella le righe più vecchie di 180 giorni: la tabella non cresce all'infinito. */
+export async function pulisciAuditVecchi(): Promise<number> {
+  const limite = new Date(Date.now() - GIORNI_RETENTION * 86_400_000);
+  const r = await prisma.auditLog.deleteMany({ where: { createdAt: { lt: limite } } });
+  return r.count;
 }
