@@ -39,13 +39,17 @@ export function LoginPage() {
     return codice ? (ERRORI_GOOGLE[codice] ?? 'Accesso non riuscito. Riprova.') : null;
   });
 
+  // Dove andare dopo il login: solo percorsi interni, mai URL esterni.
+  const nextParam = params.get('next');
+  const dopoLogin = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
+
   // Se sei già loggato, questa pagina non ha senso: ti manda dove devi stare.
   const { status, me } = useSession({ redirect: false });
   const giaConnesso = status === 'authenticated' && !!me;
 
   useEffect(() => {
-    if (giaConnesso) router.replace(me!.user.isAdmin ? '/admin' : '/dashboard');
-  }, [giaConnesso, me, router]);
+    if (giaConnesso) router.replace(dopoLogin ?? (me!.user.isAdmin ? '/admin' : '/dashboard'));
+  }, [giaConnesso, me, router, dopoLogin]);
 
   if (giaConnesso) {
     return (
@@ -84,7 +88,7 @@ export function LoginPage() {
           setError(null);
           const res = await login({ email, password });
           setLoading(false);
-          if (res.ok) router.push('/dashboard');
+          if (res.ok) router.push(dopoLogin ?? '/dashboard');
           else setError(res.message);
         }}
       >

@@ -144,6 +144,55 @@ function verificaFirmaResend(
   });
 }
 
+type PlanRecord = NonNullable<Awaited<ReturnType<typeof prisma.plan.findUnique>>>;
+
+/** Piano DenQr a partire dal prezzo Stripe dell'abbonamento, con l'intervallo. */
+async function pianoDaPrezzo(
+  priceId: string | undefined,
+): Promise<{ plan: PlanRecord; interval: 'month' | 'year' } | null> {
+  if (!priceId) return null;
+  const plan = await prisma.plan.findFirst({
+    where: { OR: [{ stripePriceMonthlyId: priceId }, { stripePriceYearlyId: priceId }] },
+  });
+  if (!plan) return null;
+  return { plan, interval: plan.stripePriceYearlyId === priceId ? 'year' : 'month' };
+}
+
+/**
+ * Attiva un piano pagato: DB, email di conferma e ciclo di vita su Resend
+ * (chi paga esce dalle sequenze di upsell e il contatto porta il piano nuovo).
+ * Idempotente: l'upsert in `applyPlanChange` regge a eventi ripetuti.
+ */
+async function attivaPiano(
+  orgId: string,
+  plan: PlanRecord,
+  ids: { customerId?: string; subscriptionId?: string },
+  periodEnd: Date | undefined,
+  importo: string,
+  interval?: 'month' | 'year',
+): Promise<void> {
+  await applyPlanChange(orgId, plan.id, 'active', ids, periodEnd);
+  if (interval) {
+    await prisma.subscription.update({ where: { orgId }, data: { interval } });
+  }
+
+  const org = await prisma.organization.findUnique({
+    where: { id: orgId },
+    include: { owner: true },
+  });
+  if (!org) return;
+
+  await emails.paymentSucceeded(org.owner.email, plan.name, importo);
+  inviaEventoSenzaBloccare({
+    evento: 'plan.purchased',
+    email: org.owner.email,
+    payload: { piano: plan.code, importo },
+  });
+  sincronizzaInBackground(
+    sincronizzaContatto({ email: org.owner.email, proprieta: { piano: plan.code } }),
+  );
+}
+
 async function onCheckoutCompleted(session: Stripe.Checkout.Session): Promise<void> {
   const orgId = session.metadata?.orgId;
   const planCode = session.metadata?.planCode;
@@ -162,36 +211,13 @@ async function onCheckoutCompleted(session: Stripe.Checkout.Session): Promise<vo
     periodEnd = new Date(sub.current_period_end * 1000);
   }
 
-  await applyPlanChange(
+  await attivaPiano(
     orgId,
-    plan.id,
-    'active',
+    plan,
     { customerId, subscriptionId },
     periodEnd,
+    formatAmount(session.amount_total, session.currency),
   );
-
-  const org = await prisma.organization.findUnique({
-    where: { id: orgId },
-    include: { owner: true },
-  });
-  if (org) {
-    await emails.paymentSucceeded(
-      org.owner.email,
-      plan.name,
-      formatAmount(session.amount_total, session.currency),
-    );
-
-    // Ciclo di vita (Resend Automations): chi paga esce dalle sequenze di
-    // upsell e il contatto porta il piano aggiornato per le condizioni.
-    inviaEventoSenzaBloccare({
-      evento: 'plan.purchased',
-      email: org.owner.email,
-      payload: { piano: plan.code, importo: formatAmount(session.amount_total, session.currency) },
-    });
-    sincronizzaInBackground(
-      sincronizzaContatto({ email: org.owner.email, proprieta: { piano: plan.code } }),
-    );
-  }
 }
 
 async function onSubscriptionUpdated(subscription: Stripe.Subscription): Promise<void> {
@@ -202,7 +228,18 @@ async function onSubscriptionUpdated(subscription: Stripe.Subscription): Promise
   if (!record) return;
 
   const stato = mapStripeStatus(subscription.status);
+  const vivo = stato === 'active' || stato === 'trialing' || stato === 'past_due';
+
+  // Un abbonamento vecchio (doppione, tentativo incompleto) che cambia stato
+  // non deve sporcare quello che l'org sta davvero usando.
+  const altro = record.stripeSubscriptionId && record.stripeSubscriptionId !== subscription.id;
+  if (altro && !vivo) return;
+
   const finePeriodo = new Date(subscription.current_period_end * 1000);
+
+  // Il prezzo sull'abbonamento è la verità sul piano: così anche un cambio
+  // fatto dal portale Stripe finisce nel DB corretto.
+  const daPrezzo = vivo ? await pianoDaPrezzo(subscription.items.data[0]?.price.id) : null;
 
   await prisma.subscription.update({
     where: { orgId },
@@ -210,6 +247,8 @@ async function onSubscriptionUpdated(subscription: Stripe.Subscription): Promise
       status: stato,
       currentPeriodEnd: finePeriodo,
       cancelAtPeriodEnd: subscription.cancel_at_period_end,
+      ...(vivo ? { stripeSubscriptionId: subscription.id } : {}),
+      ...(daPrezzo ? { planId: daPrezzo.plan.id, interval: daPrezzo.interval } : {}),
     },
   });
 
@@ -287,6 +326,43 @@ async function onInvoicePaid(invoice: Stripe.Invoice): Promise<void> {
       pdfUrl: invoice.invoice_pdf ?? null,
     },
   });
+
+  // Con il Payment Element non passa da Checkout: la fattura pagata è il
+  // momento in cui il piano diventa davvero dell'org. Il rinnovo di ciclo
+  // passa di qui solo per riallineare la fine periodo, senza email.
+  const subscriptionId =
+    typeof invoice.subscription === 'string' ? invoice.subscription : invoice.subscription?.id;
+  const motivo = invoice.billing_reason;
+  if (!subscriptionId || !stripeClient) return;
+  if (motivo !== 'subscription_create' && motivo !== 'subscription_update' && motivo !== 'subscription_cycle') {
+    return;
+  }
+
+  const sub = await stripeClient.subscriptions.retrieve(subscriptionId);
+  const orgId = sub.metadata?.orgId ?? subscription.orgId;
+  const daPrezzo = await pianoDaPrezzo(sub.items.data[0]?.price.id);
+  if (!daPrezzo) return;
+  const periodEnd = new Date(sub.current_period_end * 1000);
+
+  if (motivo === 'subscription_cycle') {
+    await applyPlanChange(orgId, daPrezzo.plan.id, 'active', { customerId, subscriptionId }, periodEnd);
+    return;
+  }
+
+  const giaAttivo =
+    subscription.stripeSubscriptionId === subscriptionId &&
+    subscription.planId === daPrezzo.plan.id &&
+    subscription.status === 'active';
+  if (giaAttivo) return;
+
+  await attivaPiano(
+    orgId,
+    daPrezzo.plan,
+    { customerId, subscriptionId },
+    periodEnd,
+    formatAmount(invoice.amount_paid, invoice.currency),
+    daPrezzo.interval,
+  );
 }
 
 async function onInvoicePaymentFailed(invoice: Stripe.Invoice): Promise<void> {

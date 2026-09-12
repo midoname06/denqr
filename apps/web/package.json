@@ -16,6 +16,8 @@
   "dependencies": {
     "@googlemaps/js-api-loader": "^2.1.1",
     "@qrv/core": "workspace:*",
+    "@stripe/react-stripe-js": "^6.10.0",
+    "@stripe/stripe-js": "^9.16.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.469.0",
     "next": "^15.1.4",

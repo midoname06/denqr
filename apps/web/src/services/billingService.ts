@@ -45,8 +45,30 @@ export async function getBilling(): Promise<BillingSnapshot> {
   return api<BillingSnapshot>('/api/v1/billing');
 }
 
-export async function getPublicPlans(): Promise<{ plans: ApiPlan[]; stripeConfigured: boolean }> {
+export async function getPublicPlans(): Promise<{
+  plans: ApiPlan[];
+  stripeConfigured: boolean;
+  publishableKey: string | null;
+}> {
   return api('/api/v1/billing/plans');
+}
+
+export interface SubscriptionIntent {
+  /** `null` se oggi non c'è nulla da pagare: il piano arriva dal webhook. */
+  clientSecret: string | null;
+  subscriptionId: string;
+  amountDue: number;
+  currency: string;
+  planCode: string;
+  interval: 'month' | 'year';
+}
+
+/** Pagina di pagamento nostra: prepara l'abbonamento e torna il client secret. */
+export async function createSubscription(input: {
+  planCode: string;
+  interval: 'month' | 'year';
+}): Promise<SubscriptionIntent> {
+  return api('/api/v1/billing/subscribe', { method: 'POST', body: input });
 }
 
 export async function startCheckout(input: {

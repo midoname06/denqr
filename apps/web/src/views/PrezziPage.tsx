@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { useSession } from '@/hooks/useSession';
 import { getPublicPlans, startCheckout, type ApiPlan } from '@/services/billingService';
 import { friendlyError } from '@/lib/api';
+import { PUNTI, euro } from '@/lib/piani';
 import { HOME_FAQ } from '@/mock/pageContent';
 import { cn } from '@/utils/cn';
 
@@ -21,47 +22,11 @@ type Intervallo = 'month' | 'year';
 /** Il piano messo in evidenza: quello giusto per chi stampa davvero. */
 const CONSIGLIATO = 'starter';
 
-/**
- * Elenco puntato per scheda: cosa si guadagna passando a quel piano.
- * `features` dell'API è un contratto tecnico, non testo: le due cose
- * restano separate di proposito.
- */
-const PUNTI: Record<string, string[]> = {
-  free: [
-    'QR Code statici illimitati',
-    '3 QR dinamici, 500 scansioni ciascuno',
-    'Logo, colori e cornici personalizzati',
-    'File PDF, immagini e MP3 (500 MB)',
-    'Statistiche di base, 30 giorni',
-    'Download PNG e SVG',
-  ],
-  starter: [
-    'Tutto del piano Free, e in più:',
-    '25 QR dinamici, scansioni illimitate',
-    'Scadenza programmata sui codici',
-    'Bulk QR: fino a 100 codici alla volta',
-    'Statistiche avanzate, 90 giorni',
-    'Download anche in PDF · 2 GB di spazio',
-  ],
-  pro: [
-    'Tutto del piano Starter, e in più:',
-    '100 QR dinamici',
-    'Protezione con password',
-    'Regole per paese e città (Smart URL)',
-    'API per integrare DenQr nei tuoi sistemi',
-    'Bulk fino a 1.000 · 10 GB · supporto prioritario',
-  ],
-};
-
 const MB = 1024 * 1024;
 const GB = 1024 * MB;
 
 function spazio(bytes: number): string {
   return bytes >= GB ? `${Math.round(bytes / GB)} GB` : `${Math.round(bytes / MB)} MB`;
-}
-
-function euro(cents: number): string {
-  return (cents / 100).toFixed(2).replace('.', ',');
 }
 
 /**
@@ -112,13 +77,17 @@ export function PrezziPage() {
   const router = useRouter();
   const { status, me } = useSession({ redirect: false });
   const [plans, setPlans] = useState<ApiPlan[] | null>(null);
+  const [stripeConfigured, setStripeConfigured] = useState(false);
   const [intervallo, setIntervallo] = useState<Intervallo>('year');
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     getPublicPlans()
-      .then((res) => setPlans(res.plans.filter((p) => p.isPublic).sort((a, b) => a.sortOrder - b.sortOrder)))
+      .then((res) => {
+        setPlans(res.plans.filter((p) => p.isPublic).sort((a, b) => a.sortOrder - b.sortOrder));
+        setStripeConfigured(res.stripeConfigured);
+      })
       .catch(() => setPlans([]));
   }, []);
 
@@ -131,6 +100,12 @@ export function PrezziPage() {
       return;
     }
     if (plan.code === currentPlanCode) return;
+    // Con Stripe il pagamento avviene nella nostra pagina; senza (modalità
+    // locale) il piano si applica subito.
+    if (stripeConfigured && plan.priceMonthly > 0) {
+      router.push(`/checkout?piano=${plan.code}&intervallo=${intervallo}`);
+      return;
+    }
     setPendingPlan(plan.code);
     try {
       const { url } = await startCheckout({ planCode: plan.code, interval: intervallo });

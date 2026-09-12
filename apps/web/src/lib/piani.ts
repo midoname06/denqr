@@ -1,0 +1,43 @@
+/**
+ * Testi dei piani, condivisi tra la pagina Prezzi e il Checkout: cosa si
+ * guadagna passando a quel piano, scritto una volta sola.
+ *
+ * `features` dell'API è un contratto tecnico, non testo: le due cose
+ * restano separate di proposito.
+ */
+export const PUNTI: Record<string, string[]> = {
+  free: [
+    'QR Code statici illimitati',
+    '3 QR dinamici, 500 scansioni ciascuno',
+    'Logo, colori e cornici personalizzati',
+    'File PDF, immagini e MP3 (500 MB)',
+    'Statistiche di base, 30 giorni',
+    'Download PNG e SVG',
+  ],
+  starter: [
+    'Tutto del piano Free, e in più:',
+    '25 QR dinamici, scansioni illimitate',
+    'Scadenza programmata sui codici',
+    'Bulk QR: fino a 100 codici alla volta',
+    'Statistiche avanzate, 90 giorni',
+    'Download anche in PDF · 2 GB di spazio',
+  ],
+  pro: [
+    'Tutto del piano Starter, e in più:',
+    '100 QR dinamici',
+    'Protezione con password',
+    'Regole per paese e città (Smart URL)',
+    'API per integrare DenQr nei tuoi sistemi',
+    'Bulk fino a 1.000 · 10 GB · supporto prioritario',
+  ],
+};
+
+/** Frase breve sotto il nome del piano, per chi è pensato. */
+export const PER_CHI: Record<string, string> = {
+  starter: 'Per chi stampa davvero: negozi, ristoranti, eventi.',
+  pro: 'Per attività e professionisti che tracciano tante campagne.',
+};
+
+export function euro(cents: number): string {
+  return (cents / 100).toFixed(2).replace('.', ',');
+}

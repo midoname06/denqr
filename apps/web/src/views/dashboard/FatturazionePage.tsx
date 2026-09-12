@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Download } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -24,24 +25,41 @@ const STATUS_LABEL: Record<string, string> = {
 
 /** Fatturazione — piano, quote reali e storico fatture dell'organizzazione. */
 export function FatturazionePage() {
-  const { me } = useSession();
+  const { me, refresh } = useSession();
+  const params = useSearchParams();
+  const pagatoOra = params.get('checkout') === 'success';
   const [billing, setBilling] = useState<BillingSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openingPortal, setOpeningPortal] = useState(false);
 
   useEffect(() => {
     let active = true;
-    getBilling()
-      .then((res) => {
-        if (active) setBilling(res);
-      })
-      .catch((err) => {
-        if (active) setError(friendlyError(err, 'Impossibile caricare la fatturazione.'));
-      });
+    const carica = () =>
+      getBilling()
+        .then((res) => {
+          if (active) setBilling(res);
+        })
+        .catch((err) => {
+          if (active) setError(friendlyError(err, 'Impossibile caricare la fatturazione.'));
+        });
+    void carica();
+    // Dopo un pagamento il piano arriva dal webhook Stripe, di solito entro
+    // pochi secondi: si ricarica un paio di volte senza far fare nulla all'utente.
+    if (!pagatoOra) return () => void (active = false);
+    const timer1 = setTimeout(() => {
+      void carica();
+      void refresh();
+    }, 3000);
+    const timer2 = setTimeout(() => {
+      void carica();
+      void refresh();
+    }, 8000);
     return () => {
       active = false;
+      clearTimeout(timer1);
+      clearTimeout(timer2);
     };
-  }, []);
+  }, [pagatoOra, refresh]);
 
   async function handlePortal() {
     setOpeningPortal(true);
@@ -66,6 +84,12 @@ export function FatturazionePage() {
         title="Fatturazione"
         description="Gestisci il tuo piano e scarica le fatture."
       />
+
+      {pagatoOra && (
+        <Alert tone="success" className="mb-4">
+          Pagamento riuscito. Il nuovo piano è attivo: se non lo vedi ancora qui, aspetta qualche secondo.
+        </Alert>
+      )}
 
       {error && (
         <Alert tone="error" className="mb-4">

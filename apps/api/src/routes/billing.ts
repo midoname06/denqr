@@ -2,10 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '@qrv/db';
 import { authenticate, ctx, requireRole, requireVerified } from '../lib/context.js';
-import { hasStripe } from '../config.js';
+import { config, hasStripe } from '../config.js';
 import {
   billingSnapshot,
   cancelSubscription,
+  createSubscriptionIntent,
   openBillingPortal,
   startCheckout,
 } from '../services/billingService.js';
@@ -25,7 +26,11 @@ export async function publicBillingRoutes(app: FastifyInstance): Promise<void> {
     const plans = await prisma.plan.findMany({
       orderBy: { sortOrder: 'asc' },
     });
-    return { plans, stripeConfigured: hasStripe };
+    return {
+      plans,
+      stripeConfigured: hasStripe,
+      publishableKey: hasStripe ? (config.STRIPE_PUBLISHABLE_KEY ?? null) : null,
+    };
   });
 }
 
@@ -44,6 +49,14 @@ export async function billingRoutes(app: FastifyInstance): Promise<void> {
       .object({ planCode: z.string(), interval: z.enum(['month', 'year']).default('month') })
       .parse(request.body);
     return startCheckout(context, input);
+  });
+
+  app.post('/subscribe', async (request) => {
+    const context = requireRole(request, 'owner');
+    const input = z
+      .object({ planCode: z.string(), interval: z.enum(['month', 'year']).default('year') })
+      .parse(request.body);
+    return createSubscriptionIntent(context, input);
   });
 
   app.post('/portal', async (request) => {

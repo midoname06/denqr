@@ -1,7 +1,8 @@
+import type Stripe from 'stripe';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma, type SubscriptionStatus } from '@qrv/db';
 import { config, hasStripe } from '../config.js';
-import { billing } from '../adapters/billing.js';
+import { billing, stripeClient } from '../adapters/billing.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import type { RequestContext } from '../lib/context.js';
 
@@ -48,6 +49,125 @@ export async function startCheckout(
   }
 
   return result;
+}
+
+const STATI_STRIPE_VIVI: SubscriptionStatus[] = ['active', 'trialing', 'past_due'];
+
+export interface SubscriptionIntent {
+  /** `null` se non c'è nulla da pagare oggi: il piano arriva dal webhook. */
+  clientSecret: string | null;
+  subscriptionId: string;
+  amountDue: number;
+  currency: string;
+  planCode: string;
+  interval: 'month' | 'year';
+}
+
+/**
+ * Pagina di pagamento nostra (Payment Element): crea o aggiorna l'abbonamento
+ * su Stripe lasciandolo `incomplete` e restituisce il client secret della
+ * prima fattura. Il piano nel DB cambia solo quando arriva `invoice.paid`.
+ *
+ * Se l'org ha già un abbonamento vivo su Stripe, si aggiorna quello (con
+ * proration) invece di crearne un secondo: il Checkout ospitato lasciava
+ * un doppione a ogni cambio piano.
+ */
+export async function createSubscriptionIntent(
+  context: RequestContext,
+  input: { planCode: string; interval: 'month' | 'year' },
+): Promise<SubscriptionIntent> {
+  if (!stripeClient) {
+    throw new AppError(ErrorCode.BILLING_NOT_CONFIGURED, 'Stripe non è configurato');
+  }
+  const plan = await prisma.plan.findUnique({ where: { code: input.planCode } });
+  if (!plan || !plan.isPublic || plan.priceMonthly === 0) {
+    throw new AppError(ErrorCode.NOT_FOUND, 'Piano non trovato');
+  }
+  const priceId = input.interval === 'year' ? plan.stripePriceYearlyId : plan.stripePriceMonthlyId;
+  if (!priceId) {
+    throw new AppError(
+      ErrorCode.BILLING_NOT_CONFIGURED,
+      `Il piano "${plan.code}" non ha un prezzo Stripe configurato. Esegui: pnpm stripe:bootstrap`,
+    );
+  }
+
+  const record = await prisma.subscription.findUnique({ where: { orgId: context.orgId } });
+
+  let customerId = record?.stripeCustomerId ?? null;
+  if (!customerId) {
+    const customer = await stripeClient.customers.create({
+      email: context.email,
+      name: context.name,
+      metadata: { orgId: context.orgId },
+    });
+    customerId = customer.id;
+    const freePlan = await prisma.plan.findUniqueOrThrow({ where: { code: 'free' } });
+    await prisma.subscription.upsert({
+      where: { orgId: context.orgId },
+      create: { orgId: context.orgId, planId: freePlan.id, status: 'active', stripeCustomerId: customerId },
+      update: { stripeCustomerId: customerId },
+    });
+  }
+
+  const metadata = { orgId: context.orgId, planCode: plan.code };
+  const expand = ['latest_invoice.payment_intent'];
+  let subscription: Stripe.Subscription;
+
+  const vivo = record?.stripeSubscriptionId && STATI_STRIPE_VIVI.includes(record.status);
+  if (vivo) {
+    const attuale = await stripeClient.subscriptions.retrieve(record!.stripeSubscriptionId!);
+    const item = attuale.items.data[0];
+    if (attuale.status === 'canceled' || !item) {
+      subscription = await creaNuovoAbbonamento();
+    } else if (item.price.id === priceId) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, 'Hai già questo piano');
+    } else {
+      subscription = await stripeClient.subscriptions.update(attuale.id, {
+        items: [{ id: item.id, price: priceId }],
+        proration_behavior: 'always_invoice',
+        payment_behavior: 'default_incomplete',
+        cancel_at_period_end: false,
+        metadata,
+        expand,
+      });
+    }
+  } else {
+    subscription = await creaNuovoAbbonamento();
+  }
+
+  async function creaNuovoAbbonamento(): Promise<Stripe.Subscription> {
+    // Un tentativo precedente lasciato a metà va chiuso, non accumulato.
+    const pendenti = await stripeClient!.subscriptions.list({
+      customer: customerId!,
+      status: 'incomplete',
+      limit: 10,
+    });
+    await Promise.all(pendenti.data.map((s) => stripeClient!.subscriptions.cancel(s.id)));
+
+    return stripeClient!.subscriptions.create({
+      customer: customerId!,
+      items: [{ price: priceId! }],
+      payment_behavior: 'default_incomplete',
+      payment_settings: { save_default_payment_method: 'on_subscription' },
+      metadata,
+      expand,
+    });
+  }
+
+  const invoice = subscription.latest_invoice as Stripe.Invoice | null;
+  const intent = invoice?.payment_intent as Stripe.PaymentIntent | null | undefined;
+  const daPagare = invoice ? invoice.amount_due : 0;
+  const clientSecret =
+    intent && intent.status !== 'succeeded' && daPagare > 0 ? (intent.client_secret ?? null) : null;
+
+  return {
+    clientSecret,
+    subscriptionId: subscription.id,
+    amountDue: daPagare,
+    currency: invoice?.currency ?? plan.currency,
+    planCode: plan.code,
+    interval: input.interval,
+  };
 }
 
 export async function openBillingPortal(context: RequestContext) {
