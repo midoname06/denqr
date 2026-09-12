@@ -17,6 +17,7 @@ import {
 } from '@/services/adminService';
 import { friendlyError } from '@/lib/api';
 import { formatDateTime } from '@/utils/format';
+import { EVENTO_STATO } from '@/components/site/ManutenzioneGate';
 
 /**
  * Interruttore della modalità manutenzione. Ferma sito e dashboard per i
@@ -52,6 +53,7 @@ export function AdminManutenzionePage() {
       const res = await setAdminManutenzione({ attiva, messaggio });
       setStato(res);
       setMessaggio(res.messaggio);
+      window.dispatchEvent(new Event(EVENTO_STATO));
       setAvviso(
         attiva
           ? 'Manutenzione attivata: i clienti vedono la pagina di cortesia, i QR continuano a funzionare.'

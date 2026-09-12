@@ -17,6 +17,8 @@ import { getStato } from '@/services/statoService';
  * `/login` restano sempre raggiungibili, così lo staff può entrare.
  * I QR (qr.denqr.com) non passano di qui e non si fermano mai.
  */
+export const EVENTO_STATO = 'denqr:stato';
+
 export function ManutenzioneGate({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [stato, setStato] = useState<{ attiva: boolean; messaggio: string } | null>(null);
@@ -30,9 +32,13 @@ export function ManutenzioneGate({ children }: { children: ReactNode }) {
         .catch(() => attivo && setStato((prec) => prec ?? { attiva: false, messaggio: '' }));
     void leggi();
     const timer = setInterval(leggi, 60_000);
+    // Lo staff che cambia stato dal pannello non deve aspettare il prossimo giro.
+    const subito = () => void leggi();
+    window.addEventListener(EVENTO_STATO, subito);
     return () => {
       attivo = false;
       clearInterval(timer);
+      window.removeEventListener(EVENTO_STATO, subito);
     };
   }, []);
 
