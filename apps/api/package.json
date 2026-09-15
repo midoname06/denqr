@@ -11,7 +11,8 @@
     "test": "vitest run",
     "stripe:bootstrap": "tsx src/scripts/bootstrap-stripe.ts",
     "restore:backup": "tsx src/scripts/restore-backup.ts",
-    "cf:deploy": "wrangler deploy"
+    "cf:deploy": "wrangler deploy",
+    "stripe:link-live": "tsx src/scripts/link-live-stripe-products.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.717.0",
