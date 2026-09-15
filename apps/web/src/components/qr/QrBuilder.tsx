@@ -31,14 +31,18 @@ import { cn } from '@/utils/cn';
  */
 const TIPI_PER_OSPITI = new Set([
   'website',
-  'google-form',
-  'review',
   'wifi',
   'email',
   'event',
   'facebook',
   'youtube',
   'instagram',
+  'pinterest',
+  'tiktok',
+  'x-twitter',
+  'location',
+  'text',
+  'sms',
 ]);
 
 /**
