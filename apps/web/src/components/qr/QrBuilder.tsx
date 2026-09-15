@@ -390,16 +390,15 @@ export function QrBuilder({
                     size="md"
                     rounded="input"
                     iconLeft={<Download size={15} />}
-                    onClick={() => (isGuest || builder.result?.persisted === false ? setScaricaUpsellOpen(true) : setDownloadOpen(true))}
+                    onClick={() => (isGuest ? setScaricaUpsellOpen(true) : setDownloadOpen(true))}
                   >
                     Scarica QR Code
                   </Button>
-                  {/* Da loggati il QR è già salvato nel momento in cui viene
-                      generato (è l'API a crearlo): un "Salva" qui farebbe
-                      credere il contrario e spingerebbe a crearne un doppione.
-                      Resta solo la scelta della cartella, che è l'unica cosa
-                      ancora da decidere. Da ospiti il bottone spiega che serve
-                      un account. */}
+                  {/* I QR dinamici sono salvati nel momento in cui vengono
+                      generati (è l'API a crearli): resta solo la scelta della
+                      cartella. Gli statici si generano in locale e si salvano
+                      con il bottone. Da ospiti il bottone spiega che serve un
+                      account. */}
                   {isAuthenticated && builder.result?.persisted ? (
                     <>
                       <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500">
@@ -420,6 +419,27 @@ export function QrBuilder({
                         Sposta in una cartella
                       </Button>
                     </>
+                  ) : isAuthenticated ? (
+                    /* QR statico: generato in locale, si salva solo se lo
+                       chiede l'utente (i dinamici sono salvati subito). */
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      uppercase={false}
+                      className="text-indigo-500"
+                      iconLeft={<FolderPlus size={15} />}
+                      loading={builder.status === 'loading'}
+                      onClick={() => {
+                        void builder.salva().then((qr) => {
+                          if (qr?.persisted) {
+                            setMovedTo(null);
+                            setSaveOpen(true);
+                          }
+                        });
+                      }}
+                    >
+                      Salva nella dashboard
+                    </Button>
                   ) : (
                     <Button
                       variant="ghost"
@@ -582,8 +602,12 @@ export function QrBuilder({
         design={builder.design}
         loading={builder.downloading !== null}
         formatiDisponibili={
-          (me?.entitlements?.features as { download_formats?: DownloadFormat[] } | undefined)
-            ?.download_formats ?? ['png', 'svg']
+          /* Un QR statico non ancora salvato si esporta in locale: solo PNG e
+             SVG. PDF ed EPS li produce il server dopo "Salva nella dashboard". */
+          builder.result?.persisted
+            ? ((me?.entitlements?.features as { download_formats?: DownloadFormat[] } | undefined)
+                ?.download_formats ?? ['png', 'svg'])
+            : ['png', 'svg']
         }
         onFormatoBloccato={(f) =>
           setBloccata(
@@ -604,7 +628,7 @@ export function QrBuilder({
           )
         }
         onDownload={async (format, size) => {
-          await builder.download(format, size);
+          await builder.download(format, size, isAuthenticated);
           setDownloadOpen(false);
         }}
       />

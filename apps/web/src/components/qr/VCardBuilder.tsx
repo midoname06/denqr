@@ -599,7 +599,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   className="mt-5"
                   loading={builder.downloading === formato}
                   iconLeft={<Download size={15} />}
-                  onClick={() => (sessionStatus === 'unauthenticated' || builder.result?.persisted === false ? setScaricaUpsellOpen(true) : void builder.download(formato))}
+                  onClick={() => (sessionStatus === 'unauthenticated' ? setScaricaUpsellOpen(true) : void builder.download(formato, 1024, true))}
                 >
                   Scarica QR Code
                 </Button>

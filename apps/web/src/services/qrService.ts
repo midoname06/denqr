@@ -1,4 +1,4 @@
-import { buildMatrix as coreBuildMatrix, encodeQrContent, type Rule } from '@qrv/core';
+import { buildMatrix as coreBuildMatrix, encodeQrContent, parseDesign, renderSvg, type Rule } from '@qrv/core';
 import type { QrDesign } from '@/types/qr';
 import type { SmartRuleDraft } from '@/components/qr/SmartUrlField';
 import { ApiError, REDIRECT_URL, api, apiBlob, saveBlob } from '@/lib/api';
@@ -25,6 +25,12 @@ export interface GenerateQrInput {
   /** QR dinamico (tracciabile) oppure statico. */
   mode?: 'static' | 'dynamic';
   name?: string;
+  /**
+   * Salvare nella dashboard. Default: solo i QR dinamici (hanno bisogno di un
+   * record per funzionare); gli statici si generano in locale e si salvano
+   * solo se l'utente lo chiede con "Salva nella dashboard".
+   */
+  salva?: boolean;
 }
 
 export interface GeneratedQr {
@@ -257,6 +263,11 @@ export async function generateQr(input: GenerateQrInput): Promise<GeneratedQr> {
   const backendType = toBackendTypeId(input.typeId);
   const payload = withVcardSocialLinks(backendType, rawPayload);
 
+  const salva = input.salva ?? mode === 'dynamic';
+  if (!salva) {
+    return generateLocalQr(backendType, input.typeId, name, mode, payload, input.design);
+  }
+
   try {
     const res = await api<{ qr: ApiQr }>('/api/v1/qr', {
       method: 'POST',
@@ -372,6 +383,8 @@ export async function downloadQr(
   format: DownloadFormat,
   /** Lato in pixel del PNG (i vettoriali lo ignorano). */
   size = 1024,
+  /** Utente con account: un QR statico non salvato si esporta in locale. */
+  opzioni: { consentiLocale?: boolean } = {},
 ): Promise<{ ok: true; fileName: string }> {
   const fileName = `${slugify(qr.name)}.${format}`;
 
@@ -387,7 +400,63 @@ export async function downloadQr(
   /* Senza account si crea e si vede l'anteprima, ma il file si scarica solo
      da registrati: la UI apre l'invito prima di arrivare qui, questo è il
      paracadute se qualcuno chiama il download da un'altra strada. */
-  throw new ApiError('UNAUTHENTICATED', 'Registrati gratis per scaricare il tuo QR Code.', 401);
+  if (!opzioni.consentiLocale) {
+    throw new ApiError('UNAUTHENTICATED', 'Registrati gratis per scaricare il tuo QR Code.', 401);
+  }
+
+  /* QR statico non salvato di un utente con account: esportazione locale
+     (PNG/SVG). PDF ed EPS li produce il server, quindi serve prima salvarlo. */
+  if (format === 'pdf' || format === 'eps') {
+    throw new ApiError('SAVE_REQUIRED', 'Salva il QR Code nella dashboard per scaricarlo in PDF o EPS.', 400);
+  }
+
+  const svg = matrixToSvg(qr);
+  if (format === 'svg') {
+    saveBlob(new Blob([svg], { type: 'image/svg+xml' }), fileName);
+    return { ok: true, fileName };
+  }
+  const pngBlob = await svgToPng(svg, size);
+  saveBlob(pngBlob, fileName);
+  return { ok: true, fileName };
+}
+
+function matrixToSvg(qr: GeneratedQr): string {
+  /* Con il logo `parseDesign` alza la correzione a "high": la matrice va
+     ricostruita con quel livello, altrimenti i moduli coperti non si recuperano. */
+  const design = parseDesign(qr.design);
+  const cells = buildMatrix(qr.content, design);
+  return renderSvg({ cells, size: cells.length, version: 0 }, design, { idPrefix: qr.id });
+}
+
+/** Rasterizza un SVG su canvas: unico modo per ottenere un PNG nel browser. */
+function svgToPng(svg: string, size: number): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const svgBlob = new Blob([svg], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(svgBlob);
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        URL.revokeObjectURL(url);
+        reject(new Error('Canvas non disponibile'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Conversione in PNG non riuscita'));
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Impossibile caricare l’SVG per la conversione'));
+    };
+    img.src = url;
+  });
 }
 
 function slugify(value: string): string {

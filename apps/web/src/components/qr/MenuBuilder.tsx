@@ -537,7 +537,7 @@ export function MenuBuilder({
                     ))}
                   </fieldset>
                   <Button variant="dark" size="md" rounded="input" className="mt-5" loading={builder.downloading === formato} iconLeft={<Download size={15} />}
-                    onClick={() => (isGuest || builder.result?.persisted === false ? setScaricaUpsellOpen(true) : void builder.download(formato))}>
+                    onClick={() => (isGuest ? setScaricaUpsellOpen(true) : void builder.download(formato, 1024, true))}>
                     Scarica QR Code
                   </Button>
                   <p role="status" className="mt-2 min-h-4 text-[12px] text-green-500">{builder.lastDownload && `File pronto: ${builder.lastDownload}`}</p>

@@ -119,7 +119,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
     [type.fields, data],
   );
 
-  const generate = useCallback(async () => {
+  const generate = useCallback(async (opzioni: { salva?: boolean } = {}) => {
     if (missingRequired.length > 0) {
       setStatus('error');
       setError(`Compila i campi obbligatori: ${missingRequired.join(', ')}.`);
@@ -136,6 +136,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
         design,
         mode: (data.mode as 'static' | 'dynamic') ?? 'static',
         name: type.name,
+        salva: opzioni.salva,
       });
       setResult(qr);
       setStatus('success');
@@ -150,8 +151,11 @@ export function useQrBuilder(type: QrTypeDefinition) {
     }
   }, [missingRequired, type.id, type.name, data, design]);
 
+  /** Salva nella dashboard un QR statico generato in locale. */
+  const salva = useCallback(() => generate({ salva: true }), [generate]);
+
   const download = useCallback(
-    async (format: DownloadFormat, size = 1024) => {
+    async (format: DownloadFormat, size = 1024, consentiLocale = false) => {
       setDownloading(format);
       setLastDownload(null);
       const qr = result ?? (await generate());
@@ -163,7 +167,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
         /* `qr.design` è quello della generazione: il file deve seguire invece
          il disegno *corrente*, altrimenti si scarica qualcosa di diverso da
          quello che si vede nell'anteprima. */
-      const res = await downloadQr({ ...qr, design }, format, size);
+      const res = await downloadQr({ ...qr, design }, format, size, { consentiLocale });
         setLastDownload(res.fileName);
       } catch (err) {
         setStatus('error');
@@ -189,6 +193,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
     livePayload,
     missingRequired,
     generate,
+    salva,
     download,
     downloading,
     lastDownload,
