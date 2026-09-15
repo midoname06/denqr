@@ -245,6 +245,27 @@ export const QR_TYPES: QrTypeDefinition[] = [
     ],
   },
   {
+    id: 'menu',
+    slug: 'menu',
+    name: 'Menu',
+    chipLabel: 'Menu',
+    description: 'Menu digitale con sezioni, piatti, prezzi e foto',
+    icon: UtensilsCrossed,
+    color: '#FDB312',
+    category: 'business',
+    tag: 'Ristorazione',
+    dynamic: true,
+    inChipRow: true,
+    fields: [
+      { name: 'venue', label: 'Nome del locale', kind: 'text', placeholder: 'Es. Pizzeria Vesuvio', required: true },
+      /* Sezioni e piatti li gestisce MenuBuilder: qui serve solo il default `[]`. */
+      { name: 'sections', label: 'Sezioni', kind: 'linklist' },
+      /* Pagina ospitata: esiste solo come QR dinamico. Senza questo campo
+         useQrBuilder manda `mode: 'static'` di default e il server lo rifiuta. */
+      SOLO_DINAMICO,
+    ],
+  },
+  {
     id: 'email',
     slug: 'email',
     name: 'Email',
@@ -532,26 +553,6 @@ export const QR_TYPES: QrTypeDefinition[] = [
       /* Nessuna scelta Statico/Dinamico: il file vive sui nostri server
          (serve un id da rileggere), quindi il QR "File" esiste solo in
          versione dinamica — come per vCard e Più Links. */
-      SOLO_DINAMICO,
-    ],
-  },
-  {
-    id: 'menu',
-    slug: 'menu',
-    name: 'Menu',
-    chipLabel: 'Menu',
-    description: 'Menu digitale con sezioni, piatti, prezzi e foto',
-    icon: UtensilsCrossed,
-    color: '#FDB312',
-    category: 'business',
-    tag: 'Ristorazione',
-    dynamic: true,
-    fields: [
-      { name: 'venue', label: 'Nome del locale', kind: 'text', placeholder: 'Es. Pizzeria Vesuvio', required: true },
-      /* Sezioni e piatti li gestisce MenuBuilder: qui serve solo il default `[]`. */
-      { name: 'sections', label: 'Sezioni', kind: 'linklist' },
-      /* Pagina ospitata: esiste solo come QR dinamico. Senza questo campo
-         useQrBuilder manda `mode: 'static'` di default e il server lo rifiuta. */
       SOLO_DINAMICO,
     ],
   },
