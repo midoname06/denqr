@@ -1,10 +1,4 @@
-import {
-  buildMatrix as coreBuildMatrix,
-  encodeQrContent,
-  parseDesign,
-  renderSvg,
-  type Rule,
-} from '@qrv/core';
+import { buildMatrix as coreBuildMatrix, encodeQrContent, type Rule } from '@qrv/core';
 import type { QrDesign } from '@/types/qr';
 import type { SmartRuleDraft } from '@/components/qr/SmartUrlField';
 import { ApiError, REDIRECT_URL, api, apiBlob, saveBlob } from '@/lib/api';
@@ -390,73 +384,10 @@ export async function downloadQr(
     return { ok: true, fileName: serverName ?? fileName };
   }
 
-  if (format === 'pdf' || format === 'eps') {
-    throw new ApiError(
-      'FEATURE_NOT_AVAILABLE',
-      'Accedi per scaricare in PDF ed EPS e salvare i tuoi QR Code.',
-      403,
-    );
-  }
-
-  const svg = matrixToSvg(qr);
-
-  if (format === 'svg') {
-    saveBlob(new Blob([svg], { type: 'image/svg+xml' }), fileName);
-    return { ok: true, fileName };
-  }
-
-  const pngBlob = await svgToPng(svg, size);
-  saveBlob(pngBlob, fileName);
-  return { ok: true, fileName };
-}
-
-function matrixToSvg(qr: GeneratedQr): string {
-  /* La matrice è già quella giusta: l'ha costruita `generateQr` con il
-     contenuto reale. Prima qui si ricostruiva da `data: {}` — cioè da un
-     payload vuoto, con ripiego sulla stringa 'denqr' — quindi il file
-     scaricato conteneva un codice che non portava alla destinazione
-     dell'utente: si scaricava un QR che non funzionava. */
-  const design = parseDesign(qr.design);
-  /* Con il logo `parseDesign` alza la correzione a "high": la matrice va
-     ricostruita con quel livello, altrimenti i moduli coperti non si recuperano. */
-  const cells = buildMatrix(qr.content, design);
-  return renderSvg(
-    { cells, size: cells.length, version: 0 },
-    design,
-    { idPrefix: qr.id },
-  );
-}
-
-/** Rasterizza un SVG su canvas: unico modo per ottenere un PNG nel browser. */
-function svgToPng(svg: string, size: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const svgBlob = new Blob([svg], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(svgBlob);
-
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        URL.revokeObjectURL(url);
-        reject(new Error('Canvas non disponibile'));
-        return;
-      }
-      ctx.drawImage(img, 0, 0, size, size);
-      URL.revokeObjectURL(url);
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error('Conversione in PNG non riuscita'));
-      }, 'image/png');
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('Impossibile caricare l’SVG per la conversione'));
-    };
-    img.src = url;
-  });
+  /* Senza account si crea e si vede l'anteprima, ma il file si scarica solo
+     da registrati: la UI apre l'invito prima di arrivare qui, questo è il
+     paracadute se qualcuno chiama il download da un'altra strada. */
+  throw new ApiError('UNAUTHENTICATED', 'Registrati gratis per scaricare il tuo QR Code.', 401);
 }
 
 function slugify(value: string): string {

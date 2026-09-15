@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
+import { useSession } from '@/hooks/useSession';
+import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -40,6 +42,9 @@ const TEMI: { id: AspettoPagina['theme']; label: string }[] = [
  */
 export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
   const builder = useQrBuilder(type);
+  const { status: sessionStatus } = useSession({ redirect: false });
+  const isGuest = sessionStatus === 'unauthenticated';
+  const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const uid = useId();
   const [passo, setPasso] = useState(0);
   const [formato, setFormato] = useState<DownloadFormat>('png');
@@ -386,7 +391,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                   </fieldset>
                   <Button variant="dark" size="md" rounded="input" className="mt-5"
                     loading={builder.downloading === formato}
-                    iconLeft={<Download size={15} />} onClick={() => void builder.download(formato)}>
+                    iconLeft={<Download size={15} />} onClick={() => (isGuest || builder.result?.persisted === false ? setScaricaUpsellOpen(true) : void builder.download(formato))}>
                     Scarica QR Code
                   </Button>
                   <p role="status" className="mt-2 min-h-4 text-[12px] text-green-500">
@@ -467,6 +472,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
           <Input label="Aperto fino a" type="time" value={testo('hoursTo')} onChange={(e) => set('hoursTo', e.target.value)} />
         </div>
       </Modal>
+      <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
     </>
   );
 }

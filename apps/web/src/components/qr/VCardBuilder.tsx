@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { QrPreview } from './QrPreview';
+import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
 import { QrCustomizer } from './QrCustomizer';
 import type { DownloadFormat } from '@/services/qrService';
 import { BRAND_LOGOS } from '@/mock/brandLogos';
@@ -132,6 +133,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
      significherebbe scrivere nel vCard una riga social senza indirizzo. */
   const [reti, setReti] = useState<string[]>(() => social.map((s) => s.label));
   const [formato, setFormato] = useState<DownloadFormat>('png');
+  const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const [caricando, setCaricando] = useState(false);
   const [erroreFoto, setErroreFoto] = useState<string | null>(null);
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
@@ -597,7 +599,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   className="mt-5"
                   loading={builder.downloading === formato}
                   iconLeft={<Download size={15} />}
-                  onClick={() => void builder.download(formato)}
+                  onClick={() => (sessionStatus === 'unauthenticated' || builder.result?.persisted === false ? setScaricaUpsellOpen(true) : void builder.download(formato))}
                 >
                   Scarica QR Code
                 </Button>
@@ -652,6 +654,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
       </Card>
 
       <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />
+      <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
     </>
   );
 }

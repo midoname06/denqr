@@ -113,6 +113,8 @@ export function QrBuilder({
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const [saveOpen, setSaveOpen] = useState(false);
   const [salvaUpsellOpen, setSalvaUpsellOpen] = useState(false);
+  /** Ospite che preme "Scarica": senza account il file non si scarica. */
+  const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [limiteOpen, setLimiteOpen] = useState(false);
@@ -384,7 +386,7 @@ export function QrBuilder({
                     size="md"
                     rounded="input"
                     iconLeft={<Download size={15} />}
-                    onClick={() => setDownloadOpen(true)}
+                    onClick={() => (isGuest || builder.result?.persisted === false ? setScaricaUpsellOpen(true) : setDownloadOpen(true))}
                   >
                     Scarica QR Code
                   </Button>
@@ -535,9 +537,9 @@ export function QrBuilder({
       >
         {!isAuthenticated ? (
           <Alert tone="info" title="Il tuo QR Code è pronto">
-            Puoi scaricarlo subito. Per ritrovarlo nella dashboard, tracciarne
-            le scansioni e organizzarlo in cartelle, crea un account gratuito:
-            useremo gli stessi dati che hai già inserito qui.
+            Per scaricarlo, ritrovarlo nella dashboard e organizzarlo in
+            cartelle crea un account gratuito: il codice resta qui ad
+            aspettarti, con i dati che hai già inserito.
           </Alert>
         ) : builder.result?.persisted ? (
           <div className="space-y-4">
@@ -566,6 +568,7 @@ export function QrBuilder({
       </Modal>
 
       <SalvaDashboardUpsell open={salvaUpsellOpen} onClose={() => setSalvaUpsellOpen(false)} />
+      <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
 
       <DownloadDialog
         open={downloadOpen}
