@@ -538,19 +538,18 @@ export const QR_TYPES: QrTypeDefinition[] = [
   {
     id: 'menu',
     slug: 'menu',
-    ritirato: true,
     name: 'Menu',
     chipLabel: 'Menu',
-    description: 'Menu digitale per il tuo locale',
+    description: 'Menu digitale con sezioni, piatti, prezzi e foto',
     icon: UtensilsCrossed,
     color: '#FDB312',
     category: 'business',
     tag: 'Ristorazione',
     dynamic: true,
     fields: [
-      { name: 'venue', label: 'Nome del locale', kind: 'text', placeholder: 'Es. Trattoria Roma', required: true },
-      { name: 'file', label: 'Carica il menu (PDF)', kind: 'file', accept: '.pdf' },
-      { name: 'url', label: 'Oppure link al menu online', kind: 'url', placeholder: 'https://…' },
+      { name: 'venue', label: 'Nome del locale', kind: 'text', placeholder: 'Es. Pizzeria Vesuvio', required: true },
+      /* Sezioni e piatti li gestisce MenuBuilder: qui serve solo il default `[]`. */
+      { name: 'sections', label: 'Sezioni', kind: 'linklist' },
       /* Pagina ospitata: esiste solo come QR dinamico. Senza questo campo
          useQrBuilder manda `mode: 'static'` di default e il server lo rifiuta. */
       SOLO_DINAMICO,

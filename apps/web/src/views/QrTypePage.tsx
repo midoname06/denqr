@@ -16,6 +16,7 @@ import {
 import { QrBuilder } from '@/components/qr/QrBuilder';
 import { VCardBuilder } from '@/components/qr/VCardBuilder';
 import { MultiLinkBuilder } from '@/components/qr/MultiLinkBuilder';
+import { MenuBuilder } from '@/components/qr/MenuBuilder';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { SLUG_ALIASES, getQrType } from '@/mock/qrTypes';
 import { getPageContent } from '@/mock/pageContent';
@@ -98,6 +99,9 @@ export function QrTypePage({ slug }: { slug: string }) {
             /* La pagina-link ha un Passo 1 tutto suo: si costruisce una
                pagina, non si compila un campo. */
             <MultiLinkBuilder type={type} />
+          ) : type.id === 'menu' ? (
+            /* Il menu digitale: sezioni e piatti, anteprima del telefono. */
+            <MenuBuilder type={type} />
           ) : (
             <QrBuilder
               type={type}

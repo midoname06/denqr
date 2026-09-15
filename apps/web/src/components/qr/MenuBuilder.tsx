@@ -1,0 +1,734 @@
+'use client';
+
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Download, Image as ImageIcon,
+  Info, LayoutTemplate, Plus, Trash2, Upload, X,
+} from 'lucide-react';
+import {
+  MENU_CURRENCIES, MENU_FONTS, MENU_LAYOUTS, MENU_SHAPES, MENU_TAGS, MENU_TAG_LABEL,
+  type MenuItemData, type MenuLayout, type MenuPageData, type MenuSectionData,
+} from '@qrv/core';
+import type { QrTypeDefinition } from '@/mock/qrTypes';
+import { useQrBuilder } from '@/hooks/useQrBuilder';
+import { useSession } from '@/hooks/useSession';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import { Alert } from '@/components/ui/Alert';
+import { Modal } from '@/components/ui/Modal';
+import { Stepper } from '@/components/ui/Stepper';
+import { Toggle } from '@/components/ui/Toggle';
+import { QrPreview } from './QrPreview';
+import { QrCustomizer } from './QrCustomizer';
+import { MenuPreview } from './MenuPreview';
+import { MENU_TEMPLATES } from './menuTemplates';
+import { DynamicQrUpsell } from './DynamicQrUpsell';
+import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
+import { uploadImmagine } from '@/services/filesService';
+import { changeQrDestination } from '@/services/qrCodesService';
+import { friendlyError } from '@/lib/api';
+import type { DownloadFormat } from '@/services/qrService';
+import { cn } from '@/utils/cn';
+
+const FORMATI: DownloadFormat[] = ['png', 'svg', 'pdf'];
+
+const LAYOUT_LABEL: Record<MenuLayout, { nome: string; nota: string }> = {
+  'testo-tab': { nome: 'Testo con tab', nota: 'Senza foto, tab in alto' },
+  'lista-foto-sezione': { nome: 'Lista con foto di sezione', nota: 'Una foto per sezione' },
+  'card-scorrimento': { nome: 'Card a scorrimento', nota: 'Foto grandi, scorri di lato' },
+  copertine: { nome: 'Copertine di sezione', nota: 'Tocca la copertina, poi i piatti' },
+  'tab-foto-sinistra': { nome: 'Tab con foto a sinistra', nota: 'Il più usato' },
+  griglia: { nome: 'Griglia a 2 colonne', nota: 'Foto quadrate sopra' },
+};
+
+const FONT_LABEL: Record<(typeof MENU_FONTS)[number], string> = {
+  classico: 'Classico', pulito: 'Pulito', morbido: 'Morbido', moderno: 'Moderno', amichevole: 'Amichevole',
+};
+const SHAPE_LABEL: Record<(typeof MENU_SHAPES)[number], string> = { cerchio: 'Cerchio', arrotondato: 'Arrotondato', quadrato: 'Quadrato' };
+
+/** Sfondi pronti: tinte chiare e scure che stanno bene con qualunque accento. */
+const SFONDI = ['#FFFFFF', '#FFFDF7', '#FAF6EF', '#F3F7F2', '#FFF6FA', '#F4F6FB', '#14100E', '#0C1B29', '#1B2A1F', '#2B1A2E'];
+
+const nuovoId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+/**
+ * MenuBuilder — il menu digitale del locale.
+ *
+ * Passo 1: a sinistra il locale e le sezioni con i piatti, al centro il
+ * telefono con la pagina vera (stesso renderer di qr.denqr.com), a destra
+ * layout, aspetto e contatti. Passi 2 e 3 come gli altri builder: disegno
+ * del codice e download. In modalità modifica (`qrId`) il pulsante finale
+ * salva il nuovo menu sul QR già stampato.
+ */
+export function MenuBuilder({
+  type,
+  qrId,
+  datiSalvati,
+  onSalvato,
+}: {
+  type: QrTypeDefinition;
+  qrId?: string;
+  datiSalvati?: Partial<MenuPageData>;
+  onSalvato?: () => void;
+}) {
+  const builder = useQrBuilder(type);
+  const { status: sessionStatus } = useSession({ redirect: false });
+  const isGuest = sessionStatus === 'unauthenticated';
+  const uid = useId();
+  const [passo, setPasso] = useState(0);
+  const [formato, setFormato] = useState<DownloadFormat>('png');
+  const [upsellOpen, setUpsellOpen] = useState(false);
+  const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
+  const [modelli, setModelli] = useState(false);
+  const [caricando, setCaricando] = useState<string | null>(null);
+  const [erroreFoto, setErroreFoto] = useState<string | null>(null);
+  const [sezioneAperta, setSezioneAperta] = useState<string | null>(null);
+  const [salvataggio, setSalvataggio] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
+  const [erroreSalva, setErroreSalva] = useState<string | null>(null);
+  const seminato = useRef(false);
+
+  const modifica = Boolean(qrId);
+
+  /* In modifica si parte dal menu salvato, non dalla bozza della scheda. */
+  useEffect(() => {
+    if (!datiSalvati || seminato.current) return;
+    seminato.current = true;
+    for (const [k, v] of Object.entries(datiSalvati)) builder.setField(k, v);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montaggio
+  }, [datiSalvati]);
+
+  const testo = (k: string) => (typeof builder.data[k] === 'string' ? (builder.data[k] as string) : '');
+  const bool = (k: string, def = false) => (typeof builder.data[k] === 'boolean' ? (builder.data[k] as boolean) : def);
+  const set = (k: string, v: unknown) => builder.setField(k, v);
+
+  const sezioni = (builder.data.sections as MenuSectionData[] | undefined) ?? [];
+  const setSezioni = (v: MenuSectionData[]) => set('sections', v);
+
+  const dati: MenuPageData = useMemo(
+    () => ({
+      venue: testo('venue') || 'Il tuo locale',
+      description: testo('description'),
+      logo: testo('logo'),
+      showLogo: bool('showLogo', true),
+      banner: testo('banner'),
+      currency: testo('currency') || 'EUR',
+      currencyStyle: (testo('currencyStyle') || 'symbol') as 'symbol' | 'code',
+      layout: (testo('layout') || 'tab-foto-sinistra') as MenuLayout,
+      showItemPhotos: bool('showItemPhotos', true),
+      showSectionPhotos: bool('showSectionPhotos', true),
+      sections: sezioni.length > 0 ? sezioni : [{ id: 'esempio', name: 'Prima sezione', items: [{ id: 'e1', name: 'Il primo piatto', price: '9.5', description: 'Aggiungi sezioni e piatti dal pannello a sinistra' }] }],
+      bgType: (testo('bgType') || 'color') as 'color' | 'image',
+      bgColor: testo('bgColor') || '#FFFDF7',
+      bgImage: testo('bgImage'),
+      nameColor: testo('nameColor'),
+      textColor: testo('textColor'),
+      accentColor: testo('accentColor') || '#D62828',
+      pillColor: testo('pillColor'),
+      font: (testo('font') || 'morbido') as MenuPageData['font'],
+      textSize: (testo('textSize') || 'm') as MenuPageData['textSize'],
+      logoShape: (testo('logoShape') || 'cerchio') as MenuPageData['logoShape'],
+      photoShape: (testo('photoShape') || 'arrotondato') as MenuPageData['photoShape'],
+      phone: testo('phone'), whatsapp: testo('whatsapp'), maps: testo('maps'), website: testo('website'),
+      facebook: testo('facebook'), instagram: testo('instagram'), tiktok: testo('tiktok'),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dipende da tutto builder.data
+    [builder.data],
+  );
+
+  /* ---------------------------------------------------------- foto -- */
+  const carica = async (file: File, dove: string, applica: (url: string) => void) => {
+    setErroreFoto(null);
+    setCaricando(dove);
+    try {
+      const salvata = await uploadImmagine(file);
+      applica(salvata.url);
+    } catch (e) {
+      setErroreFoto(friendlyError(e, 'Caricamento non riuscito.'));
+    } finally {
+      setCaricando(null);
+    }
+  };
+
+  /* ------------------------------------------------ sezioni e piatti -- */
+  const aggiornaSezione = (sid: string, patch: Partial<MenuSectionData>) =>
+    setSezioni(sezioni.map((s) => (s.id === sid ? { ...s, ...patch } : s)));
+  const aggiornaPiatto = (sid: string, iid: string, patch: Partial<MenuItemData>) =>
+    setSezioni(sezioni.map((s) => (s.id === sid ? { ...s, items: s.items.map((it) => (it.id === iid ? { ...it, ...patch } : it)) } : s)));
+  const sposta = <T,>(arr: T[], i: number, verso: -1 | 1): T[] => {
+    const j = i + verso;
+    if (i < 0 || j < 0 || j >= arr.length) return arr;
+    const c = [...arr];
+    [c[i], c[j]] = [c[j]!, c[i]!];
+    return c;
+  };
+  const aggiungiSezione = () => {
+    const s: MenuSectionData = { id: nuovoId('s'), name: '', note: '', photo: '', items: [] };
+    setSezioni([...sezioni, s]);
+    setSezioneAperta(s.id!);
+  };
+  const aggiungiPiatto = (sid: string) =>
+    aggiornaSezione(sid, { items: [...(sezioni.find((s) => s.id === sid)?.items ?? []), { id: nuovoId('i'), name: '', price: '', description: '', photo: '', soldOut: false, tags: [] }] });
+
+  const applicaModello = (id: string) => {
+    const t = MENU_TEMPLATES.find((m) => m.id === id);
+    if (!t) return;
+    for (const [k, v] of Object.entries(t.dati)) set(k, v);
+    setModelli(false);
+    setSezioneAperta(null);
+  };
+
+  /* ---------------------------------------------------- genera/salva -- */
+  const generaEAvanza = async () => {
+    if (isGuest) {
+      setUpsellOpen(true);
+      return;
+    }
+    const qr = await builder.generate();
+    if (qr) setPasso(1);
+  };
+
+  const salvaModifiche = async () => {
+    if (!qrId) return;
+    setSalvataggio('loading');
+    setErroreSalva(null);
+    try {
+      const { mode: _m, ...payload } = builder.data as Record<string, unknown>;
+      await changeQrDestination(qrId, payload);
+      setSalvataggio('ok');
+      onSalvato?.();
+    } catch (e) {
+      setSalvataggio('error');
+      setErroreSalva(friendlyError(e, 'Salvataggio non riuscito.'));
+    }
+  };
+
+  const PASSI = modifica
+    ? [{ label: 'Menu', description: 'Sezioni, piatti, aspetto' }]
+    : [
+        { label: 'Menu', description: 'Sezioni, piatti, aspetto' },
+        { label: 'Personalizza', description: 'Disegno del codice' },
+        { label: 'Scarica', description: 'Formato e file' },
+      ];
+
+  const layoutConFoto = dati.layout !== 'testo-tab';
+
+  return (
+    <>
+      <Card padding="none" radius="card" className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
+          <Stepper steps={PASSI} current={passo} onStepClick={modifica ? undefined : setPasso} />
+          {passo === 0 && (
+            <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<LayoutTemplate size={14} />} onClick={() => setModelli(true)}>
+              Menu pronti
+            </Button>
+          )}
+        </div>
+
+        {passo === 0 && (
+          <div className="grid gap-5 p-5 md:p-6 lg:grid-cols-[1fr_320px_1fr] lg:gap-6">
+            {/* ------------------------------ colonna 1: contenuto ------------------------------ */}
+            <div className="space-y-4">
+              <Riquadro titolo="Il tuo locale">
+                <Campo etichetta="Nome del locale" valore={testo('venue')} onChange={(v) => set('venue', v)} placeholder="Es. Pizzeria Vesuvio" />
+                <Campo etichetta="Sottotitolo (facoltativo)" valore={testo('description')} onChange={(v) => set('description', v)} placeholder="Es. Forno a legna dal 1985" />
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <Immagine
+                    etichetta="Logo"
+                    url={testo('logo')}
+                    caricando={caricando === 'logo'}
+                    onFile={(f) => void carica(f, 'logo', (u) => set('logo', u))}
+                    onRimuovi={() => set('logo', '')}
+                  />
+                  <Immagine
+                    etichetta="Banner in alto"
+                    url={testo('banner')}
+                    largo
+                    caricando={caricando === 'banner'}
+                    onFile={(f) => void carica(f, 'banner', (u) => set('banner', u))}
+                    onRimuovi={() => set('banner', '')}
+                  />
+                </div>
+                {erroreFoto && <p className="mt-2 text-[12px] text-red-500">{erroreFoto}</p>}
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="block text-[12.5px] font-semibold text-ink">
+                    Valuta
+                    <select value={testo('currency') || 'EUR'} onChange={(e) => set('currency', e.target.value)}
+                      className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-[12.5px] font-normal outline-none focus:border-indigo-500">
+                      {MENU_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+                    </select>
+                  </label>
+                  <div>
+                    <p className="text-[12.5px] font-semibold text-ink">Prezzi mostrati come</p>
+                    <Segmento
+                      valore={testo('currencyStyle') || 'symbol'}
+                      opzioni={[{ id: 'symbol', label: '€ 9,50' }, { id: 'code', label: 'EUR 9,50' }]}
+                      onChange={(v) => set('currencyStyle', v)}
+                    />
+                  </div>
+                </div>
+              </Riquadro>
+
+              <Riquadro titolo="Sezioni e piatti">
+                {sezioni.length === 0 ? (
+                  <p className="text-[12.5px] text-ink-muted">
+                    Aggiungi la prima sezione (es. Antipasti, Pizze, Bibite) e poi i piatti con i prezzi. Oppure parti da un menu pronto.
+                  </p>
+                ) : (
+                  <ul className="space-y-2.5">
+                    {sezioni.map((s, i) => {
+                      const aperta = sezioneAperta === s.id;
+                      return (
+                        <li key={s.id} className="rounded-input border border-line bg-white">
+                          <div className="flex items-center gap-2 p-2.5">
+                            <button type="button" onClick={() => setSezioneAperta(aperta ? null : s.id!)} aria-expanded={aperta}
+                              className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                              <ChevronDown size={15} className={cn('shrink-0 text-ink-muted transition-transform', aperta && 'rotate-180')} />
+                              <span className="truncate text-[13px] font-semibold text-ink">{s.name || 'Sezione senza nome'}</span>
+                              <span className="shrink-0 text-[11.5px] text-ink-subtle">{s.items.length} {s.items.length === 1 ? 'piatto' : 'piatti'}</span>
+                            </button>
+                            <Frecce
+                              su={i > 0} giu={i < sezioni.length - 1}
+                              onSu={() => setSezioni(sposta(sezioni, i, -1))} onGiu={() => setSezioni(sposta(sezioni, i, 1))}
+                              onRimuovi={() => setSezioni(sezioni.filter((x) => x.id !== s.id))}
+                            />
+                          </div>
+
+                          {aperta && (
+                            <div className="space-y-3 border-t border-line p-3">
+                              <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+                                <div className="space-y-2">
+                                  <input type="text" value={s.name} onChange={(e) => aggiornaSezione(s.id!, { name: e.target.value })}
+                                    placeholder="Nome sezione (es. Antipasti)" aria-label="Nome sezione"
+                                    className="h-9 w-full rounded-input border border-line-strong px-2.5 text-[12.5px] font-semibold outline-none focus:border-indigo-500" />
+                                  <input type="text" value={s.note ?? ''} onChange={(e) => aggiornaSezione(s.id!, { note: e.target.value })}
+                                    placeholder="Nota (es. tutti i piatti con patatine)" aria-label="Nota della sezione"
+                                    className="h-9 w-full rounded-input border border-line-strong px-2.5 text-[12.5px] outline-none focus:border-indigo-500" />
+                                </div>
+                                {layoutConFoto && (
+                                  <FotoMini url={s.photo ?? ''} caricando={caricando === `sec-${s.id}`} etichetta="Foto sezione"
+                                    onFile={(f) => void carica(f, `sec-${s.id}`, (u) => aggiornaSezione(s.id!, { photo: u }))}
+                                    onRimuovi={() => aggiornaSezione(s.id!, { photo: '' })} />
+                                )}
+                              </div>
+
+                              <ul className="space-y-2">
+                                {s.items.map((it, j) => (
+                                  <li key={it.id} className="rounded-input border border-line bg-canvas/50 p-2.5">
+                                    <div className="flex items-start gap-2">
+                                      {layoutConFoto && dati.showItemPhotos && (
+                                        <FotoMini url={it.photo ?? ''} caricando={caricando === `it-${it.id}`} etichetta="Foto piatto" piccola
+                                          onFile={(f) => void carica(f, `it-${it.id}`, (u) => aggiornaPiatto(s.id!, it.id!, { photo: u }))}
+                                          onRimuovi={() => aggiornaPiatto(s.id!, it.id!, { photo: '' })} />
+                                      )}
+                                      <div className="min-w-0 flex-1 space-y-1.5">
+                                        <div className="flex gap-1.5">
+                                          <input type="text" value={it.name} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { name: e.target.value })}
+                                            placeholder="Nome del piatto" aria-label="Nome del piatto"
+                                            className="h-9 min-w-0 flex-1 rounded-input border border-line-strong px-2.5 text-[12.5px] font-semibold outline-none focus:border-indigo-500" />
+                                          <input type="text" inputMode="decimal" value={it.price ?? ''} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { price: e.target.value })}
+                                            placeholder="9,50" aria-label="Prezzo"
+                                            className="h-9 w-20 rounded-input border border-line-strong px-2.5 text-right text-[12.5px] font-semibold outline-none focus:border-indigo-500" />
+                                        </div>
+                                        <input type="text" value={it.description ?? ''} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { description: e.target.value })}
+                                          placeholder="Descrizione breve (facoltativa)" aria-label="Descrizione"
+                                          className="h-9 w-full rounded-input border border-line-strong px-2.5 text-[12.5px] outline-none focus:border-indigo-500" />
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                          <label className="flex cursor-pointer items-center gap-1.5 text-[11.5px] font-semibold text-ink">
+                                            <input type="checkbox" className="size-3.5 accent-red-500" checked={Boolean(it.soldOut)}
+                                              onChange={(e) => aggiornaPiatto(s.id!, it.id!, { soldOut: e.target.checked })} />
+                                            Esaurito
+                                          </label>
+                                          <div className="flex flex-wrap gap-1">
+                                            {MENU_TAGS.map((t) => {
+                                              const on = (it.tags ?? []).includes(t);
+                                              return (
+                                                <button key={t} type="button" aria-pressed={on}
+                                                  onClick={() => aggiornaPiatto(s.id!, it.id!, { tags: on ? (it.tags ?? []).filter((x) => x !== t) : [...(it.tags ?? []), t].slice(-4) })}
+                                                  className={cn('rounded-pill border px-2 py-0.5 text-[10.5px] font-semibold transition-colors',
+                                                    on ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500' : 'border-line bg-white text-ink-muted hover:text-ink')}>
+                                                  {MENU_TAG_LABEL[t]}
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <Frecce su={j > 0} giu={j < s.items.length - 1} verticale
+                                        onSu={() => aggiornaSezione(s.id!, { items: sposta(s.items, j, -1) })}
+                                        onGiu={() => aggiornaSezione(s.id!, { items: sposta(s.items, j, 1) })}
+                                        onRimuovi={() => aggiornaSezione(s.id!, { items: s.items.filter((x) => x.id !== it.id) })} />
+                                    </div>
+                                  </li>
+                                ))}
+                              </ul>
+                              <button type="button" onClick={() => aggiungiPiatto(s.id!)}
+                                className="flex items-center gap-1.5 text-[12.5px] font-bold text-indigo-500 hover:underline">
+                                <Plus size={14} /> Aggiungi piatto
+                              </button>
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <Button variant="outline" size="sm" rounded="input" uppercase={false} className="mt-3" iconLeft={<Plus size={14} />} onClick={aggiungiSezione}>
+                  Aggiungi sezione
+                </Button>
+              </Riquadro>
+            </div>
+
+            {/* ------------------------------ colonna 2: anteprima ------------------------------ */}
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <MenuPreview dati={dati} />
+              <p className="mt-3 text-center text-[12px] text-ink-subtle">Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.</p>
+            </div>
+
+            {/* ------------------------------ colonna 3: aspetto ------------------------------ */}
+            <div className="space-y-4">
+              <Riquadro titolo="Layout">
+                <ul className="grid grid-cols-2 gap-2">
+                  {MENU_LAYOUTS.map((l) => (
+                    <li key={l}>
+                      <button type="button" onClick={() => set('layout', l)} aria-pressed={dati.layout === l}
+                        className={cn('flex w-full flex-col items-start gap-1 rounded-input border p-2.5 text-left transition-all',
+                          dati.layout === l ? 'border-indigo-500 bg-indigo-100/40' : 'border-line bg-white hover:border-ink-subtle')}>
+                        <MiniLayout id={l} />
+                        <span className="text-[11.5px] font-bold text-ink">{LAYOUT_LABEL[l].nome}</span>
+                        <span className="text-[10.5px] text-ink-muted">{LAYOUT_LABEL[l].nota}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {layoutConFoto && (
+                  <div className="mt-3 space-y-2">
+                    <Toggle tone="indigo" checked={dati.showItemPhotos ?? true} onChange={(v) => set('showItemPhotos', v)} label="Foto dei piatti" />
+                    <Toggle tone="indigo" checked={dati.showSectionPhotos ?? true} onChange={(v) => set('showSectionPhotos', v)} label="Foto delle sezioni" />
+                  </div>
+                )}
+              </Riquadro>
+
+              <Riquadro titolo="Aspetto">
+                <p className="text-[12.5px] font-semibold text-ink">Sfondo</p>
+                <Segmento valore={dati.bgType ?? 'color'} opzioni={[{ id: 'color', label: 'Colore' }, { id: 'image', label: 'Immagine' }]} onChange={(v) => set('bgType', v)} />
+                {dati.bgType === 'image' ? (
+                  <div className="mt-2">
+                    <Immagine etichetta="Immagine di sfondo" url={testo('bgImage')} largo caricando={caricando === 'bg'}
+                      onFile={(f) => void carica(f, 'bg', (u) => set('bgImage', u))} onRimuovi={() => set('bgImage', '')} />
+                  </div>
+                ) : (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {SFONDI.map((c) => (
+                      <button key={c} type="button" title={c} aria-label={`Sfondo ${c}`} onClick={() => set('bgColor', c)}
+                        className={cn('size-7 rounded-pill border-2 transition-transform hover:scale-110', dati.bgColor?.toUpperCase() === c ? 'border-indigo-500' : 'border-line-strong')}
+                        style={{ background: c }} />
+                    ))}
+                    <Colore valore={dati.bgColor || '#FFFDF7'} onChange={(v) => set('bgColor', v)} compatto />
+                  </div>
+                )}
+
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  <ColoreEtichetta etichetta="Accento (titoli e prezzi)" valore={dati.accentColor || '#D62828'} onChange={(v) => set('accentColor', v)} />
+                  <ColoreEtichetta etichetta="Tab attivo" valore={dati.pillColor || dati.accentColor || '#D62828'} onChange={(v) => set('pillColor', v)} />
+                  <ColoreEtichetta etichetta="Nome del locale" valore={dati.nameColor || '#1C1917'} onChange={(v) => set('nameColor', v)} />
+                  <ColoreEtichetta etichetta="Testo dei piatti" valore={dati.textColor || '#1C1917'} onChange={(v) => set('textColor', v)} />
+                </div>
+                <button type="button" onClick={() => { set('nameColor', ''); set('textColor', ''); set('pillColor', ''); }}
+                  className="mt-1.5 text-[11.5px] font-semibold text-ink-muted hover:text-ink">
+                  Colori del testo automatici
+                </button>
+
+                <p className="mt-4 text-[12.5px] font-semibold text-ink">Carattere</p>
+                <Segmento valore={dati.font ?? 'morbido'} opzioni={MENU_FONTS.map((f) => ({ id: f, label: FONT_LABEL[f] }))} onChange={(v) => set('font', v)} />
+                <p className="mt-3 text-[12.5px] font-semibold text-ink">Dimensione testo</p>
+                <Segmento valore={dati.textSize ?? 'm'} opzioni={[{ id: 's', label: 'Piccolo' }, { id: 'm', label: 'Medio' }, { id: 'l', label: 'Grande' }]} onChange={(v) => set('textSize', v)} />
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <p className="text-[12.5px] font-semibold text-ink">Forma del logo</p>
+                    <Segmento valore={dati.logoShape ?? 'cerchio'} opzioni={MENU_SHAPES.map((s) => ({ id: s, label: SHAPE_LABEL[s] }))} onChange={(v) => set('logoShape', v)} />
+                  </div>
+                  <div>
+                    <p className="text-[12.5px] font-semibold text-ink">Forma delle foto</p>
+                    <Segmento valore={dati.photoShape ?? 'arrotondato'} opzioni={MENU_SHAPES.map((s) => ({ id: s, label: SHAPE_LABEL[s] }))} onChange={(v) => set('photoShape', v)} />
+                  </div>
+                </div>
+                <Toggle tone="indigo" className="mt-3" checked={dati.showLogo ?? true} onChange={(v) => set('showLogo', v)} label="Mostra il logo" />
+              </Riquadro>
+
+              <Riquadro titolo="Contatti e social">
+                <p className="mb-2 text-[12px] text-ink-muted">Compaiono come icone in alto a destra. Solo quelli compilati.</p>
+                <Campo etichetta="Telefono" valore={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 …" tipo="tel" />
+                <Campo etichetta="WhatsApp" valore={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 …" tipo="tel" />
+                <Campo etichetta="Posizione (link Google Maps)" valore={testo('maps')} onChange={(v) => set('maps', v)} placeholder="https://maps.app.goo.gl/…" tipo="url" />
+                <Campo etichetta="Sito web" valore={testo('website')} onChange={(v) => set('website', v)} placeholder="https://…" tipo="url" />
+                <Campo etichetta="Instagram" valore={testo('instagram')} onChange={(v) => set('instagram', v)} placeholder="@nomelocale" />
+                <Campo etichetta="Facebook" valore={testo('facebook')} onChange={(v) => set('facebook', v)} placeholder="nomepagina o link" />
+                <Campo etichetta="TikTok" valore={testo('tiktok')} onChange={(v) => set('tiktok', v)} placeholder="@nomelocale" />
+              </Riquadro>
+            </div>
+          </div>
+        )}
+
+        {passo > 0 && (
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
+            <div className="p-5 md:p-6">
+              {passo === 1 && (
+                <>
+                  <h2 className="text-[17px] font-bold text-ink">Personalizza il tuo QR Code</h2>
+                  <div className="mt-6">
+                    <QrCustomizer design={builder.design} onChange={builder.updateDesign} layout="tabs" title={null} />
+                  </div>
+                  <Navigazione indietro={() => setPasso(0)} avanti={() => setPasso(2)} etichetta="Vai al download" />
+                </>
+              )}
+              {passo === 2 && (
+                <>
+                  <h2 className="text-[17px] font-bold text-ink">Scarica il tuo QR Code</h2>
+                  {builder.result?.shortUrl && (
+                    <p className="mt-4 rounded-input bg-canvas px-3.5 py-2.5 text-[12.5px] text-ink-muted">
+                      Link del menu: <span className="font-semibold text-ink">{builder.result.shortUrl}</span>
+                    </p>
+                  )}
+                  <fieldset className="mt-5 flex flex-wrap items-center gap-4">
+                    <legend className="sr-only">Formato</legend>
+                    {FORMATI.map((f) => (
+                      <label key={f} className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-semibold text-ink uppercase">
+                        <input type="radio" name={`${uid}-fmt`} checked={formato === f} onChange={() => setFormato(f)} className="size-4 accent-indigo-500" />
+                        {f}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <Button variant="dark" size="md" rounded="input" className="mt-5" loading={builder.downloading === formato} iconLeft={<Download size={15} />}
+                    onClick={() => (isGuest || builder.result?.persisted === false ? setScaricaUpsellOpen(true) : void builder.download(formato))}>
+                    Scarica QR Code
+                  </Button>
+                  <p role="status" className="mt-2 min-h-4 text-[12px] text-green-500">{builder.lastDownload && `File pronto: ${builder.lastDownload}`}</p>
+                  <p className="mt-4 text-[12.5px] text-ink-muted">
+                    Il menu lo cambi quando vuoi dalla dashboard: il QR stampato resta valido.
+                  </p>
+                  <Navigazione indietro={() => setPasso(1)} />
+                </>
+              )}
+            </div>
+            <div className="border-t border-line p-5 lg:border-t-0 md:p-6">
+              <div className="lg:sticky lg:top-24">
+                <h2 className="text-center text-[15px] font-bold tracking-[0.02em] text-ink uppercase">Anteprima</h2>
+                <div className="mt-6 flex justify-center">
+                  <QrPreview payload={builder.result?.content ?? builder.livePayload} design={builder.design} size={200} loading={builder.status === 'loading'} />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {passo === 0 && (
+          <div className="border-t border-line px-5 py-4 md:px-6">
+            {builder.status === 'error' && builder.error && <Alert tone="error" className="mb-4">{builder.error}</Alert>}
+            {erroreSalva && <Alert tone="error" className="mb-4">{erroreSalva}</Alert>}
+            <div className="flex flex-wrap items-center gap-3">
+              {modifica ? (
+                <>
+                  <Button variant="primary" size="md" loading={salvataggio === 'loading'} onClick={() => void salvaModifiche()} iconRight={<Check size={15} strokeWidth={2.5} />}>
+                    Salva le modifiche
+                  </Button>
+                  {salvataggio === 'ok' && (
+                    <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500"><Check size={15} strokeWidth={3} /> Menu aggiornato: chi scansiona vede già la nuova versione</span>
+                  )}
+                </>
+              ) : (
+                <>
+                  <Button variant="primary" size="md" loading={builder.status === 'loading'} onClick={() => void generaEAvanza()} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>
+                    Genera il QR del menu
+                  </Button>
+                  {builder.status === 'success' ? (
+                    <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500"><Check size={15} strokeWidth={3} /> QR Code generato</span>
+                  ) : (
+                    <p className="flex items-start gap-1.5 text-[12.5px] leading-snug text-ink-muted">
+                      <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
+                      Il menu è un QR dinamico: cambi prezzi e piatti quando vuoi, senza ristampare il codice.
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </Card>
+
+      <Modal open={modelli} onClose={() => setModelli(false)} title="Menu pronti" description="Applica un modello e poi cambia quello che vuoi. Sostituisce sezioni e aspetto attuali." size="lg">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {MENU_TEMPLATES.map((t) => (
+            <li key={t.id}>
+              <button type="button" onClick={() => applicaModello(t.id)}
+                className="flex w-full items-start gap-3 rounded-input border border-line bg-white p-3 text-left transition-all hover:border-ink-subtle hover:shadow-card">
+                <span className="mt-0.5 size-8 shrink-0 rounded-input" style={{ background: t.colore }} aria-hidden />
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-bold text-ink">{t.nome}</span>
+                  <span className="block text-[11.5px] text-ink-muted">{t.descrizione}</span>
+                  <span className="mt-1 block text-[11px] text-ink-subtle">{t.dati.sections.length} sezioni · {t.dati.sections.reduce((a, s) => a + s.items.length, 0)} piatti</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Modal>
+
+      <DynamicQrUpsell open={upsellOpen} onClose={() => setUpsellOpen(false)} motivo="tipo" />
+      <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
+    </>
+  );
+}
+
+/* ------------------------------------------------------------- pezzi -- */
+
+function Riquadro({ titolo, children }: { titolo: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-card border border-line bg-canvas/40 p-4">
+      <p className="mb-3 text-[12px] font-bold tracking-[0.04em] text-ink uppercase">{titolo}</p>
+      {children}
+    </div>
+  );
+}
+
+function Campo({ etichetta, valore, onChange, placeholder, tipo = 'text' }: { etichetta: string; valore: string; onChange: (v: string) => void; placeholder?: string; tipo?: string }) {
+  return (
+    <label className="mt-2.5 block first:mt-0">
+      <span className="text-[12.5px] font-semibold text-ink">{etichetta}</span>
+      <input type={tipo} value={valore} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+        className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-3 text-[12.5px] outline-none placeholder:text-ink-subtle focus:border-indigo-500" />
+    </label>
+  );
+}
+
+function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id: string; label: string }[]; onChange: (v: string) => void }) {
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1">
+      {opzioni.map((o) => (
+        <button key={o.id} type="button" aria-pressed={valore === o.id} onClick={() => onChange(o.id)}
+          className={cn('rounded-pill border px-2.5 py-1 text-[11.5px] font-semibold transition-colors',
+            valore === o.id ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-muted hover:text-ink')}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Frecce({ su, giu, verticale, onSu, onGiu, onRimuovi }: { su: boolean; giu: boolean; verticale?: boolean; onSu: () => void; onGiu: () => void; onRimuovi: () => void }) {
+  return (
+    <div className={cn('flex shrink-0 items-center gap-0.5', verticale && 'flex-col')}>
+      <button type="button" aria-label="Sposta su" disabled={!su} onClick={onSu} className="rounded p-1 text-ink-muted hover:text-ink disabled:opacity-30"><ChevronUp size={14} /></button>
+      <button type="button" aria-label="Sposta giù" disabled={!giu} onClick={onGiu} className="rounded p-1 text-ink-muted hover:text-ink disabled:opacity-30"><ChevronDown size={14} /></button>
+      <button type="button" aria-label="Rimuovi" onClick={onRimuovi} className="rounded p-1 text-ink-muted hover:text-red-500"><X size={14} /></button>
+    </div>
+  );
+}
+
+function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { etichetta: string; url: string; largo?: boolean; caricando: boolean; onFile: (f: File) => void; onRimuovi: () => void }) {
+  return (
+    <div>
+      <p className="text-[12.5px] font-semibold text-ink">{etichetta}</p>
+      <div className="mt-1 flex items-center gap-2">
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- immagine caricata
+          <img src={url} alt="" aria-hidden className={cn('shrink-0 rounded-input object-cover', largo ? 'h-10 w-20' : 'size-10')} />
+        ) : (
+          <span className={cn('flex shrink-0 items-center justify-center rounded-input border border-dashed border-line-strong text-ink-subtle', largo ? 'h-10 w-20' : 'size-10')}>
+            <ImageIcon size={16} aria-hidden />
+          </span>
+        )}
+        <label className={cn('flex h-8 cursor-pointer items-center justify-center rounded-pill bg-yellow-500 px-3 text-[11.5px] font-bold tracking-[0.04em] text-navy-900 uppercase transition-colors hover:bg-yellow-400', caricando && 'pointer-events-none opacity-60')}>
+          {caricando ? '…' : url ? 'Cambia' : 'Carica'}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
+        </label>
+        {url && (
+          <button type="button" onClick={onRimuovi} aria-label={`Rimuovi ${etichetta}`} className="rounded p-1 text-ink-muted hover:text-red-500"><Trash2 size={14} /></button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function FotoMini({ url, caricando, etichetta, piccola, onFile, onRimuovi }: { url: string; caricando: boolean; etichetta: string; piccola?: boolean; onFile: (f: File) => void; onRimuovi: () => void }) {
+  const dim = piccola ? 'size-[68px]' : 'size-[86px]';
+  return (
+    <div className="relative shrink-0">
+      <label title={etichetta} className={cn('flex cursor-pointer items-center justify-center overflow-hidden rounded-input border border-dashed border-line-strong bg-white text-ink-subtle', dim, caricando && 'pointer-events-none opacity-60')}>
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- immagine caricata
+          <img src={url} alt="" aria-hidden className="size-full object-cover" />
+        ) : (
+          <span className="flex flex-col items-center gap-0.5 text-[9.5px] font-semibold"><Upload size={14} aria-hidden />Foto</span>
+        )}
+        <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
+      </label>
+      {url && (
+        <button type="button" onClick={onRimuovi} aria-label="Rimuovi foto"
+          className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-pill bg-navy-900 text-white shadow-card"><X size={11} /></button>
+      )}
+    </div>
+  );
+}
+
+function Colore({ valore, onChange, compatto }: { valore: string; onChange: (v: string) => void; compatto?: boolean }) {
+  if (compatto) {
+    return (
+      <label className="flex size-7 cursor-pointer items-center justify-center rounded-pill border-2 border-dashed border-line-strong text-[13px] font-bold text-ink-muted" title="Colore personalizzato">
+        +<input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
+      </label>
+    );
+  }
+  return (
+    <div className="flex items-center gap-2.5 rounded-input border border-line-strong bg-white px-3 py-2">
+      <label className="size-6 shrink-0 cursor-pointer rounded-[4px] border border-line-strong" style={{ background: valore }}>
+        <input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
+      </label>
+      <input type="text" value={valore} onChange={(e) => onChange(e.target.value)} spellCheck={false} aria-label="Colore in esadecimale"
+        className="w-full min-w-0 border-0 bg-transparent text-[12.5px] font-medium text-ink outline-none" />
+    </div>
+  );
+}
+
+function ColoreEtichetta({ etichetta, valore, onChange }: { etichetta: string; valore: string; onChange: (v: string) => void }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 rounded-input border border-line bg-white px-2.5 py-2">
+      <span className="size-6 shrink-0 rounded-[4px] border border-line-strong" style={{ background: valore }} />
+      <span className="text-[11.5px] font-semibold text-ink">{etichetta}</span>
+      <input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
+    </label>
+  );
+}
+
+/** Miniatura schematica di un layout. */
+function MiniLayout({ id }: { id: MenuLayout }) {
+  const b = 'rounded-[2px] bg-ink-subtle/50';
+  const f = 'rounded-[2px] bg-indigo-500/40';
+  switch (id) {
+    case 'testo-tab':
+      return <span className="grid w-full gap-1"><span className="flex gap-1"><span className={cn(b, 'h-1.5 w-5')} /><span className={cn(b, 'h-1.5 w-4 opacity-40')} /></span><span className={cn(b, 'h-1 w-10')} /><span className={cn(b, 'h-1 w-8')} /><span className={cn(b, 'h-1 w-9')} /></span>;
+    case 'lista-foto-sezione':
+      return <span className="flex w-full gap-1.5"><span className="grid flex-1 gap-1"><span className={cn(b, 'h-1 w-8')} /><span className={cn(b, 'h-1 w-6')} /><span className={cn(b, 'h-1 w-7')} /></span><span className={cn(f, 'size-6')} /></span>;
+    case 'card-scorrimento':
+      return <span className="flex w-full gap-1">{[0, 1, 2].map((i) => <span key={i} className={cn(f, 'h-7 w-6 shrink-0')} />)}</span>;
+    case 'copertine':
+      return <span className="grid w-full gap-1"><span className={cn(f, 'h-3 w-full')} /><span className={cn(f, 'h-3 w-full')} /></span>;
+    case 'tab-foto-sinistra':
+      return <span className="grid w-full gap-1"><span className="flex gap-1"><span className={cn(b, 'h-1.5 w-5')} /><span className={cn(b, 'h-1.5 w-4 opacity-40')} /></span>{[0, 1].map((i) => <span key={i} className="flex gap-1"><span className={cn(f, 'size-3')} /><span className="grid flex-1 gap-0.5"><span className={cn(b, 'h-1 w-8')} /><span className={cn(b, 'h-1 w-5')} /></span></span>)}</span>;
+    case 'griglia':
+    default:
+      return <span className="grid w-full grid-cols-2 gap-1">{[0, 1, 2, 3].map((i) => <span key={i} className={cn(f, 'h-4 w-full')} />)}</span>;
+  }
+}
+
+function Navigazione({ indietro, avanti, etichetta = 'Avanti' }: { indietro: () => void; avanti?: () => void; etichetta?: string }) {
+  return (
+    <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+      <Button variant="outline" size="md" rounded="input" uppercase={false} onClick={indietro} iconLeft={<ArrowLeft size={15} strokeWidth={2.5} />}>Indietro</Button>
+      {avanti && (
+        <Button variant="primary" size="md" onClick={avanti} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>{etichetta}</Button>
+      )}
+    </div>
+  );
+}

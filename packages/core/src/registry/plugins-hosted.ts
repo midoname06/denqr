@@ -38,6 +38,10 @@ const aspettoPagina = {
   bgColor: hexColor.optional().default(''),
   bgColor2: hexColor.optional().default(''),
   bgImageFileId: z.string().trim().optional().default(''),
+  /* Il builder manda URL assoluti (`logo`, `bgImage`): senza questi campi
+     lo schema li scartava e la pagina usciva senza logo e senza sfondo. */
+  logo: z.string().trim().max(500).optional().default(''),
+  bgImage: z.string().trim().max(500).optional().default(''),
   /** Nasconde l'avatar anche quando un logo è stato caricato. */
   noLogo: z.boolean().optional().default(false),
 };
@@ -148,6 +152,47 @@ export const audioPlugin = fileLike('mp3', 'mp3', 'MP3', 'audio');
 
 /* ------------------------------------------------------------------- Menu -- */
 
+/* ------------------------------------------------------------------ Menu -- */
+
+export const MENU_LAYOUTS = [
+  'testo-tab',
+  'lista-foto-sezione',
+  'card-scorrimento',
+  'copertine',
+  'tab-foto-sinistra',
+  'griglia',
+] as const;
+export type MenuLayout = (typeof MENU_LAYOUTS)[number];
+
+export const MENU_FONTS = ['classico', 'pulito', 'morbido', 'moderno', 'amichevole'] as const;
+export const MENU_SHAPES = ['cerchio', 'arrotondato', 'quadrato'] as const;
+/** Etichette dei piatti: chiavi corte, testo deciso dal renderer. */
+export const MENU_TAGS = ['veg', 'vegano', 'senza-glutine', 'piccante', 'novita', 'consigliato'] as const;
+
+const menuItem = z.object({
+  id: z.string().trim().max(40).optional().default(''),
+  name: z.string().trim().min(1, 'Scrivi il nome del piatto').max(120),
+  /** Prezzo come testo ("9,50", "9.50", "da 12"): il renderer aggiunge la valuta. */
+  price: z.string().trim().max(24).optional().default(''),
+  description: z.string().trim().max(240).optional().default(''),
+  photo: z.string().trim().max(500).optional().default(''),
+  soldOut: z.boolean().optional().default(false),
+  tags: z.array(z.enum(MENU_TAGS)).max(4).optional().default([]),
+});
+
+const menuSection = z.object({
+  id: z.string().trim().max(40).optional().default(''),
+  name: z.string().trim().min(1, 'Scrivi il nome della sezione').max(80),
+  note: z.string().trim().max(160).optional().default(''),
+  photo: z.string().trim().max(500).optional().default(''),
+  items: z.array(menuItem).max(150),
+});
+
+/**
+ * Menu digitale: sezioni e piatti, aspetto, contatti. `photo`, `logo` e
+ * `banner` sono URL assoluti (file già caricati) o id di file. I campi
+ * `fileId`/`url` restano per i QR "Menu" della prima versione (PDF o link).
+ */
 export const menuPlugin: AnyQrTypePlugin = {
   id: 'menu',
   slug: 'menu',
@@ -159,30 +204,42 @@ export const menuPlugin: AnyQrTypePlugin = {
     .object({
       venue: z.string().trim().min(1, 'Inserisci il nome del locale').max(120),
       description: z.string().trim().max(300).optional().default(''),
+      logo: z.string().trim().max(500).optional().default(''),
+      showLogo: z.boolean().optional().default(true),
+      banner: z.string().trim().max(500).optional().default(''),
+      currency: z.string().trim().max(8).optional().default('EUR'),
+      currencyStyle: z.enum(['symbol', 'code']).optional().default('symbol').catch('symbol'),
+      layout: z.enum(MENU_LAYOUTS).optional().default('tab-foto-sinistra').catch('tab-foto-sinistra'),
+      showItemPhotos: z.boolean().optional().default(true),
+      showSectionPhotos: z.boolean().optional().default(true),
+      sections: z.array(menuSection).max(40).optional().default([]),
+      /* Aspetto */
+      bgType: z.enum(['color', 'image']).optional().default('color').catch('color'),
+      bgColor: hexColor.optional().default(''),
+      bgImage: z.string().trim().max(500).optional().default(''),
+      nameColor: hexColor.optional().default(''),
+      textColor: hexColor.optional().default(''),
+      accentColor: hexColor.optional().default(''),
+      pillColor: hexColor.optional().default(''),
+      font: z.enum(MENU_FONTS).optional().default('morbido').catch('morbido'),
+      textSize: z.enum(['s', 'm', 'l']).optional().default('m').catch('m'),
+      logoShape: z.enum(MENU_SHAPES).optional().default('cerchio').catch('cerchio'),
+      photoShape: z.enum(MENU_SHAPES).optional().default('arrotondato').catch('arrotondato'),
+      /* Contatti: solo quelli compilati compaiono in alto a destra. */
+      phone: z.string().trim().max(40).optional().default(''),
+      whatsapp: z.string().trim().max(40).optional().default(''),
+      maps: z.string().trim().max(500).optional().default(''),
+      website: z.string().trim().max(300).optional().default(''),
+      facebook: z.string().trim().max(300).optional().default(''),
+      instagram: z.string().trim().max(300).optional().default(''),
+      tiktok: z.string().trim().max(300).optional().default(''),
+      /* Prima versione del tipo Menu: PDF caricato o link esterno. */
       fileId: z.string().trim().optional().default(''),
       url: z.string().trim().optional().default(''),
-      sections: z
-        .array(
-          z.object({
-            name: z.string().trim().min(1).max(80),
-            items: z
-              .array(
-                z.object({
-                  name: z.string().trim().min(1).max(120),
-                  description: z.string().trim().max(200).optional().default(''),
-                  price: z.string().trim().max(20).optional().default(''),
-                }),
-              )
-              .max(100),
-          }),
-        )
-        .max(20)
-        .optional()
-        .default([]),
     })
-    .refine((d) => d.fileId || d.url || (d.sections?.length ?? 0) > 0, {
-      message: 'Carica un PDF, indica un link oppure compila almeno una sezione',
-      path: ['fileId'],
+    .refine((d) => d.fileId || d.url || d.sections.length > 0, {
+      message: 'Aggiungi almeno una sezione con un piatto',
+      path: ['sections'],
     }),
   encodeStatic: null,
   resolveDestination: (d) => (d.url ? normalizeUrl(d.url) : null),

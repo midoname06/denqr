@@ -12,3 +12,4 @@ coverage
 /infra/data
 /apps/api/uploads
 .scratch
+.mcp.json

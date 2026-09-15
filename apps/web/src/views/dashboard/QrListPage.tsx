@@ -592,6 +592,18 @@ export function QrListPage() {
                             Modifica link
                           </Button>
                         )}
+                        {row.mode === 'dynamic' && row.backendType === 'menu' && (
+                          <ButtonLink
+                            to={`/dashboard/menu/${row.id}`}
+                            variant="outline"
+                            size="sm"
+                            rounded="input"
+                            uppercase={false}
+                            iconLeft={<Pencil size={14} />}
+                          >
+                            Modifica menu
+                          </ButtonLink>
+                        )}
                         {row.mode === 'dynamic' && row.status !== 'expired' && (
                           <Button
                             variant="outline"

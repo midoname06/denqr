@@ -81,6 +81,12 @@ function mapRecord(item: ApiQrListItem): QrCodeRecord {
   };
 }
 
+/** Un singolo QR con payload completo (serve per modificare menu e pagine ospitate). */
+export async function getQrCode(id: string): Promise<QrCodeRecord> {
+  const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}`);
+  return mapRecord(res.qr);
+}
+
 export async function listQrCodes(query: QrListQuery = {}): Promise<QrCodeRecord[]> {
   const res = await api<{ items: ApiQrListItem[] }>('/api/v1/qr', {
     query: {

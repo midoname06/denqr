@@ -4,6 +4,7 @@ import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
 import { eventPage } from './event.js';
 import { filePage } from './file.js';
+import { menuPage } from './menu.js';
 import { multilinkPage } from './multilink.js';
 import { esc, fileUrl, firma, hostedShell, hrefSicuro } from './shared.js';
 import { vcardPage } from './vcard.js';
@@ -47,6 +48,11 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
     case 'linkinbio':
       return { html: multilinkPage(normalizzaMultilink(d)) };
 
+    case 'menu':
+      /* Prima versione del tipo: solo un PDF caricato → pagina del file. */
+      if (!(d.sections?.length > 0) && d.fileId) return { html: filePage({ ...d, kind: 'pdf', title: d.venue } as any) };
+      return { html: menuPage(d as any) };
+
     case 'file':
     case 'pdf':
     case 'image':
@@ -76,7 +82,7 @@ function normalizzaMultilink(d: Record<string, any>) {
   return {
     title: d.title ?? '',
     subtitle: d.subtitle ?? '',
-    logoFileId: d.logoFileId ?? d.avatarFileId ?? '',
+    logoFileId: d.logoFileId || d.logo || d.avatarFileId || '',
     theme: (['pieno', 'contorno', 'griglia', 'compatto'] as const).includes(d.theme) ? d.theme : 'pieno',
     links: Array.isArray(d.links) ? d.links : [],
     heading: d.heading ?? '',
@@ -86,7 +92,7 @@ function normalizzaMultilink(d: Record<string, any>) {
     bgType: d.bgType ?? 'solid',
     bgColor: d.bgColor ?? '',
     bgColor2: d.bgColor2 ?? '',
-    bgImageFileId: d.bgImageFileId ?? '',
+    bgImageFileId: d.bgImageFileId || d.bgImage || '',
     noLogo: Boolean(d.noLogo),
     videoUrl: d.videoUrl ?? '',
     metaTitle: d.metaTitle ?? '',

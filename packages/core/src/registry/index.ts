@@ -30,6 +30,7 @@ import {
 
 export * from './types.js';
 export * from './helpers.js';
+export { MENU_LAYOUTS, MENU_FONTS, MENU_SHAPES, MENU_TAGS, type MenuLayout } from './plugins-hosted.js';
 
 /** Tutti i tipi supportati dalla piattaforma. */
 export const QR_TYPES: AnyQrTypePlugin[] = [

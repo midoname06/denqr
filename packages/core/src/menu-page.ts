@@ -1,0 +1,402 @@
+import type { MenuLayout } from './registry/plugins-hosted.js';
+
+/**
+ * Menu digitale: lo stesso HTML per la pagina servita da `qr.denqr.com` e
+ * per l'anteprima nel builder (iframe). Una sola implementazione, così
+ * quello che il ristoratore vede mentre compila è esattamente quello che il
+ * cliente apre inquadrando il codice.
+ *
+ * Nessuna dipendenza: stringhe, CSS inline, uno script minimo per i tab e
+ * le copertine. Deve aprirsi in un istante anche su una rete mobile scarsa.
+ */
+
+export interface MenuItemData {
+  id?: string;
+  name: string;
+  price?: string;
+  description?: string;
+  photo?: string;
+  soldOut?: boolean;
+  tags?: string[];
+}
+
+export interface MenuSectionData {
+  id?: string;
+  name: string;
+  note?: string;
+  photo?: string;
+  items: MenuItemData[];
+}
+
+export interface MenuPageData {
+  venue: string;
+  description?: string;
+  logo?: string;
+  showLogo?: boolean;
+  banner?: string;
+  currency?: string;
+  currencyStyle?: 'symbol' | 'code';
+  layout?: MenuLayout;
+  showItemPhotos?: boolean;
+  showSectionPhotos?: boolean;
+  sections: MenuSectionData[];
+  bgType?: 'color' | 'image';
+  bgColor?: string;
+  bgImage?: string;
+  nameColor?: string;
+  textColor?: string;
+  accentColor?: string;
+  pillColor?: string;
+  font?: 'classico' | 'pulito' | 'morbido' | 'moderno' | 'amichevole';
+  textSize?: 's' | 'm' | 'l';
+  logoShape?: 'cerchio' | 'arrotondato' | 'quadrato';
+  photoShape?: 'cerchio' | 'arrotondato' | 'quadrato';
+  phone?: string;
+  whatsapp?: string;
+  maps?: string;
+  website?: string;
+  facebook?: string;
+  instagram?: string;
+  tiktok?: string;
+}
+
+export interface MenuRenderOptions {
+  /** Trasforma `photo`/`logo`/`banner` (URL o id file) in un URL assoluto. */
+  imageUrl: (value: string) => string;
+  /** Firma "Creato con DenQr" in fondo (link al sito); vuoto = nessuna firma. */
+  firmaHref?: string;
+  /** Nell'anteprima del builder i link esterni non devono navigare. */
+  anteprima?: boolean;
+}
+
+export interface MenuRendered {
+  title: string;
+  description: string;
+  /** CSS `background` dell'intera pagina. */
+  background: string;
+  themeColor: string;
+  css: string;
+  body: string;
+  script: string;
+  /** Immagine per l'anteprima nelle chat. */
+  image?: string;
+}
+
+export const MENU_TAG_LABEL: Record<string, string> = {
+  veg: 'veg',
+  vegano: 'vegano',
+  'senza-glutine': 'senza glutine',
+  piccante: 'piccante',
+  novita: 'novità',
+  consigliato: 'consigliato',
+};
+
+export const MENU_CURRENCIES: { code: string; symbol: string; label: string }[] = [
+  { code: 'EUR', symbol: '€', label: 'Euro (€)' },
+  { code: 'USD', symbol: '$', label: 'Dollaro USA ($)' },
+  { code: 'GBP', symbol: '£', label: 'Sterlina (£)' },
+  { code: 'CHF', symbol: 'CHF', label: 'Franco svizzero (CHF)' },
+  { code: 'MAD', symbol: 'MAD', label: 'Dirham marocchino (MAD)' },
+  { code: 'AED', symbol: 'AED', label: 'Dirham EAU (AED)' },
+  { code: 'JPY', symbol: '¥', label: 'Yen (¥)' },
+  { code: 'TRY', symbol: '₺', label: 'Lira turca (₺)' },
+  { code: 'SEK', symbol: 'kr', label: 'Corona svedese (kr)' },
+  { code: 'PLN', symbol: 'zł', label: 'Złoty (zł)' },
+  { code: 'BRL', symbol: 'R$', label: 'Real (R$)' },
+  { code: 'CAD', symbol: 'C$', label: 'Dollaro canadese (C$)' },
+  { code: 'AUD', symbol: 'A$', label: 'Dollaro australiano (A$)' },
+];
+
+const FONT_STACK: Record<NonNullable<MenuPageData['font']>, { titolo: string; testo: string }> = {
+  classico: { titolo: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif", testo: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" },
+  pulito: { titolo: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif", testo: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif" },
+  morbido: { titolo: "'Avenir Next', 'Nunito', 'Segoe UI', Roboto, sans-serif", testo: "'Avenir Next', 'Nunito', 'Segoe UI', Roboto, sans-serif" },
+  moderno: { titolo: "'Helvetica Neue', 'Sora', Arial, sans-serif", testo: "'Helvetica Neue', Arial, sans-serif" },
+  amichevole: { titolo: "'Trebuchet MS', 'Nunito', 'Segoe UI', sans-serif", testo: "'Trebuchet MS', 'Segoe UI', sans-serif" },
+};
+
+const RAGGIO: Record<NonNullable<MenuPageData['photoShape']>, string> = {
+  cerchio: '999px',
+  arrotondato: '14px',
+  quadrato: '4px',
+};
+
+function esc(v: unknown): string {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function colore(v: string | undefined, fallback: string): string {
+  return v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
+}
+
+function chiaro(hex: string): boolean {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return true;
+  const [r, g, b] = [m[1], m[2], m[3]].map((h) => parseInt(h!, 16) / 255);
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.55;
+}
+
+function hrefSicuro(v: string): string {
+  const s = (v ?? '').trim();
+  if (/^(https?:|mailto:|tel:|sms:|geo:)/i.test(s)) return s;
+  if (/^[\w.-]+\.[a-z]{2,}/i.test(s)) return `https://${s}`;
+  return '#';
+}
+
+function telHref(v: string): string {
+  return `tel:${v.replace(/[^\d+]/g, '')}`;
+}
+
+function waHref(v: string): string {
+  const num = v.replace(/[^\d]/g, '');
+  return `https://wa.me/${num}`;
+}
+
+function socialHref(v: string, base: string): string {
+  const s = v.trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return `${base}${s.replace(/^@/, '')}`;
+}
+
+function idSicuro(v: string | undefined, i: number): string {
+  const base = (v ?? '').replace(/[^a-zA-Z0-9_-]/g, '');
+  return base || `s${i}`;
+}
+
+export function formattaPrezzo(price: string | undefined, currency: string | undefined, style: 'symbol' | 'code' | undefined): string {
+  const p = (price ?? '').trim();
+  if (!p) return '';
+  /* Se il prezzo contiene già una valuta o non è un numero ("da 12", "s.q.") lo si lascia com'è. */
+  if (/[€$£¥₺]|[A-Za-z]{2,}/.test(p)) return p;
+  const cur = (currency ?? 'EUR').toUpperCase();
+  const info = MENU_CURRENCIES.find((c) => c.code === cur);
+  const simbolo = info?.symbol ?? cur;
+  const n = p.replace(',', '.');
+  const num = Number(n);
+  const testo = Number.isFinite(num) ? num.toFixed(2).replace('.', ',') : p;
+  return style === 'code' ? `${cur} ${testo}` : `${simbolo} ${testo}`;
+}
+
+const ICONE = {
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 1 1-4.2 15.3l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8zm-3 4.3c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.5-.4-.5-.6-.5h-.5z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c2.7 0 3 0 4.1.1 2.7.1 4 1.4 4.1 4.1.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 2.7-1.4 4-4.1 4.1-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-2.7-.1-4-1.4-4.1-4.1C3.8 15 3.8 14.7 3.8 12s0-3 .1-4.1C4 5.2 5.3 3.9 8 3.8 9 3.7 9.3 3.7 12 3.7zm0 3.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-8.8a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg>',
+  tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.3 2.3 1.6 3.7 3.8 3.9v3.2c-1.4.1-2.6-.3-3.8-1.1v6.2c0 3.8-3.5 6.4-7 5.1-2.6-1-4-3.8-3.2-6.5.8-2.6 3.3-4.2 6-3.8v3.3c-1.4-.4-2.6.2-3 1.2-.5 1.3.4 2.7 1.8 2.8 1.3.1 2.3-.9 2.3-2.2V3h3.1z"/></svg>',
+} as const;
+
+/** Icone contatto in alto a destra: solo quelle compilate. */
+function contatti(d: MenuPageData, anteprima: boolean): string {
+  const voci: { href: string; icona: string; label: string }[] = [];
+  if (d.phone) voci.push({ href: telHref(d.phone), icona: ICONE.phone, label: 'Chiama' });
+  if (d.whatsapp) voci.push({ href: waHref(d.whatsapp), icona: ICONE.whatsapp, label: 'WhatsApp' });
+  if (d.maps) voci.push({ href: hrefSicuro(d.maps), icona: ICONE.pin, label: 'Come arrivare' });
+  if (d.website) voci.push({ href: hrefSicuro(d.website), icona: ICONE.globe, label: 'Sito web' });
+  if (d.facebook) voci.push({ href: socialHref(d.facebook, 'https://facebook.com/'), icona: ICONE.facebook, label: 'Facebook' });
+  if (d.instagram) voci.push({ href: socialHref(d.instagram, 'https://instagram.com/'), icona: ICONE.instagram, label: 'Instagram' });
+  if (d.tiktok) voci.push({ href: socialHref(d.tiktok, 'https://tiktok.com/@'), icona: ICONE.tiktok, label: 'TikTok' });
+  if (voci.length === 0) return '';
+  return `<nav class="m-social" aria-label="Contatti">${voci
+    .map((v) => `<a href="${esc(v.href)}" ${anteprima ? 'tabindex="-1" onclick="return false"' : 'target="_blank" rel="noopener"'} aria-label="${esc(v.label)}" title="${esc(v.label)}">${v.icona}</a>`)
+    .join('')}</nav>`;
+}
+
+export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRendered {
+  const layout: MenuLayout = d.layout ?? 'tab-foto-sinistra';
+  const bgColor = colore(d.bgColor, '#FFFFFF');
+  const sfondoImg = d.bgType === 'image' && d.bgImage ? opts.imageUrl(d.bgImage) : '';
+  const fondoChiaro = sfondoImg ? true : chiaro(bgColor);
+  const inkDefault = fondoChiaro ? '#1C1917' : '#F5F1EA';
+  const ink = colore(d.textColor, inkDefault);
+  const nameColor = colore(d.nameColor, ink);
+  const accent = colore(d.accentColor, '#D62828');
+  const pill = colore(d.pillColor, accent);
+  const pillInk = chiaro(pill) ? '#1C1917' : '#FFFFFF';
+  const font = FONT_STACK[d.font ?? 'morbido'];
+  const size = d.textSize === 's' ? 0.92 : d.textSize === 'l' ? 1.1 : 1;
+  const rFoto = RAGGIO[d.photoShape ?? 'arrotondato'];
+  const rLogo = RAGGIO[d.logoShape ?? 'cerchio'];
+  const cardBg = fondoChiaro ? '#FFFFFF' : 'rgba(255,255,255,.07)';
+  const mutedMix = fondoChiaro ? 'rgba(28,25,23,.62)' : 'rgba(245,241,234,.62)';
+  const lineMix = fondoChiaro ? 'rgba(28,25,23,.12)' : 'rgba(245,241,234,.16)';
+  const fotoItem = d.showItemPhotos !== false;
+  const fotoSezione = d.showSectionPhotos !== false;
+  const logo = d.showLogo !== false && d.logo ? opts.imageUrl(d.logo) : '';
+  const banner = d.banner ? opts.imageUrl(d.banner) : '';
+  const conTab = layout === 'testo-tab' || layout === 'tab-foto-sinistra' || layout === 'griglia';
+  const copertine = layout === 'copertine';
+  const sezioni = (d.sections ?? []).filter((s) => s && s.name);
+
+  const prezzo = (p?: string) => formattaPrezzo(p, d.currency, d.currencyStyle);
+  const tags = (t?: string[]) =>
+    (t ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
+  const nome = (it: MenuItemData) =>
+    `${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}<span class="nm">${esc(it.name)}</span>${tags(it.tags)}`;
+  const fotoTag = (src: string | undefined, cls: string, alt = '') =>
+    src ? `<img class="${cls}" src="${esc(opts.imageUrl(src))}" alt="${esc(alt)}" loading="lazy">` : `<span class="${cls} ph" aria-hidden="true"></span>`;
+
+  /* ---- intestazione ---- */
+  const testata = banner
+    ? `<header class="m-head banner"><div class="m-banner" style="background-image:url('${esc(banner)}')"></div>${contatti(d, !!opts.anteprima)}<div class="m-brand">${logo ? `<img class="m-logo" src="${esc(logo)}" alt="">` : ''}<h1 class="m-name">${esc(d.venue)}</h1></div>${d.description ? `<p class="m-desc">${esc(d.description)}</p>` : ''}</header>`
+    : `<header class="m-head">${contatti(d, !!opts.anteprima)}${logo ? `<img class="m-logo" src="${esc(logo)}" alt="">` : ''}<h1 class="m-name">${esc(d.venue)}</h1>${d.description ? `<p class="m-desc">${esc(d.description)}</p>` : ''}</header>`;
+
+  /* ---- piatti, per layout ---- */
+  const righeTesto = (s: MenuSectionData) =>
+    `<div class="rows">${s.items
+      .map((it) => `<div class="row${it.soldOut ? ' is-sold' : ''}"><div>${nome(it)}${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}</div><span class="price">${esc(prezzo(it.price))}</span></div>`)
+      .join('')}</div>`;
+
+  const listaSplit = (s: MenuSectionData) =>
+    `<div class="split">${s.items
+      .map((it) => `<div class="sp${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div>${nome(it)}${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}<span class="price">${esc(prezzo(it.price))}</span></div></div>`)
+      .join('')}</div>`;
+
+  const griglia = (s: MenuSectionData) =>
+    `<div class="g2">${s.items
+      .map((it) => `<div class="gi${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div>${nome(it)}</div>${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}<span class="price">${esc(prezzo(it.price))}</span></div>`)
+      .join('')}</div>`;
+
+  const cards = (s: MenuSectionData) =>
+    `<div class="cards">${s.items
+      .map((it) => `<div class="card${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div class="cb"><div>${nome(it)}</div>${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}<span class="price">${esc(prezzo(it.price))}</span></div></div>`)
+      .join('')}</div>`;
+
+  const titoloSezione = (s: MenuSectionData) =>
+    `<div class="sec"><h2 class="sec-t">${esc(s.name)}</h2>${s.note ? `<p class="sec-n">${esc(s.note)}</p>` : ''}</div>`;
+
+  const corpoSezione = (s: MenuSectionData): string => {
+    switch (layout) {
+      case 'testo-tab':
+        return titoloSezione(s) + righeTesto(s);
+      case 'lista-foto-sezione':
+        return `<div class="side"><div class="side-main">${titoloSezione(s)}${righeTesto(s)}</div>${fotoSezione && s.photo ? fotoTag(s.photo, 'foto-sec') : ''}</div>`;
+      case 'card-scorrimento':
+        return titoloSezione(s) + cards(s);
+      case 'griglia':
+        return titoloSezione(s) + griglia(s);
+      case 'copertine':
+      case 'tab-foto-sinistra':
+      default:
+        return titoloSezione(s) + listaSplit(s);
+    }
+  };
+
+  let contenuto = '';
+  if (conTab) {
+    const chips = sezioni
+      .map((s, i) => `<button type="button" class="chip" role="tab" aria-selected="${i === 0}" data-tab="${idSicuro(s.id, i)}">${esc(s.name)}</button>`)
+      .join('');
+    const pannelli = sezioni
+      .map((s, i) => `<section class="panel${i === 0 ? ' on' : ''}" data-panel="${idSicuro(s.id, i)}">${corpoSezione(s)}</section>`)
+      .join('');
+    contenuto = `<div class="chips" role="tablist">${chips}</div>${pannelli}`;
+  } else if (copertine) {
+    const cover = sezioni
+      .map((s, i) => `<button type="button" class="cover" data-open="${idSicuro(s.id, i)}">${fotoSezione && s.photo ? `<img src="${esc(opts.imageUrl(s.photo))}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(s.name)}</b></button>`)
+      .join('');
+    const pannelli = sezioni
+      .map((s, i) => `<section class="panel" data-panel="${idSicuro(s.id, i)}"><button type="button" class="back" data-open="__home">‹ Tutte le sezioni</button>${corpoSezione(s)}</section>`)
+      .join('');
+    contenuto = `<section class="panel on" data-panel="__home"><div class="covers">${cover}</div></section>${pannelli}`;
+  } else {
+    contenuto = sezioni.map((s) => `<section class="blocco">${corpoSezione(s)}</section>`).join('');
+  }
+
+  const firma = opts.firmaHref
+    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}>Creato con Den<b>Qr</b></a>`
+    : '';
+
+  const body = `<div class="menu">${testata}${contenuto}${firma}</div>`;
+
+  const css = `
+    .menu { --acc:${accent}; --ink:${ink}; --muted:${mutedMix}; --line:${lineMix}; --pill:${pill}; --pill-ink:${pillInk}; --card:${cardBg}; --r-foto:${rFoto}; --r-logo:${rLogo};
+      color:var(--ink); font-family:${font.testo}; font-size:${(15 * size).toFixed(2)}px; line-height:1.4; width:100%; max-width:560px; margin:0 auto; padding-bottom:32px; }
+    .menu img { display:block; }
+    .ph { background:var(--line); }
+    .m-head { padding:34px 18px 10px; text-align:center; position:relative; }
+    .m-head.banner { padding:0 0 10px; text-align:left; }
+    .m-banner { height:150px; background:var(--line) center/cover no-repeat; }
+    .m-head.banner .m-brand { display:flex; align-items:center; gap:12px; padding:10px 18px 0; }
+    .m-head.banner .m-logo { margin:-34px 0 0; width:64px; height:64px; border:3px solid ${sfondoImg ? '#fff' : bgColor}; }
+    .m-logo { width:76px; height:76px; border-radius:var(--r-logo); object-fit:cover; margin:0 auto; background:#fff; }
+    .m-name { font-family:${font.titolo}; color:${nameColor}; font-weight:700; font-size:${(24 * size).toFixed(1)}px; margin:10px 0 0; letter-spacing:-.01em; line-height:1.15; text-wrap:balance; }
+    .m-head.banner .m-name { margin:0; }
+    .m-desc { margin:6px 18px 0; color:var(--muted); font-size:${(13 * size).toFixed(1)}px; }
+    .m-head.banner .m-desc { margin:6px 18px 0; }
+    .m-social { position:absolute; top:12px; right:12px; display:flex; gap:6px; z-index:3; }
+    .m-head.banner .m-social a { background:rgba(255,255,255,.92); color:#1C1917; }
+    .m-social a { width:34px; height:34px; border-radius:999px; background:${fondoChiaro ? 'rgba(28,25,23,.07)' : 'rgba(255,255,255,.12)'}; color:var(--ink); display:grid; place-items:center; text-decoration:none; }
+    .m-social svg { width:17px; height:17px; }
+    .chips { display:flex; gap:8px; padding:10px 16px; overflow-x:auto; scrollbar-width:none; position:sticky; top:0; z-index:2; background:${sfondoImg ? 'rgba(255,255,255,.85)' : bgColor}; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+    .chips::-webkit-scrollbar { display:none; }
+    .chip { flex:none; border:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; font-weight:600; font-size:${(13 * size).toFixed(1)}px; padding:7px 14px; border-radius:999px; cursor:pointer; }
+    .chip[aria-selected="true"] { background:var(--pill); border-color:var(--pill); color:var(--pill-ink); }
+    .panel { display:none; } .panel.on { display:block; }
+    .sec { padding:14px 18px 4px; }
+    .sec-t { font-family:${font.titolo}; color:var(--acc); font-weight:700; font-size:${(15 * size).toFixed(1)}px; letter-spacing:.05em; text-transform:uppercase; margin:0; }
+    .sec-n { color:var(--muted); font-size:${(12.5 * size).toFixed(1)}px; margin:3px 0 0; }
+    .nm { font-weight:700; }
+    .ds { color:var(--muted); font-size:${(12.5 * size).toFixed(1)}px; margin-top:2px; }
+    .price { color:var(--acc); font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .sold { display:inline-block; font-size:${(10 * size).toFixed(1)}px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; padding:2px 7px; border-radius:4px; background:var(--acc); color:#fff; vertical-align:middle; margin-right:6px; }
+    .is-sold .nm, .is-sold .ds { opacity:.55; }
+    .tag { display:inline-block; font-size:${(10 * size).toFixed(1)}px; font-weight:700; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--muted); margin-left:6px; vertical-align:middle; }
+    .foto { flex:none; object-fit:cover; border-radius:var(--r-foto); background:var(--line); }
+    .rows { padding:4px 18px; }
+    .row { display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-bottom:1px dashed var(--line); }
+    .row:last-child { border-bottom:0; }
+    .side { display:flex; gap:14px; padding:6px 18px 6px 0; align-items:flex-start; }
+    .side-main { flex:1; min-width:0; }
+    .side .sec { padding-top:14px; }
+    .foto-sec { width:96px; height:96px; object-fit:cover; border-radius:var(--r-foto); margin-top:18px; margin-right:18px; flex:none; background:var(--line); }
+    .cards { display:flex; gap:12px; padding:8px 18px 14px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+    .cards::-webkit-scrollbar { display:none; }
+    .card { flex:0 0 168px; scroll-snap-align:start; background:var(--card); border-radius:16px; overflow:hidden; box-shadow:0 8px 20px -10px rgba(0,0,0,.35); }
+    .card .foto { width:100%; height:116px; border-radius:0; }
+    .card .cb { padding:10px 12px 12px; }
+    .card .ds { margin:2px 0 6px; }
+    .covers { display:grid; gap:12px; padding:10px 18px; }
+    .cover { position:relative; height:112px; border-radius:16px; overflow:hidden; cursor:pointer; border:0; padding:0; text-align:left; font:inherit; background:var(--line); }
+    .cover img, .cover .ph { width:100%; height:100%; object-fit:cover; display:block; }
+    .cover::after { content:""; position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,.6), transparent 60%); }
+    .cover b { position:absolute; left:14px; bottom:12px; z-index:1; color:#fff; font-family:${font.titolo}; font-weight:700; font-size:${(17 * size).toFixed(1)}px; letter-spacing:.04em; text-transform:uppercase; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+    .back { display:flex; align-items:center; gap:6px; background:none; border:0; color:var(--acc); font:inherit; font-weight:700; font-size:${(13.5 * size).toFixed(1)}px; padding:12px 18px 0; cursor:pointer; }
+    .split { display:grid; gap:12px; padding:6px 18px; }
+    .sp { display:flex; gap:12px; align-items:center; }
+    .sp .foto { width:74px; height:74px; }
+    .sp .ds { margin:2px 0 4px; }
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:6px 18px; }
+    .gi .foto { width:100%; aspect-ratio:1; }
+    .gi > div { margin-top:8px; }
+    .gi .ds { margin:2px 0 4px; }
+    .blocco + .blocco { margin-top:6px; }
+    .firma { display:block; margin:30px 0 0; text-align:center; font-size:11.5px; letter-spacing:.02em; color:var(--muted); text-decoration:none; }
+    .firma b { color:${fondoChiaro ? '#B8790A' : '#FDB312'}; font-weight:800; }
+  `;
+
+  const script = `(function(){var root=document.querySelector('.menu');if(!root)return;function mostra(id){root.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===id)});window.scrollTo({top:0});}
+root.addEventListener('click',function(e){var chip=e.target.closest('.chip[data-tab]');if(chip){root.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-selected',c===chip?'true':'false')});mostra(chip.getAttribute('data-tab'));return;}
+var open=e.target.closest('[data-open]');if(open){mostra(open.getAttribute('data-open'));}});})();`;
+
+  const background = sfondoImg
+    ? `${bgColor} url("${esc(sfondoImg)}") center / cover no-repeat fixed`
+    : bgColor;
+
+  return {
+    title: d.venue,
+    description: d.description || `Menu di ${d.venue}`,
+    background,
+    themeColor: bgColor,
+    css,
+    body,
+    script,
+    image: logo || banner || undefined,
+  };
+}
