@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/RadioCard';
 import { Alert } from '@/components/ui/Alert';
 import { Logo } from '@/components/site/Logo';
 import { GoogleButton } from '@/components/auth/GoogleButton';
+import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 import { useSession } from '@/hooks/useSession';
 import { login } from '@/services/authService';
 
@@ -41,8 +42,12 @@ export function LoginPage() {
   });
 
   // Dove andare dopo il login: solo percorsi interni, mai URL esterni.
-  const nextParam = params.get('next');
-  const dopoLogin = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
+  // `?next=` vince; altrimenti l'ultima pagina pubblica visitata ("torna dove eri").
+  const nextParam = percorsoSicuro(params.get('next'));
+  const [dopoLogin, setDopoLogin] = useState<string | null>(nextParam);
+  useEffect(() => {
+    if (!nextParam) setDopoLogin(paginaDiRitorno());
+  }, [nextParam]);
 
   // Se sei già loggato, questa pagina non ha senso: ti manda dove devi stare.
   const { status, me } = useSession({ redirect: false });
@@ -159,13 +164,13 @@ export function LoginPage() {
         <span className="h-px flex-1 bg-line" aria-hidden />
       </div>
 
-      <GoogleButton />
+      <GoogleButton next={dopoLogin} />
 
       {/* Sotto `lg` il link "Registrati" in alto è nascosto: sta qui. */}
       <p className="mt-6 text-center text-[13.5px] text-ink-muted lg:hidden">
         Non hai ancora un account?{' '}
         <Link
-          href="/registrati"
+          href={conRitorno('/registrati', dopoLogin)}
           className="inline-flex items-center gap-1 font-bold text-yellow-600 underline-offset-2 hover:underline"
         >
           Registrati

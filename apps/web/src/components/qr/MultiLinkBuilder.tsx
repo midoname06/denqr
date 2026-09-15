@@ -400,7 +400,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
               <div className="lg:sticky lg:top-24">
                 <h2 className="text-center text-[15px] font-bold tracking-[0.02em] text-ink uppercase">Anteprima</h2>
                 <div className="mt-6 flex justify-center">
-                  <QrPreview payload={builder.livePayload} matrix={builder.result?.matrix}
+                  <QrPreview payload={builder.result?.content ?? builder.livePayload}
                     design={builder.design} size={200} loading={builder.status === 'loading'} />
                 </div>
               </div>

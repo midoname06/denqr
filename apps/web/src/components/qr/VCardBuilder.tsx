@@ -632,8 +632,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
               ) : (
                 <div className="mt-6 flex justify-center">
                   <QrPreview
-                    payload={builder.livePayload}
-                    matrix={builder.result?.matrix}
+                    payload={builder.result?.content ?? builder.livePayload}
                     design={builder.design}
                     size={200}
                     loading={builder.status === 'loading'}

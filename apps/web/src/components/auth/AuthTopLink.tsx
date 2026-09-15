@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 import { ArrowRight } from 'lucide-react';
 
 /**
@@ -10,11 +12,16 @@ import { ArrowRight } from 'lucide-react';
  */
 export function AuthTopLink() {
   const pathname = usePathname();
+  const nextParam = percorsoSicuro(useSearchParams().get('next'));
+  const [next, setNext] = useState<string | null>(nextParam);
+  useEffect(() => {
+    if (!nextParam) setNext(paginaDiRitorno());
+  }, [nextParam]);
   const suRegistrazione = pathname.startsWith('/registrati');
 
   const testo = suRegistrazione ? 'Hai già un account?' : 'Non hai un account?';
   const etichetta = suRegistrazione ? 'Accedi' : 'Registrati';
-  const href = suRegistrazione ? '/login' : '/registrati';
+  const href = conRitorno(suRegistrazione ? '/login' : '/registrati', next);
 
   return (
     <div className="flex items-center gap-4">

@@ -34,6 +34,12 @@ import { uniqueSlug } from './auth.js';
  */
 
 const STATE_COOKIE = 'qrv_oauth_state';
+const NEXT_COOKIE = 'qrv_oauth_next';
+
+/** Solo percorsi interni: mai rimandare l'utente su un sito esterno. */
+function percorsoSicuro(valore: unknown): string | null {
+  return typeof valore === 'string' && valore.startsWith('/') && !valore.startsWith('//') && valore.length < 500 ? valore : null;
+}
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinfo';
@@ -55,9 +61,21 @@ interface GoogleUserinfo {
 }
 
 export async function oauthRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/google', async (_request, reply) => {
+  app.get('/google', async (request, reply) => {
     if (!config.GOOGLE_CLIENT_ID || !config.GOOGLE_CLIENT_SECRET) {
       return tornaAlLogin(reply, 'google_non_configurato');
+    }
+
+    // "Torna dove eri": il percorso viaggia in un cookie, come lo stato.
+    const next = percorsoSicuro((request.query as { next?: string }).next);
+    if (next) {
+      reply.setCookie(NEXT_COOKIE, next, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isProduction,
+        path: '/api/v1/auth/google',
+        maxAge: 600,
+      });
     }
 
     // Anti-CSRF: lo stato va in un cookie di 10 minuti e deve tornare
@@ -85,7 +103,9 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
   app.get('/google/callback', async (request, reply) => {
     const query = request.query as { code?: string; state?: string; error?: string };
     const atteso = request.cookies[STATE_COOKIE];
+    const next = percorsoSicuro(request.cookies[NEXT_COOKIE]);
     reply.clearCookie(STATE_COOKIE, { path: '/api/v1/auth/google' });
+    reply.clearCookie(NEXT_COOKIE, { path: '/api/v1/auth/google' });
 
     if (query.error) return tornaAlLogin(reply, 'google_rifiutato');
     if (!query.code || !query.state || !atteso || !safeEqual(query.state, atteso)) {
@@ -247,7 +267,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     // Anche qui: alimenta il "Wait for Event" delle Automations di re-engagement.
     inviaEventoSenzaBloccare({ evento: 'login', email: user.email });
 
-    return reply.redirect(`${config.APP_URL}${user.isAdmin ? '/admin' : '/dashboard'}`);
+    return reply.redirect(`${config.APP_URL}${next ?? (user.isAdmin ? '/admin' : '/dashboard')}`);
   });
 }
 

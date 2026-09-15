@@ -854,7 +854,7 @@ export function QrListPage() {
         open={Boolean(daScaricare)}
         onClose={() => setDaScaricare(null)}
         nome={daScaricare?.name ?? 'qr-code'}
-        matrix={daScaricare ? buildQrPreview(daScaricare)?.matrix : undefined}
+        contenuto={daScaricare ? buildQrPreview(daScaricare)?.content : undefined}
         design={daScaricare?.design}
         loading={Boolean(daScaricare && busy === `dl-${daScaricare.id}`)}
         formatiDisponibili={

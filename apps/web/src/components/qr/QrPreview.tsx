@@ -42,7 +42,7 @@ export function QrPreview({
   const uid = useId().replace(/:/g, '');
 
   const svg = useMemo(() => {
-    const cells = matrix ?? buildMatrix(payload ?? 'denqr');
+    const cells = matrix ?? buildMatrix(payload ?? 'denqr', design);
     return renderSvg(
       { cells, size: cells.length, version: 0 },
       {

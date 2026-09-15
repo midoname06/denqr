@@ -39,6 +39,8 @@ export interface GeneratedQr {
   persisted: boolean;
   typeId: string;
   name: string;
+  /** Contenuto reale codificato (URL breve per i dinamici): da qui si ricostruisce la matrice. */
+  content: string;
   matrix: boolean[][];
   design: QrDesign;
   mode: 'static' | 'dynamic';
@@ -221,11 +223,15 @@ export function payloadOf(input: Pick<GenerateQrInput, 'typeId' | 'data'>): stri
  * differenza della generazione ufficiale non applica alcuna validazione di
  * schema (serve solo a mostrare qualcosa mentre l'utente digita).
  */
-export function buildMatrix(payload: string): boolean[][] {
+export function buildMatrix(payload: string, design?: Pick<QrDesign, 'logo'> | null): boolean[][] {
+  /* Un logo al centro copre dei moduli: senza correzione d'errore "high" il
+     codice non si legge più (vedi `parseDesign` nel core). La matrice va
+     costruita con lo stesso livello che poi userà il renderer. */
+  const livello = design?.logo ? 'high' : 'medium';
   try {
-    return coreBuildMatrix(payload || 'denqr', 'medium').cells;
+    return coreBuildMatrix(payload || 'denqr', livello).cells;
   } catch {
-    return coreBuildMatrix('denqr', 'medium').cells;
+    return coreBuildMatrix('denqr', livello).cells;
   }
 }
 
@@ -276,7 +282,8 @@ export async function generateQr(input: GenerateQrInput): Promise<GeneratedQr> {
       persisted: true,
       typeId: input.typeId,
       name: res.qr.name,
-      matrix: buildMatrix(content),
+      content,
+      matrix: buildMatrix(content, input.design),
       design: input.design,
       mode: res.qr.mode,
       shortUrl: res.qr.shortUrl ?? '',
@@ -332,7 +339,8 @@ function generateLocalQr(
     persisted: false,
     typeId,
     name,
-    matrix: buildMatrix(content),
+    content,
+    matrix: buildMatrix(content, design),
     design,
     mode,
     shortUrl: '',
@@ -409,8 +417,11 @@ function matrixToSvg(qr: GeneratedQr): string {
      scaricato conteneva un codice che non portava alla destinazione
      dell'utente: si scaricava un QR che non funzionava. */
   const design = parseDesign(qr.design);
+  /* Con il logo `parseDesign` alza la correzione a "high": la matrice va
+     ricostruita con quel livello, altrimenti i moduli coperti non si recuperano. */
+  const cells = buildMatrix(qr.content, design);
   return renderSvg(
-    { cells: qr.matrix, size: qr.matrix.length, version: 0 },
+    { cells, size: cells.length, version: 0 },
     design,
     { idPrefix: qr.id },
   );

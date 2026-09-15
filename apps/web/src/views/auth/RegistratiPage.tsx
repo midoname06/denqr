@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
@@ -10,10 +10,19 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/RadioCard';
 import { Alert } from '@/components/ui/Alert';
 import { register } from '@/services/authService';
+import { GoogleButton } from '@/components/auth/GoogleButton';
+import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 
 /** Registrazione — FASE 1: nessun account reale, solo simulazione UI. */
 export function RegistratiPage() {
   const router = useRouter();
+  const params = useSearchParams();
+  // Dopo la registrazione si torna dove si era (es. il generatore), non in dashboard.
+  const nextParam = percorsoSicuro(params.get('next'));
+  const [dopo, setDopo] = useState<string | null>(nextParam);
+  useEffect(() => {
+    if (!nextParam) setDopo(paginaDiRitorno());
+  }, [nextParam]);
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -46,7 +55,7 @@ export function RegistratiPage() {
           setError(null);
           const res = await register(form);
           setLoading(false);
-          if (res.ok) router.push('/dashboard');
+          if (res.ok) router.push(dopo ?? '/dashboard');
           else setError(res.message);
         }}
       >
@@ -118,9 +127,17 @@ export function RegistratiPage() {
         </Button>
       </form>
 
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-line" aria-hidden />
+        <span className="text-[12.5px] text-ink-muted">oppure</span>
+        <span className="h-px flex-1 bg-line" aria-hidden />
+      </div>
+
+      <GoogleButton label="Registrati con Google" next={dopo} />
+
       <p className="mt-6 text-center text-[13px] text-ink-muted">
         Hai già un account?{' '}
-        <Link href="/login" className="font-semibold text-indigo-500 hover:underline">
+        <Link href={conRitorno('/login', dopo)} className="font-semibold text-indigo-500 hover:underline">
           Accedi
         </Link>
       </p>

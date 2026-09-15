@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import type { QrDesign } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
@@ -13,6 +13,28 @@ import {
 } from '@/services/qrService';
 
 export type BuilderStatus = 'idle' | 'loading' | 'success' | 'error';
+
+/* Bozza per tipo di QR, nella scheda corrente: chi va a registrarsi o ad
+   accedere e torna indietro ritrova dati e design come li aveva lasciati. */
+const CHIAVE_BOZZA = 'denqr.bozza.';
+
+function leggiBozza(typeId: string): { data?: Record<string, unknown>; design?: QrDesign } | null {
+  try {
+    const raw = window.sessionStorage.getItem(CHIAVE_BOZZA + typeId);
+    return raw ? (JSON.parse(raw) as { data?: Record<string, unknown>; design?: QrDesign }) : null;
+  } catch {
+    return null;
+  }
+}
+
+function scriviBozza(typeId: string, bozza: { data: Record<string, unknown>; design: QrDesign } | null) {
+  try {
+    if (bozza) window.sessionStorage.setItem(CHIAVE_BOZZA + typeId, JSON.stringify(bozza));
+    else window.sessionStorage.removeItem(CHIAVE_BOZZA + typeId);
+  } catch {
+    /* storage pieno o non disponibile: la bozza semplicemente non si salva */
+  }
+}
 
 /**
  * useQrBuilder — stato del builder (dati form + design + esito generazione).
@@ -32,6 +54,22 @@ export function useQrBuilder(type: QrTypeDefinition) {
 
   const [data, setData] = useState<Record<string, unknown>>(initialData);
   const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
+  const bozzaLetta = useRef(false);
+
+  // Al montaggio (solo nel browser) si riprende l'eventuale bozza della scheda.
+  useEffect(() => {
+    if (bozzaLetta.current) return;
+    bozzaLetta.current = true;
+    const bozza = leggiBozza(type.id);
+    if (bozza?.data) setData({ ...initialData, ...bozza.data });
+    if (bozza?.design) setDesign({ ...DEFAULT_DESIGN, ...bozza.design });
+  }, [type.id, initialData]);
+
+  useEffect(() => {
+    if (!bozzaLetta.current) return;
+    const vuota = data === initialData && design === DEFAULT_DESIGN;
+    scriviBozza(type.id, vuota ? null : { data, design });
+  }, [type.id, data, design, initialData]);
   const [status, setStatus] = useState<BuilderStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   /** Codice dell'ultimo errore API (es. `QUOTA_EXCEEDED`): il builder decide
@@ -55,12 +93,13 @@ export function useQrBuilder(type: QrTypeDefinition) {
   }, []);
 
   const reset = useCallback(() => {
+    scriviBozza(type.id, null);
     setData(initialData);
     setDesign(DEFAULT_DESIGN);
     setResult(null);
     setStatus('idle');
     setError(null);
-  }, [initialData]);
+  }, [initialData, type.id]);
 
   /** Anteprima live: si aggiorna a ogni tasto, senza chiamare il service. */
   const livePayload = useMemo(

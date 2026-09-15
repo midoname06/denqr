@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ricordaPagina } from '@/lib/ritorno';
 import { LayoutDashboard, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
@@ -30,6 +31,11 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [query, setQuery] = useState('');
   const pathname = usePathname();
+
+  // "Torna dove eri": login e registrazione riportano qui, non in dashboard.
+  useEffect(() => {
+    ricordaPagina(`${pathname}${window.location.search}${window.location.hash}`);
+  }, [pathname]);
   // `redirect: false`: sul sito pubblico non si viene mai buttati al login,
   // serve solo a sapere se mostrare "Accedi" o "Vai alla dashboard".
   const { status, me } = useSession({ redirect: false });

@@ -17,10 +17,12 @@ function GoogleG() {
  * redirect dell'API verso Google e torna sul callback con la sessione già
  * impostata via cookie.
  */
-export function GoogleButton({ label = 'Continua con Google' }: { label?: string }) {
+export function GoogleButton({ label = 'Continua con Google', next }: { label?: string; next?: string | null }) {
+  // `next`: dove tornare dopo il giro su Google (l'API lo tiene in un cookie).
+  const href = `${API_URL}/api/v1/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`;
   return (
     <a
-      href={`${API_URL}/api/v1/auth/google`}
+      href={href}
       className="flex h-12 w-full items-center justify-center gap-3 rounded-input border border-line-strong bg-white text-[14.5px] font-semibold text-ink transition-colors hover:border-ink-subtle hover:bg-canvas focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:outline-none"
     >
       <GoogleG />

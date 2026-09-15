@@ -449,8 +449,7 @@ export function QrBuilder({
 
               <div className="my-6 flex justify-center">
                 <QrPreview
-                  payload={builder.livePayload}
-                  matrix={builder.result?.matrix}
+                  payload={builder.result?.content ?? builder.livePayload}
                   design={builder.design}
                   size={216}
                   showBrackets={previewBrackets}
@@ -572,7 +571,7 @@ export function QrBuilder({
         open={downloadOpen}
         onClose={() => setDownloadOpen(false)}
         nome={builder.result?.name ?? type.name}
-        matrix={builder.result?.matrix}
+        contenuto={builder.result?.content}
         design={builder.design}
         loading={builder.downloading !== null}
         formatiDisponibili={

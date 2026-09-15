@@ -48,7 +48,7 @@ export function DownloadDialog({
   onFormatoBloccato,
   formatiDisponibili,
   nome,
-  matrix,
+  contenuto,
   design,
   loading = false,
 }: {
@@ -60,7 +60,8 @@ export function DownloadDialog({
   /** Formati che l'account può scaricare (dal piano); ospite: png e svg. */
   formatiDisponibili: DownloadFormat[];
   nome: string;
-  matrix?: boolean[][];
+  /** Contenuto reale del codice: l’anteprima lo ricostruisce con il livello di correzione giusto. */
+  contenuto?: string;
   design?: QrDesign;
   loading?: boolean;
 }) {
@@ -202,7 +203,7 @@ export function DownloadDialog({
 
         {/* ------------------------------------------------ anteprima -- */}
         <div className="order-first flex flex-col items-center justify-center gap-3 border-b border-line bg-canvas p-6 sm:order-none sm:border-b-0 sm:border-l">
-          <QrPreview matrix={matrix} payload={nome} design={design} size={148} showBrackets={false} />
+          <QrPreview payload={contenuto ?? nome} design={design} size={148} showBrackets={false} />
           <p className="max-w-full truncate rounded-pill bg-white px-3 py-1 text-[11.5px] font-semibold text-ink-muted ring-1 ring-line">
             {fileName}
           </p>

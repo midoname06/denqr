@@ -2,18 +2,25 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ButtonLink } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { verifyEmail } from '@/services/authService';
+import { paginaDiRitorno } from '@/lib/ritorno';
 
 /** Verifica l'indirizzo email dal link ricevuto via email dopo la registrazione. */
 export function VerificaEmailPage() {
   const params = useSearchParams();
+  const router = useRouter();
   const token = params.get('token');
+  // Dopo la conferma si torna dove si era (es. il generatore), non in dashboard.
+  const [dopo, setDopo] = useState('/dashboard');
+  useEffect(() => {
+    setDopo(paginaDiRitorno() ?? '/dashboard');
+  }, []);
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
   const [message, setMessage] = useState<string | null>(null);
   // Il token è monouso: in dev React StrictMode monta l'effetto due volte, e
@@ -34,6 +41,7 @@ export function VerificaEmailPage() {
       if (!active) return;
       if (res.ok) {
         setState('ok');
+        setTimeout(() => router.replace(paginaDiRitorno() ?? '/dashboard'), 2500);
       } else {
         setState('error');
         setMessage(res.message);
@@ -58,10 +66,11 @@ export function VerificaEmailPage() {
           <CheckCircle2 size={40} className="mx-auto text-green-500" strokeWidth={2} />
           <h1 className="mt-4 text-[22px] font-extrabold text-ink">Email verificata</h1>
           <p className="mt-2 text-[13.5px] text-ink-muted">
-            Il tuo indirizzo è stato confermato. Ora puoi creare anche QR Code dinamici.
+            Il tuo indirizzo è stato confermato. Ora puoi creare anche QR Code dinamici. Ti riportiamo dove eri tra un
+            istante…
           </p>
-          <ButtonLink to="/dashboard" variant="primary" size="lg" fullWidth className="mt-6">
-            Vai alla dashboard
+          <ButtonLink to={dopo} variant="primary" size="lg" fullWidth className="mt-6">
+            {dopo === '/dashboard' ? 'Vai alla dashboard' : 'Continua'}
           </ButtonLink>
         </div>
       )}

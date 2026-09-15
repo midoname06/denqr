@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { BarChart3, Globe, QrCode, ShieldCheck, ShieldPlus } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
@@ -144,7 +145,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
           {/* Da `lg` la card non ripete il link: sta qui, in alto a destra. */}
           <div className="ml-auto hidden lg:block">
-            <AuthTopLink />
+            <Suspense fallback={null}>
+              <AuthTopLink />
+            </Suspense>
           </div>
         </div>
 

@@ -19,6 +19,7 @@ export function FileDrop({
   compact,
   value,
   onChange,
+  onFile,
   className,
 }: {
   title?: string;
@@ -28,12 +29,17 @@ export function FileDrop({
   compact?: boolean;
   value?: string | null;
   onChange?: (fileName: string | null) => void;
+  /** Il file vero e proprio, per chi deve leggerlo (es. il logo del QR). */
+  onFile?: (file: File | null) => void;
   className?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
-  const pick = (name?: string) => onChange?.(name ?? null);
+  const pick = (file?: File) => {
+    onChange?.(file?.name ?? null);
+    onFile?.(file ?? null);
+  };
 
   return (
     <div
@@ -45,7 +51,7 @@ export function FileDrop({
       onDrop={(e) => {
         e.preventDefault();
         setDragging(false);
-        pick(e.dataTransfer.files?.[0]?.name);
+        pick(e.dataTransfer.files?.[0]);
       }}
       className={cn(
         'flex flex-col items-center justify-center rounded-input border border-dashed text-center transition-colors',
@@ -61,7 +67,7 @@ export function FileDrop({
         type="file"
         accept={accept}
         className="sr-only"
-        onChange={(e) => pick(e.target.files?.[0]?.name)}
+        onChange={(e) => pick(e.target.files?.[0])}
       />
 
       {value ? (

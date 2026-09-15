@@ -36,6 +36,32 @@ const SAMPLE_PAYLOAD = 'denqr';
 
 type PanelId = 'colors' | 'logo' | 'pattern' | 'eyes' | 'frame' | 'templates';
 
+/**
+ * Legge il file del logo e lo riduce a 320 px su canvas: un data-URI piccolo
+ * che sta comodo nel design salvato e nell'SVG esportato.
+ */
+function logoInDataUri(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 320;
+      const scala = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scala));
+      canvas.height = Math.max(1, Math.round(img.height * scala));
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Immagine non leggibile'));
+    };
+    img.src = url;
+  });
+}
+
 /** Logo ufficiale di un marchio, per i modelli pronti. */
 function logoDi(id: string): string | null {
   return BRAND_LOGOS.find((b) => b.id === id)?.src ?? null;
@@ -569,10 +595,18 @@ function Panel({
               accept="image/png,image/jpeg"
               title="Carica il tuo logo"
               hint="PNG o JPG, consigliati 300×300 px"
-              // Il file caricato dall'utente non passa ancora per un upload
-              // reale, quindi qui si mostra solo il nome scelto.
-              value={design.logo && !brandAttivo ? design.logo : null}
-              onChange={(name) => onChange({ logo: name })}
+              // Il logo viene letto e ridotto nel browser e finisce nel design
+              // come data-URI: così compare nel codice, nei download e nel
+              // QR salvato. Prima qui finiva solo il nome del file, e al
+              // centro restava un quadrato vuoto.
+              value={design.logo && !brandAttivo ? 'Il tuo logo' : null}
+              onChange={(name) => {
+                if (!name) onChange({ logo: null });
+              }}
+              onFile={(file) => {
+                if (!file) return;
+                void logoInDataUri(file).then((uri) => onChange({ logo: uri }));
+              }}
             />
             {design.logo && (
               <button
