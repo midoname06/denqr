@@ -30,6 +30,12 @@ export const AuditAction = {
   MAINTENANCE_CHANGED: 'platform.maintenance_changed',
   BACKUP_CREATED: 'platform.backup_created',
   BACKUP_DELETED: 'platform.backup_deleted',
+  PLAN_UPDATED: 'platform.plan_updated',
+  STAFF_ROLE_CHANGED: 'platform.staff_role_changed',
+  STAFF_SESSION_REVOKED: 'platform.staff_session_revoked',
+  SETTINGS_CHANGED: 'platform.settings_changed',
+  TICKET_UPDATED: 'support.ticket_updated',
+  TICKET_REPLIED: 'support.ticket_replied',
 } as const;
 
 export type AuditActionValue = (typeof AuditAction)[keyof typeof AuditAction];
@@ -67,5 +73,9 @@ const GIORNI_RETENTION = 180;
 export async function pulisciAuditVecchi(): Promise<number> {
   const limite = new Date(Date.now() - GIORNI_RETENTION * 86_400_000);
   const r = await prisma.auditLog.deleteMany({ where: { createdAt: { lt: limite } } });
+  // Tentativi di login ed eventi Stripe: 90 giorni bastano.
+  const limite90 = new Date(Date.now() - 90 * 86_400_000);
+  await prisma.loginAttempt.deleteMany({ where: { createdAt: { lt: limite90 } } });
+  await prisma.stripeEvent.deleteMany({ where: { createdAt: { lt: limite90 } } });
   return r.count;
 }

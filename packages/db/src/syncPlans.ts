@@ -3,11 +3,10 @@ import { prisma } from './client.js';
 import { PLANS } from './plans.js';
 
 /**
- * Allinea la tabella `plans` a `PLANS` (upsert per `code`).
- *
- * I piani vivono nel codice: cambiare prezzo o limite in `plans.ts` deve
- * bastare, senza ricordarsi di lanciare il seed in produzione. L'API la
- * chiama all'avvio; è idempotente e sono cinque righe.
+ * Semina la tabella `plans` da `PLANS`: crea i piani che mancano, NON tocca
+ * quelli esistenti. Prezzi e limiti si cambiano dal pannello staff
+ * (Business → Piani) e devono sopravvivere ai deploy; `plans.ts` è solo il
+ * punto di partenza di un'installazione nuova.
  */
 export async function syncPlans(): Promise<number> {
   for (const plan of PLANS) {
@@ -23,7 +22,7 @@ export async function syncPlans(): Promise<number> {
     await prisma.plan.upsert({
       where: { code: plan.code },
       create: { code: plan.code, ...data },
-      update: data,
+      update: {},
     });
   }
   return PLANS.length;

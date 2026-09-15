@@ -4,6 +4,7 @@ import { AppError, ErrorCode } from '@qrv/core';
 import { emails } from '../lib/emails.js';
 import { clientIp } from '../lib/http.js';
 import { iscriviNewsletter } from '../lib/newsletter.js';
+import { creaTicket } from '../services/supportoService.js';
 
 /**
  * Rotte del sito pubblico: nessuna autenticazione, chiunque può chiamarle.
@@ -60,6 +61,16 @@ export async function publicRoutes(app: FastifyInstance): Promise<void> {
       oggetto: input.oggetto,
       messaggio: input.messaggio,
     });
+
+    // Il messaggio diventa anche un ticket nel pannello staff; se non
+    // riesce, l'email è comunque partita e non blocchiamo chi scrive.
+    await creaTicket({
+      email: input.email,
+      nome,
+      oggetto: input.oggetto,
+      messaggio: input.telefono ? `${input.messaggio}\n\nTelefono: ${input.telefono}` : input.messaggio,
+      origine: 'contatti',
+    }).catch((error) => request.log.warn({ error }, 'ticket da modulo contatti non creato'));
 
     return { ok: true };
   });

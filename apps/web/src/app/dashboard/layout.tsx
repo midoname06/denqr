@@ -8,6 +8,7 @@ import {
   FolderOpen,
   LayoutDashboard,
   LayoutTemplate,
+  LifeBuoy,
   LogOut,
   Menu,
   Plus,
@@ -49,6 +50,7 @@ const NAV = [
 const NAV_SECONDARY = [
   { to: '/dashboard/cestino', label: 'Cestino', icon: Trash2 },
   { to: '/dashboard/fatturazione', label: 'Fatturazione', icon: CreditCard },
+  { to: '/dashboard/supporto', label: 'Supporto', icon: LifeBuoy },
   { to: '/dashboard/impostazioni', label: 'Impostazioni', icon: Settings },
 ];
 

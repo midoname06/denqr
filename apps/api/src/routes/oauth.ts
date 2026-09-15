@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { prisma } from '@qrv/db';
 import { config, isProduction } from '../config.js';
+import { leggiImpostazioni } from '../lib/impostazioni.js';
 import {
   SESSION_COOKIE,
   createSession,
@@ -154,6 +155,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
         ]);
         user = esistente;
       } else {
+        if (!(await leggiImpostazioni()).limiti.registrazioniAperte) return tornaAlLogin(reply, 'registrazioni_chiuse');
         const freePlan = await prisma.plan.findUnique({ where: { code: 'free' } });
         if (!freePlan) return tornaAlLogin(reply, 'piani_mancanti');
 
@@ -224,6 +226,18 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
       ...sessionCookieOptions,
       expires: session.expiresAt,
     });
+
+    void prisma.loginAttempt
+      .create({
+        data: {
+          email: user.email,
+          ip: clientIp(request),
+          userAgent: (request.headers['user-agent'] ?? '').slice(0, 300) || null,
+          riuscito: true,
+          motivo: 'google',
+        },
+      })
+      .catch(() => undefined);
 
     if (orgId) {
       await audit({ orgId, userId: user.id, action: AuditAction.LOGIN, ip: clientIp(request) });

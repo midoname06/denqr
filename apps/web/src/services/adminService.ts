@@ -1,4 +1,5 @@
 import { api } from '@/lib/api';
+import type { StaffRole } from '@/lib/staff';
 
 /**
  * adminService — pannello di piattaforma (`/api/v1/admin`).
@@ -19,8 +20,10 @@ export interface AdminOverview {
   };
   organizzazioni: number;
   qr: { totali: number; dinamici: number; statici: number };
-  scansioni: { totali: number; ultimi7: number; ultimi30: number };
+  scansioni: { totali: number; ultimi7: number; ultimi30: number; oggi: number };
   spazioBytes: number;
+  business: { nuoviAbbonamenti30: number; entrate30: number; entrateMese: number; mrr: number };
+  errori: { stripe24: number; loginFalliti24: number; ticketAperti: number; totale: number };
   piani: { code: string; name: string; attivi: number; totali: number }[];
   serie: { giorno: string; scansioni: number; uniche: number }[];
   ultimiUtenti: {
@@ -232,6 +235,19 @@ export function listAdminScans(
   return api<Pagina<AdminScanRow>>('/api/v1/admin/scans', { query: { ...q } });
 }
 
+export interface AdminScansSummary {
+  totale: number;
+  paesi: { nome: string; totale: number }[];
+  dispositivi: { nome: string; totale: number }[];
+  browser: { nome: string; totale: number }[];
+  os: { nome: string; totale: number }[];
+  qrTop: { totale: number; qr: { id: string; name: string; shortCode: string | null; organization: { id: string; name: string } } | null }[];
+}
+
+export function getAdminScansSummary(): Promise<AdminScansSummary> {
+  return api('/api/v1/admin/scans/riepilogo');
+}
+
 export interface AdminAuditRow {
   id: string;
   action: string;
@@ -350,4 +366,360 @@ export function downloadAdminBackup(id: string): Promise<{ url: string }> {
 
 export function deleteAdminBackup(id: string): Promise<void> {
   return api(`/api/v1/admin/backups/${id}`, { method: 'DELETE' });
+}
+
+
+/* ------------------------------------------------------------ abbonamenti -- */
+
+export interface AdminSubscriptionRow {
+  id: string;
+  org: { id: string; name: string };
+  proprietario: { id: string; email: string; name: string };
+  piano: { code: string; name: string; priceMonthly: number; priceYearly: number };
+  status: string;
+  interval: string;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  stripeCustomerId: string | null;
+  stripeSubscriptionId: string | null;
+  fattureInsolute: number;
+  mrr: number;
+  updatedAt: string;
+}
+
+export interface AdminSubscriptionCounters {
+  perPiano: { code: string; name: string; attivi: number }[];
+  trial: number;
+  scaduti: number;
+  rinnovo: number;
+  annullati: number;
+  falliti: number;
+  nuovi30: number;
+  cancellati30: number;
+}
+
+export function listAdminSubscriptions(q: {
+  page?: number;
+  perPage?: number;
+  stato?: string;
+  piano?: string;
+  search?: string;
+}): Promise<Pagina<AdminSubscriptionRow> & { contatori: AdminSubscriptionCounters }> {
+  return api('/api/v1/admin/subscriptions', { query: q });
+}
+
+/* -------------------------------------------------------------- pagamenti -- */
+
+export interface AdminInvoiceRow {
+  id: string;
+  numero: string;
+  stripeInvoiceId: string | null;
+  org: { id: string; name: string };
+  cliente: { email: string; name: string };
+  amountDue: number;
+  amountPaid: number;
+  currency: string;
+  status: string;
+  hostedInvoiceUrl: string | null;
+  pdfUrl: string | null;
+  issuedAt: string;
+}
+
+export interface AdminPaymentsSummary {
+  riuscite: number;
+  fallite: number;
+  totaleIncassato: number;
+  incassato30: number;
+  mrr: number;
+  arr: number;
+  ltv: number;
+  clientiPaganti: number;
+  serieMensile: { mese: string; importo: number }[];
+  rimborsi: { totale: number; importo: number; ultimi: { id: string; importo: number; stato: string; data: string }[] };
+  stripeConfigurato: boolean;
+}
+
+export interface AdminStripeEvent {
+  id: string;
+  type: string;
+  esito: 'ok' | 'errore';
+  errore: string | null;
+  createdAt: string;
+}
+
+export function listAdminInvoices(q: {
+  page?: number;
+  perPage?: number;
+  stato?: string;
+  search?: string;
+}): Promise<Pagina<AdminInvoiceRow>> {
+  return api('/api/v1/admin/payments', { query: q });
+}
+
+export function getAdminPaymentsSummary(): Promise<AdminPaymentsSummary> {
+  return api('/api/v1/admin/payments/riepilogo');
+}
+
+export function listAdminStripeEvents(esito = 'tutti'): Promise<{ eventi: AdminStripeEvent[]; errori24h: number }> {
+  return api('/api/v1/admin/payments/stripe-events', { query: { esito } });
+}
+
+/* ------------------------------------------------------------------ piani -- */
+
+export interface PlanFeatures {
+  dynamic_qr_limit: number | null;
+  static_qr_limit: number | null;
+  scans_per_dynamic_qr: number | null;
+  analytics_retention_days: number;
+  download_formats: string[];
+  folders: boolean;
+  folder_limit: number | null;
+  templates: boolean;
+  bulk: boolean;
+  api: boolean;
+  password_protection: boolean;
+  expiration: boolean;
+  smart_url: boolean;
+  utm: boolean;
+  geofencing: boolean;
+  white_label: boolean;
+  custom_domain: boolean;
+  integrations: boolean;
+  scan_alerts: boolean;
+  sso_ready: boolean;
+  team_seats: number | null;
+  storage_bytes: number;
+  file_upload_max_bytes: number;
+  bulk_batch_limit: number;
+  api_rate_limit_per_min: number;
+}
+
+export interface AdminPlanFull {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  priceMonthly: number;
+  priceYearly: number;
+  currency: string;
+  stripeProductId: string | null;
+  stripePriceMonthlyId: string | null;
+  stripePriceYearlyId: string | null;
+  features: PlanFeatures;
+  sortOrder: number;
+  isPublic: boolean;
+  clientiAttivi: number;
+  updatedAt: string;
+}
+
+export function listAdminPlansFull(): Promise<{ piani: AdminPlanFull[]; stripeConfigurato: boolean }> {
+  return api('/api/v1/admin/piani');
+}
+
+export function updateAdminPlan(
+  code: string,
+  patch: Partial<Pick<AdminPlanFull, 'name' | 'description' | 'priceMonthly' | 'priceYearly' | 'isPublic'>> & {
+    features?: Partial<PlanFeatures>;
+  },
+): Promise<AdminPlanFull> {
+  return api(`/api/v1/admin/piani/${code}`, { method: 'PATCH', body: patch });
+}
+
+/* --------------------------------------------------------------- supporto -- */
+
+export type TicketStato = 'aperto' | 'in_lavorazione' | 'in_attesa_cliente' | 'risolto';
+export type TicketPriorita = 'urgente' | 'alta' | 'normale' | 'bassa';
+export type TicketCategoria = 'generale' | 'qr' | 'pagamento' | 'account';
+
+export interface AdminTicketRow {
+  id: string;
+  numero: number;
+  oggetto: string;
+  email: string;
+  nome: string;
+  categoria: TicketCategoria;
+  priorita: TicketPriorita;
+  stato: TicketStato;
+  origine: 'contatti' | 'dashboard';
+  org: { id: string; name: string } | null;
+  assegnato: { id: string; name: string; email: string } | null;
+  messaggi: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminTicketCounters {
+  aperti: number;
+  perStato: Record<string, number>;
+  perPriorita: Record<string, number>;
+  nonAssegnati: number;
+}
+
+export interface AdminStaffLite {
+  id: string;
+  name: string;
+  email: string;
+  staffRole: StaffRole | null;
+}
+
+export interface AdminTicketMessage {
+  id: string;
+  autoreId: string | null;
+  autore: { id: string; name: string } | null;
+  daStaff: boolean;
+  interno: boolean;
+  testo: string;
+  createdAt: string;
+}
+
+export interface AdminTicketDetail extends Omit<AdminTicketRow, 'messaggi' | 'org'> {
+  organization: { id: string; name: string } | null;
+  utente: { id: string; name: string; email: string } | null;
+  risoltoAt: string | null;
+  messaggi: AdminTicketMessage[];
+}
+
+export function listAdminTickets(q: {
+  page?: number;
+  perPage?: number;
+  stato?: string;
+  priorita?: string;
+  assegnatoA?: string;
+  search?: string;
+}): Promise<Pagina<AdminTicketRow> & { contatori: AdminTicketCounters; staff: AdminStaffLite[] }> {
+  return api('/api/v1/admin/tickets', { query: q });
+}
+
+export function getAdminTicket(id: string): Promise<AdminTicketDetail> {
+  return api(`/api/v1/admin/tickets/${id}`);
+}
+
+export function replyAdminTicket(id: string, testo: string, interno = false): Promise<AdminTicketMessage> {
+  return api(`/api/v1/admin/tickets/${id}/messages`, { method: 'POST', body: { testo, interno } });
+}
+
+export function updateAdminTicket(
+  id: string,
+  patch: { stato?: TicketStato; priorita?: TicketPriorita; categoria?: TicketCategoria; assegnatoA?: string | null },
+): Promise<AdminTicketRow> {
+  return api(`/api/v1/admin/tickets/${id}`, { method: 'PATCH', body: patch });
+}
+
+/* ----------------------------------------------------------- monitoraggio -- */
+
+export interface AdminAlert {
+  id: string;
+  livello: 'rosso' | 'giallo' | 'verde';
+  titolo: string;
+  dettaglio: string;
+  link?: string;
+}
+
+export interface AdminMonitoring {
+  controllatoIl: string;
+  servizi: {
+    api: { ok: boolean; ms: number };
+    db: { ok: boolean; ms: number; errore?: string };
+    redirect: { ok: boolean; ms: number; errore?: string };
+    storage: { driver: string; usatoBytes: number; sogliaBytes: number };
+    stripe: { configurato: boolean; errori24h: number; ultimoEvento: string | null };
+    backup: { ultimo: string | null; etaOre: number | null };
+    scansioni: { ultimaOra: number; mediaOraria: number };
+    login: { falliti1h: number };
+  };
+  qr: {
+    controllatoIl: string;
+    totali: number;
+    errori: { qrId: string; nome: string; shortCode: string | null; url: string; stato: number | string; orgId: string }[];
+  } | null;
+  alert: AdminAlert[];
+}
+
+export function getAdminMonitoring(): Promise<AdminMonitoring> {
+  return api('/api/v1/admin/monitoring');
+}
+
+export function runAdminQrCheck(): Promise<AdminMonitoring> {
+  return api('/api/v1/admin/monitoring/controlla-qr', { method: 'POST' });
+}
+
+/* ------------------------------------------------------------------ staff -- */
+
+export interface AdminStaffRow {
+  id: string;
+  email: string;
+  name: string;
+  staffRole: StaffRole | null;
+  lastLoginAt: string | null;
+  suspendedAt: string | null;
+  sessioniAttive: number;
+  createdAt: string;
+}
+
+export function listAdminStaff(): Promise<{ staff: AdminStaffRow[] }> {
+  return api('/api/v1/admin/staff');
+}
+
+export function searchAdminStaffCandidates(q: string): Promise<{ utenti: { id: string; email: string; name: string }[] }> {
+  return api('/api/v1/admin/staff/cerca', { query: { q } });
+}
+
+export function setAdminStaffRole(userId: string, ruolo: StaffRole | null): Promise<unknown> {
+  return api(`/api/v1/admin/staff/${userId}`, { method: 'PATCH', body: { ruolo } });
+}
+
+export interface AdminStaffSession {
+  id: string;
+  utente: { id: string; email: string; name: string; staffRole: StaffRole | null };
+  ip: string | null;
+  userAgent: string | null;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export function listAdminStaffSessions(): Promise<{ sessioni: AdminStaffSession[] }> {
+  return api('/api/v1/admin/staff/sessions');
+}
+
+export function revokeAdminStaffSession(id: string): Promise<void> {
+  return api(`/api/v1/admin/staff/sessions/${id}`, { method: 'DELETE' });
+}
+
+export interface AdminLoginAttempt {
+  id: string;
+  email: string;
+  ip: string;
+  userAgent: string | null;
+  riuscito: boolean;
+  motivo: string | null;
+  createdAt: string;
+}
+
+export function listAdminLoginAttempts(): Promise<{ tentativi: AdminLoginAttempt[]; sospetti: { ip: string; falliti1h: number }[] }> {
+  return api('/api/v1/admin/staff/login-attempts');
+}
+
+/* ----------------------------------------------------------- impostazioni -- */
+
+export interface AdminSettings {
+  generali: { nomePiattaforma: string; emailSupporto: string; urlSito: string };
+  limiti: { storageSogliaGb: number; uploadMaxMb: number; registrazioniAperte: boolean };
+  notifiche: { attive: boolean; email: string; ticketNuovo: boolean };
+}
+
+export interface AdminIntegrations {
+  stripe: { configurato: boolean; modalita: 'live' | 'test' | null; webhook: boolean; chiavePubblica: boolean; ultimoEvento: string | null };
+  email: { driver: string; mittente: string; resend: boolean };
+  storage: { driver: string; bucket: string | null };
+  google: boolean;
+  domini: { sito: string; api: string; redirect: string };
+  backup: { ultimo: string | null };
+}
+
+export function getAdminSettings(): Promise<{ impostazioni: AdminSettings; integrazioni: AdminIntegrations }> {
+  return api('/api/v1/admin/settings');
+}
+
+export function saveAdminSettings(patch: Partial<{ [K in keyof AdminSettings]: Partial<AdminSettings[K]> }>): Promise<{ impostazioni: AdminSettings }> {
+  return api('/api/v1/admin/settings', { method: 'PUT', body: patch });
 }

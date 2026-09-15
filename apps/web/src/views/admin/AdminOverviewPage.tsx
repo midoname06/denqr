@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Building2, HardDrive, QrCode, ScanLine, Users } from 'lucide-react';
+import { AlertTriangle, Building2, CircleDollarSign, Gem, HardDrive, QrCode, ScanLine, Users } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { StatCard } from '@/components/dashboard/StatCard';
 import { Card, CardHeader } from '@/components/ui/Card';
@@ -13,6 +13,10 @@ import { Skeleton } from '@/components/ui/EmptyState';
 import { getAdminOverview, type AdminOverview } from '@/services/adminService';
 import { friendlyError } from '@/lib/api';
 import { formatBytes, formatDateTime, formatNumber } from '@/utils/format';
+
+function euro(cents: number): string {
+  return `€${(cents / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
 
 /** Panoramica di piattaforma: i numeri di tutti i tenant messi insieme. */
 export function AdminOverviewPage() {
@@ -75,16 +79,51 @@ export function AdminOverviewPage() {
             <StatCard
               icon={ScanLine}
               color="var(--color-red-500)"
-              label="Scansioni totali"
-              value={formatNumber(dati.scansioni.totali)}
+              label="Scansioni oggi"
+              value={formatNumber(dati.scansioni.oggi)}
             />
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Link href="/admin/abbonamenti" className="block">
+              <StatCard
+                icon={Gem}
+                color="var(--color-indigo-500)"
+                label="Nuovi abbonamenti (30 gg)"
+                value={formatNumber(dati.business.nuoviAbbonamenti30)}
+              />
+            </Link>
+            <Link href="/admin/pagamenti" className="block">
+              <StatCard
+                icon={CircleDollarSign}
+                color="var(--color-green-500)"
+                label="Entrate del mese"
+                value={euro(dati.business.entrateMese)}
+              />
+            </Link>
+            <Link href="/admin/pagamenti" className="block">
+              <StatCard
+                icon={CircleDollarSign}
+                color="var(--color-yellow-500)"
+                label="MRR"
+                value={euro(dati.business.mrr)}
+              />
+            </Link>
+            <Link href="/admin/monitoraggio" className="block">
+              <StatCard
+                icon={AlertTriangle}
+                color={dati.errori.totale > 0 ? 'var(--color-red-500)' : 'var(--color-green-500)'}
+                label="Errori di sistema (24 h)"
+                value={formatNumber(dati.errori.totale)}
+              />
+            </Link>
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             <Card padding="md" className="lg:col-span-2">
               <CardHeader
                 title="Scansioni — ultimi 30 giorni"
-                subtitle={`${formatNumber(dati.scansioni.ultimi30)} scansioni nel periodo · ${formatNumber(dati.scansioni.ultimi7)} negli ultimi 7 giorni`}
+                subtitle={`${formatNumber(dati.scansioni.ultimi30)} nel periodo · ${formatNumber(dati.scansioni.ultimi7)} negli ultimi 7 giorni · ${formatNumber(dati.scansioni.totali)} in totale`}
               />
               {serie.length > 0 ? (
                 <LineChart data={serie} tone="light" height={200} />
@@ -144,18 +183,38 @@ export function AdminOverviewPage() {
             </Card>
 
             <Card padding="md">
-              <CardHeader title="QR Code" />
+              <CardHeader title="Da tenere d'occhio" />
               <ul className="space-y-2.5 text-[13px]">
                 <li className="flex items-center justify-between">
-                  <span className="text-ink">Dinamici</span>
-                  <b>{formatNumber(dati.qr.dinamici)}</b>
+                  <span className="text-ink">Webhook Stripe falliti (24 h)</span>
+                  <b className={dati.errori.stripe24 > 0 ? 'text-red-500' : ''}>{formatNumber(dati.errori.stripe24)}</b>
                 </li>
                 <li className="flex items-center justify-between">
-                  <span className="text-ink">Statici</span>
-                  <b>{formatNumber(dati.qr.statici)}</b>
+                  <span className="text-ink">Accessi falliti (24 h)</span>
+                  <b>{formatNumber(dati.errori.loginFalliti24)}</b>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="text-ink">Ticket da lavorare</span>
+                  <Link href="/admin/supporto" className="font-bold text-indigo-500 hover:underline">
+                    {formatNumber(dati.errori.ticketAperti)}
+                  </Link>
+                </li>
+                <li className="flex items-center justify-between">
+                  <span className="text-ink">Entrate ultimi 30 giorni</span>
+                  <b>{euro(dati.business.entrate30)}</b>
                 </li>
               </ul>
-              <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-[13px]">
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">QR dinamici</p>
+                  <p className="mt-1 text-[19px] font-extrabold text-ink">{formatNumber(dati.qr.dinamici)}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">QR statici</p>
+                  <p className="mt-1 text-[19px] font-extrabold text-ink">{formatNumber(dati.qr.statici)}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center gap-3 border-t border-line pt-4">
                 <HardDrive size={17} className="text-ink-subtle" aria-hidden />
                 <div>
                   <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">

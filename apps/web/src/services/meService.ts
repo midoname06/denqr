@@ -1,3 +1,4 @@
+import type { StaffRole } from '@/lib/staff';
 import { ApiError, api } from '@/lib/api';
 
 export interface MeUser {
@@ -7,6 +8,8 @@ export interface MeUser {
   emailVerified: boolean;
   /** Staff della piattaforma: sblocca il pannello /admin. */
   isAdmin: boolean;
+  /** Ruolo nel pannello staff; `null` se non è staff. */
+  staffRole: StaffRole | null;
 }
 
 export interface MeOrganization {
@@ -63,4 +66,44 @@ export async function getCurrentUser(): Promise<MeResponse | null> {
     }
     throw error;
   }
+}
+
+/* ---------------------------------------------------------------- supporto -- */
+
+export interface MeTicketRow {
+  id: string;
+  numero: number;
+  oggetto: string;
+  categoria: string;
+  stato: string;
+  messaggi: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MeTicketDetail {
+  id: string;
+  numero: number;
+  oggetto: string;
+  categoria: string;
+  stato: string;
+  createdAt: string;
+  updatedAt: string;
+  messaggi: { id: string; daStaff: boolean; autore: string; testo: string; createdAt: string }[];
+}
+
+export function listMyTickets(): Promise<{ tickets: MeTicketRow[] }> {
+  return api('/api/v1/me/tickets');
+}
+
+export function createMyTicket(input: { oggetto: string; messaggio: string; categoria: string }): Promise<{ id: string; numero: number }> {
+  return api('/api/v1/me/tickets', { method: 'POST', body: input });
+}
+
+export function getMyTicket(id: string): Promise<MeTicketDetail> {
+  return api(`/api/v1/me/tickets/${id}`);
+}
+
+export function replyMyTicket(id: string, testo: string): Promise<{ id: string }> {
+  return api(`/api/v1/me/tickets/${id}/messages`, { method: 'POST', body: { testo } });
 }

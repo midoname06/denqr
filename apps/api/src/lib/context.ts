@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AppError, Entitlements, ErrorCode, parsePlanFeatures } from '@qrv/core';
-import { forOrg, prisma, type OrgRole, type TenantClient } from '@qrv/db';
+import { forOrg, prisma, type OrgRole, type StaffRole, type TenantClient } from '@qrv/db';
 import { SESSION_COOKIE, resolveSession } from './auth.js';
 
 /**
@@ -16,6 +16,8 @@ export interface RequestContext {
   emailVerified: boolean;
   /** Staff della piattaforma: può usare le rotte /admin su tutti i tenant. */
   isAdmin: boolean;
+  /** Ruolo nel pannello staff; `null` se non è staff. */
+  staffRole: StaffRole | null;
   orgId: string;
   orgName: string;
   role: OrgRole;
@@ -127,7 +129,8 @@ export async function authenticate(
     email: session.user.email,
     name: session.user.name,
     emailVerified: Boolean(session.user.emailVerifiedAt),
-    isAdmin: session.user.isAdmin,
+    isAdmin: session.user.isAdmin || session.user.staffRole != null,
+    staffRole: session.user.staffRole ?? (session.user.isAdmin ? 'super_admin' : null),
     orgId: membership.orgId,
     orgName: membership.organization.name,
     role: membership.role,
@@ -196,4 +199,63 @@ export async function requireAdmin(
     // Stesso messaggio di un 403 qualsiasi: non riveliamo l'esistenza del pannello.
     throw new AppError(ErrorCode.FORBIDDEN, 'Non hai i permessi necessari per questa operazione');
   }
+}
+
+/**
+ * Aree del pannello e ruoli che ci possono entrare. `super_admin` è ovunque.
+ * `admin` gestisce clienti, QR e denaro ma non chi è staff né i piani;
+ * `support` legge i clienti e lavora i ticket; `editor` fa newsletter e
+ * legge i ticket.
+ */
+export type AreaStaff =
+  | 'panoramica'
+  | 'clienti'
+  | 'clienti.scrivi'
+  | 'qr'
+  | 'qr.scrivi'
+  | 'abbonamenti'
+  | 'pagamenti'
+  | 'piani'
+  | 'supporto'
+  | 'supporto.scrivi'
+  | 'newsletter'
+  | 'audit'
+  | 'monitoraggio'
+  | 'backup'
+  | 'manutenzione'
+  | 'staff'
+  | 'impostazioni';
+
+const PERMESSI: Record<Exclude<StaffRole, 'super_admin'>, AreaStaff[]> = {
+  admin: [
+    'panoramica', 'clienti', 'clienti.scrivi', 'qr', 'qr.scrivi', 'abbonamenti', 'pagamenti',
+    'supporto', 'supporto.scrivi', 'newsletter', 'audit', 'monitoraggio', 'backup', 'manutenzione',
+  ],
+  support: ['panoramica', 'clienti', 'qr', 'supporto', 'supporto.scrivi', 'monitoraggio'],
+  editor: ['panoramica', 'newsletter', 'supporto'],
+};
+
+export function puoStaff(role: StaffRole | null, area: AreaStaff): boolean {
+  if (!role) return false;
+  if (role === 'super_admin') return true;
+  return PERMESSI[role].includes(area);
+}
+
+/** Hook per un gruppo di rotte admin: solo i ruoli con accesso all'area. */
+export function requireArea(area: AreaStaff) {
+  return async (request: FastifyRequest): Promise<void> => {
+    const context = ctx(request);
+    if (!puoStaff(context.staffRole, area)) {
+      throw new AppError(ErrorCode.FORBIDDEN, 'Il tuo ruolo staff non può fare questa operazione');
+    }
+  };
+}
+
+/** Controllo puntuale dentro una rotta (es. scrittura in un'area di lettura). */
+export function requireStaffArea(request: FastifyRequest, area: AreaStaff): RequestContext {
+  const context = ctx(request);
+  if (!puoStaff(context.staffRole, area)) {
+    throw new AppError(ErrorCode.FORBIDDEN, 'Il tuo ruolo staff non può fare questa operazione');
+  }
+  return context;
 }

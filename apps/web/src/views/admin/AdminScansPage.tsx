@@ -5,14 +5,14 @@ import Link from 'next/link';
 import { ScanLine } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Paginazione } from '@/components/admin/Paginazione';
-import { Card } from '@/components/ui/Card';
+import { Card, CardHeader } from '@/components/ui/Card';
 import { Table, type Column } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { listAdminScans, type AdminScanRow } from '@/services/adminService';
+import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
+import { getAdminScansSummary, listAdminScans, type AdminScanRow, type AdminScansSummary } from '@/services/adminService';
 import { friendlyError } from '@/lib/api';
-import { formatDateTime } from '@/utils/format';
+import { formatDateTime, formatNumber } from '@/utils/format';
 
 /** Flusso delle scansioni su tutta la piattaforma, dalla più recente. */
 export function AdminScansPage() {
@@ -20,6 +20,11 @@ export function AdminScansPage() {
   const [dati, setDati] = useState<{ totale: number; righe: AdminScanRow[] } | null>(null);
   const [caricamento, setCaricamento] = useState(true);
   const [errore, setErrore] = useState<string | null>(null);
+  const [riepilogo, setRiepilogo] = useState<AdminScansSummary | null>(null);
+
+  useEffect(() => {
+    getAdminScansSummary().then(setRiepilogo).catch(() => setRiepilogo(null));
+  }, []);
 
   const carica = useCallback(() => {
     setCaricamento(true);
@@ -109,6 +114,34 @@ export function AdminScansPage() {
         </Alert>
       )}
 
+      <div className="mb-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <Classifica titolo="Paesi" voci={riepilogo?.paesi} totale={riepilogo?.totale} />
+        <Classifica titolo="Dispositivi" voci={riepilogo?.dispositivi} totale={riepilogo?.totale} />
+        <Classifica titolo="Browser" voci={riepilogo?.browser} totale={riepilogo?.totale} />
+        <Card padding="md">
+          <CardHeader title="QR più scansionati" subtitle="Ultimi 30 giorni" />
+          {!riepilogo ? (
+            <Skeleton className="h-32" />
+          ) : riepilogo.qrTop.length === 0 ? (
+            <p className="text-[12.5px] text-ink-muted">Nessuna scansione nel periodo.</p>
+          ) : (
+            <ol className="space-y-2 text-[12.5px]">
+              {riepilogo.qrTop.map((r, i) => (
+                <li key={r.qr?.id ?? i} className="flex items-center justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-ink">
+                      {i + 1}. {r.qr?.name ?? 'QR eliminato'}
+                    </span>
+                    {r.qr && <span className="block truncate text-[11px] text-ink-muted">{r.qr.organization.name}</span>}
+                  </span>
+                  <b className="shrink-0 text-ink">{formatNumber(r.totale)}</b>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Card>
+      </div>
+
       <Card padding="none">
         <Table
           columns={colonne}
@@ -128,5 +161,37 @@ export function AdminScansPage() {
         )}
       </Card>
     </>
+  );
+}
+
+function Classifica({ titolo, voci, totale }: { titolo: string; voci?: { nome: string; totale: number }[]; totale?: number }) {
+  return (
+    <Card padding="md">
+      <CardHeader title={titolo} subtitle="Ultimi 30 giorni" />
+      {!voci ? (
+        <Skeleton className="h-32" />
+      ) : voci.length === 0 ? (
+        <p className="text-[12.5px] text-ink-muted">Nessuna scansione nel periodo.</p>
+      ) : (
+        <ul className="space-y-2">
+          {voci.map((v) => {
+            const pct = totale ? Math.round((v.totale / totale) * 100) : 0;
+            return (
+              <li key={v.nome}>
+                <div className="flex items-center justify-between text-[12.5px]">
+                  <span className="truncate text-ink">{v.nome}</span>
+                  <span className="shrink-0 text-ink-muted">
+                    <b className="text-ink">{formatNumber(v.totale)}</b> · {pct}%
+                  </span>
+                </div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-pill bg-canvas">
+                  <div className="h-full rounded-pill bg-indigo-500" style={{ width: `${pct}%` }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
   );
 }

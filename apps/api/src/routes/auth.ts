@@ -21,6 +21,7 @@ import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
 import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
+import { leggiImpostazioni } from '../lib/impostazioni.js';
 
 /**
  * L'invio email non deve mai far fallire il flusso di autenticazione: se il
@@ -68,6 +69,11 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   /* ------------------------------------------------------- registrazione -- */
   app.post('/register', async (request, reply) => {
     const input = registerSchema.parse(request.body);
+
+    // Impostazioni → "Registrazioni aperte": lo staff può chiudere le iscrizioni.
+    if (!(await leggiImpostazioni()).limiti.registrazioniAperte) {
+      throw new AppError(ErrorCode.FORBIDDEN, 'Le registrazioni sono momentaneamente chiuse');
+    }
 
     const policyError = passwordPolicy.check(input.password);
     if (policyError) {
@@ -185,17 +191,34 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       'Email o password non corretti',
     );
 
-    if (!user?.passwordHash) throw invalid;
-    if (!(await verifyPassword(user.passwordHash, input.password))) throw invalid;
+    const tentativo = (riuscito: boolean, motivo?: string) =>
+      registraTentativo({
+        email: input.email,
+        ip: clientIp(request),
+        userAgent: request.headers['user-agent'],
+        riuscito,
+        motivo,
+      });
+
+    if (!user?.passwordHash) {
+      tentativo(false, 'utente_inesistente');
+      throw invalid;
+    }
+    if (!(await verifyPassword(user.passwordHash, input.password))) {
+      tentativo(false, 'password_errata');
+      throw invalid;
+    }
 
     // Il controllo sospensione va DOPO la verifica della password: altrimenti
     // rivelerebbe quali indirizzi esistono a chi prova password a caso.
     if (user.suspendedAt) {
+      tentativo(false, 'sospeso');
       throw new AppError(
         ErrorCode.FORBIDDEN,
         'Questo account è stato sospeso. Contatta l’assistenza.',
       );
     }
+    tentativo(true);
 
     const orgId = user.memberships[0]?.orgId ?? null;
 
@@ -352,4 +375,25 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     google: Boolean(config.GOOGLE_CLIENT_ID),
     github: Boolean(config.GITHUB_CLIENT_ID),
   }));
+}
+
+/** Traccia del tentativo di accesso per la pagina Sicurezza; mai bloccante. */
+function registraTentativo(input: {
+  email: string;
+  ip: string;
+  userAgent?: string;
+  riuscito: boolean;
+  motivo?: string;
+}): void {
+  void prisma.loginAttempt
+    .create({
+      data: {
+        email: input.email.toLowerCase(),
+        ip: input.ip,
+        userAgent: input.userAgent?.slice(0, 300) ?? null,
+        riuscito: input.riuscito,
+        motivo: input.motivo ?? null,
+      },
+    })
+    .catch(() => undefined);
 }

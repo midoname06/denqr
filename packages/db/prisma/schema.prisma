@@ -32,6 +32,9 @@ model User {
   lastLoginAt     DateTime?
   /// Staff della piattaforma: accede al pannello /admin e vede tutti i tenant.
   isAdmin         Boolean   @default(false)
+  /// Ruolo nel pannello staff; `null` = non è staff. `isAdmin` resta come
+  /// scorciatoia "è staff" per il codice esistente.
+  staffRole       StaffRole?
   /// Account sospeso: la sessione viene rifiutata e non può più accedere.
   suspendedAt     DateTime?
   createdAt       DateTime  @default(now())
@@ -45,8 +48,19 @@ model User {
   createdQrs    QrCode[]             @relation("QrCreatedBy")
   auditLogs     AuditLog[]
   notifications Notification[]
+  ticketsAperti SupportTicket[]  @relation("TicketUtente")
+  ticketsAssegnati SupportTicket[] @relation("TicketAssegnato")
+  messaggiTicket SupportMessage[]
 
   @@map("users")
+}
+
+/// Ruoli dello staff. La matrice dei permessi vive in apps/api (lib/context.ts).
+enum StaffRole {
+  super_admin
+  admin
+  support
+  editor
 }
 
 model OauthAccount {
@@ -130,6 +144,7 @@ model Organization {
   customDomains CustomDomain[]
   bulkJobs      BulkJob[]
   auditLogs     AuditLog[]
+  tickets       SupportTicket[]
   notifications Notification[]
 
   @@index([ownerId])
@@ -637,4 +652,89 @@ model PlatformBackup {
 
   @@index([createdAt])
   @@map("platform_backups")
+}
+
+// ---------------------------------------------------------------- supporto --
+
+/// Richiesta di assistenza: dal modulo Contatti del sito (anche senza
+/// account) o dalla dashboard del cliente. `numero` è progressivo e leggibile.
+model SupportTicket {
+  id          String   @id @default(cuid())
+  numero      Int      @unique @default(autoincrement())
+  orgId       String?
+  userId      String?
+  email       String
+  nome        String
+  oggetto     String
+  /// generale | qr | pagamento | account
+  categoria   String   @default("generale")
+  /// urgente | alta | normale | bassa
+  priorita    String   @default("normale")
+  /// aperto | in_lavorazione | in_attesa_cliente | risolto
+  stato       String   @default("aperto")
+  assegnatoA  String?
+  /// contatti | dashboard
+  origine     String   @default("dashboard")
+  risoltoAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  organization Organization? @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  utente       User?         @relation("TicketUtente", fields: [userId], references: [id], onDelete: SetNull)
+  assegnato    User?         @relation("TicketAssegnato", fields: [assegnatoA], references: [id], onDelete: SetNull)
+  messaggi     SupportMessage[]
+
+  @@index([stato, priorita, createdAt])
+  @@index([orgId])
+  @@index([email])
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  /// `null` = scritto dal cliente senza account (modulo Contatti).
+  autoreId  String?
+  daStaff   Boolean  @default(false)
+  /// Nota interna dello staff: non viene inviata al cliente.
+  interno   Boolean  @default(false)
+  testo     String
+  createdAt DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  autore User?         @relation(fields: [autoreId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId, createdAt])
+  @@map("support_messages")
+}
+
+// --------------------------------------------------------------- sicurezza --
+
+/// Tentativi di accesso (riusciti e falliti): base per "IP sospetti".
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String
+  userAgent String?
+  riuscito  Boolean
+  motivo    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([ip, createdAt])
+  @@map("login_attempts")
+}
+
+/// Eventi webhook Stripe ricevuti, con esito: la pagina Pagamenti e gli
+/// alert li leggono da qui invece che dalla dashboard Stripe.
+model StripeEvent {
+  id        String   @id
+  type      String
+  /// ok | errore
+  esito     String
+  errore    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("stripe_events")
 }

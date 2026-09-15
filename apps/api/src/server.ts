@@ -51,7 +51,7 @@ export async function buildServer(): Promise<FastifyInstance> {
   /* Serve a `request.file()` nelle rotte di upload. Il tetto qui è una
      rete di sicurezza del trasporto: il limite vero, per piano, lo applica
      la rotta dopo aver letto il file. */
-  await app.register(multipart, { limits: { fileSize: 12 * 1024 * 1024, files: 1 } });
+  await app.register(multipart, { limits: { fileSize: 100 * 1024 * 1024, files: 1 } });
 
   await app.register(rateLimit, {
     max: 300,

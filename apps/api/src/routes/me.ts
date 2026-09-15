@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '@qrv/db';
 import { authenticate, ctx } from '../lib/context.js';
+import { CATEGORIE, creaTicket, dettaglioTicket, rispondiTicket } from '../services/supportoService.js';
 
 export async function meRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
@@ -22,6 +23,7 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
         name: context.name,
         emailVerified: context.emailVerified,
         isAdmin: context.isAdmin,
+        staffRole: context.staffRole,
       },
       organization: {
         id: context.orgId,
@@ -53,5 +55,86 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
     });
 
     return { user: { id: user.id, name: user.name, locale: user.locale } };
+  });
+
+  /* ---------------------------------------------------------- supporto -- */
+  app.get('/tickets', async (request) => {
+    const context = ctx(request);
+    const tickets = await prisma.supportTicket.findMany({
+      where: { OR: [{ userId: context.userId }, { orgId: context.orgId }] },
+      orderBy: { updatedAt: 'desc' },
+      take: 100,
+      include: { _count: { select: { messaggi: { where: { interno: false } } } } },
+    });
+    return {
+      tickets: tickets.map((t) => ({
+        id: t.id,
+        numero: t.numero,
+        oggetto: t.oggetto,
+        categoria: t.categoria,
+        stato: t.stato,
+        messaggi: t._count.messaggi,
+        createdAt: t.createdAt.toISOString(),
+        updatedAt: t.updatedAt.toISOString(),
+      })),
+    };
+  });
+
+  app.post('/tickets', async (request) => {
+    const context = ctx(request);
+    const input = z
+      .object({
+        oggetto: z.string().trim().min(3).max(150),
+        messaggio: z.string().trim().min(10).max(5000),
+        categoria: z.enum(CATEGORIE).default('generale'),
+      })
+      .parse(request.body);
+    const t = await creaTicket({
+      email: context.email,
+      nome: context.name,
+      oggetto: input.oggetto,
+      messaggio: input.messaggio,
+      categoria: input.categoria,
+      origine: 'dashboard',
+      orgId: context.orgId,
+      userId: context.userId,
+    });
+    return { id: t.id, numero: t.numero };
+  });
+
+  app.get('/tickets/:id', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const t = await dettaglioTicket(id, { userId: context.userId, orgId: context.orgId });
+    return {
+      id: t.id,
+      numero: t.numero,
+      oggetto: t.oggetto,
+      categoria: t.categoria,
+      stato: t.stato,
+      createdAt: t.createdAt.toISOString(),
+      updatedAt: t.updatedAt.toISOString(),
+      messaggi: t.messaggi.map((m) => ({
+        id: m.id,
+        daStaff: m.daStaff,
+        autore: m.daStaff ? 'Assistenza DenQr' : (m.autore?.name ?? t.nome),
+        testo: m.testo,
+        createdAt: m.createdAt.toISOString(),
+      })),
+    };
+  });
+
+  app.post('/tickets/:id/messages', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { testo } = z.object({ testo: z.string().trim().min(1).max(5000) }).parse(request.body);
+    const m = await rispondiTicket({
+      ticketId: id,
+      autoreId: context.userId,
+      testo,
+      daStaff: false,
+      filtroCliente: { userId: context.userId, orgId: context.orgId },
+    });
+    return { id: m.id, createdAt: m.createdAt.toISOString() };
   });
 }

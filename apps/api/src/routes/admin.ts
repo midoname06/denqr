@@ -2,7 +2,14 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
-import { authenticate, ctx, requireAdmin } from '../lib/context.js';
+import { authenticate, ctx, requireAdmin, requireStaffArea, type AreaStaff } from '../lib/context.js';
+import { abbonamentiRoutes } from './admin/abbonamenti.js';
+import { pagamentiRoutes } from './admin/pagamenti.js';
+import { pianiRoutes } from './admin/piani.js';
+import { supportoRoutes } from './admin/supporto.js';
+import { monitoraggioRoutes } from './admin/monitoraggio.js';
+import { staffRoutes } from './admin/staff.js';
+import { impostazioniRoutes } from './admin/impostazioni.js';
 import { issueVerificationToken } from '../lib/auth.js';
 import { emails } from '../lib/emails.js';
 import { AuditAction, audit } from '../lib/audit.js';
@@ -30,6 +37,15 @@ import {
 
 const GIORNO = 86_400_000;
 
+function inizioGiorno(d: Date): Date {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+function inizioMese(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), 1);
+}
+
 const paginazione = z.object({
   page: z.coerce.number().int().min(1).default(1),
   perPage: z.coerce.number().int().min(1).max(100).default(25),
@@ -44,9 +60,36 @@ function inviaEmail(promise: Promise<void>): void {
   promise.catch((error) => console.error('[admin][email] invio fallito:', error));
 }
 
+/** Area del pannello per ciascuna rotta esistente: chi non la può usare riceve 403. */
+function areaDellaRotta(url: string, method: string): AreaStaff | null {
+  const p = url.replace(/^\/api\/v1\/admin/, '');
+  const scrive = method !== 'GET';
+  if (p.startsWith('/overview')) return 'panoramica';
+  if (p.startsWith('/users') || p.startsWith('/organizations')) return scrive ? 'clienti.scrivi' : 'clienti';
+  if (p.startsWith('/qr') || p.startsWith('/scans')) return scrive ? 'qr.scrivi' : 'qr';
+  if (p.startsWith('/newsletter')) return 'newsletter';
+  if (p.startsWith('/audit')) return 'audit';
+  if (p.startsWith('/backups')) return 'backup';
+  if (p.startsWith('/manutenzione')) return 'manutenzione';
+  if (p.startsWith('/plans')) return 'abbonamenti';
+  return null;
+}
+
 export async function adminRoutes(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', authenticate);
   app.addHook('preHandler', requireAdmin);
+  app.addHook('preHandler', async (request) => {
+    const area = areaDellaRotta(request.routeOptions.url ?? request.url, request.method);
+    if (area) requireStaffArea(request, area);
+  });
+
+  await app.register(abbonamentiRoutes, { prefix: '/subscriptions' });
+  await app.register(pagamentiRoutes, { prefix: '/payments' });
+  await app.register(pianiRoutes, { prefix: '/piani' });
+  await app.register(supportoRoutes, { prefix: '/tickets' });
+  await app.register(monitoraggioRoutes, { prefix: '/monitoring' });
+  await app.register(staffRoutes, { prefix: '/staff' });
+  await app.register(impostazioniRoutes, { prefix: '/settings' });
 
   /* ---------------------------------------------------------- manutenzione -- */
   app.get('/manutenzione', async () => leggiManutenzione());
@@ -121,6 +164,14 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       spazio,
       giornaliero,
       ultimiUtenti,
+      scansioniOggi,
+      nuoviAbbonamenti30,
+      entrate30,
+      entrateMese,
+      erroriStripe24,
+      loginFalliti24,
+      ticketAperti,
+      abbonamentiAttivi,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { emailVerifiedAt: { not: null } } }),
@@ -155,7 +206,25 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
           createdAt: true,
         },
       }),
+      prisma.qrScanEvent.count({ where: { ts: { gte: inizioGiorno(ora) } } }),
+      prisma.subscription.count({
+        where: { createdAt: { gte: da30 }, status: { in: ['active', 'trialing'] }, plan: { priceMonthly: { gt: 0 } } },
+      }),
+      prisma.invoice.aggregate({ _sum: { amountPaid: true }, where: { status: 'paid', issuedAt: { gte: da30 } } }),
+      prisma.invoice.aggregate({ _sum: { amountPaid: true }, where: { status: 'paid', issuedAt: { gte: inizioMese(ora) } } }),
+      prisma.stripeEvent.count({ where: { esito: 'errore', createdAt: { gte: new Date(ora.getTime() - GIORNO) } } }),
+      prisma.loginAttempt.count({ where: { riuscito: false, createdAt: { gte: new Date(ora.getTime() - GIORNO) } } }),
+      prisma.supportTicket.count({ where: { stato: { in: ['aperto', 'in_lavorazione'] } } }),
+      prisma.subscription.findMany({
+        where: { status: { in: ['active', 'trialing'] } },
+        select: { interval: true, plan: { select: { priceMonthly: true, priceYearly: true } } },
+      }),
     ]);
+
+    const mrr = abbonamentiAttivi.reduce(
+      (acc, s) => acc + (s.interval === 'year' ? Math.round(s.plan.priceYearly / 12) : s.plan.priceMonthly),
+      0,
+    );
 
     const piani = await prisma.plan.findMany({
       select: { id: true, code: true, name: true, sortOrder: true },
@@ -173,8 +242,15 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       },
       organizzazioni,
       qr: { totali: qrTotali, dinamici: qrDinamici, statici: qrTotali - qrDinamici },
-      scansioni: { totali: scansioniTotali, ultimi7: scansioni7, ultimi30: scansioni30 },
+      scansioni: { totali: scansioniTotali, ultimi7: scansioni7, ultimi30: scansioni30, oggi: scansioniOggi },
       spazioBytes: spazio._sum.size ?? 0,
+      business: {
+        nuoviAbbonamenti30,
+        entrate30: entrate30._sum.amountPaid ?? 0,
+        entrateMese: entrateMese._sum.amountPaid ?? 0,
+        mrr,
+      },
+      errori: { stripe24: erroriStripe24, loginFalliti24, ticketAperti, totale: erroriStripe24 + ticketAperti },
       piani: piani.map((p) => ({
         code: p.code,
         name: p.name,
@@ -747,6 +823,47 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         qr: e.qrCode,
         organizzazione: e.organization,
       })),
+    };
+  });
+
+  /** Riquadri della pagina Scansioni: paesi, dispositivi, browser e QR più scansionati (30 giorni). */
+  app.get('/scans/riepilogo', async () => {
+    const da = new Date(Date.now() - 30 * 86_400_000);
+    const where = { ts: { gte: da } };
+    const top = <K extends 'countryName' | 'deviceType' | 'browser' | 'os'>(campo: K) =>
+      prisma.qrScanEvent.groupBy({
+        by: [campo],
+        where,
+        _count: { _all: true },
+        orderBy: { _count: { [campo]: 'desc' } },
+        take: 8,
+      });
+    const [totale, paesi, dispositivi, browser, os, qrTop] = await Promise.all([
+      prisma.qrScanEvent.count({ where }),
+      top('countryName'),
+      top('deviceType'),
+      top('browser'),
+      top('os'),
+      prisma.qrScanEvent.groupBy({
+        by: ['qrId'],
+        where,
+        _count: { _all: true },
+        orderBy: { _count: { qrId: 'desc' } },
+        take: 10,
+      }),
+    ]);
+    const qrs = await prisma.qrCode.findMany({
+      where: { id: { in: qrTop.map((q) => q.qrId) } },
+      select: { id: true, name: true, shortCode: true, organization: { select: { id: true, name: true } } },
+    });
+    const voce = (r: { _count: { _all: number } }, nome: string | null) => ({ nome: nome ?? 'Sconosciuto', totale: r._count._all });
+    return {
+      totale,
+      paesi: paesi.map((r) => voce(r, r.countryName)),
+      dispositivi: dispositivi.map((r) => voce(r, r.deviceType)),
+      browser: browser.map((r) => voce(r, r.browser)),
+      os: os.map((r) => voce(r, r.os)),
+      qrTop: qrTop.map((r) => ({ totale: r._count._all, qr: qrs.find((q) => q.id === r.qrId) ?? null })),
     };
   });
 

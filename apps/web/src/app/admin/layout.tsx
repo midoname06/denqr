@@ -17,6 +17,14 @@ import {
   X,
   Construction,
   DatabaseBackup,
+  Activity,
+  CircleDollarSign,
+  Gem,
+  Layers,
+  LifeBuoy,
+  Settings,
+  ShieldCheck,
+  type LucideIcon,
 } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { NavLink } from '@/components/site/NavLink';
@@ -27,17 +35,59 @@ import { useSession } from '@/hooks/useSession';
 import { SessionePersa } from '@/components/dashboard/SessionePersa';
 import { logout } from '@/services/authService';
 import { cn } from '@/utils/cn';
+import { puoStaff, type AreaStaff } from '@/lib/staff';
 
-const NAV = [
-  { to: '/admin', label: 'Panoramica', icon: LayoutDashboard, end: true },
-  { to: '/admin/utenti', label: 'Utenti', icon: Users },
-  { to: '/admin/organizzazioni', label: 'Organizzazioni', icon: Building2 },
-  { to: '/admin/qr-code', label: 'QR Code', icon: QrCode },
-  { to: '/admin/scansioni', label: 'Scansioni', icon: ScanLine },
-  { to: '/admin/newsletter', label: 'Newsletter', icon: Mail },
-  { to: '/admin/audit', label: 'Registro attività', icon: ScrollText },
-  { to: '/admin/backup', label: 'Backup', icon: DatabaseBackup },
-  { to: '/admin/manutenzione', label: 'Manutenzione', icon: Construction },
+type Voce = { to: string; label: string; icon: LucideIcon; area: AreaStaff; end?: boolean };
+type Sezione = { titolo: string; voci: Voce[] };
+
+/** Sidebar a sezioni: ogni voce ha l'area del pannello che la sblocca. */
+const SEZIONI: Sezione[] = [
+  { titolo: 'Overview', voci: [{ to: '/admin', label: 'Panoramica', icon: LayoutDashboard, area: 'panoramica', end: true }] },
+  {
+    titolo: 'Clienti',
+    voci: [
+      { to: '/admin/utenti', label: 'Utenti', icon: Users, area: 'clienti' },
+      { to: '/admin/organizzazioni', label: 'Organizzazioni', icon: Building2, area: 'clienti' },
+    ],
+  },
+  {
+    titolo: 'QR Platform',
+    voci: [
+      { to: '/admin/qr-code', label: 'QR Code', icon: QrCode, area: 'qr' },
+      { to: '/admin/scansioni', label: 'Scansioni', icon: ScanLine, area: 'qr' },
+    ],
+  },
+  {
+    titolo: 'Business',
+    voci: [
+      { to: '/admin/abbonamenti', label: 'Abbonamenti', icon: Gem, area: 'abbonamenti' },
+      { to: '/admin/pagamenti', label: 'Pagamenti', icon: CircleDollarSign, area: 'pagamenti' },
+      { to: '/admin/piani', label: 'Piani', icon: Layers, area: 'piani' },
+    ],
+  },
+  {
+    titolo: 'Support',
+    voci: [
+      { to: '/admin/newsletter', label: 'Newsletter', icon: Mail, area: 'newsletter' },
+      { to: '/admin/supporto', label: 'Supporto', icon: LifeBuoy, area: 'supporto' },
+    ],
+  },
+  {
+    titolo: 'System',
+    voci: [
+      { to: '/admin/audit', label: 'Registro attività', icon: ScrollText, area: 'audit' },
+      { to: '/admin/monitoraggio', label: 'Monitoraggio', icon: Activity, area: 'monitoraggio' },
+      { to: '/admin/backup', label: 'Backup', icon: DatabaseBackup, area: 'backup' },
+      { to: '/admin/manutenzione', label: 'Manutenzione', icon: Construction, area: 'manutenzione' },
+    ],
+  },
+  {
+    titolo: 'Admin',
+    voci: [
+      { to: '/admin/staff', label: 'Staff & Permessi', icon: ShieldCheck, area: 'staff' },
+      { to: '/admin/impostazioni', label: 'Impostazioni', icon: Settings, area: 'impostazioni' },
+    ],
+  },
 ];
 
 /**
@@ -116,28 +166,39 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </span>
         </div>
 
-        <nav aria-label="Amministrazione" className="mt-6 flex-1 overflow-y-auto">
-          <ul className="space-y-1">
-            {NAV.map((item) => (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex items-center gap-3 rounded-input px-3 py-2.5 text-[13px] font-medium transition-colors',
-                      isActive
-                        ? 'bg-white/10 text-white'
-                        : 'text-white/70 hover:bg-white/5 hover:text-white',
-                    )
-                  }
-                >
-                  <item.icon size={17} strokeWidth={1.9} aria-hidden />
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+        <nav aria-label="Amministrazione" className="mt-5 flex-1 space-y-5 overflow-y-auto pr-1">
+          {SEZIONI.map((sezione) => {
+            const voci = sezione.voci.filter((v) => puoStaff(me.user.staffRole, v.area));
+            if (voci.length === 0) return null;
+            return (
+              <div key={sezione.titolo}>
+                <p className="mb-1.5 px-3 text-[10.5px] font-bold tracking-[0.12em] text-white/35 uppercase">
+                  {sezione.titolo}
+                </p>
+                <ul className="space-y-0.5">
+                  {voci.map((item) => (
+                    <li key={item.to}>
+                      <NavLink
+                        to={item.to}
+                        end={item.end}
+                        className={({ isActive }) =>
+                          cn(
+                            'flex items-center gap-3 rounded-input px-3 py-2 text-[13px] font-medium transition-colors',
+                            isActive
+                              ? 'bg-white/10 text-white'
+                              : 'text-white/70 hover:bg-white/5 hover:text-white',
+                          )
+                        }
+                      >
+                        <item.icon size={16} strokeWidth={1.9} aria-hidden />
+                        {item.label}
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </nav>
 
         <div className="mt-6 space-y-2">

@@ -4,6 +4,7 @@ import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { authenticate, requireRole, requireVerified } from '../lib/context.js';
 import { storage } from '../adapters/storage.js';
+import { leggiImpostazioni } from '../lib/impostazioni.js';
 
 /**
  * File caricati dagli utenti: la foto della vCard e il documento del QR
@@ -81,7 +82,10 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
 
     /* Due limiti diversi, entrambi del piano: quanto può pesare un singolo
        file e quanto spazio totale resta all'organizzazione. */
-    const maxSingolo = context.entitlements.features.file_upload_max_bytes;
+    const maxSingolo = Math.min(
+      context.entitlements.features.file_upload_max_bytes,
+      (await leggiImpostazioni()).limiti.uploadMaxMb * 1024 * 1024,
+    );
     if (body.byteLength > maxSingolo) {
       throw new AppError(
         ErrorCode.VALIDATION_FAILED,

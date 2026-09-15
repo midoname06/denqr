@@ -35,6 +35,18 @@ export async function webhookRoutes(app: FastifyInstance): Promise<void> {
 
     request.log.info({ type: event.type }, 'webhook Stripe ricevuto');
 
+    try {
+      await gestisciEvento(event);
+      await registraEventoStripe(event, null);
+    } catch (error) {
+      await registraEventoStripe(event, error);
+      throw error;
+    }
+
+    return reply.status(200).send({ received: true });
+  });
+
+  async function gestisciEvento(event: Stripe.Event): Promise<void> {
     switch (event.type) {
       case 'checkout.session.completed':
         await onCheckoutCompleted(event.data.object as Stripe.Checkout.Session);
@@ -60,9 +72,7 @@ export async function webhookRoutes(app: FastifyInstance): Promise<void> {
         // Eventi non gestiti: riconosciuti (200), ma nessuna azione.
         break;
     }
-
-    return reply.status(200).send({ received: true });
-  });
+  }
 
   /**
    * Webhook Resend: riporta nel database le disiscrizioni fatte dal link
@@ -191,6 +201,18 @@ async function attivaPiano(
   sincronizzaInBackground(
     sincronizzaContatto({ email: org.owner.email, proprieta: { piano: plan.code } }),
   );
+}
+
+/** Traccia dell'evento per la pagina Pagamenti e gli alert; mai bloccante. */
+async function registraEventoStripe(event: Stripe.Event, error: unknown): Promise<void> {
+  const messaggio = error instanceof Error ? error.message.slice(0, 500) : error ? String(error) : null;
+  await prisma.stripeEvent
+    .upsert({
+      where: { id: event.id },
+      create: { id: event.id, type: event.type, esito: error ? 'errore' : 'ok', errore: messaggio },
+      update: { esito: error ? 'errore' : 'ok', errore: messaggio },
+    })
+    .catch(() => undefined);
 }
 
 async function onCheckoutCompleted(session: Stripe.Checkout.Session): Promise<void> {

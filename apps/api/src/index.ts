@@ -7,6 +7,7 @@ import { billing } from './adapters/billing.js';
 import { syncPlans } from '@qrv/db';
 import { backupAutomaticoSeServe } from './services/backupService.js';
 import { pulisciAuditVecchi } from './lib/audit.js';
+import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitoraggioService.js';
 
 const app = await buildServer();
 
@@ -42,6 +43,12 @@ const pulizia = () =>
     .catch((error) => app.log.error({ error }, 'pulizia registro attività fallita'));
 void pulizia();
 setInterval(() => void pulizia(), 24 * 60 * 60 * 1000).unref();
+
+// Monitoraggio: destinazioni dei QR ogni 6 ore (il primo giro 2 minuti dopo
+// l'avvio, per non pesare sul boot), alert rossi via email ogni 15 minuti.
+setTimeout(() => void controllaDestinazioniQr(app.log), 2 * 60 * 1000).unref();
+setInterval(() => void controllaDestinazioniQr(app.log), 6 * 60 * 60 * 1000).unref();
+setInterval(() => void notificaAlertRossi(app.log), 15 * 60 * 1000).unref();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {

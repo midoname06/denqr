@@ -23,6 +23,7 @@ const ERRORI_GOOGLE: Record<string, string> = {
   google_email: 'Il tuo account Google non ha un’email utilizzabile.',
   sospeso: 'Questo account è stato sospeso. Contatta l’assistenza.',
   piani_mancanti: 'Servizio temporaneamente non disponibile. Riprova più tardi.',
+  registrazioni_chiuse: 'Le registrazioni sono momentaneamente chiuse. Riprova più tardi.',
 };
 
 /** Login — l'autenticazione vera è in `authService` → `apps/api`. */

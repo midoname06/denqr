@@ -268,4 +268,68 @@ export const emails = {
       }),
     });
   },
+
+  /** Al cliente: conferma che la richiesta è arrivata, con il numero. */
+  async ticketCreato(to: string, nome: string, numero: number, oggetto: string) {
+    await send({
+      to,
+      subject: `Richiesta #${numero} ricevuta: ${oggetto}`,
+      text: `Ciao ${nome}, abbiamo ricevuto la tua richiesta #${numero} "${oggetto}". Ti rispondiamo il prima possibile.`,
+      html: layout({
+        title: `Richiesta #${numero} ricevuta`,
+        body:
+          `<p style="margin:0 0 12px">Ciao ${esc(nome)}, abbiamo ricevuto la tua richiesta:</p>` +
+          `<p style="margin:0 0 16px;font-size:15px"><b>${esc(oggetto)}</b></p>` +
+          `<p style="margin:0">Ti rispondiamo il prima possibile. Se hai un account DenQr, trovi la conversazione nella sezione Supporto della dashboard.</p>`,
+        cta: { label: 'Vai al supporto', url: `${config.APP_URL}/dashboard/supporto` },
+      }),
+    });
+  },
+
+  /** Al cliente: risposta dello staff a un ticket. */
+  async ticketRisposta(to: string, nome: string, numero: number, oggetto: string, testo: string, ticketId: string) {
+    await send({
+      to,
+      replyTo: config.CONTACT_TO,
+      subject: `Re: richiesta #${numero}: ${oggetto}`,
+      text: `Ciao ${nome}, l'assistenza DenQr ha risposto alla tua richiesta #${numero}:\n\n${testo}\n\nRispondi da: ${config.APP_URL}/dashboard/supporto/${ticketId}`,
+      html: layout({
+        title: `Risposta alla richiesta #${numero}`,
+        body:
+          `<p style="margin:0 0 12px">Ciao ${esc(nome)}, l'assistenza DenQr ha risposto a <b>${esc(oggetto)}</b>:</p>` +
+          `<div style="border-left:3px solid #FDB312;padding:2px 0 2px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(testo)}</div>`,
+        cta: { label: 'Leggi e rispondi', url: `${config.APP_URL}/dashboard/supporto/${ticketId}` },
+      }),
+    });
+  },
+
+  /** Allo staff: alert rosso dal monitoraggio. */
+  /** Allo staff: è arrivato un ticket nuovo (Impostazioni → notifiche → ticketNuovo). */
+  async ticketNuovoStaff(to: string, numero: number, oggetto: string, daChi: string, testo: string, ticketId: string) {
+    await send({
+      to,
+      subject: `[DenQr] Nuovo ticket #${numero}: ${oggetto}`,
+      text: `Da ${daChi}\n\n${testo}\n\n${config.APP_URL}/admin/supporto/${ticketId}`,
+      html: layout({
+        title: `Nuovo ticket #${numero}`,
+        body:
+          `<p style="margin:0 0 12px"><b>${esc(oggetto)}</b><br><span style="color:#6B7280">da ${esc(daChi)}</span></p>` +
+          `<p style="margin:0;white-space:pre-wrap">${esc(testo)}</p>`,
+        cta: { label: 'Apri il ticket', url: `${config.APP_URL}/admin/supporto/${ticketId}` },
+      }),
+    });
+  },
+
+  async alertRosso(to: string, titolo: string, dettaglio: string) {
+    await send({
+      to,
+      subject: `[DenQr] Alert: ${titolo}`,
+      text: `${titolo}\n\n${dettaglio}\n\n${config.APP_URL}/admin/monitoraggio`,
+      html: layout({
+        title: titolo,
+        body: `<p style="margin:0;white-space:pre-wrap">${esc(dettaglio)}</p>`,
+        cta: { label: 'Apri Monitoraggio', url: `${config.APP_URL}/admin/monitoraggio` },
+      }),
+    });
+  },
 };
