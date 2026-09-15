@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Upload,
   User,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
@@ -41,6 +42,7 @@ import { cn } from '@/utils/cn';
 const NAV = [
   { to: '/dashboard', label: 'Panoramica', icon: LayoutDashboard, end: true },
   { to: '/dashboard/qr-code', label: 'I miei QR Code', icon: QrCode },
+  { to: '/dashboard/menu', label: 'Menu digitale', icon: UtensilsCrossed },
   { to: '/dashboard/analytics', label: 'Statistiche', icon: TrendingUp },
   { to: '/dashboard/cartelle', label: 'Cartelle', icon: FolderOpen },
   { to: '/dashboard/template', label: 'Template', icon: LayoutTemplate },

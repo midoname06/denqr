@@ -32,6 +32,8 @@ export const planFeaturesSchema = z.object({
   integrations: z.boolean(),
   scan_alerts: z.boolean(),
   sso_ready: z.boolean(),
+  /** Menu digitale (QR dinamico con pagina menu): solo piani a pagamento. */
+  menu: z.boolean().default(false),
   team_seats: z.number().int().nullable(),
   storage_bytes: z.number().int(),
   file_upload_max_bytes: z.number().int(),
@@ -67,6 +69,7 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   custom_domain: 'il dominio personalizzato',
   integrations: 'le integrazioni',
   scan_alerts: 'gli avvisi di scansione',
+  menu: 'il menu digitale',
   team_seats: 'i membri del team',
   storage_bytes: 'lo spazio di archiviazione',
 };

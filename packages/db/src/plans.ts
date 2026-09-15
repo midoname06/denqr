@@ -27,6 +27,7 @@ export interface PlanFeatures {
   integrations: boolean;
   scan_alerts: boolean;
   sso_ready: boolean;
+  menu: boolean;
   team_seats: number | null;
   storage_bytes: number;
   file_upload_max_bytes: number;
@@ -78,6 +79,7 @@ export const PLANS: PlanSeed[] = [
       integrations: false,
       scan_alerts: false,
       sso_ready: false,
+      menu: false,
       team_seats: 1,
       storage_bytes: 500 * MB,
       file_upload_max_bytes: 25 * MB,
@@ -114,6 +116,7 @@ export const PLANS: PlanSeed[] = [
       integrations: false,
       scan_alerts: false,
       sso_ready: false,
+      menu: true,
       team_seats: 1,
       storage_bytes: 2 * GB,
       file_upload_max_bytes: 5 * MB,
@@ -150,6 +153,7 @@ export const PLANS: PlanSeed[] = [
       integrations: false,
       scan_alerts: true,
       sso_ready: false,
+      menu: true,
       team_seats: 3,
       storage_bytes: 10 * GB,
       file_upload_max_bytes: 10 * MB,
@@ -186,6 +190,7 @@ export const PLANS: PlanSeed[] = [
       integrations: true,
       scan_alerts: true,
       sso_ready: false,
+      menu: true,
       team_seats: 10,
       storage_bytes: 50 * GB,
       file_upload_max_bytes: 20 * MB,
@@ -222,6 +227,7 @@ export const PLANS: PlanSeed[] = [
       integrations: true,
       scan_alerts: true,
       sso_ready: true,
+      menu: true,
       team_seats: null,
       storage_bytes: 500 * GB,
       file_upload_max_bytes: 60 * MB,

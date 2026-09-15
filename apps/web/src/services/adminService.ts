@@ -487,6 +487,7 @@ export interface PlanFeatures {
   integrations: boolean;
   scan_alerts: boolean;
   sso_ready: boolean;
+  menu: boolean;
   team_seats: number | null;
   storage_bytes: number;
   file_upload_max_bytes: number;

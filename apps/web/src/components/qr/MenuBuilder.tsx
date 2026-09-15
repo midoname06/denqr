@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Download, Image as ImageIcon,
-  Info, LayoutTemplate, Plus, Trash2, Upload, X,
+  Info, LayoutTemplate, Lock, Plus, Trash2, Upload, UtensilsCrossed, X,
 } from 'lucide-react';
 import {
   MENU_CURRENCIES, MENU_FONTS, MENU_LAYOUTS, MENU_SHAPES, MENU_TAGS, MENU_TAG_LABEL,
@@ -13,7 +13,7 @@ import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
 import { useSession } from '@/hooks/useSession';
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal';
 import { Stepper } from '@/components/ui/Stepper';
@@ -22,7 +22,8 @@ import { QrPreview } from './QrPreview';
 import { QrCustomizer } from './QrCustomizer';
 import { MenuPreview } from './MenuPreview';
 import { MENU_TEMPLATES } from './menuTemplates';
-import { DynamicQrUpsell } from './DynamicQrUpsell';
+import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
+import { conRitorno } from '@/lib/ritorno';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
 import { uploadImmagine } from '@/services/filesService';
 import { changeQrDestination } from '@/services/qrCodesService';
@@ -72,12 +73,15 @@ export function MenuBuilder({
   onSalvato?: () => void;
 }) {
   const builder = useQrBuilder(type);
-  const { status: sessionStatus } = useSession({ redirect: false });
+  const { status: sessionStatus, me } = useSession({ redirect: false });
   const isGuest = sessionStatus === 'unauthenticated';
+  /* Il menu digitale è dei piani a pagamento: il builder si vede, ma il
+     QR si genera solo se il piano lo include (lato API vale lo stesso). */
+  const pianoConMenu = (me?.entitlements?.features as { menu?: boolean } | undefined)?.menu === true;
+  const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
   const uid = useId();
   const [passo, setPasso] = useState(0);
   const [formato, setFormato] = useState<DownloadFormat>('png');
-  const [upsellOpen, setUpsellOpen] = useState(false);
   const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const [modelli, setModelli] = useState(false);
   const [caricando, setCaricando] = useState<string | null>(null);
@@ -179,8 +183,12 @@ export function MenuBuilder({
 
   /* ---------------------------------------------------- genera/salva -- */
   const generaEAvanza = async () => {
-    if (isGuest) {
-      setUpsellOpen(true);
+    if (!pianoConMenu) {
+      setBloccata({
+        titolo: 'Menu digitale',
+        testo: 'Il menu digitale con sezioni, piatti e foto è incluso nei piani a pagamento. Il tuo QR resta modificabile per sempre senza ristampare.',
+        motivo: 'piano',
+      });
       return;
     }
     const qr = await builder.generate();
@@ -212,6 +220,27 @@ export function MenuBuilder({
 
   const layoutConFoto = dati.layout !== 'testo-tab';
 
+  /* Senza account il menu non si crea: niente builder, solo l'invito. */
+  if (isGuest && !modifica) {
+    return (
+      <Card padding="lg" className="mx-auto max-w-[560px] text-center">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">
+          <UtensilsCrossed size={26} />
+        </span>
+        <h2 className="mt-4 text-[22px] font-extrabold text-ink">Il menu digitale è per gli account DenQr</h2>
+        <p className="mx-auto mt-2 max-w-[44ch] text-[13.5px] leading-relaxed text-ink-muted">
+          Sezioni, piatti, prezzi e foto in una pagina che si apre inquadrando il QR, con 6 stili e modifiche illimitate senza ristampare.
+          Accedi o crea un account: il menu è incluso nei piani a pagamento.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <ButtonLink to={conRitorno('/registrati', '/genera/menu')} variant="primary" size="lg">Crea un account</ButtonLink>
+          <ButtonLink to={conRitorno('/login', '/genera/menu')} variant="outline" size="lg">Accedi</ButtonLink>
+        </div>
+        <p className="mt-4 text-[12.5px] text-ink-subtle"><Lock size={12} className="mr-1 inline" aria-hidden />Disponibile dal piano Starter in su. <a href="/prezzi" className="font-semibold text-indigo-500 hover:underline">Vedi i piani</a></p>
+      </Card>
+    );
+  }
+
   return (
     <>
       <Card padding="none" radius="card" className="overflow-hidden">
@@ -223,6 +252,15 @@ export function MenuBuilder({
             </Button>
           )}
         </div>
+
+        {passo === 0 && !pianoConMenu && !modifica && sessionStatus === 'authenticated' && (
+          <div className="border-b border-line px-5 py-3 md:px-6">
+            <Alert tone="info">
+              Il menu digitale è incluso nei piani a pagamento: puoi prepararlo qui e vederlo in anteprima, per generare il QR{' '}
+              <a href="/prezzi" className="font-semibold underline">passa a un piano</a>.
+            </Alert>
+          </div>
+        )}
 
         {passo === 0 && (
           <div className="grid gap-5 p-5 md:p-6 lg:grid-cols-[1fr_320px_1fr] lg:gap-6">
@@ -573,7 +611,7 @@ export function MenuBuilder({
         </ul>
       </Modal>
 
-      <DynamicQrUpsell open={upsellOpen} onClose={() => setUpsellOpen(false)} motivo="tipo" />
+      <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />
       <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
     </>
   );

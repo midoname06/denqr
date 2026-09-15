@@ -45,6 +45,7 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
   { etichetta: 'Upload file (PDF, immagini)', valore: () => true },
   { etichetta: 'MP3 e audio', valore: () => true },
   { etichetta: 'Modifica destinazione', valore: () => true },
+  { etichetta: 'Menu digitale per ristoranti', valore: (f) => f.menu === true },
   { etichetta: 'QR personalizzato (logo, colori, cornici)', valore: () => true },
   {
     etichetta: 'Statistiche scansioni',

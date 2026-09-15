@@ -27,7 +27,7 @@ const AZIONI: Record<MotivoBlocco, { etichetta: string; verso: string; nota: str
   piano: {
     etichetta: 'Vedi i piani',
     verso: '/prezzi',
-    nota: 'Disponibile dal piano Pro in su.',
+    nota: 'Disponibile nei piani a pagamento: nel confronto vedi da quale.',
   },
 };
 

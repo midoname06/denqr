@@ -58,6 +58,7 @@ const FLAG: { key: keyof PlanFeatures; label: string }[] = [
   { key: 'integrations', label: 'Integrazioni' },
   { key: 'scan_alerts', label: 'Avvisi di scansione' },
   { key: 'sso_ready', label: 'SSO' },
+  { key: 'menu', label: 'Menu digitale' },
 ];
 
 const FORMATI = ['png', 'svg', 'pdf', 'eps', 'jpg'];

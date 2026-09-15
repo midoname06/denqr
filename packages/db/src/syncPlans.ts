@@ -19,11 +19,24 @@ export async function syncPlans(): Promise<number> {
       isPublic: plan.isPublic,
       features: plan.features as unknown as Prisma.InputJsonValue,
     };
-    await prisma.plan.upsert({
-      where: { code: plan.code },
-      create: { code: plan.code, ...data },
-      update: {},
-    });
+    const esistente = await prisma.plan.findUnique({ where: { code: plan.code }, select: { features: true } });
+    if (!esistente) {
+      await prisma.plan.create({ data: { code: plan.code, ...data } });
+      continue;
+    }
+    /* Piano già presente: si aggiungono solo le funzioni NUOVE (chiavi che il
+       piano salvato non ha ancora, es. `menu`), senza toccare quelle che lo
+       staff ha già impostato dal pannello. */
+    const salvate = (esistente.features ?? {}) as Record<string, unknown>;
+    const mancanti = Object.fromEntries(
+      Object.entries(plan.features).filter(([k]) => !(k in salvate)),
+    );
+    if (Object.keys(mancanti).length > 0) {
+      await prisma.plan.update({
+        where: { code: plan.code },
+        data: { features: { ...salvate, ...mancanti } as Prisma.InputJsonValue },
+      });
+    }
   }
   return PLANS.length;
 }
