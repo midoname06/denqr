@@ -25,7 +25,7 @@ const schema = z.object({
   REDIS_URL: z.string().optional(),
 
   AUTH_SECRET: z.string().min(32, 'AUTH_SECRET deve essere lungo almeno 32 caratteri'),
-  SESSION_TTL_DAYS: z.coerce.number().default(30),
+  SESSION_TTL_HOURS: z.coerce.number().default(8),
 
   // `.trim()`: incollando le chiavi nel pannello di Railway ci scappa uno
   // spazio in testa o in coda, e Google risponde "invalid_client" senza dire

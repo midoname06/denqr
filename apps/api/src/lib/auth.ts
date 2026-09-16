@@ -59,7 +59,7 @@ export async function createSession(input: {
   userAgent?: string;
 }): Promise<CreatedSession> {
   const token = generateToken();
-  const expiresAt = new Date(Date.now() + config.SESSION_TTL_DAYS * 86_400_000);
+  const expiresAt = new Date(Date.now() + config.SESSION_TTL_HOURS * 3_600_000);
 
   await prisma.session.create({
     data: {
