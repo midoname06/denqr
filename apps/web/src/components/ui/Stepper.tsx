@@ -9,9 +9,10 @@ export interface Step {
 }
 
 /**
- * Stepper — barra "1 Scegli · 2 Crea · 3 Personalizza" presente in cima
- * ai builder. Step completato = cerchio navy con check, step attivo =
- * cerchio indigo, step futuro = cerchio con bordo grigio.
+ * Stepper — barra "01 Dati · 02 Personalizza · 03 Scarica" in cima ai builder.
+ * Passo fatto = cerchio oro con check, passo attivo = cerchio oro con il
+ * numero, passo futuro = cerchio con bordo navy. La linea fra i passi si
+ * colora d'oro man mano che si avanza.
  */
 export function Stepper({
   steps,
@@ -28,7 +29,7 @@ export function Stepper({
   return (
     <ol
       className={cn(
-        'no-scrollbar flex items-center gap-3 overflow-x-auto md:gap-0',
+        'no-scrollbar flex items-center gap-4 overflow-x-auto md:gap-0',
         className,
       )}
     >
@@ -48,33 +49,31 @@ export function Stepper({
               disabled={!clickable}
               onClick={() => onStepClick?.(i)}
               className={cn(
-                'flex items-center gap-3 text-left',
+                'flex items-center gap-3.5 text-left',
                 clickable ? 'cursor-pointer' : 'cursor-default',
               )}
             >
               <span
                 className={cn(
-                  'flex size-7 shrink-0 items-center justify-center rounded-pill text-[12px] font-bold transition-colors',
-                  done && 'bg-navy-900 text-white',
-                  active && 'bg-indigo-500 text-white',
-                  !done &&
-                    !active &&
-                    'border border-line-strong bg-surface text-ink-subtle',
+                  'flex size-11 shrink-0 items-center justify-center rounded-pill text-[13px] font-extrabold tabular-nums transition-all duration-200',
+                  (done || active) && 'bg-yellow-500 text-navy-900',
+                  active && 'ring-4 ring-yellow-500/25',
+                  !done && !active && 'border-2 border-navy-900/60 bg-surface text-navy-900',
                 )}
               >
-                {done ? <Check size={14} strokeWidth={3} /> : i + 1}
+                {done ? <Check size={18} strokeWidth={3} /> : String(i + 1).padStart(2, '0')}
               </span>
               <span className="min-w-0">
                 <span
                   className={cn(
-                    'block text-[13px] font-semibold whitespace-nowrap',
-                    done || active ? 'text-ink' : 'text-ink-subtle',
+                    'block text-[14px] font-bold whitespace-nowrap',
+                    done || active ? 'text-ink' : 'text-ink-muted',
                   )}
                 >
                   {step.label}
                 </span>
                 {step.description && (
-                  <span className="hidden text-[12px] text-ink-subtle lg:block">
+                  <span className="hidden text-[12px] text-ink-muted lg:block">
                     {step.description}
                   </span>
                 )}
@@ -84,8 +83,8 @@ export function Stepper({
             {i < steps.length - 1 && (
               <span
                 className={cn(
-                  'mx-3 hidden h-px flex-1 md:block',
-                  done ? 'bg-navy-900/25' : 'bg-line',
+                  'mx-5 hidden h-0.5 flex-1 rounded-pill transition-colors duration-300 md:block',
+                  done ? 'bg-yellow-500' : 'bg-line-strong',
                 )}
                 aria-hidden
               />

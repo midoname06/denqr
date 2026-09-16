@@ -1,8 +1,28 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Download, FolderPlus, Info, ScanLine } from 'lucide-react';
-import type { QrTypeDefinition } from '@/mock/qrTypes';
+import type { ReactNode } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BarChart3,
+  Check,
+  CheckCircle2,
+  Crown,
+  Download,
+  Eye,
+  FolderPlus,
+  Heart,
+  Info,
+  Link2,
+  ScanLine,
+  ShieldCheck,
+  SlidersHorizontal,
+  Wand2,
+  Zap,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
 import { useSession } from '@/hooks/useSession';
 import { Card } from '@/components/ui/Card';
@@ -302,32 +322,78 @@ export function QrBuilder({
     if (builder.lastErrorCode() === 'QUOTA_EXCEEDED' && chiedeDinamico) setLimiteOpen(true);
   };
 
+  /* La scelta Statico/Dinamico esce dal form e ha un riquadro suo, con le
+     due opzioni grandi: è la decisione più importante del primo passo. */
+  const campoMode = effectiveType.fields.find((f) => f.name === 'mode' && f.kind === 'radio');
+  const tipoSenzaMode = useMemo<QrTypeDefinition>(
+    () => ({ ...effectiveType, fields: effectiveType.fields.filter((f) => f.name !== 'mode') }),
+    [effectiveType],
+  );
+  const haCampiVisibili = tipoSenzaMode.fields.some((f) => f.kind !== 'hidden');
+
+  const titoloForm = (formTitle ?? `Inserisci i dati del tuo QR ${type.name}`).replace(/^\d+\.\s*/, '');
+
+  /* Sotto l'anteprima: il dominio se il contenuto è un link, altrimenti il
+     tipo di codice. */
+  const urlDigitato = builder.data.url;
+  const etichettaAnteprima = useMemo(() => {
+    const candidato = builder.result?.content ?? (typeof urlDigitato === 'string' ? urlDigitato : '');
+    try {
+      const u = new URL(candidato);
+      if (u.protocol === 'http:' || u.protocol === 'https:') return u.hostname.replace(/^www\./, '');
+    } catch {
+      /* non è un URL */
+    }
+    return `QR ${type.name}`;
+  }, [builder.result?.content, urlDigitato, type.name]);
+
+  const statoAnteprima =
+    passo === 0 ? 'Si aggiorna mentre scrivi' : passo === 1 ? 'Pronto per la personalizzazione' : 'Pronto da scaricare';
+
   return (
     <>
-      <Card padding="none" radius="card" className={cn('overflow-hidden', className)}>
-        <div className="border-b border-line px-5 py-4 md:px-6">
+      <div className={cn('space-y-5', className)}>
+        <Card padding="none" radius="panel" className="px-5 py-4 md:px-7 md:py-5">
           <Stepper steps={PASSI} current={passo} onStepClick={setPasso} />
-        </div>
+        </Card>
 
-        {/* Stessa scelta della vCard: l'anteprima del codice ha una
-            dimensione propria e non guadagna nulla da una colonna larga. */}
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
+        {/* L'anteprima del codice ha una dimensione propria e non guadagna
+            nulla da una colonna larga: resta a destra, stretta e appiccicata. */}
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
           {/* ----------------------- pannello del passo ---------------------- */}
-          <div className="p-5 md:p-6">
+          <Card padding="none" radius="panel" className="p-5 md:p-7">
             {passo === 0 && (
               <>
-                <h2 className="text-[17px] font-bold text-ink">
-                  {(formTitle ?? `Inserisci i dati del tuo QR ${type.name}`).replace(/^\d+\.\s*/, '')}
-                </h2>
-                {formSubtitle && (
-                  <p className="mt-1.5 text-[13px] text-ink-muted">{formSubtitle}</p>
-                )}
+                <IntestazionePasso
+                  passo={1}
+                  titolo="Crea il tuo QR Code"
+                  sottotitolo={
+                    formSubtitle ??
+                    (campoMode
+                      ? `Inserisci i dati del tuo QR ${type.name} e scegli se crearlo dinamico o statico.`
+                      : `Inserisci i dati del tuo QR ${type.name}: l’anteprima si aggiorna mentre scrivi.`)
+                  }
+                />
 
-                <div className="mt-5">
-                  <QrForm type={effectiveType} data={builder.data} onChange={cambiaCampo} />
+                <div className="mt-6 space-y-4">
+                  {haCampiVisibili && (
+                    <SezioneBox icon={type.icon} title={titoloForm}>
+                      <QrForm type={tipoSenzaMode} data={builder.data} onChange={cambiaCampo} />
+                    </SezioneBox>
+                  )}
+
+                  {campoMode && (
+                    <SezioneBox icon={SlidersHorizontal} title={campoMode.label}>
+                      <SceltaTipoQr
+                        field={campoMode}
+                        value={String(builder.data.mode ?? campoMode.defaultValue ?? 'static')}
+                        onChange={(v) => cambiaCampo('mode', v)}
+                      />
+                    </SezioneBox>
+                  )}
+
+                  {formFooter}
                 </div>
-
-                {formFooter && <div className="mt-5">{formFooter}</div>}
 
                 {builder.status === 'error' && builder.error && (
                   <Alert tone="error" className="mt-5">
@@ -335,17 +401,20 @@ export function QrBuilder({
                   </Alert>
                 )}
 
-                <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="mt-7 flex flex-wrap items-center gap-4">
                   <Button
                     variant="primary"
-                    size="md"
+                    size="lg"
+                    rounded="input"
+                    uppercase={false}
                     loading={builder.status === 'loading'}
                     onClick={() => void generaEAvanza()}
-                    iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
+                    iconLeft={<Wand2 size={17} strokeWidth={2.2} />}
+                    iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
                   >
-                    Genera QR Code
+                    Prossimo step
                   </Button>
-                  <p className="flex items-start gap-1.5 text-[12.5px] leading-snug text-ink-muted">
+                  <p className="flex max-w-[40ch] items-start gap-1.5 text-[12.5px] leading-snug text-ink-muted">
                     <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
                     Ti consigliamo un QR dinamico se vuoi monitorare le
                     prestazioni e modificare i dati anche dopo la stampa.
@@ -372,10 +441,11 @@ export function QrBuilder({
 
             {passo === 2 && (
               <>
-                <h2 className="text-[17px] font-bold text-ink">Scarica il tuo QR Code</h2>
-                <p className="mt-1.5 text-[13px] text-ink-muted">
-                  Scegli il formato: l’anteprima qui accanto è già il file che ottieni.
-                </p>
+                <IntestazionePasso
+                  passo={3}
+                  titolo="Scarica il tuo QR Code"
+                  sottotitolo="Scegli il formato: l’anteprima qui accanto è già il file che ottieni."
+                />
 
                 {builder.result?.shortUrl && (
                   <p className="mt-5 rounded-input bg-canvas px-3.5 py-2.5 text-[12.5px] text-ink-muted">
@@ -461,51 +531,104 @@ export function QrBuilder({
                 <NavigazionePassi indietro={() => setPasso(1)} />
               </>
             )}
-          </div>
+          </Card>
 
           {/* ------------------- anteprima, sempre a fianco ------------------- */}
-          <div className="border-t border-line p-5 lg:border-t-0 md:p-6">
-            <div className="lg:sticky lg:top-24">
-              <h2 className="text-center text-[15px] font-bold tracking-[0.02em] text-ink uppercase">
-                Anteprima
-              </h2>
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <Card padding="none" radius="panel" className="p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-indigo-100 text-indigo-500">
+                    <Eye size={16} strokeWidth={2.2} aria-hidden />
+                  </span>
+                  <h2 className="text-[15px] font-bold text-ink">Anteprima live</h2>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-pill bg-green-100 px-2.5 py-1 text-[11.5px] font-bold text-green-600">
+                  <span className="size-1.5 rounded-pill bg-green-500" aria-hidden />
+                  {statoAnteprima}
+                </span>
+              </div>
               {previewCaption && (
-                <p className="mt-1.5 text-center text-[12.5px] text-ink-muted">{previewCaption}</p>
+                <p className="mt-2 text-[12.5px] text-ink-muted">{previewCaption}</p>
               )}
 
-              <div className="my-6 flex justify-center">
-                <QrPreview
-                  payload={builder.result?.content ?? builder.livePayload}
-                  design={builder.design}
-                  size={216}
-                  showBrackets={previewBrackets}
-                  loading={redrawing || builder.status === 'loading'}
-                />
+              <div className="mt-5 flex justify-center">
+                <div className="relative rounded-panel bg-white p-6 shadow-raised ring-1 ring-line">
+                  {/* Mirino oro attorno al codice: solo quando il codice non
+                      ha già una cornice sua, altrimenti si sommano. */}
+                  {previewBrackets && builder.design.frame === 'none' && <MirinoOro />}
+                  <QrPreview
+                    payload={builder.result?.content ?? builder.livePayload}
+                    design={builder.design}
+                    size={196}
+                    showBrackets={previewBrackets}
+                    loading={redrawing || builder.status === 'loading'}
+                  />
+                </div>
               </div>
 
-              {previewActions === 'scan' ? (
+              <p className="mt-4 flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-ink">
+                <Link2 size={15} className="text-indigo-500" aria-hidden />
+                <span className="truncate">{etichettaAnteprima}</span>
+              </p>
+
+              {previewActions === 'scan' && (
                 <Button
                   variant="dark"
                   size="md"
                   fullWidth
                   rounded="input"
+                  className="mt-4"
                   loading={builder.status === 'loading'}
                   iconLeft={<ScanLine size={15} />}
                   onClick={() => void generaEAvanza()}
                 >
                   Scansionami
                 </Button>
-              ) : (
-                <p className="flex items-start gap-2 text-[12px] leading-snug text-ink-subtle">
-                  <Info size={13} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
-                  L’anteprima usa lo stesso renderer del file scaricato: quello
-                  che vedi è esattamente quello che ottieni.
-                </p>
               )}
-            </div>
-          </div>
+
+              <div className="mt-5 flex items-start gap-2.5 rounded-card border border-line bg-canvas p-3.5 text-[12.5px] leading-snug text-ink-muted">
+                <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-pill bg-indigo-500 text-white">
+                  <Info size={12} strokeWidth={2.5} aria-hidden />
+                </span>
+                L’anteprima usa lo stesso renderer del file scaricato: quello
+                che vedi è esattamente quello che ottieni.
+              </div>
+
+              {campoMode && (
+                <div className="mt-4 rounded-card border border-yellow-500/30 bg-yellow-100/50 p-4">
+                  <p className="flex items-center gap-2.5 text-[14px] font-bold text-ink">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-yellow-500/25 text-yellow-600">
+                      <BarChart3 size={15} strokeWidth={2.4} aria-hidden />
+                    </span>
+                    {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
+                  </p>
+                  <ul className="mt-3 space-y-2 text-[13px] text-ink-muted">
+                    {VANTAGGI_DINAMICO.map((v) => (
+                      <li key={v} className="flex items-start gap-2.5">
+                        <Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-yellow-500" aria-hidden />
+                        {v}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </Card>
+
+            <ul className="grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-surface py-3 shadow-card">
+              {FIDUCIA.map((f) => (
+                <li key={f.titolo} className="flex items-center justify-center gap-2 px-2">
+                  <f.icon size={20} strokeWidth={2} className="shrink-0 text-yellow-500" aria-hidden />
+                  <span className="min-w-0 leading-tight">
+                    <span className="block text-[12.5px] font-bold text-ink">{f.titolo}</span>
+                    <span className="block text-[11px] text-ink-muted">{f.sotto}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </aside>
         </div>
-      </Card>
+      </div>
 
 
       <Modal
@@ -652,6 +775,158 @@ export function QrBuilder({
   );
 }
 
+const VANTAGGI_DINAMICO = [
+  'Modifica il contenuto anche dopo la stampa',
+  'Traccia le scansioni',
+  'Statistiche in tempo reale',
+  'Maggiore flessibilità',
+];
+
+const FIDUCIA: { icon: LucideIcon; titolo: string; sotto: string }[] = [
+  { icon: ShieldCheck, titolo: 'Sicuro', sotto: 'e affidabile' },
+  { icon: Zap, titolo: 'Assistenza', sotto: 'rapida' },
+  { icon: Heart, titolo: 'Sempre', sotto: 'al tuo fianco' },
+];
+
+/** Pillola "Step N di 3" + titolo grande + sottotitolo, in testa al pannello. */
+function IntestazionePasso({
+  passo,
+  titolo,
+  sottotitolo,
+}: {
+  passo: number;
+  titolo: string;
+  sottotitolo?: string;
+}) {
+  return (
+    <div>
+      <span className="inline-flex rounded-pill bg-yellow-100 px-3 py-1 text-[12px] font-bold text-yellow-600">
+        Step {passo} di 3
+      </span>
+      <h2 className="mt-3 text-[26px] leading-tight font-extrabold tracking-[-0.01em] text-ink [text-wrap:balance] md:text-[30px]">
+        {titolo}
+      </h2>
+      {sottotitolo && (
+        <p className="mt-1.5 max-w-[62ch] text-[14px] leading-snug text-ink-muted">{sottotitolo}</p>
+      )}
+    </div>
+  );
+}
+
+/** Riquadro di sezione con icona oro e titolo, dentro al pannello del passo. */
+function SezioneBox({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="rounded-card border border-line bg-surface p-5">
+      <header className="mb-4 flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-yellow-100 text-yellow-600">
+          <Icon size={18} strokeWidth={2.2} aria-hidden />
+        </span>
+        <h3 className="text-[15px] font-bold text-ink">{title}</h3>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Scelta Dinamico/Statico a due riquadri grandi. Il dinamico viene prima,
+ * con la corona: è quello che conviene a chi stampa. Le descrizioni sono
+ * fisse perché la differenza è sempre la stessa, qualunque sia il tipo.
+ */
+function SceltaTipoQr({
+  field,
+  value,
+  onChange,
+}: {
+  field: QrFieldSchema;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const opzioni = [...(field.options ?? [])].sort((a) => (a.value === 'dynamic' ? -1 : 1));
+
+  return (
+    <div role="radiogroup" aria-label={field.label} className="grid gap-3 sm:grid-cols-2">
+      {opzioni.map((o) => {
+        const dinamico = o.value === 'dynamic';
+        const checked = o.value === value;
+        const Icona = dinamico ? BarChart3 : Link2;
+        return (
+          <label
+            key={o.value}
+            className={cn(
+              'flex cursor-pointer items-start gap-3 rounded-card border-2 p-4 transition-colors duration-150',
+              checked
+                ? 'border-yellow-500 bg-yellow-100/50'
+                : 'border-line-strong bg-surface hover:border-ink-subtle',
+            )}
+          >
+            <input
+              type="radio"
+              name={field.name}
+              value={o.value}
+              checked={checked}
+              onChange={() => onChange(o.value)}
+              className="sr-only"
+            />
+            <span
+              className={cn(
+                'mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-pill border-2 transition-colors',
+                checked ? 'border-yellow-500 bg-yellow-500' : 'border-line-strong',
+              )}
+              aria-hidden
+            >
+              {checked && <span className="size-1.5 rounded-pill bg-navy-900" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5 text-[14px] font-bold text-ink">
+                {o.label}
+                {dinamico && (
+                  <Crown size={14} className="text-yellow-500" fill="currentColor" aria-hidden />
+                )}
+              </span>
+              <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-muted">
+                {dinamico
+                  ? 'Modificabile, tracciabile e con statistiche.'
+                  : 'Link permanente, senza statistiche.'}
+              </span>
+            </span>
+            <span
+              className={cn(
+                'flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-colors',
+                checked ? 'bg-yellow-500/25 text-yellow-600' : 'bg-canvas text-ink-muted',
+              )}
+              aria-hidden
+            >
+              <Icona size={17} strokeWidth={2.2} />
+            </span>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Quattro angoli oro attorno al riquadro dell'anteprima. */
+function MirinoOro() {
+  const base = 'pointer-events-none absolute size-6 border-yellow-500';
+  return (
+    <>
+      <span className={cn(base, 'top-2 left-2 rounded-tl-[6px] border-t-[3px] border-l-[3px]')} aria-hidden />
+      <span className={cn(base, 'top-2 right-2 rounded-tr-[6px] border-t-[3px] border-r-[3px]')} aria-hidden />
+      <span className={cn(base, 'bottom-2 left-2 rounded-bl-[6px] border-b-[3px] border-l-[3px]')} aria-hidden />
+      <span className={cn(base, 'right-2 bottom-2 rounded-br-[6px] border-r-[3px] border-b-[3px]')} aria-hidden />
+    </>
+  );
+}
+
 /**
  * Barra "Indietro / Avanti" in fondo al pannello del passo.
  * Senza `avanti` mostra solo il ritorno: l'ultimo passo non ha un dopo.
@@ -666,23 +941,24 @@ function NavigazionePassi({
   etichettaAvanti?: string;
 }) {
   return (
-    <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+    <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-6">
       <Button
         variant="outline"
-        size="md"
+        size="lg"
         rounded="input"
         uppercase={false}
         onClick={indietro}
-        iconLeft={<ArrowLeft size={15} strokeWidth={2.5} />}
+        iconLeft={<ArrowLeft size={16} strokeWidth={2.5} />}
       >
         Indietro
       </Button>
       {avanti && (
         <Button
           variant="primary"
-          size="md"
+          size="lg"
+          rounded="input"
           onClick={avanti}
-          iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
+          iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
         >
           {etichettaAvanti}
         </Button>

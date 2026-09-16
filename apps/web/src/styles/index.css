@@ -25,6 +25,7 @@
   --color-indigo-500: #3d5df9; /* stato selezionato (chip/tab) */
   --color-indigo-100: #eaeeff;
 
+  --color-green-600: #15803d; /* testo verde leggibile su tinta chiara */
   --color-green-500: #22c55e; /* delta positivi, success */
   --color-green-100: #e7f9ee;
 

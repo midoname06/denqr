@@ -3,13 +3,14 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import {
+  Check,
   ChevronRight,
   Frame,
   Grid2x2,
   Image as ImageIcon,
-  Info,
   LayoutGrid,
   Palette,
+  QrCode,
   ScanEye,
   X,
 } from 'lucide-react';
@@ -376,30 +377,32 @@ export function QrCustomizer({
   const [active, setActive] = useState<PanelId>('pattern');
 
   if (layout === 'tabs') {
+    const rigaAttiva = ROWS.find((r) => r.id === active);
     return (
       <div className={className}>
-        {title !== null && (
-          <h3
-            className={cn(
-              'mb-3.5 text-[15px] font-bold tracking-[0.02em] text-ink',
-              !title && 'uppercase',
+        {/* Intestazione del passo: icona oro, titolo grande e, come
+            sottotitolo, la spiegazione del tab aperto. */}
+        <header className="flex items-start gap-3.5">
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-yellow-100 text-yellow-600">
+            <QrCode size={22} strokeWidth={2.2} aria-hidden />
+          </span>
+          <div className="min-w-0">
+            {title !== null && (
+              <h3 className="text-[24px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[26px]">
+                {title ?? 'Personalizza il tuo QR Code'}
+              </h3>
             )}
-          >
-            {title ?? 'Personalizza il tuo QR Code'}
-          </h3>
-        )}
+            <p className="mt-1 max-w-[70ch] text-[13.5px] leading-snug text-ink-muted">{rigaAttiva?.hint}</p>
+          </div>
+        </header>
 
-        {/* Barra a compartimenti (segmented control): la casella attiva si
-            stacca con uno sfondo bianco + rilievo sottile sulla base grigia,
-            invece della vecchia pillola nera isolata in mezzo a tab di
-            solo testo — quella lettura "una scelta sperduta tra le altre"
-            era il difetto segnalato. L'icona prende il colore della sezione
-            solo da attiva: da ferma resta grigia come l'etichetta, così le
-            sei categorie non "sparano" colore tutte insieme. */}
+        {/* Barra dei tab su base grigia: il tab attivo si stacca con lo
+            sfondo bianco e una sottolineatura oro; l'icona si colora solo da
+            attiva, così le sei categorie non "sparano" colore tutte insieme. */}
         <div
           role="tablist"
           aria-label="Sezioni di personalizzazione"
-          className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-input bg-canvas p-1"
+          className="no-scrollbar mt-6 flex items-center gap-1 overflow-x-auto rounded-card bg-canvas p-1.5"
         >
           {ROWS.map((row) => {
             const isActive = row.id === active;
@@ -411,32 +414,29 @@ export function QrCustomizer({
                 aria-selected={isActive}
                 onClick={() => setActive(row.id)}
                 className={cn(
-                  'flex shrink-0 items-center gap-1.5 rounded-[7px] px-3 py-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors duration-150',
-                  isActive
-                    ? 'bg-white text-ink shadow-card'
-                    : 'text-ink-muted hover:text-ink',
+                  'relative flex shrink-0 items-center gap-2 rounded-[8px] px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150',
+                  isActive ? 'bg-white text-ink shadow-card' : 'text-ink-muted hover:text-ink',
                 )}
               >
                 <row.icon
-                  size={15}
+                  size={16}
                   strokeWidth={2}
-                  color={isActive ? row.color : undefined}
-                  className={cn(!isActive && 'text-ink-subtle')}
+                  className={cn(isActive ? 'text-yellow-600' : 'text-ink-subtle')}
                   aria-hidden
                 />
                 {row.label}
+                {isActive && (
+                  <span
+                    className="absolute inset-x-3 bottom-0 h-0.5 rounded-pill bg-yellow-500"
+                    aria-hidden
+                  />
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Riga informativa: spiega a cosa serve il tab aperto. */}
-        <p className="mt-4 flex items-start gap-2 rounded-input bg-indigo-100/50 px-3.5 py-2.5 text-[12.5px] leading-snug text-ink-muted">
-          <Info size={14} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
-          {ROWS.find((r) => r.id === active)?.hint}
-        </p>
-
-        <div className="mt-5">
+        <div className="mt-6">
           <Panel id={active} design={design} onChange={onChange} />
         </div>
       </div>
@@ -635,9 +635,9 @@ function Panel({
                       aria-pressed={attivo}
                       onClick={() => onChange({ logo: attivo ? null : b.src })}
                       className={cn(
-                        'flex w-full items-center justify-center rounded-card border bg-white p-2 transition-all',
+                        'flex w-full items-center justify-center rounded-card border-2 bg-white p-2 transition-all',
                         attivo
-                          ? 'border-indigo-500 ring-2 ring-indigo-500/30'
+                          ? 'border-yellow-500 bg-yellow-100/40'
                           : 'border-line hover:border-ink-subtle hover:shadow-card',
                       )}
                     >
@@ -814,9 +814,9 @@ function Panel({
                 title={t.label}
                 onClick={() => onChange(t.design)}
                 className={cn(
-                  'flex aspect-square items-center justify-center overflow-hidden rounded-card border bg-white p-1.5 transition-all hover:shadow-card',
+                  'relative flex aspect-square items-center justify-center overflow-hidden rounded-card border-2 bg-white p-1.5 transition-all hover:shadow-card',
                   scelto
-                    ? 'border-indigo-500 ring-2 ring-indigo-500/30'
+                    ? 'border-yellow-500 bg-yellow-100/40'
                     : 'border-line hover:border-ink-subtle',
                 )}
               >
@@ -828,6 +828,7 @@ function Panel({
                     showBrackets={anteprima.frame !== 'none'}
                   />
                 </div>
+                {scelto && <BadgeScelto />}
               </button>
             );
           })}
@@ -914,7 +915,7 @@ function OptionRow<T extends string>({
             className={cn(
               'rounded-input border px-3 py-1.5 text-[12px] font-semibold transition-colors',
               o.id === value
-                ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500'
+                ? 'border-yellow-500 bg-yellow-100/60 text-ink'
                 : 'border-line-strong text-ink-muted hover:border-ink-subtle',
             )}
           >
@@ -964,13 +965,14 @@ function IconOptionRow<T extends string>({
               title={o.label}
               onClick={() => onChange(o.id)}
               className={cn(
-                'flex aspect-square items-center justify-center rounded-[3px] bg-white p-2.5 transition-colors',
+                'relative flex aspect-square items-center justify-center rounded-card border-2 bg-white p-3 transition-colors',
                 active
-                  ? 'border-2 border-indigo-500'
-                  : 'border border-line hover:border-ink-subtle',
+                  ? 'border-yellow-500 bg-yellow-100/40'
+                  : 'border-line hover:border-ink-subtle',
               )}
             >
               {renderIcon(o.id)}
+              {active && <BadgeScelto />}
             </button>
           );
         })}
@@ -1076,12 +1078,13 @@ function VisualOptionRow<T extends string>({
                 // border sempre a 1px (evita che la card "salti" di dimensione
                 // al passaggio attivo/inattivo): la selezione si vede
                 // dall'anello esterno, non da uno spessore diverso.
-                'flex flex-col items-center gap-2 rounded-card border bg-white p-3 transition-all',
+                'relative flex flex-col items-center gap-2 rounded-card border-2 bg-white p-3 transition-all',
                 active
-                  ? 'border-indigo-500 bg-indigo-100/40 shadow-card ring-2 ring-indigo-500/30'
+                  ? 'border-yellow-500 bg-yellow-100/40 shadow-card'
                   : 'border-line hover:border-ink-subtle hover:shadow-card',
               )}
             >
+              {active && <BadgeScelto />}
               <QrPreview
                 payload={SAMPLE_PAYLOAD}
                 design={previewDesign(o.id)}
@@ -1091,7 +1094,7 @@ function VisualOptionRow<T extends string>({
               <span
                 className={cn(
                   'text-[11.5px] font-semibold',
-                  active ? 'text-indigo-500' : 'text-ink-muted',
+                  active ? 'text-ink' : 'text-ink-muted',
                 )}
               >
                 {o.label}
@@ -1101,6 +1104,18 @@ function VisualOptionRow<T extends string>({
         })}
       </div>
     </div>
+  );
+}
+
+/** Spunta oro nell'angolo della casella selezionata. */
+function BadgeScelto() {
+  return (
+    <span
+      className="absolute top-1.5 right-1.5 z-10 flex size-5 items-center justify-center rounded-pill bg-yellow-500 text-navy-900 shadow-card"
+      aria-hidden
+    >
+      <Check size={12} strokeWidth={3.5} />
+    </span>
   );
 }
 
@@ -1120,7 +1135,7 @@ function RadioLine({
         type="radio"
         checked={checked}
         onChange={onSelect}
-        className="size-4 accent-indigo-500"
+        className="size-4 accent-yellow-500"
       />
       <span className="text-[13px] text-ink">{label}</span>
     </label>
