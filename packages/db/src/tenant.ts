@@ -23,6 +23,7 @@ const TENANT_MODELS = new Set<string>([
   'ApiKey',
   'Webhook',
   'ApiEvent',
+  'OauthClient',
   'CustomDomain',
   'BulkJob',
   'AuditLog',

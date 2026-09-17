@@ -18,6 +18,7 @@ import { folderRoutes } from './routes/folders.js';
 import { fileRoutes, publicFileRoutes } from './routes/files.js';
 import { analyticsRoutes } from './routes/analytics.js';
 import { developerRoutes } from './routes/developer.js';
+import { oauthPublicRoutes, oauthUserRoutes } from './routes/oauthProvider.js';
 import { billingRoutes, publicBillingRoutes } from './routes/billing.js';
 import { adminRoutes } from './routes/admin.js';
 import { publicRoutes } from './routes/public.js';
@@ -53,6 +54,14 @@ export async function buildServer(): Promise<FastifyInstance> {
      rete di sicurezza del trasporto: il limite vero, per piano, lo applica
      la rotta dopo aver letto il file. */
   await app.register(multipart, { limits: { fileSize: 100 * 1024 * 1024, files: 1 } });
+  // Il token endpoint OAuth riceve form-urlencoded, come vuole la RFC 6749.
+  app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (_req, body, done) => {
+    try {
+      done(null, Object.fromEntries(new URLSearchParams(body as string)));
+    } catch (error) {
+      done(error as Error, undefined);
+    }
+  });
 
   await app.register(rateLimit, {
     max: 300,
@@ -117,6 +126,14 @@ export async function buildServer(): Promise<FastifyInstance> {
       await api.register(fileRoutes, { prefix: '/files' });
       await api.register(analyticsRoutes, { prefix: '/analytics' });
       await api.register(developerRoutes, { prefix: '/developer' });
+      await api.register(
+        async (oauth) => {
+          await oauth.register(rateLimit, { max: 60, timeWindow: '1 minute' });
+          await oauth.register(oauthPublicRoutes);
+        },
+        { prefix: '/oauth' },
+      );
+      await api.register(oauthUserRoutes, { prefix: '/oauth' });
       await api.register(publicBillingRoutes, { prefix: '/billing' });
       await api.register(billingRoutes, { prefix: '/billing' });
       await api.register(adminRoutes, { prefix: '/admin' });

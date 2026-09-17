@@ -26,6 +26,8 @@ export interface RequestContext {
   db: TenantClient;
   /** Presente quando la richiesta arriva con una chiave API, non con la sessione. */
   apiKey?: { id: string; name: string; scopes: string[] };
+  /** Presente quando la richiesta arriva con un token OAuth di un'app di terzi. */
+  oauth?: { clientId: string; appName: string; scopes: string[] };
 }
 
 /** Periodo corrente dei contatori mensili, es. "2026-09". */
@@ -118,6 +120,85 @@ function chiaveDallaRichiesta(request: FastifyRequest): string | null {
   return typeof header === 'string' ? header.trim() : null;
 }
 
+const PREFISSO_OAUTH = 'dqo_';
+
+/** Controlli comuni a chiavi API e token OAuth: rotte ammesse, scope, piano, limiti, quota. */
+async function controlliAccessoProgrammatico(
+  request: FastifyRequest,
+  input: { orgId: string; scopes: string[]; chiaveLimite: string },
+): Promise<Entitlements> {
+  const url = request.routeOptions.url ?? request.url;
+  if (!ROTTE_API.some((r) => url.startsWith(r)) || url.startsWith('/api/v1/developer/keys')) {
+    throw new AppError(ErrorCode.FORBIDDEN, 'Questa rotta non è disponibile con una chiave API o un token OAuth');
+  }
+  if (SCRITTURA.has(request.method) && !input.scopes.includes('write')) {
+    throw new AppError(ErrorCode.FORBIDDEN, 'Accesso in sola lettura: manca lo scope "write"');
+  }
+
+  const entitlements = await loadEntitlements(input.orgId);
+  entitlements.assertFeature('api');
+
+  /* Limite al minuto (cache) e quota mensile (contatore nel DB). La quota si
+     incrementa per ogni richiesta autenticata, anche se poi fallisce: è il
+     comportamento standard di un'API a consumo. */
+  const alMinuto = entitlements.features.api_rate_limit_per_min;
+  if (alMinuto > 0) {
+    const n = await cache.incr(`api:rl:${input.chiaveLimite}:${Math.floor(Date.now() / 60_000)}`, 60);
+    if (n > alMinuto) {
+      throw new AppError(ErrorCode.RATE_LIMITED, `Troppe richieste: massimo ${alMinuto} al minuto con il tuo piano`);
+    }
+  }
+  entitlements.assertQuota('api_requests_per_month');
+  const periodo = periodoCorrente();
+  await prisma.usageCounter.upsert({
+    where: { orgId_metric_period: { orgId: input.orgId, metric: 'api_calls', period: periodo } },
+    create: { orgId: input.orgId, metric: 'api_calls', period: periodo, value: 1 },
+    update: { value: { increment: 1 } },
+  });
+  return entitlements;
+}
+
+async function authenticateOauth(request: FastifyRequest, token: string): Promise<void> {
+  const riga = await prisma.oauthToken.findUnique({
+    where: { accessTokenHash: hashToken(token) },
+    include: { client: { select: { id: true, name: true, revokedAt: true } } },
+  });
+  if (!riga || riga.revokedAt || riga.client.revokedAt || riga.accessExpiresAt < new Date()) {
+    throw new AppError(ErrorCode.UNAUTHENTICATED, 'Token OAuth non valido o scaduto');
+  }
+  const [utente, org] = await Promise.all([
+    prisma.user.findUnique({ where: { id: riga.userId }, select: { email: true, name: true, suspendedAt: true } }),
+    prisma.organization.findUnique({ where: { id: riga.orgId }, select: { name: true } }),
+  ]);
+  if (!utente || utente.suspendedAt || !org) {
+    throw new AppError(ErrorCode.UNAUTHENTICATED, 'Token OAuth non più valido');
+  }
+
+  const entitlements = await controlliAccessoProgrammatico(request, {
+    orgId: riga.orgId,
+    scopes: riga.scopes,
+    chiaveLimite: `oauth:${riga.clientId}:${riga.orgId}`,
+  });
+  if (!riga.lastUsedAt || Date.now() - riga.lastUsedAt.getTime() > 60_000) {
+    void prisma.oauthToken.update({ where: { id: riga.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
+  }
+
+  request.ctx = {
+    userId: riga.userId,
+    email: utente.email,
+    name: utente.name,
+    emailVerified: true,
+    isAdmin: false,
+    staffRole: null,
+    orgId: riga.orgId,
+    orgName: org.name,
+    role: riga.scopes.includes('write') ? 'admin' : 'viewer',
+    entitlements,
+    db: forOrg(riga.orgId),
+    oauth: { clientId: riga.client.id, appName: riga.client.name, scopes: riga.scopes },
+  };
+}
+
 async function authenticateApiKey(request: FastifyRequest, chiave: string): Promise<void> {
   // `dq_` + 12 caratteri di prefisso + `_` + segreto. Il segreto è base64url e
   // può contenere `_`: si taglia a lunghezza fissa, non sul separatore.
@@ -134,33 +215,10 @@ async function authenticateApiKey(request: FastifyRequest, chiave: string): Prom
     throw new AppError(ErrorCode.UNAUTHENTICATED, 'Chiave API non valida o revocata');
   }
 
-  const url = request.routeOptions.url ?? request.url;
-  if (!ROTTE_API.some((r) => url.startsWith(r)) || url.startsWith('/api/v1/developer/keys')) {
-    throw new AppError(ErrorCode.FORBIDDEN, 'Questa rotta non è disponibile con una chiave API');
-  }
-  if (SCRITTURA.has(request.method) && !riga.scopes.includes('write')) {
-    throw new AppError(ErrorCode.FORBIDDEN, 'La chiave API è di sola lettura');
-  }
-
-  const entitlements = await loadEntitlements(riga.orgId);
-  entitlements.assertFeature('api');
-
-  /* Limite al minuto (cache) e quota mensile (contatore nel DB). La quota si
-     incrementa per ogni richiesta autenticata, anche se poi fallisce: è il
-     comportamento standard di un'API a consumo. */
-  const alMinuto = entitlements.features.api_rate_limit_per_min;
-  if (alMinuto > 0) {
-    const n = await cache.incr(`api:rl:${riga.id}:${Math.floor(Date.now() / 60_000)}`, 60);
-    if (n > alMinuto) {
-      throw new AppError(ErrorCode.RATE_LIMITED, `Troppe richieste: massimo ${alMinuto} al minuto con il tuo piano`);
-    }
-  }
-  entitlements.assertQuota('api_requests_per_month');
-  const periodo = periodoCorrente();
-  await prisma.usageCounter.upsert({
-    where: { orgId_metric_period: { orgId: riga.orgId, metric: 'api_calls', period: periodo } },
-    create: { orgId: riga.orgId, metric: 'api_calls', period: periodo, value: 1 },
-    update: { value: { increment: 1 } },
+  const entitlements = await controlliAccessoProgrammatico(request, {
+    orgId: riga.orgId,
+    scopes: riga.scopes,
+    chiaveLimite: `key:${riga.id}`,
   });
   // `lastUsedAt` al massimo una volta al minuto: non vale una scrittura a richiesta.
   if (!riga.lastUsedAt || Date.now() - riga.lastUsedAt.getTime() > 60_000) {
@@ -194,6 +252,10 @@ export async function authenticate(
   const chiaveApi = chiaveDallaRichiesta(request);
   if (chiaveApi?.startsWith(PREFISSO_CHIAVE)) {
     await authenticateApiKey(request, chiaveApi);
+    return;
+  }
+  if (chiaveApi?.startsWith(PREFISSO_OAUTH)) {
+    await authenticateOauth(request, chiaveApi);
     return;
   }
 

@@ -99,3 +99,86 @@ export function listWebhookDeliveries(id: string): Promise<{ consegne: DeliveryR
 export function listApiEvents(q: { type?: string; page?: number; perPage?: number } = {}): Promise<{ totale: number; page: number; perPage: number; righe: ApiEventRow[] }> {
   return api('/api/v1/developer/events', { query: { ...q } });
 }
+
+/* --------------------------------------------------------------- OAuth -- */
+
+export interface OauthAppRow {
+  id: string;
+  name: string;
+  description: string | null;
+  websiteUrl: string | null;
+  clientId: string;
+  redirectUris: string[];
+  scopes: Scope[];
+  revokedAt: string | null;
+  createdAt: string;
+  utenti: number;
+}
+
+export interface OauthAppInput {
+  name: string;
+  description?: string;
+  websiteUrl?: string;
+  redirectUris: string[];
+  scopes: Scope[];
+}
+
+export function listOauthApps(): Promise<{ apps: OauthAppRow[] }> {
+  return api('/api/v1/oauth/apps');
+}
+
+export function createOauthApp(input: OauthAppInput): Promise<OauthAppRow & { clientSecret: string }> {
+  return api('/api/v1/oauth/apps', { method: 'POST', body: input });
+}
+
+export function updateOauthApp(id: string, patch: Partial<OauthAppInput>): Promise<OauthAppRow> {
+  return api(`/api/v1/oauth/apps/${id}`, { method: 'PATCH', body: patch });
+}
+
+export function rotateOauthSecret(id: string): Promise<{ clientSecret: string }> {
+  return api(`/api/v1/oauth/apps/${id}/secret`, { method: 'POST' });
+}
+
+export function deleteOauthApp(id: string): Promise<{ ok: true }> {
+  return api(`/api/v1/oauth/apps/${id}`, { method: 'DELETE' });
+}
+
+export interface ConnectedAppRow {
+  id: string;
+  name: string;
+  description: string | null;
+  websiteUrl: string | null;
+  scopes: Scope[];
+  autorizzataIl: string;
+  ultimoUso: string | null;
+}
+
+export function listConnectedApps(): Promise<{ app: ConnectedAppRow[] }> {
+  return api('/api/v1/oauth/connected');
+}
+
+export function revokeConnectedApp(clientId: string): Promise<{ ok: true }> {
+  return api(`/api/v1/oauth/connected/${clientId}`, { method: 'DELETE' });
+}
+
+export interface AuthorizeInfo {
+  app: { name: string; description: string | null; websiteUrl: string | null };
+  scopes: { id: Scope; descrizione: string }[];
+  organizzazioni: { id: string; name: string; giaAutorizzata: boolean }[];
+}
+
+export function getAuthorizeInfo(q: { client_id: string; redirect_uri: string; scope?: string }): Promise<AuthorizeInfo> {
+  return api('/api/v1/oauth/authorize', { query: { ...q } });
+}
+
+export function approveAuthorization(body: {
+  client_id: string;
+  redirect_uri: string;
+  scope?: string;
+  state?: string;
+  code_challenge?: string;
+  code_challenge_method?: string;
+  org_id: string;
+}): Promise<{ redirect: string }> {
+  return api('/api/v1/oauth/authorize', { method: 'POST', body });
+}

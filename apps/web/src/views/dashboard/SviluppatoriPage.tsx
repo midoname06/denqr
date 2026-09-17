@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, KeyRound, Plus, Radio, Send, Trash2, Webhook, Zap } from 'lucide-react';
+import { AppWindow, Check, Copy, KeyRound, Link2, Plus, Radio, RefreshCw, Send, Trash2, Webhook, Zap } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -16,21 +16,30 @@ import { Toggle } from '@/components/ui/Toggle';
 import { API_URL, friendlyError } from '@/lib/api';
 import {
   createApiKey,
+  createOauthApp,
   createWebhook,
+  deleteOauthApp,
   deleteWebhook,
   getDeveloperUsage,
   listApiEvents,
   listApiKeys,
+  listConnectedApps,
+  listOauthApps,
   listWebhooks,
   revokeApiKey,
+  revokeConnectedApp,
+  rotateOauthSecret,
   testWebhook,
   updateWebhook,
   type ApiEventRow,
   type ApiKeyRow,
+  type ConnectedAppRow,
   type DeveloperUsage,
+  type OauthAppRow,
   type Scope,
   type WebhookRow,
 } from '@/services/developerService';
+import { Textarea } from '@/components/ui/Field';
 import { formatDateTime, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
 
@@ -43,7 +52,7 @@ const DESCRIZIONE_EVENTO: Record<string, string> = {
   'qr.scanned': 'Qualcuno ha scansionato un QR dinamico',
 };
 
-type Tab = 'chiavi' | 'webhook' | 'eventi';
+type Tab = 'chiavi' | 'webhook' | 'eventi' | 'oauth' | 'collegate';
 
 /** Dashboard → API & Webhook: chiavi, webhook in uscita, log eventi e quota. */
 export function SviluppatoriPage() {
@@ -89,7 +98,7 @@ export function SviluppatoriPage() {
 curl -X POST ${API_URL}/api/v1/qr \\
   -H "Authorization: Bearer dq_..." \\
   -H "Content-Type: application/json" \\
-  -d '{"name":"Menu tavolo 4","type":"website","mode":"dynamic","payload":{"url":"https://esempio.it"}}'`}
+  -d '{"name":"Menu tavolo 4","type":"url","mode":"dynamic","payload":{"url":"https://esempio.it"}}'`}
               </pre>
               <p className="mt-3 text-[12.5px] text-ink-muted">
                 Le rotte sono le stesse della dashboard: <code className="font-mono">/api/v1/qr</code>, <code className="font-mono">/api/v1/folders</code>,{' '}
@@ -115,12 +124,16 @@ curl -X POST ${API_URL}/api/v1/qr \\
               { id: 'chiavi', label: 'Chiavi API', icon: <KeyRound size={15} /> },
               { id: 'webhook', label: 'Webhook', icon: <Webhook size={15} /> },
               { id: 'eventi', label: 'Eventi', icon: <Radio size={15} /> },
+              { id: 'oauth', label: 'App OAuth', icon: <AppWindow size={15} /> },
+              { id: 'collegate', label: 'App collegate', icon: <Link2 size={15} /> },
             ]}
           />
 
           {tab === 'chiavi' && <SezioneChiavi />}
           {tab === 'webhook' && <SezioneWebhook eventi={uso?.eventi ?? []} abilitati={uso?.webhooks ?? false} />}
           {tab === 'eventi' && <SezioneEventi />}
+          {tab === 'oauth' && <SezioneOauth />}
+          {tab === 'collegate' && <SezioneCollegate />}
         </>
       )}
     </>
@@ -640,5 +653,276 @@ function CampoCopia({ valore, className }: { valore: string; className?: string 
         {copiato ? 'Copiata' : 'Copia'}
       </Button>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------ OAuth -- */
+
+function SezioneOauth() {
+  const [apps, setApps] = useState<OauthAppRow[] | null>(null);
+  const [errore, setErrore] = useState<string | null>(null);
+  const [nuova, setNuova] = useState(false);
+  const [segreto, setSegreto] = useState<{ nome: string; clientId: string; clientSecret: string } | null>(null);
+  const [daEliminare, setDaEliminare] = useState<OauthAppRow | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const carica = useCallback(
+    () => listOauthApps().then((r) => setApps(r.apps)).catch((err) => setErrore(friendlyError(err, 'Impossibile caricare le app.'))),
+    [],
+  );
+  useEffect(() => {
+    void carica();
+  }, [carica]);
+
+  async function nuovoSegreto(a: OauthAppRow) {
+    setBusy(a.id);
+    setErrore(null);
+    try {
+      const r = await rotateOauthSecret(a.id);
+      setSegreto({ nome: a.name, clientId: a.clientId, clientSecret: r.clientSecret });
+    } catch (err) {
+      setErrore(friendlyError(err, 'Operazione non riuscita.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function elimina() {
+    if (!daEliminare) return;
+    setBusy(daEliminare.id);
+    try {
+      await deleteOauthApp(daEliminare.id);
+      setDaEliminare(null);
+      await carica();
+    } catch (err) {
+      setErrore(friendlyError(err, 'Eliminazione non riuscita.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const attive = (apps ?? []).filter((a) => !a.revokedAt);
+
+  return (
+    <>
+      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+      {segreto && (
+        <Alert tone="success" className="mb-4" title={`Credenziali di "${segreto.nome}"`}>
+          <p className="mb-1 text-[12px]">client_id</p>
+          <CampoCopia valore={segreto.clientId} />
+          <p className="mt-3 mb-1 text-[12px]">client_secret — copialo adesso, non lo mostreremo più</p>
+          <CampoCopia valore={segreto.clientSecret} />
+        </Alert>
+      )}
+
+      <Card padding="md" className="mb-4">
+        <CardHeader title="Come funziona" subtitle="Authorization Code con PKCE. Gli utenti autorizzano la tua app da denqr.com e tu ricevi un token per la loro organizzazione." />
+        <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-[12.5px] leading-relaxed text-white">
+{`1. Manda l'utente a:
+   https://denqr.com/oauth/authorize?response_type=code&client_id=CLIENT_ID
+     &redirect_uri=https://tuaapp.it/callback&scope=read%20write&state=STATO
+     &code_challenge=SFIDA&code_challenge_method=S256
+
+2. Al ritorno (?code=…&state=…) scambia il codice:
+   POST ${API_URL}/api/v1/oauth/token
+   grant_type=authorization_code&code=…&redirect_uri=…&client_id=…
+   &code_verifier=…   (oppure client_secret=… per le app server)
+
+3. Usa il token come una chiave API:
+   Authorization: Bearer dqo_…   (dura 1 ora; rinnovalo con grant_type=refresh_token)`}
+        </pre>
+      </Card>
+
+      <Card padding="none">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+          <p className="text-[13px] font-bold text-ink">{apps ? `${attive.length} ${attive.length === 1 ? 'app' : 'app'}` : 'Le tue app'}</p>
+          <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuova(true)}>
+            Nuova app
+          </Button>
+        </div>
+        {!apps ? (
+          <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
+        ) : attive.length === 0 ? (
+          <EmptyState icon={AppWindow} title="Nessuna app OAuth" description="Registra un'app se vuoi che altri utenti DenQr colleghino il loro account al tuo software." className="py-10" />
+        ) : (
+          <ul className="divide-y divide-line">
+            {attive.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-bold text-ink">
+                    {a.name} <Badge tone="neutral">{a.utenti} {a.utenti === 1 ? 'utente' : 'utenti'}</Badge>
+                  </p>
+                  <p className="font-mono text-[12px] text-ink-muted">{a.clientId}</p>
+                  <p className="mt-1 text-[12px] text-ink-subtle">
+                    {a.scopes.join(', ')} · redirect: {a.redirectUris.join(', ')}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" uppercase={false} iconLeft={<RefreshCw size={13} />} loading={busy === a.id} onClick={() => void nuovoSegreto(a)}>
+                    Nuovo segreto
+                  </Button>
+                  <Button variant="ghost" size="sm" uppercase={false} className="text-red-500" iconLeft={<Trash2 size={13} />} onClick={() => setDaEliminare(a)}>
+                    Elimina
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      {nuova && (
+        <ModaleNuovaApp
+          onClose={() => setNuova(false)}
+          onCreata={(r) => {
+            setNuova(false);
+            setSegreto({ nome: r.name, clientId: r.clientId, clientSecret: r.clientSecret });
+            void carica();
+          }}
+        />
+      )}
+
+      <Modal
+        open={Boolean(daEliminare)}
+        onClose={() => setDaEliminare(null)}
+        title="Eliminare l’app?"
+        description="Tutti gli utenti che l’hanno collegata perderanno l’accesso subito."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setDaEliminare(null)}>Annulla</Button>
+            <Button variant="dark" loading={busy === daEliminare?.id} onClick={() => void elimina()}>Elimina {daEliminare?.name}</Button>
+          </>
+        }
+      >
+        <p className="text-[13px] text-ink-muted">client_id e client_secret smetteranno di funzionare.</p>
+      </Modal>
+    </>
+  );
+}
+
+function ModaleNuovaApp({ onClose, onCreata }: { onClose: () => void; onCreata: (r: OauthAppRow & { clientSecret: string }) => void }) {
+  const [nome, setNome] = useState('');
+  const [descrizione, setDescrizione] = useState('');
+  const [sito, setSito] = useState('');
+  const [redirect, setRedirect] = useState('');
+  const [scrittura, setScrittura] = useState(true);
+  const [errore, setErrore] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function crea() {
+    setBusy(true);
+    setErrore(null);
+    try {
+      onCreata(
+        await createOauthApp({
+          name: nome.trim(),
+          description: descrizione.trim() || undefined,
+          websiteUrl: sito.trim() || undefined,
+          redirectUris: redirect.split(/\n+/).map((u) => u.trim()).filter(Boolean),
+          scopes: scrittura ? ['read', 'write'] : ['read'],
+        }),
+      );
+    } catch (err) {
+      setErrore(friendlyError(err, 'Creazione non riuscita. Controlla i campi.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Nuova app OAuth"
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>Annulla</Button>
+          <Button variant="primary" loading={busy} disabled={nome.trim().length < 2 || !redirect.trim()} onClick={() => void crea()}>Crea app</Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {errore && <Alert tone="error">{errore}</Alert>}
+        <Input label="Nome dell'app" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} hint="Lo vedranno gli utenti nella schermata di autorizzazione." />
+        <Input label="Descrizione (opzionale)" value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={200} />
+        <Input label="Sito dell'app (opzionale)" type="url" value={sito} onChange={(e) => setSito(e.target.value)} placeholder="https://" />
+        <Textarea
+          label="Redirect URI"
+          value={redirect}
+          onChange={(e) => setRedirect(e.target.value)}
+          rows={3}
+          placeholder={'https://tuaapp.it/callback\nhttp://localhost:3000/callback'}
+          hint="Uno per riga. Solo https (http ammesso su localhost per lo sviluppo)."
+        />
+        <Toggle checked={scrittura} onChange={setScrittura} tone="indigo" label="Chiede anche lo scope write" description="Spento = l'app potrà solo leggere." />
+      </div>
+    </Modal>
+  );
+}
+
+function SezioneCollegate() {
+  const [apps, setApps] = useState<ConnectedAppRow[] | null>(null);
+  const [errore, setErrore] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const carica = useCallback(
+    () => listConnectedApps().then((r) => setApps(r.app)).catch((err) => setErrore(friendlyError(err, 'Impossibile caricare le app collegate.'))),
+    [],
+  );
+  useEffect(() => {
+    void carica();
+  }, [carica]);
+
+  async function revoca(a: ConnectedAppRow) {
+    setBusy(a.id);
+    setErrore(null);
+    try {
+      await revokeConnectedApp(a.id);
+      await carica();
+    } catch (err) {
+      setErrore(friendlyError(err, 'Revoca non riuscita.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <>
+      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+      <Card padding="none">
+        <div className="border-b border-line px-5 py-3.5">
+          <p className="text-[13px] font-bold text-ink">App a cui hai dato accesso a questa organizzazione</p>
+        </div>
+        {!apps ? (
+          <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
+        ) : apps.length === 0 ? (
+          <EmptyState icon={Link2} title="Nessuna app collegata" description="Quando autorizzerai un'app di terzi ad accedere al tuo account, comparirà qui." className="py-10" />
+        ) : (
+          <ul className="divide-y divide-line">
+            {apps.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-bold text-ink">
+                    {a.name}
+                    {a.websiteUrl && (
+                      <a href={a.websiteUrl} target="_blank" rel="noopener noreferrer" className="ml-2 text-[12px] font-normal text-indigo-500 hover:underline">
+                        {a.websiteUrl.replace(/^https?:\/\//, '')}
+                      </a>
+                    )}
+                  </p>
+                  <p className="text-[12px] text-ink-subtle">
+                    {a.scopes.includes('write') ? 'Lettura e scrittura' : 'Sola lettura'} · autorizzata il {formatDateTime(a.autorizzataIl)}
+                    {a.ultimoUso && ` · ultimo uso ${formatDateTime(a.ultimoUso)}`}
+                  </p>
+                </div>
+                <Button variant="outline" size="sm" uppercase={false} iconLeft={<Trash2 size={13} />} loading={busy === a.id} onClick={() => void revoca(a)}>
+                  Revoca accesso
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </>
   );
 }

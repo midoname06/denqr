@@ -15,7 +15,7 @@ const COLUMNS = [
       { label: 'Generatore QR', to: '/genera' },
       { label: 'Funzionalità', to: '/#builder' },
       { label: 'Prezzi', to: '/prezzi' },
-      { label: 'Integrazioni', to: '/risorse' },
+      { label: 'API per sviluppatori', to: '/sviluppatori' },
     ],
   },
   {

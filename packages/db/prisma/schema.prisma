@@ -143,6 +143,7 @@ model Organization {
   apiKeys       ApiKey[]
   webhooks      Webhook[]
   apiEvents     ApiEvent[]
+  oauthClients  OauthClient[]
   customDomains CustomDomain[]
   bulkJobs      BulkJob[]
   auditLogs     AuditLog[]
@@ -582,6 +583,90 @@ model ApiEvent {
   @@index([orgId, createdAt])
   @@index([createdAt])
   @@map("api_events")
+}
+
+/// App OAuth registrata da uno sviluppatore: chiede agli utenti DenQr il
+/// permesso di agire sulla loro organizzazione. Il segreto è solo hash.
+model OauthClient {
+  id               String    @id @default(cuid())
+  orgId            String
+  name             String
+  description      String?
+  websiteUrl       String?
+  clientId         String    @unique
+  clientSecretHash String
+  redirectUris     String[]
+  scopes           String[]
+  createdBy        String
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization Organization             @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  codes        OauthAuthorizationCode[]
+  tokens       OauthToken[]
+  consents     OauthConsent[]
+
+  @@index([orgId])
+  @@map("oauth_clients")
+}
+
+model OauthAuthorizationCode {
+  id                  String    @id @default(cuid())
+  codeHash            String    @unique
+  clientId            String
+  userId              String
+  orgId               String
+  scopes              String[]
+  redirectUri         String
+  codeChallenge       String?
+  codeChallengeMethod String?
+  expiresAt           DateTime
+  usedAt              DateTime?
+  createdAt           DateTime  @default(now())
+
+  client OauthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("oauth_authorization_codes")
+}
+
+model OauthToken {
+  id               String    @id @default(cuid())
+  clientId         String
+  userId           String
+  orgId            String
+  scopes           String[]
+  accessTokenHash  String    @unique
+  refreshTokenHash String    @unique
+  accessExpiresAt  DateTime
+  refreshExpiresAt DateTime
+  lastUsedAt       DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  client OauthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([userId, orgId])
+  @@index([refreshExpiresAt])
+  @@map("oauth_tokens")
+}
+
+/// Consenso già dato: la schermata di autorizzazione non si ripete per gli
+/// stessi scope. Revocarlo spegne anche tutti i token dell'app.
+model OauthConsent {
+  id        String   @id @default(cuid())
+  clientId  String
+  userId    String
+  orgId     String
+  scopes    String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client OauthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, userId, orgId])
+  @@map("oauth_consents")
 }
 
 enum DeliveryStatus {
