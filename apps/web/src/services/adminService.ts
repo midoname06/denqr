@@ -747,6 +747,25 @@ export function setAdminCouponActive(id: string, attivo: boolean): Promise<Admin
   return api(`/api/v1/admin/coupon/${id}`, { method: 'PATCH', body: { attivo } });
 }
 
+export interface CouponDestinatario {
+  id: string;
+  email: string;
+  nome: string;
+  organizzazione: string;
+  verificato: boolean;
+  piano: string;
+  ultimoInvio: string | null;
+  createdAt: string;
+}
+
+export function listCouponRecipients(q: { piano?: string; q?: string } = {}): Promise<{ destinatari: CouponDestinatario[] }> {
+  return api('/api/v1/admin/coupon/destinatari', { query: { ...q } });
+}
+
+export function sendAdminCoupon(id: string, orgIds: string[]): Promise<{ inviate: number; saltate: string[] }> {
+  return api(`/api/v1/admin/coupon/${id}/invia`, { method: 'POST', body: { orgIds } });
+}
+
 export interface AdminIntegrations {
   stripe: { configurato: boolean; modalita: 'live' | 'test' | null; webhook: boolean; chiavePubblica: boolean; ultimoEvento: string | null };
   email: { driver: string; mittente: string; resend: boolean };

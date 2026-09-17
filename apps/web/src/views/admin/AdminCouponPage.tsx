@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { Plus, Power } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Plus, Power, Send } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Table, type Column } from '@/components/ui/Table';
@@ -10,16 +10,21 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { Input, Select } from '@/components/ui/Field';
+import { Checkbox } from '@/components/ui/RadioCard';
 import { Modal } from '@/components/ui/Modal';
 import {
   createAdminCoupon,
   listAdminCoupons,
+  listAdminPlansFull,
+  listCouponRecipients,
+  sendAdminCoupon,
   setAdminCouponActive,
   type AdminCoupon,
+  type CouponDestinatario,
   type NuovoCoupon,
 } from '@/services/adminService';
 import { friendlyError } from '@/lib/api';
-import { formatDateTime } from '@/utils/format';
+import { formatDate, formatDateTime } from '@/utils/format';
 
 const DURATA: Record<AdminCoupon['durata'], string> = {
   once: 'Primo pagamento',
@@ -33,6 +38,7 @@ export function AdminCouponPage() {
   const [errore, setErrore] = useState<string | null>(null);
   const [avviso, setAvviso] = useState<string | null>(null);
   const [nuovo, setNuovo] = useState(false);
+  const [daInviare, setDaInviare] = useState<AdminCoupon | null>(null);
   const [inCorso, setInCorso] = useState<string | null>(null);
 
   const carica = useCallback(
@@ -100,16 +106,29 @@ export function AdminCouponPage() {
       header: '',
       align: 'right',
       render: (c) => (
-        <Button
-          variant="outline"
-          size="sm"
-          uppercase={false}
-          iconLeft={<Power size={13} />}
-          loading={inCorso === c.id}
-          onClick={() => void cambiaStato(c)}
-        >
-          {c.attivo ? 'Spegni' : 'Riattiva'}
-        </Button>
+        <div className="flex justify-end gap-2">
+          {c.attivo && (
+            <Button
+              variant="primary"
+              size="sm"
+              uppercase={false}
+              iconLeft={<Send size={13} />}
+              onClick={() => setDaInviare(c)}
+            >
+              Invia via email
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            uppercase={false}
+            iconLeft={<Power size={13} />}
+            loading={inCorso === c.id}
+            onClick={() => void cambiaStato(c)}
+          >
+            {c.attivo ? 'Spegni' : 'Riattiva'}
+          </Button>
+        </div>
       ),
     },
   ];
@@ -157,9 +176,25 @@ export function AdminCouponPage() {
       </Card>
 
       <p className="mt-4 text-[12.5px] text-ink-muted">
-        Un coupon spento non si può più usare nel checkout, ma chi l’ha già applicato continua ad averlo. Per
-        mandarlo ai piani gratuiti usa la campagna in Impostazioni.
+        Un coupon spento non si può più usare nel checkout, ma chi l’ha già applicato continua ad averlo. Con
+        “Invia via email” scegli tu a chi mandarlo; per un invio automatico periodico ai piani gratuiti c’è la
+        campagna in Impostazioni.
       </p>
+
+      {daInviare && (
+        <ModaleInvio
+          coupon={daInviare}
+          onClose={() => setDaInviare(null)}
+          onInviato={(n, saltate) => {
+            setDaInviare(null);
+            setAvviso(
+              `Coupon ${daInviare.codice} inviato a ${n} ${n === 1 ? 'persona' : 'persone'}.${
+                saltate.length ? ` Saltate ${saltate.length} (email non verificata o invio fallito).` : ''
+              }`,
+            );
+          }}
+        />
+      )}
 
       {nuovo && (
         <ModaleNuovoCoupon
@@ -281,6 +316,160 @@ function ModaleNuovoCoupon({ onClose, onCreato }: { onClose: () => void; onCreat
             value={form.scadenza ?? ''}
             onChange={(e) => set('scadenza', e.target.value || undefined)}
           />
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+/** Scelta dei destinatari: filtro per piano, ricerca, spunte. */
+function ModaleInvio({
+  coupon,
+  onClose,
+  onInviato,
+}: {
+  coupon: AdminCoupon;
+  onClose: () => void;
+  onInviato: (inviate: number, saltate: string[]) => void;
+}) {
+  const [piani, setPiani] = useState<{ code: string; name: string }[]>([]);
+  const [piano, setPiano] = useState('free');
+  const [ricerca, setRicerca] = useState('');
+  const [lista, setLista] = useState<CouponDestinatario[] | null>(null);
+  const [scelti, setScelti] = useState<Set<string>>(new Set());
+  const [errore, setErrore] = useState<string | null>(null);
+  const [invio, setInvio] = useState(false);
+
+  useEffect(() => {
+    listAdminPlansFull()
+      .then((r) => setPiani(r.piani.map((p) => ({ code: p.code, name: p.name }))))
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    let attivo = true;
+    setLista(null);
+    const t = setTimeout(() => {
+      listCouponRecipients({ piano, q: ricerca || undefined })
+        .then((r) => attivo && setLista(r.destinatari))
+        .catch((err) => attivo && setErrore(friendlyError(err, 'Impossibile caricare gli utenti.')));
+    }, 250);
+    return () => {
+      attivo = false;
+      clearTimeout(t);
+    };
+  }, [piano, ricerca]);
+
+  const selezionabili = useMemo(() => (lista ?? []).filter((d) => d.verificato), [lista]);
+  const tuttiScelti = selezionabili.length > 0 && selezionabili.every((d) => scelti.has(d.id));
+
+  function toggle(id: string, on: boolean) {
+    setScelti((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  async function invia() {
+    setInvio(true);
+    setErrore(null);
+    try {
+      const r = await sendAdminCoupon(coupon.id, [...scelti]);
+      onInviato(r.inviate, r.saltate);
+    } catch (err) {
+      setErrore(friendlyError(err, 'Invio non riuscito.'));
+    } finally {
+      setInvio(false);
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      size="lg"
+      title={`Invia ${coupon.codice} via email`}
+      description={`${coupon.sconto} di sconto. Ogni persona scelta riceve l’email con il codice e il link ai prezzi. Chi non ha l’email verificata non si può selezionare.`}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            Annulla
+          </Button>
+          <Button variant="primary" loading={invio} disabled={scelti.size === 0} onClick={() => void invia()} iconLeft={<Send size={14} />}>
+            Invia a {scelti.size} {scelti.size === 1 ? 'persona' : 'persone'}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        {errore && <Alert tone="error">{errore}</Alert>}
+        <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+          <Select
+            label="Piano"
+            value={piano}
+            onChange={(e) => {
+              setPiano(e.target.value);
+              setScelti(new Set());
+            }}
+            options={[{ value: 'tutti', label: 'Tutti i piani' }, ...piani.map((p) => ({ value: p.code, label: p.name }))]}
+          />
+          <Input
+            label="Cerca"
+            value={ricerca}
+            onChange={(e) => setRicerca(e.target.value)}
+            placeholder="Nome, email o organizzazione"
+          />
+        </div>
+
+        <div className="rounded-input border border-line">
+          <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
+            <Checkbox
+              checked={tuttiScelti}
+              onChange={(on) => setScelti(on ? new Set(selezionabili.map((d) => d.id)) : new Set())}
+              label={<span className="text-[13px] font-semibold text-ink">Seleziona tutti ({selezionabili.length})</span>}
+            />
+            <span className="text-[12px] text-ink-muted">{scelti.size} scelti</span>
+          </div>
+          <div className="max-h-[360px] divide-y divide-line overflow-y-auto">
+            {!lista ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-4 w-3/5" />
+              </div>
+            ) : lista.length === 0 ? (
+              <p className="p-5 text-center text-[13px] text-ink-muted">Nessun utente con questi filtri.</p>
+            ) : (
+              lista.map((d) => (
+                <label
+                  key={d.id}
+                  className={`flex cursor-pointer items-center gap-3 px-3.5 py-2.5 ${d.verificato ? 'hover:bg-canvas' : 'opacity-50'}`}
+                >
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-indigo-500"
+                    disabled={!d.verificato}
+                    checked={scelti.has(d.id)}
+                    onChange={(e) => toggle(d.id, e.target.checked)}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold text-ink">
+                      {d.nome} <span className="font-normal text-ink-muted">· {d.email}</span>
+                    </span>
+                    <span className="block truncate text-[11.5px] text-ink-subtle">
+                      {d.organizzazione} · {d.piano} · iscritto il {formatDate(d.createdAt)}
+                      {!d.verificato && ' · email non verificata'}
+                    </span>
+                  </span>
+                  {d.ultimoInvio && (
+                    <Badge tone="neutral">promo {formatDate(d.ultimoInvio)}</Badge>
+                  )}
+                </label>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </Modal>

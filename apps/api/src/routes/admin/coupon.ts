@@ -2,9 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import type Stripe from 'stripe';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
+import { prisma } from '@qrv/db';
 import { stripeClient } from '../../adapters/billing.js';
 import { AuditAction, audit } from '../../lib/audit.js';
 import { ctx, requireArea } from '../../lib/context.js';
+import { emails } from '../../lib/emails.js';
 import { descriviCoupon } from '../../services/billingService.js';
 
 /**
@@ -114,6 +116,101 @@ export async function couponRoutes(app: FastifyInstance): Promise<void> {
       metadata: { codice: input.codice, sconto: descriviCoupon(coupon), durata: input.durata },
     });
     return riga(promo);
+  });
+
+  /**
+   * Chi può ricevere il coupon via email: i proprietari delle organizzazioni,
+   * filtrati per piano e cercati per nome/email/organizzazione.
+   */
+  app.get('/destinatari', async (request) => {
+    const q = z
+      .object({
+        piano: z.string().default('free'),
+        q: z.string().trim().default(''),
+      })
+      .parse(request.query);
+    const orgs = await prisma.organization.findMany({
+      where: {
+        ...(q.piano !== 'tutti' ? { subscription: { plan: { code: q.piano } } } : {}),
+        ...(q.q
+          ? {
+              OR: [
+                { name: { contains: q.q, mode: 'insensitive' } },
+                { owner: { email: { contains: q.q, mode: 'insensitive' } } },
+                { owner: { name: { contains: q.q, mode: 'insensitive' } } },
+              ],
+            }
+          : {}),
+      },
+      include: {
+        owner: { select: { email: true, name: true, emailVerifiedAt: true } },
+        subscription: { select: { promoEmailSentAt: true, plan: { select: { code: true, name: true } } } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 300,
+    });
+    return {
+      destinatari: orgs.map((o) => ({
+        id: o.id,
+        email: o.owner.email,
+        nome: o.owner.name,
+        organizzazione: o.name,
+        verificato: Boolean(o.owner.emailVerifiedAt),
+        piano: o.subscription?.plan.name ?? '—',
+        ultimoInvio: o.subscription?.promoEmailSentAt?.toISOString() ?? null,
+        createdAt: o.createdAt.toISOString(),
+      })),
+    };
+  });
+
+  /** Invia il coupon via email ai proprietari delle organizzazioni scelte. */
+  app.post('/:id/invia', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { orgIds } = z.object({ orgIds: z.array(z.string()).min(1).max(500) }).parse(request.body);
+
+    const promo = await stripe().promotionCodes.retrieve(id, { expand: ['coupon'] });
+    if (!promo.active || !promo.coupon.valid) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, 'Il coupon è spento o scaduto: riattivalo prima di inviarlo');
+    }
+    const sconto = descriviCoupon(promo.coupon);
+    const durata =
+      promo.coupon.duration === 'repeating'
+        ? ` per ${promo.coupon.duration_in_months} mesi`
+        : promo.coupon.duration === 'forever'
+          ? ' per sempre'
+          : ' sul primo pagamento';
+
+    const orgs = await prisma.organization.findMany({
+      where: { id: { in: orgIds } },
+      include: { owner: { select: { email: true, name: true, emailVerifiedAt: true } } },
+    });
+    let inviate = 0;
+    const saltate: string[] = [];
+    for (const org of orgs) {
+      if (!org.owner.emailVerifiedAt) {
+        saltate.push(org.owner.email);
+        continue;
+      }
+      try {
+        await emails.couponPromo(org.owner.email, { nome: org.owner.name, codice: promo.code, sconto, durata });
+        await prisma.subscription.updateMany({ where: { orgId: org.id }, data: { promoEmailSentAt: new Date() } });
+        inviate += 1;
+      } catch (error) {
+        request.log.error({ error, orgId: org.id }, 'invio coupon fallito');
+        saltate.push(org.owner.email);
+      }
+    }
+
+    await audit({
+      orgId: context.orgId,
+      userId: context.userId,
+      action: AuditAction.COUPON_SENT,
+      targetType: 'coupon',
+      targetId: id,
+      metadata: { codice: promo.code, inviate, saltate: saltate.length },
+    });
+    return { inviate, saltate };
   });
 
   app.patch('/:id', async (request) => {

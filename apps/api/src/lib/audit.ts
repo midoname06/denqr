@@ -33,6 +33,7 @@ export const AuditAction = {
   PLAN_UPDATED: 'platform.plan_updated',
   COUPON_CREATED: 'platform.coupon_created',
   COUPON_UPDATED: 'platform.coupon_updated',
+  COUPON_SENT: 'platform.coupon_sent',
   STAFF_ROLE_CHANGED: 'platform.staff_role_changed',
   STAFF_SESSION_REVOKED: 'platform.staff_session_revoked',
   SETTINGS_CHANGED: 'platform.settings_changed',
