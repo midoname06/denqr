@@ -31,6 +31,8 @@ import { config } from './config.js';
 export interface GeoResult {
   country: string | null;
   countryName: string | null;
+  /** Regione/stato in inglese (DB-IP ha solo `names.en`), es. "Lombardy". */
+  region: string | null;
   city: string | null;
   latitude: number | null;
   longitude: number | null;
@@ -39,6 +41,7 @@ export interface GeoResult {
 const EMPTY: GeoResult = {
   country: null,
   countryName: null,
+  region: null,
   city: null,
   latitude: null,
   longitude: null,
@@ -138,6 +141,7 @@ export async function lookupGeo(ip: string): Promise<GeoResult> {
   try {
     const record = db.get(ip) as {
       country?: { iso_code?: string; names?: { it?: string; en?: string } };
+      subdivisions?: { names?: { it?: string; en?: string } }[];
       city?: { names?: { it?: string; en?: string } };
       location?: { latitude?: number; longitude?: number };
     } | null;
@@ -147,6 +151,7 @@ export async function lookupGeo(ip: string): Promise<GeoResult> {
     return {
       country: record.country?.iso_code ?? null,
       countryName: record.country?.names?.it ?? record.country?.names?.en ?? null,
+      region: record.subdivisions?.[0]?.names?.it ?? record.subdivisions?.[0]?.names?.en ?? null,
       city: record.city?.names?.it ?? record.city?.names?.en ?? null,
       latitude: record.location?.latitude ?? null,
       longitude: record.location?.longitude ?? null,

@@ -122,6 +122,7 @@ export type ResolveOutcome =
 
 export interface ResolveScanContext {
   country?: string | null;
+  region?: string | null;
   city?: string | null;
   language?: string | null;
   os?: string | null;
@@ -184,6 +185,7 @@ export async function resolveQr(
   if (qr.rules && qr.rules.length > 0) {
     const winner = matchRule(qr.rules, {
       country: ctx.country,
+      region: ctx.region,
       city: ctx.city,
       language: ctx.language,
       os: ctx.os,

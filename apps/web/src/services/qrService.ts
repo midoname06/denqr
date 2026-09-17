@@ -1,6 +1,7 @@
 import { buildMatrix as coreBuildMatrix, encodeQrContent, parseDesign, renderSvg, type Rule } from '@qrv/core';
 import type { QrDesign } from '@/types/qr';
 import type { SmartRuleDraft } from '@/components/qr/SmartUrlField';
+import { nomiRegione } from '@/utils/geografia';
 import { ApiError, REDIRECT_URL, api, apiBlob, saveBlob } from '@/lib/api';
 
 /**
@@ -55,7 +56,7 @@ function toBackendTypeId(typeId: string): string {
 }
 
 /** Campi del builder che sono metadati UI, non parte del payload del tipo. */
-const META_FIELDS = new Set(['mode', 'protect', 'protectPassword', 'smartTipo', 'smartTimezone', 'smartRules']);
+const META_FIELDS = new Set(['mode', 'protect', 'protectPassword', 'smartTipo', 'smartTimezone', 'smartLoop', 'smartRules']);
 
 /**
  * Le bozze di `SmartUrlField` diventano `rules` vere per il motore in
@@ -68,10 +69,14 @@ const META_FIELDS = new Set(['mode', 'protect', 'protectPassword', 'smartTipo', 
  * regole di quelle disegnate che una regola storta che dirotta le
  * scansioni dove non deve.
  */
-function regoleSmartUrl(tipo: unknown, timezone: unknown, bozze: unknown): Rule[] | undefined {
+function regoleSmartUrl(tipo: unknown, timezone: unknown, loop: unknown, bozze: unknown): Rule[] | undefined {
   if (!Array.isArray(bozze) || typeof tipo !== 'string') return undefined;
   const regole: Rule[] = [];
   const fuso = typeof timezone === 'string' && timezone.trim() ? timezone.trim() : undefined;
+  /* "Scan loop": il motore legge il conteggio modulo `cycle`; vale solo se
+     il ciclo supera l'ultima soglia, altrimenti quella non scatterebbe mai. */
+  const sogliaMassima = (bozze as SmartRuleDraft[]).reduce((m, b) => Math.max(m, Number(b?.scansioni) || 0), 0);
+  const ciclo = tipo === 'scans' && Number(loop) > sogliaMassima ? Math.floor(Number(loop)) : undefined;
 
   for (const bozza of bozze as SmartRuleDraft[]) {
     if (!bozza?.url?.trim()) continue;
@@ -81,9 +86,12 @@ function regoleSmartUrl(tipo: unknown, timezone: unknown, bozze: unknown): Rule[
     if (tipo === 'location' && bozza.paese?.trim()) {
       /* Città facoltativa: con entrambe, devono valere tutte e due
          (`match: 'all'`), così "IT + Milano" non scatta a Roma. */
-      const conditions: Rule['conditions'] = [
-        { field: 'country', operator: 'eq', value: bozza.paese.trim().toUpperCase() },
-      ];
+      const paese = bozza.paese.trim().toUpperCase();
+      const conditions: Rule['conditions'] = [{ field: 'country', operator: 'eq', value: paese }];
+      if (bozza.regione?.trim()) {
+        // Inglese + alias: il GeoIP potrebbe chiamarla in un modo o nell'altro.
+        conditions.push({ field: 'region', operator: 'in', value: nomiRegione(paese, bozza.regione.trim()) });
+      }
       if (bozza.citta?.trim()) {
         conditions.push({ field: 'city', operator: 'eq', value: bozza.citta.trim() });
       }
@@ -102,7 +110,7 @@ function regoleSmartUrl(tipo: unknown, timezone: unknown, bozze: unknown): Rule[
     } else if (tipo === 'scans' && Number(bozza.scansioni) > 0) {
       regole.push({
         ...base,
-        conditions: [{ field: 'scans', operator: 'gte', value: Number(bozza.scansioni) }],
+        conditions: [{ field: 'scans', operator: 'gte', value: Number(bozza.scansioni), cycle: ciclo }],
       });
     } else if (
       tipo === 'geofence' &&
@@ -141,6 +149,7 @@ function splitFormData(data: Record<string, unknown>) {
   let password: string | undefined;
   let smartTipo: unknown;
   let smartTimezone: unknown;
+  let smartLoop: unknown;
   let smartRules: unknown;
 
   for (const [key, value] of Object.entries(data)) {
@@ -164,6 +173,10 @@ function splitFormData(data: Record<string, unknown>) {
       smartTimezone = value;
       continue;
     }
+    if (key === 'smartLoop') {
+      smartLoop = value;
+      continue;
+    }
     if (key === 'smartRules') {
       smartRules = value;
       continue;
@@ -176,7 +189,7 @@ function splitFormData(data: Record<string, unknown>) {
     payload,
     mode,
     password,
-    rules: regoleSmartUrl(smartTipo, smartTimezone, smartRules),
+    rules: regoleSmartUrl(smartTipo, smartTimezone, smartLoop, smartRules),
   };
 }
 

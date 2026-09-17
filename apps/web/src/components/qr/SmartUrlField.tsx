@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Clock, Globe2, Hash, Lock, MapPin, Plus, Radar, Trash2 } from 'lucide-react';
+import { Clock, Globe2, Hash, Lock, MapPin, Plus, Radar, Repeat, Trash2 } from 'lucide-react';
 import { Input, Select } from '@/components/ui/Field';
+import { Checkbox } from '@/components/ui/RadioCard';
 import { useSession } from '@/hooks/useSession';
+import { CITTA, REGIONI } from '@/utils/geografia';
 import { OPZIONI_FUSO, OPZIONI_LINGUA, OPZIONI_PAESE, fusoDelBrowser } from '@/utils/locales';
 import { MapPicker } from './MapPicker';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
@@ -19,6 +21,7 @@ export interface SmartRuleDraft {
   id: string;
   /** location */
   paese?: string;
+  regione?: string;
   citta?: string;
   /** language */
   lingua?: string;
@@ -106,19 +109,24 @@ export function SmartUrlField({
   url,
   tipo,
   timezone,
+  loop,
   rules,
   onChangeUrl,
   onChangeTipo,
   onChangeTimezone,
+  onChangeLoop,
   onChangeRules,
 }: {
   url: string;
   tipo: SmartTipo | '';
   timezone: string;
+  /** "Scan loop": lunghezza del ciclo in scansioni; vuoto = nessun ciclo. */
+  loop: string;
   rules: SmartRuleDraft[];
   onChangeUrl: (v: string) => void;
   onChangeTipo: (v: SmartTipo | '') => void;
   onChangeTimezone: (v: string) => void;
+  onChangeLoop: (v: string) => void;
   onChangeRules: (rules: SmartRuleDraft[]) => void;
 }) {
   const { status: sessionStatus, me } = useSession({ redirect: false });
@@ -169,8 +177,14 @@ export function SmartUrlField({
       // Le regole del tipo precedente non hanno senso qui: si riparte da una.
       onChangeRules([{ id: `r${Date.now()}`, url: '' }]);
       if (nuovo === 'time' && !timezone) onChangeTimezone(fusoDelBrowser());
+      if (nuovo !== 'scans') onChangeLoop('');
     });
   };
+
+  /* Soglia più alta fra le regole: il ciclo deve durare almeno fino a lì,
+     altrimenti l'ultima destinazione non verrebbe mai raggiunta. */
+  const sogliaMassima = rules.reduce((max, r) => Math.max(max, Number(r.scansioni) || 0), 0);
+  const cicloTroppoCorto = loop !== '' && Number(loop) <= sogliaMassima;
 
   const aggiungi = () =>
     seSbloccato(() => onChangeRules([...rules, { id: `r${Date.now()}`, url: '' }]));
@@ -208,6 +222,36 @@ export function SmartUrlField({
           onChange={(e) => onChangeTimezone(e.target.value)}
           options={OPZIONI_FUSO}
         />
+      )}
+
+      {config?.value === 'scans' && (
+        <div className="rounded-input border border-line bg-canvas p-3.5">
+          <Checkbox
+            checked={loop !== ''}
+            onChange={(on) => onChangeLoop(on ? String(Math.max(sogliaMassima * 2, 2)) : '')}
+            label={
+              <span className="flex items-center gap-1.5 font-semibold">
+                <Repeat size={13} aria-hidden />
+                Ricomincia da capo (scan loop)
+              </span>
+            }
+          />
+          <p className="mt-1 pl-[26px] text-[12px] text-ink-muted">
+            Raggiunta la fine del ciclo, il QR torna all’URL di partenza e le soglie ripartono da zero. Utile per alternare più offerte nel tempo.
+          </p>
+          {loop !== '' && (
+            <Input
+              containerClassName="mt-3 max-w-[260px]"
+              label="Lunghezza del ciclo (scansioni)"
+              type="number"
+              min={2}
+              value={loop}
+              error={cicloTroppoCorto ? `Deve essere maggiore dell’ultima soglia (${sogliaMassima}).` : undefined}
+              hint={!cicloTroppoCorto ? 'Dopo questo numero di scansioni si riparte dalla prima destinazione.' : undefined}
+              onChange={(e) => onChangeLoop(e.target.value)}
+            />
+          )}
+        </div>
       )}
 
       {config && (
@@ -283,24 +327,7 @@ function BloccoRegola({
       </div>
 
       <div className="space-y-3 p-3.5">
-        {config.value === 'location' && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Select
-              label="Paese"
-              value={regola.paese ?? ''}
-              onChange={(e) => onAggiorna({ paese: e.target.value })}
-              placeholder="Seleziona…"
-              options={OPZIONI_PAESE}
-            />
-            <Input
-              label="Città (opzionale)"
-              placeholder="Es. Milano"
-              hint="Lasciala vuota per valere su tutto il paese."
-              value={regola.citta ?? ''}
-              onChange={(e) => onAggiorna({ citta: e.target.value })}
-            />
-          </div>
-        )}
+        {config.value === 'location' && <CampiPosizione regola={regola} onAggiorna={onAggiorna} />}
 
         {config.value === 'language' && (
           <Select
@@ -374,6 +401,70 @@ function BloccoRegola({
           onChange={(e) => onAggiorna({ url: e.target.value })}
         />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Paese / Regione / Città, come nel riferimento. Regione e città sono a
+ * menu per i paesi che conosciamo (`utils/geografia.ts`), altrimenti a
+ * testo libero: il confronto avviene coi nomi che scrive il GeoIP, in
+ * inglese, quindi le opzioni proposte sono quelle "giuste" per il motore.
+ */
+function CampiPosizione({
+  regola,
+  onAggiorna,
+}: {
+  regola: SmartRuleDraft;
+  onAggiorna: (patch: Partial<SmartRuleDraft>) => void;
+}) {
+  const paese = regola.paese ?? '';
+  const regioni = REGIONI[paese];
+  const citta = CITTA[paese];
+  const listaCitta = `citta-${regola.id}`;
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      <Select
+        label="Paese"
+        value={paese}
+        onChange={(e) => onAggiorna({ paese: e.target.value, regione: '', citta: '' })}
+        placeholder="Seleziona…"
+        options={OPZIONI_PAESE}
+      />
+      {regioni ? (
+        <Select
+          label="Regione (opzionale)"
+          value={regola.regione ?? ''}
+          onChange={(e) => onAggiorna({ regione: e.target.value })}
+          placeholder="Tutte"
+          options={regioni.map((r) => ({ value: r.value, label: r.label }))}
+        />
+      ) : (
+        <Input
+          label="Regione (opzionale)"
+          placeholder="Es. Bavaria"
+          hint="In inglese, come la chiama il GeoIP."
+          value={regola.regione ?? ''}
+          onChange={(e) => onAggiorna({ regione: e.target.value })}
+        />
+      )}
+      <Input
+        label="Città (opzionale)"
+        placeholder={citta ? 'Scegli o scrivi…' : 'Es. Milan'}
+        hint="Vuota = tutta la regione o il paese."
+        list={citta ? listaCitta : undefined}
+        autoComplete="off"
+        value={regola.citta ?? ''}
+        onChange={(e) => onAggiorna({ citta: e.target.value })}
+      />
+      {citta && (
+        <datalist id={listaCitta}>
+          {citta.map((c) => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+      )}
     </div>
   );
 }

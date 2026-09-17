@@ -10,6 +10,8 @@ import { z } from 'zod';
 
 export const ruleFields = [
   'country',
+  /** Regione/stato (es. "Lombardy", "California"), come la nomina il GeoIP. */
+  'region',
   'city',
   'language',
   'os',
@@ -48,6 +50,12 @@ export const conditionSchema = z.object({
     z.number(),
     z.array(z.union([z.string(), z.number()])),
   ]),
+  /**
+   * Solo per `scans`: "scan loop". Il conteggio viene letto modulo `cycle`,
+   * così raggiunta la fine del ciclo si riparte dalla prima destinazione
+   * (e da quella predefinita) senza bisogno di azzerare nessun contatore.
+   */
+  cycle: z.number().int().min(2).optional(),
 });
 
 export const ruleSchema = z.object({
@@ -73,6 +81,7 @@ export type Rule = z.infer<typeof ruleSchema>;
 
 export interface ScanContext {
   country?: string | null; // ISO-2, es. "IT"
+  region?: string | null; // es. "Lombardy"
   city?: string | null;
   language?: string | null; // es. "it-IT"
   os?: string | null; // iOS, Android, Windows…
@@ -102,12 +111,14 @@ export function evaluateCondition(
   ctx: ScanContext,
   timezone?: string,
 ): boolean {
-  const { field, operator, value } = condition;
+  const { field, operator, value, cycle } = condition;
   const now = ctx.now ?? new Date();
 
   switch (field) {
     case 'country':
       return compareString(ctx.country, operator, value);
+    case 'region':
+      return compareString(ctx.region, operator, value);
     case 'city':
       return compareString(ctx.city, operator, value);
     case 'language':
@@ -117,8 +128,10 @@ export function evaluateCondition(
       return compareString(ctx.os, operator, value);
     case 'device':
       return compareString(ctx.device, operator, value);
-    case 'scans':
-      return compareNumber(ctx.scans ?? 0, operator, toNumbers(value));
+    case 'scans': {
+      const scans = ctx.scans ?? 0;
+      return compareNumber(cycle ? scans % cycle : scans, operator, toNumbers(value));
+    }
     case 'time':
       return compareNumber(minutiDelGiorno(now, timezone), operator, toMinutes(value));
     case 'date':

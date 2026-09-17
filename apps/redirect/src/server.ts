@@ -68,6 +68,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     try {
       outcome = await resolveQr(shortCode, {
         country: geo.country,
+        region: geo.region,
         city: geo.city,
         latitude: geo.latitude,
         longitude: geo.longitude,

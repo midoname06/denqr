@@ -267,10 +267,12 @@ function QrField({
           url={str}
           tipo={typeof allValues?.smartTipo === 'string' ? (allValues.smartTipo as SmartTipo) : ''}
           timezone={typeof allValues?.smartTimezone === 'string' ? allValues.smartTimezone : ''}
+          loop={typeof allValues?.smartLoop === 'string' ? allValues.smartLoop : ''}
           rules={Array.isArray(allValues?.smartRules) ? (allValues.smartRules as SmartRuleDraft[]) : []}
           onChangeUrl={(v) => onChange(field.name, v)}
           onChangeTipo={(v) => onChange('smartTipo', v)}
           onChangeTimezone={(v) => onChange('smartTimezone', v)}
+          onChangeLoop={(v) => onChange('smartLoop', v)}
           onChangeRules={(rules) => onChange('smartRules', rules)}
         />
       );
