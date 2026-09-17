@@ -4,11 +4,14 @@ import Link from 'next/link';
 import { cn } from '@/utils/cn';
 
 /**
- * Marchio DenQr — mini QR Code a moduli gialli + wordmark.
- * Ricostruito dagli asset dei mockup (navbar e footer).
+ * Marchio DenQr — un mirino a quattro archetti che inquadra un occhio di
+ * finder (il quadrato-ritaglio-punto che ogni QR reale usa per farsi
+ * trovare dallo scanner). Stessa grammatica della cornice gialla
+ * nell'anteprima live del generatore (`MirinoOro` in `QrBuilder.tsx`).
  *
- * Monocromatico: un solo `fill` lo rende ricolorabile per il fondo navy, per
- * quello chiaro, per la stampa in tinta unita e per il favicon.
+ * Monocromatico: un solo `color` lo rende ricolorabile per il fondo navy, per
+ * quello chiaro, per la stampa in tinta unita e per il favicon (che invece
+ * usa la variante con la propria tessera, in `public/favicon.svg`).
  */
 export function LogoMark({
   size = 30,
@@ -21,32 +24,20 @@ export function LogoMark({
 }) {
   return (
     <svg
-      viewBox="0 0 32 32"
+      viewBox="0 0 100 100"
       width={size}
       height={size}
       className={cn('shrink-0', className)}
       aria-hidden
-      fill={color}
     >
-      {/* finder in alto a sinistra */}
-      <path d="M2 2h11v11H2V2zm2.5 2.5v6h6v-6h-6z" />
-      <rect x="6" y="6" width="3" height="3" />
-      {/* finder in alto a destra */}
-      <path d="M19 2h11v11H19V2zm2.5 2.5v6h6v-6h-6z" />
-      <rect x="23" y="6" width="3" height="3" />
-      {/* finder in basso a sinistra */}
-      <path d="M2 19h11v11H2V19zm2.5 2.5v6h6v-6h-6z" />
-      <rect x="6" y="23" width="3" height="3" />
-      {/* moduli dati */}
-      <rect x="16" y="16" width="3" height="3" />
-      <rect x="21" y="16" width="3" height="3" />
-      <rect x="27" y="16" width="3" height="3" />
-      <rect x="16" y="21" width="3" height="3" />
-      <rect x="24" y="21" width="3" height="3" />
-      <rect x="19" y="24" width="3" height="3" />
-      <rect x="27" y="24" width="3" height="3" />
-      <rect x="16" y="27" width="3" height="3" />
-      <rect x="23" y="27" width="3" height="3" />
+      {/* mirino: quattro archetti a L, uno per angolo */}
+      <path d="M15 32 V15 H32" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M68 15 H85 V32" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M32 85 H15 V68" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M85 68 V85 H68" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      {/* occhio del finder: anello + punto centrale */}
+      <rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke={color} strokeWidth="7" />
+      <rect x="47" y="47" width="6" height="6" rx="1.3" fill={color} />
     </svg>
   );
 }

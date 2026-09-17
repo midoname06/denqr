@@ -837,9 +837,9 @@ function SezioneBox({
 }
 
 /**
- * Scelta Dinamico/Statico a due riquadri grandi. Il dinamico viene prima,
- * con la corona: è quello che conviene a chi stampa. Le descrizioni sono
- * fisse perché la differenza è sempre la stessa, qualunque sia il tipo.
+ * Scelta Dinamico/Statico a due riquadri grandi. Statico a sinistra,
+ * dinamico a destra con la corona. Le descrizioni sono fisse perché la
+ * differenza è sempre la stessa, qualunque sia il tipo.
  */
 function SceltaTipoQr({
   field,
@@ -850,7 +850,7 @@ function SceltaTipoQr({
   value: string;
   onChange: (value: string) => void;
 }) {
-  const opzioni = [...(field.options ?? [])].sort((a) => (a.value === 'dynamic' ? -1 : 1));
+  const opzioni = [...(field.options ?? [])].sort((a) => (a.value === 'static' ? -1 : 1));
 
   return (
     <div role="radiogroup" aria-label={field.label} className="grid gap-3 sm:grid-cols-2">
