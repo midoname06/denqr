@@ -65,6 +65,21 @@ export interface SubscriptionIntent {
   sconto: { codice: string; descrizione: string } | null;
 }
 
+function codiceStripe(error: unknown): string | undefined {
+  return (error as { code?: string } | null)?.code;
+}
+
+/** `false` se Stripe risponde "resource_missing" o l'oggetto risulta cancellato. */
+async function esisteSuStripe(leggi: () => Promise<unknown>): Promise<boolean> {
+  try {
+    const oggetto = (await leggi()) as { deleted?: unknown };
+    return oggetto.deleted !== true;
+  } catch (error) {
+    if (codiceStripe(error) === 'resource_missing') return false;
+    throw error;
+  }
+}
+
 /** Descrive un coupon Stripe in italiano: "20%" oppure "5 €". */
 export function descriviCoupon(coupon: Stripe.Coupon): string {
   if (coupon.percent_off) return `${coupon.percent_off}%`;
@@ -127,6 +142,12 @@ export async function createSubscriptionIntent(
   const record = await prisma.subscription.findUnique({ where: { orgId: context.orgId } });
 
   let customerId = record?.stripeCustomerId ?? null;
+  /* Un ID salvato può non esistere più su Stripe (cliente cancellato, o
+     rimasto dalla modalità test dopo il passaggio a live): in quel caso se ne
+     crea uno nuovo invece di far fallire il pagamento. */
+  if (customerId && !(await esisteSuStripe(() => stripeClient!.customers.retrieve(customerId!)))) {
+    customerId = null;
+  }
   if (!customerId) {
     const customer = await stripeClient.customers.create({
       email: context.email,
@@ -155,8 +176,13 @@ export async function createSubscriptionIntent(
   let subscription: Stripe.Subscription;
 
   const vivo = record?.stripeSubscriptionId && STATI_STRIPE_VIVI.includes(record.status);
-  if (vivo) {
-    const attuale = await stripeClient.subscriptions.retrieve(record!.stripeSubscriptionId!);
+  const attuale = vivo
+    ? await stripeClient.subscriptions.retrieve(record!.stripeSubscriptionId!).catch((error: unknown) => {
+        if (codiceStripe(error) === 'resource_missing') return null;
+        throw error;
+      })
+    : null;
+  if (attuale) {
     const item = attuale.items.data[0];
     if (attuale.status === 'canceled' || !item) {
       subscription = await creaNuovoAbbonamento();
