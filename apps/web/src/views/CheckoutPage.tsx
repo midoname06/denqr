@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Check, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Check, Lock, ShieldCheck, Tag, X } from 'lucide-react';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import type { Appearance, Stripe } from '@stripe/stripe-js';
 import { Logo } from '@/components/site/Logo';
@@ -71,6 +71,12 @@ function CheckoutInner() {
   const [stripePromise, setStripePromise] = useState<Promise<Stripe | null> | null>(null);
   const [intent, setIntent] = useState<SubscriptionIntent | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /* Codice sconto: `bozza` è quello che si scrive, `coupon` quello applicato
+     (che rifà l'abbonamento su Stripe). Arriva già compilato dal link
+     `?coupon=` della campagna email. */
+  const [bozzaCoupon, setBozzaCoupon] = useState(params.get('coupon') ?? '');
+  const [coupon, setCoupon] = useState(params.get('coupon') ?? '');
+  const [erroreCoupon, setErroreCoupon] = useState<string | null>(null);
 
   // Chi non è loggato deve prima entrare, poi torna qui con gli stessi parametri.
   useEffect(() => {
@@ -114,13 +120,24 @@ function CheckoutInner() {
     let attivo = true;
     setIntent(null);
     setError(null);
-    createSubscription({ planCode: plan.code, interval: intervallo })
+    setErroreCoupon(null);
+    createSubscription({ planCode: plan.code, interval: intervallo, promoCode: coupon || undefined })
       .then((res) => attivo && setIntent(res))
-      .catch((err) => attivo && setError(friendlyError(err, 'Impossibile preparare il pagamento.')));
+      .catch((err) => {
+        if (!attivo) return;
+        // Un codice sbagliato non blocca il pagamento: si toglie e si riprova
+        // senza, segnalando il motivo accanto al campo.
+        if (coupon) {
+          setErroreCoupon(friendlyError(err, 'Codice sconto non valido.'));
+          setCoupon('');
+          return;
+        }
+        setError(friendlyError(err, 'Impossibile preparare il pagamento.'));
+      });
     return () => {
       attivo = false;
     };
-  }, [status, plan, intervallo, me?.entitlements.planCode, router]);
+  }, [status, plan, intervallo, coupon, me?.entitlements.planCode, router]);
 
   const prezzo = plan ? (intervallo === 'year' ? plan.priceYearly : plan.priceMonthly) : 0;
   const risparmio = plan ? plan.priceMonthly * 12 - plan.priceYearly : 0;
@@ -248,6 +265,60 @@ function CheckoutInner() {
                 <div className="mt-1.5 rounded-input border border-line bg-surface px-3.5 py-2.5 text-[14px] text-ink-muted">
                   {me.user.email}
                 </div>
+              </div>
+            )}
+
+            {!error && plan && (
+              <div className="mt-5">
+                <p className="text-[12.5px] font-semibold text-ink">Codice sconto</p>
+                {intent?.sconto ? (
+                  <div className="mt-1.5 flex items-center justify-between gap-3 rounded-input border border-green-500/40 bg-green-100 px-3.5 py-2.5 text-[13.5px]">
+                    <span className="flex items-center gap-2 font-semibold text-green-600">
+                      <Tag size={15} aria-hidden />
+                      {intent.sconto.codice} · {intent.sconto.descrizione} di sconto
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCoupon('');
+                        setBozzaCoupon('');
+                      }}
+                      className="rounded-pill p-1 text-green-600 hover:bg-green-500/15"
+                      aria-label="Togli il codice sconto"
+                    >
+                      <X size={15} />
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    className="mt-1.5 flex gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setErroreCoupon(null);
+                      setCoupon(bozzaCoupon.trim());
+                    }}
+                  >
+                    <input
+                      value={bozzaCoupon}
+                      onChange={(e) => setBozzaCoupon(e.target.value.toUpperCase())}
+                      placeholder="Hai un codice?"
+                      spellCheck={false}
+                      autoCapitalize="characters"
+                      className="h-11 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3.5 text-[14px] font-semibold tracking-[0.06em] text-ink uppercase outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-subtle placeholder:normal-case focus:border-navy-900"
+                    />
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      size="md"
+                      rounded="input"
+                      uppercase={false}
+                      disabled={!bozzaCoupon.trim() || !intent}
+                    >
+                      Applica
+                    </Button>
+                  </form>
+                )}
+                {erroreCoupon && <p className="mt-1.5 text-[12.5px] text-red-500">{erroreCoupon}</p>}
               </div>
             )}
 

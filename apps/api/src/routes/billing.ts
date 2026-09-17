@@ -54,7 +54,11 @@ export async function billingRoutes(app: FastifyInstance): Promise<void> {
   app.post('/subscribe', async (request) => {
     const context = requireRole(request, 'owner');
     const input = z
-      .object({ planCode: z.string(), interval: z.enum(['month', 'year']).default('year') })
+      .object({
+        planCode: z.string(),
+        interval: z.enum(['month', 'year']).default('year'),
+        promoCode: z.string().trim().max(60).optional(),
+      })
       .parse(request.body);
     return createSubscriptionIntent(context, input);
   });

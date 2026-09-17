@@ -61,12 +61,15 @@ export interface SubscriptionIntent {
   currency: string;
   planCode: string;
   interval: 'month' | 'year';
+  /** Sconto applicato, se il codice era valido. */
+  sconto: { codice: string; descrizione: string } | null;
 }
 
 /** Pagina di pagamento nostra: prepara l'abbonamento e torna il client secret. */
 export async function createSubscription(input: {
   planCode: string;
   interval: 'month' | 'year';
+  promoCode?: string;
 }): Promise<SubscriptionIntent> {
   return api('/api/v1/billing/subscribe', { method: 'POST', body: input });
 }

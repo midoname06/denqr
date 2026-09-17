@@ -13,6 +13,7 @@ export type AreaStaff =
   | 'qr.scrivi'
   | 'abbonamenti'
   | 'pagamenti'
+  | 'coupon'
   | 'piani'
   | 'supporto'
   | 'supporto.scrivi'
@@ -26,7 +27,7 @@ export type AreaStaff =
 
 const PERMESSI: Record<Exclude<StaffRole, 'super_admin'>, AreaStaff[]> = {
   admin: [
-    'panoramica', 'clienti', 'clienti.scrivi', 'qr', 'qr.scrivi', 'abbonamenti', 'pagamenti',
+    'panoramica', 'clienti', 'clienti.scrivi', 'qr', 'qr.scrivi', 'abbonamenti', 'pagamenti', 'coupon',
     'supporto', 'supporto.scrivi', 'newsletter', 'audit', 'monitoraggio', 'backup', 'manutenzione',
   ],
   support: ['panoramica', 'clienti', 'qr', 'supporto', 'supporto.scrivi', 'monitoraggio'],

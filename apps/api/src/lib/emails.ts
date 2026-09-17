@@ -215,6 +215,29 @@ export const emails = {
     });
   },
 
+  /**
+   * Campagna coupon: ai piani gratuiti, ogni tanto, un codice sconto per
+   * passare a pagamento. Il link porta ai prezzi col codice già in tasca.
+   */
+  async couponPromo(to: string, input: { nome: string; codice: string; sconto: string; durata: string }) {
+    const url = `${config.APP_URL}/prezzi?coupon=${encodeURIComponent(input.codice)}`;
+    await send({
+      to,
+      subject: `${input.sconto} di sconto sul tuo piano DenQr`,
+      text: `Ciao ${input.nome}, con il codice ${input.codice} hai ${input.sconto} di sconto${input.durata} su qualsiasi piano a pagamento DenQr: QR dinamici modificabili dopo la stampa, statistiche, PDF, spazio in più. Scegli il piano e inserisci il codice nel checkout: ${url}`,
+      html: layout({
+        title: `${input.sconto} di sconto per te`,
+        body: p(
+          `Ciao ${esc(input.nome)}, stai usando DenQr con il piano gratuito. Se vuoi QR dinamici da modificare anche dopo la stampa, statistiche complete, PDF pronti da stampare e più spazio, questo è il momento giusto.`,
+          `Con il codice qui sotto hai <b>${esc(input.sconto)} di sconto${esc(input.durata)}</b> su qualsiasi piano a pagamento.`,
+          `<span style="display:inline-block;margin-top:4px;padding:10px 18px;border:2px dashed ${BRAND.yellow};border-radius:10px;font-size:20px;font-weight:800;letter-spacing:.08em;color:${BRAND.navy}">${esc(input.codice)}</span>`,
+          `Scegli il piano e inserisci il codice nella pagina di pagamento: lo sconto compare subito nel totale.`,
+        ),
+        cta: { label: 'Scegli il piano con lo sconto', url },
+      }),
+    });
+  },
+
   async scanAlert(to: string, qrName: string, scans: number) {
     await send({
       to,

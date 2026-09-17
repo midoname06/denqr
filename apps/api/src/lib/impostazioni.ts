@@ -38,6 +38,17 @@ export const impostazioniSchema = z.object({
       giorniAvviso: z.number().int().min(1).max(90).default(7),
     })
     .default({}),
+  /** Email periodica ai piani gratuiti con un coupon per passare a pagamento. */
+  campagnaCoupon: z
+    .object({
+      attiva: z.boolean().default(false),
+      /** Codice promozionale Stripe da promuovere (vuoto = campagna ferma). */
+      codice: z.string().trim().max(30).default(''),
+      cadenzaGiorni: z.number().int().min(7).max(365).default(30),
+      /** Non si scrive a chi si è iscritto da meno di questi giorni. */
+      minGiorniDaIscrizione: z.number().int().min(0).max(365).default(3),
+    })
+    .default({}),
 });
 
 export type Impostazioni = z.infer<typeof impostazioniSchema>;
@@ -61,6 +72,7 @@ export async function salvaImpostazioni(patch: unknown): Promise<Impostazioni> {
     limiti: { ...attuale.limiti, ...(p.limiti ?? {}) },
     notifiche: { ...attuale.notifiche, ...(p.notifiche ?? {}) },
     pianoGratuito: { ...attuale.pianoGratuito, ...(p.pianoGratuito ?? {}) },
+    campagnaCoupon: { ...attuale.campagnaCoupon, ...(p.campagnaCoupon ?? {}) },
   });
   await prisma.platformSetting.upsert({
     where: { key: CHIAVE },

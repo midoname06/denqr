@@ -707,6 +707,44 @@ export interface AdminSettings {
   limiti: { storageSogliaGb: number; uploadMaxMb: number; registrazioniAperte: boolean };
   notifiche: { attive: boolean; email: string; ticketNuovo: boolean };
   pianoGratuito: { attivo: boolean; giorniScadenza: number; giorniAvviso: number };
+  campagnaCoupon: { attiva: boolean; codice: string; cadenzaGiorni: number; minGiorniDaIscrizione: number };
+}
+
+/* ------------------------------------------------------------- coupon -- */
+
+export interface AdminCoupon {
+  id: string;
+  codice: string;
+  attivo: boolean;
+  sconto: string;
+  durata: 'once' | 'repeating' | 'forever';
+  mesi: number | null;
+  utilizzi: number;
+  maxUtilizzi: number | null;
+  scadenza: string | null;
+  createdAt: string;
+}
+
+export interface NuovoCoupon {
+  codice: string;
+  tipo: 'percent' | 'amount';
+  valore: number;
+  durata: 'once' | 'repeating' | 'forever';
+  mesi?: number;
+  maxUtilizzi?: number;
+  scadenza?: string;
+}
+
+export function listAdminCoupons(): Promise<{ coupon: AdminCoupon[]; stripeConfigurato: boolean }> {
+  return api('/api/v1/admin/coupon');
+}
+
+export function createAdminCoupon(input: NuovoCoupon): Promise<AdminCoupon> {
+  return api('/api/v1/admin/coupon', { method: 'POST', body: input });
+}
+
+export function setAdminCouponActive(id: string, attivo: boolean): Promise<AdminCoupon> {
+  return api(`/api/v1/admin/coupon/${id}`, { method: 'PATCH', body: { attivo } });
 }
 
 export interface AdminIntegrations {

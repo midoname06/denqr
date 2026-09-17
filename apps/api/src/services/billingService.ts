@@ -61,6 +61,31 @@ export interface SubscriptionIntent {
   currency: string;
   planCode: string;
   interval: 'month' | 'year';
+  /** Sconto applicato, se il codice era valido. */
+  sconto: { codice: string; descrizione: string } | null;
+}
+
+/** Descrive un coupon Stripe in italiano: "20%" oppure "5 €". */
+export function descriviCoupon(coupon: Stripe.Coupon): string {
+  if (coupon.percent_off) return `${coupon.percent_off}%`;
+  if (coupon.amount_off) {
+    const valuta = (coupon.currency ?? 'eur').toUpperCase();
+    const importo = (coupon.amount_off / 100).toLocaleString('it-IT', { minimumFractionDigits: 2 });
+    return valuta === 'EUR' ? `${importo} €` : `${importo} ${valuta}`;
+  }
+  return '';
+}
+
+/**
+ * Codice promozionale Stripe attivo con quel testo, oppure `null`.
+ * Stripe fa già il confronto senza distinguere maiuscole e minuscole.
+ */
+export async function trovaCodicePromozionale(codice: string): Promise<Stripe.PromotionCode | null> {
+  if (!stripeClient) return null;
+  const lista = await stripeClient.promotionCodes.list({ code: codice.trim(), active: true, limit: 1, expand: ['data.coupon'] });
+  const promo = lista.data[0];
+  if (!promo || !promo.coupon.valid) return null;
+  return promo;
 }
 
 /**
@@ -74,11 +99,19 @@ export interface SubscriptionIntent {
  */
 export async function createSubscriptionIntent(
   context: RequestContext,
-  input: { planCode: string; interval: 'month' | 'year' },
+  input: { planCode: string; interval: 'month' | 'year'; promoCode?: string },
 ): Promise<SubscriptionIntent> {
   if (!stripeClient) {
     throw new AppError(ErrorCode.BILLING_NOT_CONFIGURED, 'Stripe non è configurato');
   }
+  /* Il codice sconto si risolve prima di toccare l'abbonamento: se non è
+     valido l'utente lo sa subito e il pagamento resta com'era. */
+  let promo: Stripe.PromotionCode | null = null;
+  if (input.promoCode?.trim()) {
+    promo = await trovaCodicePromozionale(input.promoCode);
+    if (!promo) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Codice sconto non valido o scaduto');
+  }
+  const discounts = promo ? [{ promotion_code: promo.id }] : [];
   const plan = await prisma.plan.findUnique({ where: { code: input.planCode } });
   if (!plan || !plan.isPublic || plan.priceMonthly === 0) {
     throw new AppError(ErrorCode.NOT_FOUND, 'Piano non trovato');
@@ -136,6 +169,7 @@ export async function createSubscriptionIntent(
         payment_behavior: 'default_incomplete',
         payment_settings: { payment_method_types: paymentMethodTypes },
         cancel_at_period_end: false,
+        discounts,
         metadata,
         expand,
       });
@@ -161,6 +195,7 @@ export async function createSubscriptionIntent(
         save_default_payment_method: 'on_subscription',
         payment_method_types: paymentMethodTypes,
       },
+      discounts,
       metadata,
       expand,
     });
@@ -179,6 +214,7 @@ export async function createSubscriptionIntent(
     currency: invoice?.currency ?? plan.currency,
     planCode: plan.code,
     interval: input.interval,
+    sconto: promo ? { codice: promo.code, descrizione: descriviCoupon(promo.coupon) } : null,
   };
 }
 

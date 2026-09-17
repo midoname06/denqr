@@ -6,6 +6,7 @@ import { authenticate, ctx, requireAdmin, requireStaffArea, type AreaStaff } fro
 import { abbonamentiRoutes } from './admin/abbonamenti.js';
 import { pagamentiRoutes } from './admin/pagamenti.js';
 import { pianiRoutes } from './admin/piani.js';
+import { couponRoutes } from './admin/coupon.js';
 import { supportoRoutes } from './admin/supporto.js';
 import { monitoraggioRoutes } from './admin/monitoraggio.js';
 import { staffRoutes } from './admin/staff.js';
@@ -86,6 +87,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
   await app.register(abbonamentiRoutes, { prefix: '/subscriptions' });
   await app.register(pagamentiRoutes, { prefix: '/payments' });
   await app.register(pianiRoutes, { prefix: '/piani' });
+  await app.register(couponRoutes, { prefix: '/coupon' });
   await app.register(supportoRoutes, { prefix: '/tickets' });
   await app.register(monitoraggioRoutes, { prefix: '/monitoring' });
   await app.register(staffRoutes, { prefix: '/staff' });

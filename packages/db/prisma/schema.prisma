@@ -242,6 +242,8 @@ model Subscription {
   freeExpiresAt        DateTime?
   /// Quando è partita l'email "l'account scade tra N giorni".
   freeWarningSentAt    DateTime?
+  /// Ultima email della campagna coupon per i piani gratuiti.
+  promoEmailSentAt     DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 

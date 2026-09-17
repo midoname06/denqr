@@ -28,6 +28,7 @@ import {
   Settings,
   ShieldCheck,
   type LucideIcon,
+  Tag,
 } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { NavLink } from '@/components/site/NavLink';
@@ -65,6 +66,7 @@ const SEZIONI: Sezione[] = [
     voci: [
       { to: '/admin/abbonamenti', label: 'Abbonamenti', icon: Gem, area: 'abbonamenti' },
       { to: '/admin/pagamenti', label: 'Pagamenti', icon: CircleDollarSign, area: 'pagamenti' },
+      { to: '/admin/coupon', label: 'Coupon', icon: Tag, area: 'coupon' },
       { to: '/admin/piani', label: 'Piani', icon: Layers, area: 'piani' },
     ],
   },

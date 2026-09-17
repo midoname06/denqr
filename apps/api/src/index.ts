@@ -9,6 +9,7 @@ import { backupAutomaticoSeServe } from './services/backupService.js';
 import { pulisciAuditVecchi } from './lib/audit.js';
 import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitoraggioService.js';
 import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
+import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 
 const app = await buildServer();
 
@@ -55,6 +56,10 @@ setInterval(() => void notificaAlertRossi(app.log), 15 * 60 * 1000).unref();
 // volta al giorno, il primo giro 5 minuti dopo l'avvio.
 setTimeout(() => void gestisciScadenzaPianoGratuito(app.log), 5 * 60 * 1000).unref();
 setInterval(() => void gestisciScadenzaPianoGratuito(app.log), 24 * 60 * 60 * 1000).unref();
+
+// Campagna coupon ai piani gratuiti: una volta al giorno, 10 minuti dopo l'avvio.
+setTimeout(() => void inviaCampagnaCoupon(app.log), 10 * 60 * 1000).unref();
+setInterval(() => void inviaCampagnaCoupon(app.log), 24 * 60 * 60 * 1000).unref();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {

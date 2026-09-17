@@ -104,7 +104,11 @@ export function PrezziPage() {
     // Con Stripe il pagamento avviene nella nostra pagina; senza (modalità
     // locale) il piano si applica subito.
     if (stripeConfigured && plan.priceMonthly > 0) {
-      router.push(`/checkout?piano=${plan.code}&intervallo=${intervallo}`);
+      // Il coupon arrivato via link (es. dall'email della campagna) segue
+      // l'utente fino al checkout, dove compare già inserito.
+      const coupon = new URLSearchParams(window.location.search).get('coupon');
+      const extra = coupon ? `&coupon=${encodeURIComponent(coupon)}` : '';
+      router.push(`/checkout?piano=${plan.code}&intervallo=${intervallo}${extra}`);
       return;
     }
     setPendingPlan(plan.code);

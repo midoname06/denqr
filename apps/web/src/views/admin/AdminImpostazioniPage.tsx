@@ -147,6 +147,46 @@ export function AdminImpostazioniPage() {
             </Card>
 
             <Card padding="md">
+              <CardHeader
+                title="Campagna coupon ai piani gratuiti"
+                subtitle="Un'email periodica con un codice sconto per passare a pagamento. Il codice va creato prima in Coupon."
+              />
+              <div className="space-y-4">
+                <Toggle
+                  checked={form.campagnaCoupon.attiva}
+                  onChange={(v) => set('campagnaCoupon', 'attiva', v)}
+                  tone="indigo"
+                  label="Campagna attiva"
+                  description="Scrive solo a chi è ancora sul piano gratuito e ha l'email verificata; smette da sola quando uno passa a pagamento."
+                />
+                <Input
+                  label="Codice coupon da promuovere"
+                  value={form.campagnaCoupon.codice}
+                  onChange={(e) => set('campagnaCoupon', 'codice', e.target.value.toUpperCase())}
+                  disabled={!form.campagnaCoupon.attiva}
+                  placeholder="Es. BENVENUTO20"
+                  hint="Se il coupon è spento o scaduto su Stripe, nessuna email parte e lo vedi nei log."
+                />
+                <Input
+                  label="Ogni quanti giorni"
+                  inputMode="numeric"
+                  value={String(form.campagnaCoupon.cadenzaGiorni)}
+                  onChange={(e) => set('campagnaCoupon', 'cadenzaGiorni', Number(e.target.value) || 0)}
+                  disabled={!form.campagnaCoupon.attiva}
+                  hint="Minimo 7: la stessa persona non riceve la promo più spesso di così."
+                />
+                <Input
+                  label="Non prima di (giorni dall'iscrizione)"
+                  inputMode="numeric"
+                  value={String(form.campagnaCoupon.minGiorniDaIscrizione)}
+                  onChange={(e) => set('campagnaCoupon', 'minGiorniDaIscrizione', Number(e.target.value) || 0)}
+                  disabled={!form.campagnaCoupon.attiva}
+                  hint="Lascia il tempo di provare il prodotto prima di proporre lo sconto."
+                />
+              </div>
+            </Card>
+
+            <Card padding="md">
               <CardHeader title="Notifiche allo staff" />
               <div className="space-y-4">
                 <Toggle
