@@ -37,6 +37,10 @@ const TIPI_AMMESSI = new Set([
   'audio/x-wav',
   'audio/wave',
   'audio/vnd.wave',
+  // Il tipo "Video": mp4/webm/mov, i formati che i browser riproducono da soli.
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
 ]);
 
 export async function publicFileRoutes(app: FastifyInstance): Promise<void> {
@@ -46,8 +50,32 @@ export async function publicFileRoutes(app: FastifyInstance): Promise<void> {
     if (!record) throw new AppError(ErrorCode.NOT_FOUND, 'File non trovato');
 
     const body = await storage.get(record.key);
+
+    /* Richieste parziali (`Range`): Safari su iPhone non riproduce un
+       `<video>` se il server non risponde 206 con `Content-Range`, e lo
+       scrubbing di audio/video le usa comunque. Il file è già in memoria,
+       quindi basta rispondere con la fetta chiesta. */
+    const range = /^bytes=(\d*)-(\d*)$/.exec(String(request.headers.range ?? ''));
+    if (range && body.length > 0) {
+      const inizio = range[1] ? Number(range[1]) : Math.max(0, body.length - Number(range[2]));
+      const fine = range[1] && range[2] ? Math.min(Number(range[2]), body.length - 1) : body.length - 1;
+      if (Number.isNaN(inizio) || inizio > fine || inizio >= body.length) {
+        return reply.code(416).header('content-range', `bytes */${body.length}`).send();
+      }
+      return reply
+        .code(206)
+        .header('content-type', record.mimeType)
+        .header('content-range', `bytes ${inizio}-${fine}/${body.length}`)
+        .header('content-length', fine - inizio + 1)
+        .header('accept-ranges', 'bytes')
+        .header('cache-control', 'public, max-age=31536000, immutable')
+        .header('cross-origin-resource-policy', 'cross-origin')
+        .send(body.subarray(inizio, fine + 1));
+    }
+
     return reply
       .header('content-type', record.mimeType)
+      .header('accept-ranges', 'bytes')
       // Immutabile: la chiave cambia a ogni caricamento, quindi il file
       // dietro a un id non cambia mai.
       .header('cache-control', 'public, max-age=31536000, immutable')

@@ -26,11 +26,12 @@ import {
   menuPlugin,
   multiLinkPlugin,
   pdfPlugin,
+  videoPlugin,
 } from './plugins-hosted.js';
 
 export * from './types.js';
 export * from './helpers.js';
-export { MENU_LAYOUTS, MENU_FONTS, MENU_SHAPES, MENU_TAGS, type MenuLayout } from './plugins-hosted.js';
+export { MENU_LAYOUTS, MENU_FONTS, MENU_SHAPES, MENU_TAGS, embedVideo, type MenuLayout } from './plugins-hosted.js';
 
 /** Tutti i tipi supportati dalla piattaforma. */
 export const QR_TYPES: AnyQrTypePlugin[] = [
@@ -53,6 +54,7 @@ export const QR_TYPES: AnyQrTypePlugin[] = [
   pdfPlugin,
   imagePlugin,
   audioPlugin,
+  videoPlugin,
   menuPlugin,
   businessPlugin,
   couponPlugin,

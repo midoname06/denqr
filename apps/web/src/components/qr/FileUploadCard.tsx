@@ -74,6 +74,7 @@ function tipoDi(mime: string): string {
   if (mime === 'application/pdf') return 'pdf';
   if (mime.startsWith('image/')) return 'image';
   if (mime.startsWith('audio/')) return 'audio';
+  if (mime.startsWith('video/')) return 'video';
   if (mime.includes('word') || mime.includes('excel') || mime.includes('sheet')) return 'document';
   return 'other';
 }

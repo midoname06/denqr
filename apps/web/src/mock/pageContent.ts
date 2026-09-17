@@ -25,6 +25,7 @@ import {
   Music,
   Palette,
   PenLine,
+  Play,
   Printer,
   QrCode,
   RefreshCw,
@@ -272,6 +273,37 @@ const CONTENT: Record<string, QrPageContent> = {
     ctaAccent: 'condividere il tuo primo file?',
     ctaDescription:
       'Unisciti a migliaia di professionisti che si affidano a DenQr per i loro documenti.',
+    ctaLabel: 'Prova ora gratuitamente',
+  },
+
+  /* --------------------------------- Video -------------------------------- */
+  video: {
+    heroTitle: 'QR Video',
+    heroAccent: 'Un video a portata di scansione',
+    heroSubtitle:
+      'Incolla un link YouTube o Vimeo, o carica il tuo file: chi scansiona apre una pagina col lettore, il tuo testo e un pulsante. Ideale per istruzioni, presentazioni di prodotto e packaging.',
+    heroVisual: 'browser',
+    builderColumns: 2,
+    formTitle: 'Il tuo video',
+    previewCaption: 'Scansiona per guardare il video.',
+    featuresTitle: 'Perché usare un QR Code Video?',
+    features: [
+      { icon: Play, color: RED, title: 'Parte subito', description: 'Il lettore è già nella pagina: niente app da installare, niente link da copiare.' },
+      { icon: RefreshCw, color: INDIGO, title: 'Sostituibile', description: 'Cambia il video quando vuoi: il QR Code stampato resta lo stesso.' },
+      { icon: Link2, color: YELLOW, title: 'YouTube, Vimeo o file', description: 'Incorpora dai servizi che già usi o carica un .mp4 sui nostri server.' },
+      { icon: Palette, color: PURPLE, title: 'Personalizza', description: 'Titolo, descrizione e un pulsante verso il tuo sito o negozio.' },
+      { icon: BarChart3, color: GREEN, title: 'Scansioni tracciate', description: 'Sai quante persone hanno guardato, da dove e con quale dispositivo.' },
+      { icon: BadgeCheck, color: YELLOW, title: 'Ideale per la stampa', description: 'Manuali, etichette, vetrine, biglietti da visita.' },
+    ],
+    stepsTitle: 'Come funziona?',
+    steps: [
+      { icon: Link2, title: 'Incolla o carica', description: 'Il link YouTube/Vimeo o il file video.' },
+      { icon: PenLine, title: 'Personalizza', description: 'Titolo, testo, pulsante e lo stile del QR Code.' },
+      { icon: Download, title: 'Scarica', description: 'Genera e scarica il tuo QR Code pronto all’uso.' },
+    ],
+    ctaTitle: 'Pronto a',
+    ctaAccent: 'far vedere il tuo video?',
+    ctaDescription: 'Un QR Code, un lettore, nessuna frizione.',
     ctaLabel: 'Prova ora gratuitamente',
   },
 

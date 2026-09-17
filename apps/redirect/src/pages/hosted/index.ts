@@ -4,6 +4,7 @@ import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
 import { eventPage } from './event.js';
 import { filePage } from './file.js';
+import { videoPage } from './video.js';
 import { menuPage } from './menu.js';
 import { multilinkPage } from './multilink.js';
 import { esc, fileUrl, firma, hostedShell, hrefSicuro } from './shared.js';
@@ -59,6 +60,9 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
     case 'mp3':
       if (d.directDownload) return { redirect: fileUrl(d.fileId) };
       return { html: filePage(d as any) };
+
+    case 'video':
+      return { html: videoPage(d as any) };
 
     case 'event':
       return { html: eventPage(d as any, { icsUrl: icsUrl(ctx.shortCode) }) };

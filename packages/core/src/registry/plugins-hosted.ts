@@ -150,7 +150,65 @@ export const pdfPlugin = fileLike('pdf', 'pdf', 'PDF', 'pdf');
 export const imagePlugin = fileLike('image', 'immagine', 'Immagine', 'image');
 export const audioPlugin = fileLike('mp3', 'mp3', 'MP3', 'audio');
 
-/* ------------------------------------------------------------------- Menu -- */
+/* ------------------------------------------------------------------ Video -- */
+
+/** Riconosce un video YouTube o Vimeo e ne restituisce l'URL da incorporare. */
+export function embedVideo(url: string): { provider: 'youtube' | 'vimeo'; embedUrl: string } | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname.replace(/^www\.|^m\./, '');
+  if (host === 'youtu.be') {
+    const id = u.pathname.slice(1).split('/')[0];
+    return id ? { provider: 'youtube', embedUrl: `https://www.youtube-nocookie.com/embed/${id}` } : null;
+  }
+  if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    const shorts = u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{6,})/);
+    const id = shorts?.[1] ?? u.searchParams.get('v');
+    return id && /^[\w-]{6,}$/.test(id)
+      ? { provider: 'youtube', embedUrl: `https://www.youtube-nocookie.com/embed/${id}` }
+      : null;
+  }
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const id = u.pathname.match(/(\d{6,})/)?.[1];
+    return id ? { provider: 'vimeo', embedUrl: `https://player.vimeo.com/video/${id}?dnt=1` } : null;
+  }
+  return null;
+}
+
+/**
+ * Video: pagina ospitata con il lettore (YouTube/Vimeo incorporati, oppure
+ * un file .mp4/.webm caricato o linkato), titolo, testo e un pulsante.
+ * Solo dinamico: un link YouTube "secco" resta il tipo YouTube.
+ */
+export const videoPlugin: AnyQrTypePlugin = {
+  id: 'video',
+  slug: 'video',
+  name: 'Video',
+  category: 'media',
+  supportsStatic: false,
+  supportsDynamic: true,
+  schema: z
+    .object({
+      url: z.string().trim().max(500).optional().default(''),
+      fileId: z.string().trim().max(100).optional().default(''),
+      fileName: z.string().trim().max(200).optional().default(''),
+      title: z.string().trim().max(120).optional().default(''),
+      description: z.string().trim().max(600).optional().default(''),
+      buttonLabel: z.string().trim().max(40).optional().default(''),
+      buttonUrl: z.string().trim().max(500).optional().default(''),
+      autoplay: z.boolean().optional().default(false),
+    })
+    .refine((d) => d.url || d.fileId, { message: 'Inserisci il link di un video o caricane uno', path: ['url'] })
+    .refine((d) => !d.url || /^https?:\/\//i.test(d.url), { message: 'Il link deve iniziare con http:// o https://', path: ['url'] })
+    .refine((d) => !d.buttonUrl || /^https?:\/\//i.test(d.buttonUrl), { message: 'Il link del pulsante deve iniziare con http:// o https://', path: ['buttonUrl'] }),
+  encodeStatic: null,
+  resolveDestination: null,
+  hostedPage: true,
+};
 
 /* ------------------------------------------------------------------ Menu -- */
 

@@ -68,7 +68,6 @@ export const socialUrlPlugins: AnyQrTypePlugin[] = [
   urlLike({ id: 'twitter', slug: 'x-twitter', name: 'X (Twitter)', category: 'social', host: /x\.com|twitter\.com/i }),
   urlLike({ id: 'review', slug: 'recensioni', name: 'Google Review', category: 'business', host: /google\.|g\.page|maps\.app/i, hostMessage: 'Inserisci il link della tua scheda Google.' }),
   urlLike({ id: 'googleform', slug: 'google-form', name: 'Google Form', category: 'business', host: /forms\.gle|docs\.google\.com/i }),
-  urlLike({ id: 'video', slug: 'video', name: 'Video', category: 'media' }),
   urlLike({ id: 'landing', slug: 'landing-page', name: 'Landing Page', category: 'business' }),
 ];
 
