@@ -10,7 +10,7 @@ export interface StrumentiMenu {
 }
 
 export function strumentiMenu(): Promise<StrumentiMenu> {
-  return api<StrumentiMenu>('/menu/strumenti');
+  return api<StrumentiMenu>('/api/v1/menu/strumenti');
 }
 
 export interface MenuLetto {
@@ -43,7 +43,7 @@ export interface TestiMenu {
 }
 
 export async function traduciMenu(testi: TestiMenu, lingue: string[]): Promise<Record<string, MenuTranslation>> {
-  const r = await api<{ traduzioni: Record<string, MenuTranslation> }>('/menu/traduci', { method: 'POST', body: { testi, lingue } });
+  const r = await api<{ traduzioni: Record<string, MenuTranslation> }>('/api/v1/menu/traduci', { method: 'POST', body: { testi, lingue } });
   return r.traduzioni;
 }
 
@@ -58,11 +58,11 @@ export interface FotoStock {
 }
 
 export async function cercaFotoStock(q: string): Promise<FotoStock[]> {
-  const r = await api<{ foto: FotoStock[] }>('/menu/stock', { query: { q } });
+  const r = await api<{ foto: FotoStock[] }>('/api/v1/menu/stock', { query: { q } });
   return r.foto;
 }
 
 /** Unsplash chiede di segnalare l'uso di una foto: non blocca nulla se fallisce. */
 export function segnalaFotoStock(download: string): void {
-  void api('/menu/stock/scelta', { method: 'POST', body: { download } }).catch(() => undefined);
+  void api('/api/v1/menu/stock/scelta', { method: 'POST', body: { download } }).catch(() => undefined);
 }
