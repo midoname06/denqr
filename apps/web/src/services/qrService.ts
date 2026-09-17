@@ -1,6 +1,6 @@
 import { buildMatrix as coreBuildMatrix, encodeQrContent, parseDesign, renderSvg, type Rule } from '@qrv/core';
 import type { QrDesign } from '@/types/qr';
-import type { SmartRuleDraft } from '@/components/qr/SmartUrlField';
+import type { SmartRuleDraft, SmartTipo } from '@/components/qr/SmartUrlField';
 import { nomiRegione } from '@/utils/geografia';
 import { ApiError, REDIRECT_URL, api, apiBlob, saveBlob } from '@/lib/api';
 
@@ -69,7 +69,7 @@ const META_FIELDS = new Set(['mode', 'protect', 'protectPassword', 'smartTipo', 
  * regole di quelle disegnate che una regola storta che dirotta le
  * scansioni dove non deve.
  */
-function regoleSmartUrl(tipo: unknown, timezone: unknown, loop: unknown, bozze: unknown): Rule[] | undefined {
+export function regoleSmartUrl(tipo: unknown, timezone: unknown, loop: unknown, bozze: unknown): Rule[] | undefined {
   if (!Array.isArray(bozze) || typeof tipo !== 'string') return undefined;
   const regole: Rule[] = [];
   const fuso = typeof timezone === 'string' && timezone.trim() ? timezone.trim() : undefined;
@@ -81,7 +81,7 @@ function regoleSmartUrl(tipo: unknown, timezone: unknown, loop: unknown, bozze: 
   for (const bozza of bozze as SmartRuleDraft[]) {
     if (!bozza?.url?.trim()) continue;
     const url = bozza.url.trim();
-    const base = { priority: regole.length, match: 'all' as const, payload: { url } };
+    const base = { id: bozza.id?.slice(0, 64), priority: regole.length, match: 'all' as const, payload: { url } };
 
     if (tipo === 'location' && bozza.paese?.trim()) {
       /* Città facoltativa: con entrambe, devono valere tutte e due
@@ -120,6 +120,8 @@ function regoleSmartUrl(tipo: unknown, timezone: unknown, loop: unknown, bozze: 
     ) {
       regole.push({
         ...base,
+        // L'indirizzo scelto sulla mappa: serve solo a rileggere la regola nel form.
+        label: bozza.indirizzo?.trim().slice(0, 80) || undefined,
         conditions: [
           {
             field: 'geo',
@@ -141,6 +143,94 @@ function regoleSmartUrl(tipo: unknown, timezone: unknown, loop: unknown, bozze: 
   }
 
   return regole.length > 0 ? regole : undefined;
+}
+
+
+/**
+ * Inverso di `regoleSmartUrl`: dalle regole salvate sul QR alle bozze del
+ * form, per riaprire uno Smart URL dalla dashboard. Il tipo si deduce dalla
+ * prima condizione; regole di tipo diverso (create via API) si scartano.
+ */
+export interface SmartUrlBozza {
+  tipo: SmartTipo | '';
+  timezone: string;
+  loop: string;
+  rules: SmartRuleDraft[];
+}
+
+export function bozzeDaRegole(rules: unknown): SmartUrlBozza {
+  const vuota: SmartUrlBozza = { tipo: '', timezone: '', loop: '', rules: [] };
+  if (!Array.isArray(rules) || rules.length === 0) return vuota;
+  const regole = [...(rules as Rule[])].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
+  const prima = regole[0]?.conditions?.[0];
+  if (!prima) return vuota;
+
+  const TIPO_PER_CAMPO: Record<string, SmartTipo> = {
+    country: 'location',
+    region: 'location',
+    city: 'location',
+    language: 'language',
+    time: 'time',
+    scans: 'scans',
+    geo: 'geofence',
+  };
+  const tipo = TIPO_PER_CAMPO[prima.field];
+  if (!tipo) return vuota;
+
+  const lista = (v: Rule['conditions'][number]['value']) => (Array.isArray(v) ? v : [v]);
+  const bozze: SmartRuleDraft[] = [];
+  let timezone = '';
+  let loop = '';
+
+  regole.forEach((r, i) => {
+    const url = typeof r.payload?.url === 'string' ? r.payload.url : '';
+    const b: SmartRuleDraft = { id: r.id || `r${i}`, url };
+    for (const c of r.conditions) {
+      switch (c.field) {
+        case 'country':
+          b.paese = String(lista(c.value)[0] ?? '').toUpperCase();
+          break;
+        case 'region':
+          // Salvata come [inglese, alias…]: il menu usa il nome inglese.
+          b.regione = String(lista(c.value)[0] ?? '');
+          break;
+        case 'city':
+          b.citta = String(lista(c.value)[0] ?? '');
+          break;
+        case 'language':
+          b.lingua = String(lista(c.value)[0] ?? '').toLowerCase();
+          break;
+        case 'time': {
+          const [da, a] = lista(c.value);
+          b.daOra = String(da ?? '');
+          b.aOra = String(a ?? '');
+          if (r.timezone) timezone = r.timezone;
+          break;
+        }
+        case 'scans':
+          b.scansioni = String(lista(c.value)[0] ?? '');
+          if (c.cycle) loop = String(c.cycle);
+          break;
+        case 'geo': {
+          const [lat, lng, raggio] = lista(c.value).map(Number);
+          b.lat = Number.isFinite(lat) ? lat : null;
+          b.lng = Number.isFinite(lng) ? lng : null;
+          b.raggio = Number.isFinite(raggio) ? String(raggio) : '';
+          b.indirizzo = r.label ?? '';
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    bozze.push(b);
+  });
+
+  /* Le soglie di scansione sono salvate dalla più alta alla più bassa (vedi
+     `regoleSmartUrl`): nel form si mostrano crescenti, come le si scrive. */
+  if (tipo === 'scans') bozze.sort((a, b) => Number(a.scansioni) - Number(b.scansioni));
+
+  return { tipo, timezone, loop, rules: bozze };
 }
 
 function splitFormData(data: Record<string, unknown>) {

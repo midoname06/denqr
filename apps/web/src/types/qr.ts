@@ -122,6 +122,8 @@ export interface QrCodeRecord {
    */
   backendType?: string;
   payload?: unknown;
+  /** Regole Smart URL della destinazione attiva (vuoto = link semplice). */
+  rules?: unknown[] | null;
   shortCode?: string | null;
   /** Protezione con password attiva (l'hash resta sul server). */
   hasPassword?: boolean;

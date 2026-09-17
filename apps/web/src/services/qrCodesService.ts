@@ -32,6 +32,7 @@ interface ApiQrListItem {
   shortCode: string | null;
   shortUrl: string | null;
   payload: unknown;
+  rules?: unknown[] | null;
   design: unknown;
   folder: { id: string; name: string; color: string } | null;
   scans: number;
@@ -75,6 +76,7 @@ function mapRecord(item: ApiQrListItem): QrCodeRecord {
     design: (item.design as QrDesign | undefined) ?? DEFAULT_DESIGN,
     backendType: item.type,
     payload: item.payload,
+    rules: item.rules ?? null,
     shortCode: item.shortCode,
     hasPassword: item.hasPassword ?? false,
     expiresAt: item.expiresAt ?? null,
@@ -139,11 +141,15 @@ export async function restoreQrCode(id: string): Promise<{ id: string }> {
   return { id };
 }
 
-/** Cambia la destinazione di un QR dinamico (il codice stampato resta uguale). */
-export async function changeQrDestination(id: string, payload: unknown): Promise<QrCodeRecord> {
+/**
+ * Cambia la destinazione di un QR dinamico (il codice stampato resta uguale).
+ * Le `rules` vanno sempre ripassate: la nuova destinazione sostituisce la
+ * vecchia per intero, quindi ometterle cancella le regole Smart URL.
+ */
+export async function changeQrDestination(id: string, payload: unknown, rules?: unknown[] | null): Promise<QrCodeRecord> {
   const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}/destination`, {
     method: 'POST',
-    body: { payload },
+    body: { payload, rules: rules && rules.length > 0 ? rules : undefined },
   });
   return mapRecord(res.qr);
 }

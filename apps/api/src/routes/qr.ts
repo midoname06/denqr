@@ -434,7 +434,7 @@ interface SerializableQr {
   utm: unknown;
   createdAt: Date;
   updatedAt: Date;
-  destinations?: { payload: unknown }[];
+  destinations?: { payload: unknown; rules?: unknown }[];
   design?: { design: unknown } | null;
   folder?: { id: string; name: string; color: string } | null;
 }
@@ -452,6 +452,8 @@ function serializeQr(qr: SerializableQr) {
       ? `${process.env.REDIRECT_URL ?? 'http://localhost:4001'}/${qr.shortCode}`
       : null,
     payload: destination?.payload ?? null,
+    /* Regole Smart URL della destinazione attiva: servono alla dashboard per riaprirle nel form. */
+    rules: (destination?.rules as unknown[] | null | undefined) ?? null,
     design: qr.design?.design ?? DEFAULT_DESIGN,
     folder: qr.folder ?? null,
     scans: qr.scanCount,

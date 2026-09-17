@@ -200,8 +200,9 @@ export function QrListPage() {
     setSavingUrl(true);
     setActionError(null);
     try {
-      const aggiornato = await changeQrDestination(editing.id, { ...(editing.payload as object), url });
-      aggiorna(editing.id, { target: aggiornato.target, payload: aggiornato.payload });
+      // Le regole Smart URL si ripassano tali e quali: cambia solo l'URL predefinito.
+      const aggiornato = await changeQrDestination(editing.id, { ...(editing.payload as object), url }, editing.rules);
+      aggiorna(editing.id, { target: aggiornato.target, payload: aggiornato.payload, rules: aggiornato.rules });
       setEditing(null);
     } catch (err) {
       setActionError(friendlyError(err, 'Impossibile cambiare la destinazione.'));
@@ -577,7 +578,19 @@ export function QrListPage() {
                             Statistiche
                           </ButtonLink>
                         )}
-                        {row.mode === 'dynamic' && row.backendType === 'url' && (
+                        {row.mode === 'dynamic' && row.backendType === 'url' && (row.rules?.length ?? 0) > 0 && (
+                          <ButtonLink
+                            to={`/dashboard/smart-url/${row.id}`}
+                            variant="outline"
+                            size="sm"
+                            rounded="input"
+                            uppercase={false}
+                            iconLeft={<Pencil size={14} />}
+                          >
+                            Modifica regole
+                          </ButtonLink>
+                        )}
+                        {row.mode === 'dynamic' && row.backendType === 'url' && !(row.rules?.length) && (
                           <Button
                             variant="outline"
                             size="sm"
