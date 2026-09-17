@@ -27,7 +27,8 @@ export function validaUrlWebhook(url: string): void {
   if (u.protocol !== 'https:') {
     throw new AppError(ErrorCode.VALIDATION_FAILED, 'Il webhook deve usare https');
   }
-  const host = u.hostname.toLowerCase();
+  // Gli IPv6 arrivano fra parentesi quadre (`[::1]`): vanno tolte prima di confrontare.
+  const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
   const privato =
     host === 'localhost' ||
     host.endsWith('.local') ||
