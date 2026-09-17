@@ -1,7 +1,8 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AppError, Entitlements, ErrorCode, parsePlanFeatures } from '@qrv/core';
 import { forOrg, prisma, type OrgRole, type StaffRole, type TenantClient } from '@qrv/db';
-import { SESSION_COOKIE, resolveSession } from './auth.js';
+import { SESSION_COOKIE, hashToken, resolveSession, safeEqual } from './auth.js';
+import { cache } from '../adapters/cache.js';
 
 /**
  * Contesto della richiesta: utente, organizzazione attiva, ruolo e
@@ -23,6 +24,13 @@ export interface RequestContext {
   role: OrgRole;
   entitlements: Entitlements;
   db: TenantClient;
+  /** Presente quando la richiesta arriva con una chiave API, non con la sessione. */
+  apiKey?: { id: string; name: string; scopes: string[] };
+}
+
+/** Periodo corrente dei contatori mensili, es. "2026-09". */
+export function periodoCorrente(now = new Date()): string {
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 declare module 'fastify' {
@@ -84,8 +92,93 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
           .filter((c) => c.period === 'all')
           .map((c) => [`${c.metric}_limit`, c.value]),
       ),
+      api_requests_per_month:
+        counters.find((c) => c.metric === 'api_calls' && c.period === periodoCorrente())?.value ?? 0,
     },
   });
+}
+
+/* ------------------------------------------------------------------------ *
+ * Chiavi API.
+ *
+ * Formato: `dq_<prefisso 12>_<segreto 32>`. Nel DB c'è solo lo SHA-256 del
+ * segreto; il prefisso serve a trovare la riga. Le rotte che accettano la
+ * chiave sono elencate in ROTTE_API: tutto il resto (fatturazione, pannello
+ * staff, account) resta riservato alla sessione del browser.
+ * ------------------------------------------------------------------------ */
+
+export const PREFISSO_CHIAVE = 'dq_';
+const ROTTE_API = ['/api/v1/qr', '/api/v1/folders', '/api/v1/files', '/api/v1/analytics', '/api/v1/developer', '/api/v1/me'];
+const SCRITTURA = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+function chiaveDallaRichiesta(request: FastifyRequest): string | null {
+  const auth = request.headers.authorization;
+  if (typeof auth === 'string' && auth.startsWith('Bearer ')) return auth.slice(7).trim();
+  const header = request.headers['x-api-key'];
+  return typeof header === 'string' ? header.trim() : null;
+}
+
+async function authenticateApiKey(request: FastifyRequest, chiave: string): Promise<void> {
+  const parti = chiave.split('_');
+  if (parti.length !== 3 || parti[0] !== 'dq') {
+    throw new AppError(ErrorCode.UNAUTHENTICATED, 'Chiave API non valida');
+  }
+  const prefix = `${PREFISSO_CHIAVE}${parti[1]}`;
+  const riga = await prisma.apiKey.findUnique({
+    where: { prefix },
+    include: { organization: { select: { id: true, name: true, ownerId: true, owner: { select: { email: true, name: true } } } } },
+  });
+  if (!riga || riga.revokedAt || !safeEqual(riga.keyHash, hashToken(chiave))) {
+    throw new AppError(ErrorCode.UNAUTHENTICATED, 'Chiave API non valida o revocata');
+  }
+
+  const url = request.routeOptions.url ?? request.url;
+  if (!ROTTE_API.some((r) => url.startsWith(r)) || url.startsWith('/api/v1/developer/keys')) {
+    throw new AppError(ErrorCode.FORBIDDEN, 'Questa rotta non è disponibile con una chiave API');
+  }
+  if (SCRITTURA.has(request.method) && !riga.scopes.includes('write')) {
+    throw new AppError(ErrorCode.FORBIDDEN, 'La chiave API è di sola lettura');
+  }
+
+  const entitlements = await loadEntitlements(riga.orgId);
+  entitlements.assertFeature('api');
+
+  /* Limite al minuto (cache) e quota mensile (contatore nel DB). La quota si
+     incrementa per ogni richiesta autenticata, anche se poi fallisce: è il
+     comportamento standard di un'API a consumo. */
+  const alMinuto = entitlements.features.api_rate_limit_per_min;
+  if (alMinuto > 0) {
+    const n = await cache.incr(`api:rl:${riga.id}:${Math.floor(Date.now() / 60_000)}`, 60);
+    if (n > alMinuto) {
+      throw new AppError(ErrorCode.RATE_LIMITED, `Troppe richieste: massimo ${alMinuto} al minuto con il tuo piano`);
+    }
+  }
+  entitlements.assertQuota('api_requests_per_month');
+  const periodo = periodoCorrente();
+  await prisma.usageCounter.upsert({
+    where: { orgId_metric_period: { orgId: riga.orgId, metric: 'api_calls', period: periodo } },
+    create: { orgId: riga.orgId, metric: 'api_calls', period: periodo, value: 1 },
+    update: { value: { increment: 1 } },
+  });
+  // `lastUsedAt` al massimo una volta al minuto: non vale una scrittura a richiesta.
+  if (!riga.lastUsedAt || Date.now() - riga.lastUsedAt.getTime() > 60_000) {
+    void prisma.apiKey.update({ where: { id: riga.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
+  }
+
+  request.ctx = {
+    userId: riga.createdBy,
+    email: riga.organization.owner.email,
+    name: riga.organization.owner.name,
+    emailVerified: true,
+    isAdmin: false,
+    staffRole: null,
+    orgId: riga.orgId,
+    orgName: riga.organization.name,
+    role: riga.scopes.includes('write') ? 'admin' : 'viewer',
+    entitlements,
+    db: forOrg(riga.orgId),
+    apiKey: { id: riga.id, name: riga.name, scopes: riga.scopes },
+  };
 }
 
 /**
@@ -96,6 +189,12 @@ export async function authenticate(
   request: FastifyRequest,
   _reply: FastifyReply,
 ): Promise<void> {
+  const chiaveApi = chiaveDallaRichiesta(request);
+  if (chiaveApi?.startsWith(PREFISSO_CHIAVE)) {
+    await authenticateApiKey(request, chiaveApi);
+    return;
+  }
+
   const token = request.cookies[SESSION_COOKIE];
   if (!token) {
     throw new AppError(ErrorCode.UNAUTHENTICATED, 'Devi effettuare l’accesso');

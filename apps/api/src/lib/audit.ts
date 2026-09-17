@@ -23,6 +23,8 @@ export const AuditAction = {
   MEMBER_REMOVED: 'member.removed',
   API_KEY_CREATED: 'api_key.created',
   API_KEY_REVOKED: 'api_key.revoked',
+  WEBHOOK_CREATED: 'webhook.created',
+  WEBHOOK_DELETED: 'webhook.deleted',
   DOMAIN_ADDED: 'domain.added',
   LOGIN: 'auth.login',
   LOGOUT: 'auth.logout',

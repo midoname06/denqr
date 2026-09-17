@@ -22,6 +22,7 @@ import {
   User,
   UtensilsCrossed,
   X,
+  Code2,
 } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { ConfermaEmailWall } from '@/components/dashboard/ConfermaEmailWall';
@@ -51,6 +52,7 @@ const NAV = [
 
 const NAV_SECONDARY = [
   { to: '/dashboard/cestino', label: 'Cestino', icon: Trash2 },
+  { to: '/dashboard/sviluppatori', label: 'API & Webhook', icon: Code2 },
   { to: '/dashboard/fatturazione', label: 'Fatturazione', icon: CreditCard },
   { to: '/dashboard/supporto', label: 'Supporto', icon: LifeBuoy },
   { to: '/dashboard/impostazioni', label: 'Impostazioni', icon: Settings },

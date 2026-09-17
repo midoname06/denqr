@@ -15,7 +15,7 @@ import {
   validateDesign,
   type QrDesign,
 } from '@qrv/core';
-import { prisma, type Prisma } from '@qrv/db';
+import { prisma, type Prisma, emitEvent } from '@qrv/db';
 import { config } from '../config.js';
 import { QR_INVALIDATE_CHANNEL, cache, qrCacheKey } from '../adapters/cache.js';
 import type { RequestContext } from '../lib/context.js';
@@ -71,6 +71,12 @@ function assertOptionsAllowed(context: RequestContext, input: Partial<CreateQrIn
   if (Array.isArray(input.rules) && input.rules.length > 0) {
     entitlements.assertFeature('smart_url');
   }
+}
+
+
+/** Payload compatto del QR negli eventi webhook. */
+function qrPerEvento(qr: { id: string; name: string; type: string; mode: string; status: string; shortCode: string | null }) {
+  return { id: qr.id, name: qr.name, type: qr.type, mode: qr.mode, status: qr.status, short_code: qr.shortCode };
 }
 
 export async function createQr(context: RequestContext, input: CreateQrInput) {
@@ -149,6 +155,7 @@ export async function createQr(context: RequestContext, input: CreateQrInput) {
     targetId: qr.id,
     metadata: { type: plugin.id, mode: input.mode },
   });
+  void emitEvent({ orgId: context.orgId, type: 'qr.created', payload: qrPerEvento(qr) }).catch(() => undefined);
 
   return { qr, warnings: check.issues };
 }
@@ -212,6 +219,11 @@ export async function changeDestination(
     targetId: qr.id,
     metadata: { previous: qr.destinations[0]?.payload ?? null },
   });
+  void emitEvent({
+    orgId: context.orgId,
+    type: 'qr.destination_changed',
+    payload: { ...qrPerEvento(qr), destination: parsed as Prisma.InputJsonValue },
+  }).catch(() => undefined);
 
   return prisma.qrCode.findUniqueOrThrow({
     where: { id: qr.id },
@@ -310,6 +322,7 @@ export async function archiveQr(context: RequestContext, qrId: string) {
     targetType: 'qr',
     targetId: qr.id,
   });
+  void emitEvent({ orgId: context.orgId, type: 'qr.archived', payload: qrPerEvento({ ...qr, status: 'archived' }) }).catch(() => undefined);
 }
 
 /**
@@ -338,6 +351,7 @@ export async function restoreQr(context: RequestContext, qrId: string) {
     targetId: qr.id,
     metadata: { restored: true },
   });
+  void emitEvent({ orgId: context.orgId, type: 'qr.updated', payload: { ...qrPerEvento({ ...qr, status: 'active' }), restored: true } }).catch(() => undefined);
 }
 
 export async function deleteQr(context: RequestContext, qrId: string) {
@@ -356,6 +370,7 @@ export async function deleteQr(context: RequestContext, qrId: string) {
     targetId: qr.id,
     metadata: { name: qr.name, type: qr.type },
   });
+  void emitEvent({ orgId: context.orgId, type: 'qr.deleted', payload: qrPerEvento(qr) }).catch(() => undefined);
 }
 
 export async function duplicateQr(context: RequestContext, qrId: string) {

@@ -10,6 +10,7 @@ import { pulisciAuditVecchi } from './lib/audit.js';
 import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitoraggioService.js';
 import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
+import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
 
 const app = await buildServer();
 
@@ -56,6 +57,13 @@ setInterval(() => void notificaAlertRossi(app.log), 15 * 60 * 1000).unref();
 // volta al giorno, il primo giro 5 minuti dopo l'avvio.
 setTimeout(() => void gestisciScadenzaPianoGratuito(app.log), 5 * 60 * 1000).unref();
 setInterval(() => void gestisciScadenzaPianoGratuito(app.log), 24 * 60 * 60 * 1000).unref();
+
+// Webhook in uscita: consegne ogni minuto; eventi più vecchi di 30 giorni via una volta al giorno.
+setInterval(() => void consegnaWebhook(app.log), 60 * 1000).unref();
+setInterval(
+  () => void pulisciEventiVecchi().catch((error) => app.log.error({ error }, 'pulizia eventi fallita')),
+  24 * 60 * 60 * 1000,
+).unref();
 
 // Campagna coupon ai piani gratuiti: una volta al giorno, 10 minuti dopo l'avvio.
 setTimeout(() => void inviaCampagnaCoupon(app.log), 10 * 60 * 1000).unref();

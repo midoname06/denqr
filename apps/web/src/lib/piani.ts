@@ -20,6 +20,7 @@ export const PUNTI: Record<string, string[]> = {
     'Scadenza programmata sui codici',
     'Bulk QR: fino a 100 codici alla volta',
     'Statistiche avanzate, 90 giorni',
+    'API e webhook: 500 richieste al mese',
     'Download anche in PDF · 2 GB di spazio',
   ],
   pro: [
@@ -27,7 +28,7 @@ export const PUNTI: Record<string, string[]> = {
     '100 QR dinamici',
     'Protezione con password',
     'Regole per paese e città (Smart URL)',
-    'API per integrare DenQr nei tuoi sistemi',
+    'API e webhook: 3.000 richieste al mese',
     'Bulk fino a 1.000 · 10 GB · supporto prioritario',
   ],
 };

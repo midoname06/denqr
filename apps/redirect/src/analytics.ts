@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { UAParser } from 'ua-parser-js';
-import { prisma } from '@qrv/db';
+import { emitEvent, prisma } from '@qrv/db';
 import { config } from './config.js';
 import { lookupGeo } from './geoip.js';
 
@@ -98,6 +98,26 @@ export async function recordScan(input: ScanInput): Promise<void> {
         },
       }),
     ]);
+
+    // Evento per i webhook del cliente: nessun dato personale, solo il
+    // contesto aggregato della scansione (paese, città, dispositivo).
+    void emitEvent({
+      orgId: input.orgId,
+      type: 'qr.scanned',
+      payload: {
+        qr_id: input.qrId,
+        short_code: input.shortCode,
+        scanned_at: new Date().toISOString(),
+        unique: isUnique,
+        country: geo.country,
+        city: geo.city,
+        device: deviceType,
+        os: parsed.os.name ?? null,
+        browser: parsed.browser.name ?? null,
+        referrer: input.referrer ?? null,
+        utm: input.utm ?? null,
+      },
+    }).catch(() => undefined);
   } catch (error) {
     // Un errore di analytics non deve mai far fallire il redirect: era
     // già stato servito al client prima di questa chiamata.

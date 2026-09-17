@@ -39,6 +39,9 @@ export const planFeaturesSchema = z.object({
   file_upload_max_bytes: z.number().int(),
   bulk_batch_limit: z.number().int(),
   api_rate_limit_per_min: z.number().int(),
+  /** Richieste API al mese; `null` = illimitate. Le righe vecchie non l'hanno. */
+  api_requests_per_month: z.number().int().nullable().default(0),
+  webhooks: z.boolean().default(false),
 });
 
 export type PlanFeatures = z.infer<typeof planFeaturesSchema>;
@@ -60,6 +63,8 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   templates: 'i template',
   bulk: 'la generazione massiva',
   api: "l'API",
+  api_requests_per_month: 'richieste API al mese',
+  webhooks: 'i webhook',
   password_protection: 'la protezione con password',
   expiration: 'la scadenza programmata',
   smart_url: 'gli Smart URL',
@@ -177,6 +182,7 @@ export class Entitlements {
         dynamic_qr: this.quota('dynamic_qr_limit'),
         storage: this.quota('storage_bytes'),
         team: this.quota('team_seats'),
+        api: this.quota('api_requests_per_month'),
       },
     };
   }

@@ -33,6 +33,10 @@ export interface PlanFeatures {
   file_upload_max_bytes: number;
   bulk_batch_limit: number;
   api_rate_limit_per_min: number;
+  /** Richieste API al mese; `null` = illimitate. */
+  api_requests_per_month: number | null;
+  /** Webhook in uscita (eventi qr.created, qr.scanned, …). */
+  webhooks: boolean;
 }
 
 export interface PlanSeed {
@@ -85,6 +89,8 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 25 * MB,
       bulk_batch_limit: 0,
       api_rate_limit_per_min: 0,
+      api_requests_per_month: 0,
+      webhooks: false,
     },
   },
   {
@@ -105,7 +111,7 @@ export const PLANS: PlanSeed[] = [
       folder_limit: 10,
       templates: true,
       bulk: true,
-      api: false,
+      api: true,
       password_protection: false,
       expiration: true,
       smart_url: false,
@@ -121,7 +127,9 @@ export const PLANS: PlanSeed[] = [
       storage_bytes: 2 * GB,
       file_upload_max_bytes: 5 * MB,
       bulk_batch_limit: 100,
-      api_rate_limit_per_min: 0,
+      api_rate_limit_per_min: 60,
+      api_requests_per_month: 500,
+      webhooks: true,
     },
   },
   {
@@ -159,6 +167,8 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 10 * MB,
       bulk_batch_limit: 1000,
       api_rate_limit_per_min: 120,
+      api_requests_per_month: 3000,
+      webhooks: true,
     },
   },
   {
@@ -196,6 +206,8 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 20 * MB,
       bulk_batch_limit: 3000,
       api_rate_limit_per_min: 600,
+      api_requests_per_month: null,
+      webhooks: true,
     },
   },
   {
@@ -233,6 +245,8 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 60 * MB,
       bulk_batch_limit: 10000,
       api_rate_limit_per_min: 3000,
+      api_requests_per_month: null,
+      webhooks: true,
     },
   },
 ];

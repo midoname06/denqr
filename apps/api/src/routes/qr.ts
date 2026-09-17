@@ -16,7 +16,7 @@ import {
   renderSvg,
   validateDesign,
 } from '@qrv/core';
-import { Prisma, prisma } from '@qrv/db';
+import { Prisma, prisma, emitEvent } from '@qrv/db';
 import { authenticate, ctx, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
@@ -296,6 +296,11 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
       targetId: updated.id,
       metadata: { fields: Object.keys(input) },
     });
+    void emitEvent({
+      orgId: context.orgId,
+      type: 'qr.updated',
+      payload: { id: updated.id, name: updated.name, type: updated.type, mode: updated.mode, status: updated.status, short_code: updated.shortCode, fields: Object.keys(input) },
+    }).catch(() => undefined);
 
     return { qr: serializeQr(updated) };
   });

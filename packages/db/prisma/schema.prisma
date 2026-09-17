@@ -141,6 +141,8 @@ model Organization {
   scanEvents    QrScanEvent[]
   scanDaily     QrScanDaily[]
   apiKeys       ApiKey[]
+  webhooks      Webhook[]
+  apiEvents     ApiEvent[]
   customDomains CustomDomain[]
   bulkJobs      BulkJob[]
   auditLogs     AuditLog[]
@@ -539,6 +541,73 @@ model ApiKey {
 
   @@index([orgId])
   @@map("api_keys")
+}
+
+/// Webhook in uscita: un URL del cliente che riceve gli eventi scelti,
+/// firmati con `secret` (HMAC-SHA256).
+model Webhook {
+  id          String    @id @default(cuid())
+  orgId       String
+  url         String
+  secret      String
+  events      String[]
+  description String?
+  active      Boolean   @default(true)
+  /// Consegne fallite di fila: oltre una soglia il webhook si spegne da solo.
+  failures    Int       @default(0)
+  lastDeliveryAt DateTime?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  organization Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  deliveries   WebhookDelivery[]
+
+  @@index([orgId])
+  @@map("webhooks")
+}
+
+/// Evento dell'organizzazione (qr.created, qr.scanned, …): è il log che si
+/// vede in dashboard e via API, e la sorgente delle consegne webhook.
+model ApiEvent {
+  id        String   @id @default(cuid())
+  orgId     String
+  type      String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  organization Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  deliveries   WebhookDelivery[]
+
+  @@index([orgId, createdAt])
+  @@index([createdAt])
+  @@map("api_events")
+}
+
+enum DeliveryStatus {
+  pending
+  success
+  failed
+}
+
+model WebhookDelivery {
+  id            String         @id @default(cuid())
+  webhookId     String
+  eventId       String
+  status        DeliveryStatus @default(pending)
+  attempts      Int            @default(0)
+  nextAttemptAt DateTime       @default(now())
+  responseCode  Int?
+  error         String?
+  deliveredAt   DateTime?
+  createdAt     DateTime       @default(now())
+
+  webhook Webhook  @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  event   ApiEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([webhookId, createdAt])
+  @@map("webhook_deliveries")
 }
 
 model CustomDomain {
