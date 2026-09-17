@@ -6,6 +6,7 @@ import { recordScan } from './analytics.js';
 import { config } from './config.js';
 import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
+import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, watchInvalidations } from './resolver.js';
 import { icsText, renderHosted, vcfText } from './pages/hosted/index.js';
 import {
@@ -200,6 +201,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       return reply.status(error.status).send({ error: { code: error.code, message: error.message } });
     }
     request.log.error({ err: error }, 'errore non gestito nel redirect');
+    segnalaErrore(error, { url: request.url, method: request.method });
     return reply.status(500).send({ error: { code: 'INTERNAL', message: 'Errore interno' } });
   });
 

@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
 import { TenantError } from '@qrv/db';
 import { isProduction } from '../config.js';
+import { segnalaErrore } from './sentry.js';
 
 /**
  * Formato unico degli errori dell'API:
@@ -12,8 +13,12 @@ import { isProduction } from '../config.js';
  */
 export function registerErrorHandler(app: FastifyInstance): void {
   app.setErrorHandler((error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
+    const chi = request.ctx;
     if (error instanceof AppError) {
-      if (error.status >= 500) request.log.error({ err: error }, error.message);
+      if (error.status >= 500) {
+        request.log.error({ err: error }, error.message);
+        segnalaErrore(error, { url: request.url, method: request.method, userId: chi?.userId, orgId: chi?.orgId });
+      }
       return reply.status(error.status).send(error.toJSON());
     }
 
@@ -29,6 +34,7 @@ export function registerErrorHandler(app: FastifyInstance): void {
 
     if (error instanceof TenantError) {
       request.log.error({ err: error }, 'violazione isolamento tenant');
+      segnalaErrore(error, { url: request.url, method: request.method, userId: chi?.userId, orgId: chi?.orgId, tag: 'tenant' });
       return reply.status(500).send({
         error: { code: ErrorCode.INTERNAL, message: 'Errore interno' },
       });
@@ -55,6 +61,9 @@ export function registerErrorHandler(app: FastifyInstance): void {
     }
 
     request.log.error({ err: error }, 'errore non gestito');
+    if ((error.statusCode ?? 500) >= 500) {
+      segnalaErrore(error, { url: request.url, method: request.method, userId: chi?.userId, orgId: chi?.orgId });
+    }
     return reply.status(error.statusCode ?? 500).send({
       error: {
         code: ErrorCode.INTERNAL,

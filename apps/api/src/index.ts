@@ -1,3 +1,4 @@
+import { initSentry, segnalaErrore } from './lib/sentry.js';
 import { buildServer } from './server.js';
 import { config } from './config.js';
 import { cache } from './adapters/cache.js';
@@ -12,6 +13,9 @@ import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoServic
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
 
+// Prima di tutto il resto: gli errori di avvio devono già finire su Sentry.
+initSentry();
+
 const app = await buildServer();
 
 // I piani sono definiti nel codice (packages/db/src/plans.ts): all'avvio la
@@ -22,6 +26,7 @@ try {
   app.log.info(`piani allineati: ${n}`);
 } catch (error) {
   app.log.error({ error }, 'allineamento piani fallito (si continua con quelli in tabella)');
+  segnalaErrore(error, { tag: 'avvio' });
 }
 
 try {
@@ -43,7 +48,10 @@ setInterval(() => void backupAutomaticoSeServe(app.log), 60 * 60 * 1000).unref()
 const pulizia = () =>
   pulisciAuditVecchi()
     .then((n) => n > 0 && app.log.info(`registro attività: eliminate ${n} righe vecchie`))
-    .catch((error) => app.log.error({ error }, 'pulizia registro attività fallita'));
+    .catch((error) => {
+      app.log.error({ error }, 'pulizia registro attività fallita');
+      segnalaErrore(error, { tag: 'job' });
+    });
 void pulizia();
 setInterval(() => void pulizia(), 24 * 60 * 60 * 1000).unref();
 
@@ -61,7 +69,11 @@ setInterval(() => void gestisciScadenzaPianoGratuito(app.log), 24 * 60 * 60 * 10
 // Webhook in uscita: consegne ogni minuto; eventi più vecchi di 30 giorni via una volta al giorno.
 setInterval(() => void consegnaWebhook(app.log), 60 * 1000).unref();
 setInterval(
-  () => void pulisciEventiVecchi().catch((error) => app.log.error({ error }, 'pulizia eventi fallita')),
+  () =>
+    void pulisciEventiVecchi().catch((error) => {
+      app.log.error({ error }, 'pulizia eventi fallita');
+      segnalaErrore(error, { tag: 'job' });
+    }),
   24 * 60 * 60 * 1000,
 ).unref();
 

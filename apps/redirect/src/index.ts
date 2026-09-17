@@ -2,6 +2,9 @@ import { buildRedirectServer } from './server.js';
 import { config } from './config.js';
 import { cache } from './resolver.js';
 import { preparaGeoIp } from './geoip.js';
+import { initSentry } from './sentry.js';
+
+initSentry();
 
 const app = await buildRedirectServer();
 

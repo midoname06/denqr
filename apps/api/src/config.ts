@@ -68,6 +68,9 @@ const schema = z.object({
   /** Foto stock per i piatti del menu (Unsplash, chiave "Access Key" dell'app). */
   UNSPLASH_ACCESS_KEY: z.string().trim().optional(),
 
+  /** Monitoraggio errori: senza DSN Sentry resta spento. */
+  SENTRY_DSN: z.string().url().optional(),
+
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   STRIPE_PUBLISHABLE_KEY: z.string().optional(),

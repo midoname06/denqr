@@ -19,6 +19,8 @@ const schema = z.object({
   GEOIP_MMDB_PATH: z.string().optional(),
   /** `0` per non scaricare DB-IP Lite all'avvio (default: lo scarica). */
   GEOIP_AUTO_DOWNLOAD: z.string().optional(),
+  /** Monitoraggio errori: senza DSN Sentry resta spento. */
+  SENTRY_DSN: z.string().url().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
