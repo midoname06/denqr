@@ -15,6 +15,7 @@ import {
   Heart,
   Info,
   Link2,
+  Lock,
   ScanLine,
   ShieldCheck,
   SlidersHorizontal,
@@ -29,7 +30,8 @@ import { Card } from '@/components/ui/Card';
 import { ButtonLink, Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal';
-import { Select } from '@/components/ui/Field';
+import { Input, Select } from '@/components/ui/Field';
+import { Toggle } from '@/components/ui/Toggle';
 import { Stepper } from '@/components/ui/Stepper';
 import { QrForm } from './QrForm';
 import { QrPreview } from './QrPreview';
@@ -187,37 +189,16 @@ export function QrBuilder({
    * Il controllo scatta all'*accensione*, non nasconde l'interruttore: chi
    * sta valutando il prodotto vede cosa può avere, e perché ora non ce l'ha.
    * I requisiti seguono i piani veri (`packages/db/src/plans.ts`), non una
-   * regola inventata qui: le statistiche sono incluse dal piano gratuito ma
-   * vogliono un account e un codice dinamico (uno statico non passa da noi,
-   * quindi non c'è niente da contare); la password è `password_protection`,
-   * che è falsa su free e starter.
+   * regola inventata qui: la protezione con password è `password_protection`,
+   * che è falsa su free e starter. (Le statistiche non hanno un interruttore:
+   * ogni QR dinamico è tracciato di suo.)
    */
   const funzioni = me?.entitlements?.features as Record<string, unknown> | undefined;
 
   const perchePuoiNo = (nome: string): FunzioneBloccata | null => {
     if (sessionStatus !== 'unauthenticated' && !me) return null; // sessione ancora ignota
 
-    if (nome === 'track') {
-      if (!me) {
-        return {
-          titolo: 'Serve un account per tracciare le scansioni',
-          testo:
-            'Le statistiche vivono nella tua dashboard: contiamo le scansioni sul link che passa dai nostri server, quindi serve un profilo a cui legarle. È incluso anche nel piano gratuito.',
-          motivo: 'registrati',
-        };
-      }
-      if (!chiedeDinamico) {
-        return {
-          titolo: 'Le statistiche vogliono un QR dinamico',
-          testo:
-            'Un QR statico porta il tuo indirizzo dentro al codice e non passa dai nostri server: non c’è nulla da contare. Con un QR dinamico ogni scansione viene registrata.',
-          motivo: 'dinamico',
-        };
-      }
-      return null;
-    }
-
-    if (nome === 'password') {
+    if (nome === 'protect') {
       if (!me) {
         return {
           titolo: 'Serve un account per proteggere il codice',
@@ -389,6 +370,33 @@ export function QrBuilder({
                         value={String(builder.data.mode ?? campoMode.defaultValue ?? 'static')}
                         onChange={(v) => cambiaCampo('mode', v)}
                       />
+                    </SezioneBox>
+                  )}
+
+                  {/* Solo i dinamici passano dalla nostra pagina: è lì che si
+                      chiede la password prima di portare a destinazione. */}
+                  {campoMode && chiedeDinamico && (
+                    <SezioneBox icon={Lock} title="Protezione con password">
+                      <Toggle
+                        checked={builder.data.protect === true}
+                        onChange={(v) => cambiaCampo('protect', v)}
+                        tone="indigo"
+                        label="Chiedi una password prima di aprire il contenuto"
+                        description="Chi scansiona vede una pagina di sblocco su qr.denqr.com. Inclusa dal piano Pro."
+                      />
+                      {builder.data.protect === true && (
+                        <Input
+                          className="mt-4"
+                          label="Password"
+                          type="password"
+                          autoComplete="new-password"
+                          value={typeof builder.data.protectPassword === 'string' ? builder.data.protectPassword : ''}
+                          onChange={(e) => cambiaCampo('protectPassword', e.target.value)}
+                          placeholder="Almeno 4 caratteri"
+                          minLength={4}
+                          maxLength={72}
+                        />
+                      )}
                     </SezioneBox>
                   )}
 

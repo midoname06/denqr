@@ -55,7 +55,7 @@ function toBackendTypeId(typeId: string): string {
 }
 
 /** Campi del builder che sono metadati UI, non parte del payload del tipo. */
-const META_FIELDS = new Set(['mode', 'track', 'smartTipo', 'smartTimezone', 'smartRules']);
+const META_FIELDS = new Set(['mode', 'protect', 'protectPassword', 'smartTipo', 'smartTimezone', 'smartRules']);
 
 /**
  * Le bozze di `SmartUrlField` diventano `rules` vere per il motore in
@@ -148,7 +148,11 @@ function splitFormData(data: Record<string, unknown>) {
       mode = value;
       continue;
     }
-    if (key === 'password' && typeof value === 'string' && value.trim()) {
+    /* `protect` + `protectPassword` sono la protezione del QR dinamico (la
+       pagina di sblocco su qr.denqr.com), non un campo del contenuto: il
+       campo `password` del WiFi invece resta nel payload, è la chiave della
+       rete. */
+    if (key === 'protectPassword' && data.protect === true && typeof value === 'string' && value.trim()) {
       password = value.trim();
       continue;
     }
@@ -257,7 +261,7 @@ interface ApiQr {
  *   previsto, non un fallback silenzioso di un guasto.
  */
 export async function generateQr(input: GenerateQrInput): Promise<GeneratedQr> {
-  const { payload: rawPayload, mode: dataMode, rules } = splitFormData(input.data);
+  const { payload: rawPayload, mode: dataMode, rules, password } = splitFormData(input.data);
   const mode = input.mode ?? dataMode ?? 'static';
   const name = input.name?.trim() || 'QR Code senza nome';
   const backendType = toBackendTypeId(input.typeId);
@@ -271,7 +275,16 @@ export async function generateQr(input: GenerateQrInput): Promise<GeneratedQr> {
   try {
     const res = await api<{ qr: ApiQr }>('/api/v1/qr', {
       method: 'POST',
-      body: { name, type: backendType, mode, payload, design: input.design, rules },
+      body: {
+        name,
+        type: backendType,
+        mode,
+        payload,
+        design: input.design,
+        rules,
+        // Solo i dinamici passano dalla nostra pagina: la password ha senso lì.
+        ...(mode === 'dynamic' && password ? { password } : {}),
+      },
     });
 
     const content = encodeQrContent({
