@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import '@/styles/index.css';
 import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
+import { CookieBanner } from '@/components/site/CookieBanner';
+
+/* Font scaricato in fase di build e servito da noi: chi visita non fa
+   nessuna richiesta a Google, quindi nessun trasferimento di IP a terzi. */
+const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800', '900'], display: 'swap', variable: '--font-inter' });
 
 export const metadata: Metadata = {
   title: {
@@ -14,17 +20,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="it" className={inter.variable}>
       <body>
         <ManutenzioneGate>{children}</ManutenzioneGate>
+        <CookieBanner />
       </body>
     </html>
   );

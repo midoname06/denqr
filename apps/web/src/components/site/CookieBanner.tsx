@@ -1,0 +1,113 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Cookie, X } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { Toggle } from '@/components/ui/Toggle';
+import { EVENTO_APRI_CONSENSO, apriPreferenzeCookie, leggiConsenso, salvaConsenso } from '@/lib/consenso';
+
+/**
+ * Banner cookie: compare in basso a sinistra alla prima visita e resta
+ * finché non si sceglie. Due categorie, i tecnici sempre attivi e le
+ * statistiche spente finché non le si accende: nessuna scelta implicita.
+ */
+export function CookieBanner() {
+  const [aperto, setAperto] = useState(false);
+  const [dettagli, setDettagli] = useState(false);
+  const [statistiche, setStatistiche] = useState(false);
+
+  useEffect(() => {
+    const salvato = leggiConsenso();
+    if (!salvato) setAperto(true);
+    else setStatistiche(salvato.statistiche);
+    const apri = () => {
+      setStatistiche(leggiConsenso()?.statistiche ?? false);
+      setDettagli(true);
+      setAperto(true);
+    };
+    window.addEventListener(EVENTO_APRI_CONSENSO, apri);
+    return () => window.removeEventListener(EVENTO_APRI_CONSENSO, apri);
+  }, []);
+
+  if (!aperto) return null;
+
+  const chiudi = (stat: boolean) => {
+    salvaConsenso(stat);
+    setAperto(false);
+    setDettagli(false);
+  };
+
+  return (
+    <aside
+      role="dialog"
+      aria-labelledby="cookie-titolo"
+      aria-describedby="cookie-testo"
+      className="fixed inset-x-4 bottom-4 z-[80] mx-auto max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto rounded-card border border-line bg-white p-5 shadow-[0_24px_60px_-20px_rgba(12,27,41,0.45)] sm:inset-x-auto sm:left-5 sm:mx-0"
+    >
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">
+          <Cookie size={18} aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="cookie-titolo" className="text-[15px] font-extrabold text-ink">
+            Cookie su DenQr
+          </h2>
+          <p id="cookie-testo" className="mt-1 text-[13px] leading-relaxed text-ink-muted">
+            Usiamo cookie tecnici per tenerti connesso e far funzionare il sito. Le statistiche anonime sono spente finché non le attivi tu.{' '}
+            <Link href="/privacy#cookie" className="font-semibold text-indigo-500 underline-offset-2 hover:underline">
+              Come li usiamo
+            </Link>
+          </p>
+        </div>
+        {dettagli && (
+          <button type="button" onClick={() => setDettagli(false)} aria-label="Chiudi i dettagli" className="rounded p-1 text-ink-subtle hover:text-ink">
+            <X size={16} />
+          </button>
+        )}
+      </div>
+
+      {dettagli && (
+        <div className="mt-4 space-y-3 rounded-input border border-line bg-canvas p-3.5">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[13px] font-bold text-ink">Necessari</p>
+              <p className="text-[12px] text-ink-muted">Sessione, accesso con Google, sicurezza. Senza, il sito non funziona.</p>
+            </div>
+            <span className="shrink-0 rounded-pill bg-green-50 px-2 py-0.5 text-[11px] font-bold text-green-700">Sempre attivi</span>
+          </div>
+          <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
+            <div>
+              <p className="text-[13px] font-bold text-ink">Statistiche</p>
+              <p className="text-[12px] text-ink-muted">Per capire quali pagine vengono usate. Oggi non ne usiamo: la scelta vale per quando le aggiungeremo.</p>
+            </div>
+            <Toggle tone="indigo" checked={statistiche} onChange={setStatistiche} />
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="primary" size="sm" rounded="input" onClick={() => chiudi(dettagli ? statistiche : true)}>
+          {dettagli ? 'Salva le preferenze' : 'Accetta tutti'}
+        </Button>
+        <Button variant="outline" size="sm" rounded="input" uppercase={false} onClick={() => chiudi(false)}>
+          Solo necessari
+        </Button>
+        {!dettagli && (
+          <button type="button" onClick={() => setDettagli(true)} className="ml-auto text-[12.5px] font-semibold text-ink-muted underline-offset-2 hover:text-ink hover:underline">
+            Personalizza
+          </button>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+/** Link "Preferenze cookie" da usare dentro pagine server (es. la privacy). */
+export function PreferenzeCookieLink({ children = 'Preferenze cookie' }: { children?: React.ReactNode }) {
+  return (
+    <button type="button" onClick={apriPreferenzeCookie} className="font-semibold text-indigo-500 underline">
+      {children}
+    </button>
+  );
+}

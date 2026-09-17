@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { apriPreferenzeCookie } from '@/lib/consenso';
 import { ArrowRight, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
 import { Logo } from './Logo';
 import { subscribeNewsletter } from '@/services/publicService';
@@ -43,6 +44,7 @@ const COLUMNS = [
       { label: 'Privacy Policy', to: '/privacy' },
       { label: 'Termini di servizio', to: '/termini' },
       { label: 'Cookie Policy', to: '/privacy#cookie' },
+      { label: 'Preferenze cookie', to: '#cookie-preferenze' },
     ],
   },
 ];
@@ -110,12 +112,22 @@ export function Footer() {
               <ul className="space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <Link
-                      href={l.to}
-                      className="text-[13px] text-white/70 transition-colors hover:text-yellow-500"
-                    >
-                      {l.label}
-                    </Link>
+                    {l.to === '#cookie-preferenze' ? (
+                      <button
+                        type="button"
+                        onClick={apriPreferenzeCookie}
+                        className="text-[13px] text-white/70 transition-colors hover:text-yellow-500"
+                      >
+                        {l.label}
+                      </button>
+                    ) : (
+                      <Link
+                        href={l.to}
+                        className="text-[13px] text-white/70 transition-colors hover:text-yellow-500"
+                      >
+                        {l.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

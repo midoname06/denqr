@@ -1,9 +1,10 @@
 import { LegalPage } from '@/components/legal/LegalPage';
+import { PreferenzeCookieLink } from '@/components/site/CookieBanner';
 
 /** Informativa privacy (GDPR, art. 13). */
 export function PrivacyPage() {
   return (
-    <LegalPage eyebrow="Informativa" title="Privacy Policy" updated="11 settembre 2026">
+    <LegalPage eyebrow="Informativa" title="Privacy Policy" updated="18 settembre 2026">
       <p>
         Questa informativa descrive come <strong>DenQr</strong> (di seguito «noi») raccoglie e
         tratta i dati personali di chi visita il sito <a href="https://denqr.com">denqr.com</a>,
@@ -112,11 +113,27 @@ export function PrivacyPage() {
         (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">garanteprivacy.it</a>).
       </p>
 
-      <h2 id="cookie">7. Cookie</h2>
+      <h2 id="cookie">7. Cookie e servizi di terze parti</h2>
       <p>
-        Usiamo solo cookie tecnici, indispensabili al funzionamento del servizio: il cookie di
-        sessione che ti tiene connesso e un cookie temporaneo durante l’accesso con Google. Non
-        usiamo cookie di profilazione né strumenti pubblicitari di terze parti.
+        <strong>Cookie tecnici (sempre attivi).</strong> Il cookie di sessione <code>qrv_session</code>{' '}
+        che ti tiene connesso (scade dopo 8 ore o all’uscita) e il cookie temporaneo{' '}
+        <code>qrv_oauth_state</code> (10 minuti) che protegge l’accesso con Google. Nel browser
+        salviamo inoltre alcune preferenze locali (scelta sui cookie, filtri, ultima pagina
+        visitata) che non lasciano mai il tuo dispositivo.
+      </p>
+      <p>
+        <strong>Statistiche.</strong> Oggi non usiamo alcuno strumento di analisi del traffico né
+        cookie di profilazione o pubblicitari. Se in futuro aggiungeremo statistiche anonime,
+        verranno attivate solo con il tuo consenso, dal banner o da{' '}
+        <PreferenzeCookieLink />{' '}
+        nel piè di pagina.
+      </p>
+      <p>
+        <strong>Servizi di terze parti caricati solo quando li usi.</strong> Google Maps nel
+        generatore del QR Posizione e nel geo-fencing (indirizzo cercato e IP inviati a Google);
+        Stripe nella pagina di pagamento (dati della carta inseriti direttamente su Stripe, noi non
+        li vediamo); Unsplash per le foto stock del menu digitale (miniature caricate dal loro CDN).
+        Il carattere tipografico del sito è servito dai nostri server, non da Google Fonts.
       </p>
 
       <h2>8. Modifiche</h2>
