@@ -156,12 +156,14 @@ ${o.image ? `<meta property="og:image" content="${esc(o.image)}">` : ''}
   .btn-outline { background: #fff; color: #0C1B29; border: 1.5px solid #E5E7EB; }
   .btn-outline:hover { border-color: #0C1B29; }
   .firma {
-    margin-top: 28px; text-align: center; font-size: 11.5px; letter-spacing: .02em;
-    color: rgba(255,255,255,.55); text-decoration: none;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 28px; font-size: 13px; font-weight: 800; letter-spacing: -.01em;
+    color: rgba(255,255,255,.7); text-decoration: none;
   }
+  .firma .marchio { width: 18px; height: 18px; color: #FDB312; }
   .firma b { color: #FDB312; font-weight: 800; }
   .firma.scuro { color: #64748B; }
-  .firma.scuro b { color: #B8790A; }
+  .firma.scuro .marchio, .firma.scuro b { color: #B8790A; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   ${o.css ?? ''}
 </style>
@@ -173,7 +175,7 @@ ${o.image ? `<meta property="og:image" content="${esc(o.image)}">` : ''}
 </html>`;
 }
 
-/** La firma "Creato con DenQr" sotto ogni pagina: chiara su fondo scuro, o `scuro` su fondo chiaro. */
+/** La firma col marchio DenQr sotto ogni pagina: chiara su fondo scuro, o `scuro` su fondo chiaro. */
 export function firma(tono: 'chiaro' | 'scuro' = 'chiaro'): string {
-  return `<a class="firma${tono === 'scuro' ? ' scuro' : ''}" href="${esc(config.APP_URL)}" rel="noopener">Creato con Den<b>Qr</b></a>`;
+  return `<a class="firma${tono === 'scuro' ? ' scuro' : ''}" href="${esc(config.APP_URL)}" rel="noopener"><svg class="marchio" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="currentColor" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="currentColor"/></svg><span>Den<b>Qr</b></span></a>`;
 }

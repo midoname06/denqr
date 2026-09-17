@@ -310,7 +310,7 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
   }
 
   const firma = opts.firmaHref
-    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}>Creato con Den<b>Qr</b></a>`
+    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><svg class="marchio" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="currentColor" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="currentColor"/></svg><span>Den<b>Qr</b></span></a>`
     : '';
 
   const body = `<div class="menu">${testata}${contenuto}${firma}</div>`;
@@ -377,7 +377,8 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
     .gi > div { margin-top:8px; }
     .gi .ds { margin:2px 0 4px; }
     .blocco + .blocco { margin-top:6px; }
-    .firma { display:block; margin:30px 0 0; text-align:center; font-size:11.5px; letter-spacing:.02em; color:var(--muted); text-decoration:none; }
+    .firma { display:flex; align-items:center; justify-content:center; gap:6px; margin:30px 0 0; font-size:13px; font-weight:800; letter-spacing:-.01em; color:var(--muted); text-decoration:none; }
+    .firma .marchio { width:18px; height:18px; color:${fondoChiaro ? '#B8790A' : '#FDB312'}; }
     .firma b { color:${fondoChiaro ? '#B8790A' : '#FDB312'}; font-weight:800; }
   `;
 
