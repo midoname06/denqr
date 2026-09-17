@@ -150,6 +150,13 @@ function Ruoli() {
       ),
     },
     {
+      key: 'totp',
+      header: '2FA',
+      render: (u) => (
+        <Badge tone={u.totpAttivo ? 'green' : 'neutral'}>{u.totpAttivo ? 'Attiva' : 'No'}</Badge>
+      ),
+    },
+    {
       key: 'login',
       header: 'Ultimo accesso',
       render: (u) => <span className="text-[12px] text-ink-muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'Mai'}</span>,
@@ -205,12 +212,10 @@ function Ruoli() {
         <div className="flex items-start gap-3">
           <KeyRound size={18} className="mt-0.5 shrink-0 text-ink-subtle" aria-hidden />
           <div>
-            <p className="text-[13px] font-bold text-ink">
-              Autenticazione a due fattori <Badge tone="neutral" className="ml-1">Prossimamente</Badge>
-            </p>
+            <p className="text-[13px] font-bold text-ink">Verifica in due passaggi</p>
             <p className="mt-1 text-[12.5px] text-ink-muted">
-              La 2FA per lo staff arriverà in una prossima tappa. Nel frattempo: password lunghe, accesso con Google e
-              controllo delle sessioni aperte dalla scheda accanto.
+              Ogni membro dello staff la attiva da Dashboard → Impostazioni → Sicurezza (app di autenticazione + codici
+              di recupero). Vale anche per l’accesso con Google. La colonna “2FA” qui sopra mostra chi l’ha già fatto.
             </p>
           </div>
         </div>

@@ -11,10 +11,13 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
   app.get('/', async (request) => {
     const context = ctx(request);
 
-    const memberships = await prisma.organizationMember.findMany({
-      where: { userId: context.userId },
-      include: { organization: { select: { id: true, name: true, slug: true } } },
-    });
+    const [memberships, utente] = await Promise.all([
+      prisma.organizationMember.findMany({
+        where: { userId: context.userId },
+        include: { organization: { select: { id: true, name: true, slug: true } } },
+      }),
+      prisma.user.findUnique({ where: { id: context.userId }, select: { totpEnabledAt: true, passwordHash: true } }),
+    ]);
 
     return {
       user: {
@@ -24,6 +27,8 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
         emailVerified: context.emailVerified,
         isAdmin: context.isAdmin,
         staffRole: context.staffRole,
+        totpEnabled: Boolean(utente?.totpEnabledAt),
+        hasPassword: Boolean(utente?.passwordHash),
       },
       organization: {
         id: context.orgId,

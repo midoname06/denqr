@@ -9,6 +9,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { Tabs } from '@/components/ui/Tabs';
 import { Alert } from '@/components/ui/Alert';
 import { CURRENT_USER } from '@/mock/account';
+import { SicurezzaTab } from '@/components/dashboard/SicurezzaTab';
 
 /** Impostazioni — profilo, notifiche e sicurezza (mock). */
 export function ImpostazioniPage() {
@@ -109,39 +110,7 @@ export function ImpostazioniPage() {
         </Card>
       )}
 
-      {tab === 'sicurezza' && (
-        <Card padding="lg" className="max-w-3xl">
-          <CardHeader title="Password e accesso" />
-          <form
-            className="grid gap-4 sm:grid-cols-2"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <Input
-              containerClassName="sm:col-span-2"
-              label="Password attuale"
-              type="password"
-              placeholder="••••••••"
-            />
-            <Input label="Nuova password" type="password" placeholder="••••••••" />
-            <Input label="Conferma password" type="password" placeholder="••••••••" />
-            <div className="sm:col-span-2">
-              <Button type="submit" variant="primary" size="md">
-                Aggiorna password
-              </Button>
-            </div>
-          </form>
-
-          <div className="mt-8 border-t border-line pt-6">
-            <Toggle
-              label="Autenticazione a due fattori"
-              description="Aggiungi un secondo livello di sicurezza al tuo account."
-              checked={false}
-              onChange={() => undefined}
-              tone="indigo"
-            />
-          </div>
-        </Card>
-      )}
+      {tab === 'sicurezza' && <SicurezzaTab />}
     </>
   );
 }

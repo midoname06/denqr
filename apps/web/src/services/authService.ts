@@ -15,18 +15,50 @@ export interface AuthUser {
   emailVerified: boolean;
 }
 
-export type AuthResult = { ok: true; user: AuthUser } | { ok: false; message: string };
+export type AuthResult =
+  | { ok: true; user: AuthUser }
+  | { ok: true; totpRequired: true; token: string }
+  | { ok: false; message: string };
 
 export async function login(input: { email: string; password: string }): Promise<AuthResult> {
   try {
-    const res = await api<{ user: AuthUser }>('/api/v1/auth/login', {
+    const res = await api<{ user: AuthUser } | { totpRequired: true; token: string }>('/api/v1/auth/login', {
       method: 'POST',
       body: { email: input.email, password: input.password },
     });
+    if ('totpRequired' in res) return { ok: true, totpRequired: true, token: res.token };
     return { ok: true, user: res.user };
   } catch (error) {
     return { ok: false, message: friendlyError(error, 'Accesso non riuscito. Riprova.') };
   }
+}
+
+/** Secondo passo del login: codice dell'app di autenticazione (o di recupero). */
+export async function loginTotp(input: { token: string; code: string }): Promise<AuthResult> {
+  try {
+    const res = await api<{ user: AuthUser }>('/api/v1/auth/login/totp', { method: 'POST', body: input });
+    return { ok: true, user: res.user };
+  } catch (error) {
+    return { ok: false, message: friendlyError(error, 'Codice non valido.') };
+  }
+}
+
+/* ---------------------------------------------- due fattori (impostazioni) -- */
+
+export function totpSetup(): Promise<{ secret: string; otpauthUrl: string; qrSvg: string }> {
+  return api('/api/v1/auth/totp/setup', { method: 'POST' });
+}
+
+export function totpConfirm(code: string): Promise<{ ok: true; recoveryCodes: string[] }> {
+  return api('/api/v1/auth/totp/confirm', { method: 'POST', body: { code } });
+}
+
+export function totpDisable(input: { password: string; code: string }): Promise<{ ok: true }> {
+  return api('/api/v1/auth/totp/disable', { method: 'POST', body: input });
+}
+
+export function changePassword(input: { currentPassword: string; newPassword: string }): Promise<{ ok: true }> {
+  return api('/api/v1/auth/change-password', { method: 'POST', body: input });
 }
 
 export async function register(input: {

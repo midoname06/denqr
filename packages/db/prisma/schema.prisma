@@ -37,6 +37,11 @@ model User {
   staffRole       StaffRole?
   /// Account sospeso: la sessione viene rifiutata e non può più accedere.
   suspendedAt     DateTime?
+  /// Autenticazione a due fattori (TOTP). Il segreto è cifrato con AUTH_SECRET;
+  /// `totpEnabledAt` null = non attiva. I codici di recupero sono hash.
+  totpSecret      String?
+  totpEnabledAt   DateTime?
+  recoveryCodes   String[]  @default([])
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -98,6 +103,7 @@ model Session {
 enum VerificationPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
+  TOTP_LOGIN
 }
 
 model VerificationToken {

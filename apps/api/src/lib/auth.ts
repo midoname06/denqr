@@ -116,7 +116,7 @@ export const sessionCookieOptions = {
 
 export async function issueVerificationToken(input: {
   userId: string;
-  purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET';
+  purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'TOTP_LOGIN';
   ttlMinutes: number;
 }): Promise<string> {
   // Un solo token attivo per scopo: emetterne uno nuovo invalida i precedenti.
@@ -138,7 +138,7 @@ export async function issueVerificationToken(input: {
 
 export async function consumeVerificationToken(
   token: string,
-  purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET',
+  purpose: 'EMAIL_VERIFICATION' | 'PASSWORD_RESET' | 'TOTP_LOGIN',
 ): Promise<string> {
   const record = await prisma.verificationToken.findUnique({
     where: { tokenHash: hashToken(token) },

@@ -14,6 +14,7 @@ import {
   passwordPolicy,
   sessionCookieOptions,
   verifyPassword,
+  hashToken,
 } from '../lib/auth.js';
 import { authenticate, ctx } from '../lib/context.js';
 import { emails } from '../lib/emails.js';
@@ -22,6 +23,16 @@ import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 import { leggiImpostazioni } from '../lib/impostazioni.js';
+import {
+  cifraSegreto,
+  decifraSegreto,
+  generaCodiciRecupero,
+  generaSegretoTotp,
+  hashCodiceRecupero,
+  otpauthUrl,
+  verificaTotp,
+} from '../lib/totp.js';
+import { buildMatrix, renderSvg, DEFAULT_DESIGN } from '@qrv/core';
 
 /**
  * L'invio email non deve mai far fallire il flusso di autenticazione: se il
@@ -218,6 +229,14 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         'Questo account è stato sospeso. Contatta l’assistenza.',
       );
     }
+    /* Secondo fattore: password giusta ma niente sessione. Si emette un
+       token di 5 minuti che vale solo per `/login/totp`; è quello che il
+       browser rimanda insieme al codice dell'app di autenticazione. */
+    if (user.totpEnabledAt && user.totpSecret) {
+      const token = await issueVerificationToken({ userId: user.id, purpose: 'TOTP_LOGIN', ttlMinutes: 5 });
+      tentativo(true, 'password_ok_attesa_totp');
+      return { totpRequired: true as const, token };
+    }
     tentativo(true);
 
     const orgId = user.memberships[0]?.orgId ?? null;
@@ -264,6 +283,44 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   });
 
   /* ------------------------------------------------------------- logout -- */
+  /** Secondo passo del login: token di attesa + codice TOTP (o di recupero). */
+  app.post('/login/totp', async (request, reply) => {
+    const input = z.object({ token: z.string().min(10), code: z.string().trim().min(6).max(12) }).parse(request.body);
+    const record = await prisma.verificationToken.findUnique({ where: { tokenHash: hashToken(input.token) } });
+    if (!record || record.purpose !== 'TOTP_LOGIN' || record.usedAt || record.expiresAt < new Date()) {
+      throw new AppError(ErrorCode.TOKEN_INVALID, 'Sessione di accesso scaduta: ripeti il login');
+    }
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: record.userId }, include: { memberships: true } });
+    if (!user.totpSecret || !user.totpEnabledAt) throw new AppError(ErrorCode.TOKEN_INVALID, 'Ripeti il login');
+
+    const tentativo = (riuscito: boolean, motivo?: string) =>
+      registraTentativo({ email: user.email, ip: clientIp(request), userAgent: request.headers['user-agent'], riuscito, motivo });
+
+    let ok = verificaTotp(decifraSegreto(user.totpSecret), input.code);
+    if (!ok) {
+      // Codice di recupero: monouso, si consuma.
+      const h = hashCodiceRecupero(input.code);
+      if (user.recoveryCodes.includes(h)) {
+        ok = true;
+        await prisma.user.update({ where: { id: user.id }, data: { recoveryCodes: { set: user.recoveryCodes.filter((c) => c !== h) } } });
+      }
+    }
+    if (!ok) {
+      tentativo(false, 'totp_errato');
+      throw new AppError(ErrorCode.INVALID_CREDENTIALS, 'Codice non valido');
+    }
+    await prisma.verificationToken.update({ where: { id: record.id }, data: { usedAt: new Date() } });
+    tentativo(true);
+
+    const orgId = user.memberships[0]?.orgId ?? null;
+    const session = await createSession({ userId: user.id, orgId, ip: clientIp(request), userAgent: request.headers['user-agent'] });
+    await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    reply.setCookie(SESSION_COOKIE, session.token, { ...sessionCookieOptions, expires: session.expiresAt });
+    if (orgId) await audit({ orgId, userId: user.id, action: AuditAction.LOGIN, ip: clientIp(request) });
+    inviaEventoSenzaBloccare({ evento: 'login', email: user.email });
+    return { user: { id: user.id, email: user.email, name: user.name, emailVerified: Boolean(user.emailVerifiedAt) } };
+  });
+
   app.post('/logout', async (request, reply) => {
     const token = request.cookies[SESSION_COOKIE];
     if (token) await destroySession(token);
@@ -341,6 +398,55 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   });
 
   /* ---------------------------------------------------- cambio password -- */
+  /* ------------------------------------------------ due fattori (TOTP) -- */
+
+  /** Avvia l'attivazione: nuovo segreto (non ancora attivo) + QR da inquadrare. */
+  app.post('/totp/setup', { preHandler: authenticate }, async (request) => {
+    const context = ctx(request);
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: context.userId } });
+    if (user.totpEnabledAt) throw new AppError(ErrorCode.CONFLICT, 'La verifica in due passaggi è già attiva');
+    const secret = generaSegretoTotp();
+    await prisma.user.update({ where: { id: user.id }, data: { totpSecret: cifraSegreto(secret) } });
+    const url = otpauthUrl(secret, user.email);
+    const svg = renderSvg(buildMatrix(url, 'medium'), { ...DEFAULT_DESIGN, frame: 'none', margin: 2 }, { idPrefix: 'totp' });
+    return { secret, otpauthUrl: url, qrSvg: svg };
+  });
+
+  /** Conferma con il primo codice: da qui in poi il login chiede il secondo fattore. */
+  app.post('/totp/confirm', { preHandler: authenticate }, async (request) => {
+    const context = ctx(request);
+    const { code } = z.object({ code: z.string().trim().min(6).max(8) }).parse(request.body);
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: context.userId } });
+    if (!user.totpSecret || user.totpEnabledAt) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Avvia prima la configurazione');
+    if (!verificaTotp(decifraSegreto(user.totpSecret), code)) {
+      throw new AppError(ErrorCode.VALIDATION_FAILED, 'Codice non valido: controlla l’ora del telefono e riprova');
+    }
+    const codici = generaCodiciRecupero();
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { totpEnabledAt: new Date(), recoveryCodes: { set: codici.map(hashCodiceRecupero) } },
+    });
+    await audit({ orgId: context.orgId, userId: user.id, action: AuditAction.TOTP_ENABLED, ip: clientIp(request) });
+    // I codici in chiaro esistono solo in questa risposta.
+    return { ok: true, recoveryCodes: codici };
+  });
+
+  /** Disattiva: serve la password e un codice valido (o di recupero). */
+  app.post('/totp/disable', { preHandler: authenticate }, async (request) => {
+    const context = ctx(request);
+    const { password, code } = z.object({ password: z.string().min(1), code: z.string().trim().min(6).max(12) }).parse(request.body);
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: context.userId } });
+    if (!user.totpEnabledAt || !user.totpSecret) throw new AppError(ErrorCode.VALIDATION_FAILED, 'La verifica in due passaggi non è attiva');
+    if (user.passwordHash && !(await verifyPassword(user.passwordHash, password))) {
+      throw new AppError(ErrorCode.INVALID_CREDENTIALS, 'Password non corretta');
+    }
+    const ok = verificaTotp(decifraSegreto(user.totpSecret), code) || user.recoveryCodes.includes(hashCodiceRecupero(code));
+    if (!ok) throw new AppError(ErrorCode.INVALID_CREDENTIALS, 'Codice non valido');
+    await prisma.user.update({ where: { id: user.id }, data: { totpSecret: null, totpEnabledAt: null, recoveryCodes: { set: [] } } });
+    await audit({ orgId: context.orgId, userId: user.id, action: AuditAction.TOTP_DISABLED, ip: clientIp(request) });
+    return { ok: true };
+  });
+
   app.post('/change-password', { preHandler: authenticate }, async (request) => {
     const context = ctx(request);
     const { currentPassword, newPassword } = z

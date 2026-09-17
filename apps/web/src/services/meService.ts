@@ -10,6 +10,8 @@ export interface MeUser {
   isAdmin: boolean;
   /** Ruolo nel pannello staff; `null` se non è staff. */
   staffRole: StaffRole | null;
+  totpEnabled: boolean;
+  hasPassword: boolean;
 }
 
 export interface MeOrganization {

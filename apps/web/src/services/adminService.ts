@@ -654,6 +654,7 @@ export interface AdminStaffRow {
   lastLoginAt: string | null;
   suspendedAt: string | null;
   sessioniAttive: number;
+  totpAttivo: boolean;
   createdAt: string;
 }
 

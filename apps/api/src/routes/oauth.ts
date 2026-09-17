@@ -7,8 +7,7 @@ import {
   createSession,
   generateToken,
   safeEqual,
-  sessionCookieOptions,
-} from '../lib/auth.js';
+  sessionCookieOptions, issueVerificationToken,} from '../lib/auth.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
@@ -233,6 +232,14 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     }
 
     if (user.suspendedAt) return tornaAlLogin(reply, 'sospeso');
+
+    /* Con la verifica in due passaggi attiva, anche l'accesso Google si
+       ferma al codice: si torna al login con il token di attesa. */
+    if (user.totpEnabledAt && user.totpSecret) {
+      const token = await issueVerificationToken({ userId: user.id, purpose: 'TOTP_LOGIN', ttlMinutes: 5 });
+      const q = new URLSearchParams({ totp: token, ...(next ? { next } : {}) });
+      return reply.redirect(`${config.APP_URL}/login?${q.toString()}`);
+    }
 
     const orgId = user.memberships[0]?.orgId ?? null;
     const session = await createSession({

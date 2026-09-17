@@ -33,6 +33,8 @@ export const AuditAction = {
   LOGIN: 'auth.login',
   LOGOUT: 'auth.logout',
   PASSWORD_CHANGED: 'auth.password_changed',
+  TOTP_ENABLED: 'auth.totp_enabled',
+  TOTP_DISABLED: 'auth.totp_disabled',
   MAINTENANCE_CHANGED: 'platform.maintenance_changed',
   BACKUP_CREATED: 'platform.backup_created',
   BACKUP_DELETED: 'platform.backup_deleted',
