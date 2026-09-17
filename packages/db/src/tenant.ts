@@ -21,6 +21,8 @@ const TENANT_MODELS = new Set<string>([
   'QrScanDaily',
   'UploadedFile',
   'ApiKey',
+  'Webhook',
+  'ApiEvent',
   'CustomDomain',
   'BulkJob',
   'AuditLog',

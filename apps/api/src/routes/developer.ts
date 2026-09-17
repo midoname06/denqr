@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
-import { TIPI_EVENTO } from '@qrv/db';
+import { TIPI_EVENTO, prisma } from '@qrv/db';
 import { AuditAction, audit } from '../lib/audit.js';
 import { generateToken, hashToken } from '../lib/auth.js';
 import { PREFISSO_CHIAVE, authenticate, ctx, periodoCorrente, requireRole, requireVerified } from '../lib/context.js';
@@ -64,7 +64,7 @@ export async function developerRoutes(app: FastifyInstance): Promise<void> {
     const { id } = z.object({ id: z.string() }).parse(request.params);
     const riga = await context.db.apiKey.findFirst({ where: { id } });
     if (!riga) throw new AppError(ErrorCode.NOT_FOUND, 'Chiave non trovata');
-    await context.db.apiKey.update({ where: { id }, data: { revokedAt: new Date() } });
+    await prisma.apiKey.update({ where: { id: riga.id }, data: { revokedAt: new Date() } });
     await audit({ orgId: context.orgId, userId: context.userId, action: AuditAction.API_KEY_REVOKED, targetType: 'api_key', targetId: id, metadata: { name: riga.name } });
     return { ok: true };
   });
@@ -135,8 +135,8 @@ export async function developerRoutes(app: FastifyInstance): Promise<void> {
     if (input.url) validaUrlWebhook(input.url);
     const esiste = await context.db.webhook.findFirst({ where: { id } });
     if (!esiste) throw new AppError(ErrorCode.NOT_FOUND, 'Webhook non trovato');
-    const hook = await context.db.webhook.update({
-      where: { id },
+    const hook = await prisma.webhook.update({
+      where: { id: esiste.id },
       data: {
         ...input,
         ...(input.events ? { events: [...new Set(input.events)] } : {}),
@@ -153,7 +153,7 @@ export async function developerRoutes(app: FastifyInstance): Promise<void> {
     const { id } = z.object({ id: z.string() }).parse(request.params);
     const esiste = await context.db.webhook.findFirst({ where: { id } });
     if (!esiste) throw new AppError(ErrorCode.NOT_FOUND, 'Webhook non trovato');
-    await context.db.webhook.delete({ where: { id } });
+    await prisma.webhook.delete({ where: { id: esiste.id } });
     await audit({ orgId: context.orgId, userId: context.userId, action: AuditAction.WEBHOOK_DELETED, targetType: 'webhook', targetId: id, metadata: { url: esiste.url } });
     return { ok: true };
   });
