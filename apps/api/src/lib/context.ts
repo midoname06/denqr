@@ -119,11 +119,13 @@ function chiaveDallaRichiesta(request: FastifyRequest): string | null {
 }
 
 async function authenticateApiKey(request: FastifyRequest, chiave: string): Promise<void> {
-  const parti = chiave.split('_');
-  if (parti.length !== 3 || parti[0] !== 'dq') {
+  // `dq_` + 12 caratteri di prefisso + `_` + segreto. Il segreto è base64url e
+  // può contenere `_`: si taglia a lunghezza fissa, non sul separatore.
+  const m = /^dq_([A-Za-z0-9_-]{12})_[A-Za-z0-9_-]{20,}$/.exec(chiave);
+  if (!m) {
     throw new AppError(ErrorCode.UNAUTHENTICATED, 'Chiave API non valida');
   }
-  const prefix = `${PREFISSO_CHIAVE}${parti[1]}`;
+  const prefix = `${PREFISSO_CHIAVE}${m[1]}`;
   const riga = await prisma.apiKey.findUnique({
     where: { prefix },
     include: { organization: { select: { id: true, name: true, ownerId: true, owner: { select: { email: true, name: true } } } } },
