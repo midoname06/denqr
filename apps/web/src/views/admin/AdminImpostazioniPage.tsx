@@ -118,6 +118,35 @@ export function AdminImpostazioniPage() {
             </Card>
 
             <Card padding="md">
+              <CardHeader title="Scadenza piano gratuito" />
+              <div className="space-y-4">
+                <Toggle
+                  checked={form.pianoGratuito.attivo}
+                  onChange={(v) => set('pianoGratuito', 'attivo', v)}
+                  tone="indigo"
+                  label="Gli account gratuiti scadono"
+                  description="Alla scadenza l'account viene eliminato con tutti i QR, le statistiche e i file. Chi passa a un piano a pagamento non scade."
+                />
+                <Input
+                  label="Durata dell'account gratuito (giorni)"
+                  inputMode="numeric"
+                  value={String(form.pianoGratuito.giorniScadenza)}
+                  onChange={(e) => set('pianoGratuito', 'giorniScadenza', Number(e.target.value) || 0)}
+                  disabled={!form.pianoGratuito.attivo}
+                  hint="Conta dalla registrazione (o da quando l'account è tornato gratuito). Minimo 30."
+                />
+                <Input
+                  label="Avviso via email (giorni prima)"
+                  inputMode="numeric"
+                  value={String(form.pianoGratuito.giorniAvviso)}
+                  onChange={(e) => set('pianoGratuito', 'giorniAvviso', Number(e.target.value) || 0)}
+                  disabled={!form.pianoGratuito.attivo}
+                  hint="Nessun account viene eliminato senza che l'avviso sia partito da almeno questi giorni."
+                />
+              </div>
+            </Card>
+
+            <Card padding="md">
               <CardHeader title="Notifiche allo staff" />
               <div className="space-y-4">
                 <Toggle

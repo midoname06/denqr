@@ -237,6 +237,11 @@ model Subscription {
   currentPeriodEnd     DateTime?
   cancelAtPeriodEnd    Boolean            @default(false)
   canceledAt           DateTime?
+  /// Piano gratuito: data in cui l'account viene eliminato se non passa a un
+  /// piano a pagamento. `null` sui piani a pagamento.
+  freeExpiresAt        DateTime?
+  /// Quando è partita l'email "l'account scade tra N giorni".
+  freeWarningSentAt    DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -244,6 +249,7 @@ model Subscription {
   plan         Plan         @relation(fields: [planId], references: [id])
 
   @@index([stripeCustomerId])
+  @@index([freeExpiresAt])
   @@map("subscriptions")
 }
 

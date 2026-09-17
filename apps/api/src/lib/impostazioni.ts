@@ -30,6 +30,14 @@ export const impostazioniSchema = z.object({
       ticketNuovo: z.boolean().default(true),
     })
     .default({}),
+  /** Gli account gratuiti scadono: avviso via email, poi eliminazione. */
+  pianoGratuito: z
+    .object({
+      attivo: z.boolean().default(true),
+      giorniScadenza: z.number().int().min(30).max(3650).default(365),
+      giorniAvviso: z.number().int().min(1).max(90).default(7),
+    })
+    .default({}),
 });
 
 export type Impostazioni = z.infer<typeof impostazioniSchema>;
@@ -52,6 +60,7 @@ export async function salvaImpostazioni(patch: unknown): Promise<Impostazioni> {
     generali: { ...attuale.generali, ...(p.generali ?? {}) },
     limiti: { ...attuale.limiti, ...(p.limiti ?? {}) },
     notifiche: { ...attuale.notifiche, ...(p.notifiche ?? {}) },
+    pianoGratuito: { ...attuale.pianoGratuito, ...(p.pianoGratuito ?? {}) },
   });
   await prisma.platformSetting.upsert({
     where: { key: CHIAVE },

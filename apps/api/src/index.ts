@@ -8,6 +8,7 @@ import { syncPlans } from '@qrv/db';
 import { backupAutomaticoSeServe } from './services/backupService.js';
 import { pulisciAuditVecchi } from './lib/audit.js';
 import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitoraggioService.js';
+import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
 
 const app = await buildServer();
 
@@ -49,6 +50,11 @@ setInterval(() => void pulizia(), 24 * 60 * 60 * 1000).unref();
 setTimeout(() => void controllaDestinazioniQr(app.log), 2 * 60 * 1000).unref();
 setInterval(() => void controllaDestinazioniQr(app.log), 6 * 60 * 60 * 1000).unref();
 setInterval(() => void notificaAlertRossi(app.log), 15 * 60 * 1000).unref();
+
+// Piano gratuito: avviso a 7 giorni dalla scadenza, poi eliminazione. Una
+// volta al giorno, il primo giro 5 minuti dopo l'avvio.
+setTimeout(() => void gestisciScadenzaPianoGratuito(app.log), 5 * 60 * 1000).unref();
+setInterval(() => void gestisciScadenzaPianoGratuito(app.log), 24 * 60 * 60 * 1000).unref();
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {

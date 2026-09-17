@@ -192,6 +192,29 @@ export const emails = {
     });
   },
 
+  /**
+   * Piano gratuito in scadenza: se non passa a un piano a pagamento entro la
+   * data, l'account viene eliminato con tutto quello che contiene.
+   */
+  async freeAccountExpiring(to: string, input: { nome: string; giorni: number; scadenza: Date }) {
+    const data = input.scadenza.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+    const quando = input.giorni <= 1 ? 'domani' : `tra ${input.giorni} giorni`;
+    await send({
+      to,
+      subject: `Il tuo account DenQr scade ${quando}`,
+      text: `Ciao ${input.nome}, il tuo account gratuito DenQr scade il ${data}. Se entro quella data non passi a un piano a pagamento, l'account viene eliminato definitivamente insieme a tutti i QR Code, le statistiche e i file caricati: i codici già stampati smetteranno di funzionare. Scegli un piano: ${config.APP_URL}/prezzi`,
+      html: layout({
+        title: `Il tuo account scade ${quando}`,
+        body: p(
+          `Ciao ${esc(input.nome)}, il tuo account gratuito DenQr scade il <b>${data}</b>.`,
+          `Se entro quella data non passi a un piano a pagamento, l’account viene <b>eliminato definitivamente</b> insieme a tutti i QR Code, le statistiche e i file caricati. I codici già stampati smetteranno di funzionare.`,
+          `Per tenere tutto basta scegliere un piano: ci vuole un minuto e i tuoi dati restano esattamente dove sono.`,
+        ),
+        cta: { label: 'Scegli un piano', url: `${config.APP_URL}/prezzi` },
+      }),
+    });
+  },
+
   async scanAlert(to: string, qrName: string, scans: number) {
     await send({
       to,

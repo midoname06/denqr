@@ -706,6 +706,7 @@ export interface AdminSettings {
   generali: { nomePiattaforma: string; emailSupporto: string; urlSito: string };
   limiti: { storageSogliaGb: number; uploadMaxMb: number; registrazioniAperte: boolean };
   notifiche: { attive: boolean; email: string; ticketNuovo: boolean };
+  pianoGratuito: { attivo: boolean; giorniScadenza: number; giorniAvviso: number };
 }
 
 export interface AdminIntegrations {
