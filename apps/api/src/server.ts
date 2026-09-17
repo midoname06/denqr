@@ -17,6 +17,7 @@ import { publicQrRoutes, qrRoutes } from './routes/qr.js';
 import { folderRoutes } from './routes/folders.js';
 import { fileRoutes, publicFileRoutes } from './routes/files.js';
 import { analyticsRoutes } from './routes/analytics.js';
+import { menuRoutes } from './routes/menu.js';
 import { developerRoutes } from './routes/developer.js';
 import { oauthPublicRoutes, oauthUserRoutes } from './routes/oauthProvider.js';
 import { billingRoutes, publicBillingRoutes } from './routes/billing.js';
@@ -125,6 +126,7 @@ export async function buildServer(): Promise<FastifyInstance> {
       await api.register(publicFileRoutes, { prefix: '/files' });
       await api.register(fileRoutes, { prefix: '/files' });
       await api.register(analyticsRoutes, { prefix: '/analytics' });
+      await api.register(menuRoutes, { prefix: '/menu' });
       await api.register(developerRoutes, { prefix: '/developer' });
       await api.register(
         async (oauth) => {

@@ -271,6 +271,21 @@ export const menuPlugin: AnyQrTypePlugin = {
       showItemPhotos: z.boolean().optional().default(true),
       showSectionPhotos: z.boolean().optional().default(true),
       sections: z.array(menuSection).max(40).optional().default([]),
+      /* Lingue: quella in cui è scritto il menu e le traduzioni, indicizzate
+         per id di sezione/piatto così restano valide anche riordinando. */
+      language: z.string().trim().regex(/^[a-z]{2}$/).optional().default('it').catch('it'),
+      translations: z
+        .record(
+          z.string().regex(/^[a-z]{2}$/),
+          z.object({
+            description: z.string().trim().max(300).optional().default(''),
+            sections: z.record(z.object({ name: z.string().trim().max(80).optional().default(''), note: z.string().trim().max(160).optional().default('') })).optional().default({}),
+            items: z.record(z.object({ name: z.string().trim().max(120).optional().default(''), description: z.string().trim().max(240).optional().default('') })).optional().default({}),
+          }),
+        )
+        .optional()
+        .default({})
+        .refine((t) => Object.keys(t).length <= 8, 'Al massimo 8 lingue'),
       /* Aspetto */
       bgType: z.enum(['color', 'image']).optional().default('color').catch('color'),
       bgColor: hexColor.optional().default(''),

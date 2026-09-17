@@ -3,11 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Download, Image as ImageIcon,
-  Info, LayoutTemplate, Lock, Plus, Trash2, Upload, UtensilsCrossed, X,
+  Images, Info, Languages, LayoutTemplate, Lock, Plus, ScanLine, Sparkles, Trash2, Upload, UtensilsCrossed, X,
 } from 'lucide-react';
 import {
-  MENU_CURRENCIES, MENU_FONTS, MENU_LAYOUTS, MENU_SHAPES, MENU_TAGS, MENU_TAG_LABEL,
-  type MenuItemData, type MenuLayout, type MenuPageData, type MenuSectionData,
+  MENU_CURRENCIES, MENU_FONTS, MENU_LANGUAGE_LABEL, MENU_LAYOUTS, MENU_SHAPES, MENU_TAGS, MENU_TAG_LABEL,
+  type MenuItemData, type MenuLayout, type MenuPageData, type MenuSectionData, type MenuTranslation,
 } from '@qrv/core';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
@@ -26,6 +26,8 @@ import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumD
 import { conRitorno } from '@/lib/ritorno';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
 import { uploadImmagine } from '@/services/filesService';
+import { scansionaMenu, strumentiMenu, traduciMenu, type StrumentiMenu } from '@/services/menuService';
+import { StockFotoModal } from './StockFotoModal';
 import { changeQrDestination } from '@/services/qrCodesService';
 import { friendlyError } from '@/lib/api';
 import type { DownloadFormat } from '@/services/qrService';
@@ -90,6 +92,19 @@ export function MenuBuilder({
   const [salvataggio, setSalvataggio] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [erroreSalva, setErroreSalva] = useState<string | null>(null);
   const seminato = useRef(false);
+  /* Strumenti opzionali (AI, foto stock): dipendono dalle chiavi sul server. */
+  const [strumenti, setStrumenti] = useState<StrumentiMenu | null>(null);
+  const [scansione, setScansione] = useState<'idle' | 'loading'>('idle');
+  const [erroreScan, setErroreScan] = useState<string | null>(null);
+  const [traduzione, setTraduzione] = useState<'idle' | 'loading'>('idle');
+  const [erroreTraduzione, setErroreTraduzione] = useState<string | null>(null);
+  const [lingueScelte, setLingueScelte] = useState<string[]>([]);
+  const [stock, setStock] = useState<{ ricerca: string; applica: (url: string) => void } | null>(null);
+
+  useEffect(() => {
+    if (sessionStatus !== 'authenticated') return;
+    strumentiMenu().then(setStrumenti).catch(() => setStrumenti(null));
+  }, [sessionStatus]);
 
   const modifica = Boolean(qrId);
 
@@ -121,6 +136,8 @@ export function MenuBuilder({
       showItemPhotos: bool('showItemPhotos', true),
       showSectionPhotos: bool('showSectionPhotos', true),
       sections: sezioni.length > 0 ? sezioni : [{ id: 'esempio', name: 'Prima sezione', items: [{ id: 'e1', name: 'Il primo piatto', price: '9.5', description: 'Aggiungi sezioni e piatti dal pannello a sinistra' }] }],
+      language: testo('language') || 'it',
+      translations: (builder.data.translations as Record<string, MenuTranslation> | undefined) ?? {},
       bgType: (testo('bgType') || 'color') as 'color' | 'image',
       bgColor: testo('bgColor') || '#FFFDF7',
       bgImage: testo('bgImage'),
@@ -172,6 +189,62 @@ export function MenuBuilder({
   };
   const aggiungiPiatto = (sid: string) =>
     aggiornaSezione(sid, { items: [...(sezioni.find((s) => s.id === sid)?.items ?? []), { id: nuovoId('i'), name: '', price: '', description: '', photo: '', soldOut: false, tags: [] }] });
+
+  /* ------------------------------------------------- lettura AI del menu -- */
+  const importaDaFile = async (file: File) => {
+    setErroreScan(null);
+    setScansione('loading');
+    try {
+      const letto = await scansionaMenu(file);
+      const nuove: MenuSectionData[] = letto.sections.map((sz) => ({
+        id: nuovoId('s'),
+        name: sz.name,
+        note: sz.note,
+        photo: '',
+        items: sz.items.map((it) => ({ id: nuovoId('i'), name: it.name, price: it.price, description: it.description, photo: '', soldOut: false, tags: it.tags as MenuItemData['tags'] })),
+      }));
+      /* Menu ancora vuoto: si prende tutto, nome e valuta compresi. Altrimenti
+         le sezioni lette si accodano a quelle già scritte. */
+      const vuoto = sezioni.length === 0;
+      setSezioni(vuoto ? nuove : [...sezioni, ...nuove]);
+      if (vuoto && letto.venue && !testo('venue')) set('venue', letto.venue);
+      if (vuoto && letto.description && !testo('description')) set('description', letto.description);
+      if (vuoto && letto.currency && MENU_CURRENCIES.some((c) => c.code === letto.currency)) set('currency', letto.currency);
+      set('translations', {});
+      setSezioneAperta(nuove[0]?.id ?? null);
+    } catch (e) {
+      setErroreScan(friendlyError(e, 'Lettura non riuscita.'));
+    } finally {
+      setScansione('idle');
+    }
+  };
+
+  /* ------------------------------------------------------- traduzioni -- */
+  const traduzioni = (builder.data.translations as Record<string, MenuTranslation> | undefined) ?? {};
+  const linguaMenu = testo('language') || 'it';
+  const traduci = async (lingue: string[]) => {
+    if (lingue.length === 0 || sezioni.length === 0) return;
+    setErroreTraduzione(null);
+    setTraduzione('loading');
+    try {
+      const testi = {
+        description: testo('description'),
+        sections: Object.fromEntries(sezioni.map((sz, i) => [sz.id || `s${i}`, { name: sz.name, note: sz.note ?? '' }])),
+        items: Object.fromEntries(sezioni.flatMap((sz, i) => sz.items.map((it, j) => [it.id || `${sz.id || `s${i}`}-${j}`, { name: it.name, description: it.description ?? '' }]))),
+      };
+      const nuove = await traduciMenu(testi, lingue);
+      set('translations', { ...traduzioni, ...nuove });
+      setLingueScelte([]);
+    } catch (e) {
+      setErroreTraduzione(friendlyError(e, 'Traduzione non riuscita.'));
+    } finally {
+      setTraduzione('idle');
+    }
+  };
+  const rimuoviLingua = (l: string) => {
+    const { [l]: _via, ...resto } = traduzioni;
+    set('translations', resto);
+  };
 
   const applicaModello = (id: string) => {
     const t = MENU_TEMPLATES.find((m) => m.id === id);
@@ -307,6 +380,24 @@ export function MenuBuilder({
               </Riquadro>
 
               <Riquadro titolo="Sezioni e piatti">
+                {strumenti?.ai && (
+                  <div className="mb-3 rounded-input border border-dashed border-indigo-500/40 bg-indigo-100/30 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+                        <ScanLine size={15} className="text-indigo-500" aria-hidden />
+                        Hai già il menu su carta?
+                      </div>
+                      <label className={cn('flex h-8 cursor-pointer items-center gap-1.5 rounded-pill bg-indigo-500 px-3 text-[11.5px] font-bold text-white transition-colors hover:bg-indigo-600', scansione === 'loading' && 'pointer-events-none opacity-60')}>
+                        <Sparkles size={13} aria-hidden />
+                        {scansione === 'loading' ? 'Leggo il menu…' : 'Importa da foto o PDF'}
+                        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only"
+                          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importaDaFile(f); }} />
+                      </label>
+                    </div>
+                    <p className="mt-1.5 text-[11.5px] text-ink-muted">Fotografa il menu o carica il PDF: sezioni, piatti, prezzi e descrizioni vengono compilati da soli. Poi li correggi qui.</p>
+                    {erroreScan && <p className="mt-1.5 text-[12px] text-red-500">{erroreScan}</p>}
+                  </div>
+                )}
                 {sezioni.length === 0 ? (
                   <p className="text-[12.5px] text-ink-muted">
                     Aggiungi la prima sezione (es. Antipasti, Pizze, Bibite) e poi i piatti con i prezzi. Oppure parti da un menu pronto.
@@ -345,7 +436,8 @@ export function MenuBuilder({
                                 {layoutConFoto && (
                                   <FotoMini url={s.photo ?? ''} caricando={caricando === `sec-${s.id}`} etichetta="Foto sezione"
                                     onFile={(f) => void carica(f, `sec-${s.id}`, (u) => aggiornaSezione(s.id!, { photo: u }))}
-                                    onRimuovi={() => aggiornaSezione(s.id!, { photo: '' })} />
+                                    onRimuovi={() => aggiornaSezione(s.id!, { photo: '' })}
+                                    onStock={strumenti?.stock ? () => setStock({ ricerca: s.name, applica: (u) => aggiornaSezione(s.id!, { photo: u }) }) : undefined} />
                                 )}
                               </div>
 
@@ -356,7 +448,8 @@ export function MenuBuilder({
                                       {layoutConFoto && dati.showItemPhotos && (
                                         <FotoMini url={it.photo ?? ''} caricando={caricando === `it-${it.id}`} etichetta="Foto piatto" piccola
                                           onFile={(f) => void carica(f, `it-${it.id}`, (u) => aggiornaPiatto(s.id!, it.id!, { photo: u }))}
-                                          onRimuovi={() => aggiornaPiatto(s.id!, it.id!, { photo: '' })} />
+                                          onRimuovi={() => aggiornaPiatto(s.id!, it.id!, { photo: '' })}
+                                          onStock={strumenti?.stock ? () => setStock({ ricerca: it.name, applica: (u) => aggiornaPiatto(s.id!, it.id!, { photo: u }) }) : undefined} />
                                       )}
                                       <div className="min-w-0 flex-1 space-y-1.5">
                                         <div className="flex gap-1.5">
@@ -413,6 +506,53 @@ export function MenuBuilder({
                 <Button variant="outline" size="sm" rounded="input" uppercase={false} className="mt-3" iconLeft={<Plus size={14} />} onClick={aggiungiSezione}>
                   Aggiungi sezione
                 </Button>
+              </Riquadro>
+
+              <Riquadro titolo="Lingue">
+                <label className="block text-[12.5px] font-semibold text-ink">
+                  Lingua del menu
+                  <select value={linguaMenu} onChange={(e) => set('language', e.target.value)}
+                    className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-[12.5px] font-normal outline-none focus:border-indigo-500">
+                    {Object.entries(MENU_LANGUAGE_LABEL).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+                  </select>
+                </label>
+                {Object.keys(traduzioni).length > 0 && (
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {Object.keys(traduzioni).map((l) => (
+                      <li key={l} className="flex items-center gap-1 rounded-pill border border-green-500/40 bg-green-50 px-2.5 py-1 text-[11.5px] font-semibold text-green-700">
+                        <Check size={12} aria-hidden />
+                        {MENU_LANGUAGE_LABEL[l] ?? l}
+                        <button type="button" aria-label={`Rimuovi ${MENU_LANGUAGE_LABEL[l] ?? l}`} onClick={() => rimuoviLingua(l)} className="ml-0.5 rounded p-0.5 text-green-700/70 hover:text-red-500"><X size={11} /></button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {strumenti?.ai ? (
+                  <div className="mt-3">
+                    <p className="text-[12.5px] font-semibold text-ink">Traduci con l’AI in</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {Object.entries(MENU_LANGUAGE_LABEL).filter(([c]) => c !== linguaMenu).map(([c, n]) => {
+                        const on = lingueScelte.includes(c);
+                        return (
+                          <button key={c} type="button" aria-pressed={on}
+                            onClick={() => setLingueScelte(on ? lingueScelte.filter((x) => x !== c) : [...lingueScelte, c].slice(-6))}
+                            className={cn('rounded-pill border px-2.5 py-1 text-[11.5px] font-semibold transition-colors',
+                              on ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500' : 'border-line bg-white text-ink-muted hover:text-ink')}>
+                            {n}{c in traduzioni ? ' ↻' : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <Button variant="primary" size="sm" rounded="input" uppercase={false} className="mt-2.5" iconLeft={<Languages size={14} />}
+                      loading={traduzione === 'loading'} disabled={lingueScelte.length === 0 || sezioni.length === 0} onClick={() => void traduci(lingueScelte)}>
+                      {traduzione === 'loading' ? 'Traduco…' : `Traduci${lingueScelte.length > 0 ? ` (${lingueScelte.length})` : ''}`}
+                    </Button>
+                    <p className="mt-1.5 text-[11.5px] text-ink-muted">Chi scansiona vede un selettore in alto e il menu si apre già nella lingua del suo telefono. Dopo aver cambiato i piatti, ritraduci (↻).</p>
+                    {erroreTraduzione && <p className="mt-1.5 text-[12px] text-red-500">{erroreTraduzione}</p>}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-[11.5px] text-ink-muted">La traduzione automatica non è attiva su questo server.</p>
+                )}
               </Riquadro>
             </div>
 
@@ -611,6 +751,8 @@ export function MenuBuilder({
         </ul>
       </Modal>
 
+      <StockFotoModal open={Boolean(stock)} ricercaIniziale={stock?.ricerca ?? ''} onClose={() => setStock(null)} onScegli={(u) => stock?.applica(u)} />
+
       <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />
       <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
     </>
@@ -688,10 +830,14 @@ function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { eti
   );
 }
 
-function FotoMini({ url, caricando, etichetta, piccola, onFile, onRimuovi }: { url: string; caricando: boolean; etichetta: string; piccola?: boolean; onFile: (f: File) => void; onRimuovi: () => void }) {
+function FotoMini({ url, caricando, etichetta, piccola, onFile, onRimuovi, onStock }: { url: string; caricando: boolean; etichetta: string; piccola?: boolean; onFile: (f: File) => void; onRimuovi: () => void; onStock?: () => void }) {
   const dim = piccola ? 'size-[68px]' : 'size-[86px]';
   return (
     <div className="relative shrink-0">
+      {onStock && !url && (
+        <button type="button" onClick={onStock} title="Scegli una foto stock" aria-label="Scegli una foto stock"
+          className="absolute -top-1.5 -right-1.5 z-[1] flex size-5 items-center justify-center rounded-pill bg-indigo-500 text-white shadow-card hover:bg-indigo-600"><Images size={11} /></button>
+      )}
       <label title={etichetta} className={cn('flex cursor-pointer items-center justify-center overflow-hidden rounded-input border border-dashed border-line-strong bg-white text-ink-subtle', dim, caricando && 'pointer-events-none opacity-60')}>
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- immagine caricata

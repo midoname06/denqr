@@ -28,9 +28,18 @@ export interface MenuSectionData {
   items: MenuItemData[];
 }
 
+export interface MenuTranslation {
+  description?: string;
+  sections?: Record<string, { name?: string; note?: string }>;
+  items?: Record<string, { name?: string; description?: string }>;
+}
+
 export interface MenuPageData {
   venue: string;
   description?: string;
+  /** Lingua del menu (ISO 639-1) e traduzioni per id di sezione/piatto. */
+  language?: string;
+  translations?: Record<string, MenuTranslation>;
   logo?: string;
   showLogo?: boolean;
   banner?: string;
@@ -89,6 +98,12 @@ export const MENU_TAG_LABEL: Record<string, string> = {
   piccante: 'piccante',
   novita: 'novità',
   consigliato: 'consigliato',
+};
+
+/** Nome di ogni lingua nella lingua stessa: è quello che si mostra nel selettore. */
+export const MENU_LANGUAGE_LABEL: Record<string, string> = {
+  it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', pt: 'Português',
+  nl: 'Nederlands', ru: 'Русский', ar: 'العربية', zh: '中文', ja: '日本語',
 };
 
 export const MENU_CURRENCIES: { code: string; symbol: string; label: string }[] = [
@@ -237,83 +252,128 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
   const prezzo = (p?: string) => formattaPrezzo(p, d.currency, d.currencyStyle);
   const tags = (t?: string[]) =>
     (t ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
-  const nome = (it: MenuItemData) =>
-    `${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}<span class="nm">${esc(it.name)}</span>${tags(it.tags)}`;
+  /* Chiavi di traduzione: id di sezione/piatto, o la posizione se manca. */
+  const kSez = (s: MenuSectionData, i: number) => s.id || `s${i}`;
+  const kPiatto = (it: MenuItemData, sk: string, j: number) => it.id || `${sk}-${j}`;
+  const nome = (it: MenuItemData, k: string) =>
+    `${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}<span class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</span>${tags(it.tags)}`;
+  const descr = (it: MenuItemData, k: string) =>
+    it.description ? `<div class="ds" data-t="i:${esc(k)}:description">${esc(it.description)}</div>` : '';
   const fotoTag = (src: string | undefined, cls: string, alt = '') =>
     src ? `<img class="${cls}" src="${esc(opts.imageUrl(src))}" alt="${esc(alt)}" loading="lazy">` : `<span class="${cls} ph" aria-hidden="true"></span>`;
 
   /* ---- intestazione ---- */
+  const lingue = Object.keys(d.translations ?? {}).filter((l) => l !== (d.language ?? 'it'));
+  const selettoreLingua =
+    lingue.length > 0
+      ? `<div class="m-lang" role="group" aria-label="Lingua">${[d.language ?? 'it', ...lingue]
+          .map((l, i) => `<button type="button" data-lang="${esc(l)}" aria-pressed="${i === 0}">${esc(MENU_LANGUAGE_LABEL[l] ?? l.toUpperCase())}</button>`)
+          .join('')}</div>`
+      : '';
+  const descrizioneLocale = d.description ? `<p class="m-desc" data-t="description">${esc(d.description)}</p>` : '';
   const testata = banner
-    ? `<header class="m-head banner"><div class="m-banner" style="background-image:url('${esc(banner)}')"></div>${contatti(d, !!opts.anteprima)}<div class="m-brand">${logo ? `<img class="m-logo" src="${esc(logo)}" alt="">` : ''}<h1 class="m-name">${esc(d.venue)}</h1></div>${d.description ? `<p class="m-desc">${esc(d.description)}</p>` : ''}</header>`
-    : `<header class="m-head">${contatti(d, !!opts.anteprima)}${logo ? `<img class="m-logo" src="${esc(logo)}" alt="">` : ''}<h1 class="m-name">${esc(d.venue)}</h1>${d.description ? `<p class="m-desc">${esc(d.description)}</p>` : ''}</header>`;
+    ? `<header class="m-head banner"><div class="m-banner" style="background-image:url('${esc(banner)}')"></div>${contatti(d, !!opts.anteprima)}<div class="m-brand">${logo ? `<img class="m-logo" src="${esc(logo)}" alt="">` : ''}<h1 class="m-name">${esc(d.venue)}</h1></div>${descrizioneLocale}${selettoreLingua}</header>`
+    : `<header class="m-head">${contatti(d, !!opts.anteprima)}${logo ? `<img class="m-logo" src="${esc(logo)}" alt="">` : ''}<h1 class="m-name">${esc(d.venue)}</h1>${descrizioneLocale}${selettoreLingua}</header>`;
 
   /* ---- piatti, per layout ---- */
-  const righeTesto = (s: MenuSectionData) =>
+  const righeTesto = (s: MenuSectionData, sk: string) =>
     `<div class="rows">${s.items
-      .map((it) => `<div class="row${it.soldOut ? ' is-sold' : ''}"><div>${nome(it)}${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}</div><span class="price">${esc(prezzo(it.price))}</span></div>`)
+      .map((it, j) => { const k = kPiatto(it, sk, j); return `<div class="row${it.soldOut ? ' is-sold' : ''}"><div>${nome(it, k)}${descr(it, k)}</div><span class="price">${esc(prezzo(it.price))}</span></div>`; })
       .join('')}</div>`;
 
-  const listaSplit = (s: MenuSectionData) =>
+  const listaSplit = (s: MenuSectionData, sk: string) =>
     `<div class="split">${s.items
-      .map((it) => `<div class="sp${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div>${nome(it)}${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}<span class="price">${esc(prezzo(it.price))}</span></div></div>`)
+      .map((it, j) => { const k = kPiatto(it, sk, j); return `<div class="sp${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div>${nome(it, k)}${descr(it, k)}<span class="price">${esc(prezzo(it.price))}</span></div></div>`; })
       .join('')}</div>`;
 
-  const griglia = (s: MenuSectionData) =>
+  const griglia = (s: MenuSectionData, sk: string) =>
     `<div class="g2">${s.items
-      .map((it) => `<div class="gi${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div>${nome(it)}</div>${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}<span class="price">${esc(prezzo(it.price))}</span></div>`)
+      .map((it, j) => { const k = kPiatto(it, sk, j); return `<div class="gi${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div>${nome(it, k)}</div>${descr(it, k)}<span class="price">${esc(prezzo(it.price))}</span></div>`; })
       .join('')}</div>`;
 
-  const cards = (s: MenuSectionData) =>
+  const cards = (s: MenuSectionData, sk: string) =>
     `<div class="cards">${s.items
-      .map((it) => `<div class="card${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div class="cb"><div>${nome(it)}</div>${it.description ? `<div class="ds">${esc(it.description)}</div>` : ''}<span class="price">${esc(prezzo(it.price))}</span></div></div>`)
+      .map((it, j) => { const k = kPiatto(it, sk, j); return `<div class="card${it.soldOut ? ' is-sold' : ''}">${fotoItem ? fotoTag(it.photo, 'foto') : ''}<div class="cb"><div>${nome(it, k)}</div>${descr(it, k)}<span class="price">${esc(prezzo(it.price))}</span></div></div>`; })
       .join('')}</div>`;
 
-  const titoloSezione = (s: MenuSectionData) =>
-    `<div class="sec"><h2 class="sec-t">${esc(s.name)}</h2>${s.note ? `<p class="sec-n">${esc(s.note)}</p>` : ''}</div>`;
+  const titoloSezione = (s: MenuSectionData, sk: string) =>
+    `<div class="sec"><h2 class="sec-t" data-t="s:${esc(sk)}:name">${esc(s.name)}</h2>${s.note ? `<p class="sec-n" data-t="s:${esc(sk)}:note">${esc(s.note)}</p>` : ''}</div>`;
 
-  const corpoSezione = (s: MenuSectionData): string => {
+  const corpoSezione = (s: MenuSectionData, i: number): string => {
+    const sk = kSez(s, i);
     switch (layout) {
       case 'testo-tab':
-        return titoloSezione(s) + righeTesto(s);
+        return titoloSezione(s, sk) + righeTesto(s, sk);
       case 'lista-foto-sezione':
-        return `<div class="side"><div class="side-main">${titoloSezione(s)}${righeTesto(s)}</div>${fotoSezione && s.photo ? fotoTag(s.photo, 'foto-sec') : ''}</div>`;
+        return `<div class="side"><div class="side-main">${titoloSezione(s, sk)}${righeTesto(s, sk)}</div>${fotoSezione && s.photo ? fotoTag(s.photo, 'foto-sec') : ''}</div>`;
       case 'card-scorrimento':
-        return titoloSezione(s) + cards(s);
+        return titoloSezione(s, sk) + cards(s, sk);
       case 'griglia':
-        return titoloSezione(s) + griglia(s);
+        return titoloSezione(s, sk) + griglia(s, sk);
       case 'copertine':
       case 'tab-foto-sinistra':
       default:
-        return titoloSezione(s) + listaSplit(s);
+        return titoloSezione(s, sk) + listaSplit(s, sk);
     }
   };
 
   let contenuto = '';
   if (conTab) {
     const chips = sezioni
-      .map((s, i) => `<button type="button" class="chip" role="tab" aria-selected="${i === 0}" data-tab="${idSicuro(s.id, i)}">${esc(s.name)}</button>`)
+      .map((s, i) => `<button type="button" class="chip" role="tab" aria-selected="${i === 0}" data-tab="${idSicuro(s.id, i)}" data-t="s:${esc(kSez(s, i))}:name">${esc(s.name)}</button>`)
       .join('');
     const pannelli = sezioni
-      .map((s, i) => `<section class="panel${i === 0 ? ' on' : ''}" data-panel="${idSicuro(s.id, i)}">${corpoSezione(s)}</section>`)
+      .map((s, i) => `<section class="panel${i === 0 ? ' on' : ''}" data-panel="${idSicuro(s.id, i)}">${corpoSezione(s, i)}</section>`)
       .join('');
     contenuto = `<div class="chips" role="tablist">${chips}</div>${pannelli}`;
   } else if (copertine) {
     const cover = sezioni
-      .map((s, i) => `<button type="button" class="cover" data-open="${idSicuro(s.id, i)}">${fotoSezione && s.photo ? `<img src="${esc(opts.imageUrl(s.photo))}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b>${esc(s.name)}</b></button>`)
+      .map((s, i) => `<button type="button" class="cover" data-open="${idSicuro(s.id, i)}">${fotoSezione && s.photo ? `<img src="${esc(opts.imageUrl(s.photo))}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b data-t="s:${esc(kSez(s, i))}:name">${esc(s.name)}</b></button>`)
       .join('');
     const pannelli = sezioni
-      .map((s, i) => `<section class="panel" data-panel="${idSicuro(s.id, i)}"><button type="button" class="back" data-open="__home">‹ Tutte le sezioni</button>${corpoSezione(s)}</section>`)
+      .map((s, i) => `<section class="panel" data-panel="${idSicuro(s.id, i)}"><button type="button" class="back" data-open="__home">‹ Tutte le sezioni</button>${corpoSezione(s, i)}</section>`)
       .join('');
     contenuto = `<section class="panel on" data-panel="__home"><div class="covers">${cover}</div></section>${pannelli}`;
   } else {
-    contenuto = sezioni.map((s) => `<section class="blocco">${corpoSezione(s)}</section>`).join('');
+    contenuto = sezioni.map((s, i) => `<section class="blocco">${corpoSezione(s, i)}</section>`).join('');
   }
 
   const firma = opts.firmaHref
     ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><svg class="marchio" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="currentColor" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="currentColor"/></svg><span>Den<b>Qr</b></span></a>`
     : '';
 
-  const body = `<div class="menu">${testata}${contenuto}${firma}</div>`;
+  /* Testi originali + traduzioni, per chiave `data-t`: lo script li scambia
+     senza ricaricare. `<` viene scritto come \u003c così il JSON non può
+     chiudere lo <script>. */
+  const originale: Record<string, string> = { description: d.description ?? '' };
+  sezioni.forEach((sz, i) => {
+    const sk = kSez(sz, i);
+    originale[`s:${sk}:name`] = sz.name;
+    originale[`s:${sk}:note`] = sz.note ?? '';
+    sz.items.forEach((it, j) => {
+      const k = kPiatto(it, sk, j);
+      originale[`i:${k}:name`] = it.name;
+      originale[`i:${k}:description`] = it.description ?? '';
+    });
+  });
+  const i18n: Record<string, Record<string, string>> = { [d.language ?? 'it']: originale };
+  for (const l of lingue) {
+    const t = d.translations![l]!;
+    const mappa: Record<string, string> = {};
+    if (t.description) mappa.description = t.description;
+    for (const [sk, v] of Object.entries(t.sections ?? {})) {
+      if (v.name) mappa[`s:${sk}:name`] = v.name;
+      if (v.note) mappa[`s:${sk}:note`] = v.note;
+    }
+    for (const [k, v] of Object.entries(t.items ?? {})) {
+      if (v.name) mappa[`i:${k}:name`] = v.name;
+      if (v.description) mappa[`i:${k}:description`] = v.description;
+    }
+    i18n[l] = mappa;
+  }
+  const datiLingue = lingue.length > 0 ? `<script type="application/json" id="m-i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>` : '';
+
+  const body = `<div class="menu">${testata}${contenuto}${firma}</div>${datiLingue}`;
 
   const css = `
     .menu { --acc:${accent}; --ink:${ink}; --muted:${mutedMix}; --line:${lineMix}; --pill:${pill}; --pill-ink:${pillInk}; --card:${cardBg}; --r-foto:${rFoto}; --r-logo:${rLogo};
@@ -330,6 +390,10 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
     .m-head.banner .m-name { margin:0; }
     .m-desc { margin:6px 18px 0; color:var(--muted); font-size:${(13 * size).toFixed(1)}px; }
     .m-head.banner .m-desc { margin:6px 18px 0; }
+    .m-lang { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:12px 18px 0; }
+    .m-head.banner .m-lang { justify-content:flex-start; }
+    .m-lang button { border:1px solid var(--line); background:transparent; color:var(--muted); font:inherit; font-size:${(11.5 * size).toFixed(1)}px; font-weight:700; padding:4px 10px; border-radius:999px; cursor:pointer; }
+    .m-lang button[aria-pressed="true"] { border-color:var(--acc); color:var(--acc); }
     .m-social { position:absolute; top:12px; right:12px; display:flex; gap:6px; z-index:3; }
     .m-head.banner .m-social a { background:rgba(255,255,255,.92); color:#1C1917; }
     .m-social a { width:34px; height:34px; border-radius:999px; background:${fondoChiaro ? 'rgba(28,25,23,.07)' : 'rgba(255,255,255,.12)'}; color:var(--ink); display:grid; place-items:center; text-decoration:none; }
@@ -384,7 +448,12 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
 
   const script = `(function(){var root=document.querySelector('.menu');if(!root)return;function mostra(id){root.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===id)});window.scrollTo({top:0});}
 root.addEventListener('click',function(e){var chip=e.target.closest('.chip[data-tab]');if(chip){root.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-selected',c===chip?'true':'false')});mostra(chip.getAttribute('data-tab'));return;}
-var open=e.target.closest('[data-open]');if(open){mostra(open.getAttribute('data-open'));}});})();`;
+var open=e.target.closest('[data-open]');if(open){mostra(open.getAttribute('data-open'));}
+var lb=e.target.closest('.m-lang button');if(lb){lingua(lb.getAttribute('data-lang'));}});
+var src=document.getElementById('m-i18n');var I18N=null;try{I18N=src?JSON.parse(src.textContent):null;}catch(err){}
+function lingua(l){if(!I18N||!I18N[l])return;var base=I18N[Object.keys(I18N)[0]];var t=I18N[l];root.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.textContent=t[k]||base[k]||'';});root.querySelectorAll('.m-lang button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===l?'true':'false');});try{localStorage.setItem('denqr-menu-lang',l);}catch(err){}
+root.setAttribute('dir',l==='ar'?'rtl':'ltr');}
+if(I18N){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
 
   const background = sfondoImg
     ? `${bgColor} url("${esc(sfondoImg)}") center / cover no-repeat fixed`

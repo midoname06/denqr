@@ -62,6 +62,12 @@ const schema = z.object({
   /** Segreto della firma dei webhook Resend (Svix), per le disiscrizioni. */
   RESEND_WEBHOOK_SECRET: z.string().optional(),
 
+  /** Menu digitale: lettura del menu cartaceo e traduzioni (Claude). Senza chiave i pulsanti AI non compaiono. */
+  ANTHROPIC_API_KEY: z.string().trim().optional(),
+  AI_MODEL: z.string().trim().default('claude-sonnet-5'),
+  /** Foto stock per i piatti del menu (Unsplash, chiave "Access Key" dell'app). */
+  UNSPLASH_ACCESS_KEY: z.string().trim().optional(),
+
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   STRIPE_PUBLISHABLE_KEY: z.string().optional(),
