@@ -1,10 +1,9 @@
 'use client';
 
-import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
 import { Section, TestimonialGrid } from '@/components/site/Sections';
 import { HomeHero } from '@/components/home/HomeHero';
 import {
+  AllTypesSection,
   AnalyticsSection,
   FeatureCards,
   FinalCta,
@@ -15,11 +14,7 @@ import {
   StepsSection,
 } from '@/components/home/HomeSections';
 import { QrBuilder } from '@/components/qr/QrBuilder';
-import { Card } from '@/components/ui/Card';
-import { ButtonLink } from '@/components/ui/Button';
 import { Accordion } from '@/components/ui/Accordion';
-import { IconTile } from '@/components/ui/IconTile';
-import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { QR_TYPES_BY_SLUG, getQrType } from '@/mock/qrTypes';
 import { HOME_FAQ, HOME_TESTIMONIALS } from '@/mock/pageContent';
 
@@ -39,26 +34,6 @@ import { HOME_FAQ, HOME_TESTIMONIALS } from '@/mock/pageContent';
  * I testi stanno in `content/home.ts`, non qui: è il punto unico da tradurre
  * quando il sito diventerà multilingua.
  */
-
-/** I tipi della griglia "TUTTI I TIPI DI QR CODE". */
-const ALL_TYPES_GRID = [
-  'sito-web',
-  'vcard',
-  'wifi',
-  'whatsapp',
-  'instagram',
-  'facebook',
-  'youtube',
-  'file',
-  'email',
-  'sms',
-  'posizione',
-  'linkedin',
-  'tiktok',
-  'app-store',
-]
-  .map((s) => QR_TYPES_BY_SLUG.get(s))
-  .filter((t): t is QrTypeDefinition => Boolean(t));
 
 /**
  * Campi mostrati dal builder in home: uno solo per tipo, più la scelta
@@ -113,37 +88,7 @@ export function HomePage() {
       <AnalyticsSection />
       <FeatureCards />
 
-      {/* ------------------------- Tutti i tipi di QR ------------------------ */}
-      <Section title="Tutti i tipi di QR Code">
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {ALL_TYPES_GRID.map((t) => (
-            <li key={t.id}>
-              <Link href={`/genera/${t.slug}`} className="block h-full">
-                <Card interactive padding="sm" className="flex h-full items-center gap-3">
-                  <IconTile icon={t.icon} color={t.color} size="md" />
-                  <span className="min-w-0">
-                    <span className="block text-[12.5px] font-bold text-ink">{t.name}</span>
-                    <span className="mt-0.5 block truncate text-[11px] text-ink-muted">
-                      {t.description}
-                    </span>
-                  </span>
-                </Card>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-7 text-center">
-          <ButtonLink
-            to="/genera"
-            variant="primary"
-            size="md"
-            iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
-          >
-            Scopri tutti i tipi di QR
-          </ButtonLink>
-        </div>
-      </Section>
+      <AllTypesSection />
 
       {/* ---------------------------- Testimonianze -------------------------- */}
       {/* Si mostra da sé solo quando `HOME_TESTIMONIALS` contiene citazioni

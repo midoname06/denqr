@@ -237,6 +237,42 @@ export const HOME_FEATURES = [
   },
 ];
 
+/* ------------------------------------------------- Tutti i tipi di QR -- */
+
+/**
+ * Griglia "Tutti i tipi di QR Code" in fondo alla home. Slug soltanto: nome,
+ * icona, colore proprietario e descrizione arrivano dal registro
+ * (`mock/qrTypes.ts`), come per `HOME_QR_MENU` — un'unica fonte di verità.
+ */
+export const HOME_ALL_TYPES_GRID = [
+  'sito-web',
+  'vcard',
+  'wifi',
+  'whatsapp',
+  'instagram',
+  'facebook',
+  'youtube',
+  'file',
+  'email',
+  'sms',
+  'posizione',
+  'linkedin',
+  'tiktok',
+  'app-store',
+];
+
+export const HOME_ALL_TYPES = {
+  badge: 'Il catalogo completo',
+  titleBefore: 'Tutti i tipi di',
+  titleAccent: 'QR Code',
+  lead: 'Scegli il tipo più adatto al tuo progetto e inizia subito. Crea, personalizza e condividi in pochi click.',
+  /** Sotto al numero di tipi attivi (calcolato a runtime, vedi il componente). */
+  miniCardLabel: 'Un unico strumento',
+  annotation: 'Una soluzione per ogni idea',
+  more: { label: 'E molto altro', hint: 'Scopri l’intero catalogo' },
+  cta: { label: 'Scopri tutti i tipi di QR', to: '/genera' },
+};
+
 /* ---------------------------------------------------------- CTA finale -- */
 
 export const HOME_FINAL_CTA = {

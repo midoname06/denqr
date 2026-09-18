@@ -1,9 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, BarChart3, Check, Palette, Play, Plus } from 'lucide-react';
+import {
+  ArrowRight,
+  BarChart3,
+  Check,
+  ChevronRight,
+  Grid2x2,
+  MoreHorizontal,
+  Palette,
+  Play,
+  Plus,
+} from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ButtonLink } from '@/components/ui/Button';
+import { IconTile } from '@/components/ui/IconTile';
 import { Reveal } from '@/components/ui/Reveal';
 import { LogoMark } from '@/components/site/Logo';
 import { QrPreview } from '@/components/qr/QrPreview';
@@ -11,6 +22,8 @@ import { DonutChart, LineChart } from '@/components/ui/Chart';
 import { QR_TYPES_ATTIVI, QR_TYPES_BY_SLUG } from '@/mock/qrTypes';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D, TOP_COUNTRIES } from '@/mock/analytics';
 import {
+  HOME_ALL_TYPES,
+  HOME_ALL_TYPES_GRID,
   HOME_ANALYTICS,
   HOME_CLIENT_LOGOS,
   HOME_FEATURES,
@@ -619,6 +632,153 @@ export function FeatureCards() {
           </Reveal>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------- Tutti i tipi di QR -- */
+
+const ALL_TYPES_GRID = HOME_ALL_TYPES_GRID.map((slug) => QR_TYPES_BY_SLUG.get(slug)).filter(
+  (t): t is NonNullable<typeof t> => Boolean(t),
+);
+
+/**
+ * Griglia completa del catalogo, in fondo alla home. Icona, colore e
+ * descrizione di ogni card vengono dal registro dei tipi — nessun testo
+ * duplicato qui dentro (vedi `HOME_ALL_TYPES_GRID` in `content/home.ts`).
+ *
+ * Le due note decorative (il numero di soluzioni a sinistra, l'appunto a
+ * mano a destra) restano solo da `lg` in su: sotto quella soglia non c'è
+ * spazio perché non si sovrappongano al testo centrato.
+ */
+export function AllTypesSection() {
+  return (
+    <section id="tutti-i-tipi" className="scroll-mt-24 py-14 lg:py-20">
+      <div className="container-site relative">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-8 left-0 hidden items-center gap-2.5 rounded-card border border-line bg-surface px-3.5 py-2.5 shadow-raised lg:flex"
+        >
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-input bg-indigo-100 text-indigo-500"
+            aria-hidden
+          >
+            <Grid2x2 size={15} strokeWidth={2.2} />
+          </span>
+          <span className="text-left">
+            <span className="block text-[12.5px] leading-tight font-extrabold text-ink">
+              {QR_TYPES_ATTIVI.length} soluzioni
+            </span>
+            <span className="block text-[11px] leading-tight text-ink-muted">
+              {HOME_ALL_TYPES.miniCardLabel}
+            </span>
+          </span>
+        </span>
+
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-0 right-2 hidden -rotate-[4deg] flex-col items-end xl:flex"
+        >
+          <span className="font-caveat text-[23px] leading-none text-indigo-500">
+            {HOME_ALL_TYPES.annotation}
+          </span>
+          <svg
+            width="50"
+            height="38"
+            viewBox="0 0 50 38"
+            fill="none"
+            className="mt-1 text-indigo-500"
+          >
+            <path
+              d="M44 4C38 18 22 22 6 24"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M12 16L5 25L16 27"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>{HOME_ALL_TYPES.badge}</Eyebrow>
+          <h2 className="mt-4 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-ink lg:text-[38px]">
+            {HOME_ALL_TYPES.titleBefore}{' '}
+            <span className="text-yellow-600">{HOME_ALL_TYPES.titleAccent}</span>
+          </h2>
+          <p className="mt-4 text-[14.5px] leading-relaxed text-ink-muted">
+            {HOME_ALL_TYPES.lead}
+          </p>
+        </div>
+
+        <Reveal>
+          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-14 lg:grid-cols-4 lg:gap-3.5">
+            {ALL_TYPES_GRID.map((t) => (
+              <li key={t.id}>
+                <Link
+                  href={`/genera/${t.slug}`}
+                  className="group flex h-full items-center gap-3 rounded-panel border border-line bg-surface p-4 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-raised"
+                >
+                  <IconTile icon={t.icon} color={t.color} size="md" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] leading-tight font-bold text-ink">
+                      {t.name}
+                    </span>
+                    <span className="mt-0.5 hidden truncate text-[11.5px] leading-tight text-ink-muted sm:block">
+                      {t.description}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={2.2}
+                    className="shrink-0 text-ink-subtle transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink"
+                    aria-hidden
+                  />
+                </Link>
+              </li>
+            ))}
+
+            <li>
+              <Link
+                href="/genera"
+                className="group flex h-full items-center gap-3 rounded-panel border border-line bg-surface p-4 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-raised"
+              >
+                <IconTile icon={MoreHorizontal} color="#64748B" size="md" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] leading-tight font-bold text-ink">
+                    {HOME_ALL_TYPES.more.label}
+                  </span>
+                  <span className="mt-0.5 hidden truncate text-[11.5px] leading-tight text-ink-muted sm:block">
+                    {HOME_ALL_TYPES.more.hint}
+                  </span>
+                </span>
+                <ChevronRight
+                  size={16}
+                  strokeWidth={2.2}
+                  className="shrink-0 text-ink-subtle transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-ink"
+                  aria-hidden
+                />
+              </Link>
+            </li>
+          </ul>
+        </Reveal>
+
+        <div className="mt-8 text-center lg:mt-10">
+          <ButtonLink
+            to={HOME_ALL_TYPES.cta.to}
+            variant="primary"
+            size="md"
+            iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
+          >
+            {HOME_ALL_TYPES.cta.label}
+          </ButtonLink>
+        </div>
+      </div>
     </section>
   );
 }

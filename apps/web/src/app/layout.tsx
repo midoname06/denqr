@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Caveat, Inter } from 'next/font/google';
 import '@/styles/index.css';
 import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
 import { CookieBanner } from '@/components/site/CookieBanner';
@@ -7,6 +7,11 @@ import { CookieBanner } from '@/components/site/CookieBanner';
 /* Font scaricato in fase di build e servito da noi: chi visita non fa
    nessuna richiesta a Google, quindi nessun trasferimento di IP a terzi. */
 const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800', '900'], display: 'swap', variable: '--font-inter' });
+
+/* Solo per la nota scritta a mano nella griglia "Tutti i tipi di QR Code"
+   (un'unica occorrenza in tutto il sito): non è un secondo font per il
+   corpo del testo, resta un tocco decorativo isolato. */
+const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap', variable: '--font-caveat' });
 
 export const metadata: Metadata = {
   title: {
@@ -20,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={inter.variable}>
+    <html lang="it" className={`${inter.variable} ${caveat.variable}`}>
       <body>
         <ManutenzioneGate>{children}</ManutenzioneGate>
         <CookieBanner />

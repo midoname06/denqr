@@ -147,6 +147,12 @@
   }
 }
 
+/* Nota scritta a mano sopra la griglia "Tutti i tipi di QR Code": unico uso
+   di Caveat sul sito, caricato apposta in `layout.tsx`. */
+@utility font-caveat {
+  font-family: var(--font-caveat, cursive);
+}
+
 @keyframes qrv-fade-up {
   from {
     opacity: 0;
