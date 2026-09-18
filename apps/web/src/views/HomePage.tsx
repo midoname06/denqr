@@ -18,6 +18,35 @@ import { HOME_FAQ, HOME_TESTIMONIALS, HOME_WHY } from '@/mock/pageContent';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D } from '@/mock/analytics';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { formatDelta, formatNumber } from '@/utils/format';
+import { cn } from '@/utils/cn';
+
+/** I 3 passi di "Come creare un QR Code gratuito", con illustrazione dedicata. */
+const CREATE_STEPS = [
+  {
+    label: 'Step 1',
+    title: 'Scegli il QR e inserisci i dati',
+    description:
+      'Scegli il tipo di QR Code che vuoi creare dal menu — Sito web, vCard, WiFi, File, Pagina link e molti altri — e inserisci i dati o il contenuto da condividere.\n\nScegli Statico per un QR gratuito e permanente, oppure Dinamico per un codice modificabile e tracciabile nel tempo.',
+    image: '/steps/step-scegli.webp',
+    blob: 'bg-yellow-100',
+  },
+  {
+    label: 'Step 2',
+    title: 'Personalizza il tuo QR Code',
+    description:
+      'Rendi il tuo QR Code unico con lo strumento di personalizzazione integrato: scegli pattern, occhi, colori e cornice, e carica il tuo logo.\n\nPuoi anche partire da un template pronto e salvarlo per riutilizzarlo in futuro.',
+    image: '/steps/step-personalizza.webp',
+    blob: 'bg-red-100',
+  },
+  {
+    label: 'Step 3',
+    title: 'Scarica e condividi il tuo QR Code',
+    description:
+      'Guarda l’anteprima dal vivo — quello che vedi è esattamente quello che ottieni — e quando sei soddisfatto scarica il tuo QR Code in PNG, SVG o PDF.\n\nSe è dinamico, arriva anche con una pagina di statistiche per monitorare ogni scansione.',
+    image: '/steps/step-scarica.webp',
+    blob: 'bg-indigo-100',
+  },
+] as const;
 
 /** I 15 tipi della griglia "TUTTI I TIPI DI QR CODE" del mockup. */
 const ALL_TYPES_GRID = [
@@ -138,6 +167,85 @@ export function HomePage() {
           />
         </div>
       </section>
+
+      {/* ------------------------- Cos'è un QR Code? -------------------------- */}
+      <section className="relative overflow-hidden bg-indigo-100 py-14">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -top-8 -left-10 size-24 rounded-pill bg-yellow-300/60"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-8 bottom-0 size-20 rotate-12 rounded-[14px] bg-red-500/15"
+        />
+        <div className="container-site relative max-w-2xl text-center">
+          <h2 className="section-title">Cos’è un QR Code?</h2>
+          <p className="mt-4 text-[14px] leading-relaxed text-ink-muted">
+            Un QR Code è un codice a barre bidimensionale che il tuo smartphone
+            legge all’istante, senza bisogno di app dedicate. Può contenere un
+            link, i dati di un contatto, un file o le informazioni di un
+            prodotto: perfetto per marketing, pagamenti, eventi e packaging. I
+            QR Code rendono la condivisione più semplice e veloce che mai.
+          </p>
+          <ButtonLink
+            to="#builder"
+            variant="primary"
+            size="md"
+            className="mt-6"
+            iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
+          >
+            Inizia gratis
+          </ButtonLink>
+        </div>
+      </section>
+
+      {/* ------------------- Come creare un QR Code gratuito ------------------ */}
+      <Section
+        title="Come creare un QR Code gratuito"
+        subtitle="Usa il nostro generatore per creare QR Code brandizzati in pochi secondi."
+      >
+        <div className="space-y-6">
+          {CREATE_STEPS.map((step, i) => (
+            <Card key={step.title} radius="panel" padding="lg">
+              <div
+                className={cn(
+                  'grid items-center gap-8 lg:grid-cols-2',
+                  i % 2 === 1 && 'lg:[&>*:first-child]:order-2',
+                )}
+              >
+                <div>
+                  <span className="text-[12px] font-bold tracking-[0.08em] text-yellow-600 uppercase">
+                    {step.label}
+                  </span>
+                  <h3 className="mt-1.5 text-[21px] leading-tight font-extrabold text-ink">
+                    {step.title}
+                  </h3>
+                  <p className="mt-3 max-w-md text-[13.5px] leading-relaxed whitespace-pre-line text-ink-muted">
+                    {step.description}
+                  </p>
+                </div>
+
+                <div className="relative flex items-center justify-center py-4">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'pointer-events-none absolute size-40 rounded-full blur-2xl',
+                      step.blob,
+                    )}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- illustrazione statica, no ottimizzazione necessaria */}
+                  <img
+                    src={step.image}
+                    alt=""
+                    aria-hidden
+                    className="relative w-full max-w-[300px] object-contain"
+                  />
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Section>
 
       {/* ----------------- Perché scegliere i nostri QR Code ----------------- */}
       <Section title="Perché scegliere i nostri QR Code?">
