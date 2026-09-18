@@ -40,7 +40,7 @@ export function Section({
       <div className="container-site">
         {title && <h2 className="section-title">{title}</h2>}
         {subtitle && (
-          <p className="mx-auto mt-3 max-w-2xl text-center text-[14px] text-ink-muted">
+          <p className="text-body mx-auto mt-4 max-w-2xl text-center text-ink-muted">
             {subtitle}
           </p>
         )}
@@ -252,7 +252,7 @@ export function AnalyticsBand({
     <Card tone="dark" radius="panel" padding="lg">
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.3fr_0.9fr] lg:items-center">
         <div>
-          <h3 className="text-[24px] leading-tight font-extrabold">{title}</h3>
+          <h3 className="text-h3">{title}</h3>
           {description && (
             <p className="mt-3 text-[13px] leading-relaxed text-white/70">
               {description}
@@ -329,11 +329,11 @@ export function CtaBand({
 
           <div className="relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-[26px] leading-tight font-extrabold sm:text-[30px]">
+              <h2 className="text-h2">
                 {title} {accent && <span className="text-yellow-500">{accent}</span>}
               </h2>
               {description && (
-                <p className="mt-3 text-[14px] leading-relaxed text-white/75">
+                <p className="text-body mt-3 text-white/75">
                   {description}
                 </p>
               )}

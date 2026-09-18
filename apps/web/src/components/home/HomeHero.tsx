@@ -77,7 +77,7 @@ export function HomeHero() {
             {badge}
           </p>
 
-          <h1 className="mt-5 text-[34px] leading-[1.08] font-black tracking-[-0.02em] text-ink sm:text-[42px] lg:text-[52px]">
+          <h1 className="text-hero mt-5 text-ink">
             {titleBefore}{' '}
             <span className="relative inline-block whitespace-nowrap">
               <span className="relative z-10">{titleHighlight}</span>
@@ -92,9 +92,7 @@ export function HomeHero() {
             {titleAfter}
           </h1>
 
-          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink-muted lg:text-[16px]">
-            {lead}
-          </p>
+          <p className="text-body-lg mt-5 max-w-lg text-ink-muted">{lead}</p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink

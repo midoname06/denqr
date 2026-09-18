@@ -201,12 +201,12 @@ export function SolutionsSection() {
       <div className="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <Eyebrow>{HOME_SOLUTIONS.badge}</Eyebrow>
-          <h2 className="mt-4 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-ink lg:text-[38px]">
+          <h2 className="text-h2 mt-4 text-ink">
             {HOME_SOLUTIONS.titleBefore}
             <br />
             <span className="text-yellow-600">{HOME_SOLUTIONS.titleAccent}</span>
           </h2>
-          <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-ink-muted">
+          <p className="text-body mt-4 max-w-lg text-ink-muted">
             {HOME_SOLUTIONS.lead}
           </p>
 
@@ -279,7 +279,7 @@ export function StepsSection() {
     <section id="come-funziona" className="scroll-mt-24 bg-canvas py-14 lg:py-20">
       <div className="container-site">
         <h2 className="section-title">{HOME_STEPS_TITLE}</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-[14px] text-ink-muted">
+        <p className="text-body mx-auto mt-4 max-w-2xl text-center text-ink-muted">
           {HOME_STEPS_SUBTITLE}
         </p>
 
@@ -297,7 +297,7 @@ export function StepsSection() {
                     <span className="text-[12px] font-bold tracking-[0.08em] text-yellow-600 uppercase">
                       {step.label}
                     </span>
-                    <h3 className="mt-1.5 text-[21px] leading-tight font-extrabold text-ink">
+                    <h3 className="text-h3 mt-1.5 text-ink">
                       {step.title}
                     </h3>
                     <p className="mt-3 max-w-md text-[13.5px] leading-relaxed whitespace-pre-line text-ink-muted">
@@ -412,12 +412,12 @@ export function AnalyticsSection() {
 
         <Reveal delay={120} className="order-1 lg:order-2">
           <Eyebrow>{HOME_ANALYTICS.badge}</Eyebrow>
-          <h2 className="mt-4 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-ink lg:text-[38px]">
+          <h2 className="text-h2 mt-4 text-ink">
             {HOME_ANALYTICS.titleBefore}
             <br />
             <span className="text-yellow-600">{HOME_ANALYTICS.titleAccent}</span>
           </h2>
-          <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-ink-muted">
+          <p className="text-body mt-4 max-w-lg text-ink-muted">
             {HOME_ANALYTICS.lead}
           </p>
 
@@ -470,7 +470,7 @@ export function FeatureCards() {
               >
                 <f.icon size={21} strokeWidth={1.9} color={f.color} />
               </span>
-              <h3 className="mt-4 text-[16px] font-extrabold text-ink">{f.title}</h3>
+              <h3 className="text-h3 mt-4 text-ink">{f.title}</h3>
               <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-muted">
                 {f.description}
               </p>
@@ -523,10 +523,10 @@ export function FinalCta() {
                 {HOME_FINAL_CTA.badge}
               </p>
 
-              <h2 className="mt-4 max-w-xl text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] lg:text-[38px]">
+              <h2 className="text-h2 mt-4 max-w-xl">
                 {HOME_FINAL_CTA.title}
               </h2>
-              <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-white/75">
+              <p className="text-body mt-4 max-w-lg text-white/75">
                 {HOME_FINAL_CTA.lead}
               </p>
 
