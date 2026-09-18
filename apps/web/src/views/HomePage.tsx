@@ -134,7 +134,6 @@ export function HomePage() {
             type={type}
             customizerTitle="Personalizza il tuo QR Code"
             fieldNames={HOME_FIELDS}
-            previewActions="scan"
             previewBrackets={false}
           />
         </div>

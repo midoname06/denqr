@@ -16,7 +16,6 @@ import {
   Info,
   Link2,
   Lock,
-  ScanLine,
   ShieldCheck,
   SlidersHorizontal,
   Wand2,
@@ -83,8 +82,6 @@ export function QrBuilder({
   formFooter,
   /** Sottoinsieme e ordine dei campi da mostrare. */
   fieldNames,
-  /** `full` = Scarica + PNG/SVG/PDF + salva · `scan` = solo "Scansionami". */
-  previewActions = 'full',
   previewBrackets = true,
   customizerTitle,
   className,
@@ -95,7 +92,6 @@ export function QrBuilder({
   previewCaption?: string;
   formFooter?: React.ReactNode;
   fieldNames?: string[];
-  previewActions?: 'full' | 'scan';
   /** Cornice a mirino rossa attorno all'anteprima (assente nella home). */
   previewBrackets?: boolean;
   customizerTitle?: string;
@@ -579,21 +575,6 @@ export function QrBuilder({
                 <Link2 size={15} className="text-indigo-500" aria-hidden />
                 <span className="truncate">{etichettaAnteprima}</span>
               </p>
-
-              {previewActions === 'scan' && (
-                <Button
-                  variant="dark"
-                  size="md"
-                  fullWidth
-                  rounded="input"
-                  className="mt-4"
-                  loading={builder.status === 'loading'}
-                  iconLeft={<ScanLine size={15} />}
-                  onClick={() => void generaEAvanza()}
-                >
-                  Scansionami
-                </Button>
-              )}
 
               <div className="mt-5 flex items-start gap-2.5 rounded-card border border-line bg-canvas p-3.5 text-[12.5px] leading-snug text-ink-muted">
                 <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-pill bg-indigo-500 text-white">
