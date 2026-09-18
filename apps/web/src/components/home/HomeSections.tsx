@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Check, Plus } from 'lucide-react';
+import { ArrowRight, BarChart3, Check, Palette, Play, Plus } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
+import { LogoMark } from '@/components/site/Logo';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
 import { QR_TYPES_ATTIVI, QR_TYPES_BY_SLUG } from '@/mock/qrTypes';
@@ -103,28 +104,46 @@ export function QrTypeMenu() {
 /* ------------------------------------------------------- Statistiche -- */
 
 /**
- * Fascia numeri. Sono fatti sul prodotto — quanti tipi esistono davvero,
- * quali formati si scaricano — non metriche di business: non abbiamo dati
- * reali su clienti o scansioni e scriverli sarebbe inventarli.
+ * Fascia numeri, in un unico pannello bianco appoggiato sulla pagina invece
+ * che una riga di testo nuda: ogni voce ha la sua icon-tile, come le card
+ * tipo QR del resto del sito.
+ *
+ * Sono fatti sul prodotto — quanti tipi esistono davvero, quali formati si
+ * scaricano — non metriche di business: non abbiamo dati reali su clienti o
+ * scansioni e scriverli sarebbe inventarli.
  */
 export function StatsBand() {
-  const valori = HOME_STATS.map((s) =>
-    s.value === null ? String(QR_TYPES_ATTIVI.length) : s.value,
-  );
-
   return (
-    <section className="border-y border-line bg-canvas py-10">
-      <ul className="container-site grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-        {HOME_STATS.map((s, i) => (
-          <Reveal as="li" key={s.label} delay={i * 70} className="text-center">
-            <p className="text-[30px] leading-none font-black tracking-[-0.02em] text-ink lg:text-[36px]">
-              {valori[i]}
-            </p>
-            <p className="mt-2 text-[13px] font-bold text-ink">{s.label}</p>
-            <p className="mt-0.5 text-[12px] text-ink-muted">{s.hint}</p>
-          </Reveal>
-        ))}
-      </ul>
+    <section className="py-10 lg:py-14">
+      <Reveal
+        as="div"
+        className="container-site rounded-panel border border-line bg-surface p-6 shadow-raised lg:p-8"
+      >
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4 lg:gap-x-8">
+          {HOME_STATS.map((s) => {
+            const value = s.value ?? String(QR_TYPES_ATTIVI.length);
+            return (
+              <li key={s.label} className="flex items-center gap-3.5">
+                <span
+                  className="flex size-12 shrink-0 items-center justify-center rounded-card bg-yellow-100 text-yellow-600"
+                  aria-hidden
+                >
+                  <s.icon size={22} strokeWidth={1.9} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[22px] leading-tight font-black tracking-[-0.02em] text-ink lg:text-[26px]">
+                    {value}
+                  </span>
+                  <span className="block text-[12.5px] leading-tight font-bold text-ink">
+                    {s.label}
+                  </span>
+                  <span className="block text-[11.5px] text-ink-muted">{s.hint}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Reveal>
     </section>
   );
 }
@@ -166,35 +185,40 @@ export function SocialProof() {
 /* -------------------------------------------------------- Soluzioni -- */
 
 /*
-  HIGGSFIELD_IMAGE: restaurant-qr-use-case  →  /public/home/restaurant-qr-use-case.webp
+  HIGGSFIELD_IMAGE: solutions-scene  →  /public/home/solutions-scene.webp
   prompt:
-    Premium lifestyle commercial photography. A warm modern restaurant table:
-    an elegant white printed table-tent card standing upright displaying a
-    crisp clean black QR code pattern, a folded menu card beside it also
-    showing a small QR code, a cup of espresso and a small green plant, on a
-    light oak table. Soft natural window light from the left, shallow depth of
-    field with a softly blurred warm restaurant interior in the background,
+    Premium lifestyle commercial photography. A warm modern restaurant table
+    scene, softly blurred restaurant interior in the background (wooden
+    furniture, warm pendant lights, shelves with bottles and plants), shallow
+    depth of field. In sharp foreground focus on a light oak wooden table: a
+    blank white paper table-tent standee card standing upright at a slight
+    angle, completely blank and empty on its visible face (no text, no QR
+    code, no pattern, no logo, pure blank white paper, ready for a digital
+    overlay), and beside it a modern smartphone propped up at a slight angle
+    with its screen completely blank and switched off (matte dark charcoal
+    glass, no interface, no icons). A small potted green plant sits to the
+    left. Natural warm side light from a window, soft realistic shadows,
     neutral cream and light wood tones with subtle warm golden accents.
-    Photorealistic, extremely detailed, crisp focus on the QR card, high-end
-    hospitality advertising aesthetic. No text, no letters, no words, no
-    numbers, no logos, no watermark, no people, no hands.  [4:3]
+    Photorealistic, extremely detailed, high-end hospitality advertising
+    aesthetic, professional commercial campaign quality. No text, no letters,
+    no words, no numbers, no logos, no watermark, no QR pattern, no on-screen
+    interface, no people, no hands.  [4:3]
 
-  HIGGSFIELD_IMAGE: qr-product-cards  →  /public/home/qr-product-cards.webp
-  prompt:
-    Premium product photography. A small stack of elegant matte white business
-    cards fanned on a clean light surface, each showing a crisp black QR code
-    pattern, with one thick printed card standing upright at a slight angle in
-    front. Subtle deep navy and warm golden-amber painted edges on the printed
-    cards. Clean minimal studio background in soft white with a gentle warm
-    glow, sophisticated soft directional lighting, realistic paper texture.
-    Photorealistic, extremely detailed, crisp edges, high-end stationery and
-    branding advertising aesthetic. No text, no letters, no words, no numbers,
-    no logos, no watermark, no people, no hands.  [1:1]
-
-  Entrambe senza testo di proposito: le scritte stanno nel markup qui sotto,
-  quindi il giorno in cui il sito parla un'altra lingua le foto restano quelle.
-  Sostituendole, tieni i rapporti 4:3 e 1:1 e il layout non si muove.
+  Il cartoncino è fotografato bianco e vuoto di proposito: il logo, il QR
+  vero (stesso renderer del file scaricato) e l'etichetta sono HTML sovrapposto,
+  agganciato al cartoncino con le quattro variabili `--standee-*` qui sotto —
+  stesso schema del telefono nell'hero. Rimisurale se rigeneri lo scatto.
 */
+const SOLUTIONS_IMG_W = 1168;
+const SOLUTIONS_IMG_H = 880;
+const STANDEE = {
+  '--standee-x': '40.02%',
+  '--standee-y': '58.64%',
+  '--standee-w': '28.65%',
+  '--standee-h': '49.09%',
+  '--standee-tilt': '-6.18deg',
+} as React.CSSProperties;
+
 export function SolutionsSection() {
   return (
     <section id="soluzioni" className="scroll-mt-24 py-14 lg:py-20">
@@ -210,7 +234,30 @@ export function SolutionsSection() {
             {HOME_SOLUTIONS.lead}
           </p>
 
-          <ul className="mt-6 space-y-3">
+          {/* Chi lo usa: gli stessi colori già assegnati ai tipi di QR
+              corrispondenti nel registro (vedi il commento su
+              `HOME_SOLUTIONS` in content/home.ts). */}
+          <ul className="mt-6 grid grid-cols-4 gap-2">
+            {HOME_SOLUTIONS.useCases.map((u) => (
+              <li key={u.label} className="text-center">
+                <span
+                  className="mx-auto flex size-11 items-center justify-center rounded-card"
+                  style={{ backgroundColor: `${u.color}1F` }}
+                  aria-hidden
+                >
+                  <u.icon size={19} strokeWidth={1.9} color={u.color} />
+                </span>
+                <span className="mt-1.5 block text-[11.5px] leading-tight font-bold text-ink">
+                  {u.label}
+                </span>
+                <span className="hidden text-[10.5px] leading-tight text-ink-muted sm:block">
+                  {u.hint}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <ul className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {HOME_SOLUTIONS.bullets.map((b) => (
               <li key={b} className="flex items-start gap-3 text-[14px] text-ink">
                 <span
@@ -224,43 +271,121 @@ export function SolutionsSection() {
             ))}
           </ul>
 
-          <ButtonLink
-            to={HOME_SOLUTIONS.cta.to}
-            variant="primary"
-            size="md"
-            className="mt-8"
-            iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
-          >
-            {HOME_SOLUTIONS.cta.label}
-          </ButtonLink>
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <ButtonLink
+              to={HOME_SOLUTIONS.cta.to}
+              variant="primary"
+              size="md"
+              iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
+            >
+              {HOME_SOLUTIONS.cta.label}
+            </ButtonLink>
+            <Link
+              href={HOME_SOLUTIONS.ctaSecondary.to}
+              className="flex items-center gap-2.5 text-[13.5px] font-bold text-ink transition-colors hover:text-yellow-600"
+            >
+              <span
+                className="flex size-8 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600"
+                aria-hidden
+              >
+                <Play size={12} strokeWidth={2.5} fill="currentColor" className="ml-0.5" />
+              </span>
+              {HOME_SOLUTIONS.ctaSecondary.label}
+            </Link>
+          </div>
         </Reveal>
 
         <Reveal delay={120} className="relative">
-          <div className="overflow-hidden rounded-panel border border-line shadow-raised">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-5 -right-3 hidden -rotate-12 gap-1.5 sm:flex"
+          >
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="h-6 w-1.5 rounded-pill bg-yellow-500" />
+            ))}
+          </span>
+
+          <div className="relative w-full" style={STANDEE}>
             <img
-              src="/home/restaurant-qr-use-case.webp"
-              width={1200}
-              height={904}
-              alt="Un QR Code DenQr stampato su un tavolino da ristorante, accanto a un menu e un caffè"
+              src="/home/solutions-scene.webp"
+              width={SOLUTIONS_IMG_W}
+              height={SOLUTIONS_IMG_H}
+              alt={HOME_SOLUTIONS.captionMain}
               loading="lazy"
               decoding="async"
-              className="block aspect-[4/3] w-full object-cover"
+              className="block w-full rounded-panel border border-line shadow-raised"
             />
+
+            {/* Cartoncino sul tavolo: logo, QR vero e scansionabile (stesso
+                renderer del file scaricato), etichetta. HTML, non pixel —
+                vedi il commento sopra l'immagine. */}
+            <div
+              aria-hidden
+              className="@container absolute flex flex-col items-center"
+              style={{
+                left: 'var(--standee-x)',
+                top: 'var(--standee-y)',
+                width: 'var(--standee-w)',
+                height: 'var(--standee-h)',
+                transform: 'translate(-50%, -50%) rotate(var(--standee-tilt))',
+              }}
+            >
+              <div className="flex items-center gap-[3cqw] pt-[6cqw]">
+                <LogoMark size={16} className="w-[11cqw]" />
+                <span className="text-[9.5cqw] leading-none font-extrabold tracking-[-0.01em] text-ink">
+                  Den<span className="text-yellow-500">Qr</span>
+                </span>
+              </div>
+              <div className="mt-[8cqw] w-[74%]">
+                <QrPreview
+                  payload="https://denqr.com"
+                  design={{ ...DEFAULT_DESIGN, frame: 'none' }}
+                  size={140}
+                  showBrackets={false}
+                  className="w-full [&>div]:!w-full"
+                />
+              </div>
+              <span className="mt-[8cqw] text-[7.5cqw] leading-tight font-bold tracking-[0.02em] text-ink uppercase">
+                {HOME_SOLUTIONS.standeeLabel}
+              </span>
+            </div>
           </div>
 
-          {/* Secondo scatto incastrato sull'angolo: dà profondità alla
-              sezione e mostra un secondo uso reale senza una seconda riga. */}
-          <div className="absolute -bottom-6 -left-4 hidden w-[38%] max-w-[190px] overflow-hidden rounded-card border border-line bg-surface shadow-pop sm:block">
-            <img
-              src="/home/qr-product-cards.webp"
-              width={720}
-              height={720}
-              alt="Biglietti da visita stampati con QR Code e bordi navy e oro"
-              loading="lazy"
-              decoding="async"
-              className="block aspect-square w-full object-cover"
-            />
-          </div>
+          {/* Card che raccontano cosa succede dopo la scansione: nessun
+              numero inventato (niente "+320%"), solo cosa fa il prodotto. */}
+          <span className="absolute top-[10%] -left-3 hidden max-w-[190px] items-start gap-2.5 rounded-card border border-line bg-surface/95 p-3 shadow-raised backdrop-blur-sm sm:flex">
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-input bg-yellow-100 text-yellow-600"
+              aria-hidden
+            >
+              <BarChart3 size={15} strokeWidth={2.2} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[12px] leading-tight font-bold text-ink">
+                Più interazioni
+              </span>
+              <span className="block text-[11px] leading-snug text-ink-muted">
+                Ogni scansione registrata in tempo reale
+              </span>
+            </span>
+          </span>
+
+          <span className="absolute top-[38%] -right-3 hidden max-w-[168px] items-start gap-2.5 rounded-card border border-line bg-surface/95 p-3 shadow-raised backdrop-blur-sm sm:flex">
+            <span
+              className="flex size-8 shrink-0 items-center justify-center rounded-input bg-red-100 text-red-500"
+              aria-hidden
+            >
+              <Palette size={15} strokeWidth={2.2} />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[12px] leading-tight font-bold text-ink">
+                Personalizza
+              </span>
+              <span className="block text-[11px] leading-snug text-ink-muted">
+                Colori, logo e stile del brand
+              </span>
+            </span>
+          </span>
         </Reveal>
       </div>
     </section>

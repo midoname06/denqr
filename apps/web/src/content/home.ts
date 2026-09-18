@@ -1,10 +1,18 @@
 import {
   BarChart3,
+  CalendarDays,
   Download,
+  FileText,
+  Infinity as InfinityIcon,
   Palette,
+  QrCode,
   RefreshCw,
   Share2,
   ShieldCheck,
+  Store,
+  User,
+  UtensilsCrossed,
+  Wallet,
   Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -79,11 +87,16 @@ export const HOME_QR_MENU: { slug: string; label?: string }[] = [
  *
  * `value: null` = il numero viene calcolato a runtime dal registro dei tipi.
  */
-export const HOME_STATS: { value: string | null; label: string; hint: string }[] = [
-  { value: null, label: 'Tipi di QR Code', hint: 'Dal sito web al menu digitale' },
-  { value: '3', label: 'Formati di download', hint: 'PNG, SVG e PDF' },
-  { value: '0 €', label: 'Per iniziare', hint: 'Nessuna carta richiesta' },
-  { value: '∞', label: 'Durata dei QR statici', hint: 'Non scadono mai' },
+export const HOME_STATS: {
+  icon: LucideIcon;
+  value: string | null;
+  label: string;
+  hint: string;
+}[] = [
+  { icon: QrCode, value: null, label: 'Tipi di QR Code', hint: 'Dal sito web al menu digitale' },
+  { icon: FileText, value: '3', label: 'Formati di download', hint: 'PNG, SVG e PDF' },
+  { icon: Wallet, value: '0 €', label: 'Per iniziare', hint: 'Nessuna carta richiesta' },
+  { icon: InfinityIcon, value: '∞', label: 'Durata dei QR statici', hint: 'Non scadono mai' },
 ];
 
 /* ------------------------------------------------- Loghi clienti (§ 7) -- */
@@ -102,19 +115,45 @@ export const HOME_CLIENT_LOGOS: { name: string; src: string }[] = [];
 
 /* ---------------------------------------------------------- Soluzioni -- */
 
+/**
+ * "Un QR Code. Infinite possibilità." — chi lo usa (`useCases`, quattro
+ * ambiti reali coperti dal catalogo tipi) e cosa ottiene (`bullets`, sei
+ * voci in due colonne). I colori dei quattro ambiti riprendono quelli già
+ * assegnati ai tipi di QR corrispondenti nel registro (`mock/qrTypes.ts`:
+ * vCard `#7C3AED`, Menu `#22C55E`* , Business Page `#0EA5E9`, Evento
+ * `#FD292C`) — non è una palette nuova, è la stessa logica "colore
+ * proprietario per contenuto" già in uso lì.
+ * (* il verde non è nel registro: il tipo Menu usa il giallo di marca, qui
+ * useremmo lo stesso giallo dell'icon-tile sotto e sparirebbe — il verde
+ * del sistema, già presente per gli stati "attivo/sicuro", è la scelta più
+ * vicina che resta dentro la palette esistente.)
+ */
 export const HOME_SOLUTIONS = {
   badge: 'Soluzioni per ogni esigenza',
   titleBefore: 'Un QR Code.',
   titleAccent: 'Infinite possibilità.',
   lead: 'Che tu abbia un ristorante, un negozio, uno studio professionale o un progetto personale, DenQr ti dà gli strumenti per comunicare in modo semplice, veloce ed efficace — dal menu al tavolo al biglietto da visita digitale.',
+  useCases: [
+    { icon: UtensilsCrossed, color: '#22C55E', label: 'Ristoranti', hint: 'Menu digitale' },
+    { icon: Store, color: '#0EA5E9', label: 'Negozi', hint: 'Promuovi il tuo brand' },
+    { icon: User, color: '#7C3AED', label: 'Professionisti', hint: 'Biglietti da visita' },
+    { icon: CalendarDays, color: '#FD292C', label: 'Eventi', hint: 'Info e registrazioni' },
+  ],
   bullets: [
     'QR Code dinamici e statici',
-    'Personalizzazione completa di colori, logo e cornice',
-    'Statistiche delle scansioni in tempo reale',
-    'Sicuro, affidabile e sempre raggiungibile',
+    'Personalizzazione completa',
+    'Statistiche in tempo reale',
+    'Sicuro, affidabile e sempre online',
+    'Nessuna app richiesta per scansionare',
     'Condivisione e stampa in PNG, SVG o PDF',
   ],
-  cta: { label: 'Scopri tutti i tipi di QR', to: '/genera' },
+  cta: { label: 'Scopri tutte le soluzioni', to: '/genera' },
+  ctaSecondary: { label: 'Guarda come funziona', to: '#come-funziona' },
+  /* Testo sovrapposto in HTML al cartoncino bianco della foto (vedi
+     `solutions-scene.webp` sotto): niente testo nella foto stessa, così la
+     scritta si traduce senza rigenerare lo scatto. */
+  standeeLabel: 'Scansiona il menu',
+  captionMain: 'Un tavolo da ristorante con un QR Code DenQr in piedi accanto a uno smartphone',
 };
 
 /* ------------------------------------------------------------ 3 passi -- */
