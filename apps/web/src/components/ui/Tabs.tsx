@@ -32,12 +32,7 @@ export function Tabs({
     <div
       role="tablist"
       className={cn(
-        // `min-w-0 max-w-full`: senza, la riga si dimensiona sul contenuto
-        // invece che sul contenitore, e `overflow-x-auto` non serve a niente
-        // perché è la riga stessa a essere più larga della pagina. Con voci
-        // corte non si vedeva; appena le etichette sono cresciute, /genera ha
-        // iniziato a scorrere in orizzontale.
-        'no-scrollbar flex min-w-0 max-w-full gap-2 overflow-x-auto',
+        'no-scrollbar flex gap-2 overflow-x-auto',
         variant === 'underline' && 'gap-6 border-b border-line',
         className,
       )}
@@ -52,7 +47,7 @@ export function Tabs({
             aria-selected={active}
             onClick={() => onChange(item.id)}
             className={cn(
-              'text-label flex shrink-0 items-center gap-2 transition-colors duration-150',
+              'flex shrink-0 items-center gap-2 text-[13px] font-semibold transition-colors duration-150',
               variant === 'pill'
                 ? cn(
                     'rounded-pill px-4 py-2',

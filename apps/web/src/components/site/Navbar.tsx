@@ -73,7 +73,7 @@ export function Navbar() {
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  'text-ui rounded-pill border px-3 py-2 tracking-[0.04em] uppercase transition-colors xl:px-4',
+                  'rounded-pill border px-4 py-2 text-[12.5px] font-semibold tracking-[0.04em] uppercase transition-colors',
                   isActive
                     ? 'border-white/70 text-white'
                     : 'border-transparent text-white/85 hover:text-white',
@@ -89,7 +89,7 @@ export function Navbar() {
         <form
           role="search"
           onSubmit={(e) => e.preventDefault()}
-          className="relative ml-auto hidden w-44 min-w-0 shrink md:block lg:w-52"
+          className="relative ml-auto hidden md:block"
         >
           <label htmlFor="site-search" className="sr-only">
             Cerca nel sito
@@ -100,7 +100,7 @@ export function Navbar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cerca..."
-            className="h-10 w-full rounded-pill bg-white pr-10 pl-4 text-[13px] text-ink placeholder:text-ink-subtle focus:outline-none"
+            className="h-10 w-44 rounded-pill bg-white pr-10 pl-4 text-[13px] text-ink placeholder:text-ink-subtle focus:outline-none lg:w-52"
           />
           <Search
             size={15}
@@ -115,7 +115,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => void esci()}
-                className="text-ui hidden items-center gap-1.5 tracking-[0.04em] text-white/85 uppercase transition-colors hover:text-yellow-500 sm:flex"
+                className="hidden items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-white/85 uppercase transition-colors hover:text-yellow-500 sm:flex"
               >
                 <LogOut size={14} strokeWidth={2.5} aria-hidden />
                 Esci
@@ -136,7 +136,7 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="text-ui hidden tracking-[0.04em] text-white uppercase transition-colors hover:text-yellow-500 sm:block"
+                className="hidden text-[12.5px] font-semibold tracking-[0.04em] text-white uppercase transition-colors hover:text-yellow-500 sm:block"
               >
                 Login
               </Link>
@@ -173,7 +173,7 @@ export function Navbar() {
                 to={link.to}
                 className={({ isActive }) =>
                   cn(
-                    'text-ui border-b border-navy-600 py-3.5 tracking-[0.04em] uppercase',
+                    'border-b border-navy-600 py-3.5 text-[14px] font-semibold tracking-[0.04em] uppercase',
                     isActive ? 'text-yellow-500' : 'text-white',
                   )
                 }
@@ -183,7 +183,7 @@ export function Navbar() {
             ))}
             <Link
               href="/genera"
-              className="text-ui border-b border-navy-600 py-3.5 tracking-[0.04em] text-white uppercase"
+              className="border-b border-navy-600 py-3.5 text-[14px] font-semibold tracking-[0.04em] text-white uppercase"
             >
               Tipi di QR Code
             </Link>

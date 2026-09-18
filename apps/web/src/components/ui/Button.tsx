@@ -29,18 +29,10 @@ const VARIANTS: Record<ButtonVariant, string> = {
   onDark: 'bg-white text-navy-900 hover:bg-canvas',
 };
 
-/* Altezza, spaziatura e corpo del testo. `md` e `lg` sono i bottoni del sito
-   e prendono la misura dei controlli (`text-ui`, 14→15px).
-
-   `sm` resta sulla misura delle etichette (`text-label`, 12→13px): è la
-   taglia dell'applicazione, usata 62 volte fra dashboard e pannello staff
-   dentro tabelle e barre degli strumenti, dove due pixel in più per bottone
-   si sommano fino a far scorrere la riga. Sul sito pubblico compare 4 volte
-   in tutto, quindi il compromesso pesa dove serve. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'text-label h-9 px-4 gap-1.5',
-  md: 'text-ui h-11 px-6 gap-2',
-  lg: 'text-ui h-13 px-8 gap-2.5',
+  sm: 'h-9 px-4 text-[12px] gap-1.5',
+  md: 'h-11 px-6 text-[13px] gap-2',
+  lg: 'h-13 px-8 text-[14px] gap-2.5',
 };
 
 interface BaseProps {
@@ -72,7 +64,7 @@ function baseClasses({
   loading,
 }: BaseProps & { disabled?: boolean }) {
   return cn(
-    'inline-flex items-center justify-center transition-colors duration-150 select-none',
+    'inline-flex items-center justify-center font-bold transition-colors duration-150 select-none',
     uppercase && 'uppercase tracking-[0.04em]',
     rounded === 'pill' ? 'rounded-pill' : 'rounded-input',
     SIZES[size],

@@ -120,10 +120,10 @@ export function Hero({
             </Badge>
           )}
 
-          {/* Stessa scala su tutte le pagine: `text-hero` è l'unico posto
-              dove corpo, interlinea, crenatura e carattere del titolo sono
-              scritti (prima ogni hero se li ridecideva a mano). */}
-          <h1 className="text-hero">
+          {/* Stessa scala su tutte le pagine (prima le pagine tipo usavano
+              `text-display` a 72px e la home 40px: due hero di altezza
+              diversa a parità di struttura). */}
+          <h1 className="text-[31px] leading-[1.06] font-black tracking-[-0.01em] sm:text-[38px] lg:text-[46px]">
             <span className={inlineAccent ? 'text-yellow-500' : 'block'}>
               {title}
             </span>
@@ -139,7 +139,7 @@ export function Hero({
               corti non accorciano l'hero, e nessun testo viene troncato. Il
               minimo vale solo da `lg`, dove le colonne sono affiancate. */}
           {subtitle && (
-            <p className="text-body-lg mt-4 max-w-lg text-white/80 lg:mt-5 lg:min-h-[56px]">
+            <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-white/80 lg:mt-5 lg:min-h-[56px] lg:text-[16px]">
               {subtitle}
             </p>
           )}
