@@ -155,6 +155,19 @@
   animation: qrv-fade-up 0.28s ease-out both;
 }
 
+/* Card che galleggiano attorno al telefono nell'hero della home. Spostamento
+   minimo (6px): deve leggersi come profondità, non come animazione. Sta sotto
+   `motion-safe:` nel markup, quindi a movimento ridotto non parte affatto. */
+@keyframes qrv-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 /* Loader dell'anteprima: cinque barre che si accorciano in sequenza.
    Le barre restano visibili anche a movimento ridotto: è il segnale che
    il codice si sta ridisegnando, non una decorazione. */
