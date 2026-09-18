@@ -199,15 +199,18 @@ export function HomeHero() {
             </div>
           </div>
 
-          {/* Card che galleggiano attorno al telefono. Sotto `sm` ne restano
-              due: quattro su 390px si accavallerebbero sul telefono. */}
+          {/* Card che galleggiano attorno al telefono. Nascoste sotto `sm`:
+              a quella larghezza il telefono stesso è già stretto, e "Crea in
+              pochi secondi"/"Traccia i risultati" finivano sopra il logo e
+              sopra il pulsante "Scansiona" del mockup — un difetto trovato
+              con /impeccable critique, non una scelta. Gli stessi concetti
+              restano comunque a schermo nei bullet di fiducia qui sopra. */}
           {HOME_HERO.cards.map((card, i) => (
             <span
               key={card.label}
               className={cn(
-                'absolute flex items-center gap-2 rounded-card border border-line bg-surface/95 px-3 py-2.5 shadow-raised backdrop-blur-sm',
+                'absolute hidden items-center gap-2 rounded-card border border-line bg-surface/95 px-3 py-2.5 shadow-raised backdrop-blur-sm sm:flex',
                 'motion-safe:animate-[qrv-float_6s_ease-in-out_infinite]',
-                i % 2 === 1 && 'hidden sm:flex',
                 card.position,
               )}
               style={{ animationDelay: `${i * 900}ms` }}

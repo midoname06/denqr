@@ -66,16 +66,22 @@ export function Field({
       {children}
       {(hint || error || counter) && (
         <div className="mt-1.5 flex items-start justify-between gap-3">
+          {/* `ink-muted` (4.76:1), non `ink-subtle` (2.56:1): l'hint è testo
+              da leggere per evitare un errore, non un placeholder decorativo
+              — sotto la soglia ≥4.5:1 del progetto, trovato con
+              `/impeccable critique` proprio su questo hint. `ink-subtle`
+              resta dove serve solo un accenno visivo (placeholder, stato
+              disabilitato). */}
           <p
             className={cn(
               'text-[12px] leading-snug',
-              error ? 'text-red-500' : 'text-ink-subtle',
+              error ? 'text-red-500' : 'text-ink-muted',
             )}
           >
             {error || hint}
           </p>
           {counter && (
-            <span className="shrink-0 text-[12px] text-ink-subtle">
+            <span className="shrink-0 text-[12px] text-ink-muted">
               {counter}
             </span>
           )}

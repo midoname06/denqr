@@ -146,12 +146,14 @@ export function HomePage() {
       </Section>
 
       {/* ---------------------------- Testimonianze -------------------------- */}
-      {/* SEGNAPOSTO: le tre citazioni vengono da `mock/pageContent.ts` e non
-          sono recensioni reali. Vanno sostituite con testimonianze vere e
-          autorizzate prima di considerarle contenuto di produzione. */}
-      <Section title="Cosa dicono i nostri clienti" tone="canvas">
-        <TestimonialGrid items={HOME_TESTIMONIALS} />
-      </Section>
+      {/* Si mostra da sé solo quando `HOME_TESTIMONIALS` contiene citazioni
+          vere e autorizzate — stessa regola di `SocialProof`. Vedi il
+          commento su `HOME_TESTIMONIALS` in `mock/pageContent.ts`. */}
+      {HOME_TESTIMONIALS.length > 0 && (
+        <Section title="Cosa dicono i nostri clienti" tone="canvas">
+          <TestimonialGrid items={HOME_TESTIMONIALS} />
+        </Section>
+      )}
 
       {/* --------------------------- Domande frequenti ----------------------- */}
       <Section title="Domande frequenti" className="pb-12">

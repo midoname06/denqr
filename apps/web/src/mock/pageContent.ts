@@ -871,11 +871,20 @@ export const HOME_WHY = [
   { icon: Smartphone, color: INDIGO, title: 'Compatibili con Tutti i Dispositivi', description: 'Funzionano perfettamente su smartphone, tablet e computer.' },
 ];
 
-export const HOME_TESTIMONIALS = [
-  { quote: 'Piattaforma intuitiva e potentissima. I QR dinamici ci hanno permesso di cambiare campagna senza ristampare nulla.', name: 'Luca B.', role: 'Marketing Manager', rating: 5 },
-  { quote: 'Personalizzazione incredibile e statistiche dettagliate. Consigliato!', name: 'Martina R.', role: 'CEO, Fashion Brand', rating: 5 },
-  { quote: 'Veloce, affidabile e con un supporto clienti eccellente.', name: 'Alessandro P.', role: 'Imprenditore', rating: 5 },
-];
+/**
+ * VUOTO DI PROPOSITO. Le tre citazioni che c'erano prima ("Martina R., CEO,
+ * Fashion Brand"...) non erano recensioni reali: lo diceva già il commento
+ * qui sopra, ma finivano comunque in pagina con nome, ruolo e cinque
+ * stelline come se lo fossero — trovato con `/impeccable critique`.
+ *
+ * Stessa regola di `HOME_CLIENT_LOGOS` in `content/home.ts`: la sezione
+ * "Cosa dicono i nostri clienti" (`HomePage.tsx`) si mostra da sé solo
+ * quando qui dentro ci sono citazioni vere e autorizzate. Finché l'array è
+ * vuoto resta nascosta, invece di riempirla di nuovo con testimonianze
+ * inventate.
+ */
+export const HOME_TESTIMONIALS: { quote: string; name: string; role: string; rating: number }[] =
+  [];
 
 export const HOME_FAQ = [
   { question: 'Cos’è un QR Code dinamico?', answer: 'È un QR Code il cui contenuto può essere modificato in qualsiasi momento senza dover rigenerare o ristampare il codice.' },

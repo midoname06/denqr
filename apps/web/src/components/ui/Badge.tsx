@@ -19,7 +19,7 @@ export type BadgeTone =
 
 const TONES: Record<BadgeTone, string> = {
   neutral: 'bg-canvas text-ink-muted border-line',
-  yellow: 'bg-yellow-100 text-[#8a6205] border-yellow-100',
+  yellow: 'bg-yellow-100 text-yellow-600 border-yellow-100',
   red: 'bg-red-100 text-red-500 border-red-100',
   green: 'bg-green-100 text-[#15803d] border-green-100',
   indigo: 'bg-indigo-100 text-indigo-500 border-indigo-100',

@@ -886,6 +886,19 @@ function SceltaTipoQr({
                   ? 'Modificabile, tracciabile e con statistiche.'
                   : 'Link permanente, senza statistiche.'}
               </span>
+              {/* La corona da sola, subito sotto "Nessuna carta di credito"
+                  nell'hero, lascia il dubbio che serva pagare per procedere
+                  — trovato con `/impeccable critique`. Il 3 riprende lo
+                  stesso fallback già in uso qui sotto per
+                  `LimiteDinamiciDialog` (`quotaDinamici?.limit ?? 3`), non è
+                  un numero nuovo. `green-600`, non `yellow-600`: quest'ultimo
+                  è sotto la soglia di contrasto del progetto su fondo chiaro
+                  (2.4:1 su `yellow-100`, vedi styles/index.css). */}
+              {dinamico && (
+                <span className="mt-1 block text-[11.5px] font-semibold text-green-600">
+                  Gratis fino a 3 QR dinamici, senza carta di credito
+                </span>
+              )}
             </span>
             <span
               className={cn(

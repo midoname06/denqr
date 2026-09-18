@@ -13,7 +13,14 @@
   --color-navy-700: #12293e; /* superfici scure elevate */
   --color-navy-600: #1b374f; /* bordi / divider su scuro */
 
-  --color-yellow-600: #d9950a; /* oro scuro: link e testi gialli su fondo chiaro */
+  /* Oro scuro: link e testi gialli su fondo chiaro. Era #d9950a — 2.36-2.54:1
+     su bianco/canvas/yellow-100, sotto la soglia ≥4.5:1 che il progetto
+     stesso si è dato (PRODUCT.md), trovato con `/impeccable critique` su due
+     istanze rese e confermato sistemico su tutti gli usi del token. Il nuovo
+     valore è lo stesso oro già usato per il testo del badge giallo
+     (`Badge.tsx`, prima come `text-[#8a6205]` a parte): un solo valore invece
+     di due, 5.1-5.5:1 su tutti gli sfondi chiari del sito. */
+  --color-yellow-600: #8a6205;
   --color-yellow-500: #fdb312; /* CTA primaria, heading hero */
   --color-yellow-400: #feb714; /* hover / bottoni pieni */
   --color-yellow-300: #fecb18; /* pill "REGISTRATI" */

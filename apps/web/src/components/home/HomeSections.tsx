@@ -57,7 +57,16 @@ export function QrTypeMenu() {
 
   return (
     <div className="container-site relative z-10 -mt-6 lg:-mt-10">
-      <Card padding="sm" radius="panel" className="shadow-raised">
+      <Card padding="sm" radius="panel" className="relative shadow-raised">
+        {/* Sfumatura sul bordo destro: segnala che ci sono altre voci fuori
+            schermo. Prima non c'era alcun indizio di scroll e su mobile
+            "Musica" restava tagliata a metà etichetta al bordo — trovato con
+            `/impeccable critique`. Innocua quando la riga non scorre (il
+            bordo del Card è già bianco, la sfumatura sparisce nel nulla). */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-1.5 right-1.5 z-10 w-10 rounded-r-input bg-gradient-to-l from-surface to-transparent"
+        />
         <ul className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {voci.map(({ tipo, label }) => (
             <li key={tipo.id} className="min-w-[104px] flex-1">
