@@ -4,6 +4,7 @@ import { ArrowRight, Check, ScanLine } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { LogoMark } from '@/components/site/Logo';
 import { QrPreview } from '@/components/qr/QrPreview';
+import { Reveal } from '@/components/ui/Reveal';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { HOME_HERO } from '@/content/home';
 import { cn } from '@/utils/cn';
@@ -69,16 +70,14 @@ export function HomeHero() {
       />
 
       <div className="container-site relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.06fr_0.94fr] lg:gap-8 lg:pt-16 lg:pb-20">
-        {/* ------------------------- colonna testo -------------------------
-            Animazione solo al caricamento, non allo scroll: il contenuto non
-            dipende mai da un osservatore per essere visibile. */}
-        <div className="animate-fade-up">
+        {/* ------------------------- colonna testo ------------------------- */}
+        <Reveal>
           <p className="inline-flex items-center gap-2 rounded-pill border border-yellow-500/35 bg-yellow-100/70 px-3.5 py-1.5 text-[12px] font-semibold text-[#8a6205]">
             <ScanLine size={14} strokeWidth={2.4} aria-hidden />
             {badge}
           </p>
 
-          <h1 className="display-wide mt-5 text-[34px] leading-[1.06] font-extrabold text-ink sm:text-[44px] lg:text-[56px]">
+          <h1 className="mt-5 text-[34px] leading-[1.08] font-black tracking-[-0.02em] text-ink sm:text-[42px] lg:text-[52px]">
             {titleBefore}{' '}
             <span className="relative inline-block whitespace-nowrap">
               <span className="relative z-10">{titleHighlight}</span>
@@ -124,13 +123,10 @@ export function HomeHero() {
               </li>
             ))}
           </ul>
-        </div>
+        </Reveal>
 
         {/* ------------------------ colonna visuale ------------------------ */}
-        {/* Nessuna comparsa qui: è l'elemento più importante della pagina e
-            non deve dipendere da un'animazione per esistere. Con un ritardo
-            di entrata veniva fotografata vuota nei primi fotogrammi. */}
-        <div className="relative mx-auto w-full max-w-[440px] lg:max-w-[480px]">
+        <Reveal delay={120} className="relative mx-auto w-full max-w-[440px] lg:max-w-[480px]">
           {/* Il telefono viene tagliato in basso e sfumato: a figura intera
               sarebbe alto quasi mille pixel e farebbe esplodere l'hero. */}
           <div className="relative mx-auto h-[420px] w-full max-w-[280px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_74%,transparent_99%)] sm:h-[470px] sm:max-w-[310px] lg:h-[530px] lg:max-w-[340px]">
@@ -216,13 +212,13 @@ export function HomeHero() {
               )}
               style={{ animationDelay: `${i * 900}ms` }}
             >
-              <card.icon size={15} className="shrink-0 text-yellow-700" strokeWidth={2.2} />
+              <card.icon size={15} className="shrink-0 text-yellow-600" strokeWidth={2.2} />
               <span className="text-[12px] font-semibold whitespace-nowrap text-ink">
                 {card.label}
               </span>
             </span>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

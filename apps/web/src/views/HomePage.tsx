@@ -11,7 +11,7 @@ import {
   QrTypeMenu,
   SocialProof,
   SolutionsSection,
-  SpecStrip,
+  StatsBand,
   StepsSection,
 } from '@/components/home/HomeSections';
 import { QrBuilder } from '@/components/qr/QrBuilder';
@@ -103,7 +103,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <SpecStrip />
+      <StatsBand />
 
       {/* Vuota finché non ci sono loghi clienti veri: si nasconde da sola. */}
       <SocialProof />

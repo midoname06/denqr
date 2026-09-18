@@ -69,22 +69,21 @@ export const HOME_QR_MENU: { slug: string; label?: string }[] = [
   { slug: 'musica', label: 'Musica' },
 ];
 
-/* ------------------------------------------------------ Scheda tecnica -- */
+/* --------------------------------------------------------- Statistiche -- */
 
 /**
- * Riga di specifiche. Prima erano quattro numeroni in griglia, cioè il
- * cliché delle landing SaaS: tolti. Ora è una riga sola che si legge come la
- * targhetta tecnica di un prodotto, dove ogni voce è un dato verificabile nel
- * codice (tipi a catalogo, formati di export, prezzo d'ingresso, durata dei
- * QR statici) e non una metrica di business inventata.
+ * Fascia numeri. Sono fatti verificabili nel prodotto (tipi a catalogo,
+ * formati di export, prezzo d'ingresso, durata dei QR statici), NON metriche
+ * di business: non abbiamo dati reali su scansioni, clienti o paesi, e
+ * inventarli sarebbe una dichiarazione falsa in produzione.
  *
- * `value: null` = il dato viene contato a runtime dal registro dei tipi.
+ * `value: null` = il numero viene calcolato a runtime dal registro dei tipi.
  */
-export const HOME_SPECS: { value: string | null; rest: string }[] = [
-  { value: null, rest: 'tipi di QR Code' },
-  { value: 'PNG, SVG, PDF', rest: 'in download' },
-  { value: '0 €', rest: 'per iniziare, senza carta' },
-  { value: 'Nessuna scadenza', rest: 'sui QR statici' },
+export const HOME_STATS: { value: string | null; label: string; hint: string }[] = [
+  { value: null, label: 'Tipi di QR Code', hint: 'Dal sito web al menu digitale' },
+  { value: '3', label: 'Formati di download', hint: 'PNG, SVG e PDF' },
+  { value: '0 €', label: 'Per iniziare', hint: 'Nessuna carta richiesta' },
+  { value: '∞', label: 'Durata dei QR statici', hint: 'Non scadono mai' },
 ];
 
 /* ------------------------------------------------- Loghi clienti (§ 7) -- */
@@ -103,24 +102,19 @@ export const HOME_CLIENT_LOGOS: { name: string; src: string }[] = [];
 
 /* ---------------------------------------------------------- Soluzioni -- */
 
-/**
- * Le voci non sono più spunte generiche ma coppie "cosa fai / cosa ottieni":
- * su una pagina che deve convincere un ristoratore, "Personalizzazione
- * completa" non dice nulla, "il logo del locale dentro al codice" sì.
- */
 export const HOME_SOLUTIONS = {
-  titleBefore: 'Un codice.',
-  titleAccent: 'Tutto quello che ci metti dentro.',
-  lead: 'Il menu sul tavolo, il biglietto da visita, la rete WiFi del negozio, il listino da mandare ai clienti. Stesso generatore, stesso file pronto per la stampa.',
-  rows: [
-    { term: 'Al tavolo', detail: 'Menu digitale che aggiorni senza ristampare il segnaposto' },
-    { term: 'In vetrina', detail: 'Orari, recensioni o listino dietro un codice sul vetro' },
-    { term: 'Sul biglietto', detail: 'Contatti che finiscono in rubrica con una scansione' },
-    { term: 'Sul volantino', detail: 'Destinazione modificabile anche dopo la stampa' },
+  badge: 'Soluzioni per ogni esigenza',
+  titleBefore: 'Un QR Code.',
+  titleAccent: 'Infinite possibilità.',
+  lead: 'Che tu abbia un ristorante, un negozio, uno studio professionale o un progetto personale, DenQr ti dà gli strumenti per comunicare in modo semplice, veloce ed efficace — dal menu al tavolo al biglietto da visita digitale.',
+  bullets: [
+    'QR Code dinamici e statici',
+    'Personalizzazione completa di colori, logo e cornice',
+    'Statistiche delle scansioni in tempo reale',
+    'Sicuro, affidabile e sempre raggiungibile',
+    'Condivisione e stampa in PNG, SVG o PDF',
   ],
   cta: { label: 'Scopri tutti i tipi di QR', to: '/genera' },
-  captionMain: 'Segnaposto e menu con codice DenQr, pronti per il tavolo',
-  captionInset: 'Biglietti da visita stampati con bordi navy e oro',
 };
 
 /* ------------------------------------------------------------ 3 passi -- */
@@ -136,8 +130,6 @@ export const HOME_STEPS = [
     description:
       'Scegli il tipo di QR Code che vuoi creare dal menu — Sito web, vCard, WiFi, File, Pagina link e molti altri — e inserisci i dati o il contenuto da condividere.\n\nScegli Statico per un QR gratuito e permanente, oppure Dinamico per un codice modificabile e tracciabile nel tempo.',
     image: '/steps/step-scegli.webp',
-    width: 682,
-    height: 832,
     blob: 'bg-yellow-100',
   },
   {
@@ -146,8 +138,6 @@ export const HOME_STEPS = [
     description:
       'Rendi il tuo QR Code unico con lo strumento di personalizzazione integrato: scegli pattern, occhi, colori e cornice, e carica il tuo logo.\n\nPuoi anche partire da un template pronto e salvarlo per riutilizzarlo in futuro.',
     image: '/steps/step-personalizza.webp',
-    width: 853,
-    height: 742,
     blob: 'bg-red-100',
   },
   {
@@ -156,8 +146,6 @@ export const HOME_STEPS = [
     description:
       'Guarda l’anteprima dal vivo — quello che vedi è esattamente quello che ottieni — e quando sei soddisfatto scarica il tuo QR Code in PNG, SVG o PDF.\n\nSe è dinamico, arriva anche con una pagina di statistiche per monitorare ogni scansione.',
     image: '/steps/step-scarica.webp',
-    width: 1083,
-    height: 672,
     blob: 'bg-indigo-100',
   },
 ];
@@ -165,9 +153,10 @@ export const HOME_STEPS = [
 /* ---------------------------------------------------------- Analytics -- */
 
 export const HOME_ANALYTICS = {
-  titleBefore: 'Dopo la stampa',
-  titleAccent: 'sai cosa succede.',
-  lead: 'Ogni QR Code dinamico ha la sua pagina di statistiche: quante volte è stato scansionato, in che giorni, da quali città e con quale telefono.',
+  badge: 'Dati in tempo reale',
+  titleBefore: 'Statistiche dettagliate.',
+  titleAccent: 'Decisioni più consapevoli.',
+  lead: 'Ogni QR Code dinamico ha la sua pagina di statistiche: scopri quante volte viene scansionato, da dove e con quale dispositivo, e capisci cosa funziona davvero nelle tue campagne.',
   features: [
     'Andamento delle scansioni giorno per giorno',
     'Filtri per periodo e posizione',
@@ -212,6 +201,7 @@ export const HOME_FEATURES = [
 /* ---------------------------------------------------------- CTA finale -- */
 
 export const HOME_FINAL_CTA = {
+  badge: 'Pronto a iniziare?',
   title: 'Crea oggi il tuo primo QR Code.',
   lead: 'Crea, personalizza, condividi e monitora i tuoi QR Code con DenQr. Si parte gratis, senza carta di credito.',
   ctaPrimary: { label: 'Inizia gratis', to: '/registrati' },
