@@ -1,12 +1,24 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import '@/styles/index.css';
 import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
 import { CookieBanner } from '@/components/site/CookieBanner';
 
-/* Font scaricato in fase di build e servito da noi: chi visita non fa
-   nessuna richiesta a Google, quindi nessun trasferimento di IP a terzi. */
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800', '900'], display: 'swap', variable: '--font-inter' });
+/* Archivo — grottesco nato per la stampa e la segnaletica, che è esattamente
+   l'oggetto fisico di DenQr: un segno stampato su un tavolo o una vetrina che
+   qualcuno deve leggere da lontano. Rispetto a Inter ha un disegno più deciso
+   e meno neutro, e soprattutto porta l'asse `wdth`: i titoli usano la versione
+   allargata e il testo quella normale, quindi il contrasto tipografico arriva
+   da una famiglia sola invece che da due caratteri diversi.
+
+   Scaricato in fase di build e servito da noi: chi visita non fa nessuna
+   richiesta a Google, quindi nessun trasferimento di IP a terzi. */
+const archivo = Archivo({
+  subsets: ['latin'],
+  axes: ['wdth'],
+  display: 'swap',
+  variable: '--font-archivo',
+});
 
 export const metadata: Metadata = {
   title: {
@@ -20,7 +32,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={inter.variable}>
+    <html lang="it" className={archivo.variable}>
       <body>
         <ManutenzioneGate>{children}</ManutenzioneGate>
         <CookieBanner />

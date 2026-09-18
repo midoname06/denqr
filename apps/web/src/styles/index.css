@@ -13,7 +13,14 @@
   --color-navy-700: #12293e; /* superfici scure elevate */
   --color-navy-600: #1b374f; /* bordi / divider su scuro */
 
-  --color-yellow-600: #d9950a; /* oro scuro: link e testi gialli su fondo chiaro */
+  /* Oro leggibile su fondo chiaro. `yellow-600` (#d9950a) sta a 2.56:1 sul
+     bianco: va bene per icone e bordi, non per il testo. Questi due sono i
+     valori da usare quando l'oro è testo:
+       yellow-700  4.05:1  → titoli grandi (≥24px, o ≥18.7px bold): AA large
+       yellow-800  5.40:1  → etichette e testo corrente: AA normale */
+  --color-yellow-800: #8a6205;
+  --color-yellow-700: #a97406;
+  --color-yellow-600: #d9950a; /* oro scuro: icone, bordi, dettagli non testuali */
   --color-yellow-500: #fdb312; /* CTA primaria, heading hero */
   --color-yellow-400: #feb714; /* hover / bottoni pieni */
   --color-yellow-300: #fecb18; /* pill "REGISTRATI" */
@@ -40,7 +47,8 @@
 
   /* ---------- Tipografia ---------- */
   --font-sans:
-    var(--font-inter, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    var(--font-archivo, 'Archivo'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
 
   --text-display: 4.5rem; /* 72px — H1 hero */
   --text-display--line-height: 1.05;
@@ -130,6 +138,28 @@
   text-transform: uppercase;
   color: var(--color-ink);
   text-align: center;
+}
+
+/* Titoli allargati: sfrutta l'asse `wdth` di Archivo invece di aggiungere un
+   secondo carattere. La larghezza fa da contrasto col testo corrente, così la
+   pagina resta a una famiglia sola e i titoli hanno comunque una voce loro.
+   `text-wrap: balance` pareggia le righe dei titoli su due o tre righe. */
+@utility display-wide {
+  font-stretch: 112%;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+/* Etichetta tecnica: piccola, spaziata, larghezza ridotta. Serve per le
+   coppie dato/valore della scheda tecnica, non come occhiello sopra ogni
+   sezione (quello è un vezzo, e infatti non c'è più da nessuna parte). */
+@utility spec-label {
+  font-stretch: 94%;
+  font-size: 11.5px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 600;
 }
 
 /* Nasconde la scrollbar mantenendo lo scroll (chip row mobile). */
