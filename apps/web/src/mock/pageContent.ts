@@ -209,7 +209,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* -------------------------------- YouTube ------------------------------- */
   youtube: {
-    heroTitle: 'QR YOUTUBE',
+    heroTitle: 'QR YouTube',
     heroAccent: 'Genera e condividi',
     heroSubtitle:
       'Trasforma il tuo video o canale YouTube in un QR Code dinamico e tracciabile. Più visualizzazioni, più connessioni.',
@@ -310,7 +310,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ------------------------------- Pinterest ------------------------------ */
   pinterest: {
     heroTitle: 'QR',
-    heroAccent: 'PINTEREST',
+    heroAccent: 'Pinterest',
     heroSubtitle:
       'Trasforma il tuo profilo Pinterest in un QR Code scansionabile e condividi le tue bacheche ovunque, in modo semplice e professionale.',
     heroBullets: [
@@ -350,8 +350,8 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ---------------------------------- SMS --------------------------------- */
   sms: {
     eyebrow: 'QR SMS',
-    heroTitle: 'QR CODE',
-    heroAccent: 'PER SMS',
+    heroTitle: 'QR',
+    heroAccent: 'SMS',
     heroSubtitle:
       'Crea QR code che aprono un SMS precompilato con un messaggio personalizzato e un numero di telefono. Più interazioni, meno barriere.',
     heroVisual: 'phone',
@@ -385,7 +385,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ---------------------------------- Music --------------------------------- */
   musica: {
     heroTitle: 'QR',
-    heroAccent: 'MUSIC',
+    heroAccent: 'Music',
     heroSubtitle:
       'Carica un brano in MP3 o WAV e condividilo con un QR Code — chi scansiona lo ascolta subito, senza cercarlo altrove.',
     heroVisual: 'browser',
@@ -411,7 +411,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ------------------------------- Posizione ------------------------------ */
   posizione: {
     heroTitle: 'QR',
-    heroAccent: 'POSIZIONE',
+    heroAccent: 'Posizione',
     heroSubtitle:
       'Genera un QR Code che apre direttamente una posizione su Google Maps.',
     heroBullets: [
@@ -473,7 +473,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ------------------------------- App Store ------------------------------ */
   'app-store': {
-    heroTitle: 'QR APP STORE',
+    heroTitle: 'QR App Store',
     // Accorciato: la versione lunga mandava il titolo su 3 righe ed era
     // l'unica pagina con l'hero più alto delle altre.
     heroAccent: 'La tua app in un QR.',
@@ -502,7 +502,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ------------------------------- Instagram ------------------------------ */
   instagram: {
     heroTitle: 'QR',
-    heroAccent: 'INSTAGRAM',
+    heroAccent: 'Instagram',
     heroSubtitle:
       'Collega, condividi, fai crescere. Crea un QR Code per il tuo profilo Instagram in pochi secondi e semplifica la connessione con il tuo pubblico.',
     heroVisual: 'phone',
@@ -541,7 +541,7 @@ const CONTENT: Record<string, QrPageContent> = {
   'piu-links': {
     eyebrow: 'Nuovo',
     heroTitle: 'QR',
-    heroAccent: 'PIÙ LINKS',
+    heroAccent: 'Più Links',
     heroSubtitle:
       'Un solo QR Code, infiniti collegamenti. Condividi tutto ciò che conta in un solo scan.',
     heroBullets: [
@@ -575,7 +575,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* -------------------------------- Facebook ------------------------------ */
   facebook: {
     eyebrow: 'QR Code Dinamico',
-    heroTitle: 'Qr',
+    heroTitle: 'QR',
     heroAccent: 'Facebook',
     heroSubtitle:
       'Genera un QR Code personalizzato che porta direttamente alla tua pagina o al tuo profilo Facebook. Ideale per aumentare visibilità, engagement e follower.',
@@ -649,7 +649,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* --------------------------------- Email -------------------------------- */
   email: {
-    heroTitle: 'QR EMAIL',
+    heroTitle: 'QR Email',
     heroAccent: 'Genera il tuo QR Code',
     heroSubtitle:
       'Crea un QR Code per aprire automaticamente una email con destinatario, oggetto e messaggio preimpostati. Semplice, veloce e professionale.',
@@ -741,7 +741,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ------------------------------ X (Twitter) ----------------------------- */
   'x-twitter': {
     heroTitle: 'QR',
-    heroAccent: 'X (TWITTER)',
+    heroAccent: 'X (Twitter)',
     heroSubtitle:
       'Porta chi ti incontra sul tuo profilo X con un solo scan. Niente handle da digitare, niente ricerche: la fotocamera basta.',
     heroVisual: 'phone',
@@ -780,7 +780,7 @@ const CONTENT: Record<string, QrPageContent> = {
   'google-form': {
     eyebrow: 'QR Google Form',
     heroTitle: 'QR',
-    heroAccent: 'GOOGLE FORM',
+    heroAccent: 'Google Form',
     heroSubtitle:
       'Fai aprire il tuo modulo o sondaggio Google con un solo scan. Nessun link lunghissimo da copiare: le risposte arrivano prima.',
     heroBullets: [
