@@ -1,9 +1,9 @@
 'use client';
 
 import { notFound, redirect } from 'next/navigation';
-import { Hero } from '@/components/site/Hero';
-import { HeroArt } from '@/components/site/HeroArt';
-import { hasHeroArt } from '@/components/site/heroArtNames';
+import { RefreshCw, Share2, ShieldCheck, Smartphone, Upload, Zap } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { PageHero } from '@/components/site/PageHero';
 import {
   AnalyticsBand,
   CtaBand,
@@ -19,8 +19,68 @@ import { MultiLinkBuilder } from '@/components/qr/MultiLinkBuilder';
 import { MenuBuilder } from '@/components/qr/MenuBuilder';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { SLUG_ALIASES, getQrType } from '@/mock/qrTypes';
+import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { getPageContent } from '@/mock/pageContent';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D } from '@/mock/analytics';
+
+/**
+ * Foto dell'hero per categoria (`mock/qrTypes.ts`): una per `base`, `social`,
+ * `business`, `media` — non una per tipo, altrimenti sarebbero 26 scatti.
+ * Tutte Higgsfield, sfondo tolto, senza alcun testo inciso (il sito diventerà
+ * multilingua): il QR che si vede nelle foto è un pattern generico stampato
+ * su carta, non testo, e non ha nulla a che fare col vero payload del tipo.
+ */
+const HERO_BY_CATEGORY: Record<
+  QrTypeDefinition['category'],
+  {
+    src: string;
+    w: number;
+    h: number;
+    alt: string;
+    cards: { icon: LucideIcon; label: string; position: string }[];
+  }
+> = {
+  base: {
+    src: '/page-hero/base.webp',
+    w: 900,
+    h: 843,
+    alt: 'Una mano scansiona con lo smartphone un QR Code stampato su un cartoncino da tavolo',
+    cards: [
+      { icon: Zap, label: 'Scansione istantanea', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Smartphone, label: 'Nessuna app richiesta', position: 'bottom-[10%] -right-2 lg:-right-8' },
+    ],
+  },
+  social: {
+    src: '/page-hero/social.webp',
+    w: 900,
+    h: 1486,
+    alt: 'Una persona scansiona con lo smartphone un QR Code su un cartellone',
+    cards: [
+      { icon: Share2, label: 'Condividi ovunque', position: 'top-[8%] -left-4 lg:-left-10' },
+      { icon: Smartphone, label: 'Funziona su ogni telefono', position: 'bottom-[14%] -right-2 lg:-right-8' },
+    ],
+  },
+  business: {
+    src: '/page-hero/business.webp',
+    w: 900,
+    h: 1125,
+    alt: 'Due professionisti si stringono la mano scambiandosi un biglietto con un QR Code',
+    cards: [
+      { icon: RefreshCw, label: 'Sempre aggiornabile', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Condividi in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  media: {
+    src: '/page-hero/media.webp',
+    w: 900,
+    h: 944,
+    alt: 'Una mano scansiona con lo smartphone un QR Code stampato su un documento',
+    cards: [
+      { icon: Upload, label: 'Carica in sicurezza', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: ShieldCheck, label: 'Sempre sotto controllo', position: 'bottom-[10%] -right-2 lg:-right-8' },
+    ],
+  },
+};
 
 /**
  * QrTypePage — template unico delle pagine "/genera/:slug".
@@ -42,46 +102,28 @@ export function QrTypePage({ slug }: { slug: string }) {
 
   if (!type || !content) notFound();
 
-  /* Illustrazione originale del mockup; i tipi non presenti nella cartella
-     usano quella del generatore, senza introdurre nuova grafica. */
-  const artName = hasHeroArt(type.slug) ? type.slug : 'generatore';
-
-  /* Ritocco per singola illustrazione: app-store è l'unica verticale e
-     stretta (un solo telefono), quindi appoggiata sul fondo come le altre
-     risultava troppo bassa. Il margine la solleva restando entro il limite
-     che tiene l'hero a 526px come ogni altra pagina. */
-  const ART_TWEAK: Record<string, string> = { 'app-store': 'lg:mb-10' };
+  const hero = HERO_BY_CATEGORY[type.category];
 
   return (
     <>
-      {/* Hero identico in ogni pagina (stessa altezza della home): cambiano
-          solo titolo, testo e illustrazione. Eyebrow e bullets non sono più
-          nell'hero — il primo ripeteva il titolo, i secondi sono già la
-          griglia "Perché usare…" poco più sotto — ed erano gli unici blocchi
-          che rendevano alcuni hero più alti di altri. */}
-      <Hero
+      {/* Hero fotografica, stessa taglia di quella della home: cambiano solo
+          testo (per tipo, da `pageContent.ts`) e foto (per categoria — 26
+          scatti diversi non erano gestibili, quattro sì). */}
+      <PageHero
         breadcrumb={[
           { label: 'Home', to: '/' },
           { label: `QR ${type.name}` },
         ]}
+        badge={`QR ${type.name}`}
         title={content.heroTitle}
         titleAccent={content.heroAccent}
-        inlineAccent={content.heroInline ?? content.heroTitle.length <= 3}
-        subtitle={content.heroSubtitle}
-        cta={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
-        showSocials={content.showSocials}
-        compact
-        visualBleed="tight"
-        visual={
-          <div className="relative max-w-[380px]">
-            <HeroArt
-              name={artName}
-              size="md"
-              alt={`Anteprima di un QR Code ${type.name} su smartphone`}
-              className={ART_TWEAK[artName]}
-            />
-          </div>
-        }
+        lead={content.heroSubtitle}
+        ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
+        photoSrc={hero.src}
+        photoW={hero.w}
+        photoH={hero.h}
+        photoAlt={hero.alt}
+        cards={hero.cards}
       />
 
       {/* Presente e fissa (sticky) in ogni pagina tipo, non solo dove

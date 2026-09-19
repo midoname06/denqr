@@ -1,9 +1,8 @@
 'use client';
 
-import { BarChart3, QrCode, ScanLine, Users } from 'lucide-react';
-import { Hero } from '@/components/site/Hero';
+import { BarChart3, Heart, QrCode, ScanLine, Users } from 'lucide-react';
+import { PageHero } from '@/components/site/PageHero';
 import { CtaBand, FeatureGrid, Section, StatBand } from '@/components/site/Sections';
-import { HeroArt } from '@/components/site/HeroArt';
 import { Card } from '@/components/ui/Card';
 import { ABOUT_VALUES } from '@/mock/pageContent';
 import { HOMEPAGE_STATS } from '@/mock/analytics';
@@ -20,22 +19,21 @@ const TIMELINE = [
 export function ChiSiamoPage() {
   return (
     <>
-      <Hero
+      <PageHero
         breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Chi siamo' }]}
-        title="CHI SIAMO"
-        titleAccent="LA SQUADRA DIETRO DenQr"
-        subtitle="Siamo un team italiano che costruisce strumenti semplici per collegare il mondo fisico a quello digitale."
-        cta={{ label: 'Contattaci', to: '/contatti' }}
-        compact
-        visual={
-          <div className="relative max-w-[380px]">
-            <HeroArt
-              name="chi-siamo"
-              size="md"
-              alt="Una mano tiene uno smartphone con un QR Code DenQr"
-            />
-          </div>
-        }
+        badge="Chi siamo"
+        title="La squadra dietro"
+        titleAccent="DenQr"
+        lead="Siamo un team italiano che costruisce strumenti semplici per collegare il mondo fisico a quello digitale."
+        ctaPrimary={{ label: 'Contattaci', to: '/contatti' }}
+        photoSrc="/page-hero/chisiamo.webp"
+        photoW={900}
+        photoH={944}
+        photoAlt="Tre persone del team collaborano davanti a un laptop"
+        cards={[
+          { icon: Users, label: 'Un team italiano', position: 'top-[6%] -left-4 lg:-left-10' },
+          { icon: Heart, label: 'Prodotti fatti con cura', position: 'bottom-[10%] -right-2 lg:-right-8' },
+        ]}
       />
 
       <Section title="I nostri numeri">

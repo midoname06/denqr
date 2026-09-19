@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, Minus, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, CreditCard, Minus, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { Hero } from '@/components/site/Hero';
+import { PageHero } from '@/components/site/PageHero';
 import { CtaBand, Section } from '@/components/site/Sections';
-import { HeroArt } from '@/components/site/HeroArt';
 import { Accordion } from '@/components/ui/Accordion';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { Alert } from '@/components/ui/Alert';
@@ -123,14 +122,21 @@ export function PrezziPage() {
 
   return (
     <>
-      <Hero
+      <PageHero
         breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Prezzi' }]}
-        title="PREZZI"
-        titleAccent="SEMPLICI E CHIARI"
-        subtitle="Inizia gratis, passa a un piano quando ti serve tracciare di più. Disdici quando vuoi."
-        cta={{ label: 'Inizia gratuitamente', to: '/registrati' }}
-        compact
-        visual={<HeroArt name="personalizza" size="md" alt="Pannello di personalizzazione di un QR Code" />}
+        badge="Prezzi"
+        title="Prezzi semplici"
+        titleAccent="e chiari"
+        lead="Inizia gratis, passa a un piano quando ti serve tracciare di più. Disdici quando vuoi."
+        ctaPrimary={{ label: 'Inizia gratuitamente', to: '/registrati' }}
+        photoSrc="/page-hero/prezzi.webp"
+        photoW={900}
+        photoH={1094}
+        photoAlt="Una persona sorridente mostra una card con un segno di spunta"
+        cards={[
+          { icon: CreditCard, label: 'Nessuna carta richiesta', position: 'top-[6%] -left-4 lg:-left-10' },
+          { icon: Check, label: 'Disdici quando vuoi', position: 'bottom-[10%] -right-2 lg:-right-8' },
+        ]}
       />
 
       <Section>

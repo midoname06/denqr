@@ -1,9 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowRight, BarChart3, Palette, RefreshCw, Search } from 'lucide-react';
-import { Hero } from '@/components/site/Hero';
-import { HeroArt } from '@/components/site/HeroArt';
+import { ArrowRight, BarChart3, Grid2x2, Palette, RefreshCw, Search, Sparkles } from 'lucide-react';
+import { PageHero } from '@/components/site/PageHero';
 import { CtaBand, Section, TypeCardGrid } from '@/components/site/Sections';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { Card } from '@/components/ui/Card';
@@ -50,22 +49,21 @@ export function GeneraIndexPage() {
 
   return (
     <>
-      <Hero
+      <PageHero
         breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Genera QR Code' }]}
-        title="GENERA"
-        titleAccent="IL TUO QR CODE"
-        subtitle="Scegli il tipo di contenuto, personalizza il tuo QR Code e rendilo unico. Dinamico, tracciabile e sempre aggiornabile."
-        cta={{ label: 'Inizia ora', to: '#tipi' }}
-        compact
-        visual={
-          <div className="relative max-w-[380px]">
-            <HeroArt
-              name="genera"
-              size="md"
-              alt="Una mano tiene uno smartphone che mostra un QR Code"
-            />
-          </div>
-        }
+        badge="Genera QR Code"
+        title="Genera"
+        titleAccent="il tuo QR Code"
+        lead="Scegli il tipo di contenuto, personalizza il tuo QR Code e rendilo unico. Dinamico, tracciabile e sempre aggiornabile."
+        ctaPrimary={{ label: 'Inizia ora', to: '#tipi' }}
+        photoSrc="/page-hero/generaindice.webp"
+        photoW={900}
+        photoH={1163}
+        photoAlt="Una mano tiene uno smartphone sopra un ventaglio di schede colorate"
+        cards={[
+          { icon: Grid2x2, label: 'Oltre 20 soluzioni', position: 'top-[6%] -left-4 lg:-left-10' },
+          { icon: Sparkles, label: 'Un tipo per ogni idea', position: 'bottom-[10%] -right-2 lg:-right-8' },
+        ]}
       />
 
       <div className="container-site relative z-10 -mt-8">

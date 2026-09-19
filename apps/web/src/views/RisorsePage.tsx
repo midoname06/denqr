@@ -1,8 +1,8 @@
 'use client';
 
-import { Hero } from '@/components/site/Hero';
+import { BookOpen, Lightbulb } from 'lucide-react';
+import { PageHero } from '@/components/site/PageHero';
 import { CtaBand, FeatureGrid, Section } from '@/components/site/Sections';
-import { HeroArt } from '@/components/site/HeroArt';
 import { Accordion } from '@/components/ui/Accordion';
 import { HOME_FAQ, RESOURCE_ITEMS } from '@/mock/pageContent';
 
@@ -10,20 +10,21 @@ import { HOME_FAQ, RESOURCE_ITEMS } from '@/mock/pageContent';
 export function RisorsePage() {
   return (
     <>
-      <Hero
+      <PageHero
         breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Risorse' }]}
-        title="RISORSE"
-        titleAccent="GUIDE, CASI D’USO E FAQ"
-        subtitle="Tutto quello che serve per creare QR Code che funzionano davvero, dalla stampa alla misurazione."
-        cta={{ label: 'Vai alle FAQ', to: '#faq' }}
-        compact
-        visual={
-          <HeroArt
-            name="immagine"
-            size="md"
-            alt="Un QR Code generato da un'immagine"
-          />
-        }
+        badge="Risorse"
+        title="Guide, casi d’uso"
+        titleAccent="e domande frequenti"
+        lead="Tutto quello che serve per creare QR Code che funzionano davvero, dalla stampa alla misurazione."
+        ctaPrimary={{ label: 'Vai alle FAQ', to: '#faq' }}
+        photoSrc="/page-hero/risorse.webp"
+        photoW={900}
+        photoH={1125}
+        photoAlt="Una persona legge attentamente da un tablet"
+        cards={[
+          { icon: BookOpen, label: 'Guide passo passo', position: 'top-[8%] -left-4 lg:-left-10' },
+          { icon: Lightbulb, label: 'Risposte rapide', position: 'bottom-[12%] -right-2 lg:-right-8' },
+        ]}
       />
 
       <Section title="Esplora le risorse">
