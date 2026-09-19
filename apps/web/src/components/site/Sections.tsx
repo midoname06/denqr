@@ -359,7 +359,9 @@ export function CtaBand({
 
 /**
  * Riga di chip dei tipi di QR in cima ai builder.
- * Attivo = riquadro indigo pieno con icona bianca (come nei mockup).
+ * Attivo = riquadro indigo pieno con icona bianca (come nei mockup). Icona
+ * su tinta del colore proprietario del tipo, stessa resa di `QrTypeMenu`
+ * nella home: le due righe dei tipi ora si assomigliano ovunque nel sito.
  */
 export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
   const [aperto, setAperto] = useState(false);
@@ -378,7 +380,17 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
     // scroll: solo in cima alla pagina, come richiesto — non deve seguire
     // l'utente mentre legge il resto della pagina.
     <div className="container-site relative z-10 -mt-8">
-      <Card padding="sm" className="overflow-hidden">
+      <Card padding="sm" className="relative overflow-hidden">
+        {/* Sfumatura sul bordo destro invece di un "Altro" sticky: da chiuso
+            quello restava incollato al bordo e finiva sopra l'ultimo tipo
+            visibile, tipo attivo compreso, quando la riga non ci stava tutta
+            su schermi stretti. Stesso indizio di scroll di `QrTypeMenu`. */}
+        {!aperto && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-1.5 right-1.5 z-10 w-10 rounded-r-input bg-gradient-to-l from-surface to-transparent"
+          />
+        )}
         <ul
           className={cn(
             'gap-1.5',
@@ -400,12 +412,13 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
                       : 'text-ink hover:bg-canvas',
                   )}
                 >
-                  <t.icon
-                    size={20}
-                    strokeWidth={1.9}
-                    color={active ? '#ffffff' : t.color}
+                  <span
+                    className="flex size-9 items-center justify-center rounded-input"
+                    style={active ? undefined : { backgroundColor: `${t.color}1F` }}
                     aria-hidden
-                  />
+                  >
+                    <t.icon size={18} strokeWidth={1.9} color={active ? '#ffffff' : t.color} />
+                  </span>
                   <span className="text-[11.5px] font-medium whitespace-nowrap">
                     {t.chipLabel}
                   </span>
@@ -414,15 +427,9 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
             );
           })}
 
-          {/* Ultima casella della lista, come nel riferimento. Da chiuso resta
-              agganciata a destra (sticky) su fondo pieno, così è raggiungibile
-              anche quando la riga è scorsa di lato. */}
-          <li
-            className={cn(
-              'shrink-0',
-              aperto ? undefined : 'sticky right-0 w-[92px] bg-white pl-1.5',
-            )}
-          >
+          {/* Ultima casella della lista, come nel riferimento: un tipo in
+              più, raggiungibile scorrendo come tutti gli altri. */}
+          <li className={aperto ? undefined : 'min-w-[92px] flex-1'}>
             <button
               type="button"
               aria-expanded={aperto}
@@ -430,11 +437,16 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
               onClick={() => setAperto((v) => !v)}
               className="flex h-[76px] w-full flex-col items-center justify-center gap-2 rounded-input bg-canvas px-2 text-center text-ink transition-colors hover:bg-indigo-100"
             >
-              {aperto ? (
-                <Minus size={20} strokeWidth={1.9} className="text-indigo-500" aria-hidden />
-              ) : (
-                <Plus size={20} strokeWidth={1.9} className="text-indigo-500" aria-hidden />
-              )}
+              <span
+                className="flex size-9 items-center justify-center rounded-input bg-indigo-100"
+                aria-hidden
+              >
+                {aperto ? (
+                  <Minus size={18} strokeWidth={1.9} className="text-indigo-500" />
+                ) : (
+                  <Plus size={18} strokeWidth={1.9} className="text-indigo-500" />
+                )}
+              </span>
               <span className="text-[11.5px] font-medium whitespace-nowrap">
                 {aperto ? 'Meno' : 'Altro'}
               </span>
