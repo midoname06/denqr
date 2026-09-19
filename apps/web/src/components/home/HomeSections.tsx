@@ -243,7 +243,7 @@ const STANDEE = {
 
 export function SolutionsSection() {
   return (
-    <section id="soluzioni" className="scroll-mt-24 py-14 lg:py-20">
+    <section id="soluzioni" className="scroll-mt-24 py-12 lg:py-16">
       <div className="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <Eyebrow>{HOME_SOLUTIONS.badge}</Eyebrow>
@@ -423,7 +423,7 @@ export function SolutionsSection() {
  */
 export function StepsSection() {
   return (
-    <section id="come-funziona" className="scroll-mt-24 bg-canvas py-14 lg:py-20">
+    <section id="come-funziona" className="scroll-mt-24 bg-canvas py-12 lg:py-16">
       <div className="container-site">
         <h2 className="section-title">{HOME_STEPS_TITLE}</h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-[14px] text-ink-muted">
@@ -490,7 +490,7 @@ export function StepsSection() {
  */
 export function AnalyticsSection() {
   return (
-    <section className="py-14 lg:py-20">
+    <section className="py-12 lg:py-16">
       <div className="container-site grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
         <Reveal className="order-2 lg:order-1">
           <Card radius="panel" padding="none" className="overflow-hidden shadow-pop">
@@ -601,7 +601,7 @@ export function AnalyticsSection() {
 
 export function FeatureCards() {
   return (
-    <section className="bg-canvas py-14 lg:py-18">
+    <section className="bg-canvas py-12 lg:py-16">
       <ul className="container-site grid gap-5 md:grid-cols-3">
         {HOME_FEATURES.map((f, i) => (
           <Reveal as="li" key={f.title} delay={i * 80}>
@@ -653,7 +653,7 @@ const ALL_TYPES_GRID = HOME_ALL_TYPES_GRID.map((slug) => QR_TYPES_BY_SLUG.get(sl
  */
 export function AllTypesSection() {
   return (
-    <section id="tutti-i-tipi" className="scroll-mt-24 py-14 lg:py-20">
+    <section id="tutti-i-tipi" className="scroll-mt-24 py-12 lg:py-16">
       <div className="container-site relative">
         <span
           aria-hidden
