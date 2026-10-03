@@ -219,7 +219,7 @@ export function RegistratiPage() {
                 <div className="flex items-center gap-[3cqw] pt-[7cqw]">
                   <LogoMark size={16} className="w-[11cqw]" />
                   <span className="text-[9cqw] leading-none font-extrabold tracking-[-0.01em] text-white">
-                    Den<span className="text-yellow-600">Qr</span>
+                    Den<span className="text-yellow-500">Qr</span>
                   </span>
                 </div>
                 <div className="mt-[8cqw] w-[76%]">

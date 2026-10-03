@@ -23,9 +23,10 @@ const NAV_LINKS = [
 ];
 
 /**
- * Navbar — barra navy alta 76px dei mockup:
- * logo · link MAIUSCOLI (attivo = pill con bordo bianco) · ricerca ·
- * LOGIN · pill gialla REGISTRATI. Sotto `lg` diventa un drawer.
+ * Navbar — barra bianca del design system (`nav-bar`): logo · link in
+ * 14px semibold (attivo = pill sabbia) · ricerca · Accedi · pill lime
+ * Registrati. Sta sopra l'hero sabbia: il contrasto bianco/sabbia fa da
+ * bordo. Sotto `lg` diventa un drawer.
  */
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -61,9 +62,9 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-90 bg-navy-900">
+    <header className="sticky top-0 z-90 border-b border-line bg-surface">
       <div className="container-site flex h-nav items-center gap-4">
-        <Logo />
+        <Logo tone="light" />
 
         {/* Navigazione desktop */}
         <nav aria-label="Principale" className="ml-6 hidden items-center gap-1 lg:flex">
@@ -73,10 +74,8 @@ export function Navbar() {
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  'rounded-pill border px-4 py-2 text-[12.5px] font-semibold tracking-[0.04em] uppercase transition-colors',
-                  isActive
-                    ? 'border-white/70 text-white'
-                    : 'border-transparent text-white/85 hover:text-white',
+                  'rounded-pill px-4 py-2 text-[14px] font-semibold transition-colors',
+                  isActive ? 'bg-canvas-soft text-ink' : 'text-ink hover:bg-canvas-soft',
                 )
               }
             >
@@ -100,7 +99,7 @@ export function Navbar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cerca..."
-            className="h-10 w-44 rounded-pill bg-white pr-10 pl-4 text-[13px] text-ink placeholder:text-ink-subtle focus:outline-none lg:w-52"
+            className="h-10 w-44 rounded-pill bg-canvas-soft pr-10 pl-4 text-[13.5px] text-ink placeholder:text-ink-subtle focus:bg-surface focus:outline-2 focus:outline-ink lg:w-52"
           />
           <Search
             size={15}
@@ -115,7 +114,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => void esci()}
-                className="hidden items-center gap-1.5 text-[12.5px] font-semibold tracking-[0.04em] text-white/85 uppercase transition-colors hover:text-yellow-500 sm:flex"
+                className="hidden items-center gap-1.5 rounded-pill px-3 py-2 text-[14px] font-semibold text-ink transition-colors hover:bg-canvas-soft sm:flex"
               >
                 <LogOut size={14} strokeWidth={2.5} aria-hidden />
                 Esci
@@ -136,9 +135,9 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="hidden text-[12.5px] font-semibold tracking-[0.04em] text-white uppercase transition-colors hover:text-yellow-500 sm:block"
+                className="hidden rounded-pill px-3 py-2 text-[14px] font-semibold text-ink transition-colors hover:bg-canvas-soft sm:block"
               >
-                Login
+                Accedi
               </Link>
               <ButtonLink
                 to="/registrati"
@@ -153,7 +152,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="p-1.5 text-white lg:hidden"
+            className="p-1.5 text-ink lg:hidden"
             aria-label={mobileOpen ? 'Chiudi menu' : 'Apri menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
@@ -165,7 +164,7 @@ export function Navbar() {
 
       {/* Drawer mobile */}
       {mobileOpen && (
-        <div className="animate-fade-up border-t border-navy-600 bg-navy-900 lg:hidden">
+        <div className="animate-fade-up border-t border-line bg-surface lg:hidden">
           <nav aria-label="Mobile" className="container-site flex flex-col py-4">
             {NAV_LINKS.map((link) => (
               <NavLink
@@ -173,8 +172,8 @@ export function Navbar() {
                 to={link.to}
                 className={({ isActive }) =>
                   cn(
-                    'border-b border-navy-600 py-3.5 text-[14px] font-semibold tracking-[0.04em] uppercase',
-                    isActive ? 'text-yellow-500' : 'text-white',
+                    'border-b border-line py-3.5 text-[15px] font-semibold',
+                    isActive ? 'text-ink-deep' : 'text-ink',
                   )
                 }
               >
@@ -183,7 +182,7 @@ export function Navbar() {
             ))}
             <Link
               href="/genera"
-              className="border-b border-navy-600 py-3.5 text-[14px] font-semibold tracking-[0.04em] text-white uppercase"
+              className="border-b border-line py-3.5 text-[15px] font-semibold text-ink"
             >
               Tipi di QR Code
             </Link>
@@ -194,7 +193,7 @@ export function Navbar() {
                 </ButtonLink>
                 <ButtonLink
                   to="/"
-                  variant="onDark"
+                  variant="outline"
                   size="md"
                   fullWidth
                   iconLeft={<LogOut size={15} strokeWidth={2.5} />}
@@ -208,8 +207,8 @@ export function Navbar() {
               </div>
             ) : (
               <div className="mt-5 flex gap-3">
-                <ButtonLink to="/login" variant="onDark" size="md" fullWidth>
-                  Login
+                <ButtonLink to="/login" variant="outline" size="md" fullWidth>
+                  Accedi
                 </ButtonLink>
                 <ButtonLink to="/registrati" variant="primary" size="md" fullWidth>
                   Registrati

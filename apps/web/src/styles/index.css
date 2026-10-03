@@ -29,6 +29,7 @@
   --color-yellow-500: #9fe870; /* CTA primaria, accenti su fondo scuro */
   --color-yellow-400: #8fdc5c; /* hover dei pieni */
   --color-yellow-300: #b5ef8f;
+  --color-yellow-200: #cdffad; /* primary-active: hover dei pieni lime (design system) */
   --color-yellow-100: #e2f6d5; /* tinta soft (primary-pale) */
 
   --color-red-500: #d03238; /* blob, accenti, icone; negative del design system, passa 4.5:1 su bianco */
@@ -147,13 +148,40 @@
   }
 }
 
-/* Titolo di sezione ricorrente: maiuscolo, bold, centrato. */
-@utility section-title {
-  font-size: var(--text-section);
-  line-height: var(--text-section--line-height);
-  letter-spacing: var(--text-section--letter-spacing);
-  font-weight: 700;
+/* Titoli in stile Wise: maiuscoli, pesantissimi, interlinea sotto 1.
+   Manrope 800 al posto di Wise Sans 900 (proprietario). Le misure sono
+   `clamp()` così le parole italiane lunghe ("POSSIBILITÀ", "DETTAGLIATE")
+   restano dentro i 343px di un telefono senza andare a capo a metà. */
+@utility text-display-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 1.1rem + 6.8vw, 7.25rem); /* 44px → 116px */
+  line-height: 0.88;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
+  text-wrap: balance;
+}
+
+@utility text-display-section {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.125rem, 1.25rem + 3.4vw, 4.25rem); /* 34px → 68px */
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Titolo di sezione ricorrente (componente `Section`): stessa voce dei
+   titoli display, centrato. Prima era un'etichetta da 20px. */
+@utility section-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); /* 32px → 56px */
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
   color: var(--color-ink);
   text-align: center;
 }

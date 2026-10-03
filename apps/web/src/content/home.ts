@@ -40,13 +40,11 @@ export interface HomeFloatingCard {
 }
 
 export const HOME_HERO = {
-  badge: 'Il modo più intelligente di usare i QR Code',
-  /* Il titolo è spezzato perché una parte va evidenziata: il markup della
-     sottolineatura gialla vive nel componente, il testo resta qui. */
-  titleBefore: 'Crea connessioni',
-  titleHighlight: 'più forti',
-  titleAfter: 'con i QR Code.',
-  lead: 'Genera, personalizza e gestisci QR Code dinamici e statici. Traccia ogni scansione e trasforma ogni interazione in un risultato misurabile.',
+  /* Titolo alla Wise: corto, enorme, maiuscolo (il maiuscolo lo fa il CSS,
+     il testo resta in minuscolo per le traduzioni). Dice la cosa che un QR
+     stampato normalmente non può fare: cambiare dopo la stampa. */
+  title: 'QR Code che cambiano con te.',
+  lead: 'Crea QR Code statici e dinamici in pochi secondi, cambia la destinazione anche dopo la stampa e scopri chi li scansiona.',
   ctaPrimary: { label: 'Crea il tuo QR Code', to: '#builder' },
   ctaSecondary: { label: 'Scopri come funziona', to: '#come-funziona' },
   trust: ['Nessuna carta di credito', 'Pronto in pochi secondi', 'Facile da gestire'],
@@ -131,7 +129,7 @@ export const HOME_CLIENT_LOGOS: { name: string; src: string }[] = [];
 export const HOME_SOLUTIONS = {
   badge: 'Soluzioni per ogni esigenza',
   titleBefore: 'Un QR Code.',
-  titleAccent: 'Infinite possibilità.',
+  titleAccent: 'Infiniti usi.',
   lead: 'Che tu abbia un ristorante, un negozio, uno studio professionale o un progetto personale, DenQr ti dà gli strumenti per comunicare in modo semplice, veloce ed efficace — dal menu al tavolo al biglietto da visita digitale.',
   useCases: [
     { icon: UtensilsCrossed, color: '#22C55E', label: 'Ristoranti', hint: 'Menu digitale' },
@@ -158,9 +156,9 @@ export const HOME_SOLUTIONS = {
 
 /* ------------------------------------------------------------ 3 passi -- */
 
-export const HOME_STEPS_TITLE = 'Come creare un QR Code gratuito';
+export const HOME_STEPS_TITLE = 'Tre passi, zero fatica';
 export const HOME_STEPS_SUBTITLE =
-  'Usa il nostro generatore per creare QR Code brandizzati in pochi secondi.';
+  'Dal tipo di contenuto al file pronto da stampare: crei un QR Code con il tuo marchio in pochi secondi, gratis.';
 
 export const HOME_STEPS = [
   {
@@ -177,7 +175,7 @@ export const HOME_STEPS = [
     description:
       'Rendi il tuo QR Code unico con lo strumento di personalizzazione integrato: scegli pattern, occhi, colori e cornice, e carica il tuo logo.\n\nPuoi anche partire da un template pronto e salvarlo per riutilizzarlo in futuro.',
     image: '/steps/step-personalizza.webp',
-    blob: 'bg-red-100',
+    blob: 'bg-yellow-100',
   },
   {
     label: 'Step 3',
@@ -185,7 +183,7 @@ export const HOME_STEPS = [
     description:
       'Guarda l’anteprima dal vivo — quello che vedi è esattamente quello che ottieni — e quando sei soddisfatto scarica il tuo QR Code in PNG, SVG o PDF.\n\nSe è dinamico, arriva anche con una pagina di statistiche per monitorare ogni scansione.',
     image: '/steps/step-scarica.webp',
-    blob: 'bg-indigo-100',
+    blob: 'bg-yellow-100',
   },
 ];
 
@@ -193,8 +191,8 @@ export const HOME_STEPS = [
 
 export const HOME_ANALYTICS = {
   badge: 'Dati in tempo reale',
-  titleBefore: 'Statistiche dettagliate.',
-  titleAccent: 'Decisioni più consapevoli.',
+  titleBefore: 'Ogni scansione,',
+  titleAccent: 'in chiaro.',
   lead: 'Ogni QR Code dinamico ha la sua pagina di statistiche: scopri quante volte viene scansionato, da dove e con quale dispositivo, e capisci cosa funziona davvero nelle tue campagne.',
   features: [
     'Andamento delle scansioni giorno per giorno',
@@ -263,8 +261,8 @@ export const HOME_ALL_TYPES_GRID = [
 
 export const HOME_ALL_TYPES = {
   badge: 'Il catalogo completo',
-  titleBefore: 'Tutti i tipi di',
-  titleAccent: 'QR Code',
+  titleBefore: 'Un QR per',
+  titleAccent: 'ogni cosa.',
   lead: 'Scegli il tipo più adatto al tuo progetto e inizia subito. Crea, personalizza e condividi in pochi click.',
   /** Sotto al numero di tipi attivi (calcolato a runtime, vedi il componente). */
   miniCardLabel: 'Un unico strumento',

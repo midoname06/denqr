@@ -53,50 +53,20 @@ const SCREEN = {
 const HERO_QR_PAYLOAD = 'https://denqr.com';
 
 export function HomeHero() {
-  const { badge, titleBefore, titleHighlight, titleAfter, lead } = HOME_HERO;
+  const { title, lead } = HOME_HERO;
 
   return (
     <section className="relative overflow-hidden bg-canvas-soft">
-      {/* Aloni di marca dietro il contenuto: sostituiscono il fondo che è
-          stato tolto dalla foto, così il colore lo decide il tema e non lo
-          scatto (e resta giusto anche rigenerando l'immagine). */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-32 right-[8%] size-[520px] rounded-full bg-yellow-500/12 blur-3xl"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 left-[-10%] size-[460px] rounded-full bg-indigo-500/8 blur-3xl"
-      />
-
-      <div className="container-site relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.06fr_0.94fr] lg:gap-8 lg:pt-16 lg:pb-20">
+      <div className="container-site relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pt-20 lg:pb-24">
         {/* ------------------------- colonna testo ------------------------- */}
         <Reveal>
-          <p className="inline-flex items-center gap-2 rounded-pill border border-yellow-500/35 bg-yellow-100/70 px-3.5 py-1.5 text-[12px] font-semibold text-[#8a6205]">
-            <ScanLine size={14} strokeWidth={2.4} aria-hidden />
-            {badge}
-          </p>
+          <h1 className="text-display-hero text-ink">{title}</h1>
 
-          <h1 className="mt-5 text-[34px] leading-[1.08] font-black tracking-[-0.02em] text-ink sm:text-[42px] lg:text-[52px]">
-            {titleBefore}{' '}
-            <span className="relative inline-block whitespace-nowrap">
-              <span className="relative z-10">{titleHighlight}</span>
-              {/* Evidenziatore: il giallo di marca non ha contrasto sufficiente
-                  per il testo su bianco, quindi resta sotto e il testo navy
-                  sopra — leggibile e comunque riconoscibile come DenQr. */}
-              <span
-                aria-hidden
-                className="absolute inset-x-[-0.08em] bottom-[0.06em] h-[0.34em] -rotate-[0.8deg] rounded-pill bg-yellow-500/85"
-              />
-            </span>{' '}
-            {titleAfter}
-          </h1>
-
-          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink-muted lg:text-[16px]">
+          <p className="mt-7 max-w-xl text-[18px] leading-[1.5] text-ink-muted lg:text-[20px]">
             {lead}
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink
               to={HOME_HERO.ctaPrimary.to}
               variant="primary"
@@ -163,7 +133,7 @@ export function HomeHero() {
                   <div className="flex items-center gap-[2cqw]">
                     <LogoMark size={22} className="w-[9cqw]" />
                     <span className="text-[8cqw] leading-none font-extrabold tracking-[-0.01em] text-white">
-                      Den<span className="text-yellow-600">Qr</span>
+                      Den<span className="text-yellow-500">Qr</span>
                     </span>
                   </div>
 

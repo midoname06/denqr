@@ -32,15 +32,15 @@ export const SCANS_12M: SeriesPoint[] = [
 ];
 
 export const DEVICES = [
-  { label: 'Mobile', value: 76, color: '#FDB312' },
-  { label: 'Desktop', value: 18, color: '#1B374F' },
-  { label: 'Tablet', value: 6, color: '#64748B' },
+  { label: 'Mobile', value: 76, color: '#9FE870' },
+  { label: 'Desktop', value: 18, color: '#163300' },
+  { label: 'Tablet', value: 6, color: '#6B6E69' },
 ];
 
 export const OS_SPLIT = [
-  { label: 'iOS', value: 54, color: '#FDB312' },
-  { label: 'Android', value: 39, color: '#3D5DF9' },
-  { label: 'Altro', value: 7, color: '#64748B' },
+  { label: 'iOS', value: 54, color: '#163300' },
+  { label: 'Android', value: 39, color: '#9FE870' },
+  { label: 'Altro', value: 7, color: '#6B6E69' },
 ];
 
 export const TOP_COUNTRIES = [

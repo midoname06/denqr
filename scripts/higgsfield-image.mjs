@@ -12,6 +12,10 @@
  *   node scripts/higgsfield-image.mjs --prompt "..." --out apps/web/public/x.png \
  *     [--aspect 3:4] [--resolution 1080p] [--model higgsfield-ai/soul/standard]
  *
+ * Riprendere una richiesta già inviata (es. dopo un errore di rete), senza
+ * pagarla una seconda volta:
+ *   node scripts/higgsfield-image.mjs --request <request_id> --out file.png
+ *
  * Valori accettati davvero dal server (l'OpenAPI pubblico dice altro):
  * aspect 9:16 16:9 4:3 3:4 1:1 2:3 3:2 · resolution 720p 1080p.
  *
@@ -55,35 +59,48 @@ async function main() {
     process.exit(2);
   }
   const p = args();
-  if (!p.prompt || !p.out) {
+  if ((!p.prompt && !p.request) || !p.out) {
     console.error('Uso: --prompt "..." --out percorso/file.png [--aspect 3:4] [--resolution 1080p] [--model ...]');
+    console.error('     --request <request_id> --out percorso/file.png   (riprende una richiesta)');
     process.exit(2);
   }
 
   const model = p.model ?? 'higgsfield-ai/soul/standard';
   const auth = { Authorization: `Key ${id}:${secret}` };
-  const body = { prompt: p.prompt, aspect_ratio: p.aspect ?? '3:4', resolution: p.resolution ?? '1080p' };
 
-  const invio = await fetch(`${BASE}/${model}`, {
-    method: 'POST',
-    headers: { ...auth, 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() },
-    body: JSON.stringify(body),
-  });
-  const richiesta = await invio.json().catch(() => ({}));
-  if (!invio.ok) {
-    console.error(`Invio rifiutato (${invio.status}):`, JSON.stringify(richiesta));
-    process.exit(1);
+  let requestId = p.request;
+  let stato = { status: 'queued' };
+  if (!requestId) {
+    const body = { prompt: p.prompt, aspect_ratio: p.aspect ?? '3:4', resolution: p.resolution ?? '1080p' };
+    const invio = await fetch(`${BASE}/${model}`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() },
+      body: JSON.stringify(body),
+    });
+    const richiesta = await invio.json().catch(() => ({}));
+    if (!invio.ok) {
+      console.error(`Invio rifiutato (${invio.status}):`, JSON.stringify(richiesta));
+      process.exit(1);
+    }
+    requestId = richiesta.request_id;
+    stato = richiesta;
   }
-  console.log(`Richiesta ${richiesta.request_id} — ${richiesta.status}`);
+  console.log(`Richiesta ${requestId} — ${stato.status}`);
 
-  /* Polling con backoff morbido: 2s, poi fino a 8s, per al massimo ~6 minuti. */
-  let stato = richiesta;
-  for (let i = 0, attesa = 2000; i < 60; i++, attesa = Math.min(attesa * 1.4, 8000)) {
+  /* Lo stato si legge sullo stesso host dell'API: lo `status_url` della
+     risposta punta a platform.higgsfield.ai, che non sempre si risolve.
+     Gli errori di rete non fanno perdere la richiesta: si ritenta. */
+  const urlStato = `${BASE}/requests/${requestId}/status`;
+  for (let i = 0, attesa = 2000; i < 80; i++, attesa = Math.min(attesa * 1.4, 8000)) {
     if (['completed', 'failed', 'nsfw', 'canceled'].includes(stato.status)) break;
     await attendi(attesa);
-    const r = await fetch(richiesta.status_url, { headers: auth });
-    stato = await r.json();
-    process.stdout.write(`  ${stato.status}\n`);
+    try {
+      const r = await fetch(urlStato, { headers: auth });
+      stato = await r.json();
+      process.stdout.write(`  ${stato.status}\n`);
+    } catch (e) {
+      process.stdout.write(`  rete non disponibile, ritento (${e.cause?.code ?? e.message})\n`);
+    }
   }
 
   if (stato.status !== 'completed') {
@@ -96,10 +113,24 @@ async function main() {
     console.error('Completata ma senza immagine nella risposta:', JSON.stringify(stato));
     process.exit(1);
   }
-  const file = await fetch(url);
+  /* Il file sta su una CDN diversa dall'API: se la rete fallisce, l'URL
+     resta stampato e si può riprendere con --request senza rigenerare. */
+  let dati = null;
+  for (let i = 0; i < 5 && !dati; i++) {
+    try {
+      const file = await fetch(url);
+      if (file.ok) dati = Buffer.from(await file.arrayBuffer());
+    } catch {
+      await attendi(2000);
+    }
+  }
+  if (!dati) {
+    console.error(`Immagine pronta ma download non riuscito. Riprova con: --request ${requestId}\n${url}`);
+    process.exit(1);
+  }
   const dest = resolve(process.cwd(), p.out);
   mkdirSync(dirname(dest), { recursive: true });
-  writeFileSync(dest, Buffer.from(await file.arrayBuffer()));
+  writeFileSync(dest, dati);
   console.log(`Salvata in ${dest}`);
 }
 

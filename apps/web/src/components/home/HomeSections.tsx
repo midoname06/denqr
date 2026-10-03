@@ -45,16 +45,6 @@ import { cn } from '@/utils/cn';
    `components/site/Sections.tsx` e non sono state toccate.
    ========================================================================= */
 
-/** Etichetta piccola sopra un titolo di sezione (il "badge" dei mockup). */
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-canvas px-3 py-1.5 text-[11.5px] font-bold tracking-[0.07em] text-yellow-600 uppercase">
-      <span className="size-1.5 rounded-pill bg-yellow-500" aria-hidden />
-      {children}
-    </p>
-  );
-}
-
 /* ----------------------------------------------- Menu rapido dei tipi -- */
 
 /**
@@ -137,34 +127,27 @@ export function QrTypeMenu() {
 export function StatsBand() {
   return (
     <section className="py-10 lg:py-14">
-      <Reveal
-        as="div"
-        className="container-site rounded-panel border border-line bg-surface p-6 shadow-raised lg:p-8"
-      >
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4 lg:gap-x-8">
-          {HOME_STATS.map((s) => {
-            const value = s.value ?? String(QR_TYPES_ATTIVI.length);
-            return (
-              <li key={s.label} className="flex items-center gap-3.5">
-                <span
-                  className="flex size-12 shrink-0 items-center justify-center rounded-card bg-yellow-100 text-yellow-600"
-                  aria-hidden
-                >
-                  <s.icon size={22} strokeWidth={1.9} />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[22px] leading-tight font-black tracking-[-0.02em] text-ink lg:text-[26px]">
+      {/* `card-feature-dark` del design system: nero-oliva con i numeri in
+          lime e display. Sono fatti sul prodotto, non metriche di business. */}
+      <Reveal as="div" className="container-site">
+        <div className="rounded-panel bg-navy-900 p-7 text-white lg:p-10">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
+            {HOME_STATS.map((s) => {
+              const value = s.value ?? String(QR_TYPES_ATTIVI.length);
+              return (
+                <li key={s.label}>
+                  <span className="block font-[family-name:var(--font-display)] text-[52px] leading-[0.9] font-extrabold tracking-[-0.03em] text-yellow-500 lg:text-[72px]">
                     {value}
                   </span>
-                  <span className="block text-[12.5px] leading-tight font-bold text-ink">
+                  <span className="mt-3 block text-[15px] font-semibold text-white">
                     {s.label}
                   </span>
-                  <span className="block text-[11.5px] text-ink-muted">{s.hint}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                  <span className="mt-0.5 block text-[13.5px] text-white/65">{s.hint}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </Reveal>
     </section>
   );
@@ -246,28 +229,24 @@ export function SolutionsSection() {
     <section id="soluzioni" className="scroll-mt-24 py-12 lg:py-16">
       <div className="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
-          <Eyebrow>{HOME_SOLUTIONS.badge}</Eyebrow>
-          <h2 className="mt-4 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-ink lg:text-[38px]">
+          <h2 className="text-display-section text-ink">
             {HOME_SOLUTIONS.titleBefore}
             <br />
             <span className="text-yellow-600">{HOME_SOLUTIONS.titleAccent}</span>
           </h2>
-          <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-ink-muted">
+          <p className="mt-6 max-w-lg text-[17px] leading-[1.55] text-ink-muted">
             {HOME_SOLUTIONS.lead}
           </p>
 
-          {/* Chi lo usa: gli stessi colori già assegnati ai tipi di QR
-              corrispondenti nel registro (vedi il commento su
-              `HOME_SOLUTIONS` in content/home.ts). */}
+          {/* Chi lo usa: una sola tinta, il lime pallido del design system. */}
           <ul className="mt-6 grid grid-cols-4 gap-2">
             {HOME_SOLUTIONS.useCases.map((u) => (
               <li key={u.label} className="text-center">
                 <span
-                  className="mx-auto flex size-11 items-center justify-center rounded-card"
-                  style={{ backgroundColor: `${u.color}1F` }}
+                  className="mx-auto flex size-11 items-center justify-center rounded-card bg-yellow-100 text-ink-deep"
                   aria-hidden
                 >
-                  <u.icon size={19} strokeWidth={1.9} color={u.color} />
+                  <u.icon size={19} strokeWidth={1.9} />
                 </span>
                 <span className="mt-1.5 block text-[11.5px] leading-tight font-bold text-ink">
                   {u.label}
@@ -355,7 +334,7 @@ export function SolutionsSection() {
               <div className="flex items-center gap-[3cqw] pt-[6cqw]">
                 <LogoMark size={16} className="w-[11cqw]" />
                 <span className="text-[9.5cqw] leading-none font-extrabold tracking-[-0.01em] text-ink">
-                  Den<span className="text-yellow-500">Qr</span>
+                  Den<span className="text-ink-deep">Qr</span>
                 </span>
               </div>
               <div className="mt-[8cqw] w-[74%]">
@@ -394,7 +373,7 @@ export function SolutionsSection() {
 
           <span className="absolute top-[38%] -right-3 hidden max-w-[168px] items-start gap-2.5 rounded-card border border-line bg-surface/95 p-3 shadow-raised backdrop-blur-sm sm:flex">
             <span
-              className="flex size-8 shrink-0 items-center justify-center rounded-input bg-red-100 text-red-500"
+              className="flex size-8 shrink-0 items-center justify-center rounded-input bg-yellow-100 text-yellow-600"
               aria-hidden
             >
               <Palette size={15} strokeWidth={2.2} />
@@ -417,23 +396,24 @@ export function SolutionsSection() {
 /* --------------------------------------------------------- Tre passi -- */
 
 /**
- * "Come creare un QR Code gratuito": le illustrazioni sono le stesse tre
- * generate per questa sezione (`/public/steps`), in stile piatto col navy,
- * il giallo e il rosso del design system.
+ * "Tre passi": le illustrazioni (`/public/steps`) sono isometriche, generate
+ * con l'API Higgsfield nella palette del design system (lime, nero-oliva,
+ * verde scuro, sabbia), senza testo; il lime è stato riportato a #9fe870 in
+ * post-produzione e lo sfondo bianco esterno tolto.
  */
 export function StepsSection() {
   return (
-    <section id="come-funziona" className="scroll-mt-24 bg-canvas py-12 lg:py-16">
+    <section id="come-funziona" className="scroll-mt-24 bg-canvas-soft py-14 lg:py-20">
       <div className="container-site">
         <h2 className="section-title">{HOME_STEPS_TITLE}</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-[14px] text-ink-muted">
+        <p className="mx-auto mt-5 max-w-2xl text-center text-[17px] leading-[1.55] text-ink-muted">
           {HOME_STEPS_SUBTITLE}
         </p>
 
         <div className="mt-10 space-y-6">
           {HOME_STEPS.map((step, i) => (
             <Reveal key={step.title}>
-              <Card radius="panel" padding="lg">
+              <Card radius="panel" padding="lg" className="border-0 shadow-none">
                 <div
                   className={cn(
                     'grid items-center gap-8 lg:grid-cols-2',
@@ -441,13 +421,13 @@ export function StepsSection() {
                   )}
                 >
                   <div>
-                    <span className="text-[12px] font-bold tracking-[0.08em] text-yellow-600 uppercase">
+                    <span className="inline-flex rounded-pill bg-yellow-100 px-3 py-1 text-[13px] font-semibold text-ink-deep">
                       {step.label}
                     </span>
-                    <h3 className="mt-1.5 text-[21px] leading-tight font-extrabold text-ink">
+                    <h3 className="mt-2 text-[26px] leading-[1.05] font-extrabold tracking-[-0.02em] text-ink lg:text-[32px]">
                       {step.title}
                     </h3>
-                    <p className="mt-3 max-w-md text-[13.5px] leading-relaxed whitespace-pre-line text-ink-muted">
+                    <p className="mt-4 max-w-md text-[15px] leading-relaxed whitespace-pre-line text-ink-muted">
                       {step.description}
                     </p>
                   </div>
@@ -558,13 +538,12 @@ export function AnalyticsSection() {
         </Reveal>
 
         <Reveal delay={120} className="order-1 lg:order-2">
-          <Eyebrow>{HOME_ANALYTICS.badge}</Eyebrow>
-          <h2 className="mt-4 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-ink lg:text-[38px]">
+          <h2 className="text-display-section text-ink">
             {HOME_ANALYTICS.titleBefore}
             <br />
             <span className="text-yellow-600">{HOME_ANALYTICS.titleAccent}</span>
           </h2>
-          <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-ink-muted">
+          <p className="mt-6 max-w-lg text-[17px] leading-[1.55] text-ink-muted">
             {HOME_ANALYTICS.lead}
           </p>
 
@@ -599,38 +578,48 @@ export function AnalyticsSection() {
 
 /* ------------------------------------------------------ Card funzioni -- */
 
+/** Le tre varianti di card del design system, una per funzione. */
+const FEATURE_TONES = [
+  { card: 'bg-canvas-soft text-ink', icon: 'bg-surface text-ink-deep', body: 'text-ink-muted', link: 'text-ink' },
+  { card: 'bg-yellow-100 text-ink', icon: 'bg-surface text-ink-deep', body: 'text-ink-muted', link: 'text-ink' },
+  { card: 'bg-navy-900 text-yellow-500', icon: 'bg-yellow-500 text-navy-900', body: 'text-white/70', link: 'text-white' },
+] as const;
+
 export function FeatureCards() {
   return (
-    <section className="bg-canvas py-12 lg:py-16">
+    <section className="py-12 lg:py-16">
       <ul className="container-site grid gap-5 md:grid-cols-3">
-        {HOME_FEATURES.map((f, i) => (
-          <Reveal as="li" key={f.title} delay={i * 80}>
-            <Card
-              radius="panel"
-              padding="lg"
-              className="flex h-full flex-col transition-shadow duration-200 hover:shadow-raised"
-            >
-              <span
-                className="flex size-11 items-center justify-center rounded-card"
-                style={{ backgroundColor: `${f.color}1F` }}
-                aria-hidden
-              >
-                <f.icon size={21} strokeWidth={1.9} color={f.color} />
-              </span>
-              <h3 className="mt-4 text-[16px] font-extrabold text-ink">{f.title}</h3>
-              <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-ink-muted">
-                {f.description}
-              </p>
-              <Link
-                href={f.link.to}
-                className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-ink transition-colors hover:text-yellow-600"
-              >
-                {f.link.label}
-                <ArrowRight size={14} strokeWidth={2.5} aria-hidden />
-              </Link>
-            </Card>
-          </Reveal>
-        ))}
+        {HOME_FEATURES.map((f, i) => {
+          const tono = FEATURE_TONES[i % FEATURE_TONES.length] ?? FEATURE_TONES[0];
+          return (
+            <Reveal as="li" key={f.title} delay={i * 80}>
+              <div className={cn('flex h-full flex-col rounded-panel p-7 lg:p-8', tono.card)}>
+                <span
+                  className={cn('flex size-12 items-center justify-center rounded-pill', tono.icon)}
+                  aria-hidden
+                >
+                  <f.icon size={22} strokeWidth={2} />
+                </span>
+                <h3 className="mt-6 text-[28px] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
+                  {f.title}
+                </h3>
+                <p className={cn('mt-4 flex-1 text-[15px] leading-relaxed', tono.body)}>
+                  {f.description}
+                </p>
+                <Link
+                  href={f.link.to}
+                  className={cn(
+                    'mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline',
+                    tono.link,
+                  )}
+                >
+                  {f.link.label}
+                  <ArrowRight size={15} strokeWidth={2.5} aria-hidden />
+                </Link>
+              </div>
+            </Reveal>
+          );
+        })}
       </ul>
     </section>
   );
@@ -706,12 +695,11 @@ export function AllTypesSection() {
         </span>
 
         <div className="mx-auto max-w-2xl text-center">
-          <Eyebrow>{HOME_ALL_TYPES.badge}</Eyebrow>
-          <h2 className="mt-4 text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] text-ink lg:text-[38px]">
+          <h2 className="text-display-section text-ink">
             {HOME_ALL_TYPES.titleBefore}{' '}
             <span className="text-yellow-600">{HOME_ALL_TYPES.titleAccent}</span>
           </h2>
-          <p className="mt-4 text-[14.5px] leading-relaxed text-ink-muted">
+          <p className="mt-6 text-[17px] leading-[1.55] text-ink-muted">
             {HOME_ALL_TYPES.lead}
           </p>
         </div>
@@ -800,31 +788,19 @@ export function FinalCta() {
   return (
     <section className="pb-14 lg:pb-20">
       <div className="container-site">
-        <Reveal className="relative overflow-hidden rounded-panel bg-navy-900 px-6 py-12 text-white lg:px-14 lg:py-16">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-yellow-500/18 blur-3xl"
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -bottom-28 left-[18%] size-72 rounded-full bg-indigo-500/15 blur-3xl"
-          />
+        <Reveal className="relative overflow-hidden rounded-panel bg-navy-900 px-7 py-12 text-white lg:px-14 lg:py-20">
 
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.3fr_0.7fr]">
             <div>
-              <p className="inline-flex items-center gap-1.5 rounded-pill border border-white/20 px-3 py-1.5 text-[11.5px] font-bold tracking-[0.07em] text-yellow-500 uppercase">
-                <span className="size-1.5 rounded-pill bg-yellow-500" aria-hidden />
-                {HOME_FINAL_CTA.badge}
-              </p>
-
-              <h2 className="mt-4 max-w-xl text-[28px] leading-[1.15] font-extrabold tracking-[-0.02em] lg:text-[38px]">
+              {/* `hero-band-dark`: titolo lime su nero-oliva. */}
+              <h2 className="text-display-section max-w-2xl text-yellow-500">
                 {HOME_FINAL_CTA.title}
               </h2>
-              <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-white/75">
+              <p className="mt-6 max-w-lg text-[17px] leading-[1.55] text-white/75">
                 {HOME_FINAL_CTA.lead}
               </p>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink
                   to={HOME_FINAL_CTA.ctaPrimary.to}
                   variant="primary"

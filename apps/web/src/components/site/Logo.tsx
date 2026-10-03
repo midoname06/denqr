@@ -58,7 +58,20 @@ export function Logo({
       aria-label="DenQr — home"
       className={cn('inline-flex items-center gap-2.5', className)}
     >
-      <LogoMark size={size === 'md' ? 30 : 26} />
+      {tone === 'dark' ? (
+        <LogoMark size={size === 'md' ? 30 : 26} />
+      ) : (
+        /* Su fondo chiaro il mirino lime a tratto sottile sparisce: va in una
+           tessera lime piena con il tratto verde scuro, come il favicon. */
+        <span
+          className={cn(
+            'inline-flex items-center justify-center rounded-[9px] bg-yellow-500',
+            size === 'md' ? 'size-8' : 'size-7',
+          )}
+        >
+          <LogoMark size={size === 'md' ? 26 : 22} color="var(--color-ink-deep)" />
+        </span>
+      )}
       <span
         className={cn(
           'font-extrabold tracking-[-0.01em]',
@@ -68,7 +81,7 @@ export function Logo({
       >
         {/* "Qr" in giallo: è la parte che dice cosa fa il prodotto, e riprende
             il colore della CTA primaria senza aggiungere un secondo accento. */}
-        Den<span className="text-yellow-500">Qr</span>
+        Den<span className={tone === 'dark' ? 'text-yellow-500' : 'text-ink-deep'}>Qr</span>
       </span>
     </Link>
   );

@@ -19,20 +19,21 @@ import { cn } from '@/utils/cn';
 export type ButtonVariant = 'primary' | 'dark' | 'outline' | 'ghost' | 'onDark';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+/* Design system Wise: pieni piatti (niente ombra), lime che schiarisce in
+   hover (`primary-active`), terziario con bordo ink da 1px. */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary:
-    'bg-yellow-500 text-navy-900 hover:bg-yellow-400 active:bg-yellow-500 shadow-card',
+  primary: 'bg-yellow-500 text-navy-900 hover:bg-yellow-200 active:bg-yellow-300',
   dark: 'bg-navy-900 text-white hover:bg-navy-700 active:bg-navy-900',
-  outline:
-    'bg-surface text-ink border border-line-strong hover:border-navy-900 hover:bg-canvas',
-  ghost: 'bg-transparent text-ink hover:bg-canvas',
-  onDark: 'bg-white text-navy-900 hover:bg-canvas',
+  outline: 'bg-surface text-ink border border-ink hover:bg-canvas-soft',
+  ghost: 'bg-transparent text-ink hover:bg-canvas-soft',
+  onDark: 'bg-white text-navy-900 hover:bg-canvas-soft',
 };
 
+/* `button-md` del design system: 16px semibold, ~48px di altezza. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-[12px] gap-1.5',
-  md: 'h-11 px-6 text-[13px] gap-2',
-  lg: 'h-13 px-8 text-[14px] gap-2.5',
+  sm: 'h-9 px-4 text-[13.5px] gap-1.5',
+  md: 'h-11 px-6 text-[15px] gap-2',
+  lg: 'h-13 px-7 text-[16px] gap-2.5',
 };
 
 interface BaseProps {
@@ -40,7 +41,7 @@ interface BaseProps {
   size?: ButtonSize;
   /** Pill completa (default) oppure raggio da card. */
   rounded?: 'pill' | 'input';
-  /** MAIUSCOLO + tracking come nei mockup. Disattivabile per link testuali. */
+  /** MAIUSCOLO + tracking: spento di default, il design system usa il testo normale. */
   uppercase?: boolean;
   fullWidth?: boolean;
   loading?: boolean;
@@ -57,14 +58,14 @@ function baseClasses({
   variant = 'primary',
   size = 'md',
   rounded = 'pill',
-  uppercase = true,
+  uppercase = false,
   fullWidth,
   className,
   disabled,
   loading,
 }: BaseProps & { disabled?: boolean }) {
   return cn(
-    'inline-flex items-center justify-center font-bold transition-colors duration-150 select-none',
+    'inline-flex items-center justify-center font-semibold transition-colors duration-150 select-none',
     uppercase && 'uppercase tracking-[0.04em]',
     rounded === 'pill' ? 'rounded-pill' : 'rounded-input',
     SIZES[size],
