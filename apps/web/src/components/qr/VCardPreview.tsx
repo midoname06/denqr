@@ -3,7 +3,7 @@
 import { Building2, Globe, Linkedin, Mail, MapPin, Phone, Printer, Smartphone } from 'lucide-react';
 import { BRAND_LOGOS } from '@/mock/brandLogos';
 import { cn } from '@/utils/cn';
-import { CardHeader } from './VCardTemplates';
+import { CARD_INK, CARD_MUTED, CardHeader, DEFAULT_CARD_COLOR } from './VCardTemplates';
 import type { CardTemplate } from './VCardTemplates';
 
 const LOGHI = new Map(BRAND_LOGOS.map((b) => [b.id, b]));
@@ -69,7 +69,7 @@ export function VCardPreview({
   const isEmpty = !fullName && righe.length === 0 && socials.length === 0;
 
   const template = (str('cardTemplate') || 'classico') as CardTemplate;
-  const color = str('cardColor') || '#3D5DF9';
+  const color = str('cardColor') || DEFAULT_CARD_COLOR;
   const gradient = str('cardGradient');
   const font = str('cardFont') || 'Inter';
 
@@ -102,8 +102,8 @@ export function VCardPreview({
                 className="flex items-center"
                 style={{
                   gap: px(8),
-                  background: '#F6F8FB',
-                  borderRadius: px(8),
+                  background: '#F4F5F2',
+                  borderRadius: px(10),
                   padding: `${px(7)} ${px(9)}`,
                 }}
               >
@@ -114,12 +114,12 @@ export function VCardPreview({
                   <Icona size={Math.max(7, 10 * scala)} aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block" style={{ fontSize: px(7), color: '#94A3B8', lineHeight: 1.3 }}>
+                  <span className="block" style={{ fontSize: px(7), color: CARD_MUTED, lineHeight: 1.3 }}>
                     {label}
                   </span>
                   <span
                     className="block truncate font-semibold"
-                    style={{ fontSize: px(9.5), color: '#0C1B29', lineHeight: 1.35 }}
+                    style={{ fontSize: px(9.5), color: CARD_INK, lineHeight: 1.35 }}
                   >
                     {value}
                   </span>
@@ -135,7 +135,7 @@ export function VCardPreview({
             style={{
               gap: px(6),
               marginTop: px(12),
-              borderTop: '1px solid #E7ECF3',
+              borderTop: '1px solid #EBECE8',
               paddingTop: px(12),
             }}
           >
@@ -162,7 +162,7 @@ export function VCardPreview({
         )}
 
         {isEmpty && (
-          <p className="text-center" style={{ fontSize: px(9), color: '#94A3B8' }}>
+          <p className="text-center" style={{ fontSize: px(9), color: CARD_MUTED }}>
             Compila i campi per vedere qui la tua vCard.
           </p>
         )}

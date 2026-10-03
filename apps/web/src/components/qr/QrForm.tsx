@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { MapPicker } from './MapPicker';
 import { FileUploadCard } from './FileUploadCard';
 import { SmartUrlField, type SmartRuleDraft, type SmartTipo } from './SmartUrlField';
-import { CARD_TEMPLATES, CardHeader } from './VCardTemplates';
+import { CARD_TEMPLATES, CardHeader, DEFAULT_CARD_COLOR } from './VCardTemplates';
 import type { CardTemplate } from './VCardTemplates';
 import { cn } from '@/utils/cn';
 
@@ -180,7 +180,7 @@ function QrField({
          nell'anteprima grande accanto. */
       const scelto = (str || 'classico') as CardTemplate;
       const colore =
-        (typeof allValues?.cardColor === 'string' && allValues.cardColor) || '#3D5DF9';
+        (typeof allValues?.cardColor === 'string' && allValues.cardColor) || DEFAULT_CARD_COLOR;
       return (
         <div>
           <p className="mb-2 text-[13px] font-medium text-ink">{field.label}</p>
@@ -229,12 +229,12 @@ function QrField({
             <input
               type="color"
               aria-label={field.label}
-              value={str || '#3D5DF9'}
+              value={str || DEFAULT_CARD_COLOR}
               onChange={(e) => onChange(field.name, e.target.value)}
               className="size-10 shrink-0 cursor-pointer rounded-input border border-line-strong bg-white p-1"
             />
             <Input
-              value={str || '#3D5DF9'}
+              value={str || DEFAULT_CARD_COLOR}
               onChange={(e) => onChange(field.name, e.target.value)}
               className="flex-1"
             />

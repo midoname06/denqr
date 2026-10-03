@@ -182,9 +182,9 @@ export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }): string {
     .nome h1 { margin:0; font-size:24px; font-weight:800; line-height:1.15; letter-spacing:-.01em; text-align:center; }
     .nome p { margin:5px 0 0; font-size:14.5px; text-align:center; }
     .nome.colore h1 { color:#fff; } .nome.colore p { color:rgba(255,255,255,.88); }
-    .nome.bianco h1 { color:#0C1B29; } .nome.bianco p { color:#64748B; }
+    .nome.bianco h1 { color:#0E0F0C; } .nome.bianco p { color:#545651; }
     .descr { margin:10px 0 0; font-size:14px; line-height:1.5; text-align:center; }
-    .descr.colore { color:rgba(255,255,255,.85); } .descr.bianco { color:#64748B; }
+    .descr.colore { color:rgba(255,255,255,.85); } .descr.bianco { color:#545651; }
     .dopo { padding: 8px 22px 0; }
     .dopo:empty { display:none; }
     .azioni a { display:flex; align-items:center; justify-content:center; gap:7px; text-decoration:none; font-weight:700; font-size:13.5px; }
@@ -213,14 +213,14 @@ export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }): string {
     .testata.ritratto-pieno .curva { height:44px; }
     .corpo { padding:18px 22px 22px; }
     .righe { list-style:none; margin:0; padding:0; display:grid; gap:9px; }
-    .righe li > a, .righe li > div { display:flex; align-items:center; gap:12px; background:#F6F8FB; border-radius:12px; padding:11px 13px; text-decoration:none; color:inherit; }
-    .righe li > a:active { background:#EEF2F7; }
+    .righe li > a, .righe li > div { display:flex; align-items:center; gap:12px; background:#F4F5F2; border-radius:12px; padding:11px 13px; text-decoration:none; color:inherit; }
+    .righe li > a:active { background:#EBECE8; }
     .ic { display:flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:999px; background:#fff; color:${col}; flex:none; }
     .ic svg { width:17px; height:17px; }
     .tx { min-width:0; display:flex; flex-direction:column; }
-    .lb { font-size:11.5px; color:#94A3B8; line-height:1.3; }
-    .vl { font-size:15px; font-weight:600; color:#0C1B29; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .social { list-style:none; margin:18px 0 0; padding:18px 0 0; border-top:1px solid #E7ECF3; display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+    .lb { font-size:11.5px; color:#545651; line-height:1.3; }
+    .vl { font-size:15px; font-weight:600; color:#0E0F0C; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .social { list-style:none; margin:18px 0 0; padding:18px 0 0; border-top:1px solid #EBECE8; display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
     .social a { display:block; }
     .salva { margin-top:18px; width:100%; }
   `;

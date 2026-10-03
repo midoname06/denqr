@@ -30,6 +30,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { DEFAULT_CARD_COLOR } from '@/components/qr/vcardColors';
 
 /* =========================================================================
    REGISTRO DEI TIPI DI QR CODE
@@ -241,6 +242,9 @@ export const QR_TYPES: QrTypeDefinition[] = [
       { name: 'website', label: 'Sito web', kind: 'url', placeholder: 'https://www.esempio.it', group: 'Contatti' },
       { name: 'address', label: 'Indirizzo', kind: 'text', placeholder: 'Via Roma 10, Milano', group: 'Indirizzo' },
       { name: 'linkedin', label: 'LinkedIn', kind: 'url', placeholder: 'https://linkedin.com/in/…', group: 'Social & Web' },
+      /* Colore della card scritto esplicitamente: senza, il backend
+         applicherebbe il suo default storico (indaco). */
+      { name: 'cardColor', label: 'Colore della card', kind: 'hidden', defaultValue: DEFAULT_CARD_COLOR },
       SOLO_DINAMICO,
     ],
   },

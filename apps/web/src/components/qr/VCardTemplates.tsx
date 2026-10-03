@@ -12,6 +12,9 @@ import { Globe, Mail, Phone } from 'lucide-react';
  */
 export type CardTemplate = 'classico' | 'laterale' | 'tondo' | 'ritratto';
 
+export { CARD_INK, CARD_MUTED, DEFAULT_CARD_COLOR, DEFAULT_CARD_GRADIENT } from './vcardColors';
+import { CARD_INK, CARD_MUTED } from './vcardColors';
+
 export const CARD_TEMPLATES: { id: CardTemplate; label: string }[] = [
   { id: 'classico', label: 'Classico' },
   { id: 'laterale', label: 'Laterale' },
@@ -92,7 +95,7 @@ export function CardHeader({
         height: px(size),
         fontSize: px(size * 0.34),
         color,
-        boxShadow: bordo ? `0 0 0 ${px(bordo)} rgba(255,255,255,.9)` : undefined,
+        boxShadow: bordo ? `0 0 0 ${px(bordo)} rgba(255,255,255,.35)` : undefined,
       }}
     >
       {photo ? (
@@ -108,7 +111,7 @@ export function CardHeader({
     <div style={{ textAlign: center ? 'center' : 'left' }}>
       <div
         className="font-extrabold"
-        style={{ fontSize: px(15), color: su === 'colore' ? '#fff' : '#0C1B29', lineHeight: 1.2 }}
+        style={{ fontSize: px(15), color: su === 'colore' ? '#fff' : CARD_INK, lineHeight: 1.2, letterSpacing: '-0.01em' }}
       >
         {fullName || 'Il tuo nome'}
       </div>
@@ -116,7 +119,7 @@ export function CardHeader({
         style={{
           fontSize: px(9.5),
           marginTop: px(3),
-          color: su === 'colore' ? 'rgba(255,255,255,.85)' : '#64748B',
+          color: su === 'colore' ? 'rgba(255,255,255,.85)' : CARD_MUTED,
         }}
       >
         {[role, company].filter(Boolean).join(' · ') || 'Ruolo · Azienda'}
@@ -132,7 +135,7 @@ export function CardHeader({
           marginTop: px(7),
           textAlign: 'center',
           lineHeight: 1.45,
-          color: su === 'colore' ? 'rgba(255,255,255,.8)' : '#64748B',
+          color: su === 'colore' ? 'rgba(255,255,255,.8)' : CARD_MUTED,
         }}
       >
         {description}
@@ -151,7 +154,7 @@ export function CardHeader({
   ) => {
     const fondo = veste === 'pieno' ? sfondo : veste === 'bianco' ? '#fff' : '#fff';
     const inchiostro = veste === 'pieno' ? '#fff' : color;
-    const bordo = veste === 'contorno' ? `${px(1)} solid rgba(15,27,45,.10)` : undefined;
+    const bordo = veste === 'contorno' ? `${px(1)} solid rgba(14,15,12,.10)` : undefined;
 
     if (forma === 'barra') {
       return (
@@ -258,11 +261,11 @@ export function CardHeader({
           style={{
             background: sfondo,
             margin: `${px(10)} ${px(10)} 0`,
-            borderRadius: px(14),
-            padding: `${px(14)} ${px(12)} ${px(14)}`,
+            borderRadius: px(18),
+            padding: `${px(16)} ${px(12)} ${px(14)}`,
           }}
         >
-          <div className="flex justify-center">{tondo(66)}</div>
+          <div className="flex justify-center">{tondo(66, 3)}</div>
           <div style={{ paddingTop: px(10) }}>{nome('colore')}</div>
           {descrizione('colore')}
           {azioni('riquadri', 'bianco')}

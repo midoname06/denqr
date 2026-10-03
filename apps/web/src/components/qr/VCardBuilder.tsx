@@ -17,7 +17,7 @@ import type { DownloadFormat } from '@/services/qrService';
 import { BRAND_LOGOS } from '@/mock/brandLogos';
 import { uploadImmagine } from '@/services/filesService';
 import { friendlyError } from '@/lib/api';
-import { CARD_TEMPLATES } from './VCardTemplates';
+import { CARD_TEMPLATES, DEFAULT_CARD_COLOR, DEFAULT_CARD_GRADIENT } from './VCardTemplates';
 import type { CardTemplate } from './VCardTemplates';
 import { VCardPreview } from './VCardPreview';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
@@ -124,7 +124,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
   });
 
   const modello = (dato('cardTemplate') || 'classico') as CardTemplate;
-  const colore = dato('cardColor') || '#3D5DF9';
+  const colore = dato('cardColor') || DEFAULT_CARD_COLOR;
   const gradiente = dato('cardGradient');
 
   const social = (builder.data.social as Social[] | undefined) ?? [];
@@ -437,7 +437,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                     <RigaRadio
                       label="Gradiente"
                       checked={Boolean(gradiente)}
-                      onSelect={() => builder.setField('cardGradient', gradiente || '#FDB312')}
+                      onSelect={() => builder.setField('cardGradient', gradiente || DEFAULT_CARD_GRADIENT)}
                     />
                   </div>
                   <div className="mt-3 space-y-2.5">
