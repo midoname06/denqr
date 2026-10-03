@@ -10,7 +10,10 @@
  *
  * Uso:
  *   node scripts/higgsfield-image.mjs --prompt "..." --out apps/web/public/x.png \
- *     [--aspect 4:5] [--resolution 2K] [--model higgsfield-ai/soul/standard]
+ *     [--aspect 3:4] [--resolution 1080p] [--model higgsfield-ai/soul/standard]
+ *
+ * Valori accettati davvero dal server (l'OpenAPI pubblico dice altro):
+ * aspect 9:16 16:9 4:3 3:4 1:1 2:3 3:2 · resolution 720p 1080p.
  *
  * Documentazione: https://docs.higgsfield.ai/docs/llms.txt
  */
@@ -53,13 +56,13 @@ async function main() {
   }
   const p = args();
   if (!p.prompt || !p.out) {
-    console.error('Uso: --prompt "..." --out percorso/file.png [--aspect 4:5] [--resolution 2K] [--model ...]');
+    console.error('Uso: --prompt "..." --out percorso/file.png [--aspect 3:4] [--resolution 1080p] [--model ...]');
     process.exit(2);
   }
 
   const model = p.model ?? 'higgsfield-ai/soul/standard';
   const auth = { Authorization: `Key ${id}:${secret}` };
-  const body = { prompt: p.prompt, aspect_ratio: p.aspect ?? '4:5', resolution: p.resolution ?? '2K' };
+  const body = { prompt: p.prompt, aspect_ratio: p.aspect ?? '3:4', resolution: p.resolution ?? '1080p' };
 
   const invio = await fetch(`${BASE}/${model}`, {
     method: 'POST',
