@@ -58,10 +58,14 @@ const TRUST_BULLETS = [
  * più un link al Centro Assistenza (`/risorse`, guide/casi d'uso/FAQ) al
  * posto dell'indirizzo postale: qui serve un'azione, non una via.
  */
+/* Un solo colore per le icone: il verde scuro del design system. Prima ogni
+   canale aveva il suo (blu, verde, giallo, viola): quattro accenti in una card. */
+const TILE = '#163300';
+
 const CANALI = [
   {
     icon: Mail,
-    color: '#3D5DF9',
+    color: TILE,
     label: 'Email',
     value: 'supporto@denqr.com',
     note: 'Ti rispondiamo entro 24 ore',
@@ -69,7 +73,7 @@ const CANALI = [
   },
   {
     icon: Phone,
-    color: '#22C55E',
+    color: TILE,
     label: 'Telefono',
     value: '+39 0123 456 789',
     note: 'Lun - Ven, 10:00 - 18:00',
@@ -77,7 +81,7 @@ const CANALI = [
   },
   {
     icon: BookOpen,
-    color: '#FDB312',
+    color: TILE,
     label: 'Centro assistenza',
     value: 'Guide, casi d’uso e FAQ',
     note: 'Trova subito una risposta',
@@ -85,7 +89,7 @@ const CANALI = [
   },
   {
     icon: Clock,
-    color: '#7C3AED',
+    color: TILE,
     label: 'Orari di apertura',
     value: 'Lun - Ven: 10:00 - 18:00',
     note: 'Sab - Dom: chiuso',
@@ -208,7 +212,7 @@ export function ContattiPage() {
         <div className="container-site grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <Card padding="lg">
             <div className="mb-6 flex items-center gap-3">
-              <IconTile icon={Send} color="#3D5DF9" size="lg" />
+              <IconTile icon={Send} color={TILE} size="lg" />
               <div>
                 <h2 className="text-[17px] font-bold text-ink">Inviaci un messaggio</h2>
                 <p className="text-[13px] text-ink-muted">
@@ -285,7 +289,7 @@ export function ContattiPage() {
 
           <Card padding="lg">
             <div className="mb-5 flex items-center gap-3">
-              <IconTile icon={Headphones} color="#0C1B29" size="lg" />
+              <IconTile icon={Headphones} color={TILE} size="lg" />
               <h2 className="text-[16px] font-bold text-ink">Altre modalità di contatto</h2>
             </div>
             <ul className="space-y-1">
@@ -322,7 +326,7 @@ export function ContattiPage() {
       {/* --------------------------- serve supporto tecnico --------------------------- */}
       <section className="py-10 lg:py-14">
         <div className="container-site">
-          <div className="relative overflow-hidden rounded-panel border border-line bg-gradient-to-r from-indigo-100/70 to-yellow-100/60 px-6 py-7 lg:px-10 lg:py-9">
+          <div className="relative overflow-hidden rounded-panel border border-line bg-yellow-100 px-6 py-7 lg:px-10 lg:py-9">
             <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-4">
                 <span

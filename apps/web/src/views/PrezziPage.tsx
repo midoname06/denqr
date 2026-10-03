@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, CreditCard, Minus, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, CloudOff, CreditCard, Minus, RefreshCw, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { PageHero } from '@/components/site/PageHero';
 import { CtaBand, Section } from '@/components/site/Sections';
 import { Accordion } from '@/components/ui/Accordion';
-import { Skeleton } from '@/components/ui/EmptyState';
+import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
+import { Card } from '@/components/ui/Card';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useSession } from '@/hooks/useSession';
@@ -82,14 +83,17 @@ export function PrezziPage() {
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const caricaPiani = () => {
+    setPlans(null);
     getPublicPlans()
       .then((res) => {
         setPlans(res.plans.filter((p) => p.isPublic).sort((a, b) => a.sortOrder - b.sortOrder));
         setStripeConfigured(res.stripeConfigured);
       })
       .catch(() => setPlans([]));
-  }, []);
+  };
+
+  useEffect(caricaPiani, []);
 
   const currentPlanCode = me?.entitlements.planCode;
 
@@ -205,6 +209,26 @@ export function PrezziPage() {
               </li>
             ))}
           </ul>
+        ) : plans.length === 0 ? (
+          /* Prima, se la chiamata falliva, qui restava un vuoto muto tra il
+             selettore e le FAQ. */
+          <Card className="mx-auto mt-10 max-w-xl">
+            <EmptyState
+              icon={CloudOff}
+              title="Non riusciamo a caricare i piani"
+              description="Può essere un problema di connessione o un momento di manutenzione. Riprova tra poco."
+              action={
+                <Button
+                  variant="outline"
+                  size="md"
+                  onClick={caricaPiani}
+                  iconLeft={<RefreshCw size={15} strokeWidth={2.2} />}
+                >
+                  Riprova
+                </Button>
+              }
+            />
+          </Card>
         ) : (
           <ul className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3 lg:items-end">
             {plans.map((plan) => {

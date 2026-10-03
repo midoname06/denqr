@@ -59,6 +59,27 @@ export interface Feature {
   description: string;
 }
 
+/**
+ * Tile icona delle griglie di vantaggi e casi d'uso: sempre lime pallido con
+ * icona verde scuro. Il colore per voce (`color` nei contenuti) resta nei dati
+ * ma qui non si usa più: con il lime come unico accento, quattro icone di
+ * quattro colori in una riga erano quattro accenti in competizione. I colori
+ * per tipo di QR restano solo dove identificano il tipo (card e chip).
+ */
+function AccentTile({ icon: Icon, size }: { icon: LucideIcon; size: 'md' | 'lg' }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center bg-yellow-100 text-yellow-600',
+        size === 'lg' ? 'size-12 rounded-card' : 'size-10 rounded-input',
+      )}
+    >
+      <Icon size={size === 'lg' ? 22 : 18} strokeWidth={1.9} />
+    </span>
+  );
+}
+
 export function FeatureGrid({
   features,
   columns = 6,
@@ -78,7 +99,7 @@ export function FeatureGrid({
       {features.map((f) => (
         <li key={f.title}>
           <Card className="flex h-full flex-col items-center gap-3 text-center" padding="md">
-            <IconTile icon={f.icon} color={f.color} variant="plain" size="lg" />
+            <AccentTile icon={f.icon} size="lg" />
             <h3 className="text-[13.5px] leading-snug font-bold text-ink">
               {f.title}
             </h3>
@@ -113,7 +134,7 @@ export function UseCaseGrid({
       {items.map((i) => (
         <li key={i.title}>
           <Card className="flex h-full items-start gap-3" padding="sm">
-            <IconTile icon={i.icon} color={i.color} size="md" />
+            <AccentTile icon={i.icon} size="md" />
             <span className="min-w-0">
               <span className="block text-[13px] font-bold text-ink">{i.title}</span>
               {i.description && (
@@ -324,7 +345,7 @@ export function CtaBand({
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute -right-8 -bottom-12 size-28 rounded-pill bg-red-500"
+            className="pointer-events-none absolute -right-10 -bottom-14 size-32 rounded-pill border-[14px] border-yellow-500/35"
           />
 
           <div className="relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">

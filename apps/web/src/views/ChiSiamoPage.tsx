@@ -1,17 +1,15 @@
 'use client';
 
-import { BarChart3, Heart, QrCode, ScanLine, Users } from 'lucide-react';
+import { Heart, Users } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
-import { CtaBand, FeatureGrid, Section, StatBand } from '@/components/site/Sections';
+import { CtaBand, FeatureGrid, Section } from '@/components/site/Sections';
 import { Card } from '@/components/ui/Card';
 import { ABOUT_VALUES } from '@/mock/pageContent';
-import { HOMEPAGE_STATS } from '@/mock/analytics';
-import { formatNumber, formatPercent } from '@/utils/format';
 
 const TIMELINE = [
   { year: '2023', title: 'L’idea', description: 'Nasce DenQr da un problema concreto: ristampare volantini per un link sbagliato.' },
   { year: '2024', title: 'Il lancio', description: 'Primo rilascio pubblico del generatore con QR dinamici e statistiche.' },
-  { year: '2025', title: 'La crescita', description: 'Oltre 10.000 aziende usano DenQr per le loro campagne.' },
+  { year: '2025', title: 'La crescita', description: 'Arrivano pagine ospitate, cartelle e nuovi tipi di QR, dal menu alla vCard.' },
   { year: '2026', title: 'Oggi', description: 'Una piattaforma completa: builder, analytics, template, bulk e team.' },
 ];
 
@@ -36,16 +34,9 @@ export function ChiSiamoPage() {
         ]}
       />
 
-      <Section title="I nostri numeri">
-        <StatBand
-          stats={[
-            { icon: QrCode, label: 'QR Code Generati', value: formatNumber(HOMEPAGE_STATS.generated), delta: 12.5 },
-            { icon: ScanLine, label: 'Scansioni Totali', value: formatNumber(HOMEPAGE_STATS.scans), delta: 18.3 },
-            { icon: Users, label: 'Utenti Attivi', value: formatNumber(HOMEPAGE_STATS.activeUsers), delta: 8.7 },
-            { icon: BarChart3, label: 'Tasso di Scansione', value: formatPercent(HOMEPAGE_STATS.scanRate), delta: 5.2 },
-          ]}
-        />
-      </Section>
+      {/* "I nostri numeri" nascosta: i valori venivano da `mock/analytics`
+          (cifre e crescite d'esempio, non dati reali). Torna quando ci sarà
+          un endpoint pubblico con i totali veri, come `SocialProof` in home. */}
 
       <Section title="I nostri valori" tone="canvas">
         <FeatureGrid features={ABOUT_VALUES} columns={4} />

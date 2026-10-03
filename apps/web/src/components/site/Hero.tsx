@@ -70,7 +70,7 @@ export function Hero({
       {/* Blob decorativi del DS */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-28 -right-24 size-64 rounded-pill bg-red-500 sm:-top-40 sm:size-[520px] lg:-right-10 lg:size-[620px]"
+        className="pointer-events-none absolute -top-28 -right-24 size-64 rounded-pill bg-ink-deep sm:-top-40 sm:size-[520px] lg:-right-10 lg:size-[620px]"
       />
       <span
         aria-hidden
