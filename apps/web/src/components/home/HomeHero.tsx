@@ -163,7 +163,7 @@ export function HomeHero() {
                   <div className="flex items-center gap-[2cqw]">
                     <LogoMark size={22} className="w-[9cqw]" />
                     <span className="text-[8cqw] leading-none font-extrabold tracking-[-0.01em] text-white">
-                      Den<span className="text-yellow-500">Qr</span>
+                      Den<span className="text-yellow-600">Qr</span>
                     </span>
                   </div>
 

@@ -20,7 +20,7 @@ const TONES = {
   },
   secure: {
     box: 'bg-yellow-100 border-yellow-100',
-    icon: 'text-yellow-500',
+    icon: 'text-yellow-600',
     Glyph: ShieldCheck,
   },
   success: {

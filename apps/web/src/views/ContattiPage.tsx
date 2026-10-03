@@ -142,7 +142,7 @@ export function ContattiPage() {
             </Badge>
 
             <h1 className="mt-5 text-[32px] leading-[1.1] font-black tracking-[-0.02em] text-ink sm:text-[40px] lg:text-[46px]">
-              Siamo qui per <span className="text-yellow-500">aiutarti</span>
+              Siamo qui per <span className="text-yellow-600">aiutarti</span>
             </h1>
 
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-muted">

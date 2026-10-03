@@ -147,7 +147,7 @@ export function RegistratiPage() {
           </Badge>
 
           <h1 className="mt-5 text-[32px] leading-[1.1] font-black tracking-[-0.02em] text-ink sm:text-[40px] lg:text-[46px]">
-            Inizia oggi <span className="text-yellow-500">con DenQr</span>
+            Inizia oggi <span className="text-yellow-600">con DenQr</span>
           </h1>
 
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-muted">
@@ -219,7 +219,7 @@ export function RegistratiPage() {
                 <div className="flex items-center gap-[3cqw] pt-[7cqw]">
                   <LogoMark size={16} className="w-[11cqw]" />
                   <span className="text-[9cqw] leading-none font-extrabold tracking-[-0.01em] text-white">
-                    Den<span className="text-yellow-500">Qr</span>
+                    Den<span className="text-yellow-600">Qr</span>
                   </span>
                 </div>
                 <div className="mt-[8cqw] w-[76%]">

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Caveat, Inter } from 'next/font/google';
+import { Caveat, Inter, Manrope } from 'next/font/google';
 import '@/styles/index.css';
 import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
 import { CookieBanner } from '@/components/site/CookieBanner';
@@ -13,6 +13,9 @@ const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '
    corpo del testo, resta un tocco decorativo isolato. */
 const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap', variable: '--font-caveat' });
 
+/* Titoli del design system (sostituto open-source di Wise Sans, proprietario). */
+const manrope = Manrope({ subsets: ['latin'], weight: ['700', '800'], display: 'swap', variable: '--font-manrope' });
+
 export const metadata: Metadata = {
   title: {
     default: 'DenQr — Generatore QR Code',
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${inter.variable} ${caveat.variable}`}>
+    <html lang="it" className={`${inter.variable} ${manrope.variable} ${caveat.variable}`}>
       <body>
         <ManutenzioneGate>{children}</ManutenzioneGate>
         <CookieBanner />

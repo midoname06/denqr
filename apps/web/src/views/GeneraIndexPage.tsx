@@ -132,7 +132,7 @@ export function GeneraIndexPage() {
             <div>
               <h2 className="text-[24px] leading-tight font-extrabold">
                 Trasforma ogni scansione in un’
-                <span className="text-yellow-500">opportunità.</span>
+                <span className="text-yellow-600">opportunità.</span>
               </h2>
               <p className="mt-3 text-[13px] leading-relaxed text-white/70">
                 I nostri QR Code dinamici ti aiutano a crescere: monitora e fai
@@ -152,7 +152,7 @@ export function GeneraIndexPage() {
             <ul className="grid gap-6 sm:grid-cols-3">
               {ADVANTAGES.map(({ icon: Icon, title, description }) => (
                 <li key={title}>
-                  <Icon size={22} className="text-yellow-500" strokeWidth={1.8} aria-hidden />
+                  <Icon size={22} className="text-yellow-600" strokeWidth={1.8} aria-hidden />
                   <h3 className="mt-3 text-[13.5px] font-bold">{title}</h3>
                   <p className="mt-1.5 text-[12px] leading-relaxed text-white/70">
                     {description}

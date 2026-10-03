@@ -94,7 +94,7 @@ export function PageHero({
 
           <h1 className="text-[34px] leading-[1.08] font-black tracking-[-0.02em] text-ink sm:text-[42px] lg:text-[52px]">
             {title}
-            {titleAccent && <span className="block text-yellow-500">{titleAccent}</span>}
+            {titleAccent && <span className="block text-yellow-600">{titleAccent}</span>}
           </h1>
 
           <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink-muted lg:text-[16px]">

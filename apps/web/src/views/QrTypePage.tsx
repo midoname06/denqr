@@ -182,7 +182,7 @@ export function QrTypePage({ slug }: { slug: string }) {
               <>
                 {content.analyticsTitle}
                 {content.analyticsAccent && (
-                  <span className="text-yellow-500">{content.analyticsAccent}</span>
+                  <span className="text-yellow-600">{content.analyticsAccent}</span>
                 )}
               </>
             }

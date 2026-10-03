@@ -8,10 +8,11 @@
 
 @theme {
   /* ---------- Colori: brand ---------- */
-  --color-navy-900: #0c1b29; /* navbar, hero, bande scure */
-  --color-navy-800: #0d2032; /* footer, stat band, CTA band */
-  --color-navy-700: #12293e; /* superfici scure elevate */
-  --color-navy-600: #1b374f; /* bordi / divider su scuro */
+  /* Superfici scure: nero-oliva del design system (ink), al posto del navy. */
+  --color-navy-900: #0e0f0c; /* navbar, hero, bande scure */
+  --color-navy-800: #161816; /* footer, stat band, CTA band */
+  --color-navy-700: #20231e; /* superfici scure elevate */
+  --color-navy-600: #2d312a; /* bordi / divider su scuro */
 
   /* Oro scuro: link e testi gialli su fondo chiaro. Era #d9950a — 2.36-2.54:1
      su bianco/canvas/yellow-100, sotto la soglia ≥4.5:1 che il progetto
@@ -20,17 +21,23 @@
      valore è lo stesso oro già usato per il testo del badge giallo
      (`Badge.tsx`, prima come `text-[#8a6205]` a parte): un solo valore invece
      di due, 5.1-5.5:1 su tutti gli sfondi chiari del sito. */
-  --color-yellow-600: #8a6205;
-  --color-yellow-500: #fdb312; /* CTA primaria, heading hero */
-  --color-yellow-400: #feb714; /* hover / bottoni pieni */
-  --color-yellow-300: #fecb18; /* pill "REGISTRATI" */
-  --color-yellow-100: #fff6e0; /* tinta soft per icon tile */
+  /* Accento unico: lime del design system Wise-style. La scala `yellow` è
+     rimasta per non rinominare ~150 classi in un colpo solo; ora è lime.
+     `yellow-600` è il verde scuro per il TESTO su fondo chiaro — il lime
+     come testo sul bianco non passa il contrasto AA. */
+  --color-yellow-600: #163300;
+  --color-yellow-500: #9fe870; /* CTA primaria, accenti su fondo scuro */
+  --color-yellow-400: #8fdc5c; /* hover dei pieni */
+  --color-yellow-300: #b5ef8f;
+  --color-yellow-100: #e2f6d5; /* tinta soft (primary-pale) */
 
   --color-red-500: #fd292c; /* blob, accenti, icone */
   --color-red-100: #ffecec;
 
-  --color-indigo-500: #3d5df9; /* stato selezionato (chip/tab) */
-  --color-indigo-100: #eaeeff;
+  /* Niente indaco nel design system: gli stati selezionati e i link ora usano
+     il verde scuro e il lime pallido, così lo stato attivo non è un secondo accento. */
+  --color-indigo-500: #163300;
+  --color-indigo-100: #e2f6d5;
 
   --color-green-600: #15803d; /* testo verde leggibile su tinta chiara */
   --color-green-500: #22c55e; /* delta positivi, success */
@@ -38,16 +45,21 @@
 
   /* ---------- Colori: superfici e testo ---------- */
   --color-canvas: #fbfbfb; /* sfondo pagina */
+  --color-canvas-soft: #e8ebe6; /* sfondo sage delle hero (design system) */
   --color-surface: #ffffff; /* card */
-  --color-line: #edeef0; /* bordi card / divider */
-  --color-line-strong: #e5e7eb; /* bordi input */
-  --color-ink: #0c1b29; /* testo primario */
-  --color-ink-muted: #64748b; /* testo secondario */
-  --color-ink-subtle: #94a3b8; /* placeholder, hint */
+  --color-line: #ebece8; /* bordi card / divider */
+  --color-line-strong: #d9dcd5; /* bordi input */
+  --color-ink: #0e0f0c; /* testo primario */
+  --color-ink-deep: #163300; /* verde scuro: testo su stati positivi */
+  --color-ink-muted: #545651; /* testo secondario (≥4.5:1 su bianco) */
+  --color-ink-subtle: #6b6e69; /* placeholder, hint (≥4.5:1 su bianco) */
 
   /* ---------- Tipografia ---------- */
   --font-sans:
     var(--font-inter, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* Titoli: Manrope 800/900 al posto di Wise Sans (proprietario), come da design system. */
+  --font-display:
+    var(--font-manrope, 'Manrope'), var(--font-inter, 'Inter'), sans-serif;
 
   --text-display: 4.5rem; /* 72px — H1 hero */
   --text-display--line-height: 1.05;
@@ -70,9 +82,9 @@
   --text-lead--line-height: 1.6;
 
   /* ---------- Raggi ---------- */
-  --radius-input: 8px;
-  --radius-card: 12px;
-  --radius-panel: 16px;
+  --radius-input: 12px;
+  --radius-card: 24px; /* raggio card e bottoni del design system */
+  --radius-panel: 28px;
   --radius-pill: 999px;
 
   /* ---------- Ombre ---------- */
@@ -99,6 +111,13 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   /* Focus visibile coerente col DS: non altera il layout dei componenti. */

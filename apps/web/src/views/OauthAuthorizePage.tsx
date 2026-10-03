@@ -131,7 +131,7 @@ function AuthorizeInner() {
               <ul className="mt-2 space-y-2">
                 {info.scopes.map((s) => (
                   <li key={s.id} className="flex items-start gap-2.5 text-[13.5px] text-ink">
-                    <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-yellow-500" aria-hidden />
+                    <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-yellow-600" aria-hidden />
                     {s.descrizione}
                   </li>
                 ))}

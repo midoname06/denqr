@@ -56,7 +56,7 @@ export function ChiSiamoPage() {
           {TIMELINE.map((t) => (
             <li key={t.year}>
               <Card className="h-full" padding="md">
-                <p className="text-[22px] leading-none font-black text-yellow-500">
+                <p className="text-[22px] leading-none font-black text-yellow-600">
                   {t.year}
                 </p>
                 <h3 className="mt-3 text-[14px] font-bold text-ink">{t.title}</h3>
