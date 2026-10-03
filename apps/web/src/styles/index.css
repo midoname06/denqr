@@ -31,7 +31,7 @@
   --color-yellow-300: #b5ef8f;
   --color-yellow-100: #e2f6d5; /* tinta soft (primary-pale) */
 
-  --color-red-500: #fd292c; /* blob, accenti, icone */
+  --color-red-500: #d03238; /* blob, accenti, icone; negative del design system, passa 4.5:1 su bianco */
   --color-red-100: #ffecec;
 
   /* Niente indaco nel design system: gli stati selezionati e i link ora usano
