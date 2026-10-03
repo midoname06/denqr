@@ -287,7 +287,9 @@ export function DashboardHomePage() {
       </div>
 
       {/* ------------------------------------- i tuoi QR + scansioni recenti -- */}
-      <div className="mt-6 grid gap-4 xl:grid-cols-[1.4fr_1fr]">
+      {/* `minmax(0, …)`: una colonna `auto` cresce fino alla riga più lunga (un URL
+          di destinazione), e su mobile la card usciva dallo schermo. */}
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card padding="none">
           <div className="p-5 pb-0">
             <CardHeader

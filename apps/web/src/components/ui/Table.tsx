@@ -48,7 +48,11 @@ export function Table<T extends { id: string }>({
   if (rows.length === 0 && empty) return <>{empty}</>;
 
   return (
-    <div className={cn('w-full overflow-x-auto', className)}>
+    /* `relative`: senza, le etichette `sr-only` (position: absolute) delle
+       intestazioni prendono come riferimento la pagina invece di questo
+       contenitore, escono dallo scorrimento e allargano tutto il documento
+       su mobile (Fatturazione arrivava a 717px su 375). */
+    <div className={cn('relative w-full overflow-x-auto', className)}>
       <table className="w-full min-w-[720px] border-collapse text-left">
         <thead>
           <tr className="border-b border-line">

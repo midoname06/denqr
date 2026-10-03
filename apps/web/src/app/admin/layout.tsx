@@ -379,7 +379,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Badge tone="red" className="hidden sm:inline-flex">
               Staff
             </Badge>
-            <span className="ml-auto text-[12.5px] text-ink-muted">{me.user.email}</span>
+            <span className="ml-auto hidden truncate text-[12.5px] text-ink-muted sm:block">{me.user.email}</span>
           </div>
         </header>
 

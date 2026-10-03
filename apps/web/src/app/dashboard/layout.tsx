@@ -163,7 +163,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           Nuovo QR Code
         </ButtonLink>
 
-        <nav aria-label="Dashboard" className="mt-7 flex-1 overflow-y-auto">
+        <nav aria-label="Dashboard" className="no-scrollbar mt-7 flex-1 overflow-y-auto">
           <ul className="space-y-1">
             {NAV.map((item) => (
               <li key={item.to}>
