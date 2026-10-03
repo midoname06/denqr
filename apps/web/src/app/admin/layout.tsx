@@ -204,7 +204,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-canvas lg:flex">
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-90 flex flex-col bg-[#0A1622] transition-[transform,width] duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-90 flex flex-col bg-navy-900 transition-[transform,width] duration-200 ease-out lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           compatta ? 'w-64 lg:w-[76px]' : 'w-64',
           open ? 'translate-x-0' : '-translate-x-full',
         )}

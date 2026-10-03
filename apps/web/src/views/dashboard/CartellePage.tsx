@@ -13,7 +13,9 @@ import { Alert } from '@/components/ui/Alert';
 import { createFolder, deleteFolder, listFolders, type ApiFolder } from '@/services/foldersService';
 import { friendlyError } from '@/lib/api';
 
-const COLORS = ['#0C1B29', '#FD292C', '#FDB312', '#3D5DF9', '#22C55E', '#7C3AED'];
+/* Colori proposti per le cartelle: famiglia del design system. Le cartelle
+   già create tengono il colore salvato. */
+const COLORS = ['#0E0F0C', '#163300', '#4E7A2F', '#9FE870', '#6B6E69', '#D03238'];
 
 /** Cartelle — organizzazione dei QR Code, salvate per davvero sull'organizzazione. */
 export function CartellePage() {

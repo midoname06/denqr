@@ -60,25 +60,21 @@ export function AdminOverviewPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={Users}
-              color="var(--color-indigo-500)"
               label="Utenti registrati"
               value={formatNumber(dati.utenti.totali)}
             />
             <StatCard
               icon={Building2}
-              color="var(--color-yellow-500)"
               label="Organizzazioni"
               value={formatNumber(dati.organizzazioni)}
             />
             <StatCard
               icon={QrCode}
-              color="var(--color-navy-900)"
               label="QR Code creati"
               value={formatNumber(dati.qr.totali)}
             />
             <StatCard
               icon={ScanLine}
-              color="var(--color-red-500)"
               label="Scansioni oggi"
               value={formatNumber(dati.scansioni.oggi)}
             />
@@ -88,7 +84,6 @@ export function AdminOverviewPage() {
             <Link href="/admin/abbonamenti" className="block">
               <StatCard
                 icon={Gem}
-                color="var(--color-indigo-500)"
                 label="Nuovi abbonamenti (30 gg)"
                 value={formatNumber(dati.business.nuoviAbbonamenti30)}
               />
@@ -96,7 +91,6 @@ export function AdminOverviewPage() {
             <Link href="/admin/pagamenti" className="block">
               <StatCard
                 icon={CircleDollarSign}
-                color="var(--color-green-500)"
                 label="Entrate del mese"
                 value={euro(dati.business.entrateMese)}
               />
@@ -104,7 +98,6 @@ export function AdminOverviewPage() {
             <Link href="/admin/pagamenti" className="block">
               <StatCard
                 icon={CircleDollarSign}
-                color="var(--color-yellow-500)"
                 label="MRR"
                 value={euro(dati.business.mrr)}
               />
@@ -112,7 +105,7 @@ export function AdminOverviewPage() {
             <Link href="/admin/monitoraggio" className="block">
               <StatCard
                 icon={AlertTriangle}
-                color={dati.errori.totale > 0 ? 'var(--color-red-500)' : 'var(--color-green-500)'}
+                tone={dati.errori.totale > 0 ? 'negative' : 'default'}
                 label="Errori di sistema (24 h)"
                 value={formatNumber(dati.errori.totale)}
               />

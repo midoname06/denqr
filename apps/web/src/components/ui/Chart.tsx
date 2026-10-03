@@ -50,6 +50,9 @@ export function LineChart({
 
   const grid = tone === 'dark' ? 'rgba(255,255,255,0.08)' : 'var(--color-line)';
   const axis = tone === 'dark' ? 'rgba(255,255,255,0.45)' : 'var(--color-ink-subtle)';
+  /* Il lime sul bianco non arriva a 2:1: sul chiaro la linea è verde scuro e
+     il lime resta nell'area sotto, dove fa da campitura e non da segno. */
+  const tratto = tone === 'dark' ? 'var(--color-yellow-500)' : 'var(--color-yellow-600)';
   const ticks = 4;
 
   return (
@@ -85,7 +88,7 @@ export function LineChart({
       <path
         d={line}
         fill="none"
-        stroke="var(--color-yellow-500)"
+        stroke={tratto}
         strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -97,7 +100,7 @@ export function LineChart({
           cx={x(i)}
           cy={y(d.value)}
           r="3"
-          fill="var(--color-yellow-500)"
+          fill={tratto}
         />
       ))}
 
@@ -211,7 +214,7 @@ export function DonutChart({
 
 export function Sparkline({
   data,
-  color = 'var(--color-yellow-500)',
+  color = 'var(--color-yellow-600)',
   className,
 }: {
   data: number[];

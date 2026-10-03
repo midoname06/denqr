@@ -3,21 +3,28 @@
 import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Sparkline } from '@/components/ui/Chart';
-import { IconTile } from '@/components/ui/IconTile';
 import { formatDelta } from '@/utils/format';
 import { cn } from '@/utils/cn';
 
-/** Card statistica della dashboard — stessa grammatica visiva della StatBand. */
+/**
+ * Card statistica della dashboard e dell'admin.
+ *
+ * Niente più un colore per card: con il lime come unico accento le icone
+ * stanno tutte su lime pallido con il verde scuro. Il rosso resta solo come
+ * significato (`tone="negative"`, es. errori di sistema > 0). Prima il colore
+ * arrivava anche come `var(--color-…)`, e `IconTile` ci attaccava `1F` per
+ * la trasparenza: CSS non valido, tile senza sfondo.
+ */
 export function StatCard({
-  icon,
-  color,
+  icon: Icon,
+  tone = 'default',
   label,
   value,
   delta,
   trend,
 }: {
   icon: LucideIcon;
-  color: string;
+  tone?: 'default' | 'negative';
   label: string;
   value: string;
   delta?: number;
@@ -26,12 +33,20 @@ export function StatCard({
   return (
     <Card padding="md">
       <div className="flex items-start justify-between gap-3">
-        <IconTile icon={icon} color={color} size="lg" />
+        <span
+          aria-hidden
+          className={cn(
+            'inline-flex size-12 shrink-0 items-center justify-center rounded-card',
+            tone === 'negative' ? 'bg-red-100 text-red-500' : 'bg-yellow-100 text-yellow-600',
+          )}
+        >
+          <Icon size={22} strokeWidth={1.9} />
+        </span>
         {delta !== undefined && (
           <span
             className={cn(
               'text-[12px] font-bold',
-              delta >= 0 ? 'text-green-500' : 'text-red-500',
+              delta >= 0 ? 'text-green-600' : 'text-red-500',
             )}
           >
             {formatDelta(delta)}
@@ -44,7 +59,13 @@ export function StatCard({
         {value}
       </p>
 
-      {trend && <Sparkline data={trend} color={color} className="mt-3" />}
+      {trend && (
+        <Sparkline
+          data={trend}
+          color={tone === 'negative' ? 'var(--color-red-500)' : 'var(--color-yellow-600)'}
+          className="mt-3"
+        />
+      )}
     </Card>
   );
 }

@@ -18,15 +18,11 @@ import { getOverview, type AnalyticsOverview } from '@/services/analyticsService
 import { friendlyError } from '@/lib/api';
 import { buildQrPreview } from '@/lib/qrPreview';
 import type { QrCodeRecord } from '@/types/qr';
+import { CHART_FALLBACK, DEVICE_COLORS } from '@/lib/chartColors';
 import { formatDateTime, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
 
 const STATUS_TONE = { active: 'green', paused: 'yellow', expired: 'neutral' } as const;
-const DEVICE_COLORS: Record<string, string> = {
-  mobile: '#FDB312',
-  desktop: '#1B374F',
-  tablet: '#64748B',
-};
 
 /**
  * Panoramica della dashboard.
@@ -72,7 +68,7 @@ export function DashboardHomePage() {
       .map((d) => ({
         label: d.type === 'mobile' ? 'Mobile' : d.type === 'desktop' ? 'Desktop' : 'Tablet',
         value: d.scans,
-        color: DEVICE_COLORS[d.type ?? ''] ?? '#94A3B8',
+        color: DEVICE_COLORS[d.type ?? ''] ?? CHART_FALLBACK,
       })) ?? [];
 
   const quotaPiena = Boolean(quota && quota.limit !== null && quota.remaining === 0);
@@ -187,7 +183,7 @@ export function DashboardHomePage() {
 
           <div className="mt-auto pt-4">
             {sparkline.some((v) => v > 0) ? (
-              <Sparkline data={sparkline} color="#FDB312" />
+              <Sparkline data={sparkline} />
             ) : (
               <p className="text-[12px] text-ink-subtle">
                 Le prime scansioni compariranno qui.

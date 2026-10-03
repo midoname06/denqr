@@ -16,14 +16,10 @@ import { listQrCodes } from '@/services/qrCodesService';
 import { getOverview, type AnalyticsOverview } from '@/services/analyticsService';
 import { apiBlob, friendlyError, saveBlob } from '@/lib/api';
 import type { QrCodeRecord } from '@/types/qr';
+import { CHART_COLORS, CHART_FALLBACK, DEVICE_COLORS } from '@/lib/chartColors';
 import { formatNumber } from '@/utils/format';
 
-const DEVICE_COLORS: Record<string, string> = {
-  mobile: '#FDB312',
-  desktop: '#1B374F',
-  tablet: '#64748B',
-};
-const OS_COLORS = ['#FDB312', '#3D5DF9', '#22C55E', '#7C3AED', '#64748B'];
+const OS_COLORS = CHART_COLORS;
 
 const RANGE_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '12m': 365 };
 
@@ -83,7 +79,7 @@ export function AnalyticsPage() {
       .map((d) => ({
         label: d.type === 'mobile' ? 'Mobile' : d.type === 'desktop' ? 'Desktop' : 'Tablet',
         value: d.scans,
-        color: DEVICE_COLORS[d.type ?? ''] ?? '#94A3B8',
+        color: DEVICE_COLORS[d.type ?? ''] ?? CHART_FALLBACK,
       })) ?? [];
   const operatingSystems =
     overview?.operatingSystems
@@ -143,7 +139,6 @@ export function AnalyticsPage() {
         <li>
           <StatCard
             icon={ScanLine}
-            color="#FDB312"
             label="Scansioni totali"
             value={overview ? formatNumber(overview.totals.scans) : '—'}
           />
@@ -151,7 +146,6 @@ export function AnalyticsPage() {
         <li>
           <StatCard
             icon={Users}
-            color="#3D5DF9"
             label="Scansioni uniche"
             value={overview ? formatNumber(overview.totals.uniqueScans) : '—'}
           />
@@ -159,7 +153,6 @@ export function AnalyticsPage() {
         <li>
           <StatCard
             icon={Globe}
-            color="#22C55E"
             label="Paesi raggiunti"
             value={overview ? formatNumber(overview.countriesReached) : '—'}
           />
@@ -167,7 +160,6 @@ export function AnalyticsPage() {
         <li>
           <StatCard
             icon={MapPin}
-            color="#FD292C"
             label="Scansioni oggi"
             value={overview ? formatNumber(overview.totals.today) : '—'}
           />

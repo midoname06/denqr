@@ -40,7 +40,7 @@ export function ConfermaEmailWall({
       <Card padding="lg" className="w-full max-w-[460px] text-center">
         <LogoMark size={34} className="mx-auto" />
 
-        <div className="mx-auto mt-6 flex size-12 items-center justify-center rounded-pill bg-indigo-50 text-indigo-500">
+        <div className="mx-auto mt-6 flex size-12 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">
           <MailCheck size={22} strokeWidth={2} />
         </div>
 
