@@ -13,3 +13,6 @@ coverage
 /apps/api/uploads
 .scratch
 .mcp.json
+
+# Credenziali API Higgsfield (solo sviluppo, vedi scripts/higgsfield-image.mjs)
+.env.higgsfield
