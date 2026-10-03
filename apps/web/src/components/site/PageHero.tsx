@@ -55,7 +55,7 @@ export function PageHero({
   cards?: PageHeroCard[];
 }) {
   return (
-    <section className="relative overflow-hidden bg-surface">
+    <section className="relative overflow-hidden bg-canvas-soft">
       <span
         aria-hidden
         className="pointer-events-none absolute -top-32 right-[8%] size-[480px] rounded-full bg-yellow-500/12 blur-3xl"

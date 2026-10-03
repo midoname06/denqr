@@ -56,7 +56,7 @@ export function HomeHero() {
   const { badge, titleBefore, titleHighlight, titleAfter, lead } = HOME_HERO;
 
   return (
-    <section className="relative overflow-hidden bg-surface">
+    <section className="relative overflow-hidden bg-canvas-soft">
       {/* Aloni di marca dietro il contenuto: sostituiscono il fondo che è
           stato tolto dalla foto, così il colore lo decide il tema e non lo
           scatto (e resta giusto anche rigenerando l'immagine). */}
