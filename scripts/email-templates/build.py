@@ -27,7 +27,9 @@ BODY = "#454745"
 SAGE = "#e8ebe6"
 LIME = "#9fe870"
 LIME_PALE = "#e2f6d5"
-DISPLAY = "'Manrope','Arial Black','Helvetica Neue',Arial,sans-serif"
+# Archivo 900 compresso (come sul sito). Dove il client non carica il font
+# (Gmail, Outlook) resta Arial Narrow in grassetto, anch'esso stretto.
+DISPLAY = "'Archivo','Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif"
 TEXT = "'Inter','Helvetica Neue',Arial,sans-serif"
 
 TEMPLATES = [
@@ -138,12 +140,12 @@ def build(t: dict) -> str:
   <meta name="color-scheme" content="light" />
   <meta name="supported-color-schemes" content="light" />
   <title>DenQr</title>
-  <!-- Manrope dove il client la carica (Apple Mail, iOS); altrove Arial Black. -->
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- Archivo dove il client carica i font web (Apple Mail, iOS); altrove Arial Narrow. -->
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     @media screen and (max-width: 600px) {{
       .px {{ padding-left: 22px !important; padding-right: 22px !important; }}
-      .title {{ font-size: 30px !important; line-height: 30px !important; }}
+      .title {{ font-size: 38px !important; line-height: 35px !important; }}
     }}
   </style>
 </head>
@@ -159,7 +161,7 @@ def build(t: dict) -> str:
             <td style="padding:0 6px 20px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
                   <td valign="middle"><img src="{ASSET}/logo-mark-lime.png" width="32" height="32" alt="" style="display:block;border:0;border-radius:9px;" /></td>
-                  <td valign="middle" style="padding-left:10px;font-family:{DISPLAY};font-size:22px;font-weight:800;letter-spacing:-0.3px;color:{INK};">Den<span style="color:{INK_DEEP};">Qr</span></td>
+                  <td valign="middle" style="padding-left:10px;font-family:{DISPLAY};font-size:26px;font-weight:900;font-stretch:66%;letter-spacing:0;color:{INK};">Den<span style="color:{INK_DEEP};">Qr</span></td>
                 </tr></table>
             </td>
           </tr>
@@ -171,7 +173,7 @@ def build(t: dict) -> str:
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td class="px" style="padding:8px 40px 40px;">
-                    <h1 class="title" style="margin:0;font-family:{DISPLAY};font-size:36px;line-height:36px;font-weight:800;letter-spacing:-0.6px;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
+                    <h1 class="title" style="margin:0;font-family:{DISPLAY};font-size:46px;line-height:42px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
                     {intro}
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">{items}
                     </table>
@@ -195,7 +197,7 @@ def build(t: dict) -> str:
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{INK};border-radius:24px;">
                 <tr>
                   <td class="px" style="padding:28px 40px;font-family:{TEXT};font-size:13px;line-height:20px;color:#b8bcb4;">
-                    <div style="font-family:{DISPLAY};font-size:18px;font-weight:800;color:#ffffff;">Den<span style="color:{LIME};">Qr</span></div>
+                    <div style="font-family:{DISPLAY};font-size:22px;font-weight:900;font-stretch:66%;color:#ffffff;">Den<span style="color:{LIME};">Qr</span></div>
                     <p style="margin:10px 0 0;">Ricevi questa email perché hai un account DenQr collegato a questo indirizzo. Se non vuoi più ricevere consigli e novità, <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{LIME};text-decoration:underline;">annulla l'iscrizione</a>.</p>
                     <p style="margin:10px 0 0;">&copy; 2026 DenQr &middot; <span style="color:#ffffff;">denqr.com</span></p>
                   </td>
