@@ -21,8 +21,8 @@ export interface PageHeroCard {
  * su tutte le pagine che prima avevano l'hero navy generica (`Hero.tsx`,
  * ancora in uso solo dove non è stato ancora sostituito).
  *
- * L'immagine è una scena 3D Higgsfield su fondo tolto (alpha), sopra un
- * riquadro bianco-lime: il colore dietro lo decide il tema, non lo scatto.
+ * L'immagine è una foto editoriale Higgsfield su fondo sabbia, a tutta
+ * superficie in un riquadro 4:5 arrotondato.
  */
 export function PageHero({
   breadcrumb,
@@ -121,10 +121,10 @@ export function PageHero({
         </Reveal>
 
         <Reveal delay={120} className="relative mx-auto w-full max-w-[380px] lg:max-w-[440px]">
-          {/* Riquadro bianco-lime con la scena 3D (generata con l'API Higgsfield,
-              sfondo tolto): come le card del design system su sfondo sabbia,
-              il contrasto bianco/sabbia è l'elevazione. */}
-          <div className="relative aspect-square w-full rounded-[40px] bg-gradient-to-br from-surface via-surface to-yellow-100">
+          {/* Foto editoriale (API Higgsfield) a tutta superficie in un riquadro
+              4:5 arrotondato: sfondo dello scatto sabbia come la pagina, quindi
+              nessun ritaglio e nessun alone attorno alla persona. */}
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[40px] bg-canvas-soft shadow-raised">
             {/* eslint-disable-next-line @next/next/no-img-element -- scena statica, dimensioni note */}
             <img
               src={photoSrc}
@@ -133,7 +133,7 @@ export function PageHero({
               alt={photoAlt}
               fetchPriority="high"
               decoding="async"
-              className="absolute inset-[5%] block size-[90%] object-contain"
+              className="absolute inset-0 block size-full object-cover object-top"
             />
           </div>
 

@@ -56,10 +56,10 @@ export function GeneraIndexPage() {
         titleAccent="il tuo QR Code"
         lead="Scegli il tipo di contenuto, personalizza il tuo QR Code e rendilo unico. Dinamico, tracciabile e sempre aggiornabile."
         ctaPrimary={{ label: 'Inizia ora', to: '#tipi' }}
-        photoSrc="/page-hero/3d-generaindice.webp"
-        photoW={900}
-        photoH={900}
-        photoAlt="Un ventaglio di riquadri colorati con i simboli dei tipi di QR Code"
+        photoSrc="/page-hero/foto-generaindice.jpg"
+        photoW={960}
+        photoH={1200}
+        photoAlt="Un ragazzo sorridente indica lo schermo del suo smartphone"
         cards={[
           { icon: Grid2x2, label: 'Oltre 20 soluzioni', position: 'top-[6%] -left-4 lg:-left-10' },
           { icon: Sparkles, label: 'Un tipo per ogni idea', position: 'bottom-[10%] -right-2 lg:-right-8' },

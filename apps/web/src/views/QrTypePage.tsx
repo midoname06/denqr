@@ -41,40 +41,40 @@ const HERO_BY_CATEGORY: Record<
   }
 > = {
   base: {
-    src: '/page-hero/3d-base.webp',
-    w: 900,
-    h: 900,
-    alt: 'Un grande QR Code avvolto da una catena e uno smartphone che lo inquadra',
+    src: '/page-hero/foto-base.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una donna inquadra qualcosa con lo smartphone',
     cards: [
       { icon: Zap, label: 'Scansione istantanea', position: 'top-[6%] -left-4 lg:-left-10' },
       { icon: Smartphone, label: 'Nessuna app richiesta', position: 'bottom-[10%] -right-2 lg:-right-8' },
     ],
   },
   social: {
-    src: '/page-hero/3d-social.webp',
-    w: 900,
-    h: 900,
-    alt: 'Uno smartphone circondato da messaggi, cuori e frecce di condivisione',
+    src: '/page-hero/foto-social.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una ragazza ride guardando lo smartphone',
     cards: [
       { icon: Share2, label: 'Condividi ovunque', position: 'top-[8%] -left-4 lg:-left-10' },
       { icon: Smartphone, label: 'Funziona su ogni telefono', position: 'bottom-[14%] -right-2 lg:-right-8' },
     ],
   },
   business: {
-    src: '/page-hero/3d-business.webp',
-    w: 900,
-    h: 900,
-    alt: 'Una valigetta con un biglietto da visita e un negozio',
+    src: '/page-hero/foto-business.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un uomo in giacca mostra un biglietto da visita',
     cards: [
       { icon: RefreshCw, label: 'Sempre aggiornabile', position: 'top-[6%] -left-4 lg:-left-10' },
       { icon: Share2, label: 'Condividi in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
     ],
   },
   media: {
-    src: '/page-hero/3d-media.webp',
-    w: 900,
-    h: 900,
-    alt: 'Uno schermo con il tasto play, una nota musicale e un documento',
+    src: '/page-hero/foto-media.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una ragazza con le cuffie guarda un video sullo smartphone',
     cards: [
       { icon: Upload, label: 'Carica in sicurezza', position: 'top-[6%] -left-4 lg:-left-10' },
       { icon: ShieldCheck, label: 'Sempre sotto controllo', position: 'bottom-[10%] -right-2 lg:-right-8' },

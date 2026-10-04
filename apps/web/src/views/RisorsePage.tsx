@@ -17,10 +17,10 @@ export function RisorsePage() {
         titleAccent="e domande frequenti"
         lead="Tutto quello che serve per creare QR Code che funzionano davvero, dalla stampa alla misurazione."
         ctaPrimary={{ label: 'Vai alle FAQ', to: '#faq' }}
-        photoSrc="/page-hero/3d-risorse.webp"
-        photoW={900}
-        photoH={900}
-        photoAlt="Una pila di libri con una lampadina e una lente d’ingrandimento"
+        photoSrc="/page-hero/foto-risorse.jpg"
+        photoW={960}
+        photoH={1200}
+        photoAlt="Una donna legge sorridendo da un tablet"
         cards={[
           { icon: BookOpen, label: 'Guide passo passo', position: 'top-[8%] -left-4 lg:-left-10' },
           { icon: Lightbulb, label: 'Risposte rapide', position: 'bottom-[12%] -right-2 lg:-right-8' },

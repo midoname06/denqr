@@ -6,7 +6,21 @@ import { mailer, type MailMessage } from '../adapters/mail.js';
  * i client di posta non gestiscono bene CSS esterno.
  */
 
-const BRAND = { navy: '#0C1B29', yellow: '#FDB312', muted: '#64748B', line: '#EDEEF0' };
+/* Stile del sito (design system Wise): sabbia, card bianca da 24px, titolo
+   Archivo 900 compresso, pulsante lime, footer nero-oliva. Uguale ai template
+   lifecycle su Resend (scripts/email-templates/build.py). */
+const BRAND = {
+  ink: '#0E0F0C',
+  inkDeep: '#163300',
+  body: '#454745',
+  muted: '#6B6E69',
+  sage: '#E8EBE6',
+  lime: '#9FE870',
+  limePale: '#E2F6D5',
+  line: '#EBECE8',
+};
+const DISPLAY = "'Archivo','Arial Narrow','Helvetica Neue',Arial,sans-serif";
+const TEXT = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif";
 
 /** Asset grafici serviti dal sito (apps/web/public/email). */
 const ASSET = (name: string) => `${config.APP_URL}/email/${name}`;
@@ -16,41 +30,52 @@ interface LayoutOptions {
   /** HTML del corpo (paragrafi già formattati). */
   body: string;
   cta?: { label: string; url: string };
-  /** Nome file dell'illustrazione da mostrare sopra il titolo, es. 'onboarding.png'. */
+  /** Nome file dell'illustrazione da mostrare sopra il titolo, es. 'hero-benvenuto.png'. */
   hero?: string;
 }
 
 function layout({ title, body, cta, hero }: LayoutOptions): string {
-  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
-<body style="margin:0;padding:0;background:#F1F1F3;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${BRAND.navy}">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F1F3;padding:36px 16px">
-    <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid ${BRAND.line};border-radius:16px;overflow:hidden">
-        <tr><td align="center" bgcolor="${BRAND.navy}" style="background:${BRAND.navy};padding:26px 28px">
-          <img src="${ASSET('logo.png')}" width="132" height="32" alt="DenQr" style="display:block;border:0;height:auto;width:132px">
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"></head>
+<body style="margin:0;padding:0;background:${BRAND.sage};font-family:${TEXT};color:${BRAND.ink}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.sage}">
+    <tr><td align="center" style="padding:32px 12px 40px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+        <tr><td style="padding:0 6px 20px">
+          <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+            <td valign="middle"><img src="${ASSET('logo-mark-lime.png')}" width="32" height="32" alt="" style="display:block;border:0;border-radius:9px"></td>
+            <td valign="middle" style="padding-left:10px;font-family:${DISPLAY};font-size:26px;font-weight:900;font-stretch:66%;color:${BRAND.ink}">Den<span style="color:${BRAND.inkDeep}">Qr</span></td>
+          </tr></table>
         </td></tr>
-        ${
-          hero
-            ? `<tr><td style="padding:0"><img src="${ASSET(hero)}" width="520" alt="" style="display:block;border:0;width:100%;height:auto"></td></tr>`
-            : ''
-        }
-        <tr><td style="padding:30px 30px 34px">
-          <h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;font-weight:800;color:${BRAND.navy}">${title}</h1>
-          <div style="font-size:14px;line-height:1.65;color:#3A4A5A">${body}</div>
+        <tr><td style="background:#ffffff;border-radius:24px;overflow:hidden">
           ${
-            cta
-              ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0"><tr><td bgcolor="${BRAND.yellow}" style="border-radius:999px">
-                   <a href="${cta.url}" style="display:inline-block;background:${BRAND.yellow};color:${BRAND.navy};text-decoration:none;font-weight:700;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;padding:14px 30px;border-radius:999px">${cta.label}</a>
-                 </td></tr></table>
-                 <p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted}">Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:<br><a href="${cta.url}" style="color:${BRAND.muted};word-break:break-all">${cta.url}</a></p>`
+            hero
+              ? `<img src="${ASSET(hero)}" width="560" alt="" style="display:block;border:0;width:100%;max-width:560px;height:auto;border-radius:24px 24px 0 0">`
               : ''
           }
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:${hero ? '8px' : '36px'} 40px 40px">
+            <h1 style="margin:0 0 18px;font-family:${DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;text-transform:uppercase;color:${BRAND.ink}">${title}</h1>
+            <div style="font-size:16px;line-height:26px;color:${BRAND.body}">${body}</div>
+            ${
+              cta
+                ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td bgcolor="${BRAND.lime}" style="background:${BRAND.lime};border-radius:999px">
+                     <a href="${cta.url}" style="display:inline-block;padding:15px 30px;font-family:${TEXT};font-size:16px;font-weight:600;line-height:20px;color:${BRAND.ink};text-decoration:none;border-radius:999px">${cta.label} &rarr;</a>
+                   </td></tr></table>
+                   <p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted}">Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:<br><a href="${cta.url}" style="color:${BRAND.muted};word-break:break-all">${cta.url}</a></p>`
+                : ''
+            }
+          </td></tr></table>
         </td></tr>
-        <tr><td style="padding:18px 30px 22px;border-top:1px solid ${BRAND.line};font-size:12px;line-height:1.6;color:${BRAND.muted}">
-          Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.
+        <tr><td style="padding-top:12px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.ink};border-radius:24px"><tr>
+            <td style="padding:28px 40px;font-size:13px;line-height:20px;color:#B8BCB4">
+              <div style="font-family:${DISPLAY};font-size:22px;font-weight:900;font-stretch:66%;color:#ffffff">Den<span style="color:${BRAND.lime}">Qr</span></div>
+              <p style="margin:10px 0 0">Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.</p>
+              <p style="margin:10px 0 0">&copy; ${new Date().getFullYear()} DenQr &middot; <a href="${config.APP_URL}" style="color:#ffffff;text-decoration:none">denqr.com</a></p>
+            </td>
+          </tr></table>
         </td></tr>
       </table>
-      <p style="margin:18px 0 0;font-size:11px;color:#9AA6B2">© ${new Date().getFullYear()} DenQr · <a href="${config.APP_URL}" style="color:#9AA6B2;text-decoration:none">denqr.com</a></p>
     </td></tr>
   </table>
 </body></html>`;
@@ -94,7 +119,7 @@ export const emails = {
           'Il link è valido per 24 ore.',
         ),
         cta: { label: 'Conferma email', url },
-        hero: 'onboarding.png',
+        hero: 'hero-benvenuto.png',
       }),
     });
   },
@@ -127,7 +152,7 @@ export const emails = {
           'Il tuo indirizzo è confermato. Da ora puoi creare QR Code statici illimitati e fino a 3 QR dinamici tracciabili con il piano Free.',
         ),
         cta: { label: 'Vai alla dashboard', url: `${config.APP_URL}/dashboard` },
-        hero: 'onboarding.png',
+        hero: 'hero-benvenuto.png',
       }),
     });
   },
@@ -230,10 +255,11 @@ export const emails = {
         body: p(
           `Ciao ${esc(input.nome)}, stai usando DenQr con il piano gratuito. Se vuoi QR dinamici da modificare anche dopo la stampa, statistiche complete, PDF pronti da stampare e più spazio, questo è il momento giusto.`,
           `Con il codice qui sotto hai <b>${esc(input.sconto)} di sconto${esc(input.durata)}</b> su qualsiasi piano a pagamento.`,
-          `<span style="display:inline-block;margin-top:4px;padding:10px 18px;border:2px dashed ${BRAND.yellow};border-radius:10px;font-size:20px;font-weight:800;letter-spacing:.08em;color:${BRAND.navy}">${esc(input.codice)}</span>`,
+          `<span style="display:inline-block;margin-top:6px;padding:14px 26px;background:${BRAND.limePale};border:2px dashed ${BRAND.inkDeep};border-radius:16px;font-family:${DISPLAY};font-size:30px;font-weight:900;font-stretch:66%;letter-spacing:.06em;color:${BRAND.inkDeep}">${esc(input.codice)}</span>`,
           `Scegli il piano e inserisci il codice nella pagina di pagamento: lo sconto compare subito nel totale.`,
         ),
         cta: { label: 'Scegli il piano con lo sconto', url },
+        hero: 'hero-coupon.png',
       }),
     });
   },
@@ -301,14 +327,14 @@ export const emails = {
           `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;margin:0 0 16px">${righe
             .map(
               ([etichetta, valore]) =>
-                `<tr><td style="padding:4px 12px 4px 0;color:#64748B;font-size:13px;white-space:nowrap">${etichetta}</td>` +
-                `<td style="padding:4px 0;font-size:14px;color:#0C1B29"><b>${esc(valore)}</b></td></tr>`,
+                `<tr><td style="padding:4px 12px 4px 0;color:#6B6E69;font-size:13px;white-space:nowrap">${etichetta}</td>` +
+                `<td style="padding:4px 0;font-size:14px;color:#0E0F0C"><b>${esc(valore)}</b></td></tr>`,
             )
             .join('')}</table>` +
-          `<p style="margin:0 0 6px;color:#64748B;font-size:13px">Oggetto</p>` +
+          `<p style="margin:0 0 6px;color:#6B6E69;font-size:13px">Oggetto</p>` +
           `<p style="margin:0 0 16px;font-size:15px"><b>${esc(input.oggetto)}</b></p>` +
-          `<p style="margin:0 0 6px;color:#64748B;font-size:13px">Messaggio</p>` +
-          `<div style="border-left:3px solid #FDB312;padding:2px 0 2px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(
+          `<p style="margin:0 0 6px;color:#6B6E69;font-size:13px">Messaggio</p>` +
+          `<div style="border-left:3px solid #9FE870;padding:2px 0 2px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(
             input.messaggio,
           )}</div>`,
       }),
@@ -343,7 +369,7 @@ export const emails = {
         title: `Risposta alla richiesta #${numero}`,
         body:
           `<p style="margin:0 0 12px">Ciao ${esc(nome)}, l'assistenza DenQr ha risposto a <b>${esc(oggetto)}</b>:</p>` +
-          `<div style="border-left:3px solid #FDB312;padding:2px 0 2px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(testo)}</div>`,
+          `<div style="border-left:3px solid #9FE870;padding:2px 0 2px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(testo)}</div>`,
         cta: { label: 'Leggi e rispondi', url: `${config.APP_URL}/dashboard/supporto/${ticketId}` },
       }),
     });
@@ -359,7 +385,7 @@ export const emails = {
       html: layout({
         title: `Nuovo ticket #${numero}`,
         body:
-          `<p style="margin:0 0 12px"><b>${esc(oggetto)}</b><br><span style="color:#6B7280">da ${esc(daChi)}</span></p>` +
+          `<p style="margin:0 0 12px"><b>${esc(oggetto)}</b><br><span style="color:#6B6E69">da ${esc(daChi)}</span></p>` +
           `<p style="margin:0;white-space:pre-wrap">${esc(testo)}</p>`,
         cta: { label: 'Apri il ticket', url: `${config.APP_URL}/admin/supporto/${ticketId}` },
       }),
