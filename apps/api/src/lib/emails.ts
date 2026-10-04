@@ -37,13 +37,16 @@ interface LayoutOptions {
 
 function layout({ title, body, cta, hero }: LayoutOptions): string {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"></head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:${TEXT};color:${BRAND.ink}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
     <tr><td align="center" style="padding:28px 20px 36px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-        <tr><td style="padding:0 0 28px">
-          <a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-wordmark.png')}" width="109" height="32" alt="DenQr" style="display:block;border:0"></a>
+        <tr><td style="padding:0 0 20px">
+          <!-- Logo su tessera bianca: in modalità scura (Gmail, Outlook) lo sfondo
+               diventa nero ma l'immagine no, e il "DenQr" scuro sparirebbe. -->
+          <a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-chip.png')}" width="125" height="48" alt="DenQr" style="display:block;border:0"></a>
         </td></tr>
         <tr><td>
           ${

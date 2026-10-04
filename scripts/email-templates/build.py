@@ -141,8 +141,8 @@ def build(t: dict) -> str:
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="x-apple-disable-message-reformatting" />
-  <meta name="color-scheme" content="light" />
-  <meta name="supported-color-schemes" content="light" />
+  <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light only" />
   <title>DenQr</title>
   <!-- Archivo dove il client carica i font web (Apple Mail, iOS); altrove Arial Narrow. -->
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
@@ -159,10 +159,10 @@ def build(t: dict) -> str:
       <td align="center" style="padding:28px 20px 36px;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
 
-          <!-- logo -->
+          <!-- logo su tessera bianca: resta leggibile quando il client scurisce lo sfondo -->
           <tr>
-            <td style="padding:0 0 28px;">
-              <img src="{ASSET}/logo-wordmark.png" width="109" height="32" alt="DenQr" style="display:block;border:0;" />
+            <td style="padding:0 0 20px;">
+              <img src="{ASSET}/logo-chip.png" width="125" height="48" alt="DenQr" style="display:block;border:0;" />
             </td>
           </tr>
 
