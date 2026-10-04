@@ -23,7 +23,18 @@ export const metadata: Metadata = {
   },
   description:
     'DenQr — La soluzione completa per creare, personalizzare e monitorare i tuoi QR Code.',
-  icons: { icon: '/favicon.svg' },
+  /* Icona nello stile attuale (tessera lime, mirino verde scuro). `?v=2`:
+     i browser tengono il favicon in cache a lungo, senza cambiare URL la
+     vecchia icona navy e oro restava visibile. */
+  icons: {
+    icon: [
+      { url: '/favicon.svg?v=2', type: 'image/svg+xml' },
+      { url: '/favicon-48.png?v=2', type: 'image/png', sizes: '48x48' },
+      { url: '/favicon-32.png?v=2', type: 'image/png', sizes: '32x32' },
+    ],
+    shortcut: '/favicon.ico?v=2',
+    apple: { url: '/apple-touch-icon.png?v=2', sizes: '180x180' },
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
