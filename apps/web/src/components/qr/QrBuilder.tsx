@@ -792,7 +792,7 @@ function IntestazionePasso({
       <span className="inline-flex rounded-pill bg-yellow-100 px-3 py-1 text-[12px] font-bold text-yellow-600">
         Step {passo} di 3
       </span>
-      <h2 className="mt-3 text-[26px] leading-tight font-extrabold tracking-[-0.01em] text-ink [text-wrap:balance] md:text-[30px]">
+      <h2 className="mt-3 text-display-card text-ink">
         {titolo}
       </h2>
       {sottotitolo && (

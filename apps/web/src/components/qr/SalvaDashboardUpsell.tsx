@@ -51,7 +51,7 @@ export function SalvaDashboardUpsell({
             Account gratuito
           </p>
 
-          <h2 className="mt-3 text-[26px] leading-[1.15] font-extrabold tracking-[-0.01em] text-ink sm:text-[30px]">
+          <h2 className="mt-3 text-display-card text-ink">
             {scarica ? 'Registrati gratis per scaricare il tuo QR Code' : 'Crea un account per ritrovare i tuoi QR Code'}
           </h2>
 

@@ -230,7 +230,7 @@ export function RegistratiPage() {
 
         {/* ------------------------------ form di registrazione ------------------------------ */}
         <Card padding="lg" className="shadow-pop lg:max-w-[440px] lg:justify-self-end">
-          <h2 className="text-[21px] font-extrabold text-ink">Crea il tuo account</h2>
+          <h2 className="text-display-card text-ink">Crea il tuo account</h2>
           <p className="mt-1.5 text-[13.5px] text-ink-muted">
             Unisciti a chi già usa DenQr per gestire i propri QR Code.
           </p>

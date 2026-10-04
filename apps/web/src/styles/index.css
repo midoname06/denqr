@@ -183,6 +183,29 @@
   text-wrap: balance;
 }
 
+/* Area di lavoro (dashboard, admin, checkout): stessa voce display, scala
+   compatta perché sopra ci sono tabelle e form, non una vetrina. */
+@utility text-display-app {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.75rem); /* 30px → 44px */
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/* Popup, card e moduli di accesso. */
+@utility text-display-card {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); /* 24px → 32px */
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
 /* Titolo di sezione ricorrente (componente `Section`): stessa voce dei
    titoli display, centrato. Prima era un'etichetta da 20px. */
 @utility section-title {

@@ -121,7 +121,7 @@ function AuthorizeInner() {
             )
           ) : (
             <>
-              <h1 className="text-[22px] leading-tight font-extrabold text-ink [text-wrap:balance]">
+              <h1 className="text-display-card text-ink">
                 <span className="text-yellow-600">{info.app.name}</span> chiede di accedere al tuo account DenQr
               </h1>
               {info.app.description && <p className="mt-2 text-[13.5px] text-ink-muted">{info.app.description}</p>}

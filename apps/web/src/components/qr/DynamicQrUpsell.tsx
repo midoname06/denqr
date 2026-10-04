@@ -53,7 +53,7 @@ export function DynamicQrUpsell({
             {perTipo ? 'Account gratuito' : 'QR dinamico'}
           </p>
 
-          <h2 className="mt-3 text-[26px] leading-[1.15] font-extrabold tracking-[-0.01em] text-ink sm:text-[30px]">
+          <h2 className="mt-3 text-display-card text-ink">
             {perTipo
               ? 'Crea un account gratuito per questo tipo di QR Code'
               : 'Crea un account gratuito per generare QR dinamici'}

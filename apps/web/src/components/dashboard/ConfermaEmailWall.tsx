@@ -44,7 +44,7 @@ export function ConfermaEmailWall({
           <MailCheck size={22} strokeWidth={2} />
         </div>
 
-        <h1 className="mt-4 text-[22px] font-extrabold text-ink">Conferma il tuo indirizzo email</h1>
+        <h1 className="mt-4 text-display-card text-ink">Conferma il tuo indirizzo email</h1>
         <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
           Abbiamo inviato un link di conferma a <b className="text-ink">{email}</b>. Aprilo per
           attivare il tuo account: fino ad allora non è possibile creare QR Code o accedere alla

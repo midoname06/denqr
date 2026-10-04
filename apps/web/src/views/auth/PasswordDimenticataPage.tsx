@@ -18,7 +18,7 @@ export function PasswordDimenticataPage() {
     return (
       <Card padding="lg" className="text-center">
         <MailCheck size={40} className="mx-auto text-indigo-500" strokeWidth={2} />
-        <h1 className="mt-4 text-[22px] font-extrabold text-ink">Controlla la tua email</h1>
+        <h1 className="mt-4 text-display-card text-ink">Controlla la tua email</h1>
         <p className="mt-2 text-[13.5px] text-ink-muted">
           Se esiste un account con l’indirizzo <strong>{email}</strong>, ti abbiamo inviato un
           link per reimpostare la password.
@@ -34,7 +34,7 @@ export function PasswordDimenticataPage() {
 
   return (
     <Card padding="lg">
-      <h1 className="text-[24px] font-extrabold text-ink">Password dimenticata</h1>
+      <h1 className="text-display-card text-ink">Password dimenticata</h1>
       <p className="mt-2 text-[13.5px] text-ink-muted">
         Inserisci la tua email: ti mandiamo un link per crearne una nuova.
       </p>

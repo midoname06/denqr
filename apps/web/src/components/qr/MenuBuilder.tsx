@@ -300,7 +300,7 @@ export function MenuBuilder({
         <span className="mx-auto flex size-14 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">
           <UtensilsCrossed size={26} />
         </span>
-        <h2 className="mt-4 text-[22px] font-extrabold text-ink">Il menu digitale è per gli account DenQr</h2>
+        <h2 className="mt-4 text-display-card text-ink">Il menu digitale è per gli account DenQr</h2>
         <p className="mx-auto mt-2 max-w-[44ch] text-[13.5px] leading-relaxed text-ink-muted">
           Sezioni, piatti, prezzi e foto in una pagina che si apre inquadrando il QR, con 6 stili e modifiche illimitate senza ristampare.
           Accedi o crea un account: il menu è incluso nei piani a pagamento.

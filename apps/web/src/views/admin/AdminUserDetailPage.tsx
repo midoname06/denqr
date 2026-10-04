@@ -160,7 +160,7 @@ export function AdminUserDetailPage({ id }: { id: string }) {
 
       <div className="mt-4 mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-extrabold break-words text-ink">{u.name}</h1>
+          <h1 className="text-display-app normal-case break-words text-ink">{u.name}</h1>
           <p className="mt-1 text-[13px] break-all text-ink-muted">{u.email}</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {u.sospeso && <Badge tone="red">Sospeso</Badge>}

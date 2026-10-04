@@ -23,7 +23,7 @@ export function ResetPasswordPage() {
   if (!token) {
     return (
       <Card padding="lg" className="text-center">
-        <h1 className="text-[22px] font-extrabold text-ink">Link non valido</h1>
+        <h1 className="text-display-card text-ink">Link non valido</h1>
         <p className="mt-2 text-[13.5px] text-ink-muted">
           Manca il token di reset. Richiedi un nuovo link dalla pagina di accesso.
         </p>
@@ -38,7 +38,7 @@ export function ResetPasswordPage() {
     return (
       <Card padding="lg" className="text-center">
         <CheckCircle2 size={40} className="mx-auto text-green-500" strokeWidth={2} />
-        <h1 className="mt-4 text-[22px] font-extrabold text-ink">Password aggiornata</h1>
+        <h1 className="mt-4 text-display-card text-ink">Password aggiornata</h1>
         <p className="mt-2 text-[13.5px] text-ink-muted">
           Sei stato disconnesso da tutti i dispositivi per sicurezza. Accedi con la nuova
           password.
@@ -52,7 +52,7 @@ export function ResetPasswordPage() {
 
   return (
     <Card padding="lg">
-      <h1 className="text-[24px] font-extrabold text-ink">Nuova password</h1>
+      <h1 className="text-display-card text-ink">Nuova password</h1>
       <p className="mt-2 text-[13.5px] text-ink-muted">Scegli una nuova password per il tuo account.</p>
 
       <form

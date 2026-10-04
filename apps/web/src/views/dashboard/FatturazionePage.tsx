@@ -104,7 +104,7 @@ export function FatturazionePage() {
               <Badge tone="yellow" uppercase>
                 Piano attivo
               </Badge>
-              <h2 className="mt-3 text-[22px] font-extrabold text-ink">{planName}</h2>
+              <h2 className="mt-3 text-display-card text-ink">{planName}</h2>
               <p className="mt-1 text-[13px] text-ink-muted">
                 {periodEnd
                   ? `Rinnovo il ${formatDate(periodEnd)}`

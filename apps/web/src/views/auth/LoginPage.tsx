@@ -81,7 +81,7 @@ export function LoginPage() {
         <p className="text-[11px] font-bold tracking-[0.1em] text-ink-muted uppercase">
           Accesso al tuo account
         </p>
-        <h1 className="mt-1.5 text-[30px] leading-tight font-black tracking-[-0.01em] text-ink">
+        <h1 className="mt-1.5 text-display-card text-ink">
           Bentornato
         </h1>
         <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">

@@ -85,7 +85,7 @@ export function DownloadDialog({
       <div className="grid sm:grid-cols-[minmax(0,1fr)_220px]">
         {/* ------------------------------------------------- opzioni -- */}
         <div className="p-6 sm:p-7">
-          <h2 className="text-[19px] font-extrabold tracking-[-0.01em] text-ink">Scarica il QR Code</h2>
+          <h2 className="text-display-card text-ink">Scarica il QR Code</h2>
           <p className="mt-1 text-[13px] text-ink-muted">
             Scegli formato e dimensione: l’anteprima è già il file che ottieni.
           </p>

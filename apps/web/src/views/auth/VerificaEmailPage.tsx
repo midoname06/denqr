@@ -64,7 +64,7 @@ export function VerificaEmailPage() {
       {state === 'ok' && (
         <div className="py-2">
           <CheckCircle2 size={40} className="mx-auto text-green-500" strokeWidth={2} />
-          <h1 className="mt-4 text-[22px] font-extrabold text-ink">Email verificata</h1>
+          <h1 className="mt-4 text-display-card text-ink">Email verificata</h1>
           <p className="mt-2 text-[13.5px] text-ink-muted">
             Il tuo indirizzo è stato confermato. Ora puoi creare anche QR Code dinamici. Ti riportiamo dove eri tra un
             istante…
@@ -78,7 +78,7 @@ export function VerificaEmailPage() {
       {state === 'error' && (
         <div className="py-2">
           <XCircle size={40} className="mx-auto text-red-500" strokeWidth={2} />
-          <h1 className="mt-4 text-[22px] font-extrabold text-ink">Verifica non riuscita</h1>
+          <h1 className="mt-4 text-display-card text-ink">Verifica non riuscita</h1>
           {message && (
             <Alert tone="error" className="mt-4 text-left">
               {message}

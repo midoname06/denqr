@@ -163,7 +163,7 @@ function CheckoutInner() {
               <p className="mt-10 text-[13px] font-bold tracking-[0.08em] text-yellow-500 uppercase">
                 Abbonamento
               </p>
-              <h1 className="mt-2 text-[34px] leading-none font-black tracking-[-0.01em] sm:text-[40px]">
+              <h1 className="mt-2 text-display-app">
                 DenQr {plan.name}
               </h1>
               {PER_CHI[plan.code] && (
@@ -248,7 +248,7 @@ function CheckoutInner() {
         {/* ------------------------------------------------ pagamento -- */}
         <section className="px-6 py-8 sm:px-10 lg:py-12">
           <div className="mx-auto max-w-md">
-            <h2 className="text-[22px] font-extrabold tracking-[-0.01em] text-ink">Dati di pagamento</h2>
+            <h2 className="text-display-card text-ink">Dati di pagamento</h2>
             <p className="mt-1 text-[13.5px] text-ink-muted">
               Il pagamento è gestito da Stripe: i dati della carta non passano mai dai nostri server.
             </p>

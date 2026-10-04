@@ -187,7 +187,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="mx-auto flex size-12 items-center justify-center rounded-pill bg-red-100 text-red-500">
             <ShieldAlert size={22} strokeWidth={2} />
           </div>
-          <h1 className="mt-4 text-[21px] font-extrabold text-ink">Area riservata</h1>
+          <h1 className="mt-4 text-display-app text-ink">Area riservata</h1>
           <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
             Questo pannello è accessibile solo allo staff di DenQr. Se pensi che sia un errore,
             chiedi a un amministratore di abilitare il tuo account.
