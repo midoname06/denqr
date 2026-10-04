@@ -257,7 +257,7 @@ export function PrezziPage() {
                       <div className="flex items-center justify-between gap-3">
                         <h3
                           className={cn(
-                            'font-[family-name:var(--font-display)] text-[28px] leading-none font-extrabold tracking-[-0.02em] uppercase',
+                            'font-display-wise text-[36px] leading-none uppercase',
                             consigliato ? 'text-yellow-500' : 'text-ink',
                           )}
                         >
@@ -274,7 +274,7 @@ export function PrezziPage() {
                       <p className="mt-5 flex items-baseline gap-1.5">
                         <span
                           className={cn(
-                            'font-[family-name:var(--font-display)] text-[52px] leading-none font-extrabold tracking-[-0.03em]',
+                            'font-display-wise text-[64px] leading-none',
                             consigliato ? 'text-white' : 'text-ink',
                           )}
                         >

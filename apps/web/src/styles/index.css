@@ -58,9 +58,9 @@
   /* ---------- Tipografia ---------- */
   --font-sans:
     var(--font-inter, 'Inter'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  /* Titoli: Manrope 800/900 al posto di Wise Sans (proprietario), come da design system. */
+  /* Titoli display: Archivo 900 compresso al posto di Wise Sans (proprietario). */
   --font-display:
-    var(--font-manrope, 'Manrope'), var(--font-inter, 'Inter'), sans-serif;
+    var(--font-archivo, 'Archivo'), 'Arial Narrow', var(--font-inter, 'Inter'), sans-serif;
 
   --text-display: 4.5rem; /* 72px — H1 hero */
   --text-display--line-height: 1.05;
@@ -114,11 +114,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Titoli normali in Inter (come Wise: il carattere display solo nei momenti
+     di marca). I titoli grandi usano le utility `text-display-*`. */
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   /* Focus visibile coerente col DS: non altera il layout dei componenti. */
@@ -148,16 +149,17 @@
   }
 }
 
-/* Titoli in stile Wise: maiuscoli, pesantissimi, interlinea sotto 1.
-   Manrope 800 al posto di Wise Sans 900 (proprietario). Le misure sono
+/* Titoli in stile Wise: maiuscoli, pesantissimi, compressi, interlinea
+   sotto 1. Archivo 900 a larghezza 66% al posto di Wise Sans (proprietario). Le misure sono
    `clamp()` così le parole italiane lunghe ("POSSIBILITÀ", "DETTAGLIATE")
    restano dentro i 343px di un telefono senza andare a capo a metà. */
 @utility text-display-hero {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.75rem, 1.1rem + 6.8vw, 7.25rem); /* 44px → 116px */
-  line-height: 0.88;
-  letter-spacing: -0.025em;
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
+  font-size: clamp(3.25rem, 1.2rem + 8vw, 8rem); /* 52px → 128px */
+  line-height: 0.86;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -165,32 +167,43 @@
 /* Hero delle pagine interne: un gradino sotto la home (40px → 84px). */
 @utility text-display-page {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5.25rem);
-  line-height: 0.9;
-  letter-spacing: -0.025em;
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
+  font-size: clamp(3rem, 1.6rem + 5.4vw, 6.25rem); /* 48px → 100px */
+  line-height: 0.88;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   text-wrap: balance;
 }
 
 @utility text-display-section {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.125rem, 1.25rem + 3.4vw, 4.25rem); /* 34px → 68px */
-  line-height: 0.92;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
+  font-size: clamp(2.625rem, 1.6rem + 4vw, 5.25rem); /* 42px → 84px */
+  line-height: 0.9;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
   text-wrap: balance;
+}
+
+/* Il carattere display senza dimensione: per numeri, prezzi e titoletti
+   che hanno già la loro misura nel markup. */
+@utility font-display-wise {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
 }
 
 /* Area di lavoro (dashboard, admin, checkout): stessa voce display, scala
    compatta perché sopra ci sono tabelle e form, non una vetrina. */
 @utility text-display-app {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.75rem); /* 30px → 44px */
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); /* 36px → 52px */
+  line-height: 0.92;
+  letter-spacing: 0;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -198,10 +211,11 @@
 /* Popup, card e moduli di accesso. */
 @utility text-display-card {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); /* 24px → 32px */
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
+  font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem); /* 30px → 40px */
+  line-height: 0.95;
+  letter-spacing: 0;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -210,10 +224,11 @@
    titoli display, centrato. Prima era un'etichetta da 20px. */
 @utility section-title {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); /* 32px → 56px */
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
+  font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.5rem); /* 40px → 72px */
+  line-height: 0.9;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
   text-wrap: balance;
   color: var(--color-ink);

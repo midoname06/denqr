@@ -136,7 +136,7 @@ export function StatsBand() {
               const value = s.value ?? String(QR_TYPES_ATTIVI.length);
               return (
                 <li key={s.label}>
-                  <span className="block font-[family-name:var(--font-display)] text-[52px] leading-[0.9] font-extrabold tracking-[-0.03em] text-yellow-500 lg:text-[72px]">
+                  <span className="block font-display-wise text-[64px] leading-[0.85] text-yellow-500 lg:text-[88px]">
                     {value}
                   </span>
                   <span className="mt-3 block text-[15px] font-semibold text-white">
@@ -588,7 +588,7 @@ const FEATURE_TONES = [
 export function FeatureCards() {
   return (
     <section className="py-12 lg:py-16">
-      <ul className="container-site grid gap-5 md:grid-cols-3">
+      <ul className="container-site grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3">
         {HOME_FEATURES.map((f, i) => {
           const tono = FEATURE_TONES[i % FEATURE_TONES.length] ?? FEATURE_TONES[0];
           return (
@@ -600,7 +600,7 @@ export function FeatureCards() {
                 >
                   <f.icon size={22} strokeWidth={2} />
                 </span>
-                <h3 className="mt-6 text-[28px] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase">
+                <h3 className="mt-6 font-display-wise text-[32px] leading-[0.9] uppercase [overflow-wrap:anywhere] sm:text-[38px]">
                   {f.title}
                 </h3>
                 <p className={cn('mt-4 flex-1 text-[15px] leading-relaxed', tono.body)}>
