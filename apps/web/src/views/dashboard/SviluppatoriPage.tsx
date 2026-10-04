@@ -88,7 +88,7 @@ export function SviluppatoriPage() {
         </Card>
       ) : (
         <>
-          <div className="mb-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="mb-5 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <Card padding="md">
               <CardHeader title="Come iniziare" subtitle="Ogni richiesta porta la chiave nell'header Authorization." />
               <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-[12.5px] leading-relaxed text-white">
