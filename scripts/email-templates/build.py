@@ -145,7 +145,7 @@ def build(t: dict) -> str:
   <style>
     @media screen and (max-width: 600px) {{
       .px {{ padding-left: 22px !important; padding-right: 22px !important; }}
-      .title {{ font-size: 38px !important; line-height: 35px !important; }}
+      .title {{ font-size: 30px !important; line-height: 29px !important; }}
     }}
   </style>
 </head>
@@ -173,7 +173,7 @@ def build(t: dict) -> str:
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td class="px" style="padding:8px 40px 40px;">
-                    <h1 class="title" style="margin:0;font-family:{DISPLAY};font-size:46px;line-height:42px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
+                    <h1 class="title" style="margin:0;font-family:{DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
                     {intro}
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">{items}
                     </table>
