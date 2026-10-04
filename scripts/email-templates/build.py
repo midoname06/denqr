@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
 Genera l'HTML dei template lifecycle di Resend (benvenuto, primo-qr-creato,
-nessun-qr-creato, riattivazione) nello stile del sito: sabbia #e8ebe6, card
-bianca da 24px, titolo display maiuscolo, pulsante lime, footer nero-oliva.
+nessun-qr-creato, riattivazione) nello stile del sito impaginato alla Zapier:
+fondo bianco, logo in alto a sinistra, colonna da 600px, titolo display
+maiuscolo, pulsante lime, footer grigio sotto una riga. Stesso layout delle
+email transazionali (apps/api/src/lib/emails.ts).
 
 Uso:  python3 scripts/email-templates/build.py
 Esce in scripts/email-templates/out/<slug>.html, da incollare nell'editor HTML
@@ -25,6 +27,8 @@ INK = "#0e0f0c"
 INK_DEEP = "#163300"
 BODY = "#454745"
 SAGE = "#e8ebe6"
+MUTED = "#6b6e69"
+LINE = "#ebece8"
 LIME = "#9fe870"
 LIME_PALE = "#e2f6d5"
 # Archivo 900 compresso (come sul sito). Dove il client non carica il font
@@ -144,47 +148,37 @@ def build(t: dict) -> str:
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     @media screen and (max-width: 600px) {{
-      .px {{ padding-left: 22px !important; padding-right: 22px !important; }}
-      .title {{ font-size: 30px !important; line-height: 29px !important; }}
+            .title {{ font-size: 30px !important; line-height: 29px !important; }}
     }}
   </style>
 </head>
-<body style="margin:0;padding:0;background:{SAGE};">
+<body style="margin:0;padding:0;background:#ffffff;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{t["preheader"]}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{SAGE};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;">
     <tr>
-      <td align="center" style="padding:32px 12px 40px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+      <td align="center" style="padding:28px 20px 36px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
 
           <!-- logo -->
           <tr>
-            <td style="padding:0 6px 20px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-                  <td valign="middle"><img src="{ASSET}/logo-mark-lime.png" width="32" height="32" alt="" style="display:block;border:0;border-radius:9px;" /></td>
-                  <td valign="middle" style="padding-left:10px;font-family:{DISPLAY};font-size:26px;font-weight:900;font-stretch:66%;letter-spacing:0;color:{INK};">Den<span style="color:{INK_DEEP};">Qr</span></td>
-                </tr></table>
+            <td style="padding:0 0 28px;">
+              <img src="{ASSET}/logo-wordmark.png" width="109" height="32" alt="DenQr" style="display:block;border:0;" />
             </td>
           </tr>
 
-          <!-- card -->
+          <!-- contenuto -->
           <tr>
-            <td style="background:#ffffff;border-radius:24px;overflow:hidden;">
-              <img src="{ASSET}/{t["hero"]}" width="560" alt="{t["hero_alt"]}" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:24px 24px 0 0;" />
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            <td>
+              <img src="{ASSET}/{t["hero"]}" width="600" alt="{t["hero_alt"]}" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:20px;" />
+              <h1 class="title" style="margin:28px 0 0;font-family:{DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
+              {intro}
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">{items}
+              </table>
+              {p(t["outro"], 20)}
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
                 <tr>
-                  <td class="px" style="padding:8px 40px 40px;">
-                    <h1 class="title" style="margin:0;font-family:{DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
-                    {intro}
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">{items}
-                    </table>
-                    {p(t["outro"], 20)}
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
-                      <tr>
-                        <td style="background:{LIME};border-radius:999px;">
-                          <a href="{href}" style="display:inline-block;padding:15px 30px;font-family:{TEXT};font-size:16px;font-weight:600;line-height:20px;color:{INK};text-decoration:none;border-radius:999px;">{label} &rarr;</a>
-                        </td>
-                      </tr>
-                    </table>
+                  <td style="background:{LIME};border-radius:999px;">
+                    <a href="{href}" style="display:inline-block;padding:15px 30px;font-family:{TEXT};font-size:16px;font-weight:600;line-height:20px;color:{INK};text-decoration:none;border-radius:999px;">{label} &rarr;</a>
                   </td>
                 </tr>
               </table>
@@ -193,16 +187,10 @@ def build(t: dict) -> str:
 
           <!-- footer -->
           <tr>
-            <td style="padding-top:12px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{INK};border-radius:24px;">
-                <tr>
-                  <td class="px" style="padding:28px 40px;font-family:{TEXT};font-size:13px;line-height:20px;color:#b8bcb4;">
-                    <div style="font-family:{DISPLAY};font-size:22px;font-weight:900;font-stretch:66%;color:#ffffff;">Den<span style="color:{LIME};">Qr</span></div>
-                    <p style="margin:10px 0 0;">Ricevi questa email perché hai un account DenQr collegato a questo indirizzo. Se non vuoi più ricevere consigli e novità, <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{LIME};text-decoration:underline;">annulla l'iscrizione</a>.</p>
-                    <p style="margin:10px 0 0;">&copy; 2026 DenQr &middot; <span style="color:#ffffff;">denqr.com</span></p>
-                  </td>
-                </tr>
-              </table>
+            <td style="padding-top:36px;font-family:{TEXT};font-size:13px;line-height:20px;color:{MUTED};">
+              <div style="height:1px;line-height:1px;font-size:0;background:{LINE};">&nbsp;</div>
+              <p style="margin:24px 0 0;">Ricevi questa email perché hai un account DenQr collegato a questo indirizzo. Se non vuoi più ricevere consigli e novità, <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{INK};text-decoration:underline;">annulla l'iscrizione</a>.</p>
+              <p style="margin:8px 0 0;">&copy; 2026 DenQr &middot; <span style="color:{INK};font-weight:600;">denqr.com</span></p>
             </td>
           </tr>
 

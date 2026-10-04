@@ -6,9 +6,10 @@ import { mailer, type MailMessage } from '../adapters/mail.js';
  * i client di posta non gestiscono bene CSS esterno.
  */
 
-/* Stile del sito (design system Wise): sabbia, card bianca da 24px, titolo
-   Archivo 900 compresso, pulsante lime, footer nero-oliva. Uguale ai template
-   lifecycle su Resend (scripts/email-templates/build.py). */
+/* Stile del sito (design system Wise) impaginato alla Zapier: fondo bianco,
+   logo in alto a sinistra, colonna da 600px, titolo
+   Archivo 900 compresso, pulsante lime, footer grigio sotto una riga. Uguale
+   ai template lifecycle su Resend (scripts/email-templates/build.py). */
 const BRAND = {
   ink: '#0E0F0C',
   inkDeep: '#163300',
@@ -37,24 +38,21 @@ interface LayoutOptions {
 function layout({ title, body, cta, hero }: LayoutOptions): string {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"></head>
-<body style="margin:0;padding:0;background:${BRAND.sage};font-family:${TEXT};color:${BRAND.ink}">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.sage}">
-    <tr><td align="center" style="padding:32px 12px 40px">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-        <tr><td style="padding:0 6px 20px">
-          <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-            <td valign="middle"><img src="${ASSET('logo-mark-lime.png')}" width="32" height="32" alt="" style="display:block;border:0;border-radius:9px"></td>
-            <td valign="middle" style="padding-left:10px;font-family:${DISPLAY};font-size:26px;font-weight:900;font-stretch:66%;color:${BRAND.ink}">Den<span style="color:${BRAND.inkDeep}">Qr</span></td>
-          </tr></table>
+<body style="margin:0;padding:0;background:#ffffff;font-family:${TEXT};color:${BRAND.ink}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
+    <tr><td align="center" style="padding:28px 20px 36px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+        <tr><td style="padding:0 0 28px">
+          <a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-wordmark.png')}" width="109" height="32" alt="DenQr" style="display:block;border:0"></a>
         </td></tr>
-        <tr><td style="background:#ffffff;border-radius:24px;overflow:hidden">
+        <tr><td>
           ${
             hero
-              ? `<img src="${ASSET(hero)}" width="560" alt="" style="display:block;border:0;width:100%;max-width:560px;height:auto;border-radius:24px 24px 0 0">`
+              ? `<img src="${ASSET(hero)}" width="600" alt="" style="display:block;border:0;width:100%;max-width:600px;height:auto;border-radius:20px;background:${BRAND.sage}">`
               : ''
           }
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:${hero ? '8px' : '36px'} 40px 40px">
-            <h1 style="margin:0 0 18px;font-family:${DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;text-transform:uppercase;color:${BRAND.ink}">${title}</h1>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:${hero ? '28px' : '0'} 0 8px">
+            <h1 style="margin:0 0 18px;font-family:${DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:${BRAND.ink}">${title}</h1>
             <div style="font-size:16px;line-height:26px;color:${BRAND.body}">${body}</div>
             ${
               cta
@@ -66,14 +64,10 @@ function layout({ title, body, cta, hero }: LayoutOptions): string {
             }
           </td></tr></table>
         </td></tr>
-        <tr><td style="padding-top:12px">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.ink};border-radius:24px"><tr>
-            <td style="padding:28px 40px;font-size:13px;line-height:20px;color:#B8BCB4">
-              <div style="font-family:${DISPLAY};font-size:22px;font-weight:900;font-stretch:66%;color:#ffffff">Den<span style="color:${BRAND.lime}">Qr</span></div>
-              <p style="margin:10px 0 0">Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.</p>
-              <p style="margin:10px 0 0">&copy; ${new Date().getFullYear()} DenQr &middot; <a href="${config.APP_URL}" style="color:#ffffff;text-decoration:none">denqr.com</a></p>
-            </td>
-          </tr></table>
+        <tr><td style="padding-top:36px">
+          <div style="height:1px;line-height:1px;font-size:0;background:${BRAND.line}">&nbsp;</div>
+          <p style="margin:24px 0 0;font-size:13px;line-height:20px;color:${BRAND.muted}">Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.</p>
+          <p style="margin:8px 0 0;font-size:13px;line-height:20px;color:${BRAND.muted}">&copy; ${new Date().getFullYear()} DenQr &middot; <a href="${config.APP_URL}" style="color:${BRAND.ink};font-weight:600;text-decoration:none">denqr.com</a></p>
         </td></tr>
       </table>
     </td></tr>
