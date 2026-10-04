@@ -14,6 +14,9 @@ Regole:
   perché Outlook non legge il WebP. Le illustrazioni sono generate con l'API
   Higgsfield (scripts/higgsfield-image.mjs), senza testo dentro.
 - Variabili Resend a tre graffe: {{{NOME}}}, {{{RESEND_UNSUBSCRIBE_URL}}}.
+- Niente link su logo e "denqr.com": l'editor di Resend impone ai link il
+  colore del suo tema (blu) sopra lo stile inline. Restano link solo il
+  pulsante e "annulla l'iscrizione".
 """
 from pathlib import Path
 
@@ -154,12 +157,10 @@ def build(t: dict) -> str:
           <!-- logo -->
           <tr>
             <td style="padding:0 6px 20px;">
-              <a href="https://denqr.com" style="text-decoration:none;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
                   <td valign="middle"><img src="{ASSET}/logo-mark-lime.png" width="32" height="32" alt="" style="display:block;border:0;border-radius:9px;" /></td>
                   <td valign="middle" style="padding-left:10px;font-family:{DISPLAY};font-size:22px;font-weight:800;letter-spacing:-0.3px;color:{INK};">Den<span style="color:{INK_DEEP};">Qr</span></td>
                 </tr></table>
-              </a>
             </td>
           </tr>
 
@@ -196,7 +197,7 @@ def build(t: dict) -> str:
                   <td class="px" style="padding:28px 40px;font-family:{TEXT};font-size:13px;line-height:20px;color:#b8bcb4;">
                     <div style="font-family:{DISPLAY};font-size:18px;font-weight:800;color:#ffffff;">Den<span style="color:{LIME};">Qr</span></div>
                     <p style="margin:10px 0 0;">Ricevi questa email perché hai un account DenQr collegato a questo indirizzo. Se non vuoi più ricevere consigli e novità, <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{LIME};text-decoration:underline;">annulla l'iscrizione</a>.</p>
-                    <p style="margin:10px 0 0;">&copy; 2026 DenQr &middot; <a href="https://denqr.com" style="color:#ffffff;text-decoration:none;">denqr.com</a></p>
+                    <p style="margin:10px 0 0;">&copy; 2026 DenQr &middot; <span style="color:#ffffff;">denqr.com</span></p>
                   </td>
                 </tr>
               </table>
