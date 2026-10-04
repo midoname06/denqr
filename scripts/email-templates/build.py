@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""
+Genera l'HTML dei template lifecycle di Resend (benvenuto, primo-qr-creato,
+nessun-qr-creato, riattivazione) nello stile del sito: sabbia #e8ebe6, card
+bianca da 24px, titolo display maiuscolo, pulsante lime, footer nero-oliva.
+
+Uso:  python3 scripts/email-templates/build.py
+Esce in scripts/email-templates/out/<slug>.html, da incollare nell'editor HTML
+di resend.com/templates (o da caricare con l'API Templates).
+
+Regole:
+- Solo tabelle e stili inline: Gmail e Outlook ignorano gran parte del CSS.
+- Immagini su https://denqr.com/email/ (cartella apps/web/public/email), PNG
+  perché Outlook non legge il WebP. Le illustrazioni sono generate con l'API
+  Higgsfield (scripts/higgsfield-image.mjs), senza testo dentro.
+- Variabili Resend a tre graffe: {{{NOME}}}, {{{RESEND_UNSUBSCRIBE_URL}}}.
+"""
+from pathlib import Path
+
+ASSET = "https://denqr.com/email"
+INK = "#0e0f0c"
+INK_DEEP = "#163300"
+BODY = "#454745"
+SAGE = "#e8ebe6"
+LIME = "#9fe870"
+LIME_PALE = "#e2f6d5"
+DISPLAY = "'Manrope','Arial Black','Helvetica Neue',Arial,sans-serif"
+TEXT = "'Inter','Helvetica Neue',Arial,sans-serif"
+
+TEMPLATES = [
+    {
+        "slug": "benvenuto",
+        "preheader": "Il tuo account è pronto: il primo QR si crea in meno di un minuto.",
+        "hero": "hero-benvenuto.png",
+        "hero_alt": "Uno smartphone con un QR Code e un aeroplanino di carta",
+        "title": "Benvenuto su DenQr, {{{NOME}}}",
+        "intro": [
+            "Il tuo account è pronto. Con DenQr crei QR Code per link, vCard, menu, Wi-Fi, file PDF e molto altro, e vedi quante volte vengono scansionati.",
+            "Per iniziare bene, tre cose da sapere:",
+        ],
+        "items": [
+            ("QR statico", "gratuito, illimitato, non cambia mai."),
+            ("QR dinamico", "puoi cambiare la destinazione anche dopo la stampa e vedere le statistiche."),
+            ("Personalizza", "colori, forma e logo prima di scaricarlo in PNG, SVG o PDF."),
+        ],
+        "outro": "Il primo QR si crea in meno di un minuto.",
+        "cta": ("Crea il tuo primo QR", "https://denqr.com/genera"),
+    },
+    {
+        "slug": "primo-qr-creato",
+        "preheader": "Tre idee per sfruttarlo al meglio.",
+        "hero": "hero-primo-qr.png",
+        "hero_alt": "Una coppa lime sopra un QR Code",
+        "title": "Il tuo primo QR Code è pronto",
+        "intro": [
+            "Bel lavoro, {{{NOME}}}: hai appena creato il tuo primo QR Code su DenQr.",
+            "Adesso qualche idea per sfruttarlo al meglio:",
+        ],
+        "items": [
+            ("Stampa in alta qualità", "scaricalo in SVG o PDF, non perde nitidezza a nessuna dimensione."),
+            ("Aggiungi il logo", "un QR con il tuo marchio viene scansionato più volentieri."),
+            ("Se è dinamico, controlla le statistiche", "quante scansioni, da dove, con quale telefono."),
+        ],
+        "outro": "Trovi tutto nella tua dashboard.",
+        "cta": ("Vai alla dashboard", "https://denqr.com/dashboard"),
+    },
+    {
+        "slug": "nessun-qr-creato",
+        "preheader": "Ci vuole meno di un minuto: ecco da dove partire.",
+        "hero": "hero-nessun-qr.png",
+        "hero_alt": "Una matita lime che disegna un QR Code e una lampadina",
+        "title": "Ti serve una mano per il primo QR?",
+        "intro": [
+            "Ciao {{{NOME}}}, ti sei registrato su DenQr ma non hai ancora creato nessun QR Code. Nessun problema: ci vuole meno di un minuto.",
+            "Le cose per cui la gente li usa di più:",
+        ],
+        "items": [
+            ("Menu del ristorante", "un QR sul tavolo, il menu PDF sempre aggiornato."),
+            ("Biglietto da visita", "vCard che salva il contatto direttamente in rubrica."),
+            ("Wi-Fi", "gli ospiti si collegano senza digitare la password."),
+            ("Link social", "una pagina con tutti i tuoi profili in un solo QR."),
+        ],
+        "outro": "Scegli un tipo, inserisci i dati, scarica. Fatto.",
+        "cta": ("Crea un QR ora", "https://denqr.com/genera"),
+    },
+    {
+        "slug": "riattivazione",
+        "preheader": "I tuoi QR Code sono ancora al loro posto, e c'è qualcosa di nuovo.",
+        "hero": "hero-riattivazione.png",
+        "hero_alt": "Un portatile con le statistiche dei QR e una campanella",
+        "title": "È passato un po' di tempo, {{{NOME}}}",
+        "intro": [
+            "Non entri su DenQr da un mese. I tuoi QR Code sono ancora tutti al loro posto, e nel frattempo abbiamo aggiunto qualcosa di nuovo:",
+        ],
+        "items": [
+            ("Pagine ospitate", "per vCard, Più Links, file, eventi e app: si aprono subito dal QR, senza sito."),
+            ("Mappa di Google", "per i QR di posizione: cerchi l'indirizzo e il punto è già lì."),
+            ("Regole per paese", "nello Smart URL: chi scansiona dall'Italia va da una parte, dall'estero da un'altra."),
+        ],
+        "outro": "Se hai un QR dinamico, ricorda che puoi cambiarne la destinazione in qualsiasi momento senza ristamparlo.",
+        "cta": ("Torna alla dashboard", "https://denqr.com/dashboard"),
+    },
+]
+
+
+def p(text: str, top: int = 16) -> str:
+    return (
+        f'<p style="margin:{top}px 0 0;font-family:{TEXT};font-size:16px;'
+        f'line-height:26px;color:{BODY};">{text}</p>'
+    )
+
+
+def item(title: str, text: str) -> str:
+    return f"""
+              <tr>
+                <td width="34" valign="top" style="padding:14px 0 0;">
+                  <div style="width:24px;height:24px;border-radius:999px;background:{LIME_PALE};color:{INK_DEEP};font-family:{TEXT};font-size:14px;font-weight:700;line-height:24px;text-align:center;">&#10003;</div>
+                </td>
+                <td valign="top" style="padding:14px 0 0;font-family:{TEXT};font-size:16px;line-height:24px;color:{BODY};">
+                  <strong style="color:{INK};font-weight:600;">{title}</strong>: {text}
+                </td>
+              </tr>"""
+
+
+def build(t: dict) -> str:
+    intro = "".join(p(x, 16 if i else 20) for i, x in enumerate(t["intro"]))
+    items = "".join(item(a, b) for a, b in t["items"])
+    label, href = t["cta"]
+    return f"""<!DOCTYPE html>
+<html lang="it" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>DenQr</title>
+  <!-- Manrope dove il client la carica (Apple Mail, iOS); altrove Arial Black. -->
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@800&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    @media screen and (max-width: 600px) {{
+      .px {{ padding-left: 22px !important; padding-right: 22px !important; }}
+      .title {{ font-size: 30px !important; line-height: 30px !important; }}
+    }}
+  </style>
+</head>
+<body style="margin:0;padding:0;background:{SAGE};">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{t["preheader"]}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{SAGE};">
+    <tr>
+      <td align="center" style="padding:32px 12px 40px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+
+          <!-- logo -->
+          <tr>
+            <td style="padding:0 6px 20px;">
+              <a href="https://denqr.com" style="text-decoration:none;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                  <td valign="middle"><img src="{ASSET}/logo-mark-lime.png" width="32" height="32" alt="" style="display:block;border:0;border-radius:9px;" /></td>
+                  <td valign="middle" style="padding-left:10px;font-family:{DISPLAY};font-size:22px;font-weight:800;letter-spacing:-0.3px;color:{INK};">Den<span style="color:{INK_DEEP};">Qr</span></td>
+                </tr></table>
+              </a>
+            </td>
+          </tr>
+
+          <!-- card -->
+          <tr>
+            <td style="background:#ffffff;border-radius:24px;overflow:hidden;">
+              <img src="{ASSET}/{t["hero"]}" width="560" alt="{t["hero_alt"]}" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:24px 24px 0 0;" />
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="px" style="padding:8px 40px 40px;">
+                    <h1 class="title" style="margin:0;font-family:{DISPLAY};font-size:36px;line-height:36px;font-weight:800;letter-spacing:-0.6px;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
+                    {intro}
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">{items}
+                    </table>
+                    {p(t["outro"], 20)}
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
+                      <tr>
+                        <td style="background:{LIME};border-radius:999px;">
+                          <a href="{href}" style="display:inline-block;padding:15px 30px;font-family:{TEXT};font-size:16px;font-weight:600;line-height:20px;color:{INK};text-decoration:none;border-radius:999px;">{label} &rarr;</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- footer -->
+          <tr>
+            <td style="padding-top:12px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{INK};border-radius:24px;">
+                <tr>
+                  <td class="px" style="padding:28px 40px;font-family:{TEXT};font-size:13px;line-height:20px;color:#b8bcb4;">
+                    <div style="font-family:{DISPLAY};font-size:18px;font-weight:800;color:#ffffff;">Den<span style="color:{LIME};">Qr</span></div>
+                    <p style="margin:10px 0 0;">Ricevi questa email perché hai un account DenQr collegato a questo indirizzo. Se non vuoi più ricevere consigli e novità, <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{LIME};text-decoration:underline;">annulla l'iscrizione</a>.</p>
+                    <p style="margin:10px 0 0;">&copy; 2026 DenQr &middot; <a href="https://denqr.com" style="color:#ffffff;text-decoration:none;">denqr.com</a></p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"""
+
+
+def main() -> None:
+    out = Path(__file__).parent / "out"
+    out.mkdir(exist_ok=True)
+    for t in TEMPLATES:
+        (out / f"{t['slug']}.html").write_text(build(t), encoding="utf-8")
+        print("scritto", out / f"{t['slug']}.html")
+
+
+if __name__ == "__main__":
+    main()
