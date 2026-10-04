@@ -96,9 +96,9 @@ TEMPLATES = [
             "Non entri su DenQr da un mese. I tuoi QR Code sono ancora tutti al loro posto, e nel frattempo abbiamo aggiunto qualcosa di nuovo:",
         ],
         "items": [
-            ("Pagine ospitate", "per vCard, Più Links, file, eventi e app: si aprono subito dal QR, senza sito."),
-            ("Mappa di Google", "per i QR di posizione: cerchi l'indirizzo e il punto è già lì."),
-            ("Regole per paese", "nello Smart URL: chi scansiona dall'Italia va da una parte, dall'estero da un'altra."),
+            ("Pagine ospitate", "vCard, Più Links, file, eventi e app si aprono subito dal QR, senza sito."),
+            ("Mappa di Google", "nei QR di posizione cerchi l'indirizzo e il punto è già lì."),
+            ("Regole per paese", "nello Smart URL chi scansiona dall'Italia va da una parte, dall'estero da un'altra."),
         ],
         "outro": "Se hai un QR dinamico, ricorda che puoi cambiarne la destinazione in qualsiasi momento senza ristamparlo.",
         "cta": ("Torna alla dashboard", "https://denqr.com/dashboard"),
