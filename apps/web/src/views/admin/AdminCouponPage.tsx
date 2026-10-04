@@ -113,6 +113,7 @@ export function AdminCouponPage() {
               size="sm"
               uppercase={false}
               iconLeft={<Send size={13} />}
+              className="whitespace-nowrap"
               onClick={() => setDaInviare(c)}
             >
               Invia via email
