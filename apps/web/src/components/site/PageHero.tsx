@@ -21,8 +21,8 @@ export interface PageHeroCard {
  * su tutte le pagine che prima avevano l'hero navy generica (`Hero.tsx`,
  * ancora in uso solo dove non è stato ancora sostituito).
  *
- * La foto è sempre un ritaglio Higgsfield su fondo tolto (PNG con alpha):
- * il colore dietro lo decide il tema (gli aloni sfocati), non lo scatto.
+ * L'immagine è una scena 3D Higgsfield su fondo tolto (alpha), sopra un
+ * riquadro bianco-lime: il colore dietro lo decide il tema, non lo scatto.
  */
 export function PageHero({
   breadcrumb,
@@ -120,17 +120,22 @@ export function PageHero({
           )}
         </Reveal>
 
-        <Reveal delay={120} className="relative mx-auto w-full max-w-[380px] lg:max-w-[420px]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- ritaglio statico, dimensioni note */}
-          <img
-            src={photoSrc}
-            width={photoW}
-            height={photoH}
-            alt={photoAlt}
-            fetchPriority="high"
-            decoding="async"
-            className="relative block w-full"
-          />
+        <Reveal delay={120} className="relative mx-auto w-full max-w-[380px] lg:max-w-[440px]">
+          {/* Riquadro bianco-lime con la scena 3D (generata con l'API Higgsfield,
+              sfondo tolto): come le card del design system su sfondo sabbia,
+              il contrasto bianco/sabbia è l'elevazione. */}
+          <div className="relative aspect-square w-full rounded-[40px] bg-gradient-to-br from-surface via-surface to-yellow-100">
+            {/* eslint-disable-next-line @next/next/no-img-element -- scena statica, dimensioni note */}
+            <img
+              src={photoSrc}
+              width={photoW}
+              height={photoH}
+              alt={photoAlt}
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-[5%] block size-[90%] object-contain"
+            />
+          </div>
 
           {cards?.map((card, i) => (
             <span

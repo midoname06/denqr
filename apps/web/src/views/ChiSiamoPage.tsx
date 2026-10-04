@@ -24,10 +24,10 @@ export function ChiSiamoPage() {
         titleAccent="DenQr"
         lead="Siamo un team italiano che costruisce strumenti semplici per collegare il mondo fisico a quello digitale."
         ctaPrimary={{ label: 'Contattaci', to: '/contatti' }}
-        photoSrc="/page-hero/chisiamo.webp"
+        photoSrc="/page-hero/3d-chisiamo.webp"
         photoW={900}
-        photoH={944}
-        photoAlt="Tre persone del team collaborano davanti a un laptop"
+        photoH={900}
+        photoAlt="Tre personaggi stilizzati reggono insieme un grande QR Code"
         cards={[
           { icon: Users, label: 'Un team italiano', position: 'top-[6%] -left-4 lg:-left-10' },
           { icon: Heart, label: 'Prodotti fatti con cura', position: 'bottom-[10%] -right-2 lg:-right-8' },

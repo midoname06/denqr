@@ -133,10 +133,10 @@ export function PrezziPage() {
         titleAccent="e chiari"
         lead="Inizia gratis, passa a un piano quando ti serve tracciare di più. Disdici quando vuoi."
         ctaPrimary={{ label: 'Inizia gratuitamente', to: '/registrati' }}
-        photoSrc="/page-hero/prezzi.webp"
+        photoSrc="/page-hero/3d-prezzi.webp"
         photoW={900}
-        photoH={1094}
-        photoAlt="Una persona sorridente mostra una card con un segno di spunta"
+        photoH={900}
+        photoAlt="Un cartellino prezzo con un segno di spunta, monete e uno scudo"
         cards={[
           { icon: CreditCard, label: 'Nessuna carta richiesta', position: 'top-[6%] -left-4 lg:-left-10' },
           { icon: Check, label: 'Disdici quando vuoi', position: 'bottom-[10%] -right-2 lg:-right-8' },
