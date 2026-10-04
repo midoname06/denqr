@@ -5,13 +5,13 @@ import {
   ArrowRight,
   BarChart3,
   Check,
-  ChevronRight,
   Grid2x2,
   Palette,
   Play,
   Plus,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { TipoCard } from '@/components/site/TipoCard';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { LogoMark } from '@/components/site/Logo';
@@ -624,57 +624,6 @@ export function FeatureCards() {
 }
 
 /* ------------------------------------------------- Tutti i tipi di QR -- */
-
-/**
- * Card di un tipo di QR nella griglia della home: icona 3D (generata con
- * l'API Higgsfield nella palette del brand, senza testo né loghi di marchi),
- * titolo, descrizione su due righe e pulsante a freccia tondo. La descrizione
- * non si taglia più a una riga con i puntini: ora si legge intera.
- */
-function TipoCard({
-  href,
-  icona,
-  titolo,
-  descrizione,
-}: {
-  href: string;
-  icona: string;
-  titolo: string;
-  descrizione: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="group relative flex h-full items-center gap-4 overflow-hidden rounded-panel border border-line bg-gradient-to-br from-surface via-surface to-yellow-100/60 p-4 pr-5 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-yellow-500 hover:shadow-raised sm:gap-5 sm:p-5"
-    >
-      <span className="flex size-[76px] shrink-0 items-center justify-center rounded-card bg-gradient-to-br from-yellow-100 to-canvas-soft sm:size-[88px]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note */}
-        <img
-          src={icona}
-          width={200}
-          height={200}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          decoding="async"
-          className="size-[64px] object-contain transition-transform duration-200 group-hover:scale-110 sm:size-[76px]"
-        />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[17px] leading-tight font-bold text-ink">{titolo}</span>
-        <span className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-ink-muted">
-          {descrizione}
-        </span>
-      </span>
-      <span
-        aria-hidden
-        className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep transition-colors duration-200 group-hover:bg-yellow-500"
-      >
-        <ChevronRight size={18} strokeWidth={2.4} />
-      </span>
-    </Link>
-  );
-}
 
 const ALL_TYPES_GRID = HOME_ALL_TYPES_GRID.map((slug) => QR_TYPES_BY_SLUG.get(slug)).filter(
   (t): t is NonNullable<typeof t> => Boolean(t),

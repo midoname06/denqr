@@ -2,13 +2,12 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { NavLink } from './NavLink';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ButtonLink } from '@/components/ui/Button';
-import { IconTile } from '@/components/ui/IconTile';
+import { TipoCard } from '@/components/site/TipoCard';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
 import { CHIP_ROW_TYPES, QR_TYPES_ATTIVI } from '@/mock/qrTypes';
 import type { SeriesPoint } from '@/components/ui/Chart';
@@ -533,30 +532,16 @@ export function TypeCardGrid({
   }[];
 }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
       {types.map((t) => (
         <li key={t.slug}>
-          <Link href={`/genera/${t.slug}`} className="block h-full">
-            <Card interactive padding="md" className="flex h-full flex-col gap-3">
-              <div className="flex items-start gap-3">
-                <IconTile icon={t.icon} color={t.color} size="lg" />
-                <div className="min-w-0">
-                  <h3 className="text-[14.5px] font-bold text-ink">{t.name}</h3>
-                  <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
-                    {t.description}
-                  </p>
-                </div>
-              </div>
-              {t.tag && (
-                <span
-                  className="mt-auto self-start rounded-[5px] px-2 py-1 text-[10.5px] font-semibold"
-                  style={{ backgroundColor: `${t.color}1A`, color: t.color }}
-                >
-                  {t.tag}
-                </span>
-              )}
-            </Card>
-          </Link>
+          <TipoCard
+            href={`/genera/${t.slug}`}
+            icona={`/home/tipi/${t.slug}.webp`}
+            titolo={t.name}
+            descrizione={t.description}
+            etichetta={t.tag}
+          />
         </li>
       ))}
     </ul>
