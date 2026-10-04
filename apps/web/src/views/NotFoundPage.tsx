@@ -26,7 +26,7 @@ export function NotFoundPage() {
             <p className="text-[96px] leading-none font-black tracking-[-0.03em] text-navy-900 md:text-[128px] lg:text-[150px]">
               404
             </p>
-            <h1 className="mt-3 text-[28px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[36px]">
+            <h1 className="mt-3 text-display-section text-ink">
               Pagina non trovata
             </h1>
             <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-muted">

@@ -129,15 +129,7 @@ export function ContattiPage() {
   return (
     <>
       {/* --------------------------------- hero --------------------------------- */}
-      <section className="relative overflow-hidden bg-surface">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -top-32 right-[10%] size-[480px] rounded-full bg-indigo-500/8 blur-3xl"
-        />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -bottom-36 left-[-8%] size-[420px] rounded-full bg-yellow-500/12 blur-3xl"
-        />
+      <section className="relative overflow-hidden bg-canvas-soft">
 
         <div className="container-site relative grid items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16">
           <div>
@@ -145,7 +137,7 @@ export function ContattiPage() {
               Contattaci
             </Badge>
 
-            <h1 className="mt-5 text-[32px] leading-[1.1] font-black tracking-[-0.02em] text-ink sm:text-[40px] lg:text-[46px]">
+            <h1 className="mt-5 text-display-page text-ink">
               Siamo qui per <span className="text-yellow-600">aiutarti</span>
             </h1>
 
@@ -380,7 +372,7 @@ export function ContattiPage() {
               <Badge tone="yellow" uppercase>
                 FAQ
               </Badge>
-              <h2 className="mt-3 text-[24px] leading-tight font-extrabold text-ink lg:text-[30px]">
+              <h2 className="mt-3 text-display-section text-ink">
                 Domande frequenti
               </h2>
               <p className="mt-2 max-w-md text-[13.5px] text-ink-muted">

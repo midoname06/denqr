@@ -350,7 +350,7 @@ export function CtaBand({
 
           <div className="relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <h2 className="text-[26px] leading-tight font-extrabold sm:text-[30px]">
+              <h2 className="text-display-section">
                 {title} {accent && <span className="text-yellow-500">{accent}</span>}
               </h2>
               {description && (

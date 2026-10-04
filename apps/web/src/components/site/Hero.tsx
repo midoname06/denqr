@@ -123,7 +123,7 @@ export function Hero({
           {/* Stessa scala su tutte le pagine (prima le pagine tipo usavano
               `text-display` a 72px e la home 40px: due hero di altezza
               diversa a parità di struttura). */}
-          <h1 className="text-[31px] leading-[1.06] font-black tracking-[-0.01em] sm:text-[38px] lg:text-[46px]">
+          <h1 className="text-display-page">
             <span className={inlineAccent ? 'text-yellow-500' : 'block'}>
               {title}
             </span>

@@ -76,7 +76,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </header>
 
           <div className="max-w-[540px] pt-12 xl:pt-16">
-            <h2 className="text-[40px] leading-[1.05] font-extrabold tracking-[-0.02em] text-balance xl:text-[52px]">
+            <h2 className="text-display-section">
               I tuoi QR Code,
               <span className="block text-yellow-500">sempre sotto controllo.</span>
             </h2>

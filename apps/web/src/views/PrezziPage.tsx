@@ -145,7 +145,7 @@ export function PrezziPage() {
 
       <Section>
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[30px] leading-tight font-black tracking-[-0.01em] text-ink sm:text-[36px]">
+          <h2 className="text-display-section text-ink">
             Scegli il tuo piano
           </h2>
           <p className="mt-3 text-[15px] text-ink-muted">
@@ -238,37 +238,51 @@ export function PrezziPage() {
               const alMese = intervallo === 'year' ? plan.priceYearly / 12 : plan.priceMonthly;
               return (
                 <li key={plan.id} className={cn(consigliato && 'lg:-mt-6')}>
+                  {/* Design system: piani su sabbia senza bordo (`ex-pricing-tier`),
+                      il consigliato a polarità invertita, nero-oliva con il lime
+                      (`ex-pricing-tier-featured`). */}
                   <div
                     className={cn(
-                      'flex h-full flex-col overflow-hidden rounded-panel border bg-surface',
-                      consigliato ? 'border-navy-900 shadow-pop' : 'border-line shadow-card',
+                      'flex h-full flex-col overflow-hidden rounded-panel',
+                      consigliato ? 'bg-navy-900 text-white' : 'bg-canvas-soft',
                     )}
                   >
-                    {consigliato && (
-                      <p className="flex items-center justify-center gap-1.5 bg-navy-900 py-2 text-[12px] font-bold tracking-[0.04em] text-yellow-500 uppercase">
-                        <Sparkles size={13} aria-hidden />
-                        Consigliato
-                      </p>
-                    )}
-
-                    <div className="flex flex-1 flex-col p-6 sm:p-7">
+                    <div className="flex flex-1 flex-col p-6 sm:p-8">
+                      {consigliato && (
+                        <p className="mb-4 inline-flex items-center gap-1.5 self-start rounded-pill bg-yellow-500 px-3 py-1 text-[12.5px] font-semibold text-navy-900">
+                          <Sparkles size={13} aria-hidden />
+                          Consigliato
+                        </p>
+                      )}
                       <div className="flex items-center justify-between gap-3">
-                        <h3 className="text-[20px] font-extrabold text-ink">{plan.name}</h3>
+                        <h3
+                          className={cn(
+                            'font-[family-name:var(--font-display)] text-[28px] leading-none font-extrabold tracking-[-0.02em] uppercase',
+                            consigliato ? 'text-yellow-500' : 'text-ink',
+                          )}
+                        >
+                          {plan.name}
+                        </h3>
                         {attuale && (
-                          <span className="rounded-pill bg-green-100 px-2.5 py-1 text-[11px] font-bold text-green-500 uppercase">
+                          <span className="rounded-pill bg-yellow-100 px-2.5 py-1 text-[12px] font-semibold text-ink-deep">
                             Il tuo piano
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 min-h-10 text-[13px] leading-relaxed text-ink-muted">{plan.description}</p>
+                      <p className={cn('mt-2 min-h-10 text-[14px] leading-relaxed', consigliato ? 'text-white/70' : 'text-ink-muted')}>{plan.description}</p>
 
                       <p className="mt-5 flex items-baseline gap-1.5">
-                        <span className="text-[44px] leading-none font-black tracking-[-0.02em] text-ink">
+                        <span
+                          className={cn(
+                            'font-[family-name:var(--font-display)] text-[52px] leading-none font-extrabold tracking-[-0.03em]',
+                            consigliato ? 'text-white' : 'text-ink',
+                          )}
+                        >
                           {gratis ? '€0' : `€${euro(alMese)}`}
                         </span>
-                        <span className="text-[13px] text-ink-muted">/mese</span>
+                        <span className={cn('text-[14px]', consigliato ? 'text-white/70' : 'text-ink-muted')}>/mese</span>
                       </p>
-                      <p className="mt-1.5 min-h-4 text-[12px] text-ink-subtle">
+                      <p className={cn('mt-2 min-h-4 text-[12.5px]', consigliato ? 'text-white/60' : 'text-ink-subtle')}>
                         {gratis
                           ? 'Per sempre, senza carta di credito'
                           : intervallo === 'year'
@@ -276,9 +290,9 @@ export function PrezziPage() {
                             : 'Fatturazione mensile, disdici quando vuoi'}
                       </p>
 
-                      <div className="my-6 h-px bg-line" />
+                      <div className={cn('my-6 h-px', consigliato ? 'bg-white/15' : 'bg-line-strong')} />
 
-                      <p className="text-[13px] font-bold text-ink">Cosa include:</p>
+                      <p className={cn('text-[14px] font-semibold', consigliato ? 'text-white' : 'text-ink')}>Cosa include:</p>
                       <ul className="mt-3 space-y-2.5">
                         {(PUNTI[plan.code] ?? []).map((punto, i) => {
                           const intro = i === 0 && punto.endsWith(':');
@@ -287,9 +301,9 @@ export function PrezziPage() {
                               {intro ? (
                                 <span className="mt-0.5 size-[15px] shrink-0" aria-hidden />
                               ) : (
-                                <Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
+                                <Check size={15} strokeWidth={3} className={cn('mt-0.5 shrink-0', consigliato ? 'text-yellow-500' : 'text-ink-deep')} aria-hidden />
                               )}
-                              <span className={cn('text-[13px] leading-snug', intro ? 'font-semibold text-ink-muted' : 'text-ink')}>
+                              <span className={cn('text-[14px] leading-snug', intro ? (consigliato ? 'font-semibold text-white/70' : 'font-semibold text-ink-muted') : consigliato ? 'text-white' : 'text-ink')}>
                                 {punto}
                               </span>
                             </li>
@@ -299,7 +313,7 @@ export function PrezziPage() {
 
                       <div className="mt-auto pt-7">
                         {attuale ? (
-                          <Button variant="outline" size="md" fullWidth disabled uppercase={false}>
+                          <Button variant={consigliato ? 'onDark' : 'outline'} size="md" fullWidth disabled uppercase={false}>
                             Piano attuale
                           </Button>
                         ) : (

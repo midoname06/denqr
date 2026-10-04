@@ -162,6 +162,17 @@
   text-wrap: balance;
 }
 
+/* Hero delle pagine interne: un gradino sotto la home (40px → 84px). */
+@utility text-display-page {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5.25rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
 @utility text-display-section {
   font-family: var(--font-display);
   font-weight: 800;

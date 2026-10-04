@@ -128,16 +128,8 @@ export function RegistratiPage() {
     setForm((f) => ({ ...f, [key]: value }));
 
   return (
-    <section className="relative overflow-hidden bg-surface">
+    <section className="relative overflow-hidden bg-canvas-soft">
       {/* Aloni di marca dietro il contenuto, come nell'hero della home. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-32 left-[6%] size-[480px] rounded-full bg-indigo-500/8 blur-3xl"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 right-[-8%] size-[460px] rounded-full bg-yellow-500/12 blur-3xl"
-      />
 
       <div className="container-site relative grid items-start gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
         {/* ------------------------------ colonna sinistra ------------------------------ */}
@@ -146,7 +138,7 @@ export function RegistratiPage() {
             Crea il tuo account
           </Badge>
 
-          <h1 className="mt-5 text-[32px] leading-[1.1] font-black tracking-[-0.02em] text-ink sm:text-[40px] lg:text-[46px]">
+          <h1 className="mt-5 text-display-page text-ink">
             Inizia oggi <span className="text-yellow-600">con DenQr</span>
           </h1>
 

@@ -135,7 +135,7 @@ export function GeneraIndexPage() {
         <Card tone="dark" radius="panel" padding="lg">
           <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
             <div>
-              <h2 className="text-[24px] leading-tight font-extrabold">
+              <h2 className="font-[family-name:var(--font-display)] text-[32px] leading-[0.95] font-extrabold tracking-[-0.02em] uppercase lg:text-[40px]">
                 Trasforma ogni scansione in un’
                 <span className="text-yellow-500">opportunità.</span>
               </h2>

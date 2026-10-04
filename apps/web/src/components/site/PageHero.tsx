@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronRight } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { cn } from '@/utils/cn';
@@ -27,7 +26,6 @@ export interface PageHeroCard {
  */
 export function PageHero({
   breadcrumb,
-  badge,
   title,
   titleAccent,
   lead,
@@ -56,16 +54,8 @@ export function PageHero({
 }) {
   return (
     <section className="relative overflow-hidden bg-canvas-soft">
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-32 right-[8%] size-[480px] rounded-full bg-yellow-500/12 blur-3xl"
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-40 left-[-10%] size-[440px] rounded-full bg-indigo-500/8 blur-3xl"
-      />
 
-      <div className="container-site relative grid items-center gap-10 pt-8 pb-12 lg:grid-cols-[1.06fr_0.94fr] lg:gap-8 lg:pt-12 lg:pb-16">
+      <div className="container-site relative grid items-center gap-10 pt-8 pb-12 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8 lg:pt-14 lg:pb-20">
         <Reveal>
           {breadcrumb && (
             <nav aria-label="Percorso" className="mb-5">
@@ -86,22 +76,18 @@ export function PageHero({
             </nav>
           )}
 
-          {badge && (
-            <Badge tone="yellow" uppercase className="mb-5">
-              {badge}
-            </Badge>
-          )}
-
-          <h1 className="text-[34px] leading-[1.08] font-black tracking-[-0.02em] text-ink sm:text-[42px] lg:text-[52px]">
+          {/* Niente badge sopra il titolo (stile Wise): ripeteva il breadcrumb.
+              La prop `badge` resta per compatibilità ma non si disegna. */}
+          <h1 className="text-display-page text-ink">
             {title}
             {titleAccent && <span className="block text-yellow-600">{titleAccent}</span>}
           </h1>
 
-          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink-muted lg:text-[16px]">
+          <p className="mt-6 max-w-xl text-[17px] leading-[1.55] text-ink-muted lg:text-[19px]">
             {lead}
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink
               to={ctaPrimary.to}
               variant="primary"
