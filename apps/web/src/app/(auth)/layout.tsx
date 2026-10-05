@@ -33,12 +33,12 @@ const PUNTI = [
 
 /**
  * Layout login/password: a sinistra il pannello scuro del design system
- * (nero-oliva, accento lime) con il ritaglio mano+QR, a destra il form su
- * fondo sabbia con la card bianca.
+ * (nero-oliva, accento lime) con la foto di una persona che usa il telefono,
+ * a destra il form su fondo sabbia con la card bianca.
  *
- * La foto è un ritaglio senza testo (`page-hero/base.webp`): il sito sarà
- * multilingue, quindi nessuna scritta dentro le immagini. Prima c'era
- * `auth/login-hero.webp`, navy e oro, con una frase italiana impressa.
+ * La foto (`page-hero/login-persona.webp`, Higgsfield) è scontornata con
+ * l'alfa e ha il controluce lime: si appoggia sul fondo scuro senza bordi.
+ * Niente testo dentro: il sito sarà multilingue.
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -51,12 +51,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         />
         {/* eslint-disable-next-line @next/next/no-img-element -- ritaglio statico, dimensioni note */}
         <img
-          src="/page-hero/base.webp"
-          width={900}
-          height={843}
+          src="/page-hero/login-persona.webp"
+          width={672}
+          height={1401}
           alt=""
           aria-hidden
-          className="pointer-events-none absolute right-[-4%] bottom-0 h-[44%] w-auto max-w-none"
+          className="pointer-events-none absolute right-0 bottom-0 h-[62%] max-h-[720px] w-auto max-w-none"
         />
 
         <div className="relative flex h-full flex-col px-9 py-8 xl:px-12 xl:py-10">
