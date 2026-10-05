@@ -10,7 +10,6 @@ import {
   Image as ImageIcon,
   LayoutGrid,
   Palette,
-  QrCode,
   ScanEye,
   X,
 } from 'lucide-react';
@@ -383,9 +382,16 @@ export function QrCustomizer({
         {/* Intestazione del passo: icona oro, titolo grande e, come
             sottotitolo, la spiegazione del tab aperto. */}
         <header className="flex items-start gap-3.5">
-          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-yellow-100 text-yellow-600">
-            <QrCode size={22} strokeWidth={2.2} aria-hidden />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note */}
+          <img
+            src="/home/personalizza/personalizza.webp"
+            width={128}
+            height={128}
+            alt=""
+            aria-hidden
+            decoding="async"
+            className="size-[60px] shrink-0 object-contain drop-shadow-[0_6px_8px_rgba(14,15,12,0.12)]"
+          />
           <div className="min-w-0">
             {title !== null && (
               <h3 className="text-[24px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[26px]">
@@ -414,15 +420,22 @@ export function QrCustomizer({
                 aria-selected={isActive}
                 onClick={() => setActive(row.id)}
                 className={cn(
-                  'relative flex shrink-0 items-center gap-2 rounded-[8px] px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150',
+                  'relative flex shrink-0 items-center gap-2 rounded-[12px] py-2 pr-4 pl-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150',
                   isActive ? 'bg-white text-ink shadow-card' : 'text-ink-muted hover:text-ink',
                 )}
               >
-                <row.icon
-                  size={16}
-                  strokeWidth={2}
-                  className={cn(isActive ? 'text-yellow-600' : 'text-ink-subtle')}
+                {/* eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note */}
+                <img
+                  src={`/home/personalizza/${row.id}.webp`}
+                  width={64}
+                  height={64}
+                  alt=""
                   aria-hidden
+                  decoding="async"
+                  className={cn(
+                    'size-7 object-contain transition-all duration-150',
+                    isActive ? 'scale-110' : 'opacity-70 grayscale-[0.4]',
+                  )}
                 />
                 {row.label}
                 {isActive && (
@@ -1085,12 +1098,14 @@ function VisualOptionRow<T extends string>({
               )}
             >
               {active && <BadgeScelto />}
-              <QrPreview
-                payload={SAMPLE_PAYLOAD}
-                design={previewDesign(o.id)}
-                size={72}
-                showBrackets={false}
-              />
+              <span className="block overflow-hidden rounded-[14px] ring-1 ring-line">
+                <QrPreview
+                  payload={SAMPLE_PAYLOAD}
+                  design={previewDesign(o.id)}
+                  size={72}
+                  showBrackets={false}
+                />
+              </span>
               <span
                 className={cn(
                   'text-[11.5px] font-semibold',
