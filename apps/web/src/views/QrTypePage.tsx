@@ -1,7 +1,7 @@
 'use client';
 
 import { notFound, redirect } from 'next/navigation';
-import { RefreshCw, Share2, ShieldCheck, Smartphone, Upload, Zap } from 'lucide-react';
+import { MessageSquare, Play, RefreshCw, Share2, ShieldCheck, Smartphone, Star, Upload, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
 import {
@@ -93,6 +93,36 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     cards: [
       { icon: RefreshCw, label: 'Menu sempre aggiornato', position: 'top-[6%] -left-4 lg:-left-10' },
       { icon: Smartphone, label: 'Nessuna app richiesta', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  youtube: {
+    src: '/page-hero/foto-youtube.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una ragazza tiene lo smartphone in orizzontale per guardare un video',
+    cards: [
+      { icon: Play, label: 'Video in un attimo', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Più iscritti al canale', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  sms: {
+    src: '/page-hero/foto-sms.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un ragazzo sorride mentre scrive un messaggio sul telefono',
+    cards: [
+      { icon: MessageSquare, label: 'Messaggio già scritto', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Smartphone, label: 'Nessuna app richiesta', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  recensioni: {
+    src: '/page-hero/foto-recensioni.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un negoziante con il grembiule alza il pollice, con un QR nel taschino',
+    cards: [
+      { icon: Star, label: 'Più recensioni a 5 stelle', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Zap, label: 'Lasciala in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
     ],
   },
 };
