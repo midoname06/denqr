@@ -12,14 +12,11 @@ import {
   Download,
   Eye,
   FolderPlus,
-  Heart,
   Info,
   Link2,
   Lock,
-  ShieldCheck,
   SlidersHorizontal,
   Wand2,
-  Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
@@ -608,21 +605,28 @@ export function QrBuilder({
               )}
             </Card>
 
-            <ul className="grid grid-cols-3 gap-2">
+            <ul className="grid grid-cols-3 gap-2.5">
               {FIDUCIA.map((f) => (
                 <li
                   key={f.titolo}
-                  className="flex flex-col items-center gap-2 rounded-[18px] bg-canvas-soft px-2 py-4 text-center"
+                  className="group flex flex-col items-center rounded-[22px] border border-line bg-gradient-to-b from-surface to-yellow-100/70 px-2 pt-3 pb-4 text-center shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-yellow-500 hover:shadow-raised"
                 >
-                  <span
-                    className="flex size-10 items-center justify-center rounded-pill bg-surface text-ink-deep"
+                  {/* eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note */}
+                  <img
+                    src={f.immagine}
+                    width={160}
+                    height={160}
+                    alt=""
                     aria-hidden
-                  >
-                    <f.icon size={19} strokeWidth={2} />
+                    loading="lazy"
+                    decoding="async"
+                    className="size-[68px] object-contain drop-shadow-[0_6px_8px_rgba(14,15,12,0.12)] transition-transform duration-200 group-hover:scale-110"
+                  />
+                  <span className="mt-2 block text-[13.5px] leading-tight font-bold text-ink">
+                    {f.titolo}
                   </span>
-                  <span className="leading-tight">
-                    <span className="block text-[13px] font-bold text-ink">{f.titolo}</span>
-                    <span className="mt-0.5 block text-[11.5px] text-ink-muted">{f.sotto}</span>
+                  <span className="mt-0.5 block text-[12px] leading-snug text-ink-muted">
+                    {f.sotto}
                   </span>
                 </li>
               ))}
@@ -783,10 +787,12 @@ const VANTAGGI_DINAMICO = [
   { titolo: 'Maggiore flessibilità', testo: 'Un solo QR stampato, tanti contenuti possibili.' },
 ];
 
-const FIDUCIA: { icon: LucideIcon; titolo: string; sotto: string }[] = [
-  { icon: ShieldCheck, titolo: 'Sicuro', sotto: 'e affidabile' },
-  { icon: Zap, titolo: 'Assistenza', sotto: 'rapida' },
-  { icon: Heart, titolo: 'Sempre', sotto: 'al tuo fianco' },
+/* Icone 3D generate con l'API Higgsfield (`/public/home/fiducia`), stessa
+   famiglia di quelle dei tipi di QR: lime e verde scuro, senza testo. */
+const FIDUCIA: { immagine: string; titolo: string; sotto: string }[] = [
+  { immagine: '/home/fiducia/sicuro.webp', titolo: 'Sicuro', sotto: 'e affidabile' },
+  { immagine: '/home/fiducia/assistenza.webp', titolo: 'Assistenza', sotto: 'rapida' },
+  { immagine: '/home/fiducia/fianco.webp', titolo: 'Sempre', sotto: 'al tuo fianco' },
 ];
 
 /** Pillola "Step N di 3" + titolo grande + sottotitolo, in testa al pannello. */
