@@ -44,6 +44,51 @@ import { cn } from '@/utils/cn';
    `components/site/Sections.tsx` e non sono state toccate.
    ========================================================================= */
 
+/**
+ * Icona 3D di un tipo (`/public/home/tipi/<slug>.webp`, la stessa delle card
+ * della griglia). Se manca il file, ripiega sull'icona piatta del registro
+ * invece di lasciare un buco o un'immagine rotta.
+ */
+function IconaTipo({
+  slug,
+  fallback: Fallback,
+  color,
+  size = 56,
+}: {
+  slug: string;
+  fallback: React.ComponentType<{ size?: number; strokeWidth?: number; color?: string }>;
+  color: string;
+  size?: number;
+}) {
+  const [rotta, setRotta] = useState(false);
+  if (rotta) {
+    return (
+      <span
+        className="flex items-center justify-center rounded-input"
+        style={{ width: size - 8, height: size - 8, backgroundColor: `${color}1F` }}
+        aria-hidden
+      >
+        <Fallback size={20} strokeWidth={1.9} color={color} />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note
+    <img
+      src={`/home/tipi/${slug}.webp`}
+      width={200}
+      height={200}
+      alt=""
+      aria-hidden
+      loading="lazy"
+      decoding="async"
+      onError={() => setRotta(true)}
+      style={{ width: size, height: size }}
+      className="object-contain drop-shadow-[0_6px_8px_rgba(14,15,12,0.12)] transition-transform duration-200 group-hover/voce:-translate-y-0.5 group-hover/voce:scale-110"
+    />
+  );
+}
+
 /* ----------------------------------------------- Menu rapido dei tipi -- */
 
 /**
@@ -73,7 +118,7 @@ export function QrTypeMenu() {
   }, [aperto]);
 
   const voce =
-    'flex h-[86px] flex-col items-center justify-center gap-2 rounded-input px-2 text-center transition-colors hover:bg-canvas';
+    'group/voce flex h-[112px] flex-col items-center justify-center gap-1.5 rounded-input px-2 text-center transition-colors hover:bg-canvas';
 
   return (
     <div className="container-site relative z-10 -mt-6 lg:-mt-10">
@@ -89,14 +134,8 @@ export function QrTypeMenu() {
             {voci.map(({ tipo, label }) => (
               <li key={tipo.id} className="min-w-[104px] flex-1">
                 <Link href={`/genera/${tipo.slug}`} className={voce}>
-                  <span
-                    className="flex size-9 items-center justify-center rounded-input"
-                    style={{ backgroundColor: `${tipo.color}1F` }}
-                    aria-hidden
-                  >
-                    <tipo.icon size={18} strokeWidth={1.9} color={tipo.color} />
-                  </span>
-                  <span className="text-[11.5px] leading-tight font-semibold text-ink">
+                  <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
+                  <span className="text-[12px] leading-tight font-semibold text-ink">
                     {label}
                   </span>
                 </Link>
@@ -111,17 +150,17 @@ export function QrTypeMenu() {
                 aria-controls={pannelloId}
                 className={cn(voce, 'w-full', aperto && 'bg-canvas')}
               >
-                <span
-                  className="flex size-9 items-center justify-center rounded-input bg-navy-900/8"
-                  aria-hidden
-                >
-                  {aperto ? (
-                    <X size={18} strokeWidth={2.2} className="text-ink" />
-                  ) : (
-                    <Plus size={18} strokeWidth={2.2} className="text-ink" />
-                  )}
-                </span>
-                <span className="text-[11.5px] leading-tight font-semibold text-ink">
+                {aperto ? (
+                  <span
+                    className="flex size-[44px] items-center justify-center rounded-pill bg-navy-900/8"
+                    aria-hidden
+                  >
+                    <X size={20} strokeWidth={2.2} className="text-ink" />
+                  </span>
+                ) : (
+                  <IconaTipo slug="altro" fallback={Plus} color="#0E0F0C" />
+                )}
+                <span className="text-[12px] leading-tight font-semibold text-ink">
                   {aperto ? 'Chiudi' : 'E molto altro'}
                 </span>
               </button>
@@ -143,14 +182,8 @@ export function QrTypeMenu() {
                 {altri.map((tipo) => (
                   <li key={tipo.id}>
                     <Link href={`/genera/${tipo.slug}`} className={voce}>
-                      <span
-                        className="flex size-9 items-center justify-center rounded-input"
-                        style={{ backgroundColor: `${tipo.color}1F` }}
-                        aria-hidden
-                      >
-                        <tipo.icon size={18} strokeWidth={1.9} color={tipo.color} />
-                      </span>
-                      <span className="text-[11.5px] leading-tight font-semibold text-ink">
+                      <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
+                      <span className="text-[12px] leading-tight font-semibold text-ink">
                         {tipo.name}
                       </span>
                     </Link>
