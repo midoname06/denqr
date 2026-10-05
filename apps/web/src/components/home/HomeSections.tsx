@@ -14,7 +14,6 @@ import { Card } from '@/components/ui/Card';
 import { TipoCard } from '@/components/site/TipoCard';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
-import { LogoMark } from '@/components/site/Logo';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
 import { QR_TYPES_ATTIVI, QR_TYPES_BY_SLUG } from '@/mock/qrTypes';
@@ -188,39 +187,14 @@ export function SocialProof() {
 /* -------------------------------------------------------- Soluzioni -- */
 
 /*
-  HIGGSFIELD_IMAGE: solutions-scene  →  /public/home/solutions-scene.webp
-  prompt:
-    Premium lifestyle commercial photography. A warm modern restaurant table
-    scene, softly blurred restaurant interior in the background (wooden
-    furniture, warm pendant lights, shelves with bottles and plants), shallow
-    depth of field. In sharp foreground focus on a light oak wooden table: a
-    blank white paper table-tent standee card standing upright at a slight
-    angle, completely blank and empty on its visible face (no text, no QR
-    code, no pattern, no logo, pure blank white paper, ready for a digital
-    overlay), and beside it a modern smartphone propped up at a slight angle
-    with its screen completely blank and switched off (matte dark charcoal
-    glass, no interface, no icons). A small potted green plant sits to the
-    left. Natural warm side light from a window, soft realistic shadows,
-    neutral cream and light wood tones with subtle warm golden accents.
-    Photorealistic, extremely detailed, high-end hospitality advertising
-    aesthetic, professional commercial campaign quality. No text, no letters,
-    no words, no numbers, no logos, no watermark, no QR pattern, no on-screen
-    interface, no people, no hands.  [4:3]
-
-  Il cartoncino è fotografato bianco e vuoto di proposito: il logo, il QR
-  vero (stesso renderer del file scaricato) e l'etichetta sono HTML sovrapposto,
-  agganciato al cartoncino con le quattro variabili `--standee-*` qui sotto —
-  stesso schema del telefono nell'hero. Rimisurale se rigeneri lo scatto.
+  Foto della sezione (`/public/home/solutions-foto.webp`, API Higgsfield):
+  una ragazza al tavolo di un ristorante luminoso inquadra con il telefono un
+  cartoncino con il QR. Nessun testo nella foto (il sito sarà multilingue):
+  prima c'era un cartoncino vuoto con logo, QR e "Scansiona il menu" in HTML
+  sovrapposto, che sembrava finto.
 */
 const SOLUTIONS_IMG_W = 1168;
-const SOLUTIONS_IMG_H = 880;
-const STANDEE = {
-  '--standee-x': '40.02%',
-  '--standee-y': '58.64%',
-  '--standee-w': '28.65%',
-  '--standee-h': '49.09%',
-  '--standee-tilt': '-6.18deg',
-} as React.CSSProperties;
+const SOLUTIONS_IMG_H = 876;
 
 export function SolutionsSection() {
   return (
@@ -304,9 +278,9 @@ export function SolutionsSection() {
             ))}
           </span>
 
-          <div className="relative w-full" style={STANDEE}>
+          <div className="relative w-full">
             <img
-              src="/home/solutions-scene.webp"
+              src="/home/solutions-foto.webp"
               width={SOLUTIONS_IMG_W}
               height={SOLUTIONS_IMG_H}
               alt={HOME_SOLUTIONS.captionMain}
@@ -315,39 +289,6 @@ export function SolutionsSection() {
               className="block w-full rounded-panel border border-line shadow-raised"
             />
 
-            {/* Cartoncino sul tavolo: logo, QR vero e scansionabile (stesso
-                renderer del file scaricato), etichetta. HTML, non pixel —
-                vedi il commento sopra l'immagine. */}
-            <div
-              aria-hidden
-              className="@container absolute flex flex-col items-center"
-              style={{
-                left: 'var(--standee-x)',
-                top: 'var(--standee-y)',
-                width: 'var(--standee-w)',
-                height: 'var(--standee-h)',
-                transform: 'translate(-50%, -50%) rotate(var(--standee-tilt))',
-              }}
-            >
-              <div className="flex items-center gap-[3cqw] pt-[6cqw]">
-                <LogoMark size={16} className="w-[11cqw]" />
-                <span className="text-[9.5cqw] leading-none font-extrabold tracking-[-0.01em] text-ink">
-                  Den<span className="text-ink-deep">Qr</span>
-                </span>
-              </div>
-              <div className="mt-[8cqw] w-[74%]">
-                <QrPreview
-                  payload="https://denqr.com"
-                  design={{ ...DEFAULT_DESIGN, frame: 'none' }}
-                  size={140}
-                  showBrackets={false}
-                  className="w-full [&>div]:!w-full"
-                />
-              </div>
-              <span className="mt-[8cqw] text-[7.5cqw] leading-tight font-bold tracking-[0.02em] text-ink uppercase">
-                {HOME_SOLUTIONS.standeeLabel}
-              </span>
-            </div>
           </div>
 
           {/* Card che raccontano cosa succede dopo la scansione: nessun
