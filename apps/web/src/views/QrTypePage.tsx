@@ -82,6 +82,21 @@ const HERO_BY_CATEGORY: Record<
   },
 };
 
+/** Foto dedicate per i tipi che meritano una scena propria, sopra quella
+    della categoria (stesso stile: studio grigio-salvia, tocco lime). */
+const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefinition['category']]>> = {
+  menu: {
+    src: '/page-hero/foto-menu.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Uno chef sorridente mostra un cartoncino con il QR del menu',
+    cards: [
+      { icon: RefreshCw, label: 'Menu sempre aggiornato', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Smartphone, label: 'Nessuna app richiesta', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+};
+
 /**
  * QrTypePage — template unico delle pagine "/genera/:slug".
  * Struttura, spaziature e componenti sono quelli dei mockup; i contenuti
@@ -102,7 +117,7 @@ export function QrTypePage({ slug }: { slug: string }) {
 
   if (!type || !content) notFound();
 
-  const hero = HERO_BY_CATEGORY[type.category];
+  const hero = HERO_BY_SLUG[slug] ?? HERO_BY_CATEGORY[type.category];
 
   return (
     <>
