@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Eye,
   CheckCircle2,
   Crown,
   Download,
@@ -534,8 +535,10 @@ export function QrBuilder({
             <Card padding="none" radius="panel" className="p-6">
               {/* Intestazione centrata: icona, titolo, sottotitolo, stato. */}
               <div className="flex flex-col items-center text-center">
-                <IconaBuilder src="/home/builder/anteprima.webp" size={76} />
-                <h2 className="mt-2 text-[22px] font-bold tracking-[-0.01em] text-ink">Anteprima live</h2>
+                <span className="flex size-14 items-center justify-center rounded-[18px] bg-indigo-100 text-indigo-500">
+                  <Eye size={26} strokeWidth={2.2} aria-hidden />
+                </span>
+                <h2 className="mt-3 text-[22px] font-bold tracking-[-0.01em] text-ink">Anteprima live</h2>
                 {previewCaption && (
                   <p className="mt-1 text-[14px] text-ink-muted">{previewCaption}</p>
                 )}
