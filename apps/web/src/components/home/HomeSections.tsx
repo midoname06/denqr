@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -9,6 +10,7 @@ import {
   Palette,
   Play,
   Plus,
+  X,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { TipoCard } from '@/components/site/TipoCard';
@@ -50,61 +52,123 @@ import { cn } from '@/utils/cn';
  * ritirato sparisce da solo invece di portare a una pagina 404.
  */
 export function QrTypeMenu() {
+  const [aperto, setAperto] = useState(false);
+  const pannelloId = useId();
+
   const voci = HOME_QR_MENU.map((v) => {
     const tipo = QR_TYPES_BY_SLUG.get(v.slug);
     return tipo ? { tipo, label: v.label ?? tipo.name } : null;
   }).filter((v): v is { tipo: NonNullable<typeof v>['tipo']; label: string } => v !== null);
 
+  /* "E molto altro" apre qui sotto gli altri tipi (quelli che non sono già
+     nella riga), invece di portare via dalla pagina. */
+  const inRiga = new Set(voci.map((v) => v.tipo.slug));
+  const altri = QR_TYPES_ATTIVI.filter((t) => !inRiga.has(t.slug));
+
+  useEffect(() => {
+    if (!aperto) return;
+    const chiudi = (e: KeyboardEvent) => e.key === 'Escape' && setAperto(false);
+    window.addEventListener('keydown', chiudi);
+    return () => window.removeEventListener('keydown', chiudi);
+  }, [aperto]);
+
+  const voce =
+    'flex h-[86px] flex-col items-center justify-center gap-2 rounded-input px-2 text-center transition-colors hover:bg-canvas';
+
   return (
     <div className="container-site relative z-10 -mt-6 lg:-mt-10">
       <Card padding="sm" radius="panel" className="relative shadow-raised">
-        {/* Sfumatura sul bordo destro: segnala che ci sono altre voci fuori
-            schermo. Prima non c'era alcun indizio di scroll e su mobile
-            "Musica" restava tagliata a metà etichetta al bordo — trovato con
-            `/impeccable critique`. Innocua quando la riga non scorre (il
-            bordo del Card è già bianco, la sfumatura sparisce nel nulla). */}
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-y-1.5 right-1.5 z-10 w-10 rounded-r-input bg-gradient-to-l from-surface to-transparent"
-        />
-        <ul className="no-scrollbar flex gap-1.5 overflow-x-auto">
-          {voci.map(({ tipo, label }) => (
-            <li key={tipo.id} className="min-w-[104px] flex-1">
-              <Link
-                href={`/genera/${tipo.slug}`}
-                className="flex h-[86px] flex-col items-center justify-center gap-2 rounded-input px-2 text-center transition-colors hover:bg-canvas"
+        <div className="relative">
+          {/* Sfumatura sul bordo destro: segnala che ci sono altre voci fuori
+              schermo (su mobile la riga scorre). Innocua quando non scorre. */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 rounded-r-input bg-gradient-to-l from-surface to-transparent"
+          />
+          <ul className="no-scrollbar flex gap-1.5 overflow-x-auto">
+            {voci.map(({ tipo, label }) => (
+              <li key={tipo.id} className="min-w-[104px] flex-1">
+                <Link href={`/genera/${tipo.slug}`} className={voce}>
+                  <span
+                    className="flex size-9 items-center justify-center rounded-input"
+                    style={{ backgroundColor: `${tipo.color}1F` }}
+                    aria-hidden
+                  >
+                    <tipo.icon size={18} strokeWidth={1.9} color={tipo.color} />
+                  </span>
+                  <span className="text-[11.5px] leading-tight font-semibold text-ink">
+                    {label}
+                  </span>
+                </Link>
+              </li>
+            ))}
+
+            <li className="min-w-[104px] flex-1">
+              <button
+                type="button"
+                onClick={() => setAperto((v) => !v)}
+                aria-expanded={aperto}
+                aria-controls={pannelloId}
+                className={cn(voce, 'w-full', aperto && 'bg-canvas')}
               >
                 <span
-                  className="flex size-9 items-center justify-center rounded-input"
-                  style={{ backgroundColor: `${tipo.color}1F` }}
+                  className="flex size-9 items-center justify-center rounded-input bg-navy-900/8"
                   aria-hidden
                 >
-                  <tipo.icon size={18} strokeWidth={1.9} color={tipo.color} />
+                  {aperto ? (
+                    <X size={18} strokeWidth={2.2} className="text-ink" />
+                  ) : (
+                    <Plus size={18} strokeWidth={2.2} className="text-ink" />
+                  )}
                 </span>
                 <span className="text-[11.5px] leading-tight font-semibold text-ink">
-                  {label}
+                  {aperto ? 'Chiudi' : 'E molto altro'}
                 </span>
-              </Link>
+              </button>
             </li>
-          ))}
+          </ul>
+        </div>
 
-          <li className="min-w-[104px] flex-1">
-            <Link
-              href="/genera"
-              className="flex h-[86px] flex-col items-center justify-center gap-2 rounded-input px-2 text-center transition-colors hover:bg-canvas"
-            >
-              <span
-                className="flex size-9 items-center justify-center rounded-input bg-navy-900/8"
-                aria-hidden
-              >
-                <Plus size={18} strokeWidth={2.2} className="text-ink" />
-              </span>
-              <span className="text-[11.5px] leading-tight font-semibold text-ink">
-                E molto altro
-              </span>
-            </Link>
-          </li>
-        </ul>
+        {/* Pannello con gli altri tipi: si apre sotto la riga, nella stessa card. */}
+        <div
+          id={pannelloId}
+          className={cn(
+            'grid transition-[grid-template-rows] duration-300 ease-out',
+            aperto ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+          )}
+        >
+          <div className="overflow-hidden" inert={!aperto}>
+            <div className="mt-2 border-t border-line px-1 pt-4 pb-2">
+              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
+                {altri.map((tipo) => (
+                  <li key={tipo.id}>
+                    <Link href={`/genera/${tipo.slug}`} className={voce}>
+                      <span
+                        className="flex size-9 items-center justify-center rounded-input"
+                        style={{ backgroundColor: `${tipo.color}1F` }}
+                        aria-hidden
+                      >
+                        <tipo.icon size={18} strokeWidth={1.9} color={tipo.color} />
+                      </span>
+                      <span className="text-[11.5px] leading-tight font-semibold text-ink">
+                        {tipo.name}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 flex justify-center">
+                <Link
+                  href="/genera"
+                  className="inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-canvas"
+                >
+                  Vedi tutti i tipi di QR Code
+                  <ArrowRight size={14} strokeWidth={2.4} aria-hidden />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </Card>
     </div>
   );
