@@ -1,7 +1,32 @@
 'use client';
 
 import { notFound, redirect } from 'next/navigation';
-import { MapPin, MessageSquare, Navigation, Play, RefreshCw, Share2, ShieldCheck, Smartphone, Star, Upload, Zap } from 'lucide-react';
+import {
+  CalendarDays,
+  ClipboardList,
+  FileText,
+  Globe,
+  Heart,
+  Link2,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Music,
+  Navigation,
+  Phone,
+  Play,
+  RefreshCw,
+  Share2,
+  ShieldCheck,
+  Smartphone,
+  Star,
+  Type,
+  Upload,
+  Users,
+  Video,
+  Wifi,
+  Zap,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
 import {
@@ -123,6 +148,176 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     cards: [
       { icon: MapPin, label: 'Il punto esatto sulla mappa', position: 'top-[6%] -left-4 lg:-left-10' },
       { icon: Navigation, label: 'Indicazioni in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  'sito-web': {
+    src: '/page-hero/foto-sito-web.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una donna bionda sorride con un portatile in mano',
+    cards: [
+      { icon: Globe, label: 'Il tuo sito in un tocco', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Zap, label: 'Si apre senza digitare', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  wifi: {
+    src: '/page-hero/foto-wifi.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un ragazzo con telefono e router in mano',
+    cards: [
+      { icon: Wifi, label: 'Connessione immediata', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: ShieldCheck, label: 'Niente password da digitare', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  email: {
+    src: '/page-hero/foto-email.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una professionista scrive sul portatile',
+    cards: [
+      { icon: Mail, label: 'Email già pronta', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Zap, label: 'Un tocco e scrivi', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  telefono: {
+    src: '/page-hero/foto-telefono.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una ragazza sorride al telefono',
+    cards: [
+      { icon: Phone, label: 'Chiama con un tocco', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Smartphone, label: 'Nessuna app richiesta', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  video: {
+    src: '/page-hero/foto-video.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un ragazzo guarda lo schermo di una videocamera',
+    cards: [
+      { icon: Video, label: 'Guarda subito il video', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Condividi ovunque', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  file: {
+    src: '/page-hero/foto-file.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una donna con un documento e un tablet',
+    cards: [
+      { icon: FileText, label: 'Documenti a portata di mano', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: RefreshCw, label: 'Aggiornabile quando vuoi', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  evento: {
+    src: '/page-hero/foto-evento.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una donna festeggia con un invito in mano',
+    cards: [
+      { icon: CalendarDays, label: 'Aggiungi al calendario', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Invita in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  musica: {
+    src: '/page-hero/foto-musica.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una ragazza con le cuffie ascolta musica sul telefono',
+    cards: [
+      { icon: Music, label: 'Ascolta subito', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Condividi la tua musica', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  instagram: {
+    src: '/page-hero/foto-instagram.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una ragazza sorride guardando il telefono',
+    cards: [
+      { icon: Heart, label: 'Più follower', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Il tuo profilo in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  facebook: {
+    src: '/page-hero/foto-facebook.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un uomo mostra il telefono col pollice alzato',
+    cards: [
+      { icon: Users, label: 'Più persone sulla tua pagina', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Condividi ovunque', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  testo: {
+    src: '/page-hero/foto-testo.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un ragazzo scrive su un taccuino',
+    cards: [
+      { icon: Type, label: 'Il tuo messaggio', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Zap, label: 'Si legge subito', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  tiktok: {
+    src: '/page-hero/foto-tiktok.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un ragazzo ride guardando il telefono',
+    cards: [
+      { icon: Play, label: 'Più visualizzazioni', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Il tuo profilo in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  pinterest: {
+    src: '/page-hero/foto-pinterest.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una donna mostra una tavolozza di colori',
+    cards: [
+      { icon: Heart, label: 'Più ispirazione', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Salva e condividi', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  linkedin: {
+    src: '/page-hero/foto-linkedin.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un professionista in giacca a braccia conserte',
+    cards: [
+      { icon: Users, label: 'La tua rete professionale', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Share2, label: 'Il tuo profilo in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  'x-twitter': {
+    src: '/page-hero/foto-x-twitter.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Un ragazzo scrive sul telefono sorridendo',
+    cards: [
+      { icon: Share2, label: 'Condividi il tuo profilo', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Zap, label: 'Segui in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  'google-form': {
+    src: '/page-hero/foto-google-form.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una donna con una cartellina e un modulo',
+    cards: [
+      { icon: ClipboardList, label: 'Moduli in un tocco', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Smartphone, label: 'Compila dal telefono', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  'smart-url': {
+    src: '/page-hero/foto-smart-url.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una professionista indica due direzioni col telefono',
+    cards: [
+      { icon: Link2, label: 'Un QR, più destinazioni', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: RefreshCw, label: 'Cambia quando vuoi', position: 'bottom-[12%] -right-2 lg:-right-8' },
     ],
   },
   recensioni: {
