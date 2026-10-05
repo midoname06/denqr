@@ -8,6 +8,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ButtonLink } from '@/components/ui/Button';
 import { TipoCard } from '@/components/site/TipoCard';
+import { IconaTipo } from '@/components/site/IconaTipo';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
 import { CHIP_ROW_TYPES, QR_TYPES_ATTIVI } from '@/mock/qrTypes';
 import type { SeriesPoint } from '@/components/ui/Chart';
@@ -426,20 +427,14 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
                 <NavLink
                   to={`/genera/${t.slug}`}
                   className={cn(
-                    'flex h-[76px] flex-col items-center justify-center gap-2 rounded-input px-2 text-center transition-colors',
+                    'group/voce flex h-[104px] flex-col items-center justify-center gap-1.5 rounded-input px-2 text-center transition-colors',
                     active
                       ? 'bg-indigo-500 text-white'
                       : 'text-ink hover:bg-canvas',
                   )}
                 >
-                  <span
-                    className="flex size-9 items-center justify-center rounded-input"
-                    style={active ? undefined : { backgroundColor: `${t.color}1F` }}
-                    aria-hidden
-                  >
-                    <t.icon size={18} strokeWidth={1.9} color={active ? '#ffffff' : t.color} />
-                  </span>
-                  <span className="text-[11.5px] font-medium whitespace-nowrap">
+                  <IconaTipo slug={t.slug} fallback={t.icon} color={active ? '#ffffff' : t.color} size={52} />
+                  <span className="text-[12px] font-semibold whitespace-nowrap">
                     {t.chipLabel}
                   </span>
                 </NavLink>
@@ -455,19 +450,19 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
               aria-expanded={aperto}
               aria-label={aperto ? 'Mostra meno tipi di QR Code' : 'Mostra tutti i tipi di QR Code'}
               onClick={() => setAperto((v) => !v)}
-              className="flex h-[76px] w-full flex-col items-center justify-center gap-2 rounded-input bg-canvas px-2 text-center text-ink transition-colors hover:bg-indigo-100"
+              className="group/voce flex h-[104px] w-full flex-col items-center justify-center gap-1.5 rounded-input bg-canvas px-2 text-center text-ink transition-colors hover:bg-indigo-100"
             >
-              <span
-                className="flex size-9 items-center justify-center rounded-input bg-indigo-100"
-                aria-hidden
-              >
-                {aperto ? (
-                  <Minus size={18} strokeWidth={1.9} className="text-indigo-500" />
-                ) : (
-                  <Plus size={18} strokeWidth={1.9} className="text-indigo-500" />
-                )}
-              </span>
-              <span className="text-[11.5px] font-medium whitespace-nowrap">
+              {aperto ? (
+                <span
+                  className="flex size-[44px] items-center justify-center rounded-pill bg-indigo-100"
+                  aria-hidden
+                >
+                  <Minus size={20} strokeWidth={1.9} className="text-indigo-500" />
+                </span>
+              ) : (
+                <IconaTipo slug="altro" fallback={Plus} color="#163300" size={52} />
+              )}
+              <span className="text-[12px] font-semibold whitespace-nowrap">
                 {aperto ? 'Meno' : 'Altro'}
               </span>
             </button>
