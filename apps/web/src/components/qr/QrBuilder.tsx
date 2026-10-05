@@ -5,12 +5,10 @@ import type { ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BarChart3,
   Check,
   CheckCircle2,
   Crown,
   Download,
-  Eye,
   FolderPlus,
   Info,
   Link2,
@@ -354,7 +352,7 @@ export function QrBuilder({
                   )}
 
                   {campoMode && (
-                    <SezioneBox icon={SlidersHorizontal} title={campoMode.label}>
+                    <SezioneBox icon={SlidersHorizontal} immagine="/home/builder/tipo.webp" title={campoMode.label}>
                       <SceltaTipoQr
                         field={campoMode}
                         value={String(builder.data.mode ?? campoMode.defaultValue ?? 'static')}
@@ -536,10 +534,8 @@ export function QrBuilder({
             <Card padding="none" radius="panel" className="p-6">
               {/* Intestazione centrata: icona, titolo, sottotitolo, stato. */}
               <div className="flex flex-col items-center text-center">
-                <span className="flex size-12 items-center justify-center rounded-[14px] bg-indigo-100 text-indigo-500">
-                  <Eye size={22} strokeWidth={2.2} aria-hidden />
-                </span>
-                <h2 className="mt-3 text-[22px] font-bold tracking-[-0.01em] text-ink">Anteprima live</h2>
+                <IconaBuilder src="/home/builder/anteprima.webp" size={76} />
+                <h2 className="mt-2 text-[22px] font-bold tracking-[-0.01em] text-ink">Anteprima live</h2>
                 {previewCaption && (
                   <p className="mt-1 text-[14px] text-ink-muted">{previewCaption}</p>
                 )}
@@ -583,9 +579,7 @@ export function QrBuilder({
               {campoMode && (
                 <div className="mt-4 rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-4">
                   <p className="flex items-center gap-3 text-[15px] font-bold text-ink">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-yellow-500/30 text-indigo-500">
-                      <BarChart3 size={17} strokeWidth={2.4} aria-hidden />
-                    </span>
+                    <IconaBuilder src="/home/builder/dinamico.webp" size={44} />
                     {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
                   </p>
                   <ul className="mt-3 space-y-3">
@@ -823,23 +817,51 @@ function IntestazionePasso({
 /** Riquadro di sezione con icona oro e titolo, dentro al pannello del passo. */
 function SezioneBox({
   icon: Icon,
+  immagine,
   title,
   children,
 }: {
   icon: LucideIcon;
+  /** Icona 3D al posto del quadratino con l'icona piatta. */
+  immagine?: string;
   title: string;
   children: ReactNode;
 }) {
   return (
     <section className="rounded-card border border-line bg-surface p-5">
       <header className="mb-4 flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-yellow-100 text-yellow-600">
-          <Icon size={18} strokeWidth={2.2} aria-hidden />
-        </span>
+        {immagine ? (
+          <IconaBuilder src={immagine} size={44} />
+        ) : (
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-yellow-100 text-yellow-600">
+            <Icon size={18} strokeWidth={2.2} aria-hidden />
+          </span>
+        )}
         <h3 className="text-[15px] font-bold text-ink">{title}</h3>
       </header>
       {children}
     </section>
+  );
+}
+
+/** Icona 3D del builder (`/public/home/builder`, API Higgsfield). */
+function IconaBuilder({ src, size, className }: { src: string; size: number; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note
+    <img
+      src={src}
+      width={160}
+      height={160}
+      alt=""
+      aria-hidden
+      loading="lazy"
+      decoding="async"
+      style={{ width: size, height: size }}
+      className={cn(
+        'shrink-0 object-contain drop-shadow-[0_6px_8px_rgba(14,15,12,0.12)]',
+        className,
+      )}
+    />
   );
 }
 
@@ -864,7 +886,6 @@ function SceltaTipoQr({
       {opzioni.map((o) => {
         const dinamico = o.value === 'dynamic';
         const checked = o.value === value;
-        const Icona = dinamico ? BarChart3 : Link2;
         return (
           <label
             key={o.value}
@@ -886,15 +907,14 @@ function SceltaTipoQr({
             />
 
             <span className="flex items-start justify-between">
-              <span
+              <IconaBuilder
+                src={dinamico ? '/home/builder/dinamico.webp' : '/home/builder/statico.webp'}
+                size={64}
                 className={cn(
-                  'flex size-11 items-center justify-center rounded-[14px] transition-colors',
-                  checked ? 'bg-yellow-500 text-navy-900' : 'bg-canvas-soft text-ink-muted',
+                  'transition-all duration-200',
+                  checked ? 'scale-100' : 'scale-95 opacity-60 grayscale-[0.5]',
                 )}
-                aria-hidden
-              >
-                <Icona size={20} strokeWidth={2.1} />
-              </span>
+              />
               <span
                 className={cn(
                   'flex size-6 items-center justify-center rounded-pill border-2 transition-colors',
