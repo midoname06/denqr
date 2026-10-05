@@ -608,13 +608,21 @@ export function QrBuilder({
               )}
             </Card>
 
-            <ul className="grid grid-cols-3 divide-x divide-line rounded-card border border-line bg-surface py-3 shadow-card">
+            <ul className="grid grid-cols-3 gap-2">
               {FIDUCIA.map((f) => (
-                <li key={f.titolo} className="flex items-center justify-center gap-2 px-2">
-                  <f.icon size={20} strokeWidth={2} className="shrink-0 text-yellow-500" aria-hidden />
-                  <span className="min-w-0 leading-tight">
-                    <span className="block text-[12.5px] font-bold text-ink">{f.titolo}</span>
-                    <span className="block text-[11px] text-ink-muted">{f.sotto}</span>
+                <li
+                  key={f.titolo}
+                  className="flex flex-col items-center gap-2 rounded-[18px] bg-canvas-soft px-2 py-4 text-center"
+                >
+                  <span
+                    className="flex size-10 items-center justify-center rounded-pill bg-surface text-ink-deep"
+                    aria-hidden
+                  >
+                    <f.icon size={19} strokeWidth={2} />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[13px] font-bold text-ink">{f.titolo}</span>
+                    <span className="mt-0.5 block text-[11.5px] text-ink-muted">{f.sotto}</span>
                   </span>
                 </li>
               ))}
@@ -855,10 +863,11 @@ function SceltaTipoQr({
           <label
             key={o.value}
             className={cn(
-              'flex cursor-pointer items-start gap-3 rounded-card border-2 p-4 transition-colors duration-150',
+              'relative flex cursor-pointer flex-col gap-3 rounded-[20px] border-2 p-5 transition-all duration-150',
+              'has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-yellow-500/35',
               checked
-                ? 'border-yellow-500 bg-yellow-100/50'
-                : 'border-line-strong bg-surface hover:border-ink-subtle',
+                ? 'border-ink bg-surface shadow-card'
+                : 'border-line bg-canvas/60 hover:border-ink-subtle hover:bg-surface',
             )}
           >
             <input
@@ -869,49 +878,50 @@ function SceltaTipoQr({
               onChange={() => onChange(o.value)}
               className="sr-only"
             />
-            <span
-              className={cn(
-                'mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-pill border-2 transition-colors',
-                checked ? 'border-yellow-500 bg-yellow-500' : 'border-line-strong',
-              )}
-              aria-hidden
-            >
-              {checked && <span className="size-1.5 rounded-pill bg-navy-900" />}
+
+            <span className="flex items-start justify-between">
+              <span
+                className={cn(
+                  'flex size-11 items-center justify-center rounded-[14px] transition-colors',
+                  checked ? 'bg-yellow-500 text-navy-900' : 'bg-canvas-soft text-ink-muted',
+                )}
+                aria-hidden
+              >
+                <Icona size={20} strokeWidth={2.1} />
+              </span>
+              <span
+                className={cn(
+                  'flex size-6 items-center justify-center rounded-pill border-2 transition-colors',
+                  checked ? 'border-ink bg-ink text-white' : 'border-line-strong bg-surface',
+                )}
+                aria-hidden
+              >
+                {checked && <Check size={13} strokeWidth={3.2} />}
+              </span>
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-[14px] font-bold text-ink">
+
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 text-[17px] leading-tight font-bold text-ink">
                 {o.label}
                 {dinamico && (
-                  <Crown size={14} className="text-yellow-500" fill="currentColor" aria-hidden />
+                  <Crown size={15} className="text-yellow-500" fill="currentColor" aria-hidden />
                 )}
               </span>
-              <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-muted">
+              <span className="mt-1.5 block text-[13.5px] leading-snug text-ink-muted">
                 {dinamico
                   ? 'Modificabile, tracciabile e con statistiche.'
                   : 'Link permanente, senza statistiche.'}
               </span>
-              {/* La corona da sola, subito sotto "Nessuna carta di credito"
-                  nell'hero, lascia il dubbio che serva pagare per procedere
-                  — trovato con `/impeccable critique`. Il 3 riprende lo
-                  stesso fallback già in uso qui sotto per
-                  `LimiteDinamiciDialog` (`quotaDinamici?.limit ?? 3`), non è
-                  un numero nuovo. `green-600`, non `yellow-600`: quest'ultimo
-                  è sotto la soglia di contrasto del progetto su fondo chiaro
-                  (2.4:1 su `yellow-100`, vedi styles/index.css). */}
-              {dinamico && (
-                <span className="mt-1 block text-[11.5px] font-semibold text-green-600">
-                  Gratis fino a 3 QR dinamici, senza carta di credito
-                </span>
-              )}
             </span>
-            <span
-              className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-[10px] transition-colors',
-                checked ? 'bg-yellow-500/25 text-yellow-600' : 'bg-canvas text-ink-muted',
-              )}
-              aria-hidden
-            >
-              <Icona size={17} strokeWidth={2.2} />
+
+            {/* Il 3 riprende il fallback già in uso per `LimiteDinamiciDialog`
+                (`quotaDinamici?.limit ?? 3`), non è un numero nuovo. La nota
+                sulla carta toglie il dubbio che la corona voglia dire "a
+                pagamento". Per lo statico: gratuito e senza scadenza, come
+                scritto nella mail di benvenuto. */}
+            <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-pill bg-yellow-100 px-3 py-1.5 text-[12.5px] font-semibold text-ink-deep">
+              <Check size={13} strokeWidth={3} aria-hidden />
+              {dinamico ? 'Gratis fino a 3, senza carta di credito' : 'Gratis, senza limiti e non scade'}
             </span>
           </label>
         );
