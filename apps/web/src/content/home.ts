@@ -130,7 +130,7 @@ export const HOME_SOLUTIONS = {
   badge: 'Soluzioni per ogni esigenza',
   titleBefore: 'Un QR Code.',
   titleAccent: 'Infiniti usi.',
-  lead: 'Che tu abbia un ristorante, un negozio, uno studio professionale o un progetto personale, DenQr ti dà gli strumenti per comunicare in modo semplice, veloce ed efficace — dal menu al tavolo al biglietto da visita digitale.',
+  lead: 'Che tu abbia un ristorante, un negozio, uno studio professionale o un progetto personale, DenQr ti dà gli strumenti per comunicare in modo semplice, veloce ed efficace: dal menu al tavolo al biglietto da visita digitale.',
   useCases: [
     { icon: UtensilsCrossed, color: '#22C55E', label: 'Ristoranti', hint: 'Menu digitale' },
     { icon: Store, color: '#0EA5E9', label: 'Negozi', hint: 'Promuovi il tuo brand' },
@@ -145,8 +145,8 @@ export const HOME_SOLUTIONS = {
     'Nessuna app richiesta per scansionare',
     'Condivisione e stampa in PNG, SVG o PDF',
   ],
-  cta: { label: 'Scopri tutte le soluzioni', to: '/genera' },
-  ctaSecondary: { label: 'Guarda come funziona', to: '#come-funziona' },
+  cta: { label: 'Vedi tutti i tipi di QR Code', to: '/genera' },
+  ctaSecondary: { label: 'Scopri come funziona', to: '#come-funziona' },
   /* Testo sovrapposto in HTML al cartoncino bianco della foto (vedi
      `solutions-scene.webp` sotto): niente testo nella foto stessa, così la
      scritta si traduce senza rigenerare lo scatto. */
@@ -165,7 +165,7 @@ export const HOME_STEPS = [
     label: 'Step 1',
     title: 'Scegli il QR e inserisci i dati',
     description:
-      'Scegli il tipo di QR Code che vuoi creare dal menu — Sito web, vCard, WiFi, File, Pagina link e molti altri — e inserisci i dati o il contenuto da condividere.\n\nScegli Statico per un QR gratuito e permanente, oppure Dinamico per un codice modificabile e tracciabile nel tempo.',
+      'Scegli il tipo di QR Code che vuoi creare dal menu (Sito web, vCard, WiFi, File, Pagina link e molti altri) e inserisci i dati o il contenuto da condividere.\n\nScegli Statico per un QR gratuito e permanente, oppure Dinamico per un codice modificabile e tracciabile nel tempo.',
     image: '/steps/step-scegli.webp',
     blob: 'bg-yellow-100',
   },
@@ -181,7 +181,7 @@ export const HOME_STEPS = [
     label: 'Step 3',
     title: 'Scarica e condividi il tuo QR Code',
     description:
-      'Guarda l’anteprima dal vivo — quello che vedi è esattamente quello che ottieni — e quando sei soddisfatto scarica il tuo QR Code in PNG, SVG o PDF.\n\nSe è dinamico, arriva anche con una pagina di statistiche per monitorare ogni scansione.',
+      'Guarda l’anteprima dal vivo (quello che vedi è esattamente quello che ottieni) e quando sei soddisfatto scarica il tuo QR Code in PNG, SVG o PDF.\n\nSe è dinamico, arriva anche con una pagina di statistiche per monitorare ogni scansione.',
     image: '/steps/step-scarica.webp',
     blob: 'bg-yellow-100',
   },
@@ -215,7 +215,7 @@ export const HOME_FEATURES = [
     title: 'QR Code dinamici',
     description:
       'Cambia la destinazione di un QR Code anche dopo averlo stampato. Il codice resta lo stesso, il contenuto lo aggiorni quando vuoi.',
-    link: { label: 'Scopri i piani', to: '/prezzi' },
+    link: { label: 'Vedi i piani', to: '/prezzi' },
   },
   {
     icon: Palette,
@@ -268,7 +268,7 @@ export const HOME_ALL_TYPES = {
   miniCardLabel: 'Un unico strumento',
   annotation: 'Una soluzione per ogni idea',
   more: { label: 'E molto altro', hint: 'Scopri l’intero catalogo' },
-  cta: { label: 'Scopri tutti i tipi di QR', to: '/genera' },
+  cta: { label: 'Vedi tutti i tipi di QR Code', to: '/genera' },
 };
 
 /* ---------------------------------------------------------- CTA finale -- */

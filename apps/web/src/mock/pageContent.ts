@@ -387,7 +387,7 @@ const CONTENT: Record<string, QrPageContent> = {
     heroTitle: 'QR',
     heroAccent: 'Music',
     heroSubtitle:
-      'Carica un brano in MP3 o WAV e condividilo con un QR Code — chi scansiona lo ascolta subito, senza cercarlo altrove.',
+      'Carica un brano in MP3 o WAV e condividilo con un QR Code: chi scansiona lo ascolta subito, senza cercarlo altrove.',
     heroVisual: 'browser',
     builderColumns: 2,
     formTitle: 'Carica il tuo file audio',
@@ -676,7 +676,7 @@ const CONTENT: Record<string, QrPageContent> = {
       'I nostri QR Code dinamici ti aiutano a connetterti, monitorare e far crescere il tuo business.',
     ctaTitle: 'Pronto a creare il tuo',
     ctaAccent: 'QR Email?',
-    ctaLabel: 'Scopri tutti i tipi di QR',
+    ctaLabel: 'Vedi tutti i tipi di QR Code',
   },
 
   /* --------------------------------- TikTok ------------------------------- */

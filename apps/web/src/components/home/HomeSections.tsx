@@ -394,6 +394,12 @@ export function SolutionsSection() {
  * post-produzione e lo sfondo bianco esterno tolto.
  */
 export function StepsSection() {
+  const [attivo, setAttivo] = useState(0);
+  const idBase = useId();
+
+  /* Un solo passo aperto alla volta, con l'illustrazione a fianco: prima
+     erano tre blocchi immagine+testo uno dopo l'altro, cioè lo stesso
+     schema ripetuto cinque volte con le sezioni vicine. */
   return (
     <section id="come-funziona" className="scroll-mt-24 bg-canvas-soft py-14 lg:py-20">
       <div className="container-site">
@@ -402,50 +408,96 @@ export function StepsSection() {
           {HOME_STEPS_SUBTITLE}
         </p>
 
-        <div className="mt-10 space-y-6">
-          {HOME_STEPS.map((step, i) => (
-            <Reveal key={step.title}>
-              <Card radius="panel" padding="lg" className="border-0 shadow-none">
-                <div
-                  className={cn(
-                    'grid items-center gap-8 lg:grid-cols-2',
-                    i % 2 === 1 && 'lg:[&>*:first-child]:order-2',
-                  )}
-                >
-                  <div>
-                    <span className="inline-flex rounded-pill bg-yellow-100 px-3 py-1 text-[13px] font-semibold text-ink-deep">
-                      {step.label}
+        <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-[1fr_1fr] lg:gap-8">
+          <div role="tablist" aria-label={HOME_STEPS_TITLE} className="flex flex-col gap-3">
+            {HOME_STEPS.map((step, i) => {
+              const aperto = i === attivo;
+              return (
+                  <button
+                    key={step.title}
+                    type="button"
+                    role="tab"
+                    id={`${idBase}-tab-${i}`}
+                    aria-selected={aperto}
+                    aria-controls={`${idBase}-panel`}
+                    tabIndex={aperto ? 0 : -1}
+                    onClick={() => setAttivo(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        const n = (i + 1) % HOME_STEPS.length;
+                        setAttivo(n);
+                        document.getElementById(`${idBase}-tab-${n}`)?.focus();
+                      }
+                      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        const n = (i - 1 + HOME_STEPS.length) % HOME_STEPS.length;
+                        setAttivo(n);
+                        document.getElementById(`${idBase}-tab-${n}`)?.focus();
+                      }
+                    }}
+                    className={cn(
+                      'rounded-panel p-5 text-left transition-colors duration-200 lg:p-6',
+                      aperto ? 'bg-surface' : 'bg-transparent hover:bg-surface/60',
+                    )}
+                  >
+                    <span className="flex items-center gap-4">
+                      <span
+                        className={cn(
+                          'flex size-10 shrink-0 items-center justify-center rounded-pill font-display-wise text-[18px] leading-none transition-colors duration-200',
+                          aperto ? 'bg-yellow-500 text-ink' : 'bg-surface text-ink-muted',
+                        )}
+                        aria-hidden
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="text-[20px] leading-tight font-extrabold tracking-[-0.01em] text-ink lg:text-[24px]">
+                        {step.title}
+                      </span>
                     </span>
-                    <h3 className="mt-2 text-[26px] leading-[1.05] font-extrabold tracking-[-0.02em] text-ink lg:text-[32px]">
-                      {step.title}
-                    </h3>
-                    <p className="mt-4 max-w-md text-[15px] leading-relaxed whitespace-pre-line text-ink-muted">
-                      {step.description}
-                    </p>
-                  </div>
-
-                  <div className="relative flex items-center justify-center py-4">
                     <span
-                      aria-hidden
                       className={cn(
-                        'pointer-events-none absolute size-40 rounded-full blur-2xl',
-                        step.blob,
+                        'grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none',
+                        aperto ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
                       )}
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element -- illustrazione statica */}
-                    <img
-                      src={step.image}
-                      alt=""
-                      aria-hidden
-                      loading="lazy"
-                      decoding="async"
-                      className="relative w-full max-w-[300px] object-contain"
-                    />
-                  </div>
-                </div>
-              </Card>
-            </Reveal>
-          ))}
+                    >
+                      <span className="overflow-hidden">
+                        <span className="mt-4 block pl-14 text-[15px] leading-relaxed whitespace-pre-line text-ink-muted">
+                          {step.description}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="tabpanel"
+            id={`${idBase}-panel`}
+            aria-labelledby={`${idBase}-tab-${attivo}`}
+            className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-panel bg-surface p-8 lg:min-h-[440px]"
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute size-56 rounded-full bg-yellow-100 blur-3xl"
+            />
+            {HOME_STEPS.map((step, i) => (
+              // eslint-disable-next-line @next/next/no-img-element -- illustrazione statica
+              <img
+                key={step.image}
+                src={step.image}
+                alt=""
+                aria-hidden
+                loading="lazy"
+                decoding="async"
+                className={cn(
+                  'absolute w-full max-w-[320px] object-contain transition-opacity duration-300 motion-reduce:transition-none',
+                  i === attivo ? 'opacity-100' : 'opacity-0',
+                )}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
