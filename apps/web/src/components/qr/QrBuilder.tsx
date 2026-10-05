@@ -82,7 +82,6 @@ export function QrBuilder({
   formFooter,
   /** Sottoinsieme e ordine dei campi da mostrare. */
   fieldNames,
-  previewBrackets = true,
   customizerTitle,
   className,
 }: {
@@ -92,8 +91,6 @@ export function QrBuilder({
   previewCaption?: string;
   formFooter?: React.ReactNode;
   fieldNames?: string[];
-  /** Cornice a mirino rossa attorno all'anteprima (assente nella home). */
-  previewBrackets?: boolean;
   customizerTitle?: string;
   className?: string;
 }) {
@@ -564,7 +561,6 @@ export function QrBuilder({
                     payload={builder.result?.content ?? builder.livePayload}
                     design={builder.design}
                     size={196}
-                    showBrackets={previewBrackets}
                     loading={redrawing || builder.status === 'loading'}
                   />
                 </div>

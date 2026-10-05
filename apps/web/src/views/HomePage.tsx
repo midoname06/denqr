@@ -73,7 +73,6 @@ export function HomePage() {
             type={type}
             customizerTitle="Personalizza il tuo QR Code"
             fieldNames={HOME_FIELDS}
-            previewBrackets={false}
           />
         </div>
       </section>

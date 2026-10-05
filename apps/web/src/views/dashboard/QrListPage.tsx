@@ -722,7 +722,6 @@ export function QrListPage() {
               payload={preview.id}
               design={preview.design}
               size={200}
-              showBrackets={false}
             />
             <dl className="grid flex-1 gap-3 text-[13px]">
               <Riga k="Tipo" v={QR_TYPES_BY_ID.get(preview.typeId)?.name ?? preview.typeId} />

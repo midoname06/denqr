@@ -203,7 +203,7 @@ export function DownloadDialog({
 
         {/* ------------------------------------------------ anteprima -- */}
         <div className="order-first flex flex-col items-center justify-center gap-3 border-b border-line bg-canvas p-6 sm:order-none sm:border-b-0 sm:border-l">
-          <QrPreview payload={contenuto ?? nome} design={design} size={148} showBrackets={false} />
+          <QrPreview payload={contenuto ?? nome} design={design} size={148} />
           <p className="max-w-full truncate rounded-pill bg-white px-3 py-1 text-[11.5px] font-semibold text-ink-muted ring-1 ring-line">
             {fileName}
           </p>
