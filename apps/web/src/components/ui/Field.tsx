@@ -11,16 +11,17 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
 /* -------------------------------------------------------------------------
-   Primitive di form. Misure prese dai mockup:
-   - label 13px medium navy, 6px sotto
-   - control h 44px, radius 8px, bordo #E5E7EB, sfondo bianco
-   - hint 12px #94A3B8
+   Primitive di form, stile "onboarding" morbido:
+   - label 13.5px medium, 8px sopra il campo
+   - control alto 48px, radius 14px, bordo grigio chiaro, testo 15px
+   - select su fondo appena tinto, con la freccia a destra
+   - focus: bordo scuro + alone lime (l'unico accento del sito)
    ------------------------------------------------------------------------- */
 
 const CONTROL =
-  'w-full h-11 rounded-input border border-line-strong bg-surface px-3.5 text-[14px] text-ink ' +
-  'transition-colors duration-150 hover:border-ink-subtle ' +
-  'focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 ' +
+  'w-full h-12 rounded-[14px] border border-line-strong px-4 text-[15px] text-ink ' +
+  'placeholder:text-ink-subtle transition-[border-color,box-shadow] duration-150 hover:border-ink-subtle ' +
+  'focus:border-ink focus:outline-none focus:ring-4 focus:ring-yellow-500/35 ' +
   'disabled:bg-canvas disabled:text-ink-subtle disabled:cursor-not-allowed';
 
 const INVALID = 'border-red-500 focus:border-red-500 focus:ring-red-500/20';
@@ -53,7 +54,7 @@ export function Field({
       {label && (
         <label
           htmlFor={htmlFor}
-          className="mb-1.5 text-[13px] font-medium text-ink"
+          className="mb-2 text-[13.5px] font-medium text-ink"
         >
           {label}
           {required && (
@@ -126,7 +127,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <div className="relative">
       {iconLeft && (
         <span
-          className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-subtle"
+          className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-subtle"
           aria-hidden
         >
           {iconLeft}
@@ -140,15 +141,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-describedby={error ? `${inputId}-err` : undefined}
         className={cn(
           CONTROL,
-          iconLeft && 'pl-10',
-          iconRight && 'pr-10',
+          'bg-surface',
+          iconLeft && 'pl-11',
+          iconRight && 'pr-11',
           error && INVALID,
           className,
         )}
         {...rest}
       />
       {iconRight && (
-        <span className="absolute top-1/2 right-3.5 -translate-y-1/2 text-ink-subtle">
+        <span className="absolute top-1/2 right-4 -translate-y-1/2 text-ink-subtle">
           {iconRight}
         </span>
       )}
@@ -225,7 +227,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={error ? true : undefined}
           className={cn(
             CONTROL,
-            'h-auto resize-y py-3 leading-relaxed',
+            'h-auto resize-y bg-surface py-3.5 leading-relaxed',
             error && INVALID,
             className,
           )}
@@ -281,7 +283,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           aria-invalid={error ? true : undefined}
           className={cn(
             CONTROL,
-            'cursor-pointer appearance-none pr-10',
+            'cursor-pointer appearance-none bg-[#f7f8f6] pr-11',
             error && INVALID,
             className,
           )}
@@ -299,8 +301,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           ))}
         </select>
         <ChevronDown
-          size={16}
-          className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink-muted"
+          size={18}
+          strokeWidth={1.75}
+          className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-ink-muted"
           aria-hidden
         />
       </div>
