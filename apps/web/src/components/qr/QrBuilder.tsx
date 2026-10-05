@@ -539,28 +539,27 @@ export function QrBuilder({
 
           {/* ------------------- anteprima, sempre a fianco ------------------- */}
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <Card padding="none" radius="panel" className="p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-indigo-100 text-indigo-500">
-                    <Eye size={16} strokeWidth={2.2} aria-hidden />
-                  </span>
-                  <h2 className="text-[15px] font-bold text-ink">Anteprima live</h2>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-pill bg-green-100 px-2.5 py-1 text-[11.5px] font-bold text-green-600">
-                  <span className="size-1.5 rounded-pill bg-green-500" aria-hidden />
+            <Card padding="none" radius="panel" className="p-6">
+              {/* Intestazione centrata: icona, titolo, sottotitolo, stato. */}
+              <div className="flex flex-col items-center text-center">
+                <span className="flex size-12 items-center justify-center rounded-[14px] bg-indigo-100 text-indigo-500">
+                  <Eye size={22} strokeWidth={2.2} aria-hidden />
+                </span>
+                <h2 className="mt-3 text-[22px] font-bold tracking-[-0.01em] text-ink">Anteprima live</h2>
+                {previewCaption && (
+                  <p className="mt-1 text-[14px] text-ink-muted">{previewCaption}</p>
+                )}
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-green-100 px-3 py-1.5 text-[12.5px] font-semibold text-green-600">
+                  <span className="size-2 rounded-pill bg-green-500" aria-hidden />
                   {statoAnteprima}
                 </span>
               </div>
-              {previewCaption && (
-                <p className="mt-2 text-[12.5px] text-ink-muted">{previewCaption}</p>
-              )}
 
-              <div className="mt-5 flex justify-center">
-                <div className="relative rounded-panel bg-white p-6 shadow-raised ring-1 ring-line">
-                  {/* Mirino oro attorno al codice: solo quando il codice non
+              <div className="mt-6 flex justify-center">
+                <div className="relative rounded-[28px] bg-white p-7 shadow-raised ring-1 ring-line">
+                  {/* Mirino lime attorno al codice: solo quando il codice non
                       ha già una cornice sua, altrimenti si sommano. */}
-                  {previewBrackets && builder.design.frame === 'none' && <MirinoOro />}
+                  {builder.design.frame === 'none' && <MirinoOro />}
                   <QrPreview
                     payload={builder.result?.content ?? builder.livePayload}
                     design={builder.design}
@@ -571,32 +570,41 @@ export function QrBuilder({
                 </div>
               </div>
 
-              <p className="mt-4 flex items-center justify-center gap-1.5 text-[13.5px] font-bold text-ink">
-                <Link2 size={15} className="text-indigo-500" aria-hidden />
-                <span className="truncate">{etichettaAnteprima}</span>
-              </p>
-
-              <div className="mt-5 flex items-start gap-2.5 rounded-card border border-line bg-canvas p-3.5 text-[12.5px] leading-snug text-ink-muted">
-                <span className="mt-px flex size-5 shrink-0 items-center justify-center rounded-pill bg-indigo-500 text-white">
-                  <Info size={12} strokeWidth={2.5} aria-hidden />
+              <div className="mt-4 flex justify-center">
+                <span className="inline-flex max-w-full items-center gap-2 rounded-pill border border-line bg-canvas px-4 py-2 text-[14px] font-semibold text-ink">
+                  <Link2 size={16} className="shrink-0 text-indigo-500" aria-hidden />
+                  <span className="truncate">{etichettaAnteprima}</span>
                 </span>
-                L’anteprima usa lo stesso renderer del file scaricato: quello
-                che vedi è esattamente quello che ottieni.
+              </div>
+
+              <div className="mt-6 flex items-start gap-3 rounded-[18px] border border-line bg-canvas p-4 text-[13.5px] leading-snug text-ink-muted">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-indigo-100 text-indigo-500">
+                  <Info size={17} strokeWidth={2.4} aria-hidden />
+                </span>
+                <span className="pt-0.5">
+                  L’anteprima usa lo stesso renderer del file scaricato: quello
+                  che vedi è esattamente quello che ottieni.
+                </span>
               </div>
 
               {campoMode && (
-                <div className="mt-4 rounded-card border border-yellow-500/30 bg-yellow-100/50 p-4">
-                  <p className="flex items-center gap-2.5 text-[14px] font-bold text-ink">
-                    <span className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-yellow-500/25 text-yellow-600">
-                      <BarChart3 size={15} strokeWidth={2.4} aria-hidden />
+                <div className="mt-4 rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-4">
+                  <p className="flex items-center gap-3 text-[15px] font-bold text-ink">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-yellow-500/30 text-indigo-500">
+                      <BarChart3 size={17} strokeWidth={2.4} aria-hidden />
                     </span>
                     {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
                   </p>
-                  <ul className="mt-3 space-y-2 text-[13px] text-ink-muted">
+                  <ul className="mt-3 space-y-3">
                     {VANTAGGI_DINAMICO.map((v) => (
-                      <li key={v} className="flex items-start gap-2.5">
-                        <Check size={15} strokeWidth={3} className="mt-0.5 shrink-0 text-yellow-500" aria-hidden />
-                        {v}
+                      <li key={v.titolo} className="flex items-start gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-500/30 text-indigo-500">
+                          <Check size={16} strokeWidth={3} aria-hidden />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[14px] font-semibold text-ink">{v.titolo}</span>
+                          <span className="block text-[12.5px] leading-snug text-ink-muted">{v.testo}</span>
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -765,10 +773,10 @@ export function QrBuilder({
 }
 
 const VANTAGGI_DINAMICO = [
-  'Modifica il contenuto anche dopo la stampa',
-  'Traccia le scansioni',
-  'Statistiche in tempo reale',
-  'Maggiore flessibilità',
+  { titolo: 'Modifica il contenuto anche dopo la stampa', testo: 'Aggiorna link, testi o file quando vuoi.' },
+  { titolo: 'Traccia le scansioni', testo: 'Scopri quante persone lo scansionano e da dove.' },
+  { titolo: 'Statistiche in tempo reale', testo: 'Dati sempre aggiornati, giorno per giorno.' },
+  { titolo: 'Maggiore flessibilità', testo: 'Un solo QR stampato, tanti contenuti possibili.' },
 ];
 
 const FIDUCIA: { icon: LucideIcon; titolo: string; sotto: string }[] = [
@@ -916,7 +924,7 @@ function SceltaTipoQr({
   );
 }
 
-/** Quattro angoli oro attorno al riquadro dell'anteprima. */
+/** Quattro angoli lime attorno al riquadro dell'anteprima. */
 function MirinoOro() {
   const base = 'pointer-events-none absolute size-6 border-yellow-500';
   return (
