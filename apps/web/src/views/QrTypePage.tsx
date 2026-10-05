@@ -1,7 +1,7 @@
 'use client';
 
 import { notFound, redirect } from 'next/navigation';
-import { MessageSquare, Play, RefreshCw, Share2, ShieldCheck, Smartphone, Star, Upload, Zap } from 'lucide-react';
+import { MapPin, MessageSquare, Navigation, Play, RefreshCw, Share2, ShieldCheck, Smartphone, Star, Upload, Zap } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
 import {
@@ -113,6 +113,16 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     cards: [
       { icon: MessageSquare, label: 'Messaggio già scritto', position: 'top-[6%] -left-4 lg:-left-10' },
       { icon: Smartphone, label: 'Nessuna app richiesta', position: 'bottom-[12%] -right-2 lg:-right-8' },
+    ],
+  },
+  posizione: {
+    src: '/page-hero/foto-posizione.jpg',
+    w: 960,
+    h: 1200,
+    alt: 'Una ragazza con lo zaino tiene il telefono e indica la strada',
+    cards: [
+      { icon: MapPin, label: 'Il punto esatto sulla mappa', position: 'top-[6%] -left-4 lg:-left-10' },
+      { icon: Navigation, label: 'Indicazioni in un tocco', position: 'bottom-[12%] -right-2 lg:-right-8' },
     ],
   },
   recensioni: {
