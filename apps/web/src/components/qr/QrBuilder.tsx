@@ -163,6 +163,19 @@ export function QrBuilder({
      altri il pop-up di registrazione spiega perché, invece di un QR che
      sembra fatto e non lo è. */
   const isGuest = sessionStatus === 'unauthenticated';
+
+  /* Dopo un "Prossimo step" fallito per campi obbligatori vuoti, l'errore
+     compare anche sul campo stesso (bordo rosso, icona, messaggio). Si
+     ricalcola sui dati correnti: appena il campo viene compilato torna normale. */
+  const erroriCampi = useMemo(() => {
+    if (builder.status !== 'error' || !builder.error?.startsWith('Compila i campi obbligatori')) return undefined;
+    const vuoto = (v: unknown) => v === undefined || v === null || String(v).trim() === '';
+    return Object.fromEntries(
+      effectiveType.fields
+        .filter((f) => f.required && vuoto(builder.data[f.name]))
+        .map((f) => [f.name, 'Campo obbligatorio']),
+    );
+  }, [builder.status, builder.error, builder.data, effectiveType.fields]);
   const tipoRiservato = isGuest && !TIPI_PER_OSPITI.has(type.id);
 
   /* Quota dinamici del piano: `remaining === 0` vuol dire pieno. Con
@@ -348,7 +361,7 @@ export function QrBuilder({
                 <div className="mt-6 space-y-4">
                   {haCampiVisibili && (
                     <SezioneBox icon={type.icon} title={titoloForm}>
-                      <QrForm type={tipoSenzaMode} data={builder.data} onChange={cambiaCampo} />
+                      <QrForm type={tipoSenzaMode} data={builder.data} onChange={cambiaCampo} errors={erroriCampi} />
                     </SezioneBox>
                   )}
 

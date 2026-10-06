@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, Eye, EyeOff, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, GripVertical, Plus, Trash2 } from 'lucide-react';
 import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { RadioCards } from '@/components/ui/RadioCard';
@@ -46,10 +46,13 @@ export function QrForm({
   data,
   onChange,
   leading,
+  errors,
 }: {
   type: QrTypeDefinition;
   data: Record<string, unknown>;
   onChange: (name: string, value: unknown) => void;
+  /** Errori per campo (nome → messaggio), mostrati sul campo stesso. */
+  errors?: Record<string, string>;
   /** Controllo extra inserito come prima cella della griglia (select del tipo). */
   leading?: React.ReactNode;
 }) {
@@ -74,20 +77,21 @@ export function QrForm({
               data={data}
               onChange={onChange}
               leading={leading}
+              errors={errors}
             />
           );
         }
         if (collapsible) {
           return (
             <FieldGroup key={group} title={group} defaultOpen={group === named[0]}>
-              <FieldRows fields={fields} data={data} onChange={onChange} />
+              <FieldRows fields={fields} data={data} onChange={onChange} errors={errors} />
             </FieldGroup>
           );
         }
         return (
           <div key={group}>
             <p className="mb-3 text-[13px] font-bold text-ink">{group}</p>
-            <FieldRows fields={fields} data={data} onChange={onChange} />
+            <FieldRows fields={fields} data={data} onChange={onChange} errors={errors} />
           </div>
         );
       })}
@@ -100,10 +104,12 @@ function FieldRows({
   data,
   onChange,
   leading,
+  errors,
 }: {
   fields: QrFieldSchema[];
   data: Record<string, unknown>;
   onChange: (name: string, value: unknown) => void;
+  errors?: Record<string, string>;
   leading?: React.ReactNode;
 }) {
   return (
@@ -119,7 +125,13 @@ function FieldRows({
             key={field.name}
             className={cn(field.span === 'half' ? 'sm:col-span-1' : 'sm:col-span-2')}
           >
-            <QrField field={field} value={data[field.name]} allValues={data} onChange={onChange} />
+            <QrField
+              field={field}
+              value={data[field.name]}
+              allValues={data}
+              onChange={onChange}
+              error={errors?.[field.name]}
+            />
           </div>
         ))}
     </div>
@@ -162,16 +174,18 @@ function QrField({
   value,
   allValues,
   onChange,
+  error,
 }: {
   field: QrFieldSchema;
   value: unknown;
+  /** Messaggio d'errore del campo (obbligatorio lasciato vuoto). */
+  error?: string;
   /** Serve ai campi che dipendono da un altro (le miniature dei modelli
       della card si colorano con `cardColor`). */
   allValues?: Record<string, unknown>;
   onChange: (name: string, value: unknown) => void;
 }) {
-  const [revealed, setRevealed] = useState(false);
-  const str = typeof value === 'string' ? value : '';
+    const str = typeof value === 'string' ? value : '';
 
   switch (field.kind) {
     case 'card-template': {
@@ -247,6 +261,7 @@ function QrField({
         <Textarea
           label={field.label}
           required={field.required}
+          error={error}
           placeholder={field.placeholder}
           hint={field.hint}
           maxLength={field.maxLength}
@@ -293,6 +308,7 @@ function QrField({
           type="datetime-local"
           label={field.label}
           required={field.required}
+          error={error}
           hint={field.hint}
           value={isoALocale(str)}
           onChange={(e) => onChange(field.name, localeAIso(e.target.value))}
@@ -304,6 +320,7 @@ function QrField({
         <Select
           label={field.label}
           required={field.required}
+          error={error}
           hint={field.hint}
           options={field.options ?? []}
           value={str || field.defaultValue || ''}
@@ -398,25 +415,17 @@ function QrField({
       );
 
     case 'password':
+      /* L'occhio per mostrarla lo mette `Input` da solo sui campi password. */
       return (
         <Input
           label={field.label}
           required={field.required}
           hint={field.hint}
-          type={revealed ? 'text' : 'password'}
+          error={error}
+          type="password"
           placeholder={field.placeholder}
           value={str}
           onChange={(e) => onChange(field.name, e.target.value)}
-          iconRight={
-            <button
-              type="button"
-              onClick={() => setRevealed((v) => !v)}
-              aria-label={revealed ? 'Nascondi password' : 'Mostra password'}
-              className="text-ink-muted"
-            >
-              {revealed ? <EyeOff size={15} /> : <Eye size={15} />}
-            </button>
-          }
         />
       );
 
@@ -434,6 +443,7 @@ function QrField({
           <Input
             label={field.label}
             required={field.required}
+            error={error}
             hint={field.hint}
             placeholder={field.placeholder}
             value={str}
@@ -465,6 +475,7 @@ function QrField({
         <Input
           label={field.label}
           required={field.required}
+          error={error}
           hint={field.hint}
           type={field.kind === 'url' ? 'url' : field.kind === 'email' ? 'email' : field.kind === 'tel' ? 'tel' : 'text'}
           placeholder={field.placeholder}

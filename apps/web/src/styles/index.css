@@ -264,6 +264,23 @@
   animation: qrv-fade-up 0.28s ease-out both;
 }
 
+/* Tendina delle select (`Select` in components/ui/Field.tsx): compare in
+   140ms scendendo di pochi pixel, senza rimbalzi. */
+@keyframes qrv-tendina {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility animate-tendina {
+  animation: qrv-tendina 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Card che galleggiano attorno al telefono nell'hero della home. Spostamento
    minimo (6px): deve leggersi come profondità, non come animazione. Sta sotto
    `motion-safe:` nel markup, quindi a movimento ridotto non parte affatto. */
