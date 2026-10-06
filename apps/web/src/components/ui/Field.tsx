@@ -16,22 +16,22 @@ import { cn } from '@/utils/cn';
 /* -------------------------------------------------------------------------
    Primitive di form, stile "pulito" da app moderna:
    - label 13px semibold, 6px sopra il campo
-   - control alto 44px, radius 10px, fondo bianco, bordo sottile e un'ombra
-     appena accennata che lo stacca dal fondo salvia
-   - focus: bordo verde scuro + alone lime (l'unico accento del sito)
+   - control alto 44px, radius 10px, fondo bianco, bordo nero netto (al
+     passaggio del mouse si ispessisce a 2px senza spostare il layout)
+   - focus: bordo nero + alone lime (l'unico accento del sito)
    - errore: bordo rosso, icona a destra, messaggio sotto
    - password: occhio per mostrarla; select: tendina disegnata da noi
    ------------------------------------------------------------------------- */
 
 const CONTROL =
-  'w-full h-11 rounded-[10px] border border-line-strong bg-surface px-3.5 text-[15px] text-ink ' +
-  'shadow-[0_1px_2px_rgba(14,15,12,0.05)] placeholder:text-ink-subtle ' +
-  'transition-[border-color,box-shadow,background-color] duration-150 hover:border-[#c3c7bf] ' +
-  'focus:border-ink-deep focus:outline-none focus:ring-[3px] focus:ring-yellow-500/45 ' +
-  'disabled:bg-canvas disabled:text-ink-subtle disabled:shadow-none disabled:cursor-not-allowed';
+  'w-full h-11 rounded-[10px] border border-ink bg-surface px-3.5 text-[15px] text-ink ' +
+  'placeholder:text-ink-subtle ' +
+  'transition-[border-color,box-shadow,background-color] duration-150 hover:shadow-[0_0_0_1px_var(--color-ink)] ' +
+  'focus:border-ink focus:outline-none focus:shadow-none focus:ring-[3px] focus:ring-yellow-500/60 ' +
+  'disabled:border-line-strong disabled:bg-canvas disabled:text-ink-subtle disabled:cursor-not-allowed';
 
 const INVALID =
-  'border-red-500 bg-[#fffbfb] hover:border-red-500 focus:border-red-500 focus:ring-red-500/15';
+  'border-red-500 bg-[#fffbfb] hover:shadow-[0_0_0_1px_var(--color-red-500)] focus:border-red-500 focus:ring-red-500/15';
 
 export interface FieldProps {
   label?: ReactNode;
@@ -469,7 +469,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         className={cn(
           CONTROL,
           'flex cursor-pointer items-center pr-10 text-left',
-          aperta && 'border-ink-deep ring-[3px] ring-yellow-500/45',
+          aperta && 'ring-[3px] ring-yellow-500/60',
           error && INVALID,
           className,
         )}
