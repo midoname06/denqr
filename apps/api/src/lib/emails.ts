@@ -38,8 +38,7 @@ interface LayoutOptions {
 function layout({ title, body, cta, hero }: LayoutOptions): string {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<style>@media screen and (max-width:600px){.titolo{font-size:24px !important;line-height:26px !important;letter-spacing:0 !important}}</style></head>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"></head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:${TEXT};color:${BRAND.ink}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
     <tr><td align="center" style="padding:28px 20px 36px">
@@ -56,7 +55,7 @@ function layout({ title, body, cta, hero }: LayoutOptions): string {
               : ''
           }
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:${hero ? '28px' : '0'} 0 8px">
-            <h1 class="titolo" style="margin:0 0 18px;font-family:${DISPLAY};font-size:28px;line-height:30px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:${BRAND.ink}">${title}</h1>
+            <h1 style="margin:0 0 18px;font-family:${DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:${BRAND.ink}">${title}</h1>
             <div style="font-size:16px;line-height:26px;color:${BRAND.body}">${body}</div>
             ${
               cta

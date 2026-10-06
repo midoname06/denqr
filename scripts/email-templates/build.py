@@ -176,7 +176,7 @@ def build(t: dict) -> str:
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     @media screen and (max-width: 600px) {{
-            .title {{ font-size: 24px !important; line-height: 26px !important; }}
+            .title {{ font-size: 30px !important; line-height: 29px !important; }}
     }}
   </style>
 </head>
@@ -198,7 +198,7 @@ def build(t: dict) -> str:
           <tr>
             <td>
               <img src="{ASSET}/{t["hero"]}" width="600" alt="{t["hero_alt"]}" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:20px;" />
-              <h1 class="title" style="margin:28px 0 0;font-family:{DISPLAY};font-size:28px;line-height:30px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
+              <h1 class="title" style="margin:28px 0 0;font-family:{DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:{INK};">{t["title"]}</h1>
               {intro}
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:4px;">{items}
               </table>
