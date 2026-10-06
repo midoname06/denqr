@@ -139,7 +139,7 @@ export function MenuBuilder({
       language: testo('language') || 'it',
       translations: (builder.data.translations as Record<string, MenuTranslation> | undefined) ?? {},
       bgType: (testo('bgType') || 'color') as 'color' | 'image',
-      bgColor: testo('bgColor') || '#FFFDF7',
+      bgColor: testo('bgColor') || '#FFFFFF',
       bgImage: testo('bgImage'),
       nameColor: testo('nameColor'),
       textColor: testo('textColor'),
@@ -601,7 +601,7 @@ export function MenuBuilder({
                         className={cn('size-7 rounded-pill border-2 transition-transform hover:scale-110', dati.bgColor?.toUpperCase() === c ? 'border-indigo-500' : 'border-line-strong')}
                         style={{ background: c }} />
                     ))}
-                    <Colore valore={dati.bgColor || '#FFFDF7'} onChange={(v) => set('bgColor', v)} compatto />
+                    <Colore valore={dati.bgColor || '#FFFFFF'} onChange={(v) => set('bgColor', v)} compatto />
                   </div>
                 )}
 
