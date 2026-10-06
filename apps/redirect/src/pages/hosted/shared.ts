@@ -160,10 +160,13 @@ ${o.image ? `<meta property="og:image" content="${esc(o.image)}">` : ''}
     margin-top: 28px; font-size: 13px; font-weight: 800; letter-spacing: -.01em;
     color: rgba(255,255,255,.7); text-decoration: none;
   }
-  .firma .marchio { width: 18px; height: 18px; color: #FDB312; }
-  .firma b { color: #FDB312; font-weight: 800; }
-  .firma.scuro { color: #64748B; }
-  .firma.scuro .marchio, .firma.scuro b { color: #B8790A; }
+  /* Logo attuale del sito: tessera lime con il mirino verde scuro. */
+  .firma .tessera { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; background: #9FE870; flex: none; }
+  .firma .marchio { width: 17px; height: 17px; }
+  .firma > span:last-child { color: #FFFFFF; }
+  .firma b { color: #9FE870; font-weight: 800; }
+  .firma.scuro > span:last-child { color: #0E0F0C; }
+  .firma.scuro b { color: #163300; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   ${o.css ?? ''}
 </style>
@@ -177,5 +180,5 @@ ${o.image ? `<meta property="og:image" content="${esc(o.image)}">` : ''}
 
 /** La firma col marchio DenQr sotto ogni pagina: chiara su fondo scuro, o `scuro` su fondo chiaro. */
 export function firma(tono: 'chiaro' | 'scuro' = 'chiaro'): string {
-  return `<a class="firma${tono === 'scuro' ? ' scuro' : ''}" href="${esc(config.APP_URL)}" rel="noopener"><svg class="marchio" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="currentColor" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="currentColor"/></svg><span>Den<b>Qr</b></span></a>`;
+  return `<a class="firma${tono === 'scuro' ? ' scuro' : ''}" href="${esc(config.APP_URL)}" rel="noopener"><span class="tessera" aria-hidden="true"><svg class="marchio" viewBox="0 0 100 100"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="#163300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="#163300" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="#163300"/></svg></span><span>Den<b>Qr</b></span></a>`;
 }

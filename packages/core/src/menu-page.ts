@@ -339,7 +339,7 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
   }
 
   const firma = opts.firmaHref
-    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><svg class="marchio" viewBox="0 0 100 100" aria-hidden="true"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="currentColor" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="currentColor"/></svg><span>Den<b>Qr</b></span></a>`
+    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><span class="tessera" aria-hidden="true"><svg class="marchio" viewBox="0 0 100 100"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="#163300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="#163300" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="#163300"/></svg></span><span>Den<b>Qr</b></span></a>`
     : '';
 
   /* Testi originali + traduzioni, per chiave `data-t`: lo script li scambia
@@ -442,8 +442,10 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
     .gi .ds { margin:2px 0 4px; }
     .blocco + .blocco { margin-top:6px; }
     .firma { display:flex; align-items:center; justify-content:center; gap:6px; margin:30px 0 0; font-size:13px; font-weight:800; letter-spacing:-.01em; color:var(--muted); text-decoration:none; }
-    .firma .marchio { width:18px; height:18px; color:${fondoChiaro ? '#B8790A' : '#FDB312'}; }
-    .firma b { color:${fondoChiaro ? '#B8790A' : '#FDB312'}; font-weight:800; }
+    .firma > span:last-child { color:${fondoChiaro ? '#0E0F0C' : '#FFFFFF'}; }
+    .firma .tessera { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; background:#9FE870; flex:none; }
+    .firma .marchio { width:17px; height:17px; }
+    .firma b { color:${fondoChiaro ? '#163300' : '#9FE870'}; font-weight:800; }
   `;
 
   const script = `(function(){var root=document.querySelector('.menu');if(!root)return;function mostra(id){root.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===id)});window.scrollTo({top:0});}
