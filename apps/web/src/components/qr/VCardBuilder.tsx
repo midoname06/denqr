@@ -309,49 +309,46 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 <h2 className="text-[17px] font-bold text-ink">
                   Completa l’inserimento dei dati del vCard
                 </h2>
-            <div className="mt-6 space-y-7">
-              <Sezione titolo="Il tuo nome">
-                <Input label="Nome" placeholder="Mario" required {...campo('firstName')} />
-                <Input label="Cognome" placeholder="Rossi" required {...campo('lastName')} />
-                <Input
-                  label="Il tuo sito web"
-                  type="url"
-                  placeholder="https://www.denqr.com"
-                  containerClassName="sm:col-span-2"
-                  {...campo('website')}
-                />
-              </Sezione>
+            {/* Impaginazione compatta, come i generatori più usati: sezioni
+                affiancate a due a due e campi senza etichetta sopra (il nome
+                del campo sta dentro, e per gli screen reader in aria-label).
+                Così tutto il form sta in poco spazio e mentre si scrive
+                l'anteprima a destra resta sempre in vista. */}
+            <div className="mt-6 space-y-6">
+              <div className="grid gap-x-5 gap-y-6 md:grid-cols-2">
+                <Sezione titolo="Il tuo nome">
+                  <Campo nome="Nome *" required {...campo('firstName')} />
+                  <Campo nome="Cognome *" required {...campo('lastName')} />
+                  <Campo nome="Sito web (https://)" type="url" largo {...campo('website')} />
+                </Sezione>
 
-              <Sezione titolo="Organizzazione">
-                <Input label="Nome dell’azienda" placeholder="DenQr Srl" {...campo('company')} />
-                <Input label="Posizione" placeholder="Marketing Manager" {...campo('role')} />
-              </Sezione>
+                <Sezione titolo="Organizzazione">
+                  <Campo nome="Nome dell’azienda" largo {...campo('company')} />
+                  <Campo nome="Posizione" largo {...campo('role')} />
+                </Sezione>
 
-              <Sezione titolo="Contatti">
-                <Input label="Telefono (cellulare)" type="tel" placeholder="+39 345 678 9012" {...campo('mobile')} />
-                <Input label="Telefono (lavoro)" type="tel" placeholder="+39 02 1234 5678" {...campo('phone')} />
-                <Input label="Fax" type="tel" placeholder="+39 02 1234 5679" {...campo('fax')} />
-                <Input label="Email" type="email" placeholder="nome@esempio.it" {...campo('email')} />
-              </Sezione>
+                <Sezione titolo="Contatti">
+                  <Campo nome="Telefono (cellulare)" type="tel" {...campo('mobile')} />
+                  <Campo nome="Telefono (lavoro)" type="tel" {...campo('phone')} />
+                  <Campo nome="Fax" type="tel" largo {...campo('fax')} />
+                  <Campo nome="Email (nome@esempio.it)" type="email" largo {...campo('email')} />
+                </Sezione>
 
-              <Sezione titolo="Indirizzo">
-                <Input label="Paese" placeholder="Italia" {...campo('country')} />
-                <Input label="Provincia" placeholder="MI" {...campo('state')} />
-                <Input
-                  label="Via e numero civico"
-                  placeholder="Via Roma 10"
-                  containerClassName="sm:col-span-2"
-                  {...campo('address')}
-                />
-                <Input label="Città" placeholder="Milano" {...campo('city')} />
-                <Input label="CAP" placeholder="20121" {...campo('zip')} />
-              </Sezione>
+                <Sezione titolo="Indirizzo">
+                  <Campo nome="Paese" {...campo('country')} />
+                  <Campo nome="Provincia" {...campo('state')} />
+                  <Campo nome="Via e numero civico" largo {...campo('address')} />
+                  <Campo nome="Città" {...campo('city')} />
+                  <Campo nome="CAP" {...campo('zip')} />
+                </Sezione>
+              </div>
 
               <div>
                 <IntestazioneSezione titolo="Descrizione personale" />
                 <Textarea
                   rows={3}
                   maxLength={600}
+                  aria-label="Descrizione personale"
                   placeholder="Due righe su di te o sul tuo ruolo."
                   counter={`${dato('note').length}/600`}
                   {...campo('note')}
@@ -363,7 +360,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 <div>
                   <IntestazioneSezione titolo="Foto principale" />
                   {dato('photo') ? (
-                    <div className="flex items-center gap-3 rounded-input border border-line-strong bg-white p-3">
+                    <div className="flex items-center gap-3 rounded-[10px] border border-ink bg-white p-3">
                       {/* eslint-disable-next-line @next/next/no-img-element -- immagine caricata dall'utente */}
                       <img
                         src={dato('photo')}
@@ -393,7 +390,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                         }
                       }}
                       className={cn(
-                        'flex cursor-pointer items-center gap-3 rounded-input border border-dashed border-line-strong bg-canvas/60 p-4 transition-colors hover:border-ink-subtle',
+                        'flex cursor-pointer items-center gap-3 rounded-[10px] border border-dashed border-ink bg-white p-3 transition-colors hover:bg-canvas',
                         caricando && 'pointer-events-none opacity-60',
                       )}
                     >
@@ -455,53 +452,54 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 </div>
               </div>
 
+              <div className="grid gap-x-5 gap-y-6 md:grid-cols-[minmax(0,1fr)_220px]">
+                <div>
+                  <IntestazioneSezione titolo="Collegamenti ai social" />
+                  <ul className="flex flex-wrap gap-2.5">
+                    {RETI.map((r) => {
+                      const attiva = reti.includes(r.id);
+                      return (
+                        <li key={r.id}>
+                          <button
+                            type="button"
+                            onClick={() => commutaRete(r.id)}
+                            aria-pressed={attiva}
+                            title={r.label}
+                            className="group block rounded-[7px] outline-offset-2"
+                          >
+                            <BadgeRete id={r.id} spento={!attiva} />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {reti.length > 0 && (
+                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                      {RETI.filter((r) => reti.includes(r.id)).map((r) => (
+                        <Input
+                          key={r.id}
+                          label={r.label}
+                          type="url"
+                          placeholder={r.placeholder}
+                          value={urlDi(r.id)}
+                          onChange={(e) => scriviUrl(r.id, e.target.value)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               <div>
-                <IntestazioneSezione titolo="Collegamenti ai social" />
-                <ul className="flex flex-wrap gap-2.5">
-                  {RETI.map((r) => {
-                    const attiva = reti.includes(r.id);
-                    return (
-                      <li key={r.id}>
-                        <button
-                          type="button"
-                          onClick={() => commutaRete(r.id)}
-                          aria-pressed={attiva}
-                          title={r.label}
-                          className="group block rounded-[7px] outline-offset-2"
-                        >
-                          <BadgeRete id={r.id} spento={!attiva} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {reti.length > 0 && (
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    {RETI.filter((r) => reti.includes(r.id)).map((r) => (
-                      <Input
-                        key={r.id}
-                        label={r.label}
-                        type="url"
-                        placeholder={r.placeholder}
-                        value={urlDi(r.id)}
-                        onChange={(e) => scriviUrl(r.id, e.target.value)}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="sm:max-w-xs">
-                <IntestazioneSezione titolo="Famiglia di caratteri" />
-                <Select
-                  options={[
-                    { value: 'Inter', label: 'Inter' },
-                    { value: 'Georgia', label: 'Georgia' },
-                    { value: 'Courier New', label: 'Courier New' },
-                    { value: 'Verdana', label: 'Verdana' },
-                  ]}
-                  {...campo('cardFont')}
-                />
+                  <IntestazioneSezione titolo="Famiglia di caratteri" />
+                  <Select
+                    options={[
+                      { value: 'Inter', label: 'Inter' },
+                      { value: 'Georgia', label: 'Georgia' },
+                      { value: 'Courier New', label: 'Courier New' },
+                      { value: 'Verdana', label: 'Verdana' },
+                    ]}
+                    {...campo('cardFont')}
+                  />
+                </div>
               </div>
             </div>
 
@@ -669,8 +667,27 @@ function Sezione({ titolo, children }: { titolo: string; children: React.ReactNo
   return (
     <div>
       <IntestazioneSezione titolo={titolo} />
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+      <div className="grid grid-cols-2 gap-3">{children}</div>
     </div>
+  );
+}
+
+/**
+ * Campo compatto del passo Dati: niente etichetta sopra, il nome sta nel
+ * placeholder e in `aria-label`. `largo` lo stende su tutta la sezione.
+ */
+function Campo({
+  nome,
+  largo,
+  ...rest
+}: { nome: string; largo?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <Input
+      aria-label={nome.replace(' *', '')}
+      placeholder={nome}
+      containerClassName={largo ? 'col-span-2' : undefined}
+      {...rest}
+    />
   );
 }
 
@@ -698,7 +715,7 @@ function RigaRadio({
 
 function CampoColore({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex items-center gap-2.5 rounded-input border border-line-strong bg-white px-3 py-2">
+    <div className="flex h-11 items-center gap-2.5 rounded-[10px] border border-ink bg-white px-2.5 focus-within:ring-[3px] focus-within:ring-yellow-500/60">
       <label
         className="relative size-7 shrink-0 cursor-pointer rounded-[4px] border border-line-strong"
         style={{ backgroundColor: value }}
