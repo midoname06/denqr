@@ -216,7 +216,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
 
   return (
     <>
-      <Card padding="none" radius="card" className="overflow-hidden">
+      <Card padding="none" radius="card" className="overflow-clip">
         <div className="border-b border-line px-5 py-4 md:px-6">
           <Stepper steps={PASSI} current={passo} onStepClick={setPasso} />
         </div>
