@@ -45,7 +45,7 @@ export const HOME_HERO = {
      stampato normalmente non può fare: cambiare dopo la stampa. */
   title: 'QR Code che cambiano con te.',
   lead: 'Crea QR Code statici e dinamici in pochi secondi, cambia la destinazione anche dopo la stampa e scopri chi li scansiona.',
-  ctaPrimary: { label: 'Crea il tuo QR Code', to: '#builder' },
+  ctaPrimary: { label: 'Crea il tuo QR Code', to: '/genera' },
   ctaSecondary: { label: 'Scopri come funziona', to: '#come-funziona' },
   trust: ['Nessuna carta di credito', 'Pronto in pochi secondi', 'Facile da gestire'],
   cards: [
