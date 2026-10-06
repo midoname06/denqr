@@ -37,6 +37,18 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(cors, { origin: true });
 
+  /* La pagina di sblocco invia la password con un normale <form method="POST">,
+     cioè `application/x-www-form-urlencoded`. Fastify di suo legge solo JSON:
+     senza questo parser la richiesta veniva rifiutata (415) prima ancora di
+     controllare la password, e l'utente vedeva "errore interno". */
+  app.addContentTypeParser(
+    'application/x-www-form-urlencoded',
+    { parseAs: 'string', bodyLimit: 4096 },
+    (_request, body, done) => {
+      done(null, Object.fromEntries(new URLSearchParams(body as string)));
+    },
+  );
+
   app.get('/health', async () => ({
     status: 'ok',
     cache: cache.driver,
@@ -199,6 +211,13 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     if (error instanceof AppError) {
       request.log.warn({ err: error }, error.message);
       return reply.status(error.status).send({ error: { code: error.code, message: error.message } });
+    }
+    // Errori del client segnalati da Fastify (formato non supportato, corpo
+    // troppo grande, JSON rotto…): si rispondono col loro codice, non come 500.
+    const status = (error as { statusCode?: number }).statusCode;
+    if (status && status >= 400 && status < 500) {
+      request.log.warn({ err: error }, 'richiesta non valida');
+      return reply.status(status).send({ error: { code: 'BAD_REQUEST', message: 'Richiesta non valida' } });
     }
     request.log.error({ err: error }, 'errore non gestito nel redirect');
     segnalaErrore(error, { url: request.url, method: request.method });
