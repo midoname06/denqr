@@ -96,13 +96,13 @@ export const PLANS: PlanSeed[] = [
   {
     code: 'starter',
     name: 'Starter',
-    description: 'Per chi stampa davvero: 25 dinamici, scansioni illimitate, PDF e bulk.',
+    description: 'Per chi stampa davvero: 12 dinamici, scansioni illimitate, PDF e bulk.',
     priceMonthly: 499,
     priceYearly: 4990,
     sortOrder: 1,
     isPublic: true,
     features: {
-      dynamic_qr_limit: 25,
+      dynamic_qr_limit: 12,
       static_qr_limit: null,
       scans_per_dynamic_qr: null,
       analytics_retention_days: 90,

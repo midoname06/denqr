@@ -16,7 +16,7 @@ export const PUNTI: Record<string, string[]> = {
   ],
   starter: [
     'Tutto del piano Free, e in più:',
-    '25 QR dinamici, scansioni illimitate',
+    '12 QR dinamici, scansioni illimitate',
     'Scadenza programmata sui codici',
     'Bulk QR: fino a 100 codici alla volta',
     'Statistiche avanzate, 90 giorni',
