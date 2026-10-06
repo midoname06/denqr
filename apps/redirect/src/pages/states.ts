@@ -37,7 +37,7 @@ export function notStartedPage(): string {
     body: `
       ${icona('non-attivo')}
       <h1 class="titolo">Non ancora disponibile</h1>
-      <p>Questo QR Code non è ancora attivo. Riprova più tardi.</p>`,
+      <p>Questo QR&nbsp;Code non è ancora attivo. Riprova più tardi.</p>`,
   });
 }
 
@@ -47,7 +47,7 @@ export function pausedPage(): string {
     body: `
       ${icona('pausa')}
       <h1 class="titolo">Contenuto in pausa</h1>
-      <p>Chi ha creato questo QR Code lo ha temporaneamente disattivato.</p>`,
+      <p>Chi ha creato questo QR&nbsp;Code lo ha temporaneamente disattivato.</p>`,
   });
 }
 
@@ -57,7 +57,7 @@ export function notFoundPage(): string {
     body: `
       ${icona('non-trovato')}
       <h1 class="titolo">QR&nbsp;Code non trovato</h1>
-      <p>Il codice scansionato non corrisponde a nessun QR Code attivo su DenQr.</p>`,
+      <p>Il codice scansionato non corrisponde a nessun QR&nbsp;Code attivo su DenQr.</p>`,
   });
 }
 
@@ -67,6 +67,6 @@ export function scanLimitPage(): string {
     body: `
       ${icona('limite')}
       <h1 class="titolo">Limite raggiunto</h1>
-      <p>Questo QR Code ha raggiunto il numero massimo di scansioni previsto da chi lo ha creato.</p>`,
+      <p>Questo QR&nbsp;Code ha raggiunto il numero massimo di scansioni previsto da chi lo ha creato.</p>`,
   });
 }

@@ -60,7 +60,7 @@ export function brandingPage(destinazione: string, appUrl: string): string {
 </head>
 <body>
   <div class="scheda">
-    <p class="sopra">QR Code creato con</p>
+    <p class="sopra">QR&nbsp;Code creato con</p>
     ${logoHtml(appUrl, 'marchio')}
     <div class="barra" aria-hidden="true"><i></i></div>
     <p class="stato" role="status">Ti stiamo portando a destinazione…</p>
