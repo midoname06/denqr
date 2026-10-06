@@ -87,14 +87,14 @@ export function LimiteDinamiciDialog({
           </button>
         </div>
 
-        <div className="relative order-1 h-40 bg-navy-900 sm:order-2 sm:h-auto">
+        <div className="relative order-1 h-40 bg-[#adb0ad] sm:order-2 sm:h-auto">
           <Image
             src="/popup/qr-dinamico-foto.webp"
             alt=""
             aria-hidden
             fill
             sizes="(max-width: 640px) 100vw, 380px"
-            className="object-cover object-[center_25%] sm:object-[78%_center]"
+            className="object-cover object-[center_18%] sm:object-center"
           />
         </div>
       </div>

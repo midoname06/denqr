@@ -114,19 +114,18 @@ export function DynamicQrUpsell({
         </div>
 
         {/* ------------------------------- foto -------------------------------- */}
-        {/* Al vivo, senza imbottitura: la foto ha già il suo fondo navy e giallo
-            di brand, quindi riempie la mezza colonna invece di galleggiarci
-            dentro. `object-cover` con il fuoco spostato a destra tiene dentro
-            sia il viso sia il telefono quando il riquadro si stringe: centrata,
-            la colonna verticale taglierebbe via il telefono. */}
-        <div className="relative order-1 h-40 bg-navy-900 sm:order-2 sm:h-auto">
+        {/* Al vivo, senza imbottitura: la foto (Higgsfield) ha il fondo salvia
+            del sito, e il riquadro ha lo stesso grigio dietro, così riempie la
+            mezza colonna senza bordi. Su mobile la striscia bassa tiene il viso
+            (fuoco in alto); da sm in su la colonna verticale la mostra intera. */}
+        <div className="relative order-1 h-40 bg-[#adb0ad] sm:order-2 sm:h-auto">
           <Image
             src="/popup/qr-dinamico-foto.webp"
             alt=""
             aria-hidden
             fill
             sizes="(max-width: 640px) 100vw, 380px"
-            className="object-cover object-[center_25%] sm:object-[78%_center]"
+            className="object-cover object-[center_18%] sm:object-center"
             priority
           />
         </div>
