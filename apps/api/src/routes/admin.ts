@@ -14,6 +14,7 @@ import { impostazioniRoutes } from './admin/impostazioni.js';
 import { issueVerificationToken } from '../lib/auth.js';
 import { emails } from '../lib/emails.js';
 import { AuditAction, audit } from '../lib/audit.js';
+import { regalaPiano, revocaRegalo } from '../services/regaloService.js';
 import { impostaManutenzione, leggiManutenzione } from '../lib/manutenzione.js';
 import {
   creaBackup,
@@ -660,6 +661,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
               name: o.subscription.plan.name,
               status: o.subscription.status,
               currentPeriodEnd: o.subscription.currentPeriodEnd?.toISOString() ?? null,
+              regaloFino: o.subscription.giftEndsAt?.toISOString() ?? null,
+              regaloDa: o.subscription.giftedByName ?? null,
             }
           : null,
         qr: o._count.qrCodes,
@@ -693,7 +696,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     const sottoscrizione = await prisma.subscription.upsert({
       where: { orgId: id },
       create: { orgId: id, planId: piano.id, status },
-      update: { planId: piano.id, status },
+      // Un cambio manuale sostituisce un eventuale regalo in corso.
+      update: { planId: piano.id, status, giftEndsAt: null, giftedById: null, giftedByName: null, giftReminderSentAt: null },
       include: { plan: { select: { code: true, name: true } } },
     });
 
@@ -704,6 +708,32 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         status: sottoscrizione.status,
       },
     };
+  });
+
+  /**
+   * Regala un piano per un periodo: attivo subito, email al proprietario con
+   * il nome di chi l'ha regalato, ritorno al Free alla scadenza (vedi
+   * `services/regaloService.ts`).
+   */
+  app.post('/organizations/:id/gift', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+    const input = z
+      .object({ planCode: z.string().trim().min(1), giorni: z.number().int().min(1).max(366) })
+      .parse(request.body);
+    return regalaPiano({
+      orgId: id,
+      planCode: input.planCode,
+      giorni: input.giorni,
+      staff: { id: context.userId, name: context.name.trim() || context.email.split('@')[0]!, orgId: context.orgId },
+    });
+  });
+
+  app.delete('/organizations/:id/gift', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string().min(1) }).parse(request.params);
+    await revocaRegalo(id, { id: context.userId, orgId: context.orgId });
+    return { ok: true };
   });
 
   /* ------------------------------------------------------------- qr code -- */

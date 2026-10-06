@@ -18,6 +18,9 @@ export interface ApiSubscription {
   status: string;
   interval: string;
   currentPeriodEnd: string | null;
+  /** Piano regalato dallo staff: data di fine del regalo, poi si torna al Free. */
+  giftEndsAt?: string | null;
+  giftedByName?: string | null;
   cancelAtPeriodEnd: boolean;
   plan: ApiPlan;
 }

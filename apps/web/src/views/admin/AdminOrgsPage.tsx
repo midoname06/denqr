@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Building2, Search } from 'lucide-react';
+import { Building2, Gift, Search } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Paginazione } from '@/components/admin/Paginazione';
 import { Card } from '@/components/ui/Card';
@@ -17,11 +17,13 @@ import {
   listAdminOrgs,
   listAdminPlans,
   setAdminOrgPlan,
+  giftAdminOrgPlan,
+  revokeAdminOrgGift,
   type AdminOrgRow,
   type AdminPlan,
 } from '@/services/adminService';
 import { friendlyError } from '@/lib/api';
-import { formatDateTime, formatNumber } from '@/utils/format';
+import { formatDate, formatDateTime, formatNumber } from '@/utils/format';
 
 const STATI_ABBONAMENTO = [
   { value: 'active', label: 'Attivo' },
@@ -31,7 +33,18 @@ const STATI_ABBONAMENTO = [
   { value: 'unpaid', label: 'Non pagato' },
 ];
 
-/** Elenco delle organizzazioni con cambio piano d'ufficio. */
+/** Durate proposte per il piano in regalo (giorni). */
+const DURATE_REGALO = [
+  { value: '7', label: '7 giorni' },
+  { value: '14', label: '14 giorni' },
+  { value: '30', label: '1 mese' },
+  { value: '60', label: '2 mesi' },
+  { value: '90', label: '3 mesi' },
+  { value: '180', label: '6 mesi' },
+  { value: '365', label: '1 anno' },
+];
+
+/** Elenco delle organizzazioni con cambio piano d'ufficio e piani in regalo. */
 export function AdminOrgsPage() {
   const [page, setPage] = useState(1);
   const [ricerca, setRicerca] = useState('');
@@ -46,6 +59,9 @@ export function AdminOrgsPage() {
   const [nuovoPiano, setNuovoPiano] = useState('');
   const [nuovoStato, setNuovoStato] = useState('active');
   const [salvataggio, setSalvataggio] = useState(false);
+  const [regalo, setRegalo] = useState<AdminOrgRow | null>(null);
+  const [pianoRegalo, setPianoRegalo] = useState('');
+  const [giorniRegalo, setGiorniRegalo] = useState('30');
 
   useEffect(() => {
     listAdminPlans()
@@ -89,6 +105,38 @@ export function AdminOrgsPage() {
     }
   }
 
+  async function inviaRegalo() {
+    if (!regalo || !pianoRegalo) return;
+    setSalvataggio(true);
+    try {
+      const r = await giftAdminOrgPlan(regalo.id, pianoRegalo, Number(giorniRegalo));
+      setAvviso(
+        `${regalo.name}: piano ${r.piano.name} in regalo fino al ${formatDate(r.piano.giftEndsAt)}. ` +
+          (r.emailInviata ? `Email inviata a ${r.email}.` : `Email NON inviata a ${r.email}: avvisalo tu.`),
+      );
+      setErrore(null);
+      setRegalo(null);
+      carica();
+    } catch (err) {
+      setErrore(friendlyError(err, 'Regalo non riuscito.'));
+    } finally {
+      setSalvataggio(false);
+    }
+  }
+
+  async function togliRegalo(o: AdminOrgRow) {
+    if (!window.confirm(`Togliere il piano in regalo a ${o.name}? Torna subito al Free.`)) return;
+    try {
+      await revokeAdminOrgGift(o.id);
+      setAvviso(`${o.name}: regalo tolto, ora è sul piano Free.`);
+      carica();
+    } catch (err) {
+      setErrore(friendlyError(err, 'Non sono riuscito a togliere il regalo.'));
+    }
+  }
+
+  const pianiAPagamento = piani.filter((p) => p.code !== 'free');
+
   const colonne: Column<AdminOrgRow>[] = [
     {
       key: 'org',
@@ -122,7 +170,15 @@ export function AdminOrgsPage() {
             <Badge tone={['active', 'trialing'].includes(o.piano.status) ? 'indigo' : 'neutral'}>
               {o.piano.name}
             </Badge>
-            <span className="text-[11px] text-ink-muted">{o.piano.status}</span>
+            {o.piano.regaloFino ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-deep">
+                <Gift size={12} aria-hidden />
+                Regalo fino al {formatDate(o.piano.regaloFino)}
+                {o.piano.regaloDa ? ` · da ${o.piano.regaloDa}` : ''}
+              </span>
+            ) : (
+              <span className="text-[11px] text-ink-muted">{o.piano.status}</span>
+            )}
           </span>
         ) : (
           <span className="text-[13px] text-ink-subtle">—</span>
@@ -147,18 +203,44 @@ export function AdminOrgsPage() {
       header: '',
       align: 'right',
       render: (o) => (
-        <Button
-          variant="outline"
-          size="sm"
-          uppercase={false}
-          onClick={() => {
-            setModifica(o);
-            setNuovoPiano(o.piano?.code ?? piani[0]?.code ?? '');
-            setNuovoStato(o.piano?.status ?? 'active');
-          }}
-        >
-          Cambia piano
-        </Button>
+        <span className="flex flex-wrap justify-end gap-2">
+          {o.piano?.regaloFino ? (
+            <Button variant="ghost" size="sm" uppercase={false} onClick={() => void togliRegalo(o)}>
+              Togli regalo
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="sm"
+              uppercase={false}
+              iconLeft={<Gift size={14} aria-hidden />}
+              onClick={() => {
+                setRegalo(o);
+                setPianoRegalo(
+                  pianiAPagamento.find((p) => p.code === o.piano?.code)?.code ?? pianiAPagamento[0]?.code ?? '',
+                );
+                setGiorniRegalo('30');
+              }}
+            >
+              Regala piano
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            uppercase={false}
+            onClick={() => {
+              setModifica(o);
+              setNuovoPiano(o.piano?.code ?? piani[0]?.code ?? '');
+              // Sempre "Attivo" di partenza: lo stato vecchio (es. "incompleto"
+              // dopo un checkout abbandonato) lascerebbe l'utente sul Free anche
+              // col piano nuovo, perché l'app conta solo attivo e in prova.
+              setNuovoStato('active');
+            }}
+          >
+            Cambia piano
+          </Button>
+        </span>
       ),
     },
   ];
@@ -257,8 +339,62 @@ export function AdminOrgsPage() {
             value={nuovoStato}
             onChange={(e) => setNuovoStato(e.target.value)}
             options={STATI_ABBONAMENTO}
-            hint="Il cambio è immediato e non passa da Stripe: usalo per upgrade di cortesia o correzioni."
+            hint="Il cambio è immediato, non passa da Stripe e non manda email. Con uno stato diverso da Attivo o In prova l'utente resta sui limiti del Free. Per un periodo gratuito con email usa Regala piano."
           />
+        </div>
+      </Modal>
+
+      <Modal
+        open={regalo !== null}
+        onClose={() => setRegalo(null)}
+        title="Regala un piano"
+        description={regalo ? `${regalo.name} · ${regalo.proprietario.email}` : undefined}
+        footer={
+          <>
+            <Button variant="ghost" size="md" uppercase={false} onClick={() => setRegalo(null)}>
+              Annulla
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              uppercase={false}
+              loading={salvataggio}
+              iconLeft={<Gift size={16} aria-hidden />}
+              onClick={() => void inviaRegalo()}
+            >
+              Regala e invia l'email
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Select
+            label="Piano da regalare"
+            value={pianoRegalo}
+            onChange={(e) => setPianoRegalo(e.target.value)}
+            options={pianiAPagamento.map((p) => ({ value: p.code, label: p.name }))}
+          />
+          <Select
+            label="Per quanto tempo"
+            value={giorniRegalo}
+            onChange={(e) => setGiorniRegalo(e.target.value)}
+            options={DURATE_REGALO}
+          />
+          <ul className="space-y-1.5 rounded-[12px] bg-canvas p-4 text-[13px] leading-snug text-ink-muted">
+            <li>Il piano è attivo subito, senza carta di credito.</li>
+            <li>
+              {regalo?.proprietario.email ? (
+                <>
+                  <b className="text-ink">{regalo.proprietario.email}</b> riceve un'email con il tuo nome come
+                  autore del regalo.
+                </>
+              ) : (
+                'Il proprietario riceve un\'email con il tuo nome come autore del regalo.'
+              )}
+            </li>
+            <li>3 giorni prima della fine riceve un promemoria per scegliere un abbonamento.</li>
+            <li>Alla scadenza, se non ha pagato, torna al piano Free: QR e dati restano.</li>
+          </ul>
         </div>
       </Modal>
     </>

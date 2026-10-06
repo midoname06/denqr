@@ -103,6 +103,18 @@ function p(...paragraphs: string[]): string {
     .join('');
 }
 
+/** "12 novembre 2026". */
+function dataLunga(d: Date): string {
+  return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
+}
+
+/** Durata del regalo a parole: "30 giorni", "3 mesi", "1 anno". */
+export function durataRegalo(giorni: number): string {
+  if (giorni % 365 === 0) return giorni === 365 ? '1 anno' : `${giorni / 365} anni`;
+  if (giorni % 30 === 0) return giorni === 30 ? '1 mese' : `${giorni / 30} mesi`;
+  return giorni === 1 ? '1 giorno' : `${giorni} giorni`;
+}
+
 export const emails = {
   async verifyEmail(to: string, name: string, token: string) {
     const url = `${config.APP_URL}/verifica-email?token=${token}`;
@@ -258,6 +270,85 @@ export const emails = {
         ),
         cta: { label: 'Scegli il piano con lo sconto', url },
         hero: 'hero-coupon.png',
+      }),
+    });
+  },
+
+  /**
+   * Piano regalato dallo staff. Parte col template pubblicato su Resend
+   * (`RESEND_TEMPLATE_PIANO_REGALATO`, modificabile da resend.com senza
+   * deploy) e, se Resend lo rifiuta, con l'HTML qui sotto: stesso testo,
+   * stessa grafica (scripts/email-templates/build.py genera quello di Resend).
+   */
+  async planGifted(
+    to: string,
+    input: { nome: string; piano: string; scadenza: Date; daChi: string; giorni: number },
+  ) {
+    const data = dataLunga(input.scadenza);
+    const durata = durataRegalo(input.giorni);
+    const url = `${config.APP_URL}/dashboard`;
+    await send({
+      to,
+      subject: `Ti abbiamo regalato il piano ${input.piano} di DenQr`,
+      template: {
+        id: config.RESEND_TEMPLATE_PIANO_REGALATO,
+        variables: {
+          NOME: input.nome,
+          PIANO: input.piano,
+          DURATA: durata,
+          SCADENZA: data,
+          DA_CHI: input.daChi,
+        },
+      },
+      text: `Ciao ${input.nome}, ${input.daChi} del team DenQr ti ha regalato il piano ${input.piano} per ${durata}: è già attivo, senza carta di credito. Il regalo vale fino al ${data}. Dopo quella data, per continuare con il piano ${input.piano} basta scegliere un abbonamento; altrimenti il tuo account torna al piano gratuito e i tuoi QR Code restano dove sono. Vai alla dashboard: ${url}`,
+      html: layout({
+        title: `Un regalo per te: il piano ${esc(input.piano)}`,
+        hero: 'hero-regalo.png',
+        body: p(
+          `Ciao ${esc(input.nome)}, <b>${esc(input.daChi)}</b> del team DenQr ti ha regalato il piano <b>${esc(input.piano)}</b> per <b>${durata}</b>. È già attivo sul tuo account, senza carta di credito.`,
+          `Il regalo vale fino al <b>${data}</b>. Nel frattempo hai tutto quello che il piano ${esc(input.piano)} include: QR dinamici, statistiche complete e più spazio.`,
+          `Dopo quella data, per continuare basta scegliere un abbonamento. Se non lo fai, l’account torna al piano gratuito: i tuoi QR Code restano dove sono.`,
+        ),
+        cta: { label: 'Vai alla dashboard', url },
+      }),
+    });
+  },
+
+  /** Il regalo finisce tra pochi giorni: invito a scegliere un piano per non perderlo. */
+  async giftEndingSoon(to: string, input: { nome: string; piano: string; scadenza: Date; giorni: number }) {
+    const data = dataLunga(input.scadenza);
+    const quando = input.giorni <= 1 ? 'domani' : `tra ${input.giorni} giorni`;
+    const url = `${config.APP_URL}/prezzi`;
+    await send({
+      to,
+      subject: `Il tuo piano ${input.piano} in regalo finisce ${quando}`,
+      text: `Ciao ${input.nome}, il piano ${input.piano} che ti abbiamo regalato finisce il ${data}. Per continuare a usarlo scegli un abbonamento: ${url}. Altrimenti l'account torna al piano gratuito.`,
+      html: layout({
+        title: `Il tuo regalo finisce ${quando}`,
+        hero: 'hero-regalo.png',
+        body: p(
+          `Ciao ${esc(input.nome)}, il piano <b>${esc(input.piano)}</b> che ti abbiamo regalato finisce il <b>${data}</b>.`,
+          `Per continuare a usarlo senza interruzioni scegli un abbonamento: ci vuole un minuto e tutto resta com’è. Se non lo fai, l’account torna al piano gratuito e le funzioni del piano ${esc(input.piano)} si fermano.`,
+        ),
+        cta: { label: 'Scegli il tuo piano', url },
+      }),
+    });
+  },
+
+  /** Il regalo è finito: l'account è tornato al Free. */
+  async giftEnded(to: string, input: { nome: string; piano: string }) {
+    const url = `${config.APP_URL}/prezzi`;
+    await send({
+      to,
+      subject: `Il regalo del piano ${input.piano} è terminato`,
+      text: `Ciao ${input.nome}, il periodo in regalo del piano ${input.piano} è terminato e il tuo account è tornato al piano gratuito. I tuoi QR Code e i tuoi dati sono al sicuro. Per riavere il piano ${input.piano} scegli un abbonamento: ${url}`,
+      html: layout({
+        title: 'Il tuo regalo è terminato',
+        body: p(
+          `Ciao ${esc(input.nome)}, il periodo in regalo del piano <b>${esc(input.piano)}</b> è terminato e il tuo account è tornato al <b>piano gratuito</b>.`,
+          `I tuoi QR Code e i tuoi dati sono al sicuro. Per riavere tutte le funzioni del piano ${esc(input.piano)} basta scegliere un abbonamento.`,
+        ),
+        cta: { label: `Continua con ${esc(input.piano)}`, url },
       }),
     });
   },

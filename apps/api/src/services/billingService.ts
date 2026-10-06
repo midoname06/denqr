@@ -315,6 +315,11 @@ export async function applyPlanChange(
       ...(periodEnd ? { currentPeriodEnd: periodEnd } : {}),
       cancelAtPeriodEnd: false,
       canceledAt: null,
+      // Chi paga smette di essere "in regalo": il job non deve riportarlo al Free.
+      giftEndsAt: null,
+      giftedById: null,
+      giftedByName: null,
+      giftReminderSentAt: null,
     },
   });
 

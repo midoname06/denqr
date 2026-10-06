@@ -154,7 +154,16 @@ export interface AdminOrgRow {
   name: string;
   slug: string;
   proprietario: { id: string; email: string; name: string };
-  piano: { code: string; name: string; status: string; currentPeriodEnd: string | null } | null;
+  piano: {
+    code: string;
+    name: string;
+    status: string;
+    currentPeriodEnd: string | null;
+    /** Fine del piano in regalo; `null` se non è un regalo. */
+    regaloFino: string | null;
+    /** Nome di chi dello staff l'ha regalato. */
+    regaloDa: string | null;
+  } | null;
   qr: number;
   membri: number;
   scansioni: number;
@@ -177,6 +186,23 @@ export function setAdminOrgPlan(
     method: 'PATCH',
     body: { planCode, status },
   });
+}
+
+/** Regala un piano per `giorni` giorni: attivo subito, email al proprietario. */
+export function giftAdminOrgPlan(
+  id: string,
+  planCode: string,
+  giorni: number,
+): Promise<{ email: string; emailInviata: boolean; piano: { name: string; giftEndsAt: string } }> {
+  return api(`/api/v1/admin/organizations/${id}/gift`, {
+    method: 'POST',
+    body: { planCode, giorni },
+  });
+}
+
+/** Toglie il regalo in corso: l'organizzazione torna subito al Free. */
+export function revokeAdminOrgGift(id: string): Promise<unknown> {
+  return api(`/api/v1/admin/organizations/${id}/gift`, { method: 'DELETE' });
 }
 
 /* ---------------------------------------------------------------- qr code -- */

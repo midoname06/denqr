@@ -10,6 +10,7 @@ import { backupAutomaticoSeServe } from './services/backupService.js';
 import { pulisciAuditVecchi } from './lib/audit.js';
 import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitoraggioService.js';
 import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
+import { gestisciRegali } from './services/regaloService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
 
@@ -65,6 +66,11 @@ setInterval(() => void notificaAlertRossi(app.log), 15 * 60 * 1000).unref();
 // volta al giorno, il primo giro 5 minuti dopo l'avvio.
 setTimeout(() => void gestisciScadenzaPianoGratuito(app.log), 5 * 60 * 1000).unref();
 setInterval(() => void gestisciScadenzaPianoGratuito(app.log), 24 * 60 * 60 * 1000).unref();
+
+// Piani in regalo: promemoria 3 giorni prima della fine, poi ritorno al Free.
+// Ogni ora, così la scadenza scatta al massimo un'ora dopo la data promessa.
+setTimeout(() => void gestisciRegali(app.log), 6 * 60 * 1000).unref();
+setInterval(() => void gestisciRegali(app.log), 60 * 60 * 1000).unref();
 
 // Webhook in uscita: consegne ogni minuto; eventi più vecchi di 30 giorni via una volta al giorno.
 setInterval(() => void consegnaWebhook(app.log), 60 * 1000).unref();

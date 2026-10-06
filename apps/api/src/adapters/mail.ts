@@ -17,6 +17,13 @@ export interface MailMessage {
    * possiamo firmare), ma premendo "Rispondi" si scrive a chi ha compilato.
    */
   replyTo?: string;
+  /**
+   * Template pubblicato su Resend (id o alias) con le sue variabili. Solo il
+   * driver `resend` lo usa: se Resend lo rifiuta (non pubblicato, alias
+   * sbagliato, variabile mancante) l'email parte comunque con `html`/`text`.
+   * Gli altri driver mandano sempre `html`/`text`.
+   */
+  template?: { id: string; variables: Record<string, string> };
 }
 
 export interface Mailer {
@@ -57,7 +64,7 @@ class SmtpMailer implements Mailer {
   });
 
   async send(message: MailMessage): Promise<void> {
-    const { replyTo, ...rest } = message;
+    const { replyTo, template: _template, ...rest } = message;
     await this.transport.sendMail({ from: config.MAIL_FROM, replyTo, ...rest });
   }
 }
@@ -71,6 +78,34 @@ class ResendMailer implements Mailer {
   readonly driver = 'resend' as const;
 
   async send(message: MailMessage): Promise<void> {
+    if (message.template) {
+      try {
+        await this.post({
+          from: config.MAIL_FROM,
+          to: [message.to],
+          subject: message.subject,
+          template: message.template,
+          ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
+        });
+        return;
+      } catch (error) {
+        console.warn(
+          `[mail] template Resend "${message.template.id}" non usabile, invio con l'HTML del codice:`,
+          (error as Error).message,
+        );
+      }
+    }
+    await this.post({
+      from: config.MAIL_FROM,
+      to: [message.to],
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+      ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
+    });
+  }
+
+  private async post(body: Record<string, unknown>): Promise<void> {
     // La chiave API di Resend può stare in RESEND_API_KEY o, per riuso, nella
     // stessa SMTP_PASSWORD già impostata quando si usava il driver smtp.
     const apiKey = config.RESEND_API_KEY ?? config.SMTP_PASSWORD ?? '';
@@ -80,14 +115,7 @@ class ResendMailer implements Mailer {
         authorization: `Bearer ${apiKey}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({
-        from: config.MAIL_FROM,
-        to: [message.to],
-        subject: message.subject,
-        html: message.html,
-        text: message.text,
-        ...(message.replyTo ? { reply_to: [message.replyTo] } : {}),
-      }),
+      body: JSON.stringify(body),
     });
     if (!res.ok) {
       const detail = await res.text().catch(() => '');

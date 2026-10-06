@@ -253,6 +253,14 @@ model Subscription {
   freeWarningSentAt    DateTime?
   /// Ultima email della campagna coupon per i piani gratuiti.
   promoEmailSentAt     DateTime?
+  /// Piano regalato dallo staff: fino a questa data l'org ha il piano senza
+  /// pagare, poi torna al Free (job giornaliero in `regaloService.ts`).
+  giftEndsAt           DateTime?
+  /// Chi dello staff ha fatto il regalo (id e nome, per l'email e l'admin).
+  giftedById           String?
+  giftedByName         String?
+  /// Quando è partita l'email "il regalo finisce tra pochi giorni".
+  giftReminderSentAt   DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -261,6 +269,7 @@ model Subscription {
 
   @@index([stripeCustomerId])
   @@index([freeExpiresAt])
+  @@index([giftEndsAt])
   @@map("subscriptions")
 }
 

@@ -109,6 +109,28 @@ TEMPLATES = [
         "outro": "Se hai un QR dinamico, ricorda che puoi cambiarne la destinazione in qualsiasi momento senza ristamparlo.",
         "cta": ("Torna alla dashboard", "https://denqr.com/dashboard"),
     },
+    {
+        # Transazionale: parte dall'API (`emails.planGifted` in apps/api) con
+        # `template: { id: 'piano-regalato', variables }`, non da
+        # un'automazione. Per questo il footer non ha "annulla l'iscrizione".
+        "slug": "piano-regalato",
+        "transazionale": True,
+        "preheader": "Il piano {{{PIANO}}} è già attivo sul tuo account, senza carta di credito.",
+        "hero": "hero-regalo.png",
+        "hero_alt": "Un pacco regalo lime con una stella",
+        "title": "Un regalo per te: il piano {{{PIANO}}}",
+        "intro": [
+            "Ciao {{{NOME}}}, <strong style=\"color:#0e0f0c;font-weight:600;\">{{{DA_CHI}}}</strong> del team DenQr ti ha regalato il piano <strong style=\"color:#0e0f0c;font-weight:600;\">{{{PIANO}}}</strong> per <strong style=\"color:#0e0f0c;font-weight:600;\">{{{DURATA}}}</strong>. È già attivo sul tuo account, senza carta di credito.",
+            "Il regalo vale fino al <strong style=\"color:#0e0f0c;font-weight:600;\">{{{SCADENZA}}}</strong>. Nel frattempo hai a disposizione:",
+        ],
+        "items": [
+            ("QR dinamici", "cambi la destinazione anche dopo la stampa."),
+            ("Statistiche complete", "scansioni, luoghi e dispositivi."),
+            ("Più spazio", "per PDF, menu, foto e file."),
+        ],
+        "outro": "Dopo quella data, per continuare basta scegliere un abbonamento. Se non lo fai, l’account torna al piano gratuito: i tuoi QR Code restano dove sono.",
+        "cta": ("Vai alla dashboard", "https://denqr.com/dashboard"),
+    },
 ]
 
 
@@ -135,6 +157,12 @@ def build(t: dict) -> str:
     intro = "".join(p(x, 16 if i else 20) for i, x in enumerate(t["intro"]))
     items = "".join(item(a, b) for a, b in t["items"])
     label, href = t["cta"]
+    footer = (
+        "Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo."
+        if t.get("transazionale")
+        else "Ricevi questa email perché hai un account DenQr collegato a questo indirizzo. Se non vuoi più ricevere consigli e novità, "
+        f'<a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{INK};text-decoration:underline;">annulla l\'iscrizione</a>.'
+    )
     return f"""<!DOCTYPE html>
 <html lang="it" dir="ltr">
 <head>
@@ -189,7 +217,7 @@ def build(t: dict) -> str:
           <tr>
             <td style="padding-top:36px;font-family:{TEXT};font-size:13px;line-height:20px;color:{MUTED};">
               <div style="height:1px;line-height:1px;font-size:0;background:{LINE};">&nbsp;</div>
-              <p style="margin:24px 0 0;">Ricevi questa email perché hai un account DenQr collegato a questo indirizzo. Se non vuoi più ricevere consigli e novità, <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{INK};text-decoration:underline;">annulla l'iscrizione</a>.</p>
+              <p style="margin:24px 0 0;">{footer}</p>
               <p style="margin:8px 0 0;">&copy; 2026 DenQr &middot; <span style="color:{INK};font-weight:600;">denqr.com</span></p>
             </td>
           </tr>

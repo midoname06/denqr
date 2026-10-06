@@ -76,6 +76,7 @@ export function FatturazionePage() {
 
   const planName = billing?.subscription?.plan.name ?? me?.entitlements.planName ?? '—';
   const periodEnd = billing?.subscription?.currentPeriodEnd;
+  const regaloFino = billing?.subscription?.giftEndsAt ?? null;
   const quotas = me?.entitlements.quotas;
 
   return (
@@ -97,6 +98,15 @@ export function FatturazionePage() {
         </Alert>
       )}
 
+      {regaloFino && (
+        <Alert tone="success" className="mb-4">
+          Il piano {planName} ti è stato regalato
+          {billing?.subscription?.giftedByName ? ` da ${billing.subscription.giftedByName} del team DenQr` : ' dal team DenQr'} ed è
+          attivo fino al {formatDate(regaloFino)}. Dopo quella data, per continuare scegli un abbonamento; altrimenti
+          l’account torna al piano Free e i tuoi QR Code restano dove sono.
+        </Alert>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Card padding="lg">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -106,7 +116,9 @@ export function FatturazionePage() {
               </Badge>
               <h2 className="mt-3 text-display-card text-ink">{planName}</h2>
               <p className="mt-1 text-[13px] text-ink-muted">
-                {periodEnd
+                {regaloFino
+                  ? `In regalo fino al ${formatDate(regaloFino)}`
+                  : periodEnd
                   ? `Rinnovo il ${formatDate(periodEnd)}`
                   : billing?.subscription
                     ? `Stato: ${billing.subscription.status}`

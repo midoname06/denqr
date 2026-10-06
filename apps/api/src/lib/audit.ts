@@ -18,6 +18,8 @@ export const AuditAction = {
   FILE_UPLOADED: 'file.uploaded',
   FILE_DELETED: 'file.deleted',
   SUBSCRIPTION_CHANGED: 'subscription.changed',
+  SUBSCRIPTION_GIFTED: 'subscription.gifted',
+  SUBSCRIPTION_GIFT_REVOKED: 'subscription.gift_revoked',
   MEMBER_INVITED: 'member.invited',
   MEMBER_ROLE_CHANGED: 'member.role_changed',
   MEMBER_REMOVED: 'member.removed',

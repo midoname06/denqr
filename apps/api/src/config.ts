@@ -51,6 +51,9 @@ const schema = z.object({
   // fallback generico; `log` stampa in console per lo sviluppo.
   MAIL_DRIVER: z.enum(['log', 'smtp', 'resend']).default('log'),
   RESEND_API_KEY: z.string().optional(),
+  /** Template Resend (id o alias, pubblicato) dell'email "piano in regalo". Se l'invio
+      col template fallisce si ripiega sull'HTML generato in `lib/emails.ts`. */
+  RESEND_TEMPLATE_PIANO_REGALATO: z.string().default('piano-regalato'),
   SMTP_HOST: z.string().default('localhost'),
   SMTP_PORT: z.coerce.number().default(1025),
   SMTP_USER: z.string().optional(),
