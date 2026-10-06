@@ -57,6 +57,13 @@ export async function invalidateQrCache(shortCode: string | null): Promise<void>
   if (!shortCode) return;
   await cache.del(qrCacheKey(shortCode));
   await cache.publish(QR_INVALIDATE_CHANNEL, shortCode);
+  // Senza Redis il publish qui sopra resta in questo processo: il redirect
+  // riceve l'avviso da Postgres (apps/redirect/src/invalidazioniPg.ts).
+  if (cache.driver === 'memory') {
+    await prisma.$executeRaw`SELECT pg_notify('qr_invalidate', ${shortCode})`.catch((error: unknown) => {
+      console.warn('[cache] pg_notify non riuscito:', (error as Error).message);
+    });
+  }
 }
 
 /**

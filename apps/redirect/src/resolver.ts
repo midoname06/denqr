@@ -1,6 +1,7 @@
 import argon2 from 'argon2';
 import { AppError, ErrorCode, hostedUrl, matchRule, resolveDestination, rulesSchema, type Rule } from '@qrv/core';
 import { createCache, QR_INVALIDATE_CHANNEL, qrCacheKey, type Cache } from '@qrv/cache';
+import { ascoltaInvalidazioniPg } from './invalidazioniPg.js';
 import { prisma } from '@qrv/db';
 import { config } from './config.js';
 
@@ -28,13 +29,16 @@ export interface QrRedirectConfig {
   /**
    * Codice del piano dell'organizzazione (`free`, `starter`, `pro`…).
    * Sul piano Free il redirect passa da una pagina con il marchio DenQr
-   * prima della destinazione. Aggiornato con la cache (5 minuti): dopo un
-   * upgrade la pagina può comparire ancora per qualche minuto.
+   * prima della destinazione. Aggiornato con la cache (al massimo un minuto):
+   * dopo un upgrade la pagina può comparire ancora per qualche secondo.
    */
   planCode: string;
 }
 
-const CACHE_TTL_SECONDS = 300;
+/* Scadenza della cache. Le modifiche arrivano subito con gli avvisi
+   (Redis, oppure Postgres LISTEN/NOTIFY quando Redis non c'è): questa è solo
+   la rete di sicurezza se un avviso si perde, quindi resta breve. */
+const CACHE_TTL_SECONDS = 60;
 
 export const cache: Cache = createCache(config.REDIS_URL);
 
@@ -84,9 +88,11 @@ export async function loadQrConfig(shortCode: string): Promise<QrRedirectConfig 
 
 /** Sottoscrive le invalidazioni pubblicate dall'API quando un QR cambia. */
 export async function watchInvalidations(): Promise<void> {
-  await cache.subscribe(QR_INVALIDATE_CHANNEL, async (shortCode: string) => {
-    await cache.del(qrCacheKey(shortCode));
-  });
+  const invalida = (shortCode: string) => void cache.del(qrCacheKey(shortCode));
+  await cache.subscribe(QR_INVALIDATE_CHANNEL, invalida);
+  // Senza Redis la cache è nella memoria di questo processo e il canale qui
+  // sopra non riceve nulla dall'API: gli avvisi arrivano da Postgres.
+  if (cache.driver === 'memory') ascoltaInvalidazioniPg(invalida);
 }
 
 /** Vero se l'esito dipende da *quante* scansioni ha già avuto questo QR. */

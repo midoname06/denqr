@@ -15,6 +15,7 @@ import { issueVerificationToken } from '../lib/auth.js';
 import { emails } from '../lib/emails.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { regalaPiano, revocaRegalo } from '../services/regaloService.js';
+import { invalidateQrCache } from '../services/qrService.js';
 import { impostaManutenzione, leggiManutenzione } from '../lib/manutenzione.js';
 import {
   creaBackup,
@@ -811,6 +812,8 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     if (!esistente) throw new AppError(ErrorCode.NOT_FOUND, 'QR Code non trovato');
 
     const qr = await prisma.qrCode.update({ where: { id }, data: { status } });
+    // Il redirect deve smettere subito di servirlo, non alla scadenza della cache.
+    await invalidateQrCache(qr.shortCode);
     return { qr: { id: qr.id, status: qr.status } };
   });
 
