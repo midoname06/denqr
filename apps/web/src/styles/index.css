@@ -52,7 +52,10 @@
   --color-line-strong: #d9dcd5; /* bordi input */
   --color-ink: #0e0f0c; /* testo primario */
   --color-ink-deep: #163300; /* verde scuro: testo su stati positivi */
-  --color-ink-muted: #545651; /* testo secondario (≥4.5:1 su bianco) */
+  /* Testo secondario. Era #545651: sul nero pieno dei titoli sembrava spento
+     (7 ott 2026, scelta "B" dell'utente). Ora #262824, 15:1 su bianco. Il peso
+     medio dei paragrafi sta nella regola `:where(.text-ink-muted)` più sotto. */
+  --color-ink-muted: #262824;
   --color-ink-subtle: #5e615b; /* placeholder, hint (≥4.5:1 su bianco e su sabbia) */
 
   /* ---------- Tipografia ---------- */
@@ -261,6 +264,14 @@
   text-wrap: balance;
   color: var(--color-ink);
   text-align: center;
+}
+
+/* Paragrafi di testo secondario (14px in su): peso medio, come l'hero. Le
+   etichette da 12px restano al peso normale e chi ha già un suo `font-*`
+   (semibold, bold…) non viene toccato. `:where()` tiene la specificità a zero,
+   così nessuna utility esistente può essere sovrascritta per sbaglio. */
+:where(.text-ink-muted):where(.text-body, .text-body-lg, .text-\[17px\], .text-\[18px\]):where(:not([class*='font-'])) {
+  font-weight: 500;
 }
 
 /* Nasconde la scrollbar mantenendo lo scroll (chip row mobile). */
