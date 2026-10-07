@@ -49,12 +49,20 @@ const COLUMNS = [
   },
 ];
 
-const SOCIALS = [
-  { label: 'Twitter', Icon: Twitter, href: '#' },
-  { label: 'Facebook', Icon: Facebook, href: '#' },
-  { label: 'Instagram', Icon: Instagram, href: '#' },
-  { label: 'YouTube', Icon: Youtube, href: '#' },
+/* Gli indirizzi dei profili ufficiali non esistono ancora: `href: null`.
+   Il footer mostra solo quelli con un indirizzo vero (niente link che
+   portano a `#`); finché non ce n'è nessuno la riga sparisce da sola.
+   Per accenderli basta scrivere qui l'URL, ad es. 'https://instagram.com/…'. */
+const SOCIALS: { label: string; Icon: typeof Twitter; href: string | null }[] = [
+  { label: 'Twitter', Icon: Twitter, href: null },
+  { label: 'Facebook', Icon: Facebook, href: null },
+  { label: 'Instagram', Icon: Instagram, href: null },
+  { label: 'YouTube', Icon: Youtube, href: null },
 ];
+
+const SOCIALS_ATTIVI = SOCIALS.slice(0, 3).filter(
+  (x): x is typeof x & { href: string } => Boolean(x.href),
+);
 
 /** Footer navy dei mockup: brand + 4 colonne link + newsletter + copyright. */
 export function Footer() {
@@ -89,19 +97,23 @@ export function Footer() {
               La soluzione completa per creare, personalizzare e monitorare i
               tuoi QR Code.
             </p>
-            <ul className="mt-6 flex gap-3">
-              {SOCIALS.slice(0, 3).map(({ label, Icon, href }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    aria-label={label}
-                    className="flex size-9 items-center justify-center rounded-pill border border-white/25 text-white transition-colors hover:border-yellow-500 hover:text-yellow-500"
-                  >
-                    <Icon size={15} />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {SOCIALS_ATTIVI.length > 0 && (
+              <ul className="mt-6 flex gap-3">
+                {SOCIALS_ATTIVI.map(({ label, Icon, href }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      aria-label={label}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      className="flex size-11 items-center justify-center rounded-pill border border-white/25 text-white transition-colors hover:border-yellow-500 hover:text-yellow-500 lg:size-9"
+                    >
+                      <Icon size={15} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {COLUMNS.map((col) => (
@@ -109,21 +121,21 @@ export function Footer() {
               <h2 className="mb-4 text-label font-bold tracking-[0.08em] uppercase">
                 {col.title}
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="lg:space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.to === '#cookie-preferenze' ? (
                       <button
                         type="button"
                         onClick={apriPreferenzeCookie}
-                        className="text-body text-white/70 transition-colors hover:text-yellow-500"
+                        className="block py-2.5 text-body text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
                         {l.label}
                       </button>
                     ) : (
                       <Link
                         href={l.to}
-                        className="text-body text-white/70 transition-colors hover:text-yellow-500"
+                        className="block py-2.5 text-body text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
                         {l.label}
                       </Link>

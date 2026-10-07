@@ -149,7 +149,7 @@ export function QrTypeMenu() {
               <div className="mt-3 flex justify-center">
                 <Link
                   href="/genera"
-                  className="inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas"
                 >
                   Vedi tutti i tipi di QR Code
                   <ArrowRight size={14} strokeWidth={2.4} aria-hidden />
@@ -308,7 +308,7 @@ export function SolutionsSection() {
             </ButtonLink>
             <Link
               href={HOME_SOLUTIONS.ctaSecondary.to}
-              className="flex items-center gap-2.5 text-body font-bold text-ink transition-colors hover:text-yellow-600"
+              className="flex min-h-11 items-center gap-2.5 text-body font-bold text-ink transition-colors hover:text-yellow-600"
             >
               <span
                 className="flex size-8 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600"
@@ -655,7 +655,8 @@ export function FeatureCards() {
                 <Link
                   href={f.link.to}
                   className={cn(
-                    'mt-6 inline-flex items-center gap-1.5 text-body-lg font-semibold underline-offset-4 hover:underline',
+                    // `py-3 -my-3`: l'area di tocco arriva a 48px senza spostare nulla.
+                    'mt-6 -mb-3 inline-flex items-center gap-1.5 py-3 text-body-lg font-semibold underline-offset-4 hover:underline',
                     tono.link,
                   )}
                 >

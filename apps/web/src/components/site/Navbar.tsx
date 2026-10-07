@@ -152,7 +152,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="p-1.5 text-ink lg:hidden"
+            className="-mr-2 flex size-11 items-center justify-center text-ink lg:hidden"
             aria-label={mobileOpen ? 'Chiudi menu' : 'Apri menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
