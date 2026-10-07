@@ -44,7 +44,14 @@ export const HOME_HERO = {
      il testo resta in minuscolo per le traduzioni). Dice la cosa che un QR
      stampato normalmente non può fare: cambiare dopo la stampa. */
   title: 'QR Code che cambiano con te.',
-  lead: 'Crea QR Code statici e dinamici in pochi secondi, cambia la destinazione anche dopo la stampa e scopri chi li scansiona.',
+  /* Tre frasi, una per riga (variante C scelta il 7 ott 2026): si leggono a
+     colpo d'occhio e ognuna è una promessa a sé. Ogni voce è una frase
+     intera, così si traduce senza ricomporre un periodo. */
+  leadPoints: [
+    'Crea QR Code statici e dinamici in pochi secondi.',
+    'Cambia la destinazione anche dopo la stampa.',
+    'Scopri chi li scansiona.',
+  ],
   ctaPrimary: { label: 'Crea il tuo QR Code', to: '/genera' },
   ctaSecondary: { label: 'Scopri come funziona', to: '#come-funziona' },
   trust: ['Nessuna carta di credito', 'Pronto in pochi secondi', 'Facile da gestire'],

@@ -53,7 +53,7 @@ const SCREEN = {
 const HERO_QR_PAYLOAD = 'https://denqr.com';
 
 export function HomeHero() {
-  const { title, lead } = HOME_HERO;
+  const { title, leadPoints } = HOME_HERO;
 
   return (
     <section className="relative overflow-hidden bg-canvas-soft">
@@ -62,9 +62,19 @@ export function HomeHero() {
         <Reveal>
           <h1 className="text-display-hero text-ink">{title}</h1>
 
-          <p className="mt-7 max-w-xl text-[18px] leading-[1.5] text-ink-muted lg:text-[20px]">
-            {lead}
-          </p>
+          <ul className="mt-7 grid max-w-xl gap-2.5 text-[18px] leading-[1.35] font-medium text-ink lg:text-[20px]">
+            {leadPoints.map((punto) => (
+              <li key={punto} className="flex items-start gap-3">
+                <span
+                  className="mt-[3px] flex size-[22px] shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep"
+                  aria-hidden
+                >
+                  <Check size={13} strokeWidth={3.4} />
+                </span>
+                {punto}
+              </li>
+            ))}
+          </ul>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink
