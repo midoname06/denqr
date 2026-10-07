@@ -17,6 +17,7 @@ import type { DownloadFormat } from '@/services/qrService';
 import { BRAND_LOGOS } from '@/mock/brandLogos';
 import { uploadImmagine } from '@/services/filesService';
 import { friendlyError } from '@/lib/api';
+import { erroreFormato } from '@/lib/validazione';
 import { CARD_TEMPLATES, DEFAULT_CARD_COLOR, DEFAULT_CARD_GRADIENT } from './VCardTemplates';
 import type { CardTemplate } from './VCardTemplates';
 import { VCardPreview } from './VCardPreview';
@@ -319,7 +320,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 <Sezione titolo="Il tuo nome">
                   <Campo nome="Nome *" required {...campo('firstName')} />
                   <Campo nome="Cognome *" required {...campo('lastName')} />
-                  <Campo nome="Sito web (https://)" type="url" largo {...campo('website')} />
+                  <Campo nome="Sito web (https://)" type="url" largo controllo="url" errore={builder.status === 'error' ? builder.erroriFormato.website : undefined} {...campo('website')} />
                 </Sezione>
 
                 <Sezione titolo="Organizzazione">
@@ -331,7 +332,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   <Campo nome="Telefono (cellulare)" type="tel" {...campo('mobile')} />
                   <Campo nome="Telefono (lavoro)" type="tel" {...campo('phone')} />
                   <Campo nome="Fax" type="tel" largo {...campo('fax')} />
-                  <Campo nome="Email (nome@esempio.it)" type="email" largo {...campo('email')} />
+                  <Campo nome="Email (nome@esempio.it)" type="email" largo controllo="email" errore={builder.status === 'error' ? builder.erroriFormato.email : undefined} {...campo('email')} />
                 </Sezione>
 
                 <Sezione titolo="Indirizzo">
@@ -679,13 +680,27 @@ function Sezione({ titolo, children }: { titolo: string; children: React.ReactNo
 function Campo({
   nome,
   largo,
+  controllo,
+  errore,
   ...rest
-}: { nome: string; largo?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+}: {
+  nome: string;
+  largo?: boolean;
+  /** Se il campo contiene un link o un'email, il formato viene controllato. */
+  controllo?: 'url' | 'email';
+  /** Errore già deciso dal builder (dopo un "Genera" fallito). */
+  errore?: string;
+} & React.InputHTMLAttributes<HTMLInputElement>) {
+  // Il formato si segnala uscendo dal campo, non a ogni tasto.
+  const [toccato, setToccato] = useState(false);
+  const mostrato = errore ?? (controllo && toccato ? erroreFormato(controllo, rest.value) : undefined);
   return (
     <Input
       aria-label={nome.replace(' *', '')}
       placeholder={nome}
       containerClassName={largo ? 'col-span-2' : undefined}
+      error={mostrato}
+      onBlur={() => setToccato(true)}
       {...rest}
     />
   );

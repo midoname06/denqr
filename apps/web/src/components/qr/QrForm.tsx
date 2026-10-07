@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { erroreFormato } from '@/lib/validazione';
 import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { RadioCards } from '@/components/ui/RadioCard';
@@ -186,6 +187,11 @@ function QrField({
   onChange: (name: string, value: unknown) => void;
 }) {
     const str = typeof value === 'string' ? value : '';
+  /* Il formato (link, email) si segnala quando si esce dal campo, non a ogni
+     tasto: scrivendo "h" non è ancora un errore. Dopo un "Prossimo step"
+     fallito l'errore arriva comunque dal builder (`error`). */
+  const [toccato, setToccato] = useState(false);
+  const errore = error ?? (toccato ? erroreFormato(field.kind, value) : undefined);
 
   switch (field.kind) {
     case 'card-template': {
@@ -475,13 +481,14 @@ function QrField({
         <Input
           label={field.label}
           required={field.required}
-          error={error}
+          error={errore}
           hint={field.hint}
           type={field.kind === 'url' ? 'url' : field.kind === 'email' ? 'email' : field.kind === 'tel' ? 'tel' : 'text'}
           placeholder={field.placeholder}
           maxLength={field.maxLength}
           value={str}
           onChange={(e) => onChange(field.name, e.target.value)}
+          onBlur={() => setToccato(true)}
         />
       );
   }

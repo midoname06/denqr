@@ -168,14 +168,18 @@ export function QrBuilder({
      compare anche sul campo stesso (bordo rosso, icona, messaggio). Si
      ricalcola sui dati correnti: appena il campo viene compilato torna normale. */
   const erroriCampi = useMemo(() => {
-    if (builder.status !== 'error' || !builder.error?.startsWith('Compila i campi obbligatori')) return undefined;
+    if (builder.status !== 'error' || !builder.error) return undefined;
     const vuoto = (v: unknown) => v === undefined || v === null || String(v).trim() === '';
-    return Object.fromEntries(
-      effectiveType.fields
-        .filter((f) => f.required && vuoto(builder.data[f.name]))
-        .map((f) => [f.name, 'Campo obbligatorio']),
-    );
-  }, [builder.status, builder.error, builder.data, effectiveType.fields]);
+    const out: Record<string, string> = {};
+    if (builder.error.startsWith('Compila i campi obbligatori')) {
+      for (const f of effectiveType.fields) {
+        if (f.required && vuoto(builder.data[f.name])) out[f.name] = 'Campo obbligatorio';
+      }
+    }
+    // Link o email nel formato sbagliato: stesso bordo rosso, col messaggio.
+    Object.assign(out, builder.erroriFormato);
+    return Object.keys(out).length ? out : undefined;
+  }, [builder.status, builder.error, builder.data, builder.erroriFormato, effectiveType.fields]);
   const tipoRiservato = isGuest && !TIPI_PER_OSPITI.has(type.id);
 
   /* Quota dinamici del piano: `remaining === 0` vuol dire pieno. Con

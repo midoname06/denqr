@@ -4,6 +4,7 @@ import type { QrTypeDefinition } from '@/mock/qrTypes';
 import type { QrDesign } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { friendlyError } from '@/lib/api';
+import { erroreFormato } from '@/lib/validazione';
 import {
   downloadQr,
   generateQr,
@@ -153,10 +154,28 @@ export function useQrBuilder(type: QrTypeDefinition) {
     [type.fields, data],
   );
 
+  /* Campi compilati ma nel formato sbagliato (un link che non è un link,
+     un'email senza chiocciola…): nome del campo → messaggio. Blocca la
+     generazione e il builder li mostra sul campo stesso. */
+  const erroriFormato = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const f of type.fields) {
+      const msg = erroreFormato(f.kind, data[f.name]);
+      if (msg) out[f.name] = msg;
+    }
+    return out;
+  }, [type.fields, data]);
+
   const generate = useCallback(async (opzioni: { salva?: boolean } = {}) => {
     if (missingRequired.length > 0) {
       setStatus('error');
       setError(`Compila i campi obbligatori: ${missingRequired.join(', ')}.`);
+      return null;
+    }
+    const sbagliati = type.fields.filter((f) => erroriFormato[f.name]).map((f) => f.label);
+    if (sbagliati.length > 0) {
+      setStatus('error');
+      setError(`Controlla il formato di: ${sbagliati.join(', ')}.`);
       return null;
     }
     setStatus('loading');
@@ -183,7 +202,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
       setError(friendlyError(err, 'Generazione non riuscita. Riprova tra qualche istante.'));
       return null;
     }
-  }, [missingRequired, type.id, type.name, data, design]);
+  }, [missingRequired, erroriFormato, type.fields, type.id, type.name, data, design]);
 
   /** Salva nella dashboard un QR statico generato in locale. */
   const salva = useCallback(() => generate({ salva: true }), [generate]);
@@ -226,6 +245,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
     result,
     livePayload,
     missingRequired,
+    erroriFormato,
     generate,
     salva,
     download,
