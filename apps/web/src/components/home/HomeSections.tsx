@@ -514,7 +514,9 @@ export function StepsSection() {
  */
 export function AnalyticsSection() {
   return (
-    <section className="py-12 lg:py-16">
+    // Più stretta sotto che sopra: le tre schede che seguono (`FeatureCards`)
+    // sono il seguito dello stesso discorso, "cosa ottieni", non un capitolo nuovo.
+    <section className="pt-12 pb-6 lg:pt-16 lg:pb-8">
       <div className="container-site grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
         <Reveal className="order-2 lg:order-1">
           <Card radius="panel" padding="none" className="overflow-hidden shadow-pop">
@@ -631,7 +633,7 @@ const FEATURE_TONES = [
 
 export function FeatureCards() {
   return (
-    <section className="py-12 lg:py-16">
+    <section className="pt-6 pb-12 lg:pt-8 lg:pb-16">
       <ul className="container-site grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3">
         {HOME_FEATURES.map((f, i) => {
           const tono = FEATURE_TONES[i % FEATURE_TONES.length] ?? FEATURE_TONES[0];
@@ -671,6 +673,9 @@ export function FeatureCards() {
 
 /* ------------------------------------------------- Tutti i tipi di QR -- */
 
+/** Quanti tipi della griglia si vedono sotto `sm` (telefono). */
+const TIPI_VISIBILI_SU_TELEFONO = 7;
+
 const ALL_TYPES_GRID = HOME_ALL_TYPES_GRID.map((slug) => QR_TYPES_BY_SLUG.get(slug)).filter(
   (t): t is NonNullable<typeof t> => Boolean(t),
 );
@@ -686,7 +691,9 @@ const ALL_TYPES_GRID = HOME_ALL_TYPES_GRID.map((slug) => QR_TYPES_BY_SLUG.get(sl
  */
 export function AllTypesSection() {
   return (
-    <section id="tutti-i-tipi" className="scroll-mt-24 py-12 lg:py-16">
+    // Più aria sopra che sotto: qui comincia il catalogo, dopo il blocco
+    // "cosa ottieni" appena concluso.
+    <section id="tutti-i-tipi" className="scroll-mt-24 pt-14 pb-12 lg:pt-24 lg:pb-16">
       <div className="container-site relative">
         <span
           aria-hidden
@@ -750,8 +757,10 @@ export function AllTypesSection() {
 
         <Reveal>
           <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-5">
-            {ALL_TYPES_GRID.map((t) => (
-              <li key={t.id}>
+            {ALL_TYPES_GRID.map((t, i) => (
+              // Su telefono sette tipi bastano: la barra in cima li offre già
+              // tutti, e "Vedi tutti" sta sotto. Da `sm` in su la griglia è intera.
+              <li key={t.id} className={i >= TIPI_VISIBILI_SU_TELEFONO ? 'hidden sm:block' : undefined}>
                 <TipoCard
                   href={`/genera/${t.slug}`}
                   icona={`/home/tipi/${t.slug}.webp`}
@@ -761,7 +770,7 @@ export function AllTypesSection() {
               </li>
             ))}
 
-            <li>
+            <li className="hidden sm:block">
               <TipoCard
                 href="/genera"
                 icona="/home/tipi/altro.webp"
