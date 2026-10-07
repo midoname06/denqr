@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BarChart3, QrCode, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { AuthTopLink } from '@/components/auth/AuthTopLink';
+import { SegnaPassaggioAuth } from '@/components/auth/SegnaPassaggioAuth';
 
 const NAV = [
   { label: 'Home', to: '/' },
@@ -43,6 +44,7 @@ const PUNTI = [
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
+      <SegnaPassaggioAuth />
       {/* ------------------------------------------------ pannello scuro -- */}
       <aside className="relative hidden overflow-hidden bg-navy-900 text-white lg:block">
         <span

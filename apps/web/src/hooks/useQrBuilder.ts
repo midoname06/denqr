@@ -14,9 +14,39 @@ import {
 
 export type BuilderStatus = 'idle' | 'loading' | 'success' | 'error';
 
-/* Bozza per tipo di QR, nella scheda corrente: chi va a registrarsi o ad
-   accedere e torna indietro ritrova dati e design come li aveva lasciati. */
+/* Bozza per tipo di QR, nella scheda corrente. Si riprende SOLO se nel
+   frattempo l'utente è passato da login o registrazione (chi va a crearsi
+   l'account per salvare il QR lo ritrova come l'aveva lasciato). In ogni
+   altro caso, ricaricando, uscendo o tornando sulla pagina, il builder
+   riparte vuoto e la bozza vecchia si cancella: l'utente lo ha chiesto. */
 const CHIAVE_BOZZA = 'denqr.bozza.';
+const CHIAVE_AUTH = 'denqr.passato-da-auth';
+/** Oltre questo tempo il passaggio dal login non conta più. */
+const VALIDITA_AUTH_MS = 60 * 60 * 1000;
+
+/** Chiamata dalle pagine di login e registrazione (`SegnaPassaggioAuth`). */
+export function segnaPassaggioAuth(): void {
+  try {
+    window.sessionStorage.setItem(CHIAVE_AUTH, String(Date.now()));
+  } catch {
+    /* storage non disponibile */
+  }
+}
+
+/**
+ * Vero se la scheda è passata da poco da login o registrazione. Il segnale
+ * vale una volta sola: letto qui, si cancella, così un ricaricamento
+ * successivo riparte vuoto.
+ */
+function tornaDaAuth(): boolean {
+  try {
+    const quando = Number(window.sessionStorage.getItem(CHIAVE_AUTH));
+    window.sessionStorage.removeItem(CHIAVE_AUTH);
+    return Number.isFinite(quando) && quando > 0 && Date.now() - quando < VALIDITA_AUTH_MS;
+  } catch {
+    return false;
+  }
+}
 
 function leggiBozza(typeId: string): { data?: Record<string, unknown>; design?: QrDesign } | null {
   try {
@@ -56,10 +86,14 @@ export function useQrBuilder(type: QrTypeDefinition) {
   const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
   const bozzaLetta = useRef(false);
 
-  // Al montaggio (solo nel browser) si riprende l'eventuale bozza della scheda.
+  // Al montaggio (solo nel browser): bozza ripresa solo al ritorno dal login.
   useEffect(() => {
     if (bozzaLetta.current) return;
     bozzaLetta.current = true;
+    if (!tornaDaAuth()) {
+      scriviBozza(type.id, null);
+      return;
+    }
     const bozza = leggiBozza(type.id);
     if (bozza?.data) setData({ ...initialData, ...bozza.data });
     if (bozza?.design) setDesign({ ...DEFAULT_DESIGN, ...bozza.design });
