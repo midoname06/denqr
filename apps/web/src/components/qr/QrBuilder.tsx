@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BarChart3,
   Check,
   Eye,
   CheckCircle2,
@@ -12,8 +13,11 @@ import {
   Download,
   FolderPlus,
   Info,
+  Layers,
   Link2,
   Lock,
+  RefreshCw,
+  ScanLine,
   SlidersHorizontal,
   Wand2,
 } from 'lucide-react';
@@ -552,25 +556,7 @@ export function QrBuilder({
           </Card>
 
           {passo === 0 && campoMode && (
-                <div className="hidden rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-5 lg:block">
-                  <p className="flex items-center gap-3 text-body-lg font-bold text-ink">
-                    <IconaBuilder src="/home/builder/dinamico.webp" size={44} />
-                    {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
-                  </p>
-                  <ul className="mt-3 space-y-3">
-                    {VANTAGGI_DINAMICO.map((v) => (
-                      <li key={v.titolo} className="flex items-start gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-500/30 text-indigo-500">
-                          <Check size={16} strokeWidth={3} aria-hidden />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-body font-semibold text-ink">{v.titolo}</span>
-                          <span className="block text-label leading-snug text-ink-muted">{v.testo}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <VantaggiDinamico chiedeDinamico={!!chiedeDinamico} className="hidden lg:block" />
           )}
           </div>
 
@@ -624,25 +610,7 @@ export function QrBuilder({
               </div>
 
               {campoMode && (
-                <div className="mt-4 lg:hidden rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-4">
-                  <p className="flex items-center gap-3 text-body-lg font-bold text-ink">
-                    <IconaBuilder src="/home/builder/dinamico.webp" size={44} />
-                    {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
-                  </p>
-                  <ul className="mt-3 space-y-3">
-                    {VANTAGGI_DINAMICO.map((v) => (
-                      <li key={v.titolo} className="flex items-start gap-3">
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-500/30 text-indigo-500">
-                          <Check size={16} strokeWidth={3} aria-hidden />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-body font-semibold text-ink">{v.titolo}</span>
-                          <span className="block text-label leading-snug text-ink-muted">{v.testo}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <VantaggiDinamico chiedeDinamico={!!chiedeDinamico} className="mt-4 lg:hidden" />
               )}
             </Card>
 
@@ -821,12 +789,39 @@ export function QrBuilder({
   );
 }
 
-const VANTAGGI_DINAMICO = [
-  { titolo: 'Modifica il contenuto anche dopo la stampa', testo: 'Aggiorna link, testi o file quando vuoi.' },
-  { titolo: 'Traccia le scansioni', testo: 'Scopri quante persone lo scansionano e da dove.' },
-  { titolo: 'Statistiche in tempo reale', testo: 'Dati sempre aggiornati, giorno per giorno.' },
-  { titolo: 'Maggiore flessibilità', testo: 'Un solo QR stampato, tanti contenuti possibili.' },
+const VANTAGGI_DINAMICO: { titolo: string; testo: string; icona: LucideIcon }[] = [
+  { titolo: 'Modifica il contenuto anche dopo la stampa', testo: 'Aggiorna link, testi o file quando vuoi.', icona: RefreshCw },
+  { titolo: 'Traccia le scansioni', testo: 'Scopri quante persone lo scansionano e da dove.', icona: ScanLine },
+  { titolo: 'Statistiche in tempo reale', testo: 'Dati sempre aggiornati, giorno per giorno.', icona: BarChart3 },
+  { titolo: 'Maggiore flessibilità', testo: 'Un solo QR stampato, tanti contenuti possibili.', icona: Layers },
 ];
+
+/** Riquadro dei vantaggi del QR dinamico: pannello verde scuro, 4 tessere. */
+function VantaggiDinamico({ chiedeDinamico, className }: { chiedeDinamico: boolean; className?: string }) {
+  return (
+    <section className={cn('relative overflow-hidden rounded-panel bg-ink-deep p-6 text-white sm:p-8', className)}>
+      <IconaBuilder
+        src="/home/builder/dinamico.webp"
+        size={96}
+        className="pointer-events-none absolute -top-2 right-4 opacity-95 sm:right-8"
+      />
+      <h3 className="max-w-[22ch] pr-24 font-display-wise text-[30px] leading-[0.95] uppercase sm:text-[36px]">
+        {chiedeDinamico ? 'Il tuo QR dinamico include' : 'Perché scegliere un QR dinamico?'}
+      </h3>
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+        {VANTAGGI_DINAMICO.map(({ titolo, testo, icona: Icona }) => (
+          <li key={titolo} className="rounded-[20px] bg-white/[0.07] p-4 ring-1 ring-white/10">
+            <span className="flex size-10 items-center justify-center rounded-pill bg-yellow-500 text-ink">
+              <Icona size={19} strokeWidth={2.4} aria-hidden />
+            </span>
+            <p className="mt-3 text-body font-semibold">{titolo}</p>
+            <p className="mt-1 text-label leading-snug text-white/75">{testo}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /* Icone 3D generate con l'API Higgsfield (`/public/home/fiducia`), stessa
    famiglia di quelle dei tipi di QR: lime e verde scuro, senza testo. */
