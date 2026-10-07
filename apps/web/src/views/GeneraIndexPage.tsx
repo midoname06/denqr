@@ -8,9 +8,9 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
 import { Stepper } from '@/components/ui/Stepper';
-import { Tabs } from '@/components/ui/Tabs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
+import { cn } from '@/utils/cn';
 import { QR_CATEGORIES, QR_TYPES_ATTIVI } from '@/mock/qrTypes';
 
 const ADVANTAGES = [
@@ -47,6 +47,15 @@ export function GeneraIndexPage() {
     );
   }, [query, category]);
 
+  const categorie = [
+    { id: 'all', label: 'Tutti', n: QR_TYPES_ATTIVI.length },
+    ...QR_CATEGORIES.map((c) => ({
+      id: c.id,
+      label: c.label,
+      n: QR_TYPES_ATTIVI.filter((t) => t.category === c.id).length,
+    })),
+  ];
+
   return (
     <>
       <PageHero
@@ -80,38 +89,62 @@ export function GeneraIndexPage() {
       </div>
 
       <Section>
-        <div id="tipi" className="scroll-mt-24 text-center">
-          <h2 className="text-h2 font-extrabold text-ink">Cosa vuoi creare?</h2>
-          <p className="mt-3 text-body text-ink-muted">
-            Scegli un tipo di contenuto per il tuo QR Code.
-          </p>
-        </div>
+        <div
+          id="tipi"
+          className="scroll-mt-24 rounded-panel bg-canvas-soft px-5 py-10 sm:px-10 sm:py-12"
+        >
+          <div className="text-center">
+            <h2 className="text-h2 font-extrabold text-ink">Cosa vuoi creare?</h2>
+            <p className="mt-3 text-body text-ink-muted">
+              Scegli un tipo di contenuto per il tuo QR Code.
+            </p>
+          </div>
 
-        <div className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-4">
-          <Input
-            containerClassName="w-full"
-            placeholder="Cerca un tipo di QR Code…"
-            aria-label="Cerca un tipo di QR Code"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            iconLeft={<Search size={15} />}
-          />
-          {/* `max-w-full`: in una colonna flex centrata la riga prenderebbe la
-              larghezza del contenuto e allargherebbe la pagina su mobile;
-              così resta larga quanto lo schermo e scorre al suo interno. */}
-          <div className="max-w-full">
-          <Tabs
-            value={category}
-            onChange={setCategory}
-            items={[
-              { id: 'all', label: 'Tutti', badge: QR_TYPES_ATTIVI.length },
-              ...QR_CATEGORIES.map((c) => ({
-                id: c.id,
-                label: c.label,
-                badge: QR_TYPES_ATTIVI.filter((t) => t.category === c.id).length,
-              })),
-            ]}
-          />
+          <div className="mx-auto mt-8 max-w-2xl">
+            <Input
+              containerClassName="w-full"
+              className="h-14 rounded-pill bg-surface pl-12 text-body-lg"
+              placeholder="Cerca un tipo di QR Code…"
+              aria-label="Cerca un tipo di QR Code"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              iconLeft={<Search size={18} strokeWidth={2.4} />}
+            />
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Categoria"
+            className="mx-auto mt-5 flex max-w-3xl flex-wrap justify-center gap-2"
+          >
+            {categorie.map((c) => {
+              const attiva = c.id === category;
+              return (
+                <button
+                  key={c.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={attiva}
+                  onClick={() => setCategory(c.id)}
+                  className={cn(
+                    'flex min-h-11 items-center gap-2 rounded-pill border px-4 text-body font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500 focus-visible:ring-offset-2',
+                    attiva
+                      ? 'border-ink bg-ink text-white'
+                      : 'border-ink/15 bg-surface text-ink hover:border-ink',
+                  )}
+                >
+                  {c.label}
+                  <span
+                    className={cn(
+                      'min-w-6 rounded-pill px-1.5 py-0.5 text-center text-label font-bold',
+                      attiva ? 'bg-yellow-500 text-ink' : 'bg-canvas-soft text-ink',
+                    )}
+                  >
+                    {c.n}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
