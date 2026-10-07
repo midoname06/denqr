@@ -186,7 +186,7 @@ export function FileUploadCard({
 
   return (
     <div>
-      <p className="mb-1.5 text-[13px] font-medium text-ink">
+      <p className="mb-1.5 text-body font-medium text-ink">
         {label}
         <span className="ml-0.5 text-red-500">*</span>
       </p>
@@ -227,11 +227,11 @@ export function FileUploadCard({
                 <FileText size={20} aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-semibold text-ink">
+                <p className="truncate text-label font-semibold text-ink">
                   {fileName || 'File caricato'}
                 </p>
                 {fileSize != null && (
-                  <p className="text-[11.5px] text-ink-subtle">{formatBytes(fileSize)}</p>
+                  <p className="text-label text-ink-subtle">{formatBytes(fileSize)}</p>
                 )}
               </div>
               <button
@@ -261,7 +261,7 @@ export function FileUploadCard({
               >
                 Carica File
               </Button>
-              <p className="text-[12px] text-ink-subtle">
+              <p className="text-label text-ink-subtle">
                 {caricando
                   ? 'Caricamento…'
                   : puoCaricare
@@ -276,7 +276,7 @@ export function FileUploadCard({
         <div className="flex flex-col gap-4">
           {formatiSupportati.length > 0 && (
             <div>
-              <p className="mb-2 text-[12.5px] font-semibold text-ink">Formati supportati:</p>
+              <p className="mb-2 text-label font-semibold text-ink">Formati supportati:</p>
               <div className="flex flex-wrap gap-1.5">
                 {formatiSupportati.map((f) => (
                   <Badge key={f} tone="neutral">
@@ -289,7 +289,7 @@ export function FileUploadCard({
 
           {pianiConSpazio.length > 0 && (
             <div>
-              <p className="mb-2 text-[12.5px] font-semibold text-ink">Limite per piano:</p>
+              <p className="mb-2 text-label font-semibold text-ink">Limite per piano:</p>
               {/* Una taglia per piano, come nel riferimento: numero grande in
                   cima, pillola col segno di spunta sotto. Divisori verticali
                   invece di riquadri separati — è una scala unica, non quattro
@@ -315,7 +315,7 @@ export function FileUploadCard({
                       </span>
                       <span
                         className={cn(
-                          'flex items-center gap-1 rounded-pill px-2 py-0.5 text-[10.5px] font-semibold',
+                          'flex items-center gap-1 rounded-pill px-2 py-0.5 text-caption font-semibold',
                           attivo ? 'bg-indigo-500 text-white' : 'bg-canvas text-ink-muted',
                         )}
                       >
@@ -331,9 +331,9 @@ export function FileUploadCard({
         </div>
       </div>
 
-      {errore && <p className="mt-2 text-[12px] text-red-500">{errore}</p>}
+      {errore && <p className="mt-2 text-label text-red-500">{errore}</p>}
 
-      <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-snug text-ink-subtle">
+      <p className="mt-3 flex items-start gap-1.5 text-label leading-snug text-ink-subtle">
         <Info size={13} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
         {noteDinamico}
       </p>

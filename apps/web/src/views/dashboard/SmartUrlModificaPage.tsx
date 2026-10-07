@@ -106,7 +106,7 @@ export function SmartUrlModificaPage({ id }: { id: string }) {
           />
           {erroreSalva && <Alert tone="error" className="mt-4">{erroreSalva}</Alert>}
           {regoleIncomplete && (
-            <p className="mt-3 text-[12.5px] text-ink-muted">Le destinazioni senza indirizzo “Vai a” non vengono salvate.</p>
+            <p className="mt-3 text-label text-ink-muted">Le destinazioni senza indirizzo “Vai a” non vengono salvate.</p>
           )}
           <div className="mt-5 flex items-center gap-3">
             <Button
@@ -120,7 +120,7 @@ export function SmartUrlModificaPage({ id }: { id: string }) {
             >
               {salvataggio === 'ok' ? 'Salvato' : 'Salva le regole'}
             </Button>
-            <span className="text-[12.5px] text-ink-muted">
+            <span className="text-label text-ink-muted">
               {regole ? `${regole.length} ${regole.length === 1 ? 'regola attiva' : 'regole attive'}` : 'Nessuna regola: il QR porta sempre all’URL predefinito'}
             </span>
           </div>

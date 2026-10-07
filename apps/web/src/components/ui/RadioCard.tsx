@@ -58,7 +58,7 @@ export function RadioCards({
               >
                 {checked && <span className="size-1.5 rounded-pill bg-indigo-500" />}
               </span>
-              <span className="text-[13px] text-ink">{o.label}</span>
+              <span className="text-body text-ink">{o.label}</span>
               {o.description && (
                 <Tooltip content={o.description}>
                   <Info size={13} className="text-ink-subtle" aria-hidden />
@@ -84,7 +84,7 @@ export function RadioCards({
             <label
               key={o.value}
               className={cn(
-                'inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-pill border px-5 text-[15px] text-ink transition-colors duration-150',
+                'inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-pill border px-5 text-body-lg text-ink transition-colors duration-150',
                 'has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-yellow-500/35',
                 checked
                   ? 'border-line-strong bg-[#f2f3f0] pl-3.5 font-medium'
@@ -116,7 +116,7 @@ export function RadioCards({
         })}
       </div>
       {scelta?.description && (
-        <p className="mt-2.5 text-[13px] leading-snug text-ink-muted">{scelta.description}</p>
+        <p className="mt-2.5 text-body leading-snug text-ink-muted">{scelta.description}</p>
       )}
     </div>
   );
@@ -148,7 +148,7 @@ export function Checkbox({
           tone === 'yellow' ? 'accent-yellow-500' : 'accent-indigo-500',
         )}
       />
-      <span className="text-[13px] leading-snug text-ink">{label}</span>
+      <span className="text-body leading-snug text-ink">{label}</span>
     </label>
   );
 }

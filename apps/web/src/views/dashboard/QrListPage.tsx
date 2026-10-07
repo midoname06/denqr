@@ -377,7 +377,7 @@ export function QrListPage() {
                   <button
                     type="button"
                     onClick={() => setToDelete(rows.filter((r) => selezionati.has(r.id)))}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-[12.5px] font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-label font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
                   >
                     <Trash2 size={14} />
                     Sposta nel cestino
@@ -470,7 +470,7 @@ export function QrListPage() {
                         {/* dati */}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="truncate text-[15px] font-bold text-ink">{row.name}</h2>
+                            <h2 className="truncate text-body-lg font-bold text-ink">{row.name}</h2>
                             <button
                               type="button"
                               onClick={() => {
@@ -504,7 +504,7 @@ export function QrListPage() {
                             )}
                           </div>
 
-                          <dl className="mt-3 space-y-1 text-[12.5px] text-ink-muted">
+                          <dl className="mt-3 space-y-1 text-label text-ink-muted">
                             {folder && (
                               <div className="flex items-center gap-1.5">
                                 <FolderOpen size={13} className="shrink-0 text-ink-subtle" aria-hidden />
@@ -525,7 +525,7 @@ export function QrListPage() {
                                   type="button"
                                   onClick={() => void copiaLink(row)}
                                   className={cn(
-                                    'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[11px] font-semibold transition-colors',
+                                    'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-label font-semibold transition-colors',
                                     copied === row.id
                                       ? 'bg-green-100 text-green-500'
                                       : 'bg-canvas text-ink-muted hover:bg-indigo-100 hover:text-indigo-500',
@@ -536,7 +536,7 @@ export function QrListPage() {
                                 </button>
                               </div>
                             )}
-                            <p className="text-[12px] text-ink-subtle">Creato il {formatDate(row.createdAt)}</p>
+                            <p className="text-label text-ink-subtle">Creato il {formatDate(row.createdAt)}</p>
                           </dl>
                         </div>
 
@@ -546,7 +546,7 @@ export function QrListPage() {
                             <p className="text-[24px] leading-none font-extrabold tracking-[-0.02em] text-ink">
                               {formatNumber(row.scans)}
                             </p>
-                            <p className="mt-0.5 text-[11.5px] text-ink-muted">
+                            <p className="mt-0.5 text-label text-ink-muted">
                               scansioni{row.mode === 'static' ? ' (statico)' : ''}
                             </p>
                           </div>
@@ -675,7 +675,7 @@ export function QrListPage() {
                           <button
                             type="button"
                             onClick={() => setToDelete([row])}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-[12.5px] font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-label font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
                           >
                             <Trash2 size={14} />
                             Elimina
@@ -723,7 +723,7 @@ export function QrListPage() {
               design={preview.design}
               size={200}
             />
-            <dl className="grid flex-1 gap-3 text-[13px]">
+            <dl className="grid flex-1 gap-3 text-body">
               <Riga k="Tipo" v={QR_TYPES_BY_ID.get(preview.typeId)?.name ?? preview.typeId} />
               <Riga k="Modalità" v={preview.mode === 'dynamic' ? 'Dinamico' : 'Statico'} />
               <Riga k="Stato" v={QR_STATUS_LABEL[preview.status]} />
@@ -929,7 +929,7 @@ export function QrListPage() {
           </>
         }
       >
-        <ul className="max-h-40 space-y-1 overflow-y-auto text-[13px] text-ink-muted">
+        <ul className="max-h-40 space-y-1 overflow-y-auto text-body text-ink-muted">
           {toDelete?.map((q) => (
             <li key={q.id}>
               <strong className="text-ink">{q.name}</strong>

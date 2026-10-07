@@ -183,7 +183,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                             onClick={() => router.push(`/dashboard/qr-code?tipo=${encodeURIComponent(id)}`)}
                             aria-current={attivo ? 'page' : undefined}
                             className={cn(
-                              'flex w-full items-center gap-2.5 rounded-input px-2.5 py-1.5 text-left text-[12.5px] transition-colors',
+                              'flex w-full items-center gap-2.5 rounded-input px-2.5 py-1.5 text-left text-label transition-colors',
                               attivo
                                 ? 'bg-white/10 font-semibold text-white'
                                 : 'text-white/60 hover:bg-white/5 hover:text-white',
@@ -193,7 +193,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                             <span className="flex-1 truncate">{tipo?.name ?? id}</span>
                             <span
                               className={cn(
-                                'min-w-5 rounded-pill px-1.5 py-px text-center text-[10.5px] font-bold',
+                                'min-w-5 rounded-pill px-1.5 py-px text-center text-caption font-bold',
                                 attivo ? 'bg-yellow-500 text-navy-900' : 'bg-white/10 text-white/70',
                               )}
                             >
@@ -208,7 +208,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                         <button
                           type="button"
                           onClick={() => router.push('/dashboard/qr-code')}
-                          className="w-full rounded-input px-2.5 py-1.5 text-left text-[12px] text-white/50 hover:text-white"
+                          className="w-full rounded-input px-2.5 py-1.5 text-left text-label text-white/50 hover:text-white"
                         >
                           + {perTipo.length - 8} altri tipi
                         </button>
@@ -220,7 +220,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
             ))}
           </ul>
 
-          <p className="mt-7 mb-2 px-3 text-[10.5px] font-bold tracking-[0.1em] text-white/40 uppercase">
+          <p className="mt-7 mb-2 px-3 text-caption font-bold tracking-[0.1em] text-white/40 uppercase">
             Account
           </p>
           <ul className="space-y-1">
@@ -234,7 +234,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           {/* Scorciatoia al pannello di piattaforma: la vede solo lo staff. */}
           {me.user.isAdmin && (
             <>
-              <p className="mt-7 mb-2 px-3 text-[10.5px] font-bold tracking-[0.1em] text-red-500 uppercase">
+              <p className="mt-7 mb-2 px-3 text-caption font-bold tracking-[0.1em] text-red-500 uppercase">
                 Staff
               </p>
               <ul className="space-y-1">
@@ -291,7 +291,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                 value={ricerca}
                 onChange={(e) => setRicerca(e.target.value)}
                 placeholder="Cerca QR Code…"
-                className="h-10 w-full rounded-pill border border-line-strong bg-canvas pr-4 pl-9 text-[13px] focus:border-indigo-500 focus:outline-none"
+                className="h-10 w-full rounded-pill border border-line-strong bg-canvas pr-4 pl-9 text-body focus:border-indigo-500 focus:outline-none"
               />
               <Search
                 size={15}
@@ -322,14 +322,14 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                 align="right"
                 trigger={() => (
                   <span className="flex items-center gap-2.5 rounded-pill py-1.5 pr-3 pl-1.5 transition-colors hover:bg-canvas">
-                    <span className="flex size-8 items-center justify-center rounded-pill bg-navy-900 text-[12px] font-bold text-white">
+                    <span className="flex size-8 items-center justify-center rounded-pill bg-navy-900 text-label font-bold text-white">
                       {initials || '?'}
                     </span>
                     <span className="hidden text-left sm:block">
-                      <span className="block text-[12.5px] leading-tight font-bold text-ink">
+                      <span className="block text-label leading-tight font-bold text-ink">
                         {me.user.name}
                       </span>
-                      <span className="block text-[11px] text-ink-muted">
+                      <span className="block text-label text-ink-muted">
                         {me.organization.name}
                       </span>
                     </span>
@@ -383,7 +383,7 @@ function SidebarLink({
       end={end}
       className={({ isActive }) =>
         cn(
-          'flex items-center gap-3 rounded-input px-3 py-2.5 text-[13px] font-medium transition-colors',
+          'flex items-center gap-3 rounded-input px-3 py-2.5 text-body font-medium transition-colors',
           isActive
             ? 'bg-white/10 text-white'
             : 'text-white/70 hover:bg-white/5 hover:text-white',

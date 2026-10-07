@@ -85,18 +85,18 @@ export function MenuListaPage() {
                     <QrPreview matrix={buildQrPreview(r)?.matrix} payload={r.id} design={r.design} size={84} showBrackets={false} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-bold text-ink">{p.venue || r.name}</p>
-                    <p className="truncate text-[12px] text-ink-muted">{r.name}</p>
+                    <p className="truncate text-body-lg font-bold text-ink">{p.venue || r.name}</p>
+                    <p className="truncate text-label text-ink-muted">{r.name}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
                         {r.status === 'active' ? 'Attivo' : r.status === 'paused' ? 'In pausa' : r.status}
                       </Badge>
                       <Badge tone="neutral">{LAYOUT_NOME[p.layout ?? ''] ?? 'Menu'}</Badge>
                     </div>
-                    <p className="mt-2 text-[12px] text-ink-muted">
+                    <p className="mt-2 text-label text-ink-muted">
                       {(p.sections ?? []).length} sezioni · {piatti} piatti · {formatNumber(r.scans)} scansioni
                     </p>
-                    <p className="text-[11.5px] text-ink-subtle">Aggiornato il {formatDate(r.updatedAt)}</p>
+                    <p className="text-label text-ink-subtle">Aggiornato il {formatDate(r.updatedAt)}</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">

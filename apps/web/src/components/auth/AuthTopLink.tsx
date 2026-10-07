@@ -23,10 +23,10 @@ export function AuthTopLink() {
 
   return (
     <div className="flex items-center gap-4">
-      <span className="hidden text-[13px] text-ink-muted sm:inline">Non hai un account?</span>
+      <span className="hidden text-body text-ink-muted sm:inline">Non hai un account?</span>
       <Link
         href={conRitorno('/registrati', next)}
-        className="inline-flex h-10 items-center gap-2 rounded-pill border border-yellow-500 px-5 text-[13px] font-bold text-yellow-600 transition-colors hover:bg-yellow-500 hover:text-navy-900"
+        className="inline-flex h-10 items-center gap-2 rounded-pill border border-yellow-500 px-5 text-body font-bold text-yellow-600 transition-colors hover:bg-yellow-500 hover:text-navy-900"
       >
         Registrati
         <ArrowRight size={15} strokeWidth={2.5} aria-hidden />

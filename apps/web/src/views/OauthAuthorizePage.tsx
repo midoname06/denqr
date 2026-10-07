@@ -124,13 +124,13 @@ function AuthorizeInner() {
               <h1 className="text-display-card text-ink">
                 <span className="text-yellow-600">{info.app.name}</span> chiede di accedere al tuo account DenQr
               </h1>
-              {info.app.description && <p className="mt-2 text-[13.5px] text-ink-muted">{info.app.description}</p>}
-              <p className="mt-1 text-[12px] text-ink-subtle">Dopo l’autorizzazione tornerai su {host}.</p>
+              {info.app.description && <p className="mt-2 text-body text-ink-muted">{info.app.description}</p>}
+              <p className="mt-1 text-label text-ink-subtle">Dopo l’autorizzazione tornerai su {host}.</p>
 
-              <p className="mt-5 text-[12.5px] font-bold text-ink">L’app potrà:</p>
+              <p className="mt-5 text-label font-bold text-ink">L’app potrà:</p>
               <ul className="mt-2 space-y-2">
                 {info.scopes.map((s) => (
-                  <li key={s.id} className="flex items-start gap-2.5 text-[13.5px] text-ink">
+                  <li key={s.id} className="flex items-start gap-2.5 text-body text-ink">
                     <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-yellow-600" aria-hidden />
                     {s.descrizione}
                   </li>
@@ -161,7 +161,7 @@ function AuthorizeInner() {
                 </Button>
               </div>
 
-              <p className="mt-5 flex items-start gap-2 text-[12px] leading-snug text-ink-subtle">
+              <p className="mt-5 flex items-start gap-2 text-label leading-snug text-ink-subtle">
                 <ShieldCheck size={14} className="mt-px shrink-0 text-green-500" aria-hidden />
                 Puoi revocare l’accesso quando vuoi da Dashboard → API &amp; Webhook → App collegate. L’app non vedrà mai la tua password.
               </p>

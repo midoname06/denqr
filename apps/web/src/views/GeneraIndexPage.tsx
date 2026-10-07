@@ -82,7 +82,7 @@ export function GeneraIndexPage() {
       <Section>
         <div id="tipi" className="scroll-mt-24 text-center">
           <h2 className="text-h2 font-extrabold text-ink">Cosa vuoi creare?</h2>
-          <p className="mt-3 text-[14px] text-ink-muted">
+          <p className="mt-3 text-body text-ink-muted">
             Scegli un tipo di contenuto per il tuo QR Code.
           </p>
         </div>
@@ -139,7 +139,7 @@ export function GeneraIndexPage() {
                 Trasforma ogni scansione in un’
                 <span className="text-yellow-500">opportunità.</span>
               </h2>
-              <p className="mt-3 text-[13px] leading-relaxed text-white/70">
+              <p className="mt-3 text-body leading-relaxed text-white/70">
                 I nostri QR Code dinamici ti aiutano a crescere: monitora e fai
                 crescere il tuo business.
               </p>
@@ -158,8 +158,8 @@ export function GeneraIndexPage() {
               {ADVANTAGES.map(({ icon: Icon, title, description }) => (
                 <li key={title}>
                   <Icon size={22} className="text-yellow-500" strokeWidth={1.8} aria-hidden />
-                  <h3 className="mt-3 text-[13.5px] font-bold">{title}</h3>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/70">
+                  <h3 className="mt-3 text-body font-bold">{title}</h3>
+                  <p className="mt-1.5 text-label leading-relaxed text-white/70">
                     {description}
                   </p>
                 </li>

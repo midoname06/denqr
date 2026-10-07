@@ -69,7 +69,7 @@ function GateStaff({
       <>
         <div
           role="status"
-          className="sticky top-0 z-100 flex items-center justify-center gap-2 bg-red-500 px-4 py-2 text-center text-[12.5px] font-bold text-white"
+          className="sticky top-0 z-100 flex items-center justify-center gap-2 bg-red-500 px-4 py-2 text-center text-label font-bold text-white"
         >
           <Construction size={14} aria-hidden />
           Sito in manutenzione: i clienti vedono la pagina di cortesia.
@@ -103,17 +103,17 @@ function PaginaManutenzione({ messaggio }: { messaggio: string }) {
           <h1 className="mt-8 text-[34px] leading-tight font-black tracking-[-0.01em] sm:text-[44px]">
             Torniamo tra poco
           </h1>
-          <p className="mt-4 text-[16px] leading-relaxed text-white/75">{messaggio}</p>
+          <p className="mt-4 text-body-lg leading-relaxed text-white/75">{messaggio}</p>
 
           <div className="mt-10 inline-flex items-start gap-3 rounded-card border border-navy-600 bg-navy-800 px-5 py-4 text-left">
             <QrCode size={22} className="mt-0.5 shrink-0 text-yellow-500" aria-hidden />
-            <p className="text-[14px] leading-relaxed text-white/85">
+            <p className="text-body leading-relaxed text-white/85">
               <strong className="text-white">I tuoi QR Code funzionano regolarmente.</strong> Chi li inquadra
               arriva a destinazione come sempre: è chiuso solo il sito per creare e gestire i codici.
             </p>
           </div>
 
-          <p className="mt-10 text-[12.5px] text-white/40">
+          <p className="mt-10 text-label text-white/40">
             Staff DenQr?{' '}
             <Link href="/login" className="underline underline-offset-2 hover:text-white/70">
               Accedi

@@ -144,8 +144,8 @@ export function CartellePage() {
                     ]}
                   />
                 </div>
-                <h2 className="mt-4 text-[14.5px] font-bold text-ink">{f.name}</h2>
-                <p className="mt-1 text-[12.5px] text-ink-muted">
+                <h2 className="mt-4 text-body font-bold text-ink">{f.name}</h2>
+                <p className="mt-1 text-label text-ink-muted">
                   {f.count} QR Code
                 </p>
               </Card>
@@ -178,7 +178,7 @@ export function CartellePage() {
             onChange={(e) => setName(e.target.value)}
           />
           <div>
-            <p className="mb-2 text-[13px] font-medium text-ink">Colore</p>
+            <p className="mb-2 text-body font-medium text-ink">Colore</p>
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button

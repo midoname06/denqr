@@ -154,12 +154,12 @@ export function AdminNewsletterPage() {
     {
       key: 'email',
       header: 'Email',
-      render: (r) => <span className="text-[13px] font-semibold text-ink">{r.email}</span>,
+      render: (r) => <span className="text-body font-semibold text-ink">{r.email}</span>,
     },
     {
       key: 'fonte',
       header: 'Fonte',
-      render: (r) => <span className="text-[12.5px] text-ink-muted">{r.source}</span>,
+      render: (r) => <span className="text-label text-ink-muted">{r.source}</span>,
     },
     {
       key: 'stato',
@@ -175,7 +175,7 @@ export function AdminNewsletterPage() {
       key: 'iscritto',
       header: 'Iscritto il',
       render: (r) => (
-        <span className="text-[12.5px] text-ink-muted">{formatDateTime(r.iscrittoIl)}</span>
+        <span className="text-label text-ink-muted">{formatDateTime(r.iscrittoIl)}</span>
       ),
     },
     {
@@ -188,7 +188,7 @@ export function AdminNewsletterPage() {
             <button
               type="button"
               onClick={() => void disiscrivi(r)}
-              className="text-[12px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
+              className="text-label font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
             >
               Disiscrivi
             </button>
@@ -196,7 +196,7 @@ export function AdminNewsletterPage() {
           <button
             type="button"
             onClick={() => void elimina(r)}
-            className="text-[12px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-red-500 hover:underline"
+            className="text-label font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-red-500 hover:underline"
           >
             Elimina
           </button>
@@ -240,7 +240,7 @@ export function AdminNewsletterPage() {
             containerClassName="min-w-[220px] flex-1"
           />
           {dati && (
-            <span className="text-[12.5px] text-ink-muted">
+            <span className="text-label text-ink-muted">
               <b className="text-ink">{dati.attivi}</b> attivi su {dati.totale}
             </span>
           )}

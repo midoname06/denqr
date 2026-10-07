@@ -143,8 +143,8 @@ export function AdminOrgsPage() {
       header: 'Organizzazione',
       render: (o) => (
         <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink">{o.name}</span>
-          <span className="block truncate text-[11.5px] text-ink-muted">/{o.slug}</span>
+          <span className="block truncate text-body font-semibold text-ink">{o.name}</span>
+          <span className="block truncate text-label text-ink-muted">/{o.slug}</span>
         </span>
       ),
     },
@@ -156,8 +156,8 @@ export function AdminOrgsPage() {
           href={`/admin/utenti/${o.proprietario.id}`}
           className="block min-w-0 hover:text-indigo-500"
         >
-          <span className="block truncate text-[13px] text-ink">{o.proprietario.name}</span>
-          <span className="block truncate text-[11.5px] text-ink-muted">{o.proprietario.email}</span>
+          <span className="block truncate text-body text-ink">{o.proprietario.name}</span>
+          <span className="block truncate text-label text-ink-muted">{o.proprietario.email}</span>
         </Link>
       ),
     },
@@ -171,24 +171,24 @@ export function AdminOrgsPage() {
               {o.piano.name}
             </Badge>
             {o.piano.regaloFino ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ink-deep">
+              <span className="inline-flex items-center gap-1 text-label font-semibold text-ink-deep">
                 <Gift size={12} aria-hidden />
                 Regalo fino al {formatDate(o.piano.regaloFino)}
                 {o.piano.regaloDa ? ` · da ${o.piano.regaloDa}` : ''}
               </span>
             ) : (
-              <span className="text-[11px] text-ink-muted">{o.piano.status}</span>
+              <span className="text-label text-ink-muted">{o.piano.status}</span>
             )}
           </span>
         ) : (
-          <span className="text-[13px] text-ink-subtle">—</span>
+          <span className="text-body text-ink-subtle">—</span>
         ),
     },
     {
       key: 'uso',
       header: 'Utilizzo',
       render: (o) => (
-        <span className="text-[12.5px] text-ink-muted">
+        <span className="text-label text-ink-muted">
           {formatNumber(o.qr)} QR · {formatNumber(o.membri)} membri · {formatNumber(o.scansioni)} scansioni
         </span>
       ),
@@ -196,7 +196,7 @@ export function AdminOrgsPage() {
     {
       key: 'creata',
       header: 'Creata',
-      render: (o) => <span className="text-[12.5px] text-ink-muted">{formatDateTime(o.createdAt)}</span>,
+      render: (o) => <span className="text-label text-ink-muted">{formatDateTime(o.createdAt)}</span>,
     },
     {
       key: 'azioni',
@@ -380,7 +380,7 @@ export function AdminOrgsPage() {
             onChange={(e) => setGiorniRegalo(e.target.value)}
             options={DURATE_REGALO}
           />
-          <ul className="space-y-1.5 rounded-[12px] bg-canvas p-4 text-[13px] leading-snug text-ink-muted">
+          <ul className="space-y-1.5 rounded-[12px] bg-canvas p-4 text-body leading-snug text-ink-muted">
             <li>Il piano è attivo subito, senza carta di credito.</li>
             <li>
               {regalo?.proprietario.email ? (

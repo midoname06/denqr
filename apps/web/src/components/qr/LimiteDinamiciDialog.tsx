@@ -38,7 +38,7 @@ export function LimiteDinamiciDialog({
     <Modal open={open} onClose={onClose} title="QR dinamici esauriti" size="lg" bare>
       <div className="grid sm:grid-cols-[1.05fr_0.95fr]">
         <div className="order-2 flex flex-col justify-center p-7 sm:order-1 sm:p-9">
-          <p className="text-[12px] font-bold tracking-[0.14em] text-indigo-500 uppercase">
+          <p className="text-label font-bold tracking-[0.14em] text-indigo-500 uppercase">
             Piano {piano}
           </p>
 
@@ -46,7 +46,7 @@ export function LimiteDinamiciDialog({
             Hai usato tutti i {limite} QR dinamici gratuiti
           </h2>
 
-          <p className="mt-3 text-[13.5px] leading-relaxed text-ink-muted">
+          <p className="mt-3 text-body leading-relaxed text-ink-muted">
             I codici che hai già creato continuano a funzionare. Per crearne
             altri puoi passare a un piano superiore, oppure liberare un posto
             eliminando un QR dinamico dalla dashboard.
@@ -58,7 +58,7 @@ export function LimiteDinamiciDialog({
                 <span className="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-500">
                   <Icona size={13} strokeWidth={2.6} aria-hidden />
                 </span>
-                <span className="text-[13.5px] leading-snug text-ink">{testo}</span>
+                <span className="text-body leading-snug text-ink">{testo}</span>
               </li>
             ))}
           </ul>
@@ -74,14 +74,14 @@ export function LimiteDinamiciDialog({
             Vedi i piani
           </ButtonLink>
 
-          <p className="mt-3 text-center text-[12.5px] text-ink-muted">
+          <p className="mt-3 text-center text-label text-ink-muted">
             Si parte da pochi euro al mese · disdici quando vuoi
           </p>
 
           <button
             type="button"
             onClick={onClose}
-            className="mt-4 text-[12.5px] font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
+            className="mt-4 text-label font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
           >
             Continua con un QR statico
           </button>

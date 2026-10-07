@@ -82,6 +82,22 @@
   --text-lead: 1.1875rem; /* 19px — sottotitolo hero */
   --text-lead--line-height: 1.6;
 
+  /* Scala dei testi piccoli, unica per tutto il sito (7 ott 2026). Al posto
+     delle 15 misure sparse (9.5px … 16px) ce ne sono quattro. Il peso resta
+     sull'elemento: le etichette e i badge sono già 600, il testo 400.
+       caption  10px · 400 · 1.5   didascalie, note minuscole
+       label    12px · 600         etichette, badge, chip
+       body     14px · 400 · 1.54  testo normale
+       body-lg  16px · 400         testo un po' più importante */
+  --text-caption: 0.625rem;
+  --text-caption--line-height: 1.5;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.54;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5;
+
   /* ---------- Raggi ---------- */
   --radius-input: 12px;
   --radius-card: 24px; /* raggio card e bottoni del design system */

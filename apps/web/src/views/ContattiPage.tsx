@@ -141,7 +141,7 @@ export function ContattiPage() {
               Siamo qui per <span className="text-yellow-600">aiutarti</span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-muted">
+            <p className="mt-4 max-w-lg text-body-lg leading-relaxed text-ink-muted">
               Hai domande, suggerimenti o bisogno di supporto? Il nostro team è pronto ad
               aiutarti.
             </p>
@@ -156,8 +156,8 @@ export function ContattiPage() {
                     <b.icon size={16} strokeWidth={2} />
                   </span>
                   <span>
-                    <span className="block text-[13px] font-bold text-ink">{b.label}</span>
-                    <span className="block text-[12px] text-ink-muted">{b.hint}</span>
+                    <span className="block text-body font-bold text-ink">{b.label}</span>
+                    <span className="block text-label text-ink-muted">{b.hint}</span>
                   </span>
                 </li>
               ))}
@@ -170,7 +170,7 @@ export function ContattiPage() {
               className="pointer-events-none absolute -top-5 -left-4 z-10 hidden max-w-[170px] items-start gap-2 rounded-card border border-line bg-surface/95 px-3 py-2.5 shadow-raised backdrop-blur-sm sm:flex"
             >
               <MessageCircle size={15} className="mt-0.5 shrink-0 text-indigo-500" strokeWidth={2.2} />
-              <span className="text-[12px] leading-snug font-semibold text-ink">
+              <span className="text-label leading-snug font-semibold text-ink">
                 Parliamo della tua idea?
               </span>
             </span>
@@ -207,7 +207,7 @@ export function ContattiPage() {
               <IconTile icon={Send} color={TILE} size="lg" />
               <div>
                 <h2 className="text-[17px] font-bold text-ink">Inviaci un messaggio</h2>
-                <p className="text-[13px] text-ink-muted">
+                <p className="text-body text-ink-muted">
                   Compila il modulo e ti ricontatteremo al più presto.
                 </p>
               </div>
@@ -282,7 +282,7 @@ export function ContattiPage() {
           <Card padding="lg">
             <div className="mb-5 flex items-center gap-3">
               <IconTile icon={Headphones} color={TILE} size="lg" />
-              <h2 className="text-[16px] font-bold text-ink">Altre modalità di contatto</h2>
+              <h2 className="text-body-lg font-bold text-ink">Altre modalità di contatto</h2>
             </div>
             <ul className="space-y-1">
               {CANALI.map((c) => {
@@ -290,9 +290,9 @@ export function ContattiPage() {
                   <span className="flex items-center gap-3.5 rounded-input px-2.5 py-3 transition-colors hover:bg-canvas">
                     <IconTile icon={c.icon} color={c.color} size="md" />
                     <span className="min-w-0">
-                      <span className="block text-[12.5px] font-bold text-ink">{c.label}</span>
-                      <span className="block truncate text-[13px] text-ink">{c.value}</span>
-                      <span className="block text-[11.5px] text-ink-muted">{c.note}</span>
+                      <span className="block text-label font-bold text-ink">{c.label}</span>
+                      <span className="block truncate text-body text-ink">{c.value}</span>
+                      <span className="block text-label text-ink-muted">{c.note}</span>
                     </span>
                   </span>
                 );
@@ -331,7 +331,7 @@ export function ContattiPage() {
                   <h2 className="text-[17px] font-extrabold text-ink">
                     Hai bisogno di supporto tecnico?
                   </h2>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-muted">
+                  <p className="mt-1.5 text-body leading-relaxed text-ink-muted">
                     Visita il nostro Centro Assistenza per guide, casi d’uso e risposte ai
                     dubbi più comuni.
                   </p>
@@ -375,13 +375,13 @@ export function ContattiPage() {
               <h2 className="mt-3 text-display-section text-ink">
                 Domande frequenti
               </h2>
-              <p className="mt-2 max-w-md text-[13.5px] text-ink-muted">
+              <p className="mt-2 max-w-md text-body text-ink-muted">
                 Trova subito le risposte alle domande più comuni.
               </p>
             </div>
             <Link
               href="/risorse#faq"
-              className="flex items-center gap-1.5 text-[13.5px] font-bold text-indigo-500 hover:underline"
+              className="flex items-center gap-1.5 text-body font-bold text-indigo-500 hover:underline"
             >
               Vedi tutte le FAQ
               <ArrowRight size={14} strokeWidth={2.5} />

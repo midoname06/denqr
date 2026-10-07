@@ -82,7 +82,7 @@ export function HomeHero() {
 
           <ul className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5">
             {HOME_HERO.trust.map((t) => (
-              <li key={t} className="flex items-center gap-2 text-[13px] text-ink-muted">
+              <li key={t} className="flex items-center gap-2 text-body text-ink-muted">
                 <span
                   className="flex size-4.5 items-center justify-center rounded-pill bg-green-100 text-green-600"
                   aria-hidden
@@ -186,7 +186,7 @@ export function HomeHero() {
               style={{ animationDelay: `${i * 900}ms` }}
             >
               <card.icon size={15} className="shrink-0 text-yellow-600" strokeWidth={2.2} />
-              <span className="text-[12px] font-semibold whitespace-nowrap text-ink">
+              <span className="text-label font-semibold whitespace-nowrap text-ink">
                 {card.label}
               </span>
             </span>

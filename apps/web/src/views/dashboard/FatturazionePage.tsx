@@ -115,7 +115,7 @@ export function FatturazionePage() {
                 Piano attivo
               </Badge>
               <h2 className="mt-3 text-display-card text-ink">{planName}</h2>
-              <p className="mt-1 text-[13px] text-ink-muted">
+              <p className="mt-1 text-body text-ink-muted">
                 {regaloFino
                   ? `In regalo fino al ${formatDate(regaloFino)}`
                   : periodEnd
@@ -160,7 +160,7 @@ export function FatturazionePage() {
           <CardHeader title="Metodo di pagamento" />
           {billing?.stripeConfigured ? (
             <>
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-body text-ink-muted">
                 Gestisci carta e metodo di pagamento dal portale sicuro di Stripe.
               </p>
               <Button
@@ -175,7 +175,7 @@ export function FatturazionePage() {
               </Button>
             </>
           ) : (
-            <p className="text-[12px] leading-relaxed text-ink-subtle">
+            <p className="text-label leading-relaxed text-ink-subtle">
               Il billing gira in modalità locale: nessuna chiave Stripe è
               configurata sul server. I cambi di piano vengono applicati
               subito, senza un pagamento reale — utile per sviluppare e
@@ -196,7 +196,7 @@ export function FatturazionePage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : billing.invoices.length === 0 ? (
-          <p className="px-5 pb-5 text-[13px] text-ink-muted">
+          <p className="px-5 pb-5 text-body text-ink-muted">
             Nessuna fattura ancora emessa.
           </p>
         ) : (
@@ -235,7 +235,7 @@ export function FatturazionePage() {
                       href={r.hostedInvoiceUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[12px] font-semibold text-indigo-500 hover:bg-canvas"
+                      className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-label font-semibold text-indigo-500 hover:bg-canvas"
                     >
                       <Download size={14} /> PDF
                     </a>
@@ -265,8 +265,8 @@ function Usage({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <span className="text-[13px] font-medium text-ink">{label}</span>
-        <span className="text-[12.5px] text-ink-muted">
+        <span className="text-body font-medium text-ink">{label}</span>
+        <span className="text-label text-ink-muted">
           {format(used)} / {total === null ? 'illimitato' : format(total)}
         </span>
       </div>

@@ -207,7 +207,7 @@ export function AdminBackupPage() {
           </>
         }
       >
-        <p className="text-[13.5px] text-ink-muted">Questa operazione non si può annullare.</p>
+        <p className="text-body text-ink-muted">Questa operazione non si può annullare.</p>
       </Modal>
     </>
   );

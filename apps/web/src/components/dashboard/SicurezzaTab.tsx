@@ -33,7 +33,7 @@ export function SicurezzaTab() {
             ) : (
               <ShieldOff size={20} className="text-ink-subtle" aria-hidden />
             )}
-            <span className="text-[13.5px] font-semibold text-ink">
+            <span className="text-body font-semibold text-ink">
               {totpAttivo ? 'Attiva' : 'Non attiva'}
             </span>
             {totpAttivo && <Badge tone="green">Protetto</Badge>}
@@ -166,7 +166,7 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
         {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
         {recupero ? (
           <div>
-            <ul className="grid grid-cols-2 gap-2 rounded-input border border-line bg-canvas p-4 font-mono text-[14px] font-semibold text-ink">
+            <ul className="grid grid-cols-2 gap-2 rounded-input border border-line bg-canvas p-4 font-mono text-body font-semibold text-ink">
               {recupero.map((c) => (
                 <li key={c}>{c}</li>
               ))}
@@ -195,10 +195,10 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
               dangerouslySetInnerHTML={{ __html: setup.qrSvg }}
             />
             <div className="space-y-3">
-              <p className="text-[12.5px] text-ink-muted">
+              <p className="text-label text-ink-muted">
                 Non riesci a inquadrare? Inserisci questa chiave a mano nell’app:
               </p>
-              <code className="block rounded-input border border-line bg-canvas px-3 py-2 font-mono text-[12.5px] tracking-[0.08em] break-all text-ink">
+              <code className="block rounded-input border border-line bg-canvas px-3 py-2 font-mono text-label tracking-[0.08em] break-all text-ink">
                 {setup.secret}
               </code>
               <Input
@@ -213,7 +213,7 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
             </div>
           </div>
         ) : (
-          <p className="text-[13px] text-ink-muted">Preparazione in corso…</p>
+          <p className="text-body text-ink-muted">Preparazione in corso…</p>
         )}
       </Modal>
     </>

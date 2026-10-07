@@ -75,7 +75,7 @@ export function LineChart({
         return (
           <g key={i}>
             <line x1={PAD.left} y1={gy} x2={W - PAD.right} y2={gy} stroke={grid} strokeWidth="1" />
-            <text x={PAD.left - 8} y={gy + 3} textAnchor="end" fontSize="9" fill={axis}>
+            <text x={PAD.left - 8} y={gy + 3} textAnchor="end" fontSize="10" fill={axis}>
               {value >= 10000
                 ? `${(value / 1000).toFixed(0)}K`
                 : value.toLocaleString('it-IT')}
@@ -111,7 +111,7 @@ export function LineChart({
             x={x(i)}
             y={H - 8}
             textAnchor="middle"
-            fontSize="9"
+            fontSize="10"
             fill={axis}
           >
             {d.label}
@@ -180,7 +180,7 @@ export function DonutChart({
         {title && (
           <li
             className={cn(
-              'mb-1 text-[12px] font-bold',
+              'mb-1 text-label font-bold',
               tone === 'dark' ? 'text-white' : 'text-ink',
             )}
           >
@@ -188,7 +188,7 @@ export function DonutChart({
           </li>
         )}
         {slices.map((s) => (
-          <li key={s.label} className="flex items-center gap-2 text-[11.5px]">
+          <li key={s.label} className="flex items-center gap-2 text-label">
             <span
               className="size-2 shrink-0 rounded-pill"
               style={{ backgroundColor: s.color }}

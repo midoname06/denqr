@@ -118,13 +118,13 @@ function Transazioni({ riepilogo }: { riepilogo: AdminPaymentsSummary | null }) 
           {serie.some((s) => s.value > 0) ? (
             <LineChart data={serie} tone="light" height={220} />
           ) : (
-            <p className="py-10 text-center text-[13px] text-ink-muted">Nessun incasso nel periodo.</p>
+            <p className="py-10 text-center text-body text-ink-muted">Nessun incasso nel periodo.</p>
           )}
         </Card>
 
         <Card padding="md">
           <CardHeader title="Pagamenti" />
-          <ul className="space-y-2.5 text-[13px]">
+          <ul className="space-y-2.5 text-body">
             <li className="flex items-center justify-between">
               <span className="text-ink">Riusciti</span>
               <b className="text-green-500">{formatNumber(riepilogo.riuscite)}</b>
@@ -142,7 +142,7 @@ function Transazioni({ riepilogo }: { riepilogo: AdminPaymentsSummary | null }) 
             </li>
           </ul>
           {riepilogo.rimborsi.ultimi.length > 0 && (
-            <ul className="mt-4 divide-y divide-line border-t border-line text-[12px]">
+            <ul className="mt-4 divide-y divide-line border-t border-line text-label">
               {riepilogo.rimborsi.ultimi.map((r) => (
                 <li key={r.id} className="flex items-center justify-between py-2">
                   <span className="text-ink-muted">{formatDate(r.data)}</span>
@@ -156,7 +156,7 @@ function Transazioni({ riepilogo }: { riepilogo: AdminPaymentsSummary | null }) 
             href="https://dashboard.stripe.com/payments"
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-indigo-500 hover:underline"
+            className="mt-5 inline-flex items-center gap-1.5 text-label font-semibold text-indigo-500 hover:underline"
           >
             Apri i pagamenti su Stripe <ExternalLink size={12} aria-hidden />
           </a>
@@ -169,9 +169,9 @@ function Transazioni({ riepilogo }: { riepilogo: AdminPaymentsSummary | null }) 
 function Numero({ etichetta, valore, nota }: { etichetta: string; valore: string; nota?: string }) {
   return (
     <Card padding="md">
-      <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">{etichetta}</p>
+      <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">{etichetta}</p>
       <p className="mt-1 text-[24px] font-black text-ink">{valore}</p>
-      {nota && <p className="text-[12px] text-ink-muted">{nota}</p>}
+      {nota && <p className="text-label text-ink-muted">{nota}</p>}
     </Card>
   );
 }
@@ -214,8 +214,8 @@ function Fatture() {
       header: 'Fattura',
       render: (f) => (
         <span className="block">
-          <span className="block font-mono text-[12.5px] font-semibold text-ink">{f.numero}</span>
-          <span className="block text-[11.5px] text-ink-muted">{formatDate(f.issuedAt)}</span>
+          <span className="block font-mono text-label font-semibold text-ink">{f.numero}</span>
+          <span className="block text-label text-ink-muted">{formatDate(f.issuedAt)}</span>
         </span>
       ),
     },
@@ -224,8 +224,8 @@ function Fatture() {
       header: 'Cliente',
       render: (f) => (
         <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink">{f.org.name}</span>
-          <span className="block truncate text-[11.5px] text-ink-muted">{f.cliente.email}</span>
+          <span className="block truncate text-body font-semibold text-ink">{f.org.name}</span>
+          <span className="block truncate text-label text-ink-muted">{f.cliente.email}</span>
         </span>
       ),
     },
@@ -235,9 +235,9 @@ function Fatture() {
       align: 'right',
       render: (f) => (
         <span className="block text-right">
-          <span className="block text-[13px] font-semibold text-ink">{euro(f.amountPaid || f.amountDue)}</span>
+          <span className="block text-body font-semibold text-ink">{euro(f.amountPaid || f.amountDue)}</span>
           {f.status !== 'paid' && f.amountDue > 0 && (
-            <span className="block text-[11px] text-ink-muted">dovuti {euro(f.amountDue)}</span>
+            <span className="block text-label text-ink-muted">dovuti {euro(f.amountDue)}</span>
           )}
         </span>
       ),
@@ -257,12 +257,12 @@ function Fatture() {
       render: (f) => (
         <span className="inline-flex gap-3">
           {f.pdfUrl && (
-            <a href={f.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-[12px] font-semibold text-indigo-500 hover:underline">
+            <a href={f.pdfUrl} target="_blank" rel="noopener noreferrer" className="text-label font-semibold text-indigo-500 hover:underline">
               PDF
             </a>
           )}
           {f.hostedInvoiceUrl && (
-            <a href={f.hostedInvoiceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[12px] font-semibold text-indigo-500 hover:underline">
+            <a href={f.hostedInvoiceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label font-semibold text-indigo-500 hover:underline">
               Stripe <ExternalLink size={12} aria-hidden />
             </a>
           )}
@@ -335,15 +335,15 @@ function EventiStripe() {
       key: 'quando',
       header: 'Ricevuto',
       width: '180px',
-      render: (e) => <span className="text-[12.5px] text-ink">{formatDateTime(e.createdAt)}</span>,
+      render: (e) => <span className="text-label text-ink">{formatDateTime(e.createdAt)}</span>,
     },
     {
       key: 'type',
       header: 'Evento',
       render: (e) => (
         <span className="block">
-          <span className="block font-mono text-[12.5px] text-ink">{e.type}</span>
-          <span className="block font-mono text-[11px] text-ink-subtle">{e.id}</span>
+          <span className="block font-mono text-label text-ink">{e.type}</span>
+          <span className="block font-mono text-label text-ink-subtle">{e.id}</span>
         </span>
       ),
     },
@@ -353,7 +353,7 @@ function EventiStripe() {
       render: (e) => (
         <span className="block">
           <Badge tone={e.esito === 'ok' ? 'green' : 'red'}>{e.esito === 'ok' ? 'Elaborato' : 'Errore'}</Badge>
-          {e.errore && <span className="mt-1 block max-w-md text-[11.5px] text-red-500">{e.errore}</span>}
+          {e.errore && <span className="mt-1 block max-w-md text-label text-red-500">{e.errore}</span>}
         </span>
       ),
     },
@@ -378,7 +378,7 @@ function EventiStripe() {
             value={esito}
             onChange={setEsito}
           />
-          <Link href="/admin/monitoraggio" className="text-[12.5px] font-semibold text-indigo-500 hover:underline">
+          <Link href="/admin/monitoraggio" className="text-label font-semibold text-indigo-500 hover:underline">
             Vai al monitoraggio
           </Link>
         </div>

@@ -50,10 +50,10 @@ export function CookieBanner() {
           <Cookie size={18} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 id="cookie-titolo" className="text-[15px] font-extrabold text-ink">
+          <h2 id="cookie-titolo" className="text-body-lg font-extrabold text-ink">
             Cookie su DenQr
           </h2>
-          <p id="cookie-testo" className="mt-1 text-[13px] leading-relaxed text-ink-muted">
+          <p id="cookie-testo" className="mt-1 text-body leading-relaxed text-ink-muted">
             Usiamo cookie tecnici per tenerti connesso e far funzionare il sito. Le statistiche anonime sono spente finché non le attivi tu.{' '}
             <Link href="/privacy#cookie" className="font-semibold text-indigo-500 underline-offset-2 hover:underline">
               Come li usiamo
@@ -71,15 +71,15 @@ export function CookieBanner() {
         <div className="mt-4 space-y-3 rounded-input border border-line bg-canvas p-3.5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[13px] font-bold text-ink">Necessari</p>
-              <p className="text-[12px] text-ink-muted">Sessione, accesso con Google, sicurezza. Senza, il sito non funziona.</p>
+              <p className="text-body font-bold text-ink">Necessari</p>
+              <p className="text-label text-ink-muted">Sessione, accesso con Google, sicurezza. Senza, il sito non funziona.</p>
             </div>
-            <span className="shrink-0 rounded-pill bg-green-50 px-2 py-0.5 text-[11px] font-bold text-green-700">Sempre attivi</span>
+            <span className="shrink-0 rounded-pill bg-green-50 px-2 py-0.5 text-label font-bold text-green-700">Sempre attivi</span>
           </div>
           <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
             <div>
-              <p className="text-[13px] font-bold text-ink">Statistiche</p>
-              <p className="text-[12px] text-ink-muted">Per capire quali pagine vengono usate. Oggi non ne usiamo: la scelta vale per quando le aggiungeremo.</p>
+              <p className="text-body font-bold text-ink">Statistiche</p>
+              <p className="text-label text-ink-muted">Per capire quali pagine vengono usate. Oggi non ne usiamo: la scelta vale per quando le aggiungeremo.</p>
             </div>
             <Toggle tone="indigo" checked={statistiche} onChange={setStatistiche} />
           </div>
@@ -94,7 +94,7 @@ export function CookieBanner() {
           Solo necessari
         </Button>
         {!dettagli && (
-          <button type="button" onClick={() => setDettagli(true)} className="ml-auto text-[12.5px] font-semibold text-ink-muted underline-offset-2 hover:text-ink hover:underline">
+          <button type="button" onClick={() => setDettagli(true)} className="ml-auto text-label font-semibold text-ink-muted underline-offset-2 hover:text-ink hover:underline">
             Personalizza
           </button>
         )}

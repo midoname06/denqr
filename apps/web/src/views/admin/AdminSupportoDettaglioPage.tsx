@@ -125,7 +125,7 @@ export function AdminSupportoDettaglioPage({ id }: { id: string }) {
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Badge tone={stato.tone}>{stato.label}</Badge>
         <Badge tone={priorita.tone}>{priorita.label}</Badge>
-        {ticket.assegnato && <span className="text-[12.5px] text-ink-muted">Assegnato a {ticket.assegnato.name}</span>}
+        {ticket.assegnato && <span className="text-label text-ink-muted">Assegnato a {ticket.assegnato.name}</span>}
       </div>
 
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
@@ -139,7 +139,7 @@ export function AdminSupportoDettaglioPage({ id }: { id: string }) {
                   key={m.id}
                   className={cn('px-5 py-4', m.interno && 'bg-yellow-50', !m.interno && m.daStaff && 'bg-canvas')}
                 >
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[12px]">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-2 text-label">
                     <span className="font-semibold text-ink">
                       {m.daStaff ? (m.autore?.name ?? 'Staff') : ticket.nome}
                     </span>
@@ -152,7 +152,7 @@ export function AdminSupportoDettaglioPage({ id }: { id: string }) {
                     )}
                     <span className="text-ink-subtle">{formatDateTime(m.createdAt)}</span>
                   </div>
-                  <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap text-ink">{m.testo}</p>
+                  <p className="text-body leading-relaxed whitespace-pre-wrap text-ink">{m.testo}</p>
                 </li>
               ))}
             </ul>
@@ -225,20 +225,20 @@ export function AdminSupportoDettaglioPage({ id }: { id: string }) {
 
           <Card padding="md">
             <CardHeader title="Cliente" />
-            <dl className="space-y-2 text-[13px]">
+            <dl className="space-y-2 text-body">
               <div>
-                <dt className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">Nome</dt>
+                <dt className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">Nome</dt>
                 <dd className="text-ink">{ticket.nome}</dd>
               </div>
               <div>
-                <dt className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">Email</dt>
+                <dt className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">Email</dt>
                 <dd className="text-ink">
                   <a href={`mailto:${ticket.email}`} className="hover:underline">{ticket.email}</a>
                 </dd>
               </div>
               {ticket.utente && (
                 <div>
-                  <dt className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">Account</dt>
+                  <dt className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">Account</dt>
                   <dd>
                     <Link href={`/admin/utenti/${ticket.utente.id}`} className="font-semibold text-indigo-500 hover:underline">
                       {ticket.utente.name}
@@ -248,17 +248,17 @@ export function AdminSupportoDettaglioPage({ id }: { id: string }) {
               )}
               {ticket.organization && (
                 <div>
-                  <dt className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">Organizzazione</dt>
+                  <dt className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">Organizzazione</dt>
                   <dd className="text-ink">{ticket.organization.name}</dd>
                 </div>
               )}
               <div>
-                <dt className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">Categoria</dt>
+                <dt className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">Categoria</dt>
                 <dd className="text-ink">{CATEGORIA_TICKET[ticket.categoria] ?? ticket.categoria}</dd>
               </div>
               {ticket.risoltoAt && (
                 <div>
-                  <dt className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">Risolto</dt>
+                  <dt className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">Risolto</dt>
                   <dd className="text-ink">{formatDateTime(ticket.risoltoAt)}</dd>
                 </div>
               )}

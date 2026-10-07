@@ -31,9 +31,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
 
 /* `button-md` del design system: 16px semibold, ~48px di altezza. */
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-9 px-4 text-[13.5px] gap-1.5',
-  md: 'h-11 px-6 text-[15px] gap-2',
-  lg: 'h-13 px-7 text-[16px] gap-2.5',
+  sm: 'h-9 px-4 text-body gap-1.5',
+  md: 'h-11 px-6 text-body-lg gap-2',
+  lg: 'h-13 px-7 text-body-lg gap-2.5',
 };
 
 interface BaseProps {

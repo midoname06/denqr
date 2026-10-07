@@ -247,7 +247,7 @@ export function AdminImpostazioniPage() {
             {integrazioni && (
               <Card padding="md">
                 <CardHeader title="Domini" />
-                <dl className="space-y-2 text-[13px]">
+                <dl className="space-y-2 text-body">
                   <Dominio etichetta="Sito" valore={integrazioni.domini.sito} />
                   <Dominio etichetta="API" valore={integrazioni.domini.api} />
                   <Dominio etichetta="Redirect QR" valore={integrazioni.domini.redirect} />
@@ -257,7 +257,7 @@ export function AdminImpostazioniPage() {
 
             <Card padding="md">
               <CardHeader title="Altre sezioni" />
-              <ul className="space-y-2 text-[13px]">
+              <ul className="space-y-2 text-body">
                 <li>
                   <Link href="/admin/piani" className="font-semibold text-indigo-500 hover:underline">Piani e prezzi</Link>
                   <span className="text-ink-muted"> · limiti e importi di ogni piano</span>
@@ -287,9 +287,9 @@ function Integrazione({ nome, ok, stato, nota }: { nome: string; ok: boolean; st
   return (
     <li className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
       <div className="min-w-0">
-        <p className="text-[13px] font-bold text-ink">{nome}</p>
-        <p className="text-[12.5px] text-ink">{stato}</p>
-        {nota && <p className="text-[11.5px] text-ink-muted">{nota}</p>}
+        <p className="text-body font-bold text-ink">{nome}</p>
+        <p className="text-label text-ink">{stato}</p>
+        {nota && <p className="text-label text-ink-muted">{nota}</p>}
       </div>
       <Badge tone={ok ? 'green' : 'red'}>{ok ? 'Configurato' : 'Da sistemare'}</Badge>
     </li>
@@ -300,7 +300,7 @@ function Dominio({ etichetta, valore }: { etichetta: string; valore: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <dt className="text-ink-muted">{etichetta}</dt>
-      <dd className="truncate font-mono text-[12px] text-ink">{valore}</dd>
+      <dd className="truncate font-mono text-label text-ink">{valore}</dd>
     </div>
   );
 }

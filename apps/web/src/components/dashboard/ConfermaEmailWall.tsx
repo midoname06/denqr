@@ -45,7 +45,7 @@ export function ConfermaEmailWall({
         </div>
 
         <h1 className="mt-4 text-display-card text-ink">Conferma il tuo indirizzo email</h1>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
+        <p className="mt-2 text-body leading-relaxed text-ink-muted">
           Abbiamo inviato un link di conferma a <b className="text-ink">{email}</b>. Aprilo per
           attivare il tuo account: fino ad allora non è possibile creare QR Code o accedere alla
           dashboard.
@@ -90,7 +90,7 @@ export function ConfermaEmailWall({
               window.location.href = '/login';
             });
           }}
-          className="mt-5 text-[12.5px] font-semibold text-ink-muted hover:text-ink hover:underline"
+          className="mt-5 text-label font-semibold text-ink-muted hover:text-ink hover:underline"
         >
           Esci
         </button>

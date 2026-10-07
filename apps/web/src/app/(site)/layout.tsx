@@ -12,7 +12,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-screen flex-col">
       <a
         href="#contenuto"
-        className="sr-only rounded-input bg-yellow-500 px-4 py-2 text-[13px] font-bold text-navy-900 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100"
+        className="sr-only rounded-input bg-yellow-500 px-4 py-2 text-body font-bold text-navy-900 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100"
       >
         Vai al contenuto principale
       </a>

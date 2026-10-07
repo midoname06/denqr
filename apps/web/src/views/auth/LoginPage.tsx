@@ -62,7 +62,7 @@ export function LoginPage() {
 
   if (giaConnesso) {
     return (
-      <Card padding="lg" className="text-center text-[13.5px] text-ink-muted">
+      <Card padding="lg" className="text-center text-body text-ink-muted">
         Sei già connesso, ti stiamo portando alla tua area…
       </Card>
     );
@@ -78,13 +78,13 @@ export function LoginPage() {
       </div>
 
       <div className="lg:mt-7">
-        <p className="text-[11px] font-bold tracking-[0.1em] text-ink-muted uppercase">
+        <p className="text-label font-bold tracking-[0.1em] text-ink-muted uppercase">
           Accesso al tuo account
         </p>
         <h1 className="mt-1.5 text-display-card text-ink">
           Bentornato
         </h1>
-        <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-muted">
+        <p className="mt-1.5 text-body leading-relaxed text-ink-muted">
           Accedi per continuare a gestire i tuoi QR Code.
         </p>
       </div>
@@ -106,7 +106,7 @@ export function LoginPage() {
             router.push(dopoLogin ?? '/dashboard');
           }}
         >
-          <div className="rounded-input border border-line bg-canvas px-4 py-3 text-[13px] text-ink-muted">
+          <div className="rounded-input border border-line bg-canvas px-4 py-3 text-body text-ink-muted">
             <p className="font-semibold text-ink">Verifica in due passaggi</p>
             Inserisci il codice a 6 cifre dell’app di autenticazione, oppure uno dei codici di recupero.
           </div>
@@ -120,7 +120,7 @@ export function LoginPage() {
             value={codice}
             onChange={(e) => setCodice(e.target.value)}
             iconLeft={<Lock size={17} />}
-            className="h-12 text-center text-[18px] font-bold tracking-[0.3em] placeholder:text-[14.5px] placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-muted"
+            className="h-12 text-center text-[18px] font-bold tracking-[0.3em] placeholder:text-body placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-muted"
           />
           {error && <Alert tone="error">{error}</Alert>}
           <Button
@@ -130,7 +130,7 @@ export function LoginPage() {
             fullWidth
             loading={loading}
             uppercase={false}
-            className="mt-1 h-12 text-[15px] font-bold"
+            className="mt-1 h-12 text-body-lg font-bold"
             iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
           >
             Conferma
@@ -142,7 +142,7 @@ export function LoginPage() {
               setCodice('');
               setError(null);
             }}
-            className="w-full text-center text-[13px] font-semibold text-ink-muted hover:text-ink"
+            className="w-full text-center text-body font-semibold text-ink-muted hover:text-ink"
           >
             Torna indietro
           </button>
@@ -170,7 +170,7 @@ export function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           iconLeft={<Mail size={17} />}
-          className="h-12 text-[14.5px] placeholder:text-ink-muted"
+          className="h-12 text-body placeholder:text-ink-muted"
         />
         <Input
           type={mostraPassword ? 'text' : 'password'}
@@ -192,14 +192,14 @@ export function LoginPage() {
               {mostraPassword ? <EyeOff size={17} /> : <Eye size={17} />}
             </button>
           }
-          className="h-12 text-[14.5px] placeholder:text-ink-muted"
+          className="h-12 text-body placeholder:text-ink-muted"
         />
 
         <div className="flex items-center justify-between gap-4 pt-0.5">
           <Checkbox checked={remember} onChange={setRemember} label="Ricordami" tone="yellow" />
           <Link
             href="/password-dimenticata"
-            className="text-[13px] font-semibold text-yellow-600 underline-offset-2 hover:underline"
+            className="text-body font-semibold text-yellow-600 underline-offset-2 hover:underline"
           >
             Password dimenticata?
           </Link>
@@ -214,7 +214,7 @@ export function LoginPage() {
           fullWidth
           loading={loading}
           uppercase={false}
-          className="mt-1 h-12 text-[15px] font-bold"
+          className="mt-1 h-12 text-body-lg font-bold"
           iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
         >
           Accedi
@@ -226,14 +226,14 @@ export function LoginPage() {
       <>
       <div className="my-5 flex items-center gap-3">
         <span className="h-px flex-1 bg-line" aria-hidden />
-        <span className="text-[12.5px] text-ink-muted">oppure</span>
+        <span className="text-label text-ink-muted">oppure</span>
         <span className="h-px flex-1 bg-line" aria-hidden />
       </div>
 
       <GoogleButton next={dopoLogin} />
 
       {/* Sotto `lg` il link "Registrati" in alto è nascosto: sta qui. */}
-      <p className="mt-6 text-center text-[13.5px] text-ink-muted lg:hidden">
+      <p className="mt-6 text-center text-body text-ink-muted lg:hidden">
         Non hai ancora un account?{' '}
         <Link
           href={conRitorno('/registrati', dopoLogin)}

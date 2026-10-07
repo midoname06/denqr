@@ -151,7 +151,7 @@ function CheckoutInner() {
             <Logo tone="dark" />
             <Link
               href="/prezzi"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-white/70 transition-colors hover:text-yellow-500"
+              className="inline-flex items-center gap-1.5 text-body font-semibold text-white/70 transition-colors hover:text-yellow-500"
             >
               <ArrowLeft size={14} aria-hidden />
               Cambia piano
@@ -160,26 +160,26 @@ function CheckoutInner() {
 
           {plan ? (
             <>
-              <p className="mt-10 text-[13px] font-bold tracking-[0.08em] text-yellow-500 uppercase">
+              <p className="mt-10 text-body font-bold tracking-[0.08em] text-yellow-500 uppercase">
                 Abbonamento
               </p>
               <h1 className="mt-2 text-display-app">
                 DenQr {plan.name}
               </h1>
               {PER_CHI[plan.code] && (
-                <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/70">
+                <p className="mt-3 max-w-md text-body-lg leading-relaxed text-white/70">
                   {PER_CHI[plan.code]}
                 </p>
               )}
 
               <div className="mt-8 flex items-end gap-2">
                 <span className="text-[48px] leading-none font-black">€{euro(prezzo)}</span>
-                <span className="pb-1.5 text-[15px] text-white/70">
+                <span className="pb-1.5 text-body-lg text-white/70">
                   {intervallo === 'year' ? 'all’anno' : 'al mese'}
                 </span>
               </div>
               {intervallo === 'year' && (
-                <p className="mt-2 text-[13px] text-white/60">
+                <p className="mt-2 text-body text-white/60">
                   Equivale a €{euro(Math.round(plan.priceYearly / 12))} al mese · risparmi €{euro(risparmio)}
                 </p>
               )}
@@ -202,12 +202,12 @@ function CheckoutInner() {
                     aria-checked={intervallo === val}
                     onClick={() => setIntervallo(val)}
                     className={cn(
-                      'rounded-pill px-4 py-1.5 text-[13px] font-bold transition-colors',
+                      'rounded-pill px-4 py-1.5 text-body font-bold transition-colors',
                       intervallo === val ? 'bg-yellow-500 text-navy-900' : 'text-white/70 hover:text-white',
                     )}
                   >
                     {label}
-                    {val === 'year' && <span className="ml-1.5 text-[11px] font-semibold">−2 mesi</span>}
+                    {val === 'year' && <span className="ml-1.5 text-label font-semibold">−2 mesi</span>}
                   </button>
                 ))}
               </div>
@@ -216,7 +216,7 @@ function CheckoutInner() {
                 {(PUNTI[plan.code] ?? []).map((punto, i) => {
                   const intro = i === 0 && punto.endsWith(':');
                   return (
-                    <li key={punto} className="flex items-start gap-3 text-[14.5px] leading-snug">
+                    <li key={punto} className="flex items-start gap-3 text-body leading-snug">
                       {intro ? (
                         <span className="w-[18px]" aria-hidden />
                       ) : (
@@ -230,7 +230,7 @@ function CheckoutInner() {
                 })}
               </ul>
 
-              <p className="mt-10 text-[12.5px] leading-relaxed text-white/50">
+              <p className="mt-10 text-label leading-relaxed text-white/50">
                 Rinnovo automatico ogni {intervallo === 'year' ? 'anno' : 'mese'}. Disdici quando vuoi
                 dalla sezione Fatturazione: il piano resta attivo fino alla fine del periodo pagato.
               </p>
@@ -249,7 +249,7 @@ function CheckoutInner() {
         <section className="px-6 py-8 sm:px-10 lg:py-12">
           <div className="mx-auto max-w-md">
             <h2 className="text-display-card text-ink">Dati di pagamento</h2>
-            <p className="mt-1 text-[13.5px] text-ink-muted">
+            <p className="mt-1 text-body text-ink-muted">
               Il pagamento è gestito da Stripe: i dati della carta non passano mai dai nostri server.
             </p>
 
@@ -261,8 +261,8 @@ function CheckoutInner() {
 
             {me && (
               <div className="mt-6">
-                <p className="text-[12.5px] font-semibold text-ink">Account</p>
-                <div className="mt-1.5 rounded-input border border-line bg-surface px-3.5 py-2.5 text-[14px] text-ink-muted">
+                <p className="text-label font-semibold text-ink">Account</p>
+                <div className="mt-1.5 rounded-input border border-line bg-surface px-3.5 py-2.5 text-body text-ink-muted">
                   {me.user.email}
                 </div>
               </div>
@@ -270,9 +270,9 @@ function CheckoutInner() {
 
             {!error && plan && (
               <div className="mt-5">
-                <p className="text-[12.5px] font-semibold text-ink">Codice sconto</p>
+                <p className="text-label font-semibold text-ink">Codice sconto</p>
                 {intent?.sconto ? (
-                  <div className="mt-1.5 flex items-center justify-between gap-3 rounded-input border border-green-500/40 bg-green-100 px-3.5 py-2.5 text-[13.5px]">
+                  <div className="mt-1.5 flex items-center justify-between gap-3 rounded-input border border-green-500/40 bg-green-100 px-3.5 py-2.5 text-body">
                     <span className="flex items-center gap-2 font-semibold text-green-600">
                       <Tag size={15} aria-hidden />
                       {intent.sconto.codice} · {intent.sconto.descrizione} di sconto
@@ -304,7 +304,7 @@ function CheckoutInner() {
                       placeholder="Hai un codice?"
                       spellCheck={false}
                       autoCapitalize="characters"
-                      className="h-11 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3.5 text-[14px] font-semibold tracking-[0.06em] text-ink uppercase outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-subtle placeholder:normal-case focus:border-navy-900"
+                      className="h-11 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3.5 text-body font-semibold tracking-[0.06em] text-ink uppercase outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-subtle placeholder:normal-case focus:border-navy-900"
                     />
                     <Button
                       type="submit"
@@ -318,7 +318,7 @@ function CheckoutInner() {
                     </Button>
                   </form>
                 )}
-                {erroreCoupon && <p className="mt-1.5 text-[12.5px] text-red-500">{erroreCoupon}</p>}
+                {erroreCoupon && <p className="mt-1.5 text-label text-red-500">{erroreCoupon}</p>}
               </div>
             )}
 
@@ -426,7 +426,7 @@ function FormPagamento({ plan, intent }: { plan: ApiPlan; intent: SubscriptionIn
         </Alert>
       )}
 
-      <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-[14px]">
+      <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-body">
         <span className="font-semibold text-ink">Totale oggi</span>
         <span className="text-[18px] font-extrabold text-ink">{importo}</span>
       </div>
@@ -443,11 +443,11 @@ function FormPagamento({ plan, intent }: { plan: ApiPlan; intent: SubscriptionIn
         Paga {importo} e attiva {plan.name}
       </Button>
 
-      <p className="mt-3 flex items-center justify-center gap-1.5 text-[12px] text-ink-subtle">
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-label text-ink-subtle">
         <ShieldCheck size={13} aria-hidden />
         Pagamento sicuro con crittografia SSL · Stripe
       </p>
-      <p className="mt-4 text-center text-[11.5px] leading-relaxed text-ink-subtle">
+      <p className="mt-4 text-center text-label leading-relaxed text-ink-subtle">
         Confermando accetti i{' '}
         <Link href="/termini" className="underline hover:text-ink">
           Termini di servizio

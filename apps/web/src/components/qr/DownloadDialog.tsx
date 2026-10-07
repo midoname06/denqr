@@ -86,12 +86,12 @@ export function DownloadDialog({
         {/* ------------------------------------------------- opzioni -- */}
         <div className="p-6 sm:p-7">
           <h2 className="text-display-card text-ink">Scarica il QR Code</h2>
-          <p className="mt-1 text-[13px] text-ink-muted">
+          <p className="mt-1 text-body text-ink-muted">
             Scegli formato e dimensione: l’anteprima è già il file che ottieni.
           </p>
 
           {/* formato */}
-          <p className="mt-6 text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">Formato</p>
+          <p className="mt-6 text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Formato</p>
           <div role="radiogroup" aria-label="Formato del file" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {FORMATI.map((f) => {
               const ok = disponibile(f.id);
@@ -119,12 +119,12 @@ export function DownloadDialog({
                   )}
                 >
                   <span className="flex items-center justify-between">
-                    <span className={cn('text-[14px] font-extrabold', attivo ? 'text-indigo-500' : ok ? 'text-ink' : 'text-ink-muted')}>
+                    <span className={cn('text-body font-extrabold', attivo ? 'text-indigo-500' : ok ? 'text-ink' : 'text-ink-muted')}>
                       {f.nome}
                     </span>
                     {!ok && <Lock size={13} className="text-ink-subtle" aria-hidden />}
                   </span>
-                  <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-muted">
+                  <span className="mt-0.5 block text-label leading-snug text-ink-muted">
                     {f.id === 'eps' ? 'In arrivo' : f.descrizione}
                   </span>
                 </button>
@@ -134,16 +134,16 @@ export function DownloadDialog({
 
           {/* dimensione */}
           <div className="mt-6 flex items-baseline justify-between">
-            <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">Dimensione</p>
+            <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Dimensione</p>
             {!vettoriale && (
-              <p className="text-[12.5px] text-ink-muted">
+              <p className="text-label text-ink-muted">
                 <span className="font-bold text-ink">{px} × {px} px</span> · in stampa ≈ {cmAStampa(px)} cm
               </p>
             )}
           </div>
 
           {vettoriale ? (
-            <p className="mt-2 rounded-input bg-canvas px-3.5 py-3 text-[12.5px] leading-relaxed text-ink-muted">
+            <p className="mt-2 rounded-input bg-canvas px-3.5 py-3 text-label leading-relaxed text-ink-muted">
               Il formato {formato.toUpperCase()} è vettoriale: non ha una dimensione fissa e resta
               nitido a qualsiasi grandezza, dal biglietto da visita all’insegna.
             </p>
@@ -167,12 +167,12 @@ export function DownloadDialog({
                       type="button"
                       onClick={() => setTaglia(i)}
                       className={cn(
-                        'w-full py-1 text-[11.5px] leading-tight transition-colors',
+                        'w-full py-1 text-label leading-tight transition-colors',
                         i === taglia ? 'font-extrabold text-indigo-500' : 'text-ink-muted hover:text-ink',
                       )}
                     >
                       {t.px >= 4096 ? '4K' : `${t.px}px`}
-                      <span className="mt-0.5 hidden text-[10.5px] font-normal text-ink-subtle sm:block">{t.uso}</span>
+                      <span className="mt-0.5 hidden text-caption font-normal text-ink-subtle sm:block">{t.uso}</span>
                     </button>
                   </li>
                 ))}
@@ -180,7 +180,7 @@ export function DownloadDialog({
             </div>
           )}
 
-          <p className="mt-5 flex items-start gap-2 text-[12px] leading-snug text-ink-subtle">
+          <p className="mt-5 flex items-start gap-2 text-label leading-snug text-ink-subtle">
             <Printer size={13} className="mt-0.5 shrink-0" aria-hidden />
             Per la stampa scegli SVG o PDF, oppure PNG da 1024 px in su. Lascia sempre un bordo
             bianco attorno al codice.
@@ -204,7 +204,7 @@ export function DownloadDialog({
         {/* ------------------------------------------------ anteprima -- */}
         <div className="order-first flex flex-col items-center justify-center gap-3 border-b border-line bg-canvas p-6 sm:order-none sm:border-b-0 sm:border-l">
           <QrPreview payload={contenuto ?? nome} design={design} size={148} />
-          <p className="max-w-full truncate rounded-pill bg-white px-3 py-1 text-[11.5px] font-semibold text-ink-muted ring-1 ring-line">
+          <p className="max-w-full truncate rounded-pill bg-white px-3 py-1 text-label font-semibold text-ink-muted ring-1 ring-line">
             {fileName}
           </p>
         </div>

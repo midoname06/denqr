@@ -46,7 +46,7 @@ export function Accordion({
               onClick={() => setOpen(isOpen ? null : i)}
               className="flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left"
             >
-              <span className="text-[13px] font-medium text-ink">
+              <span className="text-body font-medium text-ink">
                 {item.question}
               </span>
               <ChevronDown
@@ -59,7 +59,7 @@ export function Accordion({
               />
             </button>
             {isOpen && (
-              <div className="animate-fade-up border-t border-line px-4 py-3.5 text-[13px] leading-relaxed text-ink-muted">
+              <div className="animate-fade-up border-t border-line px-4 py-3.5 text-body leading-relaxed text-ink-muted">
                 {item.answer}
               </div>
             )}

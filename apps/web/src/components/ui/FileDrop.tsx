@@ -71,7 +71,7 @@ export function FileDrop({
       />
 
       {value ? (
-        <div className="flex items-center gap-2 text-[13px] font-medium text-ink">
+        <div className="flex items-center gap-2 text-body font-medium text-ink">
           <span className="max-w-56 truncate">{value}</span>
           <button
             type="button"
@@ -100,12 +100,12 @@ export function FileDrop({
           <p
             className={cn(
               'font-semibold text-ink',
-              compact ? 'text-[13px]' : 'text-[15px]',
+              compact ? 'text-body' : 'text-body-lg',
             )}
           >
             {title}
           </p>
-          {!compact && <p className="text-[12px] text-ink-subtle">oppure</p>}
+          {!compact && <p className="text-label text-ink-subtle">oppure</p>}
           <Button
             size="sm"
             variant="primary"
@@ -113,7 +113,7 @@ export function FileDrop({
           >
             {buttonLabel}
           </Button>
-          {hint && <p className="text-[12px] text-ink-subtle">{hint}</p>}
+          {hint && <p className="text-label text-ink-subtle">{hint}</p>}
         </>
       )}
     </div>

@@ -74,8 +74,8 @@ export function AdminAbbonamentiPage() {
       header: 'Cliente',
       render: (s) => (
         <Link href={`/admin/utenti/${s.proprietario.id}`} className="block min-w-0 hover:text-indigo-500">
-          <span className="block truncate text-[13px] font-semibold text-ink">{s.org.name}</span>
-          <span className="block truncate text-[11.5px] text-ink-muted">{s.proprietario.email}</span>
+          <span className="block truncate text-body font-semibold text-ink">{s.org.name}</span>
+          <span className="block truncate text-label text-ink-muted">{s.proprietario.email}</span>
         </Link>
       ),
     },
@@ -85,7 +85,7 @@ export function AdminAbbonamentiPage() {
       render: (s) => (
         <span className="block">
           <Badge tone={s.piano.priceMonthly > 0 ? 'yellow' : 'neutral'}>{s.piano.name}</Badge>
-          <span className="mt-1 block text-[11.5px] text-ink-muted">
+          <span className="mt-1 block text-label text-ink-muted">
             {s.interval === 'year' ? 'annuale' : 'mensile'}
             {s.mrr > 0 && ` · ${euro(s.mrr)}/mese`}
           </span>
@@ -101,10 +101,10 @@ export function AdminAbbonamentiPage() {
           <span className="block">
             <Badge tone={b.tone}>{b.label}</Badge>
             {s.cancelAtPeriodEnd && (
-              <span className="mt-1 block text-[11px] text-red-500">disdetto a fine periodo</span>
+              <span className="mt-1 block text-label text-red-500">disdetto a fine periodo</span>
             )}
             {s.fattureInsolute > 0 && (
-              <span className="mt-1 block text-[11px] text-red-500">
+              <span className="mt-1 block text-label text-red-500">
                 {s.fattureInsolute} {s.fattureInsolute === 1 ? 'fattura insoluta' : 'fatture insolute'}
               </span>
             )}
@@ -116,13 +116,13 @@ export function AdminAbbonamentiPage() {
       key: 'rinnovo',
       header: 'Rinnovo',
       render: (s) => (
-        <span className="text-[13px] text-ink">{s.currentPeriodEnd ? formatDate(s.currentPeriodEnd) : '—'}</span>
+        <span className="text-body text-ink">{s.currentPeriodEnd ? formatDate(s.currentPeriodEnd) : '—'}</span>
       ),
     },
     {
       key: 'aggiornato',
       header: 'Aggiornato',
-      render: (s) => <span className="text-[12px] text-ink-muted">{formatDateTime(s.updatedAt)}</span>,
+      render: (s) => <span className="text-label text-ink-muted">{formatDateTime(s.updatedAt)}</span>,
     },
     {
       key: 'stripe',
@@ -134,7 +134,7 @@ export function AdminAbbonamentiPage() {
             href={`https://dashboard.stripe.com/customers/${s.stripeCustomerId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[12px] font-semibold text-indigo-500 hover:underline"
+            className="inline-flex items-center gap-1 text-label font-semibold text-indigo-500 hover:underline"
           >
             Stripe <ExternalLink size={12} aria-hidden />
           </a>
@@ -170,18 +170,18 @@ export function AdminAbbonamentiPage() {
           <>
             {contatori.perPiano.map((p) => (
               <Card key={p.code} padding="md">
-                <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">Piano {p.name}</p>
+                <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Piano {p.name}</p>
                 <p className="mt-1 text-[24px] font-black text-ink">{formatNumber(p.attivi)}</p>
-                <p className="text-[12px] text-ink-muted">clienti attivi</p>
+                <p className="text-label text-ink-muted">clienti attivi</p>
               </Card>
             ))}
             <Card padding="md">
-              <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">Ultimi 30 giorni</p>
+              <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Ultimi 30 giorni</p>
               <p className="mt-1 text-[24px] font-black text-ink">
                 +{formatNumber(contatori.nuovi30)}
-                <span className="ml-2 text-[14px] font-semibold text-red-500">−{formatNumber(contatori.cancellati30)}</span>
+                <span className="ml-2 text-body font-semibold text-red-500">−{formatNumber(contatori.cancellati30)}</span>
               </p>
-              <p className="text-[12px] text-ink-muted">nuovi abbonamenti · cancellazioni</p>
+              <p className="text-label text-ink-muted">nuovi abbonamenti · cancellazioni</p>
             </Card>
           </>
         ) : (

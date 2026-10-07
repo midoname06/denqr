@@ -19,11 +19,11 @@ export function PasswordDimenticataPage() {
       <Card padding="lg" className="text-center">
         <MailCheck size={40} className="mx-auto text-indigo-500" strokeWidth={2} />
         <h1 className="mt-4 text-display-card text-ink">Controlla la tua email</h1>
-        <p className="mt-2 text-[13.5px] text-ink-muted">
+        <p className="mt-2 text-body text-ink-muted">
           Se esiste un account con l’indirizzo <strong>{email}</strong>, ti abbiamo inviato un
           link per reimpostare la password.
         </p>
-        <p className="mt-6 text-[13px] text-ink-muted">
+        <p className="mt-6 text-body text-ink-muted">
           <Link href="/login" className="font-semibold text-indigo-500 hover:underline">
             Torna al login
           </Link>
@@ -35,7 +35,7 @@ export function PasswordDimenticataPage() {
   return (
     <Card padding="lg">
       <h1 className="text-display-card text-ink">Password dimenticata</h1>
-      <p className="mt-2 text-[13.5px] text-ink-muted">
+      <p className="mt-2 text-body text-ink-muted">
         Inserisci la tua email: ti mandiamo un link per crearne una nuova.
       </p>
 
@@ -71,7 +71,7 @@ export function PasswordDimenticataPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-ink-muted">
+      <p className="mt-6 text-center text-body text-ink-muted">
         <Link href="/login" className="font-semibold text-indigo-500 hover:underline">
           Torna al login
         </Link>

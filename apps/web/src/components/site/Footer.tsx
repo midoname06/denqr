@@ -85,7 +85,7 @@ export function Footer() {
         <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,0.8fr)_1.3fr]">
           <div>
             <Logo />
-            <p className="mt-4 max-w-64 text-[13px] leading-relaxed text-white/70">
+            <p className="mt-4 max-w-64 text-body leading-relaxed text-white/70">
               La soluzione completa per creare, personalizzare e monitorare i
               tuoi QR Code.
             </p>
@@ -106,7 +106,7 @@ export function Footer() {
 
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="mb-4 text-[12px] font-bold tracking-[0.08em] uppercase">
+              <h2 className="mb-4 text-label font-bold tracking-[0.08em] uppercase">
                 {col.title}
               </h2>
               <ul className="space-y-2.5">
@@ -116,14 +116,14 @@ export function Footer() {
                       <button
                         type="button"
                         onClick={apriPreferenzeCookie}
-                        className="text-[13px] text-white/70 transition-colors hover:text-yellow-500"
+                        className="text-body text-white/70 transition-colors hover:text-yellow-500"
                       >
                         {l.label}
                       </button>
                     ) : (
                       <Link
                         href={l.to}
-                        className="text-[13px] text-white/70 transition-colors hover:text-yellow-500"
+                        className="text-body text-white/70 transition-colors hover:text-yellow-500"
                       >
                         {l.label}
                       </Link>
@@ -135,8 +135,8 @@ export function Footer() {
           ))}
 
           <div>
-            <h2 className="mb-2 text-[14px] font-bold">Newsletter</h2>
-            <p className="mb-4 text-[13px] text-white/70">
+            <h2 className="mb-2 text-body font-bold">Newsletter</h2>
+            <p className="mb-4 text-body text-white/70">
               Ricevi aggiornamenti e novità
             </p>
             <form onSubmit={iscrivi} className="flex">
@@ -150,7 +150,7 @@ export function Footer() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="La tua email"
-                className="h-11 min-w-0 flex-1 rounded-l-input bg-white px-3.5 text-[13px] text-ink placeholder:text-ink-subtle focus:outline-none"
+                className="h-11 min-w-0 flex-1 rounded-l-input bg-white px-3.5 text-body text-ink placeholder:text-ink-subtle focus:outline-none"
               />
               {/* Trappola per i bot: nascosta e fuori dal giro dei Tab. */}
               <input
@@ -178,7 +178,7 @@ export function Footer() {
             <p
               role="status"
               className={cn(
-                'mt-2 text-[12px] transition-opacity',
+                'mt-2 text-label transition-opacity',
                 errore ? 'text-red-400' : 'text-green-500',
                 sent || errore ? 'opacity-100' : 'opacity-0',
               )}
@@ -190,7 +190,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-6">
-        <p className="container-site text-center text-[12.5px] text-white/60">
+        <p className="container-site text-center text-label text-white/60">
           © {new Date().getFullYear()} DenQr. Tutti i diritti riservati.
         </p>
       </div>

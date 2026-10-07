@@ -91,7 +91,7 @@ export function QrTypeMenu() {
               <li key={tipo.id} className="min-w-[104px] flex-1">
                 <Link href={`/genera/${tipo.slug}`} className={voce}>
                   <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
-                  <span className="text-[12px] leading-tight font-semibold text-ink">
+                  <span className="text-label leading-tight font-semibold text-ink">
                     {label}
                   </span>
                 </Link>
@@ -116,7 +116,7 @@ export function QrTypeMenu() {
                 ) : (
                   <IconaTipo slug="altro" fallback={Plus} color="#0E0F0C" />
                 )}
-                <span className="text-[12px] leading-tight font-semibold text-ink">
+                <span className="text-label leading-tight font-semibold text-ink">
                   {aperto ? 'Chiudi' : 'E molto altro'}
                 </span>
               </button>
@@ -139,7 +139,7 @@ export function QrTypeMenu() {
                   <li key={tipo.id}>
                     <Link href={`/genera/${tipo.slug}`} className={voce}>
                       <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
-                      <span className="text-[12px] leading-tight font-semibold text-ink">
+                      <span className="text-label leading-tight font-semibold text-ink">
                         {tipo.name}
                       </span>
                     </Link>
@@ -149,7 +149,7 @@ export function QrTypeMenu() {
               <div className="mt-3 flex justify-center">
                 <Link
                   href="/genera"
-                  className="inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-canvas"
+                  className="inline-flex items-center gap-1.5 rounded-pill px-4 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas"
                 >
                   Vedi tutti i tipi di QR Code
                   <ArrowRight size={14} strokeWidth={2.4} aria-hidden />
@@ -189,10 +189,10 @@ export function StatsBand() {
                   <span className="block font-display-wise text-[64px] leading-[0.85] text-yellow-500 lg:text-[88px]">
                     {value}
                   </span>
-                  <span className="mt-3 block text-[15px] font-semibold text-white">
+                  <span className="mt-3 block text-body-lg font-semibold text-white">
                     {s.label}
                   </span>
-                  <span className="mt-0.5 block text-[13.5px] text-white/65">{s.hint}</span>
+                  <span className="mt-0.5 block text-body text-white/65">{s.hint}</span>
                 </li>
               );
             })}
@@ -216,7 +216,7 @@ export function SocialProof() {
   return (
     <section className="py-12">
       <div className="container-site">
-        <p className="text-center text-[12px] font-bold tracking-[0.08em] text-ink-subtle uppercase">
+        <p className="text-center text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">
           Scelto da aziende e professionisti
         </p>
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
@@ -273,10 +273,10 @@ export function SolutionsSection() {
                 >
                   <u.icon size={19} strokeWidth={1.9} />
                 </span>
-                <span className="mt-1.5 block text-[11.5px] leading-tight font-bold text-ink">
+                <span className="mt-1.5 block text-label leading-tight font-bold text-ink">
                   {u.label}
                 </span>
-                <span className="hidden text-[10.5px] leading-tight text-ink-muted sm:block">
+                <span className="hidden text-caption leading-tight text-ink-muted sm:block">
                   {u.hint}
                 </span>
               </li>
@@ -285,7 +285,7 @@ export function SolutionsSection() {
 
           <ul className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
             {HOME_SOLUTIONS.bullets.map((b) => (
-              <li key={b} className="flex items-start gap-3 text-[14px] text-ink">
+              <li key={b} className="flex items-start gap-3 text-body text-ink">
                 <span
                   className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-pill bg-green-100 text-green-600"
                   aria-hidden
@@ -308,7 +308,7 @@ export function SolutionsSection() {
             </ButtonLink>
             <Link
               href={HOME_SOLUTIONS.ctaSecondary.to}
-              className="flex items-center gap-2.5 text-[13.5px] font-bold text-ink transition-colors hover:text-yellow-600"
+              className="flex items-center gap-2.5 text-body font-bold text-ink transition-colors hover:text-yellow-600"
             >
               <span
                 className="flex size-8 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600"
@@ -354,10 +354,10 @@ export function SolutionsSection() {
               <BarChart3 size={15} strokeWidth={2.2} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[12px] leading-tight font-bold text-ink">
+              <span className="block text-label leading-tight font-bold text-ink">
                 Più interazioni
               </span>
-              <span className="block text-[11px] leading-snug text-ink-muted">
+              <span className="block text-label leading-snug text-ink-muted">
                 Ogni scansione registrata in tempo reale
               </span>
             </span>
@@ -371,10 +371,10 @@ export function SolutionsSection() {
               <Palette size={15} strokeWidth={2.2} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[12px] leading-tight font-bold text-ink">
+              <span className="block text-label leading-tight font-bold text-ink">
                 Personalizza
               </span>
-              <span className="block text-[11px] leading-snug text-ink-muted">
+              <span className="block text-label leading-snug text-ink-muted">
                 Colori, logo e stile del brand
               </span>
             </span>
@@ -462,7 +462,7 @@ export function StepsSection() {
                       )}
                     >
                       <span className="overflow-hidden">
-                        <span className="mt-4 block pl-14 text-[15px] leading-relaxed whitespace-pre-line text-ink-muted">
+                        <span className="mt-4 block pl-14 text-body-lg leading-relaxed whitespace-pre-line text-ink-muted">
                           {step.description}
                         </span>
                       </span>
@@ -524,7 +524,7 @@ export function AnalyticsSection() {
                 <span className="size-2.5 rounded-pill bg-yellow-500/80" />
                 <span className="size-2.5 rounded-pill bg-green-500/70" />
               </div>
-              <span className="rounded-pill bg-canvas px-2.5 py-1 text-[10.5px] font-semibold text-ink-subtle">
+              <span className="rounded-pill bg-canvas px-2.5 py-1 text-caption font-semibold text-ink-subtle">
                 {HOME_ANALYTICS.demoNote}
               </span>
             </div>
@@ -533,12 +533,12 @@ export function AnalyticsSection() {
               <ul className="grid grid-cols-3 gap-3">
                 {DASHBOARD_TOTALS.map((t) => (
                   <li key={t.label} className="rounded-card border border-line bg-canvas p-3">
-                    <p className="text-[11px] text-ink-muted">{t.label}</p>
+                    <p className="text-label text-ink-muted">{t.label}</p>
                     <p className="mt-1 flex items-baseline gap-1.5">
                       <span className="text-[18px] font-extrabold text-ink">
                         {formatNumber(t.value)}
                       </span>
-                      <span className="text-[11px] font-semibold text-green-600">
+                      <span className="text-label font-semibold text-green-600">
                         {formatDelta(t.delta)}
                       </span>
                     </p>
@@ -547,7 +547,7 @@ export function AnalyticsSection() {
               </ul>
 
               <div className="rounded-card border border-line p-4">
-                <p className="mb-2 text-[12px] font-bold text-ink">Andamento scansioni</p>
+                <p className="mb-2 text-label font-bold text-ink">Andamento scansioni</p>
                 <LineChart data={SCANS_30D} tone="light" height={150} />
               </div>
 
@@ -556,11 +556,11 @@ export function AnalyticsSection() {
                   <DonutChart slices={DEVICES} tone="light" title="Dispositivi" size={92} />
                 </div>
                 <div className="rounded-card border border-line p-4">
-                  <p className="mb-2.5 text-[12px] font-bold text-ink">Paesi</p>
+                  <p className="mb-2.5 text-label font-bold text-ink">Paesi</p>
                   <ul className="space-y-2">
                     {TOP_COUNTRIES.slice(0, 4).map((c) => (
                       <li key={c.country} className="flex items-center gap-2.5">
-                        <span className="w-16 shrink-0 truncate text-[11.5px] text-ink-muted">
+                        <span className="w-16 shrink-0 truncate text-label text-ink-muted">
                           {c.country}
                         </span>
                         <span className="h-1.5 flex-1 overflow-hidden rounded-pill bg-line">
@@ -569,7 +569,7 @@ export function AnalyticsSection() {
                             style={{ width: `${c.share}%` }}
                           />
                         </span>
-                        <span className="w-7 shrink-0 text-right text-[11px] font-semibold text-ink">
+                        <span className="w-7 shrink-0 text-right text-label font-semibold text-ink">
                           {c.share}%
                         </span>
                       </li>
@@ -593,7 +593,7 @@ export function AnalyticsSection() {
 
           <ul className="mt-6 space-y-3">
             {HOME_ANALYTICS.features.map((f) => (
-              <li key={f} className="flex items-start gap-3 text-[14px] text-ink">
+              <li key={f} className="flex items-start gap-3 text-body text-ink">
                 <span
                   className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-pill bg-indigo-100 text-indigo-500"
                   aria-hidden
@@ -647,13 +647,13 @@ export function FeatureCards() {
                 <h3 className="mt-6 font-display-wise text-[32px] leading-[0.9] uppercase [overflow-wrap:anywhere] sm:text-[38px]">
                   {f.title}
                 </h3>
-                <p className={cn('mt-4 flex-1 text-[15px] leading-relaxed', tono.body)}>
+                <p className={cn('mt-4 flex-1 text-body-lg leading-relaxed', tono.body)}>
                   {f.description}
                 </p>
                 <Link
                   href={f.link.to}
                   className={cn(
-                    'mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold underline-offset-4 hover:underline',
+                    'mt-6 inline-flex items-center gap-1.5 text-body-lg font-semibold underline-offset-4 hover:underline',
                     tono.link,
                   )}
                 >
@@ -699,10 +699,10 @@ export function AllTypesSection() {
             <Grid2x2 size={15} strokeWidth={2.2} />
           </span>
           <span className="text-left">
-            <span className="block text-[12.5px] leading-tight font-extrabold text-ink">
+            <span className="block text-label leading-tight font-extrabold text-ink">
               {QR_TYPES_ATTIVI.length} soluzioni
             </span>
-            <span className="block text-[11px] leading-tight text-ink-muted">
+            <span className="block text-label leading-tight text-ink-muted">
               {HOME_ALL_TYPES.miniCardLabel}
             </span>
           </span>
@@ -834,7 +834,7 @@ export function FinalCta() {
                 {HOME_FINAL_CTA.bullets.map((b) => (
                   <li
                     key={b.label}
-                    className="flex items-center gap-2 text-[12.5px] text-white/70"
+                    className="flex items-center gap-2 text-label text-white/70"
                   >
                     <b.icon size={14} className="text-yellow-500" strokeWidth={2.2} aria-hidden />
                     {b.label}

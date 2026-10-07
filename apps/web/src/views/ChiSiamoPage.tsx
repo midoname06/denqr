@@ -50,8 +50,8 @@ export function ChiSiamoPage() {
                 <p className="text-[22px] leading-none font-black text-yellow-600">
                   {t.year}
                 </p>
-                <h3 className="mt-3 text-[14px] font-bold text-ink">{t.title}</h3>
-                <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-muted">
+                <h3 className="mt-3 text-body font-bold text-ink">{t.title}</h3>
+                <p className="mt-1.5 text-label leading-relaxed text-ink-muted">
                   {t.description}
                 </p>
               </Card>

@@ -90,7 +90,7 @@ export function QrForm({
         }
         return (
           <div key={group}>
-            <p className="mb-3 text-[13px] font-bold text-ink">{group}</p>
+            <p className="mb-3 text-body font-bold text-ink">{group}</p>
             <FieldRows fields={fields} data={data} onChange={onChange} errors={errors} />
           </div>
         );
@@ -157,7 +157,7 @@ export function FieldGroup({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-3 bg-canvas/70 px-4 py-3 text-left"
       >
-        <span className="text-[13px] font-semibold text-ink">{title}</span>
+        <span className="text-body font-semibold text-ink">{title}</span>
         <ChevronDown
           size={16}
           className={cn('text-ink-muted transition-transform', open && 'rotate-180')}
@@ -197,7 +197,7 @@ function QrField({
         (typeof allValues?.cardColor === 'string' && allValues.cardColor) || DEFAULT_CARD_COLOR;
       return (
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink">{field.label}</p>
+          <p className="mb-2 text-body font-medium text-ink">{field.label}</p>
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
             {CARD_TEMPLATES.map((t) => {
               const attivo = t.id === scelto;
@@ -224,7 +224,7 @@ function QrField({
                       scala={0.62}
                     />
                   </div>
-                  <span className="block border-t border-line py-1.5 text-[11px] font-semibold text-ink-muted">
+                  <span className="block border-t border-line py-1.5 text-label font-semibold text-ink-muted">
                     {t.label}
                   </span>
                 </button>
@@ -238,7 +238,7 @@ function QrField({
     case 'color':
       return (
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink">{field.label}</p>
+          <p className="mb-2 text-body font-medium text-ink">{field.label}</p>
           <div className="flex items-center gap-2.5">
             <input
               type="color"
@@ -333,7 +333,7 @@ function QrField({
         <fieldset className={field.inline ? 'flex h-full items-end pb-2.5' : undefined}>
           <legend
             className={cn(
-              'text-[13px] font-medium text-ink',
+              'text-body font-medium text-ink',
               field.inline ? 'sr-only' : 'mb-2',
             )}
           >
@@ -363,7 +363,7 @@ function QrField({
     case 'file':
       return (
         <div>
-          <p className="mb-1.5 text-[13px] font-medium text-ink">
+          <p className="mb-1.5 text-body font-medium text-ink">
             {field.label}
             {field.required && <span className="ml-0.5 text-red-500">*</span>}
           </p>
@@ -502,7 +502,7 @@ function LinkList({
 
   return (
     <div>
-      <p className="mb-2 text-[13px] font-medium text-ink">{label}</p>
+      <p className="mb-2 text-body font-medium text-ink">{label}</p>
 
       <ul className="space-y-2">
         {items.map((item) => (
@@ -517,14 +517,14 @@ function LinkList({
                 value={item.label}
                 onChange={(e) => update(item.id, { label: e.target.value })}
                 placeholder="Etichetta"
-                className="min-w-0 bg-transparent text-[13px] font-semibold text-ink focus:outline-none"
+                className="min-w-0 bg-transparent text-body font-semibold text-ink focus:outline-none"
               />
               <input
                 aria-label="URL del link"
                 value={item.url}
                 onChange={(e) => update(item.id, { url: e.target.value })}
                 placeholder="https://esempio.it"
-                className="min-w-0 bg-transparent text-[12.5px] text-ink-muted focus:outline-none"
+                className="min-w-0 bg-transparent text-label text-ink-muted focus:outline-none"
               />
             </div>
             <button
@@ -540,7 +540,7 @@ function LinkList({
       </ul>
 
       {items.length === 0 && (
-        <p className="rounded-input border border-dashed border-line-strong px-4 py-5 text-center text-[12.5px] text-ink-subtle">
+        <p className="rounded-input border border-dashed border-line-strong px-4 py-5 text-center text-label text-ink-subtle">
           Nessun link aggiunto. Inizia dal pulsante qui sotto.
         </p>
       )}

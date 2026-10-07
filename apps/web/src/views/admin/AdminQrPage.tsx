@@ -88,8 +88,8 @@ export function AdminQrPage() {
       header: 'QR Code',
       render: (q) => (
         <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink">{q.name}</span>
-          <span className="block truncate text-[11.5px] text-ink-muted">
+          <span className="block truncate text-body font-semibold text-ink">{q.name}</span>
+          <span className="block truncate text-label text-ink-muted">
             {q.type} · {q.mode === 'dynamic' ? 'dinamico' : 'statico'}
             {q.shortCode && ` · /${q.shortCode}`}
           </span>
@@ -102,7 +102,7 @@ export function AdminQrPage() {
       render: (q) => (
         <Link
           href={`/admin/organizzazioni?search=${encodeURIComponent(q.organizzazione.name)}`}
-          className="block truncate text-[13px] text-ink hover:text-indigo-500"
+          className="block truncate text-body text-ink hover:text-indigo-500"
         >
           {q.organizzazione.name}
         </Link>
@@ -132,7 +132,7 @@ export function AdminQrPage() {
       header: 'Scansioni',
       align: 'right',
       render: (q) => (
-        <span className="text-[13px]">
+        <span className="text-body">
           <b className="text-ink">{formatNumber(q.scans)}</b>
           <span className="ml-1 text-ink-muted">({formatNumber(q.uniques)} uniche)</span>
         </span>
@@ -141,7 +141,7 @@ export function AdminQrPage() {
     {
       key: 'creato',
       header: 'Creato',
-      render: (q) => <span className="text-[12.5px] text-ink-muted">{formatDateTime(q.createdAt)}</span>,
+      render: (q) => <span className="text-label text-ink-muted">{formatDateTime(q.createdAt)}</span>,
     },
     {
       key: 'azioni',
@@ -153,7 +153,7 @@ export function AdminQrPage() {
           trigger={() => (
             // Il Dropdown avvolge già il trigger in un <button>: qui serve uno
             // <span> con l'aspetto del bottone, non un <Button> annidato.
-            <span className="inline-flex h-9 items-center rounded-pill border border-line-strong px-4 text-[12px] font-bold text-ink transition-colors hover:border-navy-900">
+            <span className="inline-flex h-9 items-center rounded-pill border border-line-strong px-4 text-label font-bold text-ink transition-colors hover:border-navy-900">
               Azioni
             </span>
           )}

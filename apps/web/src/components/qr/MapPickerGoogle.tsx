@@ -191,21 +191,21 @@ export function MapPickerGoogle({
             }}
             placeholder="Cerca un indirizzo — es. Via Roma 10, Milano"
             aria-label="Cerca un indirizzo"
-            className="h-11 w-full rounded-input border border-line-strong bg-white pr-3 pl-9 text-[13px] text-ink outline-none placeholder:text-ink-subtle focus:border-indigo-500"
+            className="h-11 w-full rounded-input border border-line-strong bg-white pr-3 pl-9 text-body text-ink outline-none placeholder:text-ink-subtle focus:border-indigo-500"
           />
         </div>
         <button
           type="button"
           onClick={() => void cerca()}
           disabled={occupato || !pronta}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-input bg-navy-900 px-4 text-[12.5px] font-bold text-white transition-colors hover:bg-navy-700 disabled:opacity-60"
+          className="flex h-11 shrink-0 items-center gap-2 rounded-input bg-navy-900 px-4 text-label font-bold text-white transition-colors hover:bg-navy-700 disabled:opacity-60"
         >
           {occupato ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <LocateFixed size={15} aria-hidden />}
           Trova
         </button>
       </div>
 
-      {errore && <p className="mt-2 text-[12px] text-red-500">{errore}</p>}
+      {errore && <p className="mt-2 text-label text-red-500">{errore}</p>}
 
       <div
         ref={contenitore}
@@ -222,7 +222,7 @@ export function MapPickerGoogle({
         ).map(([etichetta, n]) => (
           <div
             key={etichetta}
-            className="rounded-input border border-line bg-canvas/60 px-3.5 py-2.5 text-[13px]"
+            className="rounded-input border border-line bg-canvas/60 px-3.5 py-2.5 text-body"
           >
             <span className="text-ink-muted">{etichetta}: </span>
             <span className="font-semibold text-ink">{n != null ? n.toFixed(6) : '—'}</span>
@@ -230,7 +230,7 @@ export function MapPickerGoogle({
         ))}
       </div>
 
-      <p className="mt-2 text-[12px] text-ink-subtle">
+      <p className="mt-2 text-label text-ink-subtle">
         Trascina il pin o clicca sulla mappa per spostare la posizione.
       </p>
     </div>

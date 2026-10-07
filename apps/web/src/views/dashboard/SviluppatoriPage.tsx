@@ -91,7 +91,7 @@ export function SviluppatoriPage() {
           <div className="mb-5 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <Card padding="md">
               <CardHeader title="Come iniziare" subtitle="Ogni richiesta porta la chiave nell'header Authorization." />
-              <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-[12.5px] leading-relaxed text-white">
+              <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-label leading-relaxed text-white">
 {`curl ${API_URL}/api/v1/qr \\
   -H "Authorization: Bearer dq_xxxxxxxxxxxx_yyyyyyyy"
 
@@ -100,7 +100,7 @@ curl -X POST ${API_URL}/api/v1/qr \\
   -H "Content-Type: application/json" \\
   -d '{"name":"Menu tavolo 4","type":"url","mode":"dynamic","payload":{"url":"https://esempio.it"}}'`}
               </pre>
-              <p className="mt-3 text-[12.5px] text-ink-muted">
+              <p className="mt-3 text-label text-ink-muted">
                 Le rotte sono le stesse della dashboard: <code className="font-mono">/api/v1/qr</code>, <code className="font-mono">/api/v1/folders</code>,{' '}
                 <code className="font-mono">/api/v1/analytics</code>. Una chiave in sola lettura non può fare POST, PATCH o DELETE.
               </p>
@@ -147,14 +147,14 @@ function Quota({ uso }: { uso: DeveloperUsage }) {
     <div>
       <div className="flex items-end justify-between">
         <span className="text-[26px] leading-none font-extrabold text-ink tabular-nums">{formatNumber(quota.used)}</span>
-        <span className="text-[12.5px] text-ink-muted">{quota.limit === null ? 'richieste · illimitate' : `di ${formatNumber(quota.limit)} richieste`}</span>
+        <span className="text-label text-ink-muted">{quota.limit === null ? 'richieste · illimitate' : `di ${formatNumber(quota.limit)} richieste`}</span>
       </div>
       {quota.limit !== null && (
         <div className="mt-3 h-2 overflow-hidden rounded-pill bg-canvas">
           <div className={cn('h-full rounded-pill', pct >= 90 ? 'bg-red-500' : 'bg-yellow-500')} style={{ width: `${pct}%` }} />
         </div>
       )}
-      <p className="mt-2 text-[12px] text-ink-subtle">
+      <p className="mt-2 text-label text-ink-subtle">
         Si azzera il primo del mese · massimo {uso.alMinuto} al minuto
       </p>
     </div>
@@ -207,7 +207,7 @@ function SezioneChiavi() {
 
       <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <p className="text-[13px] font-bold text-ink">
+          <p className="text-body font-bold text-ink">
             {chiavi ? `${attive.length} ${attive.length === 1 ? 'chiave attiva' : 'chiavi attive'}` : 'Chiavi'}
           </p>
           <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuova(true)}>
@@ -226,11 +226,11 @@ function SezioneChiavi() {
             {chiavi.map((k) => (
               <li key={k.id} className={cn('flex flex-wrap items-center gap-3 px-5 py-3.5', k.revokedAt && 'opacity-60')}>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13.5px] font-bold text-ink">
+                  <p className="text-body font-bold text-ink">
                     {k.name}{' '}
-                    <span className="font-mono text-[12px] font-normal text-ink-muted">{k.prefix}_••••••••</span>
+                    <span className="font-mono text-label font-normal text-ink-muted">{k.prefix}_••••••••</span>
                   </p>
-                  <p className="text-[12px] text-ink-subtle">
+                  <p className="text-label text-ink-subtle">
                     {k.scopes.includes('write') ? 'Lettura e scrittura' : 'Sola lettura'} · creata il {formatDateTime(k.createdAt)}
                     {k.lastUsedAt && ` · ultimo uso ${formatDateTime(k.lastUsedAt)}`}
                   </p>
@@ -271,7 +271,7 @@ function SezioneChiavi() {
           </>
         }
       >
-        <p className="text-[13px] text-ink-muted">Potrai crearne una nuova in qualsiasi momento.</p>
+        <p className="text-body text-ink-muted">Potrai crearne una nuova in qualsiasi momento.</p>
       </Modal>
     </>
   );
@@ -393,7 +393,7 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
 
       <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <p className="text-[13px] font-bold text-ink">Endpoint</p>
+          <p className="text-body font-bold text-ink">Endpoint</p>
           <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuovo(true)}>
             Nuovo webhook
           </Button>
@@ -408,14 +408,14 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
               <li key={h.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-mono text-[13px] font-semibold text-ink">{h.url}</p>
-                    {h.description && <p className="text-[12.5px] text-ink-muted">{h.description}</p>}
+                    <p className="truncate font-mono text-body font-semibold text-ink">{h.url}</p>
+                    {h.description && <p className="text-label text-ink-muted">{h.description}</p>}
                     <p className="mt-1 flex flex-wrap gap-1.5">
                       {h.events.map((e) => (
                         <Badge key={e} tone="indigo">{e}</Badge>
                       ))}
                     </p>
-                    <p className="mt-1.5 text-[12px] text-ink-subtle">
+                    <p className="mt-1.5 text-label text-ink-subtle">
                       {h.lastDeliveryAt ? `Ultima consegna ${formatDateTime(h.lastDeliveryAt)}` : 'Nessuna consegna ancora'}
                       {h.failures > 0 && ` · ${h.failures} fallimenti di fila`}
                     </p>
@@ -436,7 +436,7 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
                   </div>
                 </div>
                 {!h.active && h.failures >= 20 && (
-                  <p className="mt-2 text-[12px] text-red-500">Spento automaticamente dopo 20 consegne fallite. Controlla l’endpoint e riattivalo.</p>
+                  <p className="mt-2 text-label text-red-500">Spento automaticamente dopo 20 consegne fallite. Controlla l’endpoint e riattivalo.</p>
                 )}
               </li>
             ))}
@@ -444,7 +444,7 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
         )}
       </Card>
 
-      <p className="mt-4 text-[12.5px] text-ink-muted">
+      <p className="mt-4 text-label text-ink-muted">
         Ogni consegna è un POST JSON con gli header <code className="font-mono">X-DenQr-Event</code> e{' '}
         <code className="font-mono">X-DenQr-Signature</code> (<code className="font-mono">t=…,v1=HMAC-SHA256(segreto, t + "." + body)</code>). Rispondi 2xx entro 10 secondi; altrimenti riproviamo 5 volte con attese crescenti.
       </p>
@@ -479,7 +479,7 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
           </>
         }
       >
-        <p className="text-[13px] text-ink-muted">Le consegne in attesa verranno scartate.</p>
+        <p className="text-body text-ink-muted">Le consegne in attesa verranno scartate.</p>
       </Modal>
     </>
   );
@@ -522,7 +522,7 @@ function ModaleNuovoWebhook({ eventi, onClose, onCreato }: { eventi: string[]; o
         <Input label="URL" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://tuoserver.it/denqr/webhook" />
         <Input label="Descrizione (opzionale)" value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={120} placeholder="Es. CRM produzione" />
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink">Eventi</p>
+          <p className="mb-2 text-body font-medium text-ink">Eventi</p>
           <div className="space-y-2">
             {eventi.map((e) => (
               <Checkbox
@@ -538,8 +538,8 @@ function ModaleNuovoWebhook({ eventi, onClose, onCreato }: { eventi: string[]; o
                 }
                 label={
                   <span>
-                    <span className="font-mono text-[12.5px] font-semibold text-ink">{e}</span>
-                    <span className="ml-2 text-[12.5px] text-ink-muted">{DESCRIZIONE_EVENTO[e] ?? ''}</span>
+                    <span className="font-mono text-label font-semibold text-ink">{e}</span>
+                    <span className="ml-2 text-label text-ink-muted">{DESCRIZIONE_EVENTO[e] ?? ''}</span>
                   </span>
                 }
               />
@@ -569,7 +569,7 @@ function SezioneEventi() {
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
       <Card padding="none">
         <div className="border-b border-line px-5 py-3.5">
-          <p className="text-[13px] font-bold text-ink">Ultimi eventi{dati ? ` · ${formatNumber(dati.totale)} negli ultimi 30 giorni` : ''}</p>
+          <p className="text-body font-bold text-ink">Ultimi eventi{dati ? ` · ${formatNumber(dati.totale)} negli ultimi 30 giorni` : ''}</p>
         </div>
         {!dati ? (
           <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
@@ -583,9 +583,9 @@ function SezioneEventi() {
               return (
                 <li key={e.id}>
                   <button type="button" onClick={() => setAperto(e)} className="flex w-full flex-wrap items-center gap-3 px-5 py-3 text-left hover:bg-canvas">
-                    <span className="font-mono text-[12.5px] font-semibold text-ink">{e.type}</span>
-                    <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-muted">{riassunto(e)}</span>
-                    <span className="text-[12px] text-ink-subtle">{formatDateTime(e.createdAt)}</span>
+                    <span className="font-mono text-label font-semibold text-ink">{e.type}</span>
+                    <span className="min-w-0 flex-1 truncate text-label text-ink-muted">{riassunto(e)}</span>
+                    <span className="text-label text-ink-subtle">{formatDateTime(e.createdAt)}</span>
                     {e.deliveries.length > 0 && (
                       <Badge tone={ko > 0 ? 'red' : ok === e.deliveries.length ? 'green' : 'yellow'}>
                         {ok}/{e.deliveries.length} consegnati
@@ -602,11 +602,11 @@ function SezioneEventi() {
       <Modal open={Boolean(aperto)} onClose={() => setAperto(null)} title={aperto?.type ?? ''} description={aperto ? formatDateTime(aperto.createdAt) : undefined} size="lg">
         {aperto && (
           <div className="space-y-4">
-            <pre className="max-h-[360px] overflow-auto rounded-input bg-navy-900 p-4 text-[12px] leading-relaxed text-white">
+            <pre className="max-h-[360px] overflow-auto rounded-input bg-navy-900 p-4 text-label leading-relaxed text-white">
               {JSON.stringify({ id: aperto.id, type: aperto.type, created_at: aperto.createdAt, data: aperto.payload }, null, 2)}
             </pre>
             {aperto.deliveries.length > 0 && (
-              <ul className="space-y-1.5 text-[12.5px]">
+              <ul className="space-y-1.5 text-label">
                 {aperto.deliveries.map((d) => (
                   <li key={d.id} className="flex items-center gap-2">
                     <Badge tone={d.status === 'success' ? 'green' : d.status === 'failed' ? 'red' : 'yellow'}>{d.status}</Badge>
@@ -637,7 +637,7 @@ function CampoCopia({ valore, className }: { valore: string; className?: string 
   const [copiato, setCopiato] = useState(false);
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <code className="min-w-0 flex-1 truncate rounded-input border border-line bg-surface px-3 py-2 font-mono text-[12.5px] text-ink">{valore}</code>
+      <code className="min-w-0 flex-1 truncate rounded-input border border-line bg-surface px-3 py-2 font-mono text-label text-ink">{valore}</code>
       <Button
         variant="outline"
         size="sm"
@@ -708,16 +708,16 @@ function SezioneOauth() {
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
       {segreto && (
         <Alert tone="success" className="mb-4" title={`Credenziali di "${segreto.nome}"`}>
-          <p className="mb-1 text-[12px]">client_id</p>
+          <p className="mb-1 text-label">client_id</p>
           <CampoCopia valore={segreto.clientId} />
-          <p className="mt-3 mb-1 text-[12px]">client_secret — copialo adesso, non lo mostreremo più</p>
+          <p className="mt-3 mb-1 text-label">client_secret — copialo adesso, non lo mostreremo più</p>
           <CampoCopia valore={segreto.clientSecret} />
         </Alert>
       )}
 
       <Card padding="md" className="mb-4">
         <CardHeader title="Come funziona" subtitle="Authorization Code con PKCE. Gli utenti autorizzano la tua app da denqr.com e tu ricevi un token per la loro organizzazione." />
-        <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-[12.5px] leading-relaxed text-white">
+        <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-label leading-relaxed text-white">
 {`1. Manda l'utente a:
    https://denqr.com/oauth/authorize?response_type=code&client_id=CLIENT_ID
      &redirect_uri=https://tuaapp.it/callback&scope=read%20write&state=STATO
@@ -735,7 +735,7 @@ function SezioneOauth() {
 
       <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <p className="text-[13px] font-bold text-ink">{apps ? `${attive.length} ${attive.length === 1 ? 'app' : 'app'}` : 'Le tue app'}</p>
+          <p className="text-body font-bold text-ink">{apps ? `${attive.length} ${attive.length === 1 ? 'app' : 'app'}` : 'Le tue app'}</p>
           <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuova(true)}>
             Nuova app
           </Button>
@@ -749,11 +749,11 @@ function SezioneOauth() {
             {attive.map((a) => (
               <li key={a.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13.5px] font-bold text-ink">
+                  <p className="text-body font-bold text-ink">
                     {a.name} <Badge tone="neutral">{a.utenti} {a.utenti === 1 ? 'utente' : 'utenti'}</Badge>
                   </p>
-                  <p className="font-mono text-[12px] text-ink-muted">{a.clientId}</p>
-                  <p className="mt-1 text-[12px] text-ink-subtle">
+                  <p className="font-mono text-label text-ink-muted">{a.clientId}</p>
+                  <p className="mt-1 text-label text-ink-subtle">
                     {a.scopes.join(', ')} · redirect: {a.redirectUris.join(', ')}
                   </p>
                 </div>
@@ -794,7 +794,7 @@ function SezioneOauth() {
           </>
         }
       >
-        <p className="text-[13px] text-ink-muted">client_id e client_secret smetteranno di funzionare.</p>
+        <p className="text-body text-ink-muted">client_id e client_secret smetteranno di funzionare.</p>
       </Modal>
     </>
   );
@@ -891,7 +891,7 @@ function SezioneCollegate() {
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
       <Card padding="none">
         <div className="border-b border-line px-5 py-3.5">
-          <p className="text-[13px] font-bold text-ink">App a cui hai dato accesso a questa organizzazione</p>
+          <p className="text-body font-bold text-ink">App a cui hai dato accesso a questa organizzazione</p>
         </div>
         {!apps ? (
           <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
@@ -902,15 +902,15 @@ function SezioneCollegate() {
             {apps.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13.5px] font-bold text-ink">
+                  <p className="text-body font-bold text-ink">
                     {a.name}
                     {a.websiteUrl && (
-                      <a href={a.websiteUrl} target="_blank" rel="noopener noreferrer" className="ml-2 text-[12px] font-normal text-indigo-500 hover:underline">
+                      <a href={a.websiteUrl} target="_blank" rel="noopener noreferrer" className="ml-2 text-label font-normal text-indigo-500 hover:underline">
                         {a.websiteUrl.replace(/^https?:\/\//, '')}
                       </a>
                     )}
                   </p>
-                  <p className="text-[12px] text-ink-subtle">
+                  <p className="text-label text-ink-subtle">
                     {a.scopes.includes('write') ? 'Lettura e scrittura' : 'Sola lettura'} · autorizzata il {formatDateTime(a.autorizzataIl)}
                     {a.ultimoUso && ` · ultimo uso ${formatDateTime(a.ultimoUso)}`}
                   </p>

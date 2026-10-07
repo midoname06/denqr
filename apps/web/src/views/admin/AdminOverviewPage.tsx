@@ -121,7 +121,7 @@ export function AdminOverviewPage() {
               {serie.length > 0 ? (
                 <LineChart data={serie} tone="light" height={200} />
               ) : (
-                <p className="py-10 text-center text-[13px] text-ink-muted">
+                <p className="py-10 text-center text-body text-ink-muted">
                   Nessuna scansione registrata nel periodo.
                 </p>
               )}
@@ -129,7 +129,7 @@ export function AdminOverviewPage() {
 
             <Card padding="md">
               <CardHeader title="Stato utenti" />
-              <ul className="space-y-3 text-[13px]">
+              <ul className="space-y-3 text-body">
                 <Riga etichetta="Email verificata" valore={dati.utenti.verificati} totale={dati.utenti.totali} />
                 <Riga
                   etichetta="Non verificati"
@@ -140,7 +140,7 @@ export function AdminOverviewPage() {
               </ul>
               <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4">
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">
+                  <p className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">
                     Nuovi 7gg
                   </p>
                   <p className="mt-1 text-[19px] font-extrabold text-ink">
@@ -148,7 +148,7 @@ export function AdminOverviewPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">
+                  <p className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">
                     Nuovi 30gg
                   </p>
                   <p className="mt-1 text-[19px] font-extrabold text-ink">
@@ -165,8 +165,8 @@ export function AdminOverviewPage() {
               <ul className="space-y-2.5">
                 {dati.piani.map((p) => (
                   <li key={p.code} className="flex items-center justify-between gap-3">
-                    <span className="text-[13px] font-medium text-ink">{p.name}</span>
-                    <span className="text-[13px] text-ink-muted">
+                    <span className="text-body font-medium text-ink">{p.name}</span>
+                    <span className="text-body text-ink-muted">
                       <b className="text-ink">{formatNumber(p.attivi)}</b> attivi
                       {p.totali !== p.attivi && ` · ${formatNumber(p.totali)} totali`}
                     </span>
@@ -177,7 +177,7 @@ export function AdminOverviewPage() {
 
             <Card padding="md">
               <CardHeader title="Da tenere d'occhio" />
-              <ul className="space-y-2.5 text-[13px]">
+              <ul className="space-y-2.5 text-body">
                 <li className="flex items-center justify-between">
                   <span className="text-ink">Webhook Stripe falliti (24 h)</span>
                   <b className={dati.errori.stripe24 > 0 ? 'text-red-500' : ''}>{formatNumber(dati.errori.stripe24)}</b>
@@ -197,23 +197,23 @@ export function AdminOverviewPage() {
                   <b>{euro(dati.business.entrate30)}</b>
                 </li>
               </ul>
-              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-[13px]">
+              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4 text-body">
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">QR dinamici</p>
+                  <p className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">QR dinamici</p>
                   <p className="mt-1 text-[19px] font-extrabold text-ink">{formatNumber(dati.qr.dinamici)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">QR statici</p>
+                  <p className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">QR statici</p>
                   <p className="mt-1 text-[19px] font-extrabold text-ink">{formatNumber(dati.qr.statici)}</p>
                 </div>
               </div>
               <div className="mt-4 flex items-center gap-3 border-t border-line pt-4">
                 <HardDrive size={17} className="text-ink-subtle" aria-hidden />
                 <div>
-                  <p className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">
+                  <p className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">
                     Spazio file usato
                   </p>
-                  <p className="text-[15px] font-bold text-ink">{formatBytes(dati.spazioBytes)}</p>
+                  <p className="text-body-lg font-bold text-ink">{formatBytes(dati.spazioBytes)}</p>
                 </div>
               </div>
             </Card>
@@ -230,10 +230,10 @@ export function AdminOverviewPage() {
                       className="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-canvas"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-semibold text-ink">
+                        <span className="block truncate text-body font-semibold text-ink">
                           {u.name}
                         </span>
-                        <span className="block truncate text-[11.5px] text-ink-muted">
+                        <span className="block truncate text-label text-ink-muted">
                           {u.email}
                         </span>
                       </span>
@@ -243,7 +243,7 @@ export function AdminOverviewPage() {
                             Da verificare
                           </Badge>
                         )}
-                        <span className="block text-[11px] text-ink-subtle">
+                        <span className="block text-label text-ink-subtle">
                           {formatDateTime(u.createdAt)}
                         </span>
                       </span>
@@ -251,7 +251,7 @@ export function AdminOverviewPage() {
                   </li>
                 ))}
                 {dati.ultimiUtenti.length === 0 && (
-                  <li className="px-5 py-8 text-center text-[13px] text-ink-muted">
+                  <li className="px-5 py-8 text-center text-body text-ink-muted">
                     Nessun utente registrato.
                   </li>
                 )}

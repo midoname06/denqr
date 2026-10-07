@@ -148,7 +148,7 @@ export function PrezziPage() {
           <h2 className="text-display-section text-ink">
             Scegli il tuo piano
           </h2>
-          <p className="mt-3 text-[15px] text-ink-muted">
+          <p className="mt-3 text-body-lg text-ink-muted">
             Tre piani, nessun costo nascosto. Con il pagamento annuale hai due mesi gratis.
           </p>
 
@@ -173,7 +173,7 @@ export function PrezziPage() {
                   aria-checked={attivo}
                   onClick={() => setIntervallo(o.id)}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-pill px-4 py-2 text-[13.5px] font-semibold transition-colors',
+                    'inline-flex items-center gap-2 rounded-pill px-4 py-2 text-body font-semibold transition-colors',
                     attivo ? 'bg-navy-900 text-white' : 'text-ink-muted hover:text-ink',
                   )}
                 >
@@ -181,7 +181,7 @@ export function PrezziPage() {
                   {o.badge && (
                     <span
                       className={cn(
-                        'rounded-pill px-2 py-0.5 text-[11px] font-bold',
+                        'rounded-pill px-2 py-0.5 text-label font-bold',
                         attivo ? 'bg-yellow-500 text-navy-900' : 'bg-yellow-100 text-yellow-600',
                       )}
                     >
@@ -249,7 +249,7 @@ export function PrezziPage() {
                   >
                     <div className="flex flex-1 flex-col p-6 sm:p-8">
                       {consigliato && (
-                        <p className="mb-4 inline-flex items-center gap-1.5 self-start rounded-pill bg-yellow-500 px-3 py-1 text-[12.5px] font-semibold text-navy-900">
+                        <p className="mb-4 inline-flex items-center gap-1.5 self-start rounded-pill bg-yellow-500 px-3 py-1 text-label font-semibold text-navy-900">
                           <Sparkles size={13} aria-hidden />
                           Consigliato
                         </p>
@@ -264,12 +264,12 @@ export function PrezziPage() {
                           {plan.name}
                         </h3>
                         {attuale && (
-                          <span className="rounded-pill bg-yellow-100 px-2.5 py-1 text-[12px] font-semibold text-ink-deep">
+                          <span className="rounded-pill bg-yellow-100 px-2.5 py-1 text-label font-semibold text-ink-deep">
                             Il tuo piano
                           </span>
                         )}
                       </div>
-                      <p className={cn('mt-2 min-h-10 text-[14px] leading-relaxed', consigliato ? 'text-white/70' : 'text-ink-muted')}>{plan.description}</p>
+                      <p className={cn('mt-2 min-h-10 text-body leading-relaxed', consigliato ? 'text-white/70' : 'text-ink-muted')}>{plan.description}</p>
 
                       <p className="mt-5 flex items-baseline gap-1.5">
                         <span
@@ -280,9 +280,9 @@ export function PrezziPage() {
                         >
                           {gratis ? '€0' : `€${euro(alMese)}`}
                         </span>
-                        <span className={cn('text-[14px]', consigliato ? 'text-white/70' : 'text-ink-muted')}>/mese</span>
+                        <span className={cn('text-body', consigliato ? 'text-white/70' : 'text-ink-muted')}>/mese</span>
                       </p>
-                      <p className={cn('mt-2 min-h-4 text-[12.5px]', consigliato ? 'text-white/60' : 'text-ink-subtle')}>
+                      <p className={cn('mt-2 min-h-4 text-label', consigliato ? 'text-white/60' : 'text-ink-subtle')}>
                         {gratis
                           ? 'Per sempre, senza carta di credito'
                           : intervallo === 'year'
@@ -292,7 +292,7 @@ export function PrezziPage() {
 
                       <div className={cn('my-6 h-px', consigliato ? 'bg-white/15' : 'bg-line-strong')} />
 
-                      <p className={cn('text-[14px] font-semibold', consigliato ? 'text-white' : 'text-ink')}>Cosa include:</p>
+                      <p className={cn('text-body font-semibold', consigliato ? 'text-white' : 'text-ink')}>Cosa include:</p>
                       <ul className="mt-3 space-y-2.5">
                         {(PUNTI[plan.code] ?? []).map((punto, i) => {
                           const intro = i === 0 && punto.endsWith(':');
@@ -303,7 +303,7 @@ export function PrezziPage() {
                               ) : (
                                 <Check size={15} strokeWidth={3} className={cn('mt-0.5 shrink-0', consigliato ? 'text-yellow-500' : 'text-ink-deep')} aria-hidden />
                               )}
-                              <span className={cn('text-[14px] leading-snug', intro ? (consigliato ? 'font-semibold text-white/70' : 'font-semibold text-ink-muted') : consigliato ? 'text-white' : 'text-ink')}>
+                              <span className={cn('text-body leading-snug', intro ? (consigliato ? 'font-semibold text-white/70' : 'font-semibold text-ink-muted') : consigliato ? 'text-white' : 'text-ink')}>
                                 {punto}
                               </span>
                             </li>
@@ -343,10 +343,10 @@ export function PrezziPage() {
       {plans && plans.length > 0 && (
         <Section title="Confronta i piani" tone="canvas">
           <div className="mx-auto max-w-5xl overflow-x-auto rounded-panel border border-line bg-surface shadow-card">
-            <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
+            <table className="w-full min-w-[640px] border-collapse text-body">
               <thead>
                 <tr className="border-b border-line">
-                  <th scope="col" className="px-5 py-4 text-left text-[12px] font-bold tracking-[0.06em] text-ink-subtle uppercase">
+                  <th scope="col" className="px-5 py-4 text-left text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">
                     Funzione
                   </th>
                   {plans.map((p) => (
@@ -354,12 +354,12 @@ export function PrezziPage() {
                       key={p.id}
                       scope="col"
                       className={cn(
-                        'px-5 py-4 text-center text-[15px] font-extrabold text-ink',
+                        'px-5 py-4 text-center text-body-lg font-extrabold text-ink',
                         p.code === CONSIGLIATO && 'bg-yellow-100/60',
                       )}
                     >
                       {p.name}
-                      <span className="mt-0.5 block text-[12px] font-semibold text-ink-muted">
+                      <span className="mt-0.5 block text-label font-semibold text-ink-muted">
                         {p.priceMonthly === 0 ? 'Gratis' : `€${euro(p.priceMonthly)}/mese`}
                       </span>
                     </th>

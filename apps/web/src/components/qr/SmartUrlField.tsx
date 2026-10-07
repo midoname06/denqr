@@ -236,7 +236,7 @@ export function SmartUrlField({
               </span>
             }
           />
-          <p className="mt-1 pl-[26px] text-[12px] text-ink-muted">
+          <p className="mt-1 pl-[26px] text-label text-ink-muted">
             Raggiunta la fine del ciclo, il QR torna all’URL di partenza e le soglie ripartono da zero. Utile per alternare più offerte nel tempo.
           </p>
           {loop !== '' && (
@@ -270,7 +270,7 @@ export function SmartUrlField({
           <button
             type="button"
             onClick={aggiungi}
-            className="flex w-full items-center justify-center gap-1.5 rounded-input border border-dashed border-line-strong py-3 text-[12.5px] font-semibold text-indigo-500 transition-colors hover:border-indigo-500 hover:bg-indigo-100/30"
+            className="flex w-full items-center justify-center gap-1.5 rounded-input border border-dashed border-line-strong py-3 text-label font-semibold text-indigo-500 transition-colors hover:border-indigo-500 hover:bg-indigo-100/30"
           >
             <Plus size={15} aria-hidden />
             Aggiungi un’altra destinazione
@@ -310,7 +310,7 @@ function BloccoRegola({
   return (
     <div className="overflow-hidden rounded-input border border-line">
       <div className="flex items-center justify-between gap-3 bg-navy-900 px-3.5 py-2">
-        <span className="flex items-center gap-1.5 text-[12px] font-semibold text-white">
+        <span className="flex items-center gap-1.5 text-label font-semibold text-white">
           <Icona size={13} aria-hidden />
           {config.blocco} {numero}
         </span>

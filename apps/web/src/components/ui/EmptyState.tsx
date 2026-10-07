@@ -31,9 +31,9 @@ export function EmptyState({
       >
         <Icon size={24} className="text-ink-subtle" strokeWidth={1.7} />
       </span>
-      <h3 className="text-[15px] font-bold text-ink">{title}</h3>
+      <h3 className="text-body-lg font-bold text-ink">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-ink-muted">
+        <p className="mt-1.5 max-w-sm text-body leading-relaxed text-ink-muted">
           {description}
         </p>
       )}

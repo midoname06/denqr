@@ -40,7 +40,7 @@ export function Section({
       <div className="container-site">
         {title && <h2 className="section-title">{title}</h2>}
         {subtitle && (
-          <p className="mx-auto mt-3 max-w-2xl text-center text-[14px] text-ink-muted">
+          <p className="mx-auto mt-3 max-w-2xl text-center text-body text-ink-muted">
             {subtitle}
           </p>
         )}
@@ -100,10 +100,10 @@ export function FeatureGrid({
         <li key={f.title}>
           <Card className="flex h-full flex-col items-center gap-3 text-center" padding="md">
             <AccentTile icon={f.icon} size="lg" />
-            <h3 className="text-[13.5px] leading-snug font-bold text-ink">
+            <h3 className="text-body leading-snug font-bold text-ink">
               {f.title}
             </h3>
-            <p className="text-[12px] leading-relaxed text-ink-muted">
+            <p className="text-label leading-relaxed text-ink-muted">
               {f.description}
             </p>
           </Card>
@@ -136,9 +136,9 @@ export function UseCaseGrid({
           <Card className="flex h-full items-start gap-3" padding="sm">
             <AccentTile icon={i.icon} size="md" />
             <span className="min-w-0">
-              <span className="block text-[13px] font-bold text-ink">{i.title}</span>
+              <span className="block text-body font-bold text-ink">{i.title}</span>
               {i.description && (
-                <span className="mt-0.5 block text-[12px] leading-snug text-ink-muted">
+                <span className="mt-0.5 block text-label leading-snug text-ink-muted">
                   {i.description}
                 </span>
               )}
@@ -179,8 +179,8 @@ export function StepsRow({ steps }: { steps: HowStep[] }) {
             <span className="block text-[20px] leading-none font-black text-yellow-500">
               {String(i + 1).padStart(2, '0')}
             </span>
-            <h3 className="mt-1.5 text-[14px] font-bold text-ink">{step.title}</h3>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-ink-muted">
+            <h3 className="mt-1.5 text-body font-bold text-ink">{step.title}</h3>
+            <p className="mt-1 text-label leading-relaxed text-ink-muted">
               {step.description}
             </p>
           </div>
@@ -227,19 +227,19 @@ export function StatBand({ stats }: { stats: StatItem[] }) {
               <s.icon size={20} strokeWidth={1.6} />
             </span>
             <div className="min-w-0">
-              <p className="text-[12.5px] text-white/70">{s.label}</p>
+              <p className="text-label text-white/70">{s.label}</p>
               <p className="flex items-baseline gap-2">
                 <span className="text-[26px] leading-tight font-extrabold">
                   {s.value}
                 </span>
                 {s.delta !== undefined && (
-                  <span className="text-[12px] font-semibold text-green-500">
+                  <span className="text-label font-semibold text-green-500">
                     {formatDelta(s.delta)}
                   </span>
                 )}
               </p>
               {s.caption && (
-                <p className="text-[12px] text-white/60">{s.caption}</p>
+                <p className="text-label text-white/60">{s.caption}</p>
               )}
             </div>
           </li>
@@ -275,7 +275,7 @@ export function AnalyticsBand({
         <div>
           <h3 className="text-[24px] leading-tight font-extrabold">{title}</h3>
           {description && (
-            <p className="mt-3 text-[13px] leading-relaxed text-white/70">
+            <p className="mt-3 text-body leading-relaxed text-white/70">
               {description}
             </p>
           )}
@@ -297,12 +297,12 @@ export function AnalyticsBand({
           <ul className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
             {totals.map((t) => (
               <li key={t.label}>
-                <p className="text-[11px] text-white/60">{t.label}</p>
+                <p className="text-label text-white/60">{t.label}</p>
                 <p className="flex items-baseline gap-1.5">
                   <span className="text-[18px] font-extrabold">
                     {formatNumber(t.value)}
                   </span>
-                  <span className="text-[11px] font-semibold text-green-500">
+                  <span className="text-label font-semibold text-green-500">
                     {formatDelta(t.delta)}
                   </span>
                 </p>
@@ -354,7 +354,7 @@ export function CtaBand({
                 {title} {accent && <span className="text-yellow-500">{accent}</span>}
               </h2>
               {description && (
-                <p className="mt-3 text-[14px] leading-relaxed text-white/75">
+                <p className="mt-3 text-body leading-relaxed text-white/75">
                   {description}
                 </p>
               )}
@@ -434,7 +434,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
                   )}
                 >
                   <IconaTipo slug={t.slug} fallback={t.icon} color={active ? '#ffffff' : t.color} size={52} />
-                  <span className="text-[12px] font-semibold whitespace-nowrap">
+                  <span className="text-label font-semibold whitespace-nowrap">
                     {t.chipLabel}
                   </span>
                 </NavLink>
@@ -462,7 +462,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
               ) : (
                 <IconaTipo slug="altro" fallback={Plus} color="#163300" size={52} />
               )}
-              <span className="text-[12px] font-semibold whitespace-nowrap">
+              <span className="text-label font-semibold whitespace-nowrap">
                 {aperto ? 'Meno' : 'Altro'}
               </span>
             </button>
@@ -485,23 +485,23 @@ export function TestimonialGrid({
       {items.map((t) => (
         <li key={t.name}>
           <Card className="h-full" padding="md">
-            <p className="text-[13px] text-yellow-500" aria-label={`${t.rating} stelle su 5`}>
+            <p className="text-body text-yellow-500" aria-label={`${t.rating} stelle su 5`}>
               {'★'.repeat(t.rating)}
               <span className="text-line-strong">{'★'.repeat(5 - t.rating)}</span>
             </p>
-            <blockquote className="mt-3 text-[13px] leading-relaxed text-ink">
+            <blockquote className="mt-3 text-body leading-relaxed text-ink">
               “{t.quote}”
             </blockquote>
             <footer className="mt-4 flex items-center gap-3">
               <span
-                className="flex size-9 items-center justify-center rounded-pill bg-canvas text-[12px] font-bold text-ink-muted"
+                className="flex size-9 items-center justify-center rounded-pill bg-canvas text-label font-bold text-ink-muted"
                 aria-hidden
               >
                 {t.name.charAt(0)}
               </span>
               <span>
-                <span className="block text-[13px] font-bold text-ink">{t.name}</span>
-                <span className="block text-[12px] text-ink-muted">{t.role}</span>
+                <span className="block text-body font-bold text-ink">{t.name}</span>
+                <span className="block text-label text-ink-muted">{t.role}</span>
               </span>
             </footer>
           </Card>

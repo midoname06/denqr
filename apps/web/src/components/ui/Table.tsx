@@ -61,7 +61,7 @@ export function Table<T extends { id: string }>({
                 key={c.key}
                 scope="col"
                 className={cn(
-                  'px-5 py-3 text-[11px] font-bold tracking-[0.06em] text-ink-muted uppercase',
+                  'px-5 py-3 text-label font-bold tracking-[0.06em] text-ink-muted uppercase',
                   c.align === 'right' && 'text-right',
                   c.align === 'center' && 'text-center',
                   c.width,
@@ -82,7 +82,7 @@ export function Table<T extends { id: string }>({
                 <td
                   key={c.key}
                   className={cn(
-                    'px-5 py-4 text-[13px] text-ink',
+                    'px-5 py-4 text-body text-ink',
                     c.align === 'right' && 'text-right',
                     c.align === 'center' && 'text-center',
                   )}

@@ -68,11 +68,11 @@ export function AdminSupportoPage() {
       header: 'Ticket',
       render: (t) => (
         <Link href={`/admin/supporto/${t.id}`} className="block min-w-0 hover:text-indigo-500">
-          <span className="block truncate text-[13px] font-semibold text-ink">
-            <span className="mr-1.5 font-mono text-[11.5px] text-ink-subtle">#{t.numero}</span>
+          <span className="block truncate text-body font-semibold text-ink">
+            <span className="mr-1.5 font-mono text-label text-ink-subtle">#{t.numero}</span>
             {t.oggetto}
           </span>
-          <span className="block truncate text-[11.5px] text-ink-muted">
+          <span className="block truncate text-label text-ink-muted">
             {t.nome} · {t.email}
             {t.org && ` · ${t.org.name}`}
           </span>
@@ -83,9 +83,9 @@ export function AdminSupportoPage() {
       key: 'categoria',
       header: 'Categoria',
       render: (t) => (
-        <span className="block text-[12.5px] text-ink">
+        <span className="block text-label text-ink">
           {CATEGORIA_TICKET[t.categoria] ?? t.categoria}
-          <span className="block text-[11px] text-ink-subtle">{t.origine === 'contatti' ? 'dal modulo contatti' : 'dalla dashboard'}</span>
+          <span className="block text-label text-ink-subtle">{t.origine === 'contatti' ? 'dal modulo contatti' : 'dalla dashboard'}</span>
         </span>
       ),
     },
@@ -109,7 +109,7 @@ export function AdminSupportoPage() {
       key: 'assegnato',
       header: 'Assegnato a',
       render: (t) => (
-        <span className={cn('text-[12.5px]', t.assegnato ? 'text-ink' : 'text-ink-subtle')}>
+        <span className={cn('text-label', t.assegnato ? 'text-ink' : 'text-ink-subtle')}>
           {t.assegnato?.name ?? 'Nessuno'}
         </span>
       ),
@@ -119,7 +119,7 @@ export function AdminSupportoPage() {
       header: '',
       align: 'right',
       render: (t) => (
-        <span className="inline-flex items-center gap-1 text-[12px] text-ink-muted">
+        <span className="inline-flex items-center gap-1 text-label text-ink-muted">
           <MessageSquare size={13} aria-hidden /> {t.messaggi}
         </span>
       ),
@@ -127,7 +127,7 @@ export function AdminSupportoPage() {
     {
       key: 'updated',
       header: 'Ultimo aggiornamento',
-      render: (t) => <span className="text-[12px] text-ink-muted">{formatDateTime(t.updatedAt)}</span>,
+      render: (t) => <span className="text-label text-ink-muted">{formatDateTime(t.updatedAt)}</span>,
     },
   ];
 
@@ -151,21 +151,21 @@ export function AdminSupportoPage() {
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Card padding="md">
-          <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">Da lavorare</p>
+          <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Da lavorare</p>
           <p className="mt-1 text-[24px] font-black text-ink">{contatori ? contatori.aperti : '—'}</p>
-          <p className="text-[12px] text-ink-muted">ticket non risolti</p>
+          <p className="text-label text-ink-muted">ticket non risolti</p>
         </Card>
         <Card padding="md">
-          <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">Urgenti</p>
+          <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Urgenti</p>
           <p className={cn('mt-1 text-[24px] font-black', contatori?.perPriorita.urgente ? 'text-red-500' : 'text-ink')}>
             {contatori ? (contatori.perPriorita.urgente ?? 0) : '—'}
           </p>
-          <p className="text-[12px] text-ink-muted">aperti con priorità urgente</p>
+          <p className="text-label text-ink-muted">aperti con priorità urgente</p>
         </Card>
         <Card padding="md">
-          <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">Non assegnati</p>
+          <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Non assegnati</p>
           <p className="mt-1 text-[24px] font-black text-ink">{contatori ? contatori.nonAssegnati : '—'}</p>
-          <p className="text-[12px] text-ink-muted">nessuno se ne sta occupando</p>
+          <p className="text-label text-ink-muted">nessuno se ne sta occupando</p>
         </Card>
       </div>
 

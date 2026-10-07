@@ -29,7 +29,7 @@ export function NotFoundPage() {
             <h1 className="mt-3 text-display-section text-ink">
               Pagina non trovata
             </h1>
-            <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-muted">
+            <p className="mx-auto mt-4 max-w-md text-body leading-relaxed text-ink-muted">
               Il link che hai seguito non porta più da nessuna parte: potrebbe essere scaduto, cambiato o scritto male.
               Se era un QR Code dinamico, chi l’ha creato può aggiornarlo dalla dashboard senza ristamparlo.
             </p>

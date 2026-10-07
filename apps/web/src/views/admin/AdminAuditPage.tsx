@@ -52,12 +52,12 @@ export function AdminAuditPage() {
     {
       key: 'quando',
       header: 'Quando',
-      render: (a) => <span className="text-[12.5px] text-ink">{formatDateTime(a.createdAt)}</span>,
+      render: (a) => <span className="text-label text-ink">{formatDateTime(a.createdAt)}</span>,
     },
     {
       key: 'azione',
       header: 'Azione',
-      render: (a) => <span className="font-mono text-[12px] font-semibold text-ink">{a.action}</span>,
+      render: (a) => <span className="font-mono text-label font-semibold text-ink">{a.action}</span>,
     },
     {
       key: 'utente',
@@ -68,23 +68,23 @@ export function AdminAuditPage() {
             href={`/admin/utenti/${a.utente.id}`}
             className="block min-w-0 hover:text-indigo-500"
           >
-            <span className="block truncate text-[13px] text-ink">{a.utente.name}</span>
-            <span className="block truncate text-[11.5px] text-ink-muted">{a.utente.email}</span>
+            <span className="block truncate text-body text-ink">{a.utente.name}</span>
+            <span className="block truncate text-label text-ink-muted">{a.utente.email}</span>
           </Link>
         ) : (
-          <span className="text-[13px] text-ink-subtle">sistema</span>
+          <span className="text-body text-ink-subtle">sistema</span>
         ),
     },
     {
       key: 'org',
       header: 'Organizzazione',
-      render: (a) => <span className="block truncate text-[13px] text-ink-muted">{a.organizzazione.name}</span>,
+      render: (a) => <span className="block truncate text-body text-ink-muted">{a.organizzazione.name}</span>,
     },
     {
       key: 'target',
       header: 'Oggetto',
       render: (a) => (
-        <span className="text-[12.5px] text-ink-muted">
+        <span className="text-label text-ink-muted">
           {a.targetType ? `${a.targetType}${a.targetId ? ` · ${a.targetId.slice(0, 8)}…` : ''}` : '—'}
         </span>
       ),
@@ -93,7 +93,7 @@ export function AdminAuditPage() {
       key: 'ip',
       header: 'IP',
       align: 'right',
-      render: (a) => <span className="font-mono text-[11.5px] text-ink-muted">{a.ip ?? '—'}</span>,
+      render: (a) => <span className="font-mono text-label text-ink-muted">{a.ip ?? '—'}</span>,
     },
   ];
 

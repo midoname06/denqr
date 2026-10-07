@@ -398,7 +398,7 @@ export function QrCustomizer({
                 {title ?? 'Personalizza il tuo QR Code'}
               </h3>
             )}
-            <p className="mt-1 max-w-[70ch] text-[13.5px] leading-snug text-ink-muted">{rigaAttiva?.hint}</p>
+            <p className="mt-1 max-w-[70ch] text-body leading-snug text-ink-muted">{rigaAttiva?.hint}</p>
           </div>
         </header>
 
@@ -420,7 +420,7 @@ export function QrCustomizer({
                 aria-selected={isActive}
                 onClick={() => setActive(row.id)}
                 className={cn(
-                  'relative flex shrink-0 items-center gap-2 rounded-[12px] py-2 pr-4 pl-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150',
+                  'relative flex shrink-0 items-center gap-2 rounded-[12px] py-2 pr-4 pl-3 text-body font-semibold whitespace-nowrap transition-colors duration-150',
                   isActive ? 'bg-white text-ink shadow-card' : 'text-ink-muted hover:text-ink',
                 )}
               >
@@ -461,7 +461,7 @@ export function QrCustomizer({
       {title !== null && (
         <h3
           className={cn(
-            'mb-4 text-[15px] font-bold tracking-[0.02em] text-ink',
+            'mb-4 text-body-lg font-bold tracking-[0.02em] text-ink',
             !title && 'uppercase',
           )}
         >
@@ -487,7 +487,7 @@ export function QrCustomizer({
                 className="flex w-full items-center gap-3 py-3.5 text-left transition-colors hover:text-indigo-500"
               >
                 <row.icon size={18} color={row.color} strokeWidth={1.9} aria-hidden />
-                <span className="flex-1 text-[13.5px] font-medium text-ink">
+                <span className="flex-1 text-body font-medium text-ink">
                   {row.label}
                 </span>
                 <ChevronRight
@@ -625,7 +625,7 @@ function Panel({
               <button
                 type="button"
                 onClick={() => onChange({ logo: null })}
-                className="rounded-input border border-line-strong px-3 py-2 text-[12.5px] font-semibold text-ink-muted hover:border-ink-subtle"
+                className="rounded-input border border-line-strong px-3 py-2 text-label font-semibold text-ink-muted hover:border-ink-subtle"
               >
                 Rimuovi logo
               </button>
@@ -633,7 +633,7 @@ function Panel({
           </div>
 
           <div>
-            <p className="mb-3 text-[12.5px] font-medium text-ink">
+            <p className="mb-3 text-label font-medium text-ink">
               Oppure usa uno dei loghi disponibili
             </p>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(60px,1fr))] gap-2.5">
@@ -661,7 +661,7 @@ function Panel({
                 );
               })}
             </ul>
-            <p className="mt-3 text-[11.5px] leading-snug text-ink-subtle">
+            <p className="mt-3 text-label leading-snug text-ink-subtle">
               I marchi appartengono ai rispettivi proprietari: usali solo per i
               tuoi profili. LinkedIn e Amazon non sono in elenco perché non
               rilasciano un’icona utilizzabile — per quelli carica il file.
@@ -864,7 +864,7 @@ function SwatchRow({
 }) {
   return (
     <div>
-      <p className="mb-2 text-[12.5px] font-medium text-ink">{label}</p>
+      <p className="mb-2 text-label font-medium text-ink">{label}</p>
       <div className="flex flex-wrap items-center gap-2">
         {swatches.map((c) => (
           <button
@@ -882,7 +882,7 @@ function SwatchRow({
             style={{ backgroundColor: c }}
           />
         ))}
-        <label className="flex cursor-pointer items-center gap-2 rounded-pill border border-line-strong px-3 py-1.5 text-[12px] font-medium text-ink">
+        <label className="flex cursor-pointer items-center gap-2 rounded-pill border border-line-strong px-3 py-1.5 text-label font-medium text-ink">
           <span
             className="size-4 rounded-pill"
             style={{
@@ -917,7 +917,7 @@ function OptionRow<T extends string>({
 }) {
   return (
     <div>
-      <p className="mb-2 text-[12.5px] font-medium text-ink">{label}</p>
+      <p className="mb-2 text-label font-medium text-ink">{label}</p>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <button
@@ -926,7 +926,7 @@ function OptionRow<T extends string>({
             aria-pressed={o.id === value}
             onClick={() => onChange(o.id)}
             className={cn(
-              'rounded-input border px-3 py-1.5 text-[12px] font-semibold transition-colors',
+              'rounded-input border px-3 py-1.5 text-label font-semibold transition-colors',
               o.id === value
                 ? 'border-yellow-500 bg-yellow-100/60 text-ink'
                 : 'border-line-strong text-ink-muted hover:border-ink-subtle',
@@ -965,7 +965,7 @@ function IconOptionRow<T extends string>({
 }) {
   return (
     <div>
-      <p className="mb-3 text-[12.5px] font-medium text-ink">{label}</p>
+      <p className="mb-3 text-label font-medium text-ink">{label}</p>
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
         {options.map((o) => {
           const active = o.id === value;
@@ -1047,7 +1047,7 @@ function HexColorField({
         spellCheck={false}
         onChange={(e) => onChange(e.target.value)}
         aria-label="Colore in esadecimale"
-        className="w-full min-w-0 border-0 bg-transparent text-[13px] font-medium text-ink outline-none"
+        className="w-full min-w-0 border-0 bg-transparent text-body font-medium text-ink outline-none"
       />
     </div>
   );
@@ -1074,7 +1074,7 @@ function VisualOptionRow<T extends string>({
 }) {
   return (
     <div>
-      <p className="mb-3 text-[12.5px] font-medium text-ink">{label}</p>
+      <p className="mb-3 text-label font-medium text-ink">{label}</p>
       {/* auto-fill invece di un numero fisso di colonne: la stessa griglia
           si adatta sia alla colonna stretta dell'accordion (3 per riga)
           sia al pannello largo sotto il builder (fino a 6 per riga) */}
@@ -1108,7 +1108,7 @@ function VisualOptionRow<T extends string>({
               </span>
               <span
                 className={cn(
-                  'text-[11.5px] font-semibold',
+                  'text-label font-semibold',
                   active ? 'text-ink' : 'text-ink-muted',
                 )}
               >
@@ -1152,7 +1152,7 @@ function RadioLine({
         onChange={onSelect}
         className="size-4 accent-yellow-500"
       />
-      <span className="text-[13px] text-ink">{label}</span>
+      <span className="text-body text-ink">{label}</span>
     </label>
   );
 }

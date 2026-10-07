@@ -301,7 +301,7 @@ export function MenuBuilder({
           <UtensilsCrossed size={26} />
         </span>
         <h2 className="mt-4 text-display-card text-ink">Il menu digitale è per gli account DenQr</h2>
-        <p className="mx-auto mt-2 max-w-[44ch] text-[13.5px] leading-relaxed text-ink-muted">
+        <p className="mx-auto mt-2 max-w-[44ch] text-body leading-relaxed text-ink-muted">
           Sezioni, piatti, prezzi e foto in una pagina che si apre inquadrando il QR, con 6 stili e modifiche illimitate senza ristampare.
           Accedi o crea un account: il menu è incluso nei piani a pagamento.
         </p>
@@ -309,7 +309,7 @@ export function MenuBuilder({
           <ButtonLink to={conRitorno('/registrati', '/genera/menu')} variant="primary" size="lg">Crea un account</ButtonLink>
           <ButtonLink to={conRitorno('/login', '/genera/menu')} variant="outline" size="lg">Accedi</ButtonLink>
         </div>
-        <p className="mt-4 text-[12.5px] text-ink-subtle"><Lock size={12} className="mr-1 inline" aria-hidden />Disponibile dal piano Starter in su. <a href="/prezzi" className="font-semibold text-indigo-500 hover:underline">Vedi i piani</a></p>
+        <p className="mt-4 text-label text-ink-subtle"><Lock size={12} className="mr-1 inline" aria-hidden />Disponibile dal piano Starter in su. <a href="/prezzi" className="font-semibold text-indigo-500 hover:underline">Vedi i piani</a></p>
       </Card>
     );
   }
@@ -359,17 +359,17 @@ export function MenuBuilder({
                     onRimuovi={() => set('banner', '')}
                   />
                 </div>
-                {erroreFoto && <p className="mt-2 text-[12px] text-red-500">{erroreFoto}</p>}
+                {erroreFoto && <p className="mt-2 text-label text-red-500">{erroreFoto}</p>}
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <label className="block text-[12.5px] font-semibold text-ink">
+                  <label className="block text-label font-semibold text-ink">
                     Valuta
                     <select value={testo('currency') || 'EUR'} onChange={(e) => set('currency', e.target.value)}
-                      className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-[12.5px] font-normal outline-none focus:border-indigo-500">
+                      className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-label font-normal outline-none focus:border-indigo-500">
                       {MENU_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
                     </select>
                   </label>
                   <div>
-                    <p className="text-[12.5px] font-semibold text-ink">Prezzi mostrati come</p>
+                    <p className="text-label font-semibold text-ink">Prezzi mostrati come</p>
                     <Segmento
                       valore={testo('currencyStyle') || 'symbol'}
                       opzioni={[{ id: 'symbol', label: '€ 9,50' }, { id: 'code', label: 'EUR 9,50' }]}
@@ -383,23 +383,23 @@ export function MenuBuilder({
                 {strumenti?.ai && (
                   <div className="mb-3 rounded-input border border-dashed border-indigo-500/40 bg-indigo-100/30 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+                      <div className="flex items-center gap-2 text-label font-semibold text-ink">
                         <ScanLine size={15} className="text-indigo-500" aria-hidden />
                         Hai già il menu su carta?
                       </div>
-                      <label className={cn('flex h-8 cursor-pointer items-center gap-1.5 rounded-pill bg-indigo-500 px-3 text-[11.5px] font-bold text-white transition-colors hover:bg-indigo-600', scansione === 'loading' && 'pointer-events-none opacity-60')}>
+                      <label className={cn('flex h-8 cursor-pointer items-center gap-1.5 rounded-pill bg-indigo-500 px-3 text-label font-bold text-white transition-colors hover:bg-indigo-600', scansione === 'loading' && 'pointer-events-none opacity-60')}>
                         <Sparkles size={13} aria-hidden />
                         {scansione === 'loading' ? 'Leggo il menu…' : 'Importa da foto o PDF'}
                         <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only"
                           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importaDaFile(f); }} />
                       </label>
                     </div>
-                    <p className="mt-1.5 text-[11.5px] text-ink-muted">Fotografa il menu o carica il PDF: sezioni, piatti, prezzi e descrizioni vengono compilati da soli. Poi li correggi qui.</p>
-                    {erroreScan && <p className="mt-1.5 text-[12px] text-red-500">{erroreScan}</p>}
+                    <p className="mt-1.5 text-label text-ink-muted">Fotografa il menu o carica il PDF: sezioni, piatti, prezzi e descrizioni vengono compilati da soli. Poi li correggi qui.</p>
+                    {erroreScan && <p className="mt-1.5 text-label text-red-500">{erroreScan}</p>}
                   </div>
                 )}
                 {sezioni.length === 0 ? (
-                  <p className="text-[12.5px] text-ink-muted">
+                  <p className="text-label text-ink-muted">
                     Aggiungi la prima sezione (es. Antipasti, Pizze, Bibite) e poi i piatti con i prezzi. Oppure parti da un menu pronto.
                   </p>
                 ) : (
@@ -412,8 +412,8 @@ export function MenuBuilder({
                             <button type="button" onClick={() => setSezioneAperta(aperta ? null : s.id!)} aria-expanded={aperta}
                               className="flex min-w-0 flex-1 items-center gap-2 text-left">
                               <ChevronDown size={15} className={cn('shrink-0 text-ink-muted transition-transform', aperta && 'rotate-180')} />
-                              <span className="truncate text-[13px] font-semibold text-ink">{s.name || 'Sezione senza nome'}</span>
-                              <span className="shrink-0 text-[11.5px] text-ink-subtle">{s.items.length} {s.items.length === 1 ? 'piatto' : 'piatti'}</span>
+                              <span className="truncate text-body font-semibold text-ink">{s.name || 'Sezione senza nome'}</span>
+                              <span className="shrink-0 text-label text-ink-subtle">{s.items.length} {s.items.length === 1 ? 'piatto' : 'piatti'}</span>
                             </button>
                             <Frecce
                               su={i > 0} giu={i < sezioni.length - 1}
@@ -428,10 +428,10 @@ export function MenuBuilder({
                                 <div className="space-y-2">
                                   <input type="text" value={s.name} onChange={(e) => aggiornaSezione(s.id!, { name: e.target.value })}
                                     placeholder="Nome sezione (es. Antipasti)" aria-label="Nome sezione"
-                                    className="h-9 w-full rounded-input border border-line-strong px-2.5 text-[12.5px] font-semibold outline-none focus:border-indigo-500" />
+                                    className="h-9 w-full rounded-input border border-line-strong px-2.5 text-label font-semibold outline-none focus:border-indigo-500" />
                                   <input type="text" value={s.note ?? ''} onChange={(e) => aggiornaSezione(s.id!, { note: e.target.value })}
                                     placeholder="Nota (es. tutti i piatti con patatine)" aria-label="Nota della sezione"
-                                    className="h-9 w-full rounded-input border border-line-strong px-2.5 text-[12.5px] outline-none focus:border-indigo-500" />
+                                    className="h-9 w-full rounded-input border border-line-strong px-2.5 text-label outline-none focus:border-indigo-500" />
                                 </div>
                                 {layoutConFoto && (
                                   <FotoMini url={s.photo ?? ''} caricando={caricando === `sec-${s.id}`} etichetta="Foto sezione"
@@ -455,16 +455,16 @@ export function MenuBuilder({
                                         <div className="flex gap-1.5">
                                           <input type="text" value={it.name} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { name: e.target.value })}
                                             placeholder="Nome del piatto" aria-label="Nome del piatto"
-                                            className="h-9 min-w-0 flex-1 rounded-input border border-line-strong px-2.5 text-[12.5px] font-semibold outline-none focus:border-indigo-500" />
+                                            className="h-9 min-w-0 flex-1 rounded-input border border-line-strong px-2.5 text-label font-semibold outline-none focus:border-indigo-500" />
                                           <input type="text" inputMode="decimal" value={it.price ?? ''} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { price: e.target.value })}
                                             placeholder="9,50" aria-label="Prezzo"
-                                            className="h-9 w-20 rounded-input border border-line-strong px-2.5 text-right text-[12.5px] font-semibold outline-none focus:border-indigo-500" />
+                                            className="h-9 w-20 rounded-input border border-line-strong px-2.5 text-right text-label font-semibold outline-none focus:border-indigo-500" />
                                         </div>
                                         <input type="text" value={it.description ?? ''} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { description: e.target.value })}
                                           placeholder="Descrizione breve (facoltativa)" aria-label="Descrizione"
-                                          className="h-9 w-full rounded-input border border-line-strong px-2.5 text-[12.5px] outline-none focus:border-indigo-500" />
+                                          className="h-9 w-full rounded-input border border-line-strong px-2.5 text-label outline-none focus:border-indigo-500" />
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                                          <label className="flex cursor-pointer items-center gap-1.5 text-[11.5px] font-semibold text-ink">
+                                          <label className="flex cursor-pointer items-center gap-1.5 text-label font-semibold text-ink">
                                             <input type="checkbox" className="size-3.5 accent-red-500" checked={Boolean(it.soldOut)}
                                               onChange={(e) => aggiornaPiatto(s.id!, it.id!, { soldOut: e.target.checked })} />
                                             Esaurito
@@ -475,7 +475,7 @@ export function MenuBuilder({
                                               return (
                                                 <button key={t} type="button" aria-pressed={on}
                                                   onClick={() => aggiornaPiatto(s.id!, it.id!, { tags: on ? (it.tags ?? []).filter((x) => x !== t) : [...(it.tags ?? []), t].slice(-4) })}
-                                                  className={cn('rounded-pill border px-2 py-0.5 text-[10.5px] font-semibold transition-colors',
+                                                  className={cn('rounded-pill border px-2 py-0.5 text-caption font-semibold transition-colors',
                                                     on ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500' : 'border-line bg-white text-ink-muted hover:text-ink')}>
                                                   {MENU_TAG_LABEL[t]}
                                                 </button>
@@ -493,7 +493,7 @@ export function MenuBuilder({
                                 ))}
                               </ul>
                               <button type="button" onClick={() => aggiungiPiatto(s.id!)}
-                                className="flex items-center gap-1.5 text-[12.5px] font-bold text-indigo-500 hover:underline">
+                                className="flex items-center gap-1.5 text-label font-bold text-indigo-500 hover:underline">
                                 <Plus size={14} /> Aggiungi piatto
                               </button>
                             </div>
@@ -509,17 +509,17 @@ export function MenuBuilder({
               </Riquadro>
 
               <Riquadro titolo="Lingue">
-                <label className="block text-[12.5px] font-semibold text-ink">
+                <label className="block text-label font-semibold text-ink">
                   Lingua del menu
                   <select value={linguaMenu} onChange={(e) => set('language', e.target.value)}
-                    className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-[12.5px] font-normal outline-none focus:border-indigo-500">
+                    className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-label font-normal outline-none focus:border-indigo-500">
                     {Object.entries(MENU_LANGUAGE_LABEL).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
                   </select>
                 </label>
                 {Object.keys(traduzioni).length > 0 && (
                   <ul className="mt-3 flex flex-wrap gap-1.5">
                     {Object.keys(traduzioni).map((l) => (
-                      <li key={l} className="flex items-center gap-1 rounded-pill border border-green-500/40 bg-green-50 px-2.5 py-1 text-[11.5px] font-semibold text-green-700">
+                      <li key={l} className="flex items-center gap-1 rounded-pill border border-green-500/40 bg-green-50 px-2.5 py-1 text-label font-semibold text-green-700">
                         <Check size={12} aria-hidden />
                         {MENU_LANGUAGE_LABEL[l] ?? l}
                         <button type="button" aria-label={`Rimuovi ${MENU_LANGUAGE_LABEL[l] ?? l}`} onClick={() => rimuoviLingua(l)} className="ml-0.5 rounded p-0.5 text-green-700/70 hover:text-red-500"><X size={11} /></button>
@@ -529,14 +529,14 @@ export function MenuBuilder({
                 )}
                 {strumenti?.ai ? (
                   <div className="mt-3">
-                    <p className="text-[12.5px] font-semibold text-ink">Traduci con l’AI in</p>
+                    <p className="text-label font-semibold text-ink">Traduci con l’AI in</p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {Object.entries(MENU_LANGUAGE_LABEL).filter(([c]) => c !== linguaMenu).map(([c, n]) => {
                         const on = lingueScelte.includes(c);
                         return (
                           <button key={c} type="button" aria-pressed={on}
                             onClick={() => setLingueScelte(on ? lingueScelte.filter((x) => x !== c) : [...lingueScelte, c].slice(-6))}
-                            className={cn('rounded-pill border px-2.5 py-1 text-[11.5px] font-semibold transition-colors',
+                            className={cn('rounded-pill border px-2.5 py-1 text-label font-semibold transition-colors',
                               on ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500' : 'border-line bg-white text-ink-muted hover:text-ink')}>
                             {n}{c in traduzioni ? ' ↻' : ''}
                           </button>
@@ -547,11 +547,11 @@ export function MenuBuilder({
                       loading={traduzione === 'loading'} disabled={lingueScelte.length === 0 || sezioni.length === 0} onClick={() => void traduci(lingueScelte)}>
                       {traduzione === 'loading' ? 'Traduco…' : `Traduci${lingueScelte.length > 0 ? ` (${lingueScelte.length})` : ''}`}
                     </Button>
-                    <p className="mt-1.5 text-[11.5px] text-ink-muted">Chi scansiona vede un selettore in alto e il menu si apre già nella lingua del suo telefono. Dopo aver cambiato i piatti, ritraduci (↻).</p>
-                    {erroreTraduzione && <p className="mt-1.5 text-[12px] text-red-500">{erroreTraduzione}</p>}
+                    <p className="mt-1.5 text-label text-ink-muted">Chi scansiona vede un selettore in alto e il menu si apre già nella lingua del suo telefono. Dopo aver cambiato i piatti, ritraduci (↻).</p>
+                    {erroreTraduzione && <p className="mt-1.5 text-label text-red-500">{erroreTraduzione}</p>}
                   </div>
                 ) : (
-                  <p className="mt-2 text-[11.5px] text-ink-muted">La traduzione automatica non è attiva su questo server.</p>
+                  <p className="mt-2 text-label text-ink-muted">La traduzione automatica non è attiva su questo server.</p>
                 )}
               </Riquadro>
             </div>
@@ -559,7 +559,7 @@ export function MenuBuilder({
             {/* ------------------------------ colonna 2: anteprima ------------------------------ */}
             <div className="lg:sticky lg:top-24 lg:self-start">
               <MenuPreview dati={dati} />
-              <p className="mt-3 text-center text-[12px] text-ink-subtle">Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.</p>
+              <p className="mt-3 text-center text-label text-ink-subtle">Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.</p>
             </div>
 
             {/* ------------------------------ colonna 3: aspetto ------------------------------ */}
@@ -572,8 +572,8 @@ export function MenuBuilder({
                         className={cn('flex w-full flex-col items-start gap-1 rounded-input border p-2.5 text-left transition-all',
                           dati.layout === l ? 'border-indigo-500 bg-indigo-100/40' : 'border-line bg-white hover:border-ink-subtle')}>
                         <MiniLayout id={l} />
-                        <span className="text-[11.5px] font-bold text-ink">{LAYOUT_LABEL[l].nome}</span>
-                        <span className="text-[10.5px] text-ink-muted">{LAYOUT_LABEL[l].nota}</span>
+                        <span className="text-label font-bold text-ink">{LAYOUT_LABEL[l].nome}</span>
+                        <span className="text-caption text-ink-muted">{LAYOUT_LABEL[l].nota}</span>
                       </button>
                     </li>
                   ))}
@@ -587,7 +587,7 @@ export function MenuBuilder({
               </Riquadro>
 
               <Riquadro titolo="Aspetto">
-                <p className="text-[12.5px] font-semibold text-ink">Sfondo</p>
+                <p className="text-label font-semibold text-ink">Sfondo</p>
                 <Segmento valore={dati.bgType ?? 'color'} opzioni={[{ id: 'color', label: 'Colore' }, { id: 'image', label: 'Immagine' }]} onChange={(v) => set('bgType', v)} />
                 {dati.bgType === 'image' ? (
                   <div className="mt-2">
@@ -612,21 +612,21 @@ export function MenuBuilder({
                   <ColoreEtichetta etichetta="Testo dei piatti" valore={dati.textColor || '#1C1917'} onChange={(v) => set('textColor', v)} />
                 </div>
                 <button type="button" onClick={() => { set('nameColor', ''); set('textColor', ''); set('pillColor', ''); }}
-                  className="mt-1.5 text-[11.5px] font-semibold text-ink-muted hover:text-ink">
+                  className="mt-1.5 text-label font-semibold text-ink-muted hover:text-ink">
                   Colori del testo automatici
                 </button>
 
-                <p className="mt-4 text-[12.5px] font-semibold text-ink">Carattere</p>
+                <p className="mt-4 text-label font-semibold text-ink">Carattere</p>
                 <Segmento valore={dati.font ?? 'morbido'} opzioni={MENU_FONTS.map((f) => ({ id: f, label: FONT_LABEL[f] }))} onChange={(v) => set('font', v)} />
-                <p className="mt-3 text-[12.5px] font-semibold text-ink">Dimensione testo</p>
+                <p className="mt-3 text-label font-semibold text-ink">Dimensione testo</p>
                 <Segmento valore={dati.textSize ?? 'm'} opzioni={[{ id: 's', label: 'Piccolo' }, { id: 'm', label: 'Medio' }, { id: 'l', label: 'Grande' }]} onChange={(v) => set('textSize', v)} />
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
-                    <p className="text-[12.5px] font-semibold text-ink">Forma del logo</p>
+                    <p className="text-label font-semibold text-ink">Forma del logo</p>
                     <Segmento valore={dati.logoShape ?? 'cerchio'} opzioni={MENU_SHAPES.map((s) => ({ id: s, label: SHAPE_LABEL[s] }))} onChange={(v) => set('logoShape', v)} />
                   </div>
                   <div>
-                    <p className="text-[12.5px] font-semibold text-ink">Forma delle foto</p>
+                    <p className="text-label font-semibold text-ink">Forma delle foto</p>
                     <Segmento valore={dati.photoShape ?? 'arrotondato'} opzioni={MENU_SHAPES.map((s) => ({ id: s, label: SHAPE_LABEL[s] }))} onChange={(v) => set('photoShape', v)} />
                   </div>
                 </div>
@@ -634,7 +634,7 @@ export function MenuBuilder({
               </Riquadro>
 
               <Riquadro titolo="Contatti e social">
-                <p className="mb-2 text-[12px] text-ink-muted">Compaiono come icone in alto a destra. Solo quelli compilati.</p>
+                <p className="mb-2 text-label text-ink-muted">Compaiono come icone in alto a destra. Solo quelli compilati.</p>
                 <Campo etichetta="Telefono" valore={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 …" tipo="tel" />
                 <Campo etichetta="WhatsApp" valore={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 …" tipo="tel" />
                 <Campo etichetta="Posizione (link Google Maps)" valore={testo('maps')} onChange={(v) => set('maps', v)} placeholder="https://maps.app.goo.gl/…" tipo="url" />
@@ -663,14 +663,14 @@ export function MenuBuilder({
                 <>
                   <h2 className="text-[17px] font-bold text-ink">Scarica il tuo QR Code</h2>
                   {builder.result?.shortUrl && (
-                    <p className="mt-4 rounded-input bg-canvas px-3.5 py-2.5 text-[12.5px] text-ink-muted">
+                    <p className="mt-4 rounded-input bg-canvas px-3.5 py-2.5 text-label text-ink-muted">
                       Link del menu: <span className="font-semibold text-ink">{builder.result.shortUrl}</span>
                     </p>
                   )}
                   <fieldset className="mt-5 flex flex-wrap items-center gap-4">
                     <legend className="sr-only">Formato</legend>
                     {FORMATI.map((f) => (
-                      <label key={f} className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-semibold text-ink uppercase">
+                      <label key={f} className="flex cursor-pointer items-center gap-1.5 text-label font-semibold text-ink uppercase">
                         <input type="radio" name={`${uid}-fmt`} checked={formato === f} onChange={() => setFormato(f)} className="size-4 accent-indigo-500" />
                         {f}
                       </label>
@@ -680,8 +680,8 @@ export function MenuBuilder({
                     onClick={() => (isGuest ? setScaricaUpsellOpen(true) : void builder.download(formato, 1024, true))}>
                     Scarica QR Code
                   </Button>
-                  <p role="status" className="mt-2 min-h-4 text-[12px] text-green-500">{builder.lastDownload && `File pronto: ${builder.lastDownload}`}</p>
-                  <p className="mt-4 text-[12.5px] text-ink-muted">
+                  <p role="status" className="mt-2 min-h-4 text-label text-green-500">{builder.lastDownload && `File pronto: ${builder.lastDownload}`}</p>
+                  <p className="mt-4 text-label text-ink-muted">
                     Il menu lo cambi quando vuoi dalla dashboard: il QR stampato resta valido.
                   </p>
                   <Navigazione indietro={() => setPasso(1)} />
@@ -690,7 +690,7 @@ export function MenuBuilder({
             </div>
             <div className="border-t border-line p-5 lg:border-t-0 md:p-6">
               <div className="lg:sticky lg:top-24">
-                <h2 className="text-center text-[15px] font-bold tracking-[0.02em] text-ink uppercase">Anteprima</h2>
+                <h2 className="text-center text-body-lg font-bold tracking-[0.02em] text-ink uppercase">Anteprima</h2>
                 <div className="mt-6 flex justify-center">
                   <QrPreview payload={builder.result?.content ?? builder.livePayload} design={builder.design} size={200} loading={builder.status === 'loading'} />
                 </div>
@@ -710,7 +710,7 @@ export function MenuBuilder({
                     Salva le modifiche
                   </Button>
                   {salvataggio === 'ok' && (
-                    <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500"><Check size={15} strokeWidth={3} /> Menu aggiornato: chi scansiona vede già la nuova versione</span>
+                    <span className="flex items-center gap-1.5 text-label font-semibold text-green-500"><Check size={15} strokeWidth={3} /> Menu aggiornato: chi scansiona vede già la nuova versione</span>
                   )}
                 </>
               ) : (
@@ -719,9 +719,9 @@ export function MenuBuilder({
                     Genera il QR del menu
                   </Button>
                   {builder.status === 'success' ? (
-                    <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500"><Check size={15} strokeWidth={3} /> QR Code generato</span>
+                    <span className="flex items-center gap-1.5 text-label font-semibold text-green-500"><Check size={15} strokeWidth={3} /> QR Code generato</span>
                   ) : (
-                    <p className="flex items-start gap-1.5 text-[12.5px] leading-snug text-ink-muted">
+                    <p className="flex items-start gap-1.5 text-label leading-snug text-ink-muted">
                       <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
                       Il menu è un QR dinamico: cambi prezzi e piatti quando vuoi, senza ristampare il codice.
                     </p>
@@ -741,9 +741,9 @@ export function MenuBuilder({
                 className="flex w-full items-start gap-3 rounded-input border border-line bg-white p-3 text-left transition-all hover:border-ink-subtle hover:shadow-card">
                 <span className="mt-0.5 size-8 shrink-0 rounded-input" style={{ background: t.colore }} aria-hidden />
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-bold text-ink">{t.nome}</span>
-                  <span className="block text-[11.5px] text-ink-muted">{t.descrizione}</span>
-                  <span className="mt-1 block text-[11px] text-ink-subtle">{t.dati.sections.length} sezioni · {t.dati.sections.reduce((a, s) => a + s.items.length, 0)} piatti</span>
+                  <span className="block text-body font-bold text-ink">{t.nome}</span>
+                  <span className="block text-label text-ink-muted">{t.descrizione}</span>
+                  <span className="mt-1 block text-label text-ink-subtle">{t.dati.sections.length} sezioni · {t.dati.sections.reduce((a, s) => a + s.items.length, 0)} piatti</span>
                 </span>
               </button>
             </li>
@@ -764,7 +764,7 @@ export function MenuBuilder({
 function Riquadro({ titolo, children }: { titolo: string; children: React.ReactNode }) {
   return (
     <div className="rounded-card border border-line bg-canvas/40 p-4">
-      <p className="mb-3 text-[12px] font-bold tracking-[0.04em] text-ink uppercase">{titolo}</p>
+      <p className="mb-3 text-label font-bold tracking-[0.04em] text-ink uppercase">{titolo}</p>
       {children}
     </div>
   );
@@ -773,9 +773,9 @@ function Riquadro({ titolo, children }: { titolo: string; children: React.ReactN
 function Campo({ etichetta, valore, onChange, placeholder, tipo = 'text' }: { etichetta: string; valore: string; onChange: (v: string) => void; placeholder?: string; tipo?: string }) {
   return (
     <label className="mt-2.5 block first:mt-0">
-      <span className="text-[12.5px] font-semibold text-ink">{etichetta}</span>
+      <span className="text-label font-semibold text-ink">{etichetta}</span>
       <input type={tipo} value={valore} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-3 text-[12.5px] outline-none placeholder:text-ink-subtle focus:border-indigo-500" />
+        className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-3 text-label outline-none placeholder:text-ink-subtle focus:border-indigo-500" />
     </label>
   );
 }
@@ -785,7 +785,7 @@ function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id
     <div className="mt-1.5 flex flex-wrap gap-1">
       {opzioni.map((o) => (
         <button key={o.id} type="button" aria-pressed={valore === o.id} onClick={() => onChange(o.id)}
-          className={cn('rounded-pill border px-2.5 py-1 text-[11.5px] font-semibold transition-colors',
+          className={cn('rounded-pill border px-2.5 py-1 text-label font-semibold transition-colors',
             valore === o.id ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-muted hover:text-ink')}>
           {o.label}
         </button>
@@ -807,7 +807,7 @@ function Frecce({ su, giu, verticale, onSu, onGiu, onRimuovi }: { su: boolean; g
 function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { etichetta: string; url: string; largo?: boolean; caricando: boolean; onFile: (f: File) => void; onRimuovi: () => void }) {
   return (
     <div>
-      <p className="text-[12.5px] font-semibold text-ink">{etichetta}</p>
+      <p className="text-label font-semibold text-ink">{etichetta}</p>
       <div className="mt-1 flex items-center gap-2">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- immagine caricata
@@ -817,7 +817,7 @@ function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { eti
             <ImageIcon size={16} aria-hidden />
           </span>
         )}
-        <label className={cn('flex h-8 cursor-pointer items-center justify-center rounded-pill bg-yellow-500 px-3 text-[11.5px] font-bold tracking-[0.04em] text-navy-900 uppercase transition-colors hover:bg-yellow-400', caricando && 'pointer-events-none opacity-60')}>
+        <label className={cn('flex h-8 cursor-pointer items-center justify-center rounded-pill bg-yellow-500 px-3 text-label font-bold tracking-[0.04em] text-navy-900 uppercase transition-colors hover:bg-yellow-400', caricando && 'pointer-events-none opacity-60')}>
           {caricando ? '…' : url ? 'Cambia' : 'Carica'}
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
@@ -843,7 +843,7 @@ function FotoMini({ url, caricando, etichetta, piccola, onFile, onRimuovi, onSto
           // eslint-disable-next-line @next/next/no-img-element -- immagine caricata
           <img src={url} alt="" aria-hidden className="size-full object-cover" />
         ) : (
-          <span className="flex flex-col items-center gap-0.5 text-[9.5px] font-semibold"><Upload size={14} aria-hidden />Foto</span>
+          <span className="flex flex-col items-center gap-0.5 text-caption font-semibold"><Upload size={14} aria-hidden />Foto</span>
         )}
         <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
@@ -859,7 +859,7 @@ function FotoMini({ url, caricando, etichetta, piccola, onFile, onRimuovi, onSto
 function Colore({ valore, onChange, compatto }: { valore: string; onChange: (v: string) => void; compatto?: boolean }) {
   if (compatto) {
     return (
-      <label className="flex size-7 cursor-pointer items-center justify-center rounded-pill border-2 border-dashed border-line-strong text-[13px] font-bold text-ink-muted" title="Colore personalizzato">
+      <label className="flex size-7 cursor-pointer items-center justify-center rounded-pill border-2 border-dashed border-line-strong text-body font-bold text-ink-muted" title="Colore personalizzato">
         +<input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
       </label>
     );
@@ -870,7 +870,7 @@ function Colore({ valore, onChange, compatto }: { valore: string; onChange: (v: 
         <input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
       </label>
       <input type="text" value={valore} onChange={(e) => onChange(e.target.value)} spellCheck={false} aria-label="Colore in esadecimale"
-        className="w-full min-w-0 border-0 bg-transparent text-[12.5px] font-medium text-ink outline-none" />
+        className="w-full min-w-0 border-0 bg-transparent text-label font-medium text-ink outline-none" />
     </div>
   );
 }
@@ -879,7 +879,7 @@ function ColoreEtichetta({ etichetta, valore, onChange }: { etichetta: string; v
   return (
     <label className="flex cursor-pointer items-center gap-2 rounded-input border border-line bg-white px-2.5 py-2">
       <span className="size-6 shrink-0 rounded-[4px] border border-line-strong" style={{ background: valore }} />
-      <span className="text-[11.5px] font-semibold text-ink">{etichetta}</span>
+      <span className="text-label font-semibold text-ink">{etichetta}</span>
       <input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
     </label>
   );

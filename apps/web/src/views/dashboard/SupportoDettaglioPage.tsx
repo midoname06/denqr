@@ -95,12 +95,12 @@ export function SupportoDettaglioPage({ id }: { id: string }) {
           <ul className="divide-y divide-line">
             {ticket.messaggi.map((m) => (
               <li key={m.id} className={cn('px-5 py-4', m.daStaff && 'bg-canvas')}>
-                <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[12px]">
+                <div className="mb-1.5 flex flex-wrap items-center gap-2 text-label">
                   <span className="font-semibold text-ink">{m.autore}</span>
                   {m.daStaff && <Badge tone="yellow">Assistenza</Badge>}
                   <span className="text-ink-subtle">{formatDateTime(m.createdAt)}</span>
                 </div>
-                <p className="text-[14px] leading-relaxed whitespace-pre-wrap text-ink">{m.testo}</p>
+                <p className="text-body leading-relaxed whitespace-pre-wrap text-ink">{m.testo}</p>
               </li>
             ))}
           </ul>

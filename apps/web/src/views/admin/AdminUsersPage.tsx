@@ -64,10 +64,10 @@ export function AdminUsersPage() {
       header: 'Utente',
       render: (u) => (
         <Link href={`/admin/utenti/${u.id}`} className="group block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink group-hover:text-indigo-500">
+          <span className="block truncate text-body font-semibold text-ink group-hover:text-indigo-500">
             {u.name}
           </span>
-          <span className="block truncate text-[11.5px] text-ink-muted">{u.email}</span>
+          <span className="block truncate text-label text-ink-muted">{u.email}</span>
         </Link>
       ),
     },
@@ -88,11 +88,11 @@ export function AdminUsersPage() {
       render: (u) =>
         u.organizzazione ? (
           <span className="block min-w-0">
-            <span className="block truncate text-[13px] text-ink">{u.organizzazione.name}</span>
-            <span className="block text-[11.5px] text-ink-muted">{u.organizzazione.qr} QR Code</span>
+            <span className="block truncate text-body text-ink">{u.organizzazione.name}</span>
+            <span className="block text-label text-ink-muted">{u.organizzazione.qr} QR Code</span>
           </span>
         ) : (
-          <span className="text-[13px] text-ink-subtle">—</span>
+          <span className="text-body text-ink-subtle">—</span>
         ),
     },
     {
@@ -104,14 +104,14 @@ export function AdminUsersPage() {
             {u.piano.name}
           </Badge>
         ) : (
-          <span className="text-[13px] text-ink-subtle">—</span>
+          <span className="text-body text-ink-subtle">—</span>
         ),
     },
     {
       key: 'accesso',
       header: 'Ultimo accesso',
       render: (u) => (
-        <span className="text-[12.5px] text-ink-muted">
+        <span className="text-label text-ink-muted">
           {u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'mai'}
         </span>
       ),
@@ -120,7 +120,7 @@ export function AdminUsersPage() {
       key: 'iscritto',
       header: 'Iscritto',
       align: 'right',
-      render: (u) => <span className="text-[12.5px] text-ink-muted">{formatDateTime(u.createdAt)}</span>,
+      render: (u) => <span className="text-label text-ink-muted">{formatDateTime(u.createdAt)}</span>,
     },
   ];
 

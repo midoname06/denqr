@@ -142,7 +142,7 @@ export function RegistratiPage() {
             Inizia oggi <span className="text-yellow-600">con DenQr</span>
           </h1>
 
-          <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ink-muted">
+          <p className="mt-4 max-w-md text-body-lg leading-relaxed text-ink-muted">
             Crea il tuo account gratuitamente e scopri un mondo di possibilità con i
             QR Code.
           </p>
@@ -157,8 +157,8 @@ export function RegistratiPage() {
                   <f.icon size={18} strokeWidth={1.9} />
                 </span>
                 <span>
-                  <span className="block text-[14px] font-bold text-ink">{f.title}</span>
-                  <span className="block text-[13px] leading-snug text-ink-muted">
+                  <span className="block text-body font-bold text-ink">{f.title}</span>
+                  <span className="block text-body leading-snug text-ink-muted">
                     {f.description}
                   </span>
                 </span>
@@ -231,7 +231,7 @@ export function RegistratiPage() {
         {/* ------------------------------ form di registrazione ------------------------------ */}
         <Card padding="lg" className="shadow-pop lg:max-w-[440px] lg:justify-self-end">
           <h2 className="text-display-card text-ink">Crea il tuo account</h2>
-          <p className="mt-1.5 text-[13.5px] text-ink-muted">
+          <p className="mt-1.5 text-body text-ink-muted">
             Unisciti a chi già usa DenQr per gestire i propri QR Code.
           </p>
 
@@ -241,7 +241,7 @@ export function RegistratiPage() {
 
           <div className="my-5 flex items-center gap-3">
             <span className="h-px flex-1 bg-line" aria-hidden />
-            <span className="text-[12.5px] text-ink-muted">oppure</span>
+            <span className="text-label text-ink-muted">oppure</span>
             <span className="h-px flex-1 bg-line" aria-hidden />
           </div>
 
@@ -307,7 +307,7 @@ export function RegistratiPage() {
                       <li
                         key={rule.label}
                         className={
-                          'flex items-center gap-1.5 text-[12px] transition-colors ' +
+                          'flex items-center gap-1.5 text-label transition-colors ' +
                           (ok ? 'text-green-600' : 'text-ink-subtle')
                         }
                       >
@@ -355,14 +355,14 @@ export function RegistratiPage() {
               fullWidth
               uppercase={false}
               loading={loading}
-              className="text-[15px] font-bold"
+              className="text-body-lg font-bold"
               iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
             >
               Crea account
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-[13px] text-ink-muted">
+          <p className="mt-6 text-center text-body text-ink-muted">
             Hai già un account?{' '}
             <Link
               href={conRitorno('/login', dopo)}
@@ -376,7 +376,7 @@ export function RegistratiPage() {
             {TRUST.map((t) => (
               <li key={t.label} className="flex flex-col items-center gap-1.5 text-center">
                 <t.icon size={16} className="text-ink-subtle" strokeWidth={1.9} aria-hidden />
-                <span className="text-[10.5px] leading-tight text-ink-muted">{t.label}</span>
+                <span className="text-caption leading-tight text-ink-muted">{t.label}</span>
               </li>
             ))}
           </ul>

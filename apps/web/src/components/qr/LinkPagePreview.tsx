@@ -102,33 +102,33 @@ export function LinkPagePreview({
             )}
 
             <p
-              className="mt-3 text-center text-[14px] font-bold"
+              className="mt-3 text-center text-body font-bold"
               style={{ color: aspetto.headingColor || '#FFFFFF' }}
             >
               {aspetto.heading || 'La tua intestazione'}
             </p>
             <p
-              className="mt-1 text-center text-[11px] leading-snug"
+              className="mt-1 text-center text-label leading-snug"
               style={{ color: aspetto.descriptionColor || 'rgba(255,255,255,.85)' }}
             >
               {aspetto.description || 'Una riga per raccontarti.'}
             </p>
 
             {aspetto.hoursEnabled && (aspetto.hoursFrom || aspetto.hoursTo) && (
-              <p className="mx-auto mt-3 w-fit rounded-pill bg-white/90 px-3 py-1 text-[10px] font-bold text-green-500">
+              <p className="mx-auto mt-3 w-fit rounded-pill bg-white/90 px-3 py-1 text-caption font-bold text-green-500">
                 {aspetto.hoursFrom || '—'} – {aspetto.hoursTo || '—'}
               </p>
             )}
 
             {aspetto.videoUrl && (
-              <div className="mt-3 flex h-20 items-center justify-center rounded-input bg-black/70 text-[10px] font-semibold text-white/80">
+              <div className="mt-3 flex h-20 items-center justify-center rounded-input bg-black/70 text-caption font-semibold text-white/80">
                 Video incorporato
               </div>
             )}
 
             <ul className={cn('mt-4', griglia ? 'grid grid-cols-2 gap-2' : 'space-y-2')}>
               {links.length === 0 && (
-                <li className="rounded-input bg-white/85 px-3 py-2.5 text-center text-[10.5px] text-ink-muted">
+                <li className="rounded-input bg-white/85 px-3 py-2.5 text-center text-caption text-ink-muted">
                   Aggiungi un link per vederlo qui.
                 </li>
               )}
@@ -150,7 +150,7 @@ export function LinkPagePreview({
                     }
                   >
                     <Badge network={l.network} size={griglia ? 20 : 16} />
-                    <span className="truncate text-[11px] font-bold">{l.label || 'Link'}</span>
+                    <span className="truncate text-label font-bold">{l.label || 'Link'}</span>
                   </li>
                 );
               })}

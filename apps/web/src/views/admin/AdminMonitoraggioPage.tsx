@@ -61,8 +61,8 @@ export function AdminMonitoraggioPage() {
       header: 'QR',
       render: (e) => (
         <span className="block">
-          <span className="block text-[13px] font-semibold text-ink">{e.nome}</span>
-          {e.shortCode && <span className="block font-mono text-[11px] text-ink-subtle">{e.shortCode}</span>}
+          <span className="block text-body font-semibold text-ink">{e.nome}</span>
+          {e.shortCode && <span className="block font-mono text-label text-ink-subtle">{e.shortCode}</span>}
         </span>
       ),
     },
@@ -70,7 +70,7 @@ export function AdminMonitoraggioPage() {
       key: 'url',
       header: 'Destinazione',
       render: (e) => (
-        <a href={e.url} target="_blank" rel="noopener noreferrer" className="block max-w-md truncate text-[12.5px] text-indigo-500 hover:underline">
+        <a href={e.url} target="_blank" rel="noopener noreferrer" className="block max-w-md truncate text-label text-indigo-500 hover:underline">
           {e.url}
         </a>
       ),
@@ -85,7 +85,7 @@ export function AdminMonitoraggioPage() {
       header: '',
       align: 'right',
       render: (e) => (
-        <Link href={`/admin/qr-code?search=${encodeURIComponent(e.nome)}`} className="text-[12px] font-semibold text-indigo-500 hover:underline">
+        <Link href={`/admin/qr-code?search=${encodeURIComponent(e.nome)}`} className="text-label font-semibold text-indigo-500 hover:underline">
           Apri
         </Link>
       ),
@@ -134,11 +134,11 @@ export function AdminMonitoraggioPage() {
                     <AlertTriangle size={18} className="mt-0.5 shrink-0 text-yellow-600" aria-hidden />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13.5px] font-bold text-ink">{a.titolo}</p>
-                    {a.dettaglio && <p className="text-[12.5px] text-ink-muted">{a.dettaglio}</p>}
+                    <p className="text-body font-bold text-ink">{a.titolo}</p>
+                    {a.dettaglio && <p className="text-label text-ink-muted">{a.dettaglio}</p>}
                   </div>
                   {a.link && (
-                    <Link href={a.link} className="shrink-0 text-[12.5px] font-semibold text-indigo-500 hover:underline">
+                    <Link href={a.link} className="shrink-0 text-label font-semibold text-indigo-500 hover:underline">
                       Vai
                     </Link>
                   )}
@@ -219,7 +219,7 @@ export function AdminMonitoraggioPage() {
             {dati.qr && dati.qr.errori.length > 0 ? (
               <Table columns={colonneQr} rows={dati.qr.errori.map((e) => ({ ...e, id: e.qrId }))} />
             ) : (
-              <p className="px-5 pb-5 text-[13px] text-ink-muted">
+              <p className="px-5 pb-5 text-body text-ink-muted">
                 {dati.qr ? 'Tutte le destinazioni rispondono correttamente.' : 'Nessun controllo eseguito ancora.'}
               </p>
             )}
@@ -238,8 +238,8 @@ function Servizio({ nome, ok, attenzione, dettaglio }: { nome: string; ok: boole
       <div className="flex items-start gap-3">
         <Icona size={20} className={cn('mt-0.5 shrink-0', colore)} aria-hidden />
         <div className="min-w-0">
-          <p className="text-[13px] font-bold text-ink">{nome}</p>
-          <p className="text-[12px] text-ink-muted">{dettaglio}</p>
+          <p className="text-body font-bold text-ink">{nome}</p>
+          <p className="text-label text-ink-muted">{dettaglio}</p>
         </div>
       </div>
     </Card>
@@ -249,9 +249,9 @@ function Servizio({ nome, ok, attenzione, dettaglio }: { nome: string; ok: boole
 function Metrica({ etichetta, valore, nota, percentuale, rosso }: { etichetta: string; valore: string; nota?: string; percentuale?: number; rosso?: boolean }) {
   return (
     <Card padding="md">
-      <p className="text-[11px] font-bold tracking-[0.08em] text-ink-subtle uppercase">{etichetta}</p>
+      <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">{etichetta}</p>
       <p className={cn('mt-1 text-[22px] font-black', rosso ? 'text-red-500' : 'text-ink')}>{valore}</p>
-      {nota && <p className="text-[12px] text-ink-muted">{nota}</p>}
+      {nota && <p className="text-label text-ink-muted">{nota}</p>}
       {percentuale !== undefined && (
         <div className="mt-3 h-1.5 overflow-hidden rounded-pill bg-canvas">
           <div className={cn('h-full rounded-pill', percentuale >= 90 ? 'bg-red-500' : percentuale >= 70 ? 'bg-yellow-500' : 'bg-indigo-500')} style={{ width: `${percentuale}%` }} />

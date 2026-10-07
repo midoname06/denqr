@@ -71,7 +71,7 @@ export function AdminCouponPage() {
       key: 'codice',
       header: 'Codice',
       render: (c) => (
-        <span className="font-mono text-[13px] font-bold tracking-[0.06em] text-ink">{c.codice}</span>
+        <span className="font-mono text-body font-bold tracking-[0.06em] text-ink">{c.codice}</span>
       ),
     },
     { key: 'sconto', header: 'Sconto', render: (c) => <span className="font-semibold text-ink">{c.sconto}</span> },
@@ -171,12 +171,12 @@ export function AdminCouponPage() {
           <Table
             columns={colonne}
             rows={dati.coupon}
-            empty={<p className="p-6 text-center text-[13px] text-ink-muted">Nessun coupon ancora. Creane uno con il pulsante in alto.</p>}
+            empty={<p className="p-6 text-center text-body text-ink-muted">Nessun coupon ancora. Creane uno con il pulsante in alto.</p>}
           />
         )}
       </Card>
 
-      <p className="mt-4 text-[12.5px] text-ink-muted">
+      <p className="mt-4 text-label text-ink-muted">
         Un coupon spento non si può più usare nel checkout, ma chi l’ha già applicato continua ad averlo. Con
         “Invia via email” scegli tu a chi mandarlo; per un invio automatico periodico ai piani gratuiti c’è la
         campagna in Impostazioni.
@@ -429,9 +429,9 @@ function ModaleInvio({
             <Checkbox
               checked={tuttiScelti}
               onChange={(on) => setScelti(on ? new Set(selezionabili.map((d) => d.id)) : new Set())}
-              label={<span className="text-[13px] font-semibold text-ink">Seleziona tutti ({selezionabili.length})</span>}
+              label={<span className="text-body font-semibold text-ink">Seleziona tutti ({selezionabili.length})</span>}
             />
-            <span className="text-[12px] text-ink-muted">{scelti.size} scelti</span>
+            <span className="text-label text-ink-muted">{scelti.size} scelti</span>
           </div>
           <div className="max-h-[360px] divide-y divide-line overflow-y-auto">
             {!lista ? (
@@ -441,7 +441,7 @@ function ModaleInvio({
                 <Skeleton className="h-4 w-3/5" />
               </div>
             ) : lista.length === 0 ? (
-              <p className="p-5 text-center text-[13px] text-ink-muted">Nessun utente con questi filtri.</p>
+              <p className="p-5 text-center text-body text-ink-muted">Nessun utente con questi filtri.</p>
             ) : (
               lista.map((d) => (
                 <label
@@ -456,10 +456,10 @@ function ModaleInvio({
                     onChange={(e) => toggle(d.id, e.target.checked)}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-semibold text-ink">
+                    <span className="block truncate text-body font-semibold text-ink">
                       {d.nome} <span className="font-normal text-ink-muted">· {d.email}</span>
                     </span>
-                    <span className="block truncate text-[11.5px] text-ink-subtle">
+                    <span className="block truncate text-label text-ink-subtle">
                       {d.organizzazione} · {d.piano} · iscritto il {formatDate(d.createdAt)}
                       {!d.verificato && ' · email non verificata'}
                     </span>

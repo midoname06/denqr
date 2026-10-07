@@ -23,7 +23,7 @@ export function GoogleButton({ label = 'Continua con Google', next }: { label?: 
   return (
     <a
       href={href}
-      className="flex h-12 w-full items-center justify-center gap-3 rounded-input border border-line-strong bg-white text-[14.5px] font-semibold text-ink transition-colors hover:border-ink-subtle hover:bg-canvas focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:outline-none"
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-input border border-line-strong bg-white text-body font-semibold text-ink transition-colors hover:border-ink-subtle hover:bg-canvas focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:outline-none"
     >
       <GoogleG />
       {label}

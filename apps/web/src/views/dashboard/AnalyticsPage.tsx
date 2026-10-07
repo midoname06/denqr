@@ -181,7 +181,7 @@ export function AnalyticsPage() {
           {overview && devices.length > 0 ? (
             <DonutChart slices={devices} tone="light" size={130} />
           ) : (
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-body text-ink-muted">
               {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
             </p>
           )}
@@ -192,7 +192,7 @@ export function AnalyticsPage() {
           {overview && operatingSystems.length > 0 ? (
             <DonutChart slices={operatingSystems} tone="light" size={130} />
           ) : (
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-body text-ink-muted">
               {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
             </p>
           )}
@@ -204,13 +204,13 @@ export function AnalyticsPage() {
             <ul className="space-y-3">
               {overview.topCities.map((c) => (
                 <li key={`${c.city}-${c.country}`} className="flex items-center justify-between gap-3">
-                  <span className="text-[13px] text-ink">{c.city}</span>
-                  <span className="text-[13px] font-semibold text-ink">{formatNumber(c.scans)}</span>
+                  <span className="text-body text-ink">{c.city}</span>
+                  <span className="text-body font-semibold text-ink">{formatNumber(c.scans)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[13px] text-ink-muted">
+            <p className="text-body text-ink-muted">
               {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
             </p>
           )}
@@ -224,8 +224,8 @@ export function AnalyticsPage() {
             {overview.topCountries.map((c) => (
               <li key={c.code ?? c.name}>
                 <div className="mb-1.5 flex items-center justify-between gap-3">
-                  <span className="text-[13px] font-medium text-ink">{c.name ?? c.code}</span>
-                  <span className="text-[12.5px] text-ink-muted">
+                  <span className="text-body font-medium text-ink">{c.name ?? c.code}</span>
+                  <span className="text-label text-ink-muted">
                     {formatNumber(c.scans)} · {c.share}%
                   </span>
                 </div>
@@ -239,7 +239,7 @@ export function AnalyticsPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-body text-ink-muted">
             {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
           </p>
         )}

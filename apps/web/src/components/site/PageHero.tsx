@@ -59,7 +59,7 @@ export function PageHero({
         <Reveal>
           {breadcrumb && (
             <nav aria-label="Percorso" className="mb-5">
-              <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-muted">
+              <ol className="flex flex-wrap items-center gap-1.5 text-label text-ink-muted">
                 {breadcrumb.map((crumb, i) => (
                   <li key={crumb.label} className="flex items-center gap-1.5">
                     {i > 0 && <ChevronRight size={13} aria-hidden />}
@@ -106,7 +106,7 @@ export function PageHero({
           {trust && trust.length > 0 && (
             <ul className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5">
               {trust.map((t) => (
-                <li key={t} className="flex items-center gap-2 text-[13px] text-ink-muted">
+                <li key={t} className="flex items-center gap-2 text-body text-ink-muted">
                   <span
                     className="flex size-4.5 items-center justify-center rounded-pill bg-green-100 text-green-600"
                     aria-hidden
@@ -148,7 +148,7 @@ export function PageHero({
               style={{ animationDelay: `${i * 900}ms` }}
             >
               <card.icon size={15} className="shrink-0 text-yellow-600" strokeWidth={2.2} />
-              <span className="text-[12px] font-semibold whitespace-nowrap text-ink">
+              <span className="text-label font-semibold whitespace-nowrap text-ink">
                 {card.label}
               </span>
             </span>

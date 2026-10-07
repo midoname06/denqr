@@ -53,7 +53,7 @@ export function Alert({
       className={cn('flex gap-3 rounded-input border p-3.5', box, className)}
     >
       <Glyph size={17} className={cn('mt-px shrink-0', icon)} aria-hidden />
-      <div className="min-w-0 text-[12.5px] leading-relaxed">
+      <div className="min-w-0 text-label leading-relaxed">
         {title && <p className="font-semibold text-ink">{title}</p>}
         {children && <p className="text-ink-muted">{children}</p>}
       </div>

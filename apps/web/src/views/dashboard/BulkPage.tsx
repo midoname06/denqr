@@ -143,7 +143,7 @@ export function BulkPage() {
         interfaccia con dati mock.
       </Alert>
 
-      <div className="mt-4 flex items-center gap-2 text-[12.5px] text-ink-subtle">
+      <div className="mt-4 flex items-center gap-2 text-label text-ink-subtle">
         <Upload size={14} aria-hidden />
         Limite del piano Pro: 500 QR Code per operazione.
       </div>

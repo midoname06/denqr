@@ -113,11 +113,11 @@ function Ruoli() {
       header: 'Membro',
       render: (u) => (
         <Link href={`/admin/utenti/${u.id}`} className="block min-w-0 hover:text-indigo-500">
-          <span className="block truncate text-[13px] font-semibold text-ink">
+          <span className="block truncate text-body font-semibold text-ink">
             {u.name}
-            {u.id === me?.user.id && <span className="ml-1.5 text-[11px] font-normal text-ink-subtle">(tu)</span>}
+            {u.id === me?.user.id && <span className="ml-1.5 text-label font-normal text-ink-subtle">(tu)</span>}
           </span>
-          <span className="block truncate text-[11.5px] text-ink-muted">{u.email}</span>
+          <span className="block truncate text-label text-ink-muted">{u.email}</span>
         </Link>
       ),
     },
@@ -143,7 +143,7 @@ function Ruoli() {
       render: (u) => (
         <span className="block">
           {u.suspendedAt ? <Badge tone="red">Sospeso</Badge> : <Badge tone="green">Attivo</Badge>}
-          <span className="mt-1 block text-[11px] text-ink-subtle">
+          <span className="mt-1 block text-label text-ink-subtle">
             {u.sessioniAttive} {u.sessioniAttive === 1 ? 'sessione aperta' : 'sessioni aperte'}
           </span>
         </span>
@@ -159,7 +159,7 @@ function Ruoli() {
     {
       key: 'login',
       header: 'Ultimo accesso',
-      render: (u) => <span className="text-[12px] text-ink-muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'Mai'}</span>,
+      render: (u) => <span className="text-label text-ink-muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'Mai'}</span>,
     },
     {
       key: 'azioni',
@@ -184,16 +184,16 @@ function Ruoli() {
           <Card key={r.value} padding="sm">
             <div className="flex items-center justify-between gap-2">
               <Badge tone={TONO_RUOLO[r.value]}>{r.label}</Badge>
-              <span className="text-[13px] font-bold text-ink">{staff ? staff.filter((s) => s.staffRole === r.value).length : '—'}</span>
+              <span className="text-body font-bold text-ink">{staff ? staff.filter((s) => s.staffRole === r.value).length : '—'}</span>
             </div>
-            <p className="mt-2 text-[12px] leading-snug text-ink-muted">{r.descrizione}</p>
+            <p className="mt-2 text-label leading-snug text-ink-muted">{r.descrizione}</p>
           </Card>
         ))}
       </div>
 
       <Card padding="none">
         <div className="flex items-center justify-between gap-3 border-b border-line p-4">
-          <p className="text-[13px] font-semibold text-ink">{staff ? `${staff.length} membri dello staff` : 'Staff'}</p>
+          <p className="text-body font-semibold text-ink">{staff ? `${staff.length} membri dello staff` : 'Staff'}</p>
           <Button variant="primary" size="sm" iconLeft={<UserPlus size={14} />} onClick={() => setAggiungi(true)}>
             Aggiungi allo staff
           </Button>
@@ -212,8 +212,8 @@ function Ruoli() {
         <div className="flex items-start gap-3">
           <KeyRound size={18} className="mt-0.5 shrink-0 text-ink-subtle" aria-hidden />
           <div>
-            <p className="text-[13px] font-bold text-ink">Verifica in due passaggi</p>
-            <p className="mt-1 text-[12.5px] text-ink-muted">
+            <p className="text-body font-bold text-ink">Verifica in due passaggi</p>
+            <p className="mt-1 text-label text-ink-muted">
               Ogni membro dello staff la attiva da Dashboard → Impostazioni → Sicurezza (app di autenticazione + codici
               di recupero). Vale anche per l’accesso con Google. La colonna “2FA” qui sopra mostra chi l’ha già fatto.
             </p>
@@ -308,8 +308,8 @@ function ModaleAggiungi({ onClose, onFatto }: { onClose: () => void; onFatto: (n
         {scelto ? (
           <div className="flex items-center justify-between gap-3 rounded-card border border-line bg-canvas px-4 py-3">
             <span className="min-w-0">
-              <span className="block truncate text-[13px] font-semibold text-ink">{scelto.name}</span>
-              <span className="block truncate text-[11.5px] text-ink-muted">{scelto.email}</span>
+              <span className="block truncate text-body font-semibold text-ink">{scelto.name}</span>
+              <span className="block truncate text-label text-ink-muted">{scelto.email}</span>
             </span>
             <Button variant="ghost" size="sm" onClick={() => setScelto(null)}>
               Cambia
@@ -334,8 +334,8 @@ function ModaleAggiungi({ onClose, onFatto }: { onClose: () => void; onFatto: (n
                       className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors hover:bg-canvas"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-[13px] font-semibold text-ink">{u.name}</span>
-                        <span className="block truncate text-[11.5px] text-ink-muted">{u.email}</span>
+                        <span className="block truncate text-body font-semibold text-ink">{u.name}</span>
+                        <span className="block truncate text-label text-ink-muted">{u.email}</span>
                       </span>
                     </button>
                   </li>
@@ -343,7 +343,7 @@ function ModaleAggiungi({ onClose, onFatto }: { onClose: () => void; onFatto: (n
               </ul>
             )}
             {q.trim().length >= 2 && risultati.length === 0 && (
-              <p className="text-[12.5px] text-ink-muted">Nessun utente trovato (chi è già staff non compare).</p>
+              <p className="text-label text-ink-muted">Nessun utente trovato (chi è già staff non compare).</p>
             )}
           </>
         )}
@@ -395,8 +395,8 @@ function Sessioni() {
       header: 'Membro',
       render: (s) => (
         <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink">{s.utente.name}</span>
-          <span className="block truncate text-[11.5px] text-ink-muted">
+          <span className="block truncate text-body font-semibold text-ink">{s.utente.name}</span>
+          <span className="block truncate text-label text-ink-muted">
             {s.utente.email} · {nomeRuolo(s.utente.staffRole)}
           </span>
         </span>
@@ -407,20 +407,20 @@ function Sessioni() {
       header: 'Dispositivo',
       render: (s) => (
         <span className="block">
-          <span className="block text-[12.5px] text-ink">{descriviUserAgent(s.userAgent)}</span>
-          <span className="block font-mono text-[11px] text-ink-subtle">{s.ip ?? 'IP sconosciuto'}</span>
+          <span className="block text-label text-ink">{descriviUserAgent(s.userAgent)}</span>
+          <span className="block font-mono text-label text-ink-subtle">{s.ip ?? 'IP sconosciuto'}</span>
         </span>
       ),
     },
     {
       key: 'creata',
       header: 'Accesso',
-      render: (s) => <span className="text-[12px] text-ink-muted">{formatDateTime(s.createdAt)}</span>,
+      render: (s) => <span className="text-label text-ink-muted">{formatDateTime(s.createdAt)}</span>,
     },
     {
       key: 'scade',
       header: 'Scade',
-      render: (s) => <span className="text-[12px] text-ink-muted">{formatDateTime(s.expiresAt)}</span>,
+      render: (s) => <span className="text-label text-ink-muted">{formatDateTime(s.expiresAt)}</span>,
     },
     {
       key: 'azioni',
@@ -483,12 +483,12 @@ function Sicurezza() {
       key: 'quando',
       header: 'Quando',
       width: '170px',
-      render: (t) => <span className="text-[12px] text-ink">{formatDateTime(t.createdAt)}</span>,
+      render: (t) => <span className="text-label text-ink">{formatDateTime(t.createdAt)}</span>,
     },
     {
       key: 'email',
       header: 'Email',
-      render: (t) => <span className="text-[12.5px] text-ink">{t.email}</span>,
+      render: (t) => <span className="text-label text-ink">{t.email}</span>,
     },
     {
       key: 'esito',
@@ -496,8 +496,8 @@ function Sicurezza() {
       render: (t) => (
         <span className="block">
           <Badge tone={t.riuscito ? 'green' : 'red'}>{t.riuscito ? 'Riuscito' : 'Fallito'}</Badge>
-          {!t.riuscito && t.motivo && <span className="mt-1 block text-[11px] text-ink-muted">{MOTIVI[t.motivo] ?? t.motivo}</span>}
-          {t.riuscito && t.motivo === 'google' && <span className="mt-1 block text-[11px] text-ink-muted">con Google</span>}
+          {!t.riuscito && t.motivo && <span className="mt-1 block text-label text-ink-muted">{MOTIVI[t.motivo] ?? t.motivo}</span>}
+          {t.riuscito && t.motivo === 'google' && <span className="mt-1 block text-label text-ink-muted">con Google</span>}
         </span>
       ),
     },
@@ -506,8 +506,8 @@ function Sicurezza() {
       header: 'IP e dispositivo',
       render: (t) => (
         <span className="block">
-          <span className={cn('block font-mono text-[12px]', dati?.sospetti.some((s) => s.ip === t.ip) ? 'font-bold text-red-500' : 'text-ink')}>{t.ip}</span>
-          <span className="block text-[11px] text-ink-subtle">{descriviUserAgent(t.userAgent)}</span>
+          <span className={cn('block font-mono text-label', dati?.sospetti.some((s) => s.ip === t.ip) ? 'font-bold text-red-500' : 'text-ink')}>{t.ip}</span>
+          <span className="block text-label text-ink-subtle">{descriviUserAgent(t.userAgent)}</span>
         </span>
       ),
     },
@@ -524,15 +524,15 @@ function Sicurezza() {
           <div className="flex items-start gap-3">
             <ShieldAlert size={18} className="mt-0.5 shrink-0 text-red-500" aria-hidden />
             <div>
-              <p className="text-[13px] font-bold text-ink">IP sospetti nell&apos;ultima ora</p>
-              <ul className="mt-1.5 space-y-1 text-[12.5px] text-ink">
+              <p className="text-body font-bold text-ink">IP sospetti nell&apos;ultima ora</p>
+              <ul className="mt-1.5 space-y-1 text-label text-ink">
                 {dati.sospetti.map((s) => (
                   <li key={s.ip}>
                     <span className="font-mono font-semibold">{s.ip}</span> · {s.falliti1h} tentativi falliti
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-[12px] text-ink-muted">Il limite di velocità sul login li rallenta già; se insistono, bloccali dal firewall di Cloudflare.</p>
+              <p className="mt-2 text-label text-ink-muted">Il limite di velocità sul login li rallenta già; se insistono, bloccali dal firewall di Cloudflare.</p>
             </div>
           </div>
         </Card>

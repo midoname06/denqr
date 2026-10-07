@@ -74,7 +74,7 @@ export function Navbar() {
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  'rounded-pill px-4 py-2 text-[14px] font-semibold transition-colors',
+                  'rounded-pill px-4 py-2 text-body font-semibold transition-colors',
                   isActive ? 'bg-canvas-soft text-ink' : 'text-ink hover:bg-canvas-soft',
                 )
               }
@@ -99,7 +99,7 @@ export function Navbar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cerca..."
-            className="h-10 w-44 rounded-pill bg-canvas-soft pr-10 pl-4 text-[13.5px] text-ink placeholder:text-ink-subtle focus:bg-surface focus:outline-2 focus:outline-ink lg:w-52"
+            className="h-10 w-44 rounded-pill bg-canvas-soft pr-10 pl-4 text-body text-ink placeholder:text-ink-subtle focus:bg-surface focus:outline-2 focus:outline-ink lg:w-52"
           />
           <Search
             size={15}
@@ -114,7 +114,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => void esci()}
-                className="hidden items-center gap-1.5 rounded-pill px-3 py-2 text-[14px] font-semibold text-ink transition-colors hover:bg-canvas-soft sm:flex"
+                className="hidden items-center gap-1.5 rounded-pill px-3 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft sm:flex"
               >
                 <LogOut size={14} strokeWidth={2.5} aria-hidden />
                 Esci
@@ -135,7 +135,7 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="hidden rounded-pill px-3 py-2 text-[14px] font-semibold text-ink transition-colors hover:bg-canvas-soft sm:block"
+                className="hidden rounded-pill px-3 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft sm:block"
               >
                 Accedi
               </Link>
@@ -172,7 +172,7 @@ export function Navbar() {
                 to={link.to}
                 className={({ isActive }) =>
                   cn(
-                    'border-b border-line py-3.5 text-[15px] font-semibold',
+                    'border-b border-line py-3.5 text-body-lg font-semibold',
                     isActive ? 'text-ink-deep' : 'text-ink',
                   )
                 }
@@ -182,7 +182,7 @@ export function Navbar() {
             ))}
             <Link
               href="/genera"
-              className="border-b border-line py-3.5 text-[15px] font-semibold text-ink"
+              className="border-b border-line py-3.5 text-body-lg font-semibold text-ink"
             >
               Tipi di QR Code
             </Link>

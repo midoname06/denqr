@@ -83,16 +83,16 @@ export function StockFotoModal({
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- CDN esterno */}
             <img src={f.anteprima} alt={f.alt} loading="lazy" className="size-full object-cover" />
-            <span className="absolute inset-x-0 bottom-0 truncate bg-navy-900/70 px-1.5 py-0.5 text-[9.5px] text-white opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="absolute inset-x-0 bottom-0 truncate bg-navy-900/70 px-1.5 py-0.5 text-caption text-white opacity-0 transition-opacity group-hover:opacity-100">
               {f.autore}
             </span>
           </button>
         ))}
         {!busy && foto.length === 0 && !errore && (
-          <p className="col-span-full py-6 text-center text-[12.5px] text-ink-muted">Nessuna foto ancora: cerca un piatto.</p>
+          <p className="col-span-full py-6 text-center text-label text-ink-muted">Nessuna foto ancora: cerca un piatto.</p>
         )}
       </div>
-      <p className="mt-3 text-[11px] text-ink-subtle">
+      <p className="mt-3 text-label text-ink-subtle">
         Foto di{' '}
         <a href="https://unsplash.com/?utm_source=denqr&utm_medium=referral" target="_blank" rel="noopener noreferrer" className="underline">
           Unsplash

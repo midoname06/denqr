@@ -81,7 +81,7 @@ export function DashboardHomePage() {
           <h1 className="text-display-app text-ink">
             {nome ? `Ciao, ${nome}` : 'Panoramica'}
           </h1>
-          <p className="mt-1 text-[13.5px] text-ink-muted">
+          <p className="mt-1 text-body text-ink-muted">
             Ecco come stanno andando i tuoi QR Code.
           </p>
         </div>
@@ -110,7 +110,7 @@ export function DashboardHomePage() {
             aria-hidden
             className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-pill bg-yellow-500/15"
           />
-          <p className="text-[12px] font-semibold text-white/60">Il tuo piano</p>
+          <p className="text-label font-semibold text-white/60">Il tuo piano</p>
           <div className="mt-1 flex items-baseline gap-2">
             <p className="text-[24px] leading-none font-extrabold">{piano?.planName ?? '—'}</p>
             <Badge tone="green">Attivo</Badge>
@@ -118,7 +118,7 @@ export function DashboardHomePage() {
 
           {quota && (
             <>
-              <p className="mt-4 text-[12.5px] text-white/70">
+              <p className="mt-4 text-label text-white/70">
                 {quota.limit === null
                   ? `${formatNumber(quota.used)} QR dinamici creati, senza limite`
                   : `${quota.used} di ${quota.limit} QR dinamici usati`}
@@ -154,7 +154,7 @@ export function DashboardHomePage() {
         <Card padding="md" className="flex flex-col">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[12px] font-semibold text-ink-muted">Scansioni totali</p>
+              <p className="text-label font-semibold text-ink-muted">Scansioni totali</p>
               <p className="mt-1 text-[32px] leading-none font-extrabold tracking-[-0.02em] text-ink">
                 {overview ? formatNumber(overview.totals.scans) : '—'}
               </p>
@@ -165,7 +165,7 @@ export function DashboardHomePage() {
           </div>
 
           {overview ? (
-            <p className="mt-3 flex items-center gap-1.5 text-[12.5px] text-ink-muted">
+            <p className="mt-3 flex items-center gap-1.5 text-label text-ink-muted">
               <span
                 className={cn(
                   'inline-flex items-center gap-0.5 font-bold',
@@ -185,7 +185,7 @@ export function DashboardHomePage() {
             {sparkline.some((v) => v > 0) ? (
               <Sparkline data={sparkline} />
             ) : (
-              <p className="text-[12px] text-ink-subtle">
+              <p className="text-label text-ink-subtle">
                 Le prime scansioni compariranno qui.
               </p>
             )}
@@ -195,7 +195,7 @@ export function DashboardHomePage() {
         {/* QR dinamici: attivi e rimanenti, come li conta il piano. */}
         <Card padding="md" className="flex flex-col">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-[12px] font-semibold text-ink-muted">QR Code dinamici</p>
+            <p className="text-label font-semibold text-ink-muted">QR Code dinamici</p>
             <span className="flex size-10 items-center justify-center rounded-input bg-indigo-100 text-indigo-500">
               <QrCode size={19} aria-hidden />
             </span>
@@ -206,7 +206,7 @@ export function DashboardHomePage() {
               <p className="text-[32px] leading-none font-extrabold tracking-[-0.02em] text-ink">
                 {dinamiciAttivi === undefined ? '—' : dinamiciAttivi}
               </p>
-              <p className="mt-1 text-[12px] text-ink-muted">attivi</p>
+              <p className="mt-1 text-label text-ink-muted">attivi</p>
             </div>
             <div className="h-9 w-px bg-line" aria-hidden />
             <div>
@@ -218,7 +218,7 @@ export function DashboardHomePage() {
               >
                 {!quota ? '—' : quota.limit === null ? '∞' : quota.remaining}
               </p>
-              <p className="mt-1 text-[12px] text-ink-muted">rimanenti</p>
+              <p className="mt-1 text-label text-ink-muted">rimanenti</p>
             </div>
           </div>
 
@@ -256,7 +256,7 @@ export function DashboardHomePage() {
             action={
               <Link
                 href="/dashboard/analytics"
-                className="text-[12.5px] font-semibold text-indigo-500 hover:underline"
+                className="text-label font-semibold text-indigo-500 hover:underline"
               >
                 Tutte le statistiche
               </Link>
@@ -275,7 +275,7 @@ export function DashboardHomePage() {
             devices.length > 0 ? (
               <DonutChart slices={devices} tone="light" size={140} />
             ) : (
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-body text-ink-muted">
                 Quando qualcuno scansionerà un tuo QR dinamico, qui vedrai da che
                 dispositivo lo ha fatto.
               </p>
@@ -297,7 +297,7 @@ export function DashboardHomePage() {
               action={
                 <Link
                   href="/dashboard/qr-code"
-                  className="text-[12.5px] font-semibold text-indigo-500 hover:underline"
+                  className="text-label font-semibold text-indigo-500 hover:underline"
                 >
                   Vedi tutti
                 </Link>
@@ -313,7 +313,7 @@ export function DashboardHomePage() {
             </div>
           ) : topQr.length === 0 ? (
             <div className="px-5 pb-6 pt-2">
-              <p className="text-[13px] text-ink-muted">
+              <p className="text-body text-ink-muted">
                 Non hai ancora nessun QR Code. Il primo si crea in meno di un minuto.
               </p>
               <ButtonLink to="/genera" variant="primary" size="sm" className="mt-3">
@@ -336,8 +336,8 @@ export function DashboardHomePage() {
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-semibold text-ink">{qr.name}</p>
-                      <p className="truncate text-[12px] text-ink-muted">
+                      <p className="truncate text-body font-semibold text-ink">{qr.name}</p>
+                      <p className="truncate text-label text-ink-muted">
                         {type?.name ?? qr.typeId} · {qr.target}
                       </p>
                     </div>
@@ -345,10 +345,10 @@ export function DashboardHomePage() {
                       {QR_STATUS_LABEL[qr.status]}
                     </Badge>
                     <div className="w-16 text-right">
-                      <p className="text-[14px] leading-none font-extrabold text-ink">
+                      <p className="text-body leading-none font-extrabold text-ink">
                         {formatNumber(qr.scans)}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-ink-subtle">scansioni</p>
+                      <p className="mt-0.5 text-label text-ink-subtle">scansioni</p>
                     </div>
                   </li>
                 );
@@ -367,15 +367,15 @@ export function DashboardHomePage() {
               <Skeleton className="h-10 w-full" />
             </div>
           ) : overview.recentScans.length === 0 ? (
-            <p className="px-5 pb-6 pt-2 text-[13px] text-ink-muted">
+            <p className="px-5 pb-6 pt-2 text-body text-ink-muted">
               Ancora nessuna scansione registrata.
             </p>
           ) : (
             <ul className="divide-y divide-line">
               {overview.recentScans.map((s) => (
                 <li key={s.id} className="px-5 py-3">
-                  <p className="truncate text-[13px] font-semibold text-ink">{s.qrName}</p>
-                  <p className="mt-0.5 text-[12px] text-ink-muted">
+                  <p className="truncate text-body font-semibold text-ink">{s.qrName}</p>
+                  <p className="mt-0.5 text-label text-ink-muted">
                     {[s.city, s.device].filter(Boolean).join(' · ') || 'Origine sconosciuta'} ·{' '}
                     {formatDateTime(s.at)}
                   </p>

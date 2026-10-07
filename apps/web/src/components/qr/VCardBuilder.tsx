@@ -235,7 +235,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
             {passo === 0 && (
               <>
                 <h2 className="text-[17px] font-bold text-ink">Scegli un modello</h2>
-                <p className="mt-1.5 text-[13px] text-ink-muted">
+                <p className="mt-1.5 text-body text-ink-muted">
                   È l’aspetto della pagina-biglietto che si apre scansionando il codice.
                 </p>
         <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -270,7 +270,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   </span>
                   <span
                     className={cn(
-                      'flex items-center gap-1.5 text-[12.5px] font-semibold',
+                      'flex items-center gap-1.5 text-label font-semibold',
                       scelto ? 'text-indigo-500' : 'text-ink-muted',
                     )}
                   >
@@ -369,11 +369,11 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                         className="size-14 shrink-0 rounded-pill object-cover"
                       />
                       <div className="min-w-0">
-                        <p className="text-[12.5px] font-semibold text-ink">Foto caricata</p>
+                        <p className="text-label font-semibold text-ink">Foto caricata</p>
                         <button
                           type="button"
                           onClick={() => builder.setField('photo', '')}
-                          className="mt-0.5 flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition-colors hover:text-ink"
+                          className="mt-0.5 flex items-center gap-1.5 text-label font-semibold text-ink-muted transition-colors hover:text-ink"
                         >
                           <Trash2 size={13} aria-hidden />
                           Rimuovi
@@ -397,7 +397,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                       <span className="flex size-12 shrink-0 items-center justify-center rounded-input bg-white text-indigo-500">
                         <Upload size={20} aria-hidden />
                       </span>
-                      <span className="text-[12px] leading-snug text-ink-muted">
+                      <span className="text-label leading-snug text-ink-muted">
                         {caricando
                           ? 'Caricamento…'
                           : puoCaricare
@@ -419,7 +419,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                     </label>
                   )}
                   {erroreFoto && (
-                    <p className="mt-2 text-[12px] text-red-500">{erroreFoto}</p>
+                    <p className="mt-2 text-label text-red-500">{erroreFoto}</p>
                   )}
                 </div>
 
@@ -520,12 +520,12 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 Genera un QR Code dinamico
               </Button>
               {builder.status === 'success' ? (
-                <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500">
+                <span className="flex items-center gap-1.5 text-label font-semibold text-green-500">
                   <Check size={15} strokeWidth={3} />
                   QR Code generato
                 </span>
               ) : (
-                <p className="flex items-start gap-1.5 text-[12.5px] leading-snug text-ink-muted">
+                <p className="flex items-start gap-1.5 text-label leading-snug text-ink-muted">
                   <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
                   Per la vCard usiamo solo QR dinamici: i dati sono troppi per
                   starci dentro al codice, e così restano modificabili.
@@ -559,12 +559,12 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
             {passo === 3 && (
               <>
                 <h2 className="text-[17px] font-bold text-ink">Scarica il tuo QR Code</h2>
-                <p className="mt-1.5 text-[13px] text-ink-muted">
+                <p className="mt-1.5 text-body text-ink-muted">
                   Scegli il formato: l’anteprima qui accanto è già il file che ottieni.
                 </p>
 
                 {builder.result?.shortUrl && (
-                  <p className="mt-5 rounded-input bg-canvas px-3.5 py-2.5 text-[12.5px] text-ink-muted">
+                  <p className="mt-5 rounded-input bg-canvas px-3.5 py-2.5 text-label text-ink-muted">
                     Link breve:{' '}
                     <span className="font-semibold text-ink">{builder.result.shortUrl}</span>
                   </p>
@@ -575,7 +575,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   {FORMATI.map((f) => (
                     <label
                       key={f}
-                      className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-semibold text-ink uppercase"
+                      className="flex cursor-pointer items-center gap-1.5 text-label font-semibold text-ink uppercase"
                     >
                       <input
                         type="radio"
@@ -602,7 +602,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   Scarica QR Code
                 </Button>
 
-                <p role="status" className="mt-2 min-h-4 text-[12px] text-green-500">
+                <p role="status" className="mt-2 min-h-4 text-label text-green-500">
                   {builder.lastDownload && `File pronto: ${builder.lastDownload}`}
                 </p>
 
@@ -614,10 +614,10 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
           {/* -------- anteprima: la card fino ai dati, poi il codice --------- */}
           <div className="border-t border-line p-5 lg:border-t-0 md:p-6">
             <div className="mx-auto w-full max-w-[264px] lg:sticky lg:top-24">
-              <h2 className="text-center text-[15px] font-bold tracking-[0.02em] text-ink uppercase">
+              <h2 className="text-center text-body-lg font-bold tracking-[0.02em] text-ink uppercase">
                 Anteprima
               </h2>
-              <p className="mt-1.5 text-center text-[12.5px] text-ink-muted">
+              <p className="mt-1.5 text-center text-label text-ink-muted">
                 {passo <= 1
                   ? 'La pagina che si apre scansionando il codice.'
                   : 'Il codice da stampare o condividere.'}
@@ -640,7 +640,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 </div>
               )}
               {passo > 1 && (
-                <p className="mt-4 flex items-start gap-2 text-[12px] leading-snug text-ink-subtle">
+                <p className="mt-4 flex items-start gap-2 text-label leading-snug text-ink-subtle">
                   <Info size={13} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
                   L’anteprima usa lo stesso renderer del file scaricato: quello
                   che vedi è esattamente quello che ottieni.
@@ -660,7 +660,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
 /* -------------------------------------------------------------- pezzi -- */
 
 function IntestazioneSezione({ titolo }: { titolo: string }) {
-  return <p className="mb-3 text-[13.5px] font-bold text-ink">{titolo}</p>;
+  return <p className="mb-3 text-body font-bold text-ink">{titolo}</p>;
 }
 
 function Sezione({ titolo, children }: { titolo: string; children: React.ReactNode }) {
@@ -708,7 +708,7 @@ function RigaRadio({
         checked={checked}
         onChange={onSelect}
       />
-      <span className="text-[13px] text-ink">{label}</span>
+      <span className="text-body text-ink">{label}</span>
     </label>
   );
 }
@@ -733,7 +733,7 @@ function CampoColore({ value, onChange }: { value: string; onChange: (v: string)
         spellCheck={false}
         aria-label="Colore in esadecimale"
         onChange={(e) => onChange(e.target.value)}
-        className="w-full min-w-0 border-0 bg-transparent text-[13px] font-medium text-ink outline-none"
+        className="w-full min-w-0 border-0 bg-transparent text-body font-medium text-ink outline-none"
       />
     </div>
   );

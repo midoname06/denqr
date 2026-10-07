@@ -43,16 +43,16 @@ export function AdminScansPage() {
     {
       key: 'quando',
       header: 'Quando',
-      render: (s) => <span className="text-[12.5px] text-ink">{formatDateTime(s.ts)}</span>,
+      render: (s) => <span className="text-label text-ink">{formatDateTime(s.ts)}</span>,
     },
     {
       key: 'qr',
       header: 'QR Code',
       render: (s) => (
         <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink">{s.qr.name}</span>
+          <span className="block truncate text-body font-semibold text-ink">{s.qr.name}</span>
           {s.qr.shortCode && (
-            <span className="block text-[11.5px] text-ink-muted">/{s.qr.shortCode}</span>
+            <span className="block text-label text-ink-muted">/{s.qr.shortCode}</span>
           )}
         </span>
       ),
@@ -63,7 +63,7 @@ export function AdminScansPage() {
       render: (s) => (
         <Link
           href={`/admin/organizzazioni?search=${encodeURIComponent(s.organizzazione.name)}`}
-          className="block truncate text-[13px] text-ink hover:text-indigo-500"
+          className="block truncate text-body text-ink hover:text-indigo-500"
         >
           {s.organizzazione.name}
         </Link>
@@ -73,7 +73,7 @@ export function AdminScansPage() {
       key: 'dove',
       header: 'Provenienza',
       render: (s) => (
-        <span className="text-[12.5px] text-ink-muted">
+        <span className="text-label text-ink-muted">
           {[s.citta, s.paese].filter(Boolean).join(', ') || '—'}
         </span>
       ),
@@ -82,7 +82,7 @@ export function AdminScansPage() {
       key: 'device',
       header: 'Dispositivo',
       render: (s) => (
-        <span className="text-[12.5px] text-ink-muted">
+        <span className="text-label text-ink-muted">
           {[s.dispositivo, s.os, s.browser].filter(Boolean).join(' · ') || '—'}
         </span>
       ),
@@ -123,16 +123,16 @@ export function AdminScansPage() {
           {!riepilogo ? (
             <Skeleton className="h-32" />
           ) : riepilogo.qrTop.length === 0 ? (
-            <p className="text-[12.5px] text-ink-muted">Nessuna scansione nel periodo.</p>
+            <p className="text-label text-ink-muted">Nessuna scansione nel periodo.</p>
           ) : (
-            <ol className="space-y-2 text-[12.5px]">
+            <ol className="space-y-2 text-label">
               {riepilogo.qrTop.map((r, i) => (
                 <li key={r.qr?.id ?? i} className="flex items-center justify-between gap-2">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">
                       {i + 1}. {r.qr?.name ?? 'QR eliminato'}
                     </span>
-                    {r.qr && <span className="block truncate text-[11px] text-ink-muted">{r.qr.organization.name}</span>}
+                    {r.qr && <span className="block truncate text-label text-ink-muted">{r.qr.organization.name}</span>}
                   </span>
                   <b className="shrink-0 text-ink">{formatNumber(r.totale)}</b>
                 </li>
@@ -171,14 +171,14 @@ function Classifica({ titolo, voci, totale }: { titolo: string; voci?: { nome: s
       {!voci ? (
         <Skeleton className="h-32" />
       ) : voci.length === 0 ? (
-        <p className="text-[12.5px] text-ink-muted">Nessuna scansione nel periodo.</p>
+        <p className="text-label text-ink-muted">Nessuna scansione nel periodo.</p>
       ) : (
         <ul className="space-y-2">
           {voci.map((v) => {
             const pct = totale ? Math.round((v.totale / totale) * 100) : 0;
             return (
               <li key={v.nome}>
-                <div className="flex items-center justify-between text-[12.5px]">
+                <div className="flex items-center justify-between text-label">
                   <span className="truncate text-ink">{v.nome}</span>
                   <span className="shrink-0 text-ink-muted">
                     <b className="text-ink">{formatNumber(v.totale)}</b> · {pct}%

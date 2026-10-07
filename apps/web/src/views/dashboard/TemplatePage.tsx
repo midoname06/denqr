@@ -53,11 +53,11 @@ export function TemplatePage() {
                     frame: 'none',
                   }}
                 />
-                <h2 className="mt-4 flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                <h2 className="mt-4 flex items-center gap-1.5 text-body font-bold text-ink">
                   {t.name}
                   {active && <Check size={14} className="text-indigo-500" strokeWidth={3} />}
                 </h2>
-                <p className="mt-1 text-[12px] leading-snug text-ink-muted">
+                <p className="mt-1 text-label leading-snug text-ink-muted">
                   {t.description}
                 </p>
               </Card>
@@ -77,8 +77,8 @@ export function TemplatePage() {
             >
               <Plus size={22} className="text-ink-subtle" />
             </span>
-            <span className="text-[13px] font-semibold text-ink">Personalizza</span>
-            <span className="text-[12px] text-ink-muted">
+            <span className="text-body font-semibold text-ink">Personalizza</span>
+            <span className="text-label text-ink-muted">
               Crea un template dal tuo design.
             </span>
           </Card>

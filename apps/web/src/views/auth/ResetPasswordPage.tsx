@@ -24,7 +24,7 @@ export function ResetPasswordPage() {
     return (
       <Card padding="lg" className="text-center">
         <h1 className="text-display-card text-ink">Link non valido</h1>
-        <p className="mt-2 text-[13.5px] text-ink-muted">
+        <p className="mt-2 text-body text-ink-muted">
           Manca il token di reset. Richiedi un nuovo link dalla pagina di accesso.
         </p>
         <ButtonLink to="/password-dimenticata" variant="primary" size="lg" fullWidth className="mt-6">
@@ -39,7 +39,7 @@ export function ResetPasswordPage() {
       <Card padding="lg" className="text-center">
         <CheckCircle2 size={40} className="mx-auto text-green-500" strokeWidth={2} />
         <h1 className="mt-4 text-display-card text-ink">Password aggiornata</h1>
-        <p className="mt-2 text-[13.5px] text-ink-muted">
+        <p className="mt-2 text-body text-ink-muted">
           Sei stato disconnesso da tutti i dispositivi per sicurezza. Accedi con la nuova
           password.
         </p>
@@ -53,7 +53,7 @@ export function ResetPasswordPage() {
   return (
     <Card padding="lg">
       <h1 className="text-display-card text-ink">Nuova password</h1>
-      <p className="mt-2 text-[13.5px] text-ink-muted">Scegli una nuova password per il tuo account.</p>
+      <p className="mt-2 text-body text-ink-muted">Scegli una nuova password per il tuo account.</p>
 
       <form
         className="mt-7 space-y-4"
@@ -96,7 +96,7 @@ export function ResetPasswordPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-ink-muted">
+      <p className="mt-6 text-center text-body text-ink-muted">
         <Link href="/login" className="font-semibold text-indigo-500 hover:underline">
           Torna al login
         </Link>

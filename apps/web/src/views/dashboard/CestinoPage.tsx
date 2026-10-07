@@ -124,7 +124,7 @@ export function CestinoPage() {
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h2 className="truncate text-[15px] font-bold text-ink">{row.name}</h2>
+                      <h2 className="truncate text-body-lg font-bold text-ink">{row.name}</h2>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <Badge tone="neutral">{type?.name ?? row.typeId}</Badge>
                         <Badge tone={row.mode === 'dynamic' ? 'indigo' : 'neutral'}>
@@ -132,10 +132,10 @@ export function CestinoPage() {
                         </Badge>
                         <Badge tone="red">Nel cestino</Badge>
                       </div>
-                      <p className="mt-2 truncate text-[12.5px] text-ink-muted" title={row.target}>
+                      <p className="mt-2 truncate text-label text-ink-muted" title={row.target}>
                         {row.target}
                       </p>
-                      <p className="mt-0.5 text-[12px] text-ink-subtle">
+                      <p className="mt-0.5 text-label text-ink-subtle">
                         {formatNumber(row.scans)} scansioni · creato il {formatDate(row.createdAt)}
                       </p>
                     </div>
@@ -154,7 +154,7 @@ export function CestinoPage() {
                       <button
                         type="button"
                         onClick={() => setToDelete(row)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-[12.5px] font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-label font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
                       >
                         <Trash2 size={14} />
                         Elimina per sempre
@@ -191,7 +191,7 @@ export function CestinoPage() {
           </>
         }
       >
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-body text-ink-muted">
           Stai per eliminare <strong className="text-ink">{toDelete?.name}</strong>
           {toDelete && toDelete.scans > 0 && (
             <>

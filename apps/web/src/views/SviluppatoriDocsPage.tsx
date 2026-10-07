@@ -4,7 +4,7 @@ const API = 'https://api.denqr.com';
 
 function Code({ children }: { children: string }) {
   return (
-    <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-[12.5px] leading-relaxed text-white">
+    <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-label leading-relaxed text-white">
       <code>{children}</code>
     </pre>
   );
@@ -13,7 +13,7 @@ function Code({ children }: { children: string }) {
 function Endpoint({ metodo, path, testo }: { metodo: string; path: string; testo: string }) {
   return (
     <li>
-      <code className="font-mono text-[12.5px] font-bold text-ink">
+      <code className="font-mono text-label font-bold text-ink">
         {metodo} {path}
       </code>{' '}
       <span className="text-ink-muted">— {testo}</span>

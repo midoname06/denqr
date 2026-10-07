@@ -71,9 +71,9 @@ export function FunzionePremiumDialog({
           <Lock size={17} aria-hidden />
         </span>
         <div>
-          <p className="text-[13.5px] leading-relaxed text-ink-muted">{funzione?.testo}</p>
+          <p className="text-body leading-relaxed text-ink-muted">{funzione?.testo}</p>
           {azione && (
-            <p className="mt-2 text-[12.5px] text-ink-subtle">{azione.nota}</p>
+            <p className="mt-2 text-label text-ink-subtle">{azione.nota}</p>
           )}
         </div>
       </div>

@@ -100,7 +100,7 @@ export function AdminManutenzionePage() {
                   <Badge tone={stato.attiva ? 'red' : 'green'} uppercase>
                     {stato.attiva ? 'In manutenzione' : 'Sito aperto'}
                   </Badge>
-                  <p className="mt-2 text-[13px] text-ink-muted">
+                  <p className="mt-2 text-body text-ink-muted">
                     {stato.attiva && stato.dal
                       ? `Chiuso dal ${formatDateTime(stato.dal)}`
                       : 'Tutto funziona regolarmente per i clienti.'}
@@ -108,7 +108,7 @@ export function AdminManutenzionePage() {
                 </div>
               </div>
 
-              <label className="mt-6 block text-[12.5px] font-semibold text-ink" htmlFor="msg-manutenzione">
+              <label className="mt-6 block text-label font-semibold text-ink" htmlFor="msg-manutenzione">
                 Messaggio mostrato ai clienti
               </label>
               <Textarea
@@ -119,7 +119,7 @@ export function AdminManutenzionePage() {
                 value={messaggio}
                 onChange={(e) => setMessaggio(e.target.value)}
               />
-              <p className="mt-1 text-[11.5px] text-ink-subtle">{messaggio.length}/300 caratteri</p>
+              <p className="mt-1 text-label text-ink-subtle">{messaggio.length}/300 caratteri</p>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 {stato.attiva ? (
@@ -146,8 +146,8 @@ export function AdminManutenzionePage() {
         </Card>
 
         <Card padding="lg">
-          <h2 className="text-[15px] font-extrabold text-ink">Cosa succede quando è attiva</h2>
-          <ul className="mt-4 space-y-3 text-[13.5px] leading-relaxed text-ink-muted">
+          <h2 className="text-body-lg font-extrabold text-ink">Cosa succede quando è attiva</h2>
+          <ul className="mt-4 space-y-3 text-body leading-relaxed text-ink-muted">
             <li className="flex gap-3">
               <QrCode size={18} className="mt-0.5 shrink-0 text-green-500" aria-hidden />
               <span>
@@ -196,8 +196,8 @@ export function AdminManutenzionePage() {
           </>
         }
       >
-        <p className="text-[13.5px] text-ink-muted">Messaggio che verrà mostrato:</p>
-        <p className="mt-2 rounded-input bg-canvas px-3.5 py-3 text-[14px] text-ink">{messaggio}</p>
+        <p className="text-body text-ink-muted">Messaggio che verrà mostrato:</p>
+        <p className="mt-2 rounded-input bg-canvas px-3.5 py-3 text-body text-ink">{messaggio}</p>
       </Modal>
     </>
   );

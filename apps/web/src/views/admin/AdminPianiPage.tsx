@@ -86,11 +86,11 @@ export function AdminPianiPage() {
       header: 'Piano',
       render: (p) => (
         <span className="block">
-          <span className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+          <span className="flex items-center gap-2 text-body font-semibold text-ink">
             {p.name}
             {!p.isPublic && <Badge tone="neutral">Nascosto</Badge>}
           </span>
-          <span className="block text-[11.5px] text-ink-muted">{p.description || p.code}</span>
+          <span className="block text-label text-ink-muted">{p.description || p.code}</span>
         </span>
       ),
     },
@@ -98,9 +98,9 @@ export function AdminPianiPage() {
       key: 'prezzo',
       header: 'Prezzo',
       render: (p) => (
-        <span className="block text-[13px] text-ink">
+        <span className="block text-body text-ink">
           <b>{p.priceMonthly === 0 ? 'Gratis' : `${euro(p.priceMonthly)}/mese`}</b>
-          {p.priceYearly > 0 && <span className="block text-[11.5px] text-ink-muted">{euro(p.priceYearly)}/anno</span>}
+          {p.priceYearly > 0 && <span className="block text-label text-ink-muted">{euro(p.priceYearly)}/anno</span>}
         </span>
       ),
     },
@@ -108,7 +108,7 @@ export function AdminPianiPage() {
       key: 'limiti',
       header: 'Limiti principali',
       render: (p) => (
-        <span className="block text-[12px] text-ink-muted">
+        <span className="block text-label text-ink-muted">
           {p.features.dynamic_qr_limit === null ? 'QR dinamici illimitati' : `${formatNumber(p.features.dynamic_qr_limit)} QR dinamici`}
           {' · '}
           {p.features.team_seats === null ? 'team illimitato' : `${p.features.team_seats} ${p.features.team_seats === 1 ? 'utente' : 'utenti'}`}
@@ -121,12 +121,12 @@ export function AdminPianiPage() {
       key: 'clienti',
       header: 'Clienti attivi',
       align: 'right',
-      render: (p) => <span className="text-[13px] font-semibold text-ink">{formatNumber(p.clientiAttivi)}</span>,
+      render: (p) => <span className="text-body font-semibold text-ink">{formatNumber(p.clientiAttivi)}</span>,
     },
     {
       key: 'aggiornato',
       header: 'Aggiornato',
-      render: (p) => <span className="text-[12px] text-ink-muted">{formatDateTime(p.updatedAt)}</span>,
+      render: (p) => <span className="text-label text-ink-muted">{formatDateTime(p.updatedAt)}</span>,
     },
     {
       key: 'azioni',
@@ -164,7 +164,7 @@ export function AdminPianiPage() {
             <Skeleton className="h-10 w-full" />
           </div>
         ) : (
-          <Table columns={colonne} rows={dati.piani} empty={<p className="p-8 text-center text-[13px] text-ink-muted">Nessun piano.</p>} />
+          <Table columns={colonne} rows={dati.piani} empty={<p className="p-8 text-center text-body text-ink-muted">Nessun piano.</p>} />
         )}
       </Card>
 
@@ -289,13 +289,13 @@ function ModalePiano({
         </div>
 
         <section>
-          <h3 className="mb-3 text-[13px] font-bold text-ink">Prezzo</h3>
+          <h3 className="mb-3 text-body font-bold text-ink">Prezzo</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Mensile (€)" inputMode="decimal" value={mensile} onChange={(e) => setMensile(e.target.value)} />
             <Input label="Annuale (€)" inputMode="decimal" value={annuale} onChange={(e) => setAnnuale(e.target.value)} />
           </div>
           {prezzoCambia && (
-            <p className="mt-2 text-[12px] text-ink-muted">
+            <p className="mt-2 text-label text-ink-muted">
               {stripeConfigurato
                 ? 'Verrà creato un nuovo prezzo su Stripe; gli abbonati attuali restano al prezzo vecchio.'
                 : 'Stripe non è configurato: il prezzo cambia solo nel database.'}
@@ -304,7 +304,7 @@ function ModalePiano({
         </section>
 
         <section>
-          <h3 className="mb-3 text-[13px] font-bold text-ink">Limiti</h3>
+          <h3 className="mb-3 text-body font-bold text-ink">Limiti</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             {LIMITI.map((l) => {
               const illimitato = features[l.key] === null;
@@ -333,7 +333,7 @@ function ModalePiano({
         </section>
 
         <section>
-          <h3 className="mb-3 text-[13px] font-bold text-ink">Funzioni incluse</h3>
+          <h3 className="mb-3 text-body font-bold text-ink">Funzioni incluse</h3>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {FLAG.map((f) => (
               <Checkbox
@@ -347,7 +347,7 @@ function ModalePiano({
         </section>
 
         <section>
-          <h3 className="mb-3 text-[13px] font-bold text-ink">Formati di download</h3>
+          <h3 className="mb-3 text-body font-bold text-ink">Formati di download</h3>
           <div className="flex flex-wrap gap-4">
             {FORMATI.map((fmt) => (
               <Checkbox

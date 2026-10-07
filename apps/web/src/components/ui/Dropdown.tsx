@@ -75,7 +75,7 @@ export function Dropdown({
                   setOpen(false);
                 }}
                 className={cn(
-                  'flex w-full items-center gap-2.5 rounded-input px-3 py-2 text-left text-[13px] font-medium transition-colors',
+                  'flex w-full items-center gap-2.5 rounded-input px-3 py-2 text-left text-body font-medium transition-colors',
                   item.tone === 'danger'
                     ? 'text-red-500 hover:bg-red-100'
                     : 'text-ink hover:bg-canvas',

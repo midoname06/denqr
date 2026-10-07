@@ -56,11 +56,11 @@ export function Toggle({
   return (
     <div className={cn('flex items-center justify-between gap-4', className)}>
       <div>
-        <label htmlFor={id} className="text-[13px] font-medium text-ink">
+        <label htmlFor={id} className="text-body font-medium text-ink">
           {label}
         </label>
         {description && (
-          <p className="mt-0.5 text-[12px] text-ink-subtle">{description}</p>
+          <p className="mt-0.5 text-label text-ink-subtle">{description}</p>
         )}
       </div>
       {control}

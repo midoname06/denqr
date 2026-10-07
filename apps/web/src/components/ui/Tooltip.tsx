@@ -34,7 +34,7 @@ export function Tooltip({
         <span
           role="tooltip"
           className={cn(
-            'absolute left-1/2 z-50 w-max max-w-56 -translate-x-1/2 rounded-input bg-navy-900 px-2.5 py-1.5 text-center text-[12px] leading-snug font-medium text-white shadow-pop',
+            'absolute left-1/2 z-50 w-max max-w-56 -translate-x-1/2 rounded-input bg-navy-900 px-2.5 py-1.5 text-center text-label leading-snug font-medium text-white shadow-pop',
             side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
           )}
         >

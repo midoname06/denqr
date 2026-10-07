@@ -45,7 +45,7 @@ export function StatCard({
         {delta !== undefined && (
           <span
             className={cn(
-              'text-[12px] font-bold',
+              'text-label font-bold',
               delta >= 0 ? 'text-green-600' : 'text-red-500',
             )}
           >
@@ -54,7 +54,7 @@ export function StatCard({
         )}
       </div>
 
-      <p className="mt-4 text-[12.5px] text-ink-muted">{label}</p>
+      <p className="mt-4 text-label text-ink-muted">{label}</p>
       <p className="mt-1 text-[26px] leading-tight font-extrabold text-ink">
         {value}
       </p>

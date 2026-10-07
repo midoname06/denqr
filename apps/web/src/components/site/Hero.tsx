@@ -97,7 +97,7 @@ export function Hero({
               aria-label="Percorso"
               className="mb-6 lg:absolute lg:-top-10 lg:left-0 lg:mb-0"
             >
-              <ol className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-white/60">
+              <ol className="flex flex-wrap items-center gap-1.5 text-label text-white/60">
                 {breadcrumb.map((crumb, i) => (
                   <li key={crumb.label} className="flex items-center gap-1.5">
                     {i > 0 && <ChevronRight size={13} aria-hidden />}
@@ -139,7 +139,7 @@ export function Hero({
               corti non accorciano l'hero, e nessun testo viene troncato. Il
               minimo vale solo da `lg`, dove le colonne sono affiancate. */}
           {subtitle && (
-            <p className="mt-4 max-w-lg text-[14.5px] leading-relaxed text-white/80 lg:mt-5 lg:min-h-[56px] lg:text-[16px]">
+            <p className="mt-4 max-w-lg text-body leading-relaxed text-white/80 lg:mt-5 lg:min-h-[56px] lg:text-body-lg">
               {subtitle}
             </p>
           )}
@@ -161,9 +161,9 @@ export function Hero({
                     <Icon size={14} className="sm:size-[15px]" />
                   </span>
                   <span>
-                    <span className="block text-[13px] font-bold">{label}</span>
+                    <span className="block text-body font-bold">{label}</span>
                     {description && (
-                      <span className="hidden text-[12px] leading-snug text-white/65 sm:block">
+                      <span className="hidden text-label leading-snug text-white/65 sm:block">
                         {description}
                       </span>
                     )}
@@ -187,7 +187,7 @@ export function Hero({
 
           {showSocials && (
             <div className="mt-6 lg:mt-8">
-              <p className="mb-2.5 text-[11px] font-bold tracking-[0.1em] text-white/60 uppercase">
+              <p className="mb-2.5 text-label font-bold tracking-[0.1em] text-white/60 uppercase">
                 Seguici su
               </p>
               <ul className="flex gap-3">

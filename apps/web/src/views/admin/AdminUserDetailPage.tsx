@@ -103,8 +103,8 @@ export function AdminUserDetailPage({ id }: { id: string }) {
       header: 'QR Code',
       render: (q) => (
         <span className="block min-w-0">
-          <span className="block truncate text-[13px] font-semibold text-ink">{q.name}</span>
-          <span className="block text-[11.5px] text-ink-muted">
+          <span className="block truncate text-body font-semibold text-ink">{q.name}</span>
+          <span className="block text-label text-ink-muted">
             {q.type} · {q.mode === 'dynamic' ? 'dinamico' : 'statico'}
           </span>
         </span>
@@ -123,13 +123,13 @@ export function AdminUserDetailPage({ id }: { id: string }) {
       key: 'scans',
       header: 'Scansioni',
       align: 'right',
-      render: (q) => <span className="text-[13px] font-semibold text-ink">{formatNumber(q.scans)}</span>,
+      render: (q) => <span className="text-body font-semibold text-ink">{formatNumber(q.scans)}</span>,
     },
     {
       key: 'creato',
       header: 'Creato',
       align: 'right',
-      render: (q) => <span className="text-[12.5px] text-ink-muted">{formatDateTime(q.createdAt)}</span>,
+      render: (q) => <span className="text-label text-ink-muted">{formatDateTime(q.createdAt)}</span>,
     },
   ];
 
@@ -161,7 +161,7 @@ export function AdminUserDetailPage({ id }: { id: string }) {
       <div className="mt-4 mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-display-app normal-case break-words text-ink">{u.name}</h1>
-          <p className="mt-1 text-[13px] break-all text-ink-muted">{u.email}</p>
+          <p className="mt-1 text-body break-all text-ink-muted">{u.email}</p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {u.sospeso && <Badge tone="red">Sospeso</Badge>}
             {u.isAdmin && <Badge tone="dark">Staff</Badge>}
@@ -219,8 +219,8 @@ export function AdminUserDetailPage({ id }: { id: string }) {
               {dati.organizzazioni.map((o) => (
                 <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-ink">{o.name}</p>
-                    <p className="mt-0.5 text-[11.5px] text-ink-muted">
+                    <p className="truncate text-body font-semibold text-ink">{o.name}</p>
+                    <p className="mt-0.5 text-label text-ink-muted">
                       {o.proprietario ? 'proprietario' : o.ruolo} · {formatNumber(o.qr)} QR ·{' '}
                       {formatNumber(o.membri)} membri · {formatNumber(o.scansioni)} scansioni
                     </p>
@@ -233,7 +233,7 @@ export function AdminUserDetailPage({ id }: { id: string }) {
                     )}
                     <Link
                       href={`/admin/organizzazioni?search=${encodeURIComponent(o.name)}`}
-                      className="text-[12.5px] font-semibold text-indigo-500 hover:underline"
+                      className="text-label font-semibold text-indigo-500 hover:underline"
                     >
                       Apri
                     </Link>
@@ -241,7 +241,7 @@ export function AdminUserDetailPage({ id }: { id: string }) {
                 </li>
               ))}
               {dati.organizzazioni.length === 0 && (
-                <li className="px-5 py-8 text-center text-[13px] text-ink-muted">
+                <li className="px-5 py-8 text-center text-body text-ink-muted">
                   Nessuna organizzazione.
                 </li>
               )}
@@ -256,7 +256,7 @@ export function AdminUserDetailPage({ id }: { id: string }) {
               columns={colonneQr}
               rows={dati.ultimiQr}
               empty={
-                <p className="px-5 py-8 text-center text-[13px] text-ink-muted">
+                <p className="px-5 py-8 text-center text-body text-ink-muted">
                   Nessun QR Code nelle sue organizzazioni.
                 </p>
               }
@@ -270,15 +270,15 @@ export function AdminUserDetailPage({ id }: { id: string }) {
             <ul className="divide-y divide-line">
               {dati.attivita.map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span className="font-mono text-[12px] text-ink">{a.action}</span>
-                  <span className="shrink-0 text-[11.5px] text-ink-muted">
+                  <span className="font-mono text-label text-ink">{a.action}</span>
+                  <span className="shrink-0 text-label text-ink-muted">
                     {a.ip && <span className="mr-2">{a.ip}</span>}
                     {formatDateTime(a.createdAt)}
                   </span>
                 </li>
               ))}
               {dati.attivita.length === 0 && (
-                <li className="px-5 py-8 text-center text-[13px] text-ink-muted">
+                <li className="px-5 py-8 text-center text-body text-ink-muted">
                   Nessuna attività registrata.
                 </li>
               )}
@@ -441,8 +441,8 @@ export function AdminUserDetailPage({ id }: { id: string }) {
             <ul className="mt-4 space-y-2">
               {orgDaCancellare.map((o) => (
                 <li key={o.id} className="rounded-input border border-line bg-canvas px-4 py-3">
-                  <p className="text-[13px] font-semibold text-ink">{o.name}</p>
-                  <p className="mt-0.5 text-[11.5px] text-ink-muted">
+                  <p className="text-body font-semibold text-ink">{o.name}</p>
+                  <p className="mt-0.5 text-label text-ink-muted">
                     {formatNumber(o.qr)} QR Code · {formatNumber(o.scansioni)} scansioni
                   </p>
                 </li>
@@ -450,7 +450,7 @@ export function AdminUserDetailPage({ id }: { id: string }) {
             </ul>
           </>
         ) : (
-          <p className="text-[13.5px] leading-relaxed text-ink-muted">
+          <p className="text-body leading-relaxed text-ink-muted">
             L’account e i suoi dati personali verranno rimossi definitivamente. Se possiede delle
             organizzazioni te lo diremo prima di procedere.
           </p>
@@ -463,8 +463,8 @@ export function AdminUserDetailPage({ id }: { id: string }) {
 function Dato({ etichetta, valore }: { etichetta: string; valore: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-bold tracking-[0.06em] text-ink-subtle uppercase">{etichetta}</dt>
-      <dd className="mt-0.5 text-[13px] break-words text-ink">{valore}</dd>
+      <dt className="text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">{etichetta}</dt>
+      <dd className="mt-0.5 text-body break-words text-ink">{valore}</dd>
     </div>
   );
 }

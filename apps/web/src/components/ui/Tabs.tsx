@@ -47,7 +47,7 @@ export function Tabs({
             aria-selected={active}
             onClick={() => onChange(item.id)}
             className={cn(
-              'flex shrink-0 items-center gap-2 text-[13px] font-semibold transition-colors duration-150',
+              'flex shrink-0 items-center gap-2 text-body font-semibold transition-colors duration-150',
               variant === 'pill'
                 ? cn(
                     'rounded-pill px-4 py-2',
@@ -68,7 +68,7 @@ export function Tabs({
             {item.badge !== undefined && (
               <span
                 className={cn(
-                  'rounded-pill px-1.5 py-0.5 text-[11px]',
+                  'rounded-pill px-1.5 py-0.5 text-label',
                   active && variant === 'pill'
                     ? 'bg-white/15 text-white'
                     : 'bg-canvas text-ink-muted',

@@ -17,7 +17,7 @@ export function SessionePersa({ onRiprova }: { onRiprova: () => void }) {
           <WifiOff size={22} strokeWidth={2} />
         </div>
         <h1 className="mt-4 text-display-card text-ink">Connessione interrotta</h1>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
+        <p className="mt-2 text-body leading-relaxed text-ink-muted">
           Non riusciamo a raggiungere il server. La tua sessione è probabilmente
           ancora attiva: riprova tra qualche istante.
         </p>

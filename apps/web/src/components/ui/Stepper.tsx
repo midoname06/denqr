@@ -55,7 +55,7 @@ export function Stepper({
             >
               <span
                 className={cn(
-                  'flex size-11 shrink-0 items-center justify-center rounded-pill text-[13px] font-extrabold tabular-nums transition-all duration-200',
+                  'flex size-11 shrink-0 items-center justify-center rounded-pill text-body font-extrabold tabular-nums transition-all duration-200',
                   (done || active) && 'bg-yellow-500 text-navy-900',
                   active && 'ring-4 ring-yellow-500/25',
                   !done && !active && 'border-2 border-navy-900/60 bg-surface text-navy-900',
@@ -66,14 +66,14 @@ export function Stepper({
               <span className="min-w-0">
                 <span
                   className={cn(
-                    'block text-[14px] font-bold whitespace-nowrap',
+                    'block text-body font-bold whitespace-nowrap',
                     done || active ? 'text-ink' : 'text-ink-muted',
                   )}
                 >
                   {step.label}
                 </span>
                 {step.description && (
-                  <span className="hidden text-[12px] text-ink-muted lg:block">
+                  <span className="hidden text-label text-ink-muted lg:block">
                     {step.description}
                   </span>
                 )}

@@ -188,7 +188,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <ShieldAlert size={22} strokeWidth={2} />
           </div>
           <h1 className="mt-4 text-display-app text-ink">Area riservata</h1>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-ink-muted">
+          <p className="mt-2 text-body leading-relaxed text-ink-muted">
             Questo pannello è accessibile solo allo staff di DenQr. Se pensi che sia un errore,
             chiedi a un amministratore di abilitare il tuo account.
           </p>
@@ -240,7 +240,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           title="Pannello staff"
         >
           <ShieldAlert size={15} className="shrink-0 text-red-500" aria-hidden />
-          <span className={cn('text-[11.5px] font-bold tracking-[0.06em] text-red-500 uppercase', compatta && 'lg:hidden')}>
+          <span className={cn('text-label font-bold tracking-[0.06em] text-red-500 uppercase', compatta && 'lg:hidden')}>
             Pannello staff
           </span>
         </div>
@@ -266,7 +266,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                       title={item.label}
                       className={({ isActive }) =>
                         cn(
-                          'flex items-center gap-3 rounded-input px-3 py-2 text-[13px] font-medium transition-colors',
+                          'flex items-center gap-3 rounded-input px-3 py-2 text-body font-medium transition-colors',
                           compatta && 'lg:justify-center lg:px-0',
                           isActive
                             ? 'bg-yellow-500 text-navy-900 shadow-[0_6px_18px_-8px_rgba(253,179,18,0.8)]'
@@ -297,7 +297,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   aria-expanded={espansa}
                   onClick={() => toggleSezione(sezione.titolo)}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-input px-3 py-1.5 text-[10.5px] font-bold tracking-[0.12em] uppercase transition-colors',
+                    'flex w-full items-center justify-between rounded-input px-3 py-1.5 text-caption font-bold tracking-[0.12em] uppercase transition-colors',
                     contieneAttiva ? 'text-yellow-500' : 'text-white/40 hover:text-white/70',
                     compatta && 'lg:hidden',
                   )}
@@ -325,15 +325,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <div className={cn('border-t border-white/10 p-3', compatta && 'lg:p-2')}>
           <div className={cn('mb-2 px-2', compatta && 'lg:hidden')}>
-            <p className="truncate text-[12.5px] font-semibold text-white">{me.user.name}</p>
-            <p className="truncate text-[11px] text-white/50">{nomeRuolo(me.user.staffRole)}</p>
+            <p className="truncate text-label font-semibold text-white">{me.user.name}</p>
+            <p className="truncate text-label text-white/50">{nomeRuolo(me.user.staffRole)}</p>
           </div>
           <div className={cn('flex gap-1', compatta && 'lg:flex-col')}>
             <NavLink
               to="/dashboard"
               title="Dashboard cliente"
               className={cn(
-                'flex flex-1 items-center justify-center gap-2 rounded-input px-3 py-2 text-[12.5px] font-semibold text-white/70 transition-colors hover:bg-white/5 hover:text-white',
+                'flex flex-1 items-center justify-center gap-2 rounded-input px-3 py-2 text-label font-semibold text-white/70 transition-colors hover:bg-white/5 hover:text-white',
               )}
             >
               <ArrowLeft size={15} strokeWidth={2.5} aria-hidden />
@@ -342,7 +342,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <button
               type="button"
               title="Esci"
-              className="flex flex-1 items-center justify-center gap-2 rounded-input px-3 py-2 text-[12.5px] font-semibold text-white/70 transition-colors hover:bg-white/5 hover:text-white"
+              className="flex flex-1 items-center justify-center gap-2 rounded-input px-3 py-2 text-label font-semibold text-white/70 transition-colors hover:bg-white/5 hover:text-white"
               onClick={() => {
                 void logout().then(() => router.replace('/login'));
               }}
@@ -375,11 +375,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               <Menu size={20} />
             </button>
-            <span className="text-[13px] font-bold text-ink">Amministrazione</span>
+            <span className="text-body font-bold text-ink">Amministrazione</span>
             <Badge tone="red" className="hidden sm:inline-flex">
               Staff
             </Badge>
-            <span className="ml-auto hidden truncate text-[12.5px] text-ink-muted sm:block">{me.user.email}</span>
+            <span className="ml-auto hidden truncate text-label text-ink-muted sm:block">{me.user.email}</span>
           </div>
         </header>
 

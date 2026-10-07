@@ -424,7 +424,7 @@ export function QrBuilder({
                   >
                     Prossimo step
                   </Button>
-                  <p className="flex max-w-[40ch] items-start gap-1.5 text-[12.5px] leading-snug text-ink-muted">
+                  <p className="flex max-w-[40ch] items-start gap-1.5 text-label leading-snug text-ink-muted">
                     <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
                     Ti consigliamo un QR dinamico se vuoi monitorare le
                     prestazioni e modificare i dati anche dopo la stampa.
@@ -458,7 +458,7 @@ export function QrBuilder({
                 />
 
                 {builder.result?.shortUrl && (
-                  <p className="mt-5 rounded-input bg-canvas px-3.5 py-2.5 text-[12.5px] text-ink-muted">
+                  <p className="mt-5 rounded-input bg-canvas px-3.5 py-2.5 text-label text-ink-muted">
                     Link breve:{' '}
                     <span className="font-semibold text-ink">{builder.result.shortUrl}</span>
                   </p>
@@ -481,7 +481,7 @@ export function QrBuilder({
                       account. */}
                   {isAuthenticated && builder.result?.persisted ? (
                     <>
-                      <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-green-500">
+                      <span className="inline-flex items-center gap-1.5 text-label font-semibold text-green-500">
                         <CheckCircle2 size={15} aria-hidden />
                         Salvato nella dashboard
                       </span>
@@ -534,7 +534,7 @@ export function QrBuilder({
                   )}
                 </div>
 
-                <p role="status" className="mt-2 min-h-4 text-[12px] text-green-500">
+                <p role="status" className="mt-2 min-h-4 text-label text-green-500">
                   {builder.lastDownload && `File pronto: ${builder.lastDownload}`}
                 </p>
 
@@ -553,9 +553,9 @@ export function QrBuilder({
                 </span>
                 <h2 className="mt-3 text-[22px] font-bold tracking-[-0.01em] text-ink">Anteprima live</h2>
                 {previewCaption && (
-                  <p className="mt-1 text-[14px] text-ink-muted">{previewCaption}</p>
+                  <p className="mt-1 text-body text-ink-muted">{previewCaption}</p>
                 )}
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-green-100 px-3 py-1.5 text-[12.5px] font-semibold text-green-600">
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-green-100 px-3 py-1.5 text-label font-semibold text-green-600">
                   <span className="size-2 rounded-pill bg-green-500" aria-hidden />
                   {statoAnteprima}
                 </span>
@@ -576,13 +576,13 @@ export function QrBuilder({
               </div>
 
               <div className="mt-4 flex justify-center">
-                <span className="inline-flex max-w-full items-center gap-2 rounded-pill border border-line bg-canvas px-4 py-2 text-[14px] font-semibold text-ink">
+                <span className="inline-flex max-w-full items-center gap-2 rounded-pill border border-line bg-canvas px-4 py-2 text-body font-semibold text-ink">
                   <Link2 size={16} className="shrink-0 text-indigo-500" aria-hidden />
                   <span className="truncate">{etichettaAnteprima}</span>
                 </span>
               </div>
 
-              <div className="mt-6 flex items-start gap-3 rounded-[18px] border border-line bg-canvas p-4 text-[13.5px] leading-snug text-ink-muted">
+              <div className="mt-6 flex items-start gap-3 rounded-[18px] border border-line bg-canvas p-4 text-body leading-snug text-ink-muted">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-indigo-100 text-indigo-500">
                   <Info size={17} strokeWidth={2.4} aria-hidden />
                 </span>
@@ -594,7 +594,7 @@ export function QrBuilder({
 
               {campoMode && (
                 <div className="mt-4 rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-4">
-                  <p className="flex items-center gap-3 text-[15px] font-bold text-ink">
+                  <p className="flex items-center gap-3 text-body-lg font-bold text-ink">
                     <IconaBuilder src="/home/builder/dinamico.webp" size={44} />
                     {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
                   </p>
@@ -605,8 +605,8 @@ export function QrBuilder({
                           <Check size={16} strokeWidth={3} aria-hidden />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[14px] font-semibold text-ink">{v.titolo}</span>
-                          <span className="block text-[12.5px] leading-snug text-ink-muted">{v.testo}</span>
+                          <span className="block text-body font-semibold text-ink">{v.titolo}</span>
+                          <span className="block text-label leading-snug text-ink-muted">{v.testo}</span>
                         </span>
                       </li>
                     ))}
@@ -632,10 +632,10 @@ export function QrBuilder({
                     decoding="async"
                     className="size-[68px] object-contain drop-shadow-[0_6px_8px_rgba(14,15,12,0.12)] transition-transform duration-200 group-hover:scale-110"
                   />
-                  <span className="mt-2 block text-[13.5px] leading-tight font-bold text-ink">
+                  <span className="mt-2 block text-body leading-tight font-bold text-ink">
                     {f.titolo}
                   </span>
-                  <span className="mt-0.5 block text-[12px] leading-snug text-ink-muted">
+                  <span className="mt-0.5 block text-label leading-snug text-ink-muted">
                     {f.sotto}
                   </span>
                 </li>
@@ -719,13 +719,13 @@ export function QrBuilder({
               />
             )}
             {movedTo && (
-              <p className="text-[12.5px] text-green-500">
+              <p className="text-label text-green-500">
                 Spostato in “{folders.find((f) => f.id === movedTo)?.name}”.
               </p>
             )}
           </div>
         ) : (
-          <p className="text-[13px] text-ink-muted">Generazione in corso…</p>
+          <p className="text-body text-ink-muted">Generazione in corso…</p>
         )}
       </Modal>
 
@@ -817,14 +817,14 @@ function IntestazionePasso({
 }) {
   return (
     <div>
-      <span className="inline-flex rounded-pill bg-yellow-100 px-3 py-1 text-[12px] font-bold text-yellow-600">
+      <span className="inline-flex rounded-pill bg-yellow-100 px-3 py-1 text-label font-bold text-yellow-600">
         Step {passo} di 3
       </span>
       <h2 className="mt-3 text-display-card text-ink">
         {titolo}
       </h2>
       {sottotitolo && (
-        <p className="mt-1.5 max-w-[62ch] text-[14px] leading-snug text-ink-muted">{sottotitolo}</p>
+        <p className="mt-1.5 max-w-[62ch] text-body leading-snug text-ink-muted">{sottotitolo}</p>
       )}
     </div>
   );
@@ -853,7 +853,7 @@ function SezioneBox({
             <Icon size={18} strokeWidth={2.2} aria-hidden />
           </span>
         )}
-        <h3 className="text-[15px] font-bold text-ink">{title}</h3>
+        <h3 className="text-body-lg font-bold text-ink">{title}</h3>
       </header>
       {children}
     </section>
@@ -949,7 +949,7 @@ function SceltaTipoQr({
                   <Crown size={15} className="text-yellow-500" fill="currentColor" aria-hidden />
                 )}
               </span>
-              <span className="mt-1.5 block text-[13.5px] leading-snug text-ink-muted">
+              <span className="mt-1.5 block text-body leading-snug text-ink-muted">
                 {dinamico
                   ? 'Modificabile, tracciabile e con statistiche.'
                   : 'Link permanente, senza statistiche.'}
@@ -961,7 +961,7 @@ function SceltaTipoQr({
                 sulla carta toglie il dubbio che la corona voglia dire "a
                 pagamento". Per lo statico: gratuito e senza scadenza, come
                 scritto nella mail di benvenuto. */}
-            <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-pill bg-yellow-100 px-3 py-1.5 text-[12.5px] font-semibold text-ink-deep">
+            <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-pill bg-yellow-100 px-3 py-1.5 text-label font-semibold text-ink-deep">
               <Check size={13} strokeWidth={3} aria-hidden />
               {dinamico ? 'Gratis fino a 3, senza carta di credito' : 'Gratis, senza limiti e non scade'}
             </span>

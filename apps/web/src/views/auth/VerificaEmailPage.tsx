@@ -57,7 +57,7 @@ export function VerificaEmailPage() {
       {state === 'loading' && (
         <div className="space-y-4 py-4">
           <Skeleton className="mx-auto h-10 w-10 rounded-full" />
-          <p className="text-[13.5px] text-ink-muted">Verifica dell’indirizzo email in corso…</p>
+          <p className="text-body text-ink-muted">Verifica dell’indirizzo email in corso…</p>
         </div>
       )}
 
@@ -65,7 +65,7 @@ export function VerificaEmailPage() {
         <div className="py-2">
           <CheckCircle2 size={40} className="mx-auto text-green-500" strokeWidth={2} />
           <h1 className="mt-4 text-display-card text-ink">Email verificata</h1>
-          <p className="mt-2 text-[13.5px] text-ink-muted">
+          <p className="mt-2 text-body text-ink-muted">
             Il tuo indirizzo è stato confermato. Ora puoi creare anche QR Code dinamici. Ti riportiamo dove eri tra un
             istante…
           </p>
@@ -84,7 +84,7 @@ export function VerificaEmailPage() {
               {message}
             </Alert>
           )}
-          <p className="mt-4 text-[13px] text-ink-muted">
+          <p className="mt-4 text-body text-ink-muted">
             Puoi richiedere un nuovo link dalla dashboard, sezione Impostazioni, oppure{' '}
             <Link href="/login" className="font-semibold text-indigo-500 hover:underline">
               accedi

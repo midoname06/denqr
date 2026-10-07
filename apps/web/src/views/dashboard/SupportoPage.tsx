@@ -73,16 +73,16 @@ export function SupportoPage() {
                 <li key={t.id}>
                   <Link href={`/dashboard/supporto/${t.id}`} className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-canvas">
                     <span className="min-w-0">
-                      <span className="block truncate text-[14px] font-semibold text-ink">
-                        <span className="mr-1.5 font-mono text-[12px] text-ink-subtle">#{t.numero}</span>
+                      <span className="block truncate text-body font-semibold text-ink">
+                        <span className="mr-1.5 font-mono text-label text-ink-subtle">#{t.numero}</span>
                         {t.oggetto}
                       </span>
-                      <span className="block text-[12px] text-ink-muted">
+                      <span className="block text-label text-ink-muted">
                         {CATEGORIA_TICKET[t.categoria] ?? t.categoria} · aggiornata {formatDateTime(t.updatedAt)}
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
-                      <span className="inline-flex items-center gap-1 text-[12px] text-ink-muted">
+                      <span className="inline-flex items-center gap-1 text-label text-ink-muted">
                         <MessageSquare size={13} aria-hidden /> {t.messaggi}
                       </span>
                       <Badge tone={s.tone}>{s.label}</Badge>

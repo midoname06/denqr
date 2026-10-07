@@ -48,11 +48,11 @@ export function TipoCard({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[17px] leading-tight font-bold text-ink">{titolo}</span>
-        <span className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-ink-muted">
+        <span className="mt-1 line-clamp-2 text-body leading-snug text-ink-muted">
           {descrizione}
         </span>
         {etichetta && (
-          <span className="mt-2 inline-flex rounded-pill bg-yellow-100 px-2.5 py-0.5 text-[11.5px] font-semibold text-ink-deep">
+          <span className="mt-2 inline-flex rounded-pill bg-yellow-100 px-2.5 py-0.5 text-label font-semibold text-ink-deep">
             {etichetta}
           </span>
         )}

@@ -67,7 +67,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <Link
                   key={l.to}
                   href={l.to}
-                  className="text-[14px] font-medium text-white/75 transition-colors hover:text-white"
+                  className="text-body font-medium text-white/75 transition-colors hover:text-white"
                 >
                   {l.label}
                 </Link>
@@ -91,8 +91,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     <Icon size={20} strokeWidth={2} />
                   </span>
                   <span className="pt-0.5">
-                    <span className="block text-[15px] font-bold">{title}</span>
-                    <span className="mt-0.5 block max-w-[260px] text-[13px] leading-relaxed text-white/75">
+                    <span className="block text-body-lg font-bold">{title}</span>
+                    <span className="mt-0.5 block max-w-[260px] text-body leading-relaxed text-white/75">
                       {text}
                     </span>
                   </span>
