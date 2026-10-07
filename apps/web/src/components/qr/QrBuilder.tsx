@@ -76,6 +76,10 @@ export function QrBuilder({
   previewCaption,
   /** Contenuto extra sotto il form (es. suggerimenti della pagina). */
   formFooter,
+  /** Contenuto sotto la scheda del form, solo al primo passo e da `lg` in su:
+      riempie lo spazio che resta a sinistra accanto all'anteprima (la colonna
+      di destra è più alta). Su telefono le colonne si impilano e non serve. */
+  spazioSotto,
   /** Sottoinsieme e ordine dei campi da mostrare. */
   fieldNames,
   customizerTitle,
@@ -86,6 +90,7 @@ export function QrBuilder({
   formSubtitle?: string;
   previewCaption?: string;
   formFooter?: React.ReactNode;
+  spazioSotto?: React.ReactNode;
   fieldNames?: string[];
   customizerTitle?: string;
   className?: string;
@@ -348,6 +353,7 @@ export function QrBuilder({
             nulla da una colonna larga: resta a destra, stretta e appiccicata. */}
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
           {/* ----------------------- pannello del passo ---------------------- */}
+          <div className="space-y-5">
           <Card padding="none" radius="panel" className="p-5 md:p-7">
             {passo === 0 && (
               <>
@@ -546,6 +552,9 @@ export function QrBuilder({
               </>
             )}
           </Card>
+
+          {passo === 0 && spazioSotto && <div className="hidden lg:block">{spazioSotto}</div>}
+          </div>
 
           {/* ------------------- anteprima, sempre a fianco ------------------- */}
           <aside className="space-y-4 lg:sticky lg:top-24">

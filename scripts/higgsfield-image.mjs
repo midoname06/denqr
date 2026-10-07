@@ -21,6 +21,8 @@
  *
  * Documentazione: https://docs.higgsfield.ai/docs/llms.txt
  */
+// Ripiego se il DNS di sistema non risolve api.higgsfield.ai (vedi il file).
+import './lib/dns-fallback.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';

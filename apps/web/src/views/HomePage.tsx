@@ -14,6 +14,7 @@ import {
   StepsSection,
 } from '@/components/home/HomeSections';
 import { QrBuilder } from '@/components/qr/QrBuilder';
+import { VideoCome } from '@/components/home/VideoCome';
 import { Accordion } from '@/components/ui/Accordion';
 import { QR_TYPES_BY_SLUG, getQrType } from '@/mock/qrTypes';
 import { HOME_FAQ, HOME_TESTIMONIALS } from '@/mock/pageContent';
@@ -73,6 +74,7 @@ export function HomePage() {
             type={type}
             customizerTitle="Personalizza il tuo QR Code"
             fieldNames={HOME_FIELDS}
+            spazioSotto={<VideoCome />}
           />
         </div>
       </section>
