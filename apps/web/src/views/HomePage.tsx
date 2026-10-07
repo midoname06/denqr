@@ -14,7 +14,6 @@ import {
   StepsSection,
 } from '@/components/home/HomeSections';
 import { QrBuilder } from '@/components/qr/QrBuilder';
-import { PercorsoQr } from '@/components/home/PercorsoQr';
 import { Accordion } from '@/components/ui/Accordion';
 import { QR_TYPES_BY_SLUG, getQrType } from '@/mock/qrTypes';
 import { HOME_FAQ, HOME_TESTIMONIALS } from '@/mock/pageContent';
@@ -74,7 +73,6 @@ export function HomePage() {
             type={type}
             customizerTitle="Personalizza il tuo QR Code"
             fieldNames={HOME_FIELDS}
-            spazioSotto={<PercorsoQr />}
           />
         </div>
       </section>

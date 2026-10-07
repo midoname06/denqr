@@ -79,7 +79,6 @@ export function QrBuilder({
   /** Contenuto sotto la scheda del form, solo al primo passo e da `lg` in su:
       riempie lo spazio che resta a sinistra accanto all'anteprima (la colonna
       di destra è più alta). Su telefono le colonne si impilano e non serve. */
-  spazioSotto,
   /** Sottoinsieme e ordine dei campi da mostrare. */
   fieldNames,
   customizerTitle,
@@ -90,7 +89,6 @@ export function QrBuilder({
   formSubtitle?: string;
   previewCaption?: string;
   formFooter?: React.ReactNode;
-  spazioSotto?: React.ReactNode;
   fieldNames?: string[];
   customizerTitle?: string;
   className?: string;
@@ -553,7 +551,27 @@ export function QrBuilder({
             )}
           </Card>
 
-          {passo === 0 && spazioSotto && <div className="hidden lg:block">{spazioSotto}</div>}
+          {passo === 0 && campoMode && (
+                <div className="hidden rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-5 lg:block">
+                  <p className="flex items-center gap-3 text-body-lg font-bold text-ink">
+                    <IconaBuilder src="/home/builder/dinamico.webp" size={44} />
+                    {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
+                  </p>
+                  <ul className="mt-3 space-y-3">
+                    {VANTAGGI_DINAMICO.map((v) => (
+                      <li key={v.titolo} className="flex items-start gap-3">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-500/30 text-indigo-500">
+                          <Check size={16} strokeWidth={3} aria-hidden />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-body font-semibold text-ink">{v.titolo}</span>
+                          <span className="block text-label leading-snug text-ink-muted">{v.testo}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+          )}
           </div>
 
           {/* ------------------- anteprima, sempre a fianco ------------------- */}
@@ -606,7 +624,7 @@ export function QrBuilder({
               </div>
 
               {campoMode && (
-                <div className="mt-4 rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-4">
+                <div className="mt-4 lg:hidden rounded-[18px] border border-yellow-500/35 bg-yellow-100/45 p-4">
                   <p className="flex items-center gap-3 text-body-lg font-bold text-ink">
                     <IconaBuilder src="/home/builder/dinamico.webp" size={44} />
                     {chiedeDinamico ? 'Il tuo QR dinamico include:' : 'Perché scegliere un QR dinamico?'}
