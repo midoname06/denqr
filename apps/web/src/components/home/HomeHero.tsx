@@ -60,7 +60,10 @@ export function HomeHero() {
       <div className="container-site relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pt-20 lg:pb-24">
         {/* ------------------------- colonna testo ------------------------- */}
         <Reveal>
-          <h1 className="text-display-hero text-ink">{title}</h1>
+          {/* `lg:-mr-12`: con lo spazio tra le parole ("QR CODE", non "QRCODE") la
+              seconda riga è più larga di prima; il titolo si allarga nel vuoto
+              tra le due colonne così resta su due righe senza rimpicciolirlo. */}
+          <h1 className="text-display-hero text-ink lg:-mr-12">{title}</h1>
 
           <ul className="mt-7 grid max-w-xl gap-2.5 text-[18px] leading-[1.35] font-medium text-ink lg:text-[20px]">
             {leadPoints.map((punto) => (

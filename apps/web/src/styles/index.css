@@ -62,6 +62,11 @@
   --font-display:
     var(--font-archivo, 'Archivo'), 'Arial Narrow', var(--font-inter, 'Inter'), sans-serif;
 
+  /* Spazio tra le parole dei titoli display. Archivo compresso in maiuscolo ha
+     uno spazio quasi nullo ("QR CODE" si leggeva "QRCODE"): lo si allarga a
+     mano, in em così segue la dimensione del titolo. Stesso valore ovunque. */
+  --spazio-parole-display: 0.16em;
+
   --text-display: 4.5rem; /* 72px — H1 hero */
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.01em;
@@ -171,6 +176,7 @@
    restano dentro i 343px di un telefono senza andare a capo a metà. */
 @utility text-display-hero {
   font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
   font-weight: 900;
   font-variation-settings: 'wdth' 66;
   font-size: clamp(3.25rem, 1.2rem + 6.2vw, 5.75rem); /* 52px → 92px: il titolo della home sta su due righe */
@@ -183,6 +189,7 @@
 /* Hero delle pagine interne: un gradino sotto la home (40px → 84px). */
 @utility text-display-page {
   font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
   font-weight: 900;
   font-variation-settings: 'wdth' 66;
   font-size: clamp(3rem, 1.6rem + 5.4vw, 6.25rem); /* 48px → 100px */
@@ -194,6 +201,7 @@
 
 @utility text-display-section {
   font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
   font-weight: 900;
   font-variation-settings: 'wdth' 66;
   font-size: clamp(2.625rem, 1.6rem + 4vw, 5.25rem); /* 42px → 84px */
@@ -207,6 +215,7 @@
    che hanno già la loro misura nel markup. */
 @utility font-display-wise {
   font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
   font-weight: 900;
   font-variation-settings: 'wdth' 66;
 }
@@ -215,6 +224,7 @@
    compatta perché sopra ci sono tabelle e form, non una vetrina. */
 @utility text-display-app {
   font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
   font-weight: 900;
   font-variation-settings: 'wdth' 66;
   font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); /* 36px → 52px */
@@ -227,6 +237,7 @@
 /* Popup, card e moduli di accesso. */
 @utility text-display-card {
   font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
   font-weight: 900;
   font-variation-settings: 'wdth' 66;
   font-size: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem); /* 30px → 40px */
@@ -240,6 +251,7 @@
    titoli display, centrato. Prima era un'etichetta da 20px. */
 @utility section-title {
   font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
   font-weight: 900;
   font-variation-settings: 'wdth' 66;
   font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.5rem); /* 40px → 72px */
