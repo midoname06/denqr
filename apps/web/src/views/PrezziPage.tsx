@@ -254,7 +254,7 @@ export function PrezziPage() {
                           Consigliato
                         </p>
                       )}
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center justify-center gap-3 text-center">
                         <h3
                           className={cn(
                             'font-display-wise text-[36px] leading-none uppercase',
