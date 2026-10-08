@@ -75,7 +75,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
           nota={t && t.viewsFromLink > 0 ? `${numero.format(t.viewsFromLink)} dal link` : undefined} />
         <Numero icona={ScanLine} etichetta="Scansioni QR" valore={t ? numero.format(t.scans) : null} />
         <Numero icona={MousePointerClick} etichetta="Click sui link" valore={t ? numero.format(t.clicks) : null} />
-        <Numero icona={Percent} etichetta="CTR" valore={t ? percento.format(t.ctr) : null} nota="click ÷ visualizzazioni" evidenza />
+        <Numero icona={Percent} etichetta="CTR" valore={t ? percento.format(t.ctr) : null} nota="visitatori che toccano un link" evidenza />
       </ul>
 
       {vuoto && (
@@ -101,7 +101,11 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
               </div>
             </div>
             <div className="mt-4">
-              {dati ? (
+              {dati && dati.series.every((x) => x[metrica] === 0) ? (
+                <p className="flex h-[200px] items-center justify-center rounded-[16px] bg-canvas-soft text-body text-ink-muted">
+                  Nessun dato per {METRICHE.find((m) => m.id === metrica)?.label.toLowerCase()} in questo periodo.
+                </p>
+              ) : dati ? (
                 <LineChart
                   tone="light"
                   height={200}

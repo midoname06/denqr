@@ -384,7 +384,7 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     since.setDate(since.getDate() - (days - 1));
 
     const base = { qrId: qr.id, ts: { gte: since } };
-    const [views, viewsDaLink, clicks, scans, perLink, dispositivi, paesi, serieEventi, serieScansioni] = await Promise.all([
+    const [views, viewsDaLink, clicks, scans, perLink, dispositivi, paesi, serieEventi, serieScansioni, visitatori] = await Promise.all([
       prisma.pageEvent.count({ where: { ...base, kind: 'view' } }),
       prisma.pageEvent.count({ where: { ...base, kind: 'view', source: 'link' } }),
       prisma.pageEvent.count({ where: { ...base, kind: 'click' } }),
@@ -412,7 +412,15 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
         SELECT date_trunc('day', "ts") AS giorno, COUNT(*) AS n
         FROM "qr_scan_events" WHERE "qrId" = ${qr.id} AND "ts" >= ${since}
         GROUP BY 1`,
+      /* CTR = quanti visitatori toccano almeno un link, su quanti aprono la
+         pagina. Contare i click totali lo farebbe superare il 100% (una
+         persona può toccare tre pulsanti). */
+      prisma.$queryRaw<{ kind: string; n: bigint }[]>`
+        SELECT "kind", COUNT(DISTINCT "visitorHash") AS n
+        FROM "page_events" WHERE "qrId" = ${qr.id} AND "ts" >= ${since}
+        GROUP BY 1`,
     ]);
+    const unici = (k: string) => Number(visitatori.find((v) => v.kind === k)?.n ?? 0);
 
     const chiave = (d: Date) => d.toISOString().slice(0, 10);
     const serie = new Map<string, { day: string; views: number; scans: number; clicks: number }>();
@@ -438,7 +446,7 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
         viewsFromQr: views - viewsDaLink,
         scans,
         clicks,
-        ctr: views > 0 ? clicks / views : 0,
+        ctr: unici('view') > 0 ? Math.min(1, unici('click') / unici('view')) : 0,
       },
       links: perLink.map((l) => ({ id: l.blockId, label: l.blockLabel ?? 'Link', kind: l.blockKind, clicks: l._count._all })),
       devices: dispositivi.map((d) => ({ device: d.deviceType ?? 'altro', count: d._count._all })).sort((a, b) => b.count - a.count),

@@ -43,7 +43,7 @@ export async function recordScan(input: ScanInput): Promise<void> {
     ]);
 
     const parsed = UAParser(input.userAgent);
-    const deviceType = parsed.device.type ?? (parsed.device.model ? 'mobile' : 'desktop');
+    const deviceType = tipoDispositivo(parsed);
 
     // "Unico" = non era già stato visto oggi per questo QR.
     const seenToday = await prisma.qrScanEvent.findFirst({
@@ -167,7 +167,7 @@ export async function recordPageEvent(input: PageEventInput): Promise<void> {
         blockKind: input.blockKind?.slice(0, 30) ?? null,
         country: geo.country,
         countryName: geo.countryName,
-        deviceType: parsed.device.type ?? (parsed.device.model ? 'mobile' : 'desktop'),
+        deviceType: tipoDispositivo(parsed),
         os: parsed.os.name ?? null,
         visitorHash: visitorHash(input.ip, input.userAgent, input.shortCode),
       },
@@ -175,4 +175,18 @@ export async function recordPageEvent(input: PageEventInput): Promise<void> {
   } catch (error) {
     console.error('[analytics] evento pagina non registrato:', (error as Error).message);
   }
+}
+
+/**
+ * Telefono, tablet o computer. `ua-parser` dà un tipo solo ai dispositivi
+ * mobili: un Mac ha il modello ("Macintosh") ma nessun tipo, e prima
+ * "ha un modello" valeva "è un telefono", così i computer Apple finivano tra
+ * i telefoni.
+ */
+function tipoDispositivo(parsed: ReturnType<typeof UAParser>): string {
+  const tipo = parsed.device.type;
+  if (tipo === 'mobile' || tipo === 'wearable') return 'mobile';
+  if (tipo === 'tablet') return 'tablet';
+  if (tipo) return tipo;
+  return /android|iphone|mobi/i.test(parsed.ua) ? 'mobile' : 'desktop';
 }
