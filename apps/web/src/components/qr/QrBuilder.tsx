@@ -331,9 +331,10 @@ export function QrBuilder({
   /* Sotto l'anteprima: il dominio se il contenuto è un link, altrimenti il
      tipo di codice. */
   const urlDigitato = builder.data.url;
-  /* Niente ancora da codificare (manca il contenuto obbligatorio): si mostra
-     il QR di esempio di DenQr, scansionabile, con la "D" al centro. */
-  const inEsempio = !builder.result && builder.missingRequired.length > 0;
+  /* Finché l'utente non preme "Prossimo step" (che genera il codice) l'anteprima mostra il QR di esempio
+     di DenQr (scansionabile, apre www.denqr.com) con la "D" al centro, anche
+     mentre scrive: il suo QR compare solo quando lo genera. */
+  const inEsempio = !builder.result;
 
   const etichettaAnteprima = useMemo(() => {
     if (inEsempio) return 'Esempio · denqr.com';
@@ -348,7 +349,7 @@ export function QrBuilder({
   }, [builder.result?.content, urlDigitato, type.name, inEsempio]);
 
   const statoAnteprima =
-    passo === 0 ? 'Si aggiorna mentre scrivi' : passo === 1 ? 'Pronto per la personalizzazione' : 'Pronto da scaricare';
+    passo === 0 ? (inEsempio ? 'Il tuo QR compare al prossimo step' : 'QR generato') : passo === 1 ? 'Pronto per la personalizzazione' : 'Pronto da scaricare';
 
   return (
     <>
