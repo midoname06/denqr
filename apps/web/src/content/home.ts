@@ -79,7 +79,7 @@ export const HOME_QR_MENU: { slug: string; label?: string }[] = [
   { slug: 'wifi', label: 'Wi-Fi' },
   { slug: 'piu-links', label: 'Social e link' },
   { slug: 'file', label: 'File e documenti' },
-  { slug: 'musica', label: 'Musica' },
+  { slug: 'recensioni', label: 'Recensioni' },
 ];
 
 /* --------------------------------------------------------- Statistiche -- */
