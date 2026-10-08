@@ -78,7 +78,7 @@ export const HOME_QR_MENU: { slug: string; label?: string }[] = [
   { slug: 'vcard', label: 'Biglietto da visita' },
   { slug: 'wifi', label: 'Wi-Fi' },
   { slug: 'piu-links', label: 'Social e link' },
-  { slug: 'file', label: 'File e documenti' },
+  { slug: 'whatsapp', label: 'WhatsApp' },
   { slug: 'recensioni', label: 'Recensioni' },
 ];
 
