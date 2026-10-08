@@ -4,13 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ArrowRight, Calendar, Facebook, Instagram, Linkedin, MessageCircle, Music2, Youtube, Check, Copy, CopyPlus, Download, ExternalLink, Eye, FileDown, Globe, GripVertical,
-  ImagePlus, Link2, Mail, MapPin, Monitor, Palette, Phone, Plus, Share2, Smartphone, Trash2, UserRound,
+  ImagePlus, Link2, Loader2, Mail, MapPin, Monitor, Palette, Phone, Plus, Share2, Smartphone, Trash2, UserRound,
   UtensilsCrossed, X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   PAGE_BLOCK_INFO, PAGE_BLOCK_KINDS, PAGE_BUTTON_STYLES, PAGE_FONTS, PAGE_SOCIAL_INFO, PAGE_SOCIALS,
-  PAGE_SPACINGS, PAGE_TEMPLATE_PRESETS, PAGE_TEMPLATES, pageBlockHref,
+  PAGE_SPACINGS, PAGE_TEMPLATE_PRESETS, PAGE_TEMPLATES, erroreSlugPagina, normalizzaSlugPagina, pageBlockHref,
   type DenqrPageData, type PageBlock, type PageBlockKind, type PageButtonStyle, type PageFont,
   type PageSocial, type PageSpacing, type PageTemplate,
 } from '@qrv/core';
@@ -27,7 +27,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { QrCustomizer } from '@/components/qr/QrCustomizer';
 import { FunzionePremiumDialog, type FunzioneBloccata } from '@/components/qr/FunzionePremiumDialog';
 import { uploadImmagine } from '@/services/filesService';
-import { changeQrDestination } from '@/services/qrCodesService';
+import { changeQrDestination, controllaSlugPagina, impostaSlugPagina } from '@/services/qrCodesService';
 import { downloadQr, type DownloadFormat, type GeneratedQr } from '@/services/qrService';
 import type { QrDesign } from '@/types/qr';
 import { friendlyError } from '@/lib/api';
@@ -99,8 +99,11 @@ export function PageBuilder({
   qrId,
   datiSalvati,
   qrSalvato,
+  slugSalvato,
 }: {
   qrId?: string;
+  /** In modifica: il nome di pagina già scelto (`denqr.com/p/<nome>`). */
+  slugSalvato?: string | null;
   datiSalvati?: Partial<DenqrPageData>;
   /** In modifica: il QR già creato, per il riquadro "Il QR della tua pagina". */
   qrSalvato?: GeneratedQr;
@@ -124,6 +127,15 @@ export function PageBuilder({
   const [pubblicato, setPubblicato] = useState<GeneratedQr | null>(qrSalvato ?? null);
   const seminato = useRef(false);
 
+  /* Nome della pagina per denqr.com/p/<nome>. Finché l'utente non lo tocca
+     segue il nome scritto nel profilo. */
+  const [slug, setSlug] = useState(slugSalvato ?? '');
+  const [slugToccato, setSlugToccato] = useState(Boolean(slugSalvato));
+  const [slugAttivo, setSlugAttivo] = useState<string | null>(slugSalvato ?? null);
+  const [statoSlug, setStatoSlug] = useState<{ stato: 'vuoto' | 'controllo' | 'libero' | 'occupato'; messaggio: string | null }>({ stato: 'vuoto', messaggio: null });
+  /** Id del QR già creato: dopo la prima pubblicazione si salva su quello. */
+  const idQr = qrId ?? pubblicato?.id;
+
   /* All'avvio: in modifica i dati salvati, altrimenti la pagina d'esempio
      (solo se la bozza della scheda è vuota). */
   useEffect(() => {
@@ -133,6 +145,13 @@ export function PageBuilder({
     if (base) for (const [k, v] of Object.entries(base)) builder.setField(k, v);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montaggio
   }, [datiSalvati]);
+
+  useEffect(() => {
+    if (slugSalvato === undefined) return;
+    setSlug(slugSalvato ?? '');
+    setSlugAttivo(slugSalvato ?? null);
+    setSlugToccato(Boolean(slugSalvato));
+  }, [slugSalvato]);
 
   useEffect(() => {
     if (!qrSalvato) return;
@@ -147,6 +166,31 @@ export function PageBuilder({
   const setBlocchi = (v: PageBlock[]) => set('blocks', v);
   const socials = (builder.data.socials as Partial<Record<PageSocial, string>> | undefined) ?? {};
   const template = (testo('template') || 'minimal') as PageTemplate;
+
+  useEffect(() => {
+    if (!slugToccato) setSlug(normalizzaSlugPagina(testo('name')));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- segue solo il nome
+  }, [builder.data.name, slugToccato]);
+
+  /* Disponibilità del nome, con una piccola attesa mentre si scrive. */
+  useEffect(() => {
+    if (!slug) return setStatoSlug({ stato: 'vuoto', messaggio: null });
+    const errore = erroreSlugPagina(slug);
+    if (errore) return setStatoSlug({ stato: 'occupato', messaggio: errore });
+    if (slug === slugAttivo) return setStatoSlug({ stato: 'libero', messaggio: null });
+    if (!me) return setStatoSlug({ stato: 'vuoto', messaggio: null });
+    setStatoSlug({ stato: 'controllo', messaggio: null });
+    let annullato = false;
+    const t = setTimeout(() => {
+      controllaSlugPagina(slug, idQr)
+        .then((r) => !annullato && setStatoSlug({ stato: r.available ? 'libero' : 'occupato', messaggio: r.reason }))
+        .catch(() => !annullato && setStatoSlug({ stato: 'vuoto', messaggio: null }));
+    }, 400);
+    return () => {
+      annullato = true;
+      clearTimeout(t);
+    };
+  }, [slug, slugAttivo, me, idQr]);
   const preset = PAGE_TEMPLATE_PRESETS[template].aspetto;
 
   const dati: DenqrPageData = useMemo(
@@ -255,10 +299,27 @@ export function PageBuilder({
       });
       return;
     }
-    if (modifica) {
+    if (slug && statoSlug.stato === 'occupato') {
+      setErroreSalva(`Il link denqr.com/p/${slug} non è disponibile: scegli un altro nome o lascia il campo vuoto.`);
+      return;
+    }
+    /* Il nome di pagina si salva dopo il contenuto: se non va a buon fine la
+       pagina resta comunque online sul link del QR. */
+    const salvaSlug = async (id: string) => {
+      const voluto = slug || null;
+      if (voluto === slugAttivo) return;
+      try {
+        const r = await impostaSlugPagina(id, voluto);
+        setSlugAttivo(r.pageSlug ?? null);
+      } catch (e) {
+        setErroreSalva(`La pagina è salvata, ma il link denqr.com/p/${slug} no: ${friendlyError(e, 'riprova.')}`);
+      }
+    };
+    if (idQr) {
       setSalvataggio('loading');
       try {
-        await changeQrDestination(qrId!, payload());
+        await changeQrDestination(idQr, payload());
+        await salvaSlug(idQr);
         setSalvataggio('ok');
       } catch (e) {
         setSalvataggio('error');
@@ -269,6 +330,7 @@ export function PageBuilder({
     const qr = await builder.generate();
     if (qr) {
       setPubblicato(qr);
+      await salvaSlug(qr.id);
       requestAnimationFrame(() => document.getElementById('pagina-online')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
   };
@@ -284,6 +346,7 @@ export function PageBuilder({
           design={builder.design}
           onDesign={builder.updateDesign}
           modifica={modifica}
+          link={slugAttivo && typeof window !== 'undefined' ? `${window.location.origin}/p/${slugAttivo}` : pubblicato.shortUrl}
         />
       )}
 
@@ -452,6 +515,17 @@ export function PageBuilder({
 
           {/* --------------------------------------------- pubblica -- */}
           <Card padding="none" className="p-5 md:p-6">
+            <CampoSlug
+              valore={slug}
+              stato={statoSlug}
+              onChange={(v) => {
+                setSlugToccato(true);
+                /* Mentre si scrive: minuscole, numeri e trattini. Il resto
+                   (trattini ai bordi, accenti) lo sistema l'uscita dal campo. */
+                setSlug(v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-').slice(0, 40));
+              }}
+              onBlur={() => setSlug((v) => normalizzaSlugPagina(v))}
+            />
             {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <Button
@@ -459,9 +533,9 @@ export function PageBuilder({
                 size="lg"
                 loading={builder.status === 'loading' || salvataggio === 'loading'}
                 onClick={() => void pubblica()}
-                iconRight={modifica ? <Check size={18} strokeWidth={2.5} /> : <ArrowRight size={18} strokeWidth={2.5} />}
+                iconRight={idQr ? <Check size={18} strokeWidth={2.5} /> : <ArrowRight size={18} strokeWidth={2.5} />}
               >
-                {modifica ? 'Salva le modifiche' : pubblicato ? 'Pubblica di nuovo' : 'Pubblica la pagina'}
+                {idQr ? 'Salva le modifiche' : 'Pubblica la pagina'}
               </Button>
               {salvataggio === 'ok' ? (
                 <span className="flex items-center gap-1.5 text-body font-semibold text-ink-deep">
@@ -469,7 +543,7 @@ export function PageBuilder({
                 </span>
               ) : (
                 <p className="max-w-[46ch] text-body text-ink-muted">
-                  {modifica
+                  {idQr
                     ? 'Cambia quello che vuoi: il QR stampato resta lo stesso.'
                     : 'Creiamo il QR dinamico della pagina. Potrai cambiare tutto anche dopo averlo stampato.'}
                 </p>
@@ -875,8 +949,10 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
 
 const FORMATI: DownloadFormat[] = ['png', 'svg'];
 
-function PaginaOnline({ qr, design, onDesign, modifica }: {
+function PaginaOnline({ qr, design, onDesign, modifica, link }: {
   qr: GeneratedQr;
+  /** Link da condividere: denqr.com/p/<nome> se scelto, altrimenti quello del QR. */
+  link: string;
   design: QrDesign;
   onDesign: (patch: Partial<QrDesign>) => void;
   modifica: boolean;
@@ -885,7 +961,6 @@ function PaginaOnline({ qr, design, onDesign, modifica }: {
   const [scarico, setScarico] = useState<DownloadFormat | null>(null);
   const [copiato, setCopiato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
-  const link = qr.shortUrl;
 
   const scarica = async (f: DownloadFormat) => {
     setErrore(null);
@@ -966,5 +1041,56 @@ function PaginaOnline({ qr, design, onDesign, modifica }: {
         </div>
       </Modal>
     </section>
+  );
+}
+
+/* ------------------------------------------------- link denqr.com/p/... -- */
+
+function CampoSlug({ valore, stato, onChange, onBlur }: {
+  valore: string;
+  stato: { stato: 'vuoto' | 'controllo' | 'libero' | 'occupato'; messaggio: string | null };
+  onChange: (v: string) => void;
+  onBlur: () => void;
+}) {
+  const id = 'denqr-page-slug';
+  return (
+    <div className="mb-5">
+      <label htmlFor={id} className="block text-body font-semibold text-ink">Il link della tua pagina</label>
+      <div
+        className={cn(
+          'mt-2 flex h-12 items-center overflow-hidden rounded-input border bg-surface transition-shadow focus-within:ring-3 focus-within:ring-yellow-500/50',
+          stato.stato === 'occupato' ? 'border-red-500' : 'border-ink',
+        )}
+      >
+        <span className="flex h-full shrink-0 items-center border-r border-line bg-canvas-soft px-3.5 text-body font-semibold text-ink-muted">denqr.com/p/</span>
+        <input
+          id={id}
+          value={valore}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
+          placeholder="studiorossi"
+          maxLength={40}
+          autoComplete="off"
+          spellCheck={false}
+          aria-describedby={`${id}-stato`}
+          aria-invalid={stato.stato === 'occupato'}
+          className="h-full min-w-0 flex-1 bg-transparent px-3 text-body-lg font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-muted/60"
+        />
+        <span className="pr-3.5" aria-hidden>
+          {stato.stato === 'controllo' && <Loader2 size={18} className="animate-spin text-ink-muted" />}
+          {stato.stato === 'libero' && <span className="flex size-6 items-center justify-center rounded-pill bg-yellow-500 text-ink"><Check size={14} strokeWidth={3} /></span>}
+          {stato.stato === 'occupato' && <span className="flex size-6 items-center justify-center rounded-pill bg-red-500 text-white"><X size={14} strokeWidth={3} /></span>}
+        </span>
+      </div>
+      <p id={`${id}-stato`} role="status" className={cn('mt-1.5 min-h-5 text-label', stato.stato === 'occupato' ? 'text-red-500' : 'text-ink-muted')}>
+        {stato.stato === 'occupato'
+          ? stato.messaggio
+          : stato.stato === 'libero'
+            ? 'Disponibile. Il QR resta lo stesso: questo è il link da mettere in bio o da inviare.'
+            : stato.stato === 'controllo'
+              ? 'Controllo la disponibilità…'
+              : 'Facoltativo: lettere minuscole, numeri e trattini.'}
+      </p>
+    </div>
   );
 }

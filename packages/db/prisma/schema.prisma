@@ -339,6 +339,9 @@ model QrCode {
   /// Presente solo sui QR dinamici: è il codice stampato.
   shortCode String? @unique
 
+  /// DenQr Page: nome scelto dall'utente per `denqr.com/p/<pageSlug>`.
+  pageSlug String? @unique
+
   folderId   String?
   campaignId String?
 

@@ -79,7 +79,13 @@ export function PagineListaPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-body-lg font-bold text-ink">{p.name || r.name}</p>
-                    {p.role && <p className="truncate text-label text-ink-muted">{p.role}</p>}
+                    {r.pageUrl ? (
+                      <a href={r.pageUrl} target="_blank" rel="noopener noreferrer" className="block truncate text-label font-semibold text-ink-deep underline-offset-2 hover:underline">
+                        {r.pageUrl.replace(/^https?:\/\//, '')}
+                      </a>
+                    ) : (
+                      p.role && <p className="truncate text-label text-ink-muted">{p.role}</p>
+                    )}
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
                         {r.status === 'active' ? 'Online' : r.status === 'paused' ? 'In pausa' : r.status}
@@ -96,8 +102,8 @@ export function PagineListaPage() {
                   <ButtonLink to={`/dashboard/pagine/${r.id}`} variant="primary" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={14} />}>
                     Modifica
                   </ButtonLink>
-                  {r.shortUrl && (
-                    <ButtonLink href={r.shortUrl} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
+                  {(r.pageUrl || r.shortUrl) && (
+                    <ButtonLink href={r.pageUrl || r.shortUrl} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
                       Apri
                     </ButtonLink>
                   )}

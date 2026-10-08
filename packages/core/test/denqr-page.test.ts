@@ -58,3 +58,15 @@ describe('denqrPageVcard', () => {
     expect(denqrPageVcard(base)).toContain('TEL;TYPE=CELL:+390212345678');
   });
 });
+
+describe('slug della pagina', () => {
+  it('normalizza e controlla', async () => {
+    const { normalizzaSlugPagina, erroreSlugPagina } = await import('../src/index.js');
+    expect(normalizzaSlugPagina('  Studio Rossì & Co! ')).toBe('studio-rossi-co');
+    expect(erroreSlugPagina('studio-rossi')).toBeNull();
+    expect(erroreSlugPagina('ab')).not.toBeNull();
+    expect(erroreSlugPagina('admin')).not.toBeNull();
+    expect(erroreSlugPagina('-ciao')).not.toBeNull();
+    expect(erroreSlugPagina('Ciao')).not.toBeNull();
+  });
+});

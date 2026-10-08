@@ -43,10 +43,15 @@ const CACHE_TTL_SECONDS = 60;
 export const cache: Cache = createCache(config.REDIS_URL);
 
 async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
+  /* Colonne elencate una per una: il redirect può partire prima che l'API
+     abbia applicato una migrazione, e chiedere `*` con una colonna nuova non
+     ancora creata farebbe fallire ogni scansione. */
   const qr = await prisma.qrCode.findUnique({
     where: { shortCode },
-    include: {
-      destinations: { where: { isActive: true }, take: 1 },
+    select: {
+      id: true, orgId: true, type: true, status: true, passwordHash: true, startsAt: true, expiresAt: true,
+      expiredBehavior: true, expiredRedirectUrl: true, maxScans: true, scanCount: true, utm: true,
+      destinations: { where: { isActive: true }, take: 1, select: { payload: true, rules: true } },
       organization: { select: { subscription: { select: { plan: { select: { code: true } } } } } },
     },
   });
@@ -88,7 +93,10 @@ export async function loadQrConfig(shortCode: string): Promise<QrRedirectConfig 
 
 /** Sottoscrive le invalidazioni pubblicate dall'API quando un QR cambia. */
 export async function watchInvalidations(): Promise<void> {
-  const invalida = (shortCode: string) => void cache.del(qrCacheKey(shortCode));
+  const invalida = (shortCode: string) => {
+    dimenticaSlugDi(shortCode);
+    void cache.del(qrCacheKey(shortCode));
+  };
   await cache.subscribe(QR_INVALIDATE_CHANNEL, invalida);
   // Senza Redis la cache è nella memoria di questo processo e il canale qui
   // sopra non riceve nulla dall'API: gli avvisi arrivano da Postgres.
@@ -216,4 +224,27 @@ export async function resolveQr(
     return { kind: 'hosted', qr };
   }
   return { kind: 'redirect', url: destination, qr };
+}
+
+/* ------------------------------------------------- DenQr Page /p/<nome> -- */
+
+const SLUG_TTL_MS = CACHE_TTL_SECONDS * 1000;
+const slugCache = new Map<string, { shortCode: string; scade: number }>();
+
+/** Da `denqr.com/p/<nome>` allo shortCode del QR, con una piccola cache. */
+export async function shortCodeDaSlug(slug: string): Promise<string | null> {
+  const voce = slugCache.get(slug);
+  if (voce && voce.scade > Date.now()) return voce.shortCode;
+  const qr = await prisma.qrCode.findUnique({ where: { pageSlug: slug }, select: { shortCode: true, type: true } });
+  const shortCode = qr && qr.type === 'denqrpage' ? qr.shortCode : null;
+  /* Solo i nomi trovati: un nome appena scelto deve funzionare subito. */
+  if (!shortCode) return null;
+  if (slugCache.size > 5000) slugCache.clear();
+  slugCache.set(slug, { shortCode, scade: Date.now() + SLUG_TTL_MS });
+  return shortCode;
+}
+
+/** Un QR è cambiato (anche il suo nome di pagina): via i nomi che puntavano lì. */
+export function dimenticaSlugDi(shortCode: string): void {
+  for (const [slug, voce] of slugCache) if (voce.shortCode === shortCode) slugCache.delete(slug);
 }

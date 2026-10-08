@@ -1,14 +1,14 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode } from '@qrv/core';
+import { AppError, ErrorCode, parsePayload, type DenqrPageData } from '@qrv/core';
 import { recordScan } from './analytics.js';
 import { config } from './config.js';
 import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
-import { cache, loadQrConfig, resolveQr, watchInvalidations } from './resolver.js';
-import { icsText, renderHosted, vcfText } from './pages/hosted/index.js';
+import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
+import { icsText, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
 import {
   expiredPage,
   notFoundPage,
@@ -176,6 +176,29 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       }
     }
   };
+
+  /* DenQr Page con il nome scelto dall'utente: `denqr.com/p/<nome>` arriva
+     qui (il sito la inoltra) e mostra la stessa pagina del QR. Non è una
+     scansione: chi apre il link non ha inquadrato il codice, quindi non si
+     registra niente. Se la pagina non è visibile così com'è (in pausa,
+     scaduta, con password…) si passa dal link del QR, che sa mostrare lo
+     stato giusto. */
+  app.get<{ Params: { slug: string } }>('/p/:slug', async (request, reply) => {
+    const slug = request.params.slug.toLowerCase();
+    const shortCode = /^[a-z0-9-]{3,40}$/.test(slug) ? await shortCodeDaSlug(slug) : null;
+    const outcome = shortCode ? await resolveQr(shortCode, {}).catch(() => null) : null;
+    if (!shortCode || !outcome) {
+      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+    }
+    if (outcome.kind !== 'hosted' || outcome.qr.type !== 'denqrpage') {
+      return reply.redirect(`${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`, 302);
+    }
+    const dati = parsePayload('denqrpage', outcome.qr.payload) as unknown as DenqrPageData;
+    return reply
+      .type('text/html; charset=utf-8')
+      .header('cache-control', 'no-store')
+      .send(paginaDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/p/${slug}`));
+  });
 
   app.get('/:shortCode', handler);
   app.post('/:shortCode', handler); // submit del form password

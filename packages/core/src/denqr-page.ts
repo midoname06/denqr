@@ -547,3 +547,66 @@ export function denqrPageVcard(d: DenqrPageData): string | null {
   righe.push('END:VCARD');
   return righe.join('\r\n');
 }
+
+/* -------------------------------------------------------- link /p/nome -- */
+
+/**
+ * Nomi che non si possono prendere: parole del sito e del marchio, così
+ * `denqr.com/p/admin` o `/p/denqr` non sembrano pagine ufficiali.
+ */
+const SLUG_RISERVATI = new Set([
+  'admin', 'api', 'app', 'assistenza', 'blog', 'dashboard', 'denqr', 'denqr-page', 'help', 'info', 'login',
+  'logout', 'p', 'pagina', 'pagine', 'prezzi', 'privacy', 'qr', 'registrati', 'root', 'shop', 'staff',
+  'supporto', 'support', 'termini', 'test', 'www',
+]);
+
+export const PAGE_SLUG_MIN = 3;
+export const PAGE_SLUG_MAX = 40;
+
+/** Da un testo qualsiasi ("Studio Rossi!") a un nome valido ("studio-rossi"). */
+export function normalizzaSlugPagina(valore: string): string {
+  return valore
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, PAGE_SLUG_MAX)
+    .replace(/-+$/g, '');
+}
+
+/** Messaggio d'errore per un nome non accettabile, `null` se va bene. */
+export function erroreSlugPagina(slug: string): string | null {
+  if (slug.length < PAGE_SLUG_MIN) return `Almeno ${PAGE_SLUG_MIN} caratteri.`;
+  if (slug.length > PAGE_SLUG_MAX) return `Al massimo ${PAGE_SLUG_MAX} caratteri.`;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return 'Solo lettere minuscole, numeri e trattini (non all’inizio o alla fine).';
+  if (SLUG_RISERVATI.has(slug)) return 'Questo nome è riservato: scegline un altro.';
+  return null;
+}
+
+/** Documento HTML completo della pagina: guscio, meta per le chat e corpo. */
+export function denqrPageDocument(d: DenqrPageData, opts: PageRenderOptions & { url?: string }): string {
+  const r = renderDenqrPage(d, opts);
+  return `<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(r.title)}</title>
+${r.description ? `<meta name="description" content="${esc(r.description)}">` : ''}
+<meta property="og:title" content="${esc(r.title)}">
+<meta property="og:type" content="profile">
+${r.description ? `<meta property="og:description" content="${esc(r.description)}">` : ''}
+${r.image ? `<meta property="og:image" content="${esc(r.image)}">` : ''}
+${opts.url ? `<meta property="og:url" content="${esc(opts.url)}"><link rel="canonical" href="${esc(opts.url)}">` : ''}
+<meta name="theme-color" content="${esc(r.themeColor)}">
+<style>
+  *,*::before,*::after { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body { background:${r.background}; -webkit-font-smoothing:antialiased; padding-bottom:env(safe-area-inset-bottom); }
+  ${r.css}
+</style>
+</head>
+<body>${r.body}</body>
+</html>`;
+}

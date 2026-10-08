@@ -109,6 +109,9 @@ export interface QrCodeRecord {
   status: QrStatus;
   target: string;
   shortUrl: string;
+  /** DenQr Page: nome e link `denqr.com/p/<nome>`, se scelto. */
+  pageSlug?: string | null;
+  pageUrl?: string | null;
   scans: number;
   uniqueScans: number;
   folderId: string | null;

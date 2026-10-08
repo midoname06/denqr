@@ -74,8 +74,8 @@ export function PaginaModificaPage({ id }: { id: string }) {
         description="Cambia foto, testi, pulsanti, social e colori: il QR stampato resta lo stesso e mostra subito la nuova versione."
         actions={
           <>
-            {qr?.shortUrl && (
-              <ButtonLink href={qr.shortUrl} variant="outline" size="sm" iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
+            {(qr?.pageUrl || qr?.shortUrl) && (
+              <ButtonLink href={qr.pageUrl || qr.shortUrl} variant="outline" size="sm" iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
                 Apri la pagina
               </ButtonLink>
             )}
@@ -93,7 +93,7 @@ export function PaginaModificaPage({ id }: { id: string }) {
       ) : !qr ? (
         <Skeleton className="h-[620px] w-full" />
       ) : (
-        <PageBuilder qrId={qr.id} datiSalvati={qr.payload as Partial<DenqrPageData>} qrSalvato={salvato} />
+        <PageBuilder qrId={qr.id} datiSalvati={qr.payload as Partial<DenqrPageData>} qrSalvato={salvato} slugSalvato={qr.pageSlug ?? null} />
       )}
     </>
   );

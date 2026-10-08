@@ -31,6 +31,8 @@ interface ApiQrListItem {
   status: string;
   shortCode: string | null;
   shortUrl: string | null;
+  pageSlug?: string | null;
+  pageUrl?: string | null;
   payload: unknown;
   rules?: unknown[] | null;
   design: unknown;
@@ -68,6 +70,8 @@ function mapRecord(item: ApiQrListItem): QrCodeRecord {
     status: item.status as QrStatus,
     target: summarizeTarget(item.payload),
     shortUrl: item.shortUrl ?? '',
+    pageSlug: item.pageSlug ?? null,
+    pageUrl: item.pageUrl ?? null,
     scans: item.scans,
     uniqueScans: item.uniqueScans,
     folderId: item.folder?.id ?? null,
@@ -175,5 +179,24 @@ export async function duplicateQrCode(id: string): Promise<QrCodeRecord> {
   const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}/duplicate`, {
     method: 'POST',
   });
+  return mapRecord(res.qr);
+}
+
+/* ------------------------------------------- DenQr Page: denqr.com/p/<nome> -- */
+
+export interface DisponibilitaSlug {
+  slug: string;
+  available: boolean;
+  reason: string | null;
+}
+
+/** Il nome di pagina è libero? `qrId` esclude la pagina che lo usa già. */
+export async function controllaSlugPagina(slug: string, qrId?: string): Promise<DisponibilitaSlug> {
+  return api<DisponibilitaSlug>('/api/v1/qr/page-slug/available', { query: { slug, ...(qrId ? { qrId } : {}) } });
+}
+
+/** Imposta (o toglie, con `null`) il nome di pagina di una DenQr Page. */
+export async function impostaSlugPagina(id: string, slug: string | null): Promise<QrCodeRecord> {
+  const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}/page-slug`, { method: 'PUT', body: { slug } });
   return mapRecord(res.qr);
 }

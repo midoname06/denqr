@@ -10,7 +10,9 @@ import {
   QR_TYPES,
   buildMatrix,
   encodeQrContent,
+  erroreSlugPagina,
   getPlugin,
+  normalizzaSlugPagina,
   parseDesign,
   parsePayload,
   renderSvg,
@@ -19,6 +21,7 @@ import {
 import { Prisma, prisma, emitEvent } from '@qrv/db';
 import { authenticate, ctx, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
+import { config } from '../config.js';
 import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import {
   archiveQr,
@@ -305,6 +308,60 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     return { qr: serializeQr(updated) };
   });
 
+  /* ---------------------------------------- DenQr Page: denqr.com/p/<nome> -- */
+
+  /** Il nome è libero? `qrId` esclude la pagina che lo usa già (la propria). */
+  app.get('/page-slug/available', async (request) => {
+    ctx(request); // solo utenti autenticati
+    const q = z.object({ slug: z.string().max(120), qrId: z.string().optional() }).parse(request.query);
+    const slug = normalizzaSlugPagina(q.slug);
+    const errore = erroreSlugPagina(slug);
+    if (errore) return { slug, available: false, reason: errore };
+    const occupato = await prisma.qrCode.findUnique({ where: { pageSlug: slug }, select: { id: true } });
+    const libero = !occupato || occupato.id === q.qrId;
+    return { slug, available: libero, reason: libero ? null : 'Questo nome è già usato da un’altra pagina.' };
+  });
+
+  /** Sceglie (o toglie, con `null`) il nome della pagina di un QR DenQr Page. */
+  app.put('/:id/page-slug', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { slug: grezzo } = z.object({ slug: z.string().max(120).nullable() }).parse(request.body);
+
+    const qr = await context.db.qrCode.findFirst({ where: { id } });
+    if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+    if (qr.type !== 'denqrpage') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Solo una DenQr Page può avere un nome di pagina.');
+    context.entitlements.assertFeature('denqr_page');
+
+    const slug = grezzo === null ? null : normalizzaSlugPagina(grezzo);
+    if (slug !== null) {
+      const errore = erroreSlugPagina(slug);
+      if (errore) throw new AppError(ErrorCode.VALIDATION_FAILED, errore);
+    }
+    try {
+      const aggiornato = await prisma.qrCode.update({
+        where: { id: qr.id },
+        data: { pageSlug: slug },
+        include: { destinations: { where: { isActive: true } }, design: true, folder: { select: { id: true, name: true, color: true } } },
+      });
+      await invalidateQrCache(qr.shortCode);
+      await audit({
+        orgId: context.orgId,
+        userId: context.userId,
+        action: AuditAction.QR_UPDATED,
+        targetType: 'qr',
+        targetId: qr.id,
+        metadata: { pageSlug: slug, previous: qr.pageSlug },
+      });
+      return { qr: serializeQr(aggiornato) };
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new AppError(ErrorCode.CONFLICT, 'Questo nome è già usato da un’altra pagina: scegline un altro.');
+      }
+      throw error;
+    }
+  });
+
   /* ------------------------------------------------ cambio destinazione -- */
   app.post('/:id/destination', async (request) => {
     const context = requireRole(request, 'member');
@@ -425,6 +482,7 @@ interface SerializableQr {
   mode: string;
   status: string;
   shortCode: string | null;
+  pageSlug?: string | null;
   scanCount: number;
   uniqueCount: number;
   passwordHash: string | null;
@@ -451,6 +509,8 @@ function serializeQr(qr: SerializableQr) {
     shortUrl: qr.shortCode
       ? `${process.env.REDIRECT_URL ?? 'http://localhost:4001'}/${qr.shortCode}`
       : null,
+    pageSlug: qr.pageSlug ?? null,
+    pageUrl: qr.pageSlug ? `${config.APP_URL.replace(/\/$/, '')}/p/${qr.pageSlug}` : null,
     payload: destination?.payload ?? null,
     /* Regole Smart URL della destinazione attiva: servono alla dashboard per riaprirle nel form. */
     rules: (destination?.rules as unknown[] | null | undefined) ?? null,

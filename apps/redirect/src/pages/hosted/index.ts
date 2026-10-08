@@ -1,4 +1,4 @@
-import { denqrPageVcard, getPlugin, parsePayload, renderDenqrPage, type DenqrPageData } from '@qrv/core';
+import { denqrPageDocument, denqrPageVcard, getPlugin, parsePayload, type DenqrPageData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -45,15 +45,8 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
     case 'vcard':
       return { html: vcardPage(d as any, { vcfUrl: vcfUrl(ctx.shortCode) }) };
 
-    case 'denqrpage': {
-      const r = renderDenqrPage(d as DenqrPageData, { imageUrl: immagine, vcfUrl: vcfUrl(ctx.shortCode), firmaHref: config.APP_URL });
-      return {
-        html: hostedShell({
-          title: r.title, description: r.description || undefined, image: r.image, themeColor: r.themeColor,
-          background: r.background, css: `body { padding:0; display:block; } .page { max-width:none; } ${r.css}`, body: r.body,
-        }),
-      };
-    }
+    case 'denqrpage':
+      return { html: paginaDenqr(d as DenqrPageData, ctx.shortCode) };
 
     case 'multilink':
     case 'linkinbio':
@@ -164,4 +157,13 @@ export function icsText(qr: QrRedirectConfig): string | null {
   const vevent = getPlugin('event').encodeStatic?.(parsePayload('event', qr.payload));
   if (!vevent) return null;
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DenQr//IT', vevent, 'END:VCALENDAR'].join('\r\n');
+}
+
+/**
+ * DenQr Page: il documento lo costruisce `@qrv/core`, lo stesso
+ * dell'anteprima nel builder. Serve sia da `qr.denqr.com/<codice>` sia da
+ * `denqr.com/p/<nome>`; `url` è l'indirizzo pubblico, per le anteprime nelle chat.
+ */
+export function paginaDenqr(d: DenqrPageData, shortCode: string, url?: string): string {
+  return denqrPageDocument(d, { imageUrl: immagine, vcfUrl: vcfUrl(shortCode), firmaHref: config.APP_URL, url });
 }
