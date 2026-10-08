@@ -28,6 +28,7 @@ import {
   UtensilsCrossed,
   Video,
   Wifi,
+  Smartphone,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { DEFAULT_CARD_COLOR } from '@/components/qr/vcardColors';
@@ -635,6 +636,25 @@ export const QR_TYPES: QrTypeDefinition[] = [
       { name: 'title', label: 'Titolo della pagina', kind: 'text', placeholder: 'La mia attività', required: true },
       { name: 'subtitle', label: 'Sottotitolo', kind: 'text', placeholder: 'Tutti i miei link in un unico posto' },
       { name: 'body', label: 'Descrizione', kind: 'textarea', maxLength: 300 },
+    ],
+  },
+  {
+    /* DenQr Page: il builder vive in /dashboard/pagine (editor + anteprima
+       live), non in /genera. `ritirato` la tiene fuori dal catalogo dei
+       tipi, ma la definizione serve a useQrBuilder e alla lista dei QR. */
+    id: 'denqrpage',
+    slug: 'denqr-page',
+    ritirato: true,
+    name: 'DenQr Page',
+    chipLabel: 'DenQr Page',
+    description: 'La tua pagina con link, social e contatti in un solo QR',
+    icon: Smartphone,
+    color: '#9FE870',
+    category: 'social',
+    dynamic: true,
+    fields: [
+      { name: 'name', label: 'Nome', kind: 'text', required: true },
+      SOLO_DINAMICO,
     ],
   },
   {

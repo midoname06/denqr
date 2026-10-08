@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { denqrPageVcard, getPlugin, pageBlockHref, renderDenqrPage, type DenqrPageData } from '../src/index.js';
+
+const base: DenqrPageData = {
+  name: 'Studio Rossi',
+  role: 'Hair Stylist · Milano',
+  bio: 'Tagli moderni & styling <professionali>.',
+  blocks: [
+    { id: 'a', kind: 'booking', value: 'prenota.it/rossi' },
+    { id: 'b', kind: 'whatsapp', value: '+39 333 123 4567', label: 'Scrivimi' },
+    { id: 'c', kind: 'instagram', value: '@studiorossi', enabled: false },
+  ],
+  phone: '+39 02 1234 5678',
+  socials: { instagram: '@studiorossi', x: 'rossi' },
+};
+
+describe('renderDenqrPage', () => {
+  it('mostra nome, pulsanti attivi e social, con testo protetto', () => {
+    const r = renderDenqrPage(base, { imageUrl: (v) => v, vcfUrl: '/c.vcf', firmaHref: 'https://denqr.com' });
+    expect(r.title).toBe('Studio Rossi');
+    expect(r.body).toContain('https://prenota.it/rossi');
+    expect(r.body).toContain('https://wa.me/393331234567');
+    expect(r.body).toContain('Scrivimi');
+    expect(r.body).not.toContain('Instagram</span>');
+    expect(r.body).toContain('https://instagram.com/studiorossi');
+    expect(r.body).toContain('https://x.com/rossi');
+    expect(r.body).toContain('&lt;professionali&gt;');
+    expect(r.body).toContain('Salva contatto');
+  });
+
+  it('senza vcfUrl nasconde Salva contatto', () => {
+    const r = renderDenqrPage(base, { imageUrl: (v) => v });
+    expect(r.body).not.toContain('Salva contatto');
+  });
+});
+
+describe('pageBlockHref', () => {
+  it('trasforma i valori nei link giusti', () => {
+    expect(pageBlockHref({ kind: 'call', value: '+39 02 123' })).toBe('tel:+3902123');
+    expect(pageBlockHref({ kind: 'email', value: 'a@b.it' })).toBe('mailto:a@b.it');
+    expect(pageBlockHref({ kind: 'location', value: 'Via Roma 1' })).toContain('maps/search');
+    expect(pageBlockHref({ kind: 'custom', value: 'javascript:alert(1)' })).toBe('#');
+  });
+});
+
+describe('schema denqrpage', () => {
+  it('riempie i default e scarta un tipo di blocco sconosciuto', () => {
+    const p = getPlugin('denqrpage').schema.parse({ name: 'X', blocks: [{ kind: 'boh', value: 'a.it' }] }) as DenqrPageData;
+    expect(p.template).toBe('minimal');
+    expect(p.blocks?.[0]?.kind).toBe('custom');
+    expect(p.saveContact).toBe(true);
+  });
+});
+
+describe('denqrPageVcard', () => {
+  it('crea il vCard solo se ci sono contatti', () => {
+    expect(denqrPageVcard({ name: 'X' })).toBeNull();
+    expect(denqrPageVcard(base)).toContain('TEL;TYPE=CELL:+390212345678');
+  });
+});

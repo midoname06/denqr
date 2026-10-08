@@ -514,6 +514,7 @@ export interface PlanFeatures {
   scan_alerts: boolean;
   sso_ready: boolean;
   menu: boolean;
+  denqr_page: boolean;
   team_seats: number | null;
   storage_bytes: number;
   file_upload_max_bytes: number;

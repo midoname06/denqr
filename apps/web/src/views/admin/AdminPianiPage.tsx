@@ -59,6 +59,7 @@ const FLAG: { key: keyof PlanFeatures; label: string }[] = [
   { key: 'scan_alerts', label: 'Avvisi di scansione' },
   { key: 'sso_ready', label: 'SSO' },
   { key: 'menu', label: 'Menu digitale' },
+  { key: 'denqr_page', label: 'DenQr Page' },
 ];
 
 const FORMATI = ['png', 'svg', 'pdf', 'eps', 'jpg'];

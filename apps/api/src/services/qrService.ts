@@ -98,6 +98,7 @@ export async function createQr(context: RequestContext, input: CreateQrInput) {
   }
   // Il menu digitale è una funzione dei piani a pagamento.
   if (plugin.id === 'menu') context.entitlements.assertFeature('menu');
+  if (plugin.id === 'denqrpage') context.entitlements.assertFeature('denqr_page');
   assertOptionsAllowed(context, input);
 
   const design = parseDesign({ ...DEFAULT_DESIGN, ...(input.design ?? {}) });
@@ -193,6 +194,7 @@ export async function changeDestination(
 
   const parsed = parsePayload(qr.type, payload);
   if (qr.type === 'menu') context.entitlements.assertFeature('menu');
+  if (qr.type === 'denqrpage') context.entitlements.assertFeature('denqr_page');
   const parsedRules = rules ? rulesSchema.parse(rules) : null;
   if (parsedRules && parsedRules.length > 0) {
     context.entitlements.assertFeature('smart_url');

@@ -1,0 +1,100 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
+import type { DenqrPageData } from '@qrv/core';
+import { PageHeader } from '@/components/dashboard/PageHeader';
+import { Alert } from '@/components/ui/Alert';
+import { ButtonLink } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/EmptyState';
+import { PageBuilder } from '@/components/denqr-page/PageBuilder';
+import { getQrCode } from '@/services/qrCodesService';
+import { buildQrPreview } from '@/lib/qrPreview';
+import { friendlyError } from '@/lib/api';
+import type { GeneratedQr } from '@/services/qrService';
+import type { QrCodeRecord } from '@/types/qr';
+
+/** Nuova DenQr Page: editor + anteprima live, "Pubblica" crea il QR dinamico. */
+export function PaginaNuovaPage() {
+  return (
+    <>
+      <PageHeader
+        title="Nuova DenQr Page"
+        description="Una pagina con link, social, contatti e foto, collegata a un QR che non dovrai mai ristampare."
+        actions={
+          <ButtonLink to="/dashboard/pagine" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
+            Le mie pagine
+          </ButtonLink>
+        }
+      />
+      <PageBuilder />
+    </>
+  );
+}
+
+/** Modifica di una DenQr Page già pubblicata: salva sul QR stampato. */
+export function PaginaModificaPage({ id }: { id: string }) {
+  const [qr, setQr] = useState<QrCodeRecord | null>(null);
+  const [errore, setErrore] = useState<string | null>(null);
+
+  useEffect(() => {
+    getQrCode(id)
+      .then((r) => {
+        if (r.backendType !== 'denqrpage') throw new Error('Questo QR non è una DenQr Page');
+        setQr(r);
+      })
+      .catch((err) => setErrore(friendlyError(err, 'Pagina non trovata.')));
+  }, [id]);
+
+  /* Il QR già stampato, nella forma che usano anteprima e download. */
+  const salvato: GeneratedQr | undefined = useMemo(() => {
+    if (!qr) return undefined;
+    const anteprima = buildQrPreview(qr);
+    if (!anteprima) return undefined;
+    return {
+      id: qr.id,
+      persisted: true,
+      typeId: 'denqrpage',
+      name: qr.name,
+      content: anteprima.content,
+      matrix: anteprima.matrix,
+      design: qr.design,
+      mode: 'dynamic',
+      shortUrl: qr.shortUrl,
+    };
+  }, [qr]);
+
+  const nome = (qr?.payload as { name?: string } | undefined)?.name;
+
+  return (
+    <>
+      <PageHeader
+        title={nome ? `DenQr Page · ${nome}` : 'Modifica pagina'}
+        description="Cambia foto, testi, pulsanti, social e colori: il QR stampato resta lo stesso e mostra subito la nuova versione."
+        actions={
+          <>
+            {qr?.shortUrl && (
+              <ButtonLink href={qr.shortUrl} variant="outline" size="sm" iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
+                Apri la pagina
+              </ButtonLink>
+            )}
+            <ButtonLink to="/dashboard/pagine" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
+              Le mie pagine
+            </ButtonLink>
+          </>
+        }
+      />
+      {errore ? (
+        <Alert tone="error">
+          {errore}{' '}
+          <Link href="/dashboard/pagine" className="font-semibold underline">Torna alle pagine</Link>
+        </Alert>
+      ) : !qr ? (
+        <Skeleton className="h-[620px] w-full" />
+      ) : (
+        <PageBuilder qrId={qr.id} datiSalvati={qr.payload as Partial<DenqrPageData>} qrSalvato={salvato} />
+      )}
+    </>
+  );
+}

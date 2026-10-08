@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { AnyQrTypePlugin } from './types.js';
 import { normalizeUrl } from './helpers.js';
+import { PAGE_BLOCK_KINDS, PAGE_BUTTON_STYLES, PAGE_FONTS, PAGE_SPACINGS, PAGE_TEMPLATES } from '../denqr-page.js';
 
 /**
  * Tipi che, in modalità dinamica, servono una pagina generata dalla
@@ -393,4 +394,65 @@ export const gs1Plugin: AnyQrTypePlugin = {
   },
   resolveDestination: (d) => gs1Plugin.encodeStatic!(d),
   hostedPage: false,
+};
+
+/* ------------------------------------------------------------ DenQr Page -- */
+
+const socialPagina = z.string().trim().max(200).optional().default('');
+
+const pageBlock = z.object({
+  id: z.string().trim().max(40).optional(),
+  kind: z.enum(PAGE_BLOCK_KINDS).catch('custom'),
+  label: z.string().trim().max(60).optional().default(''),
+  value: z.string().trim().max(500).optional().default(''),
+  enabled: z.boolean().optional().default(true),
+});
+
+/**
+ * DenQr Page: profilo, pulsanti, social, contatti e aspetto. La pagina la
+ * disegna `renderDenqrPage` (`denqr-page.ts`), la stessa funzione
+ * dell'anteprima nel builder. Solo dinamico: il QR punta alla pagina, che si
+ * modifica senza ristampare.
+ */
+export const denqrPagePlugin: AnyQrTypePlugin = {
+  id: 'denqrpage',
+  slug: 'denqr-page',
+  name: 'DenQr Page',
+  category: 'social',
+  supportsStatic: false,
+  supportsDynamic: true,
+  schema: z.object({
+    template: z.enum(PAGE_TEMPLATES).optional().default('minimal').catch('minimal'),
+    name: z.string().trim().min(1, 'Inserisci il nome').max(80),
+    role: z.string().trim().max(80).optional().default(''),
+    bio: z.string().trim().max(240).optional().default(''),
+    business: z.string().trim().max(80).optional().default(''),
+    username: z.string().trim().max(40).optional().default(''),
+    avatar: z.string().trim().max(500).optional().default(''),
+    cover: z.string().trim().max(500).optional().default(''),
+    blocks: z.array(pageBlock).max(30).optional().default([]),
+    phone: z.string().trim().max(40).optional().default(''),
+    email: z.string().trim().max(120).optional().default(''),
+    whatsapp: z.string().trim().max(40).optional().default(''),
+    address: z.string().trim().max(200).optional().default(''),
+    website: z.string().trim().max(300).optional().default(''),
+    saveContact: z.boolean().optional().default(true),
+    socials: z
+      .object({
+        instagram: socialPagina, facebook: socialPagina, tiktok: socialPagina, youtube: socialPagina,
+        linkedin: socialPagina, x: socialPagina, whatsapp: socialPagina,
+      })
+      .optional()
+      .default({}),
+    accentColor: hexColor.optional().default(''),
+    bgColor: hexColor.optional().default(''),
+    textColor: hexColor.optional().default(''),
+    buttonColor: hexColor.optional().default(''),
+    buttonStyle: z.enum(PAGE_BUTTON_STYLES).optional().default('pieno').catch('pieno'),
+    font: z.enum(PAGE_FONTS).optional().default('moderno').catch('moderno'),
+    spacing: z.enum(PAGE_SPACINGS).optional().default('normale').catch('normale'),
+  }),
+  encodeStatic: null,
+  resolveDestination: null,
+  hostedPage: true,
 };

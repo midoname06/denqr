@@ -1,4 +1,4 @@
-import { getPlugin, parsePayload } from '@qrv/core';
+import { denqrPageVcard, getPlugin, parsePayload, renderDenqrPage, type DenqrPageData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -7,7 +7,7 @@ import { filePage } from './file.js';
 import { videoPage } from './video.js';
 import { menuPage } from './menu.js';
 import { multilinkPage } from './multilink.js';
-import { esc, fileUrl, firma, hostedShell, hrefSicuro } from './shared.js';
+import { esc, fileUrl, firma, hostedShell, hrefSicuro, immagine } from './shared.js';
 import { vcardPage } from './vcard.js';
 
 /**
@@ -44,6 +44,16 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
   switch (qr.type) {
     case 'vcard':
       return { html: vcardPage(d as any, { vcfUrl: vcfUrl(ctx.shortCode) }) };
+
+    case 'denqrpage': {
+      const r = renderDenqrPage(d as DenqrPageData, { imageUrl: immagine, vcfUrl: vcfUrl(ctx.shortCode), firmaHref: config.APP_URL });
+      return {
+        html: hostedShell({
+          title: r.title, description: r.description || undefined, image: r.image, themeColor: r.themeColor,
+          background: r.background, css: `body { padding:0; display:block; } .page { max-width:none; } ${r.css}`, body: r.body,
+        }),
+      };
+    }
 
     case 'multilink':
     case 'linkinbio':
@@ -142,6 +152,7 @@ function paginaGenerica(tipo: string, d: Record<string, any>): string {
 
 /** Contenuto del file .vcf: lo stesso testo del QR statico. */
 export function vcfText(qr: QrRedirectConfig): string | null {
+  if (qr.type === 'denqrpage') return denqrPageVcard(parsePayload('denqrpage', qr.payload) as unknown as DenqrPageData);
   if (qr.type !== 'vcard') return null;
   const plugin = getPlugin('vcard');
   return plugin.encodeStatic?.(parsePayload('vcard', qr.payload)) ?? null;

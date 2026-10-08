@@ -34,6 +34,8 @@ export const planFeaturesSchema = z.object({
   sso_ready: z.boolean(),
   /** Menu digitale (QR dinamico con pagina menu): solo piani a pagamento. */
   menu: z.boolean().default(false),
+  /** DenQr Page (pagina personale collegata al QR): solo piani a pagamento. */
+  denqr_page: z.boolean().default(false),
   team_seats: z.number().int().nullable(),
   storage_bytes: z.number().int(),
   file_upload_max_bytes: z.number().int(),
@@ -75,6 +77,7 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   integrations: 'le integrazioni',
   scan_alerts: 'gli avvisi di scansione',
   menu: 'il menu digitale',
+  denqr_page: 'DenQr Page',
   team_seats: 'i membri del team',
   storage_bytes: 'lo spazio di archiviazione',
 };
