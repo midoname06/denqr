@@ -331,6 +331,12 @@ export interface PageRenderOptions {
   imageUrl: (v: string) => string;
   /** Link del file vCard per "Salva contatto"; vuoto = pulsante nascosto. */
   vcfUrl?: string;
+  /**
+   * Dove segnalare i tocchi sui pulsanti (statistiche dei click). Vuoto o in
+   * anteprima: nessuno script. Il segnale parte con `sendBeacon`, quindi non
+   * rallenta l'apertura del link.
+   */
+  trackUrl?: string;
   /** Anteprima nel builder: i link non portano fuori dall'iframe. */
   anteprima?: boolean;
   /** Firma "DenQr" in fondo (link al sito); vuoto = nessuna firma. */
@@ -345,6 +351,8 @@ export interface PageRendered {
   css: string;
   body: string;
   image?: string;
+  /** Script della pagina (oggi solo il segnale dei click); vuoto se non serve. */
+  script: string;
 }
 
 /** Ci sono dati da salvare in rubrica? Serve almeno un modo per contattare. */
@@ -409,24 +417,24 @@ export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): Page
   const social = PAGE_SOCIALS.filter((r) => d.socials?.[r]?.trim())
     .map(
       (r) =>
-        `<a href="${esc(pageSocialHref(r, d.socials![r]!))}" ${fuori} aria-label="${esc(PAGE_SOCIAL_INFO[r].nome)}" title="${esc(PAGE_SOCIAL_INFO[r].nome)}">${ICONA_SOCIAL[r]}</a>`,
+        `<a href="${esc(pageSocialHref(r, d.socials![r]!))}" ${fuori} data-blocco="social:${r}" aria-label="${esc(PAGE_SOCIAL_INFO[r].nome)}" title="${esc(PAGE_SOCIAL_INFO[r].nome)}">${ICONA_SOCIAL[r]}</a>`,
     )
     .join('');
 
   /* ------------------------------------------------------- contatti -- */
   const righe: string[] = [];
-  const riga = (icona: string, testo: string, href: string, etichetta: string) =>
-    righe.push(`<li><a href="${esc(href)}" ${fuori}><span class="ico">${icona}</span><span class="txt"><small>${esc(etichetta)}</small>${esc(testo)}</span></a></li>`);
-  if (d.phone?.trim()) riga(ICONE.phone, d.phone.trim(), telHref(d.phone), 'Telefono');
-  if (d.whatsapp?.trim()) riga(ICONE.whatsapp, d.whatsapp.trim(), waHref(d.whatsapp), 'WhatsApp');
-  if (d.email?.trim()) riga(ICONE.mail, d.email.trim(), mailHref(d.email), 'Email');
-  if (d.website?.trim()) riga(ICONE.globe, d.website.trim().replace(/^https?:\/\//i, '').replace(/\/$/, ''), hrefSicuro(d.website), 'Sito web');
-  if (d.address?.trim()) riga(ICONE.pin, d.address.trim(), mappaHref(d.address), 'Indirizzo');
+  const riga = (icona: string, testo: string, href: string, etichetta: string, campo: string) =>
+    righe.push(`<li><a href="${esc(href)}" ${fuori} data-blocco="contatto:${campo}"><span class="ico">${icona}</span><span class="txt"><small>${esc(etichetta)}</small>${esc(testo)}</span></a></li>`);
+  if (d.phone?.trim()) riga(ICONE.phone, d.phone.trim(), telHref(d.phone), 'Telefono', 'phone');
+  if (d.whatsapp?.trim()) riga(ICONE.whatsapp, d.whatsapp.trim(), waHref(d.whatsapp), 'WhatsApp', 'whatsapp');
+  if (d.email?.trim()) riga(ICONE.mail, d.email.trim(), mailHref(d.email), 'Email', 'email');
+  if (d.website?.trim()) riga(ICONE.globe, d.website.trim().replace(/^https?:\/\//i, '').replace(/\/$/, ''), hrefSicuro(d.website), 'Sito web', 'website');
+  if (d.address?.trim()) riga(ICONE.pin, d.address.trim(), mappaHref(d.address), 'Indirizzo', 'address');
   const salva = d.saveContact !== false && opts.vcfUrl && pageHaContatti(d);
   const contatti = righe.length
     ? `<section class="dp-contatti" aria-label="Contatti"><ul>${righe.join('')}</ul>${
         salva
-          ? `<a class="dp-salva" href="${esc(opts.vcfUrl!)}" ${opts.anteprima ? 'tabindex="-1" data-anteprima="1"' : 'download'}>${ICONE.userPlus}<span>Salva contatto</span></a>`
+          ? `<a class="dp-salva" data-blocco="salva" href="${esc(opts.vcfUrl!)}" ${opts.anteprima ? 'tabindex="-1" data-anteprima="1"' : 'download'}>${ICONE.userPlus}<span>Salva contatto</span></a>`
           : ''
       }</section>`
     : '';
@@ -528,6 +536,10 @@ export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): Page
     css: `@media (min-width: 720px) { body { background:${fondoChiaro ? '#E8EBE6' : '#050605'} !important; } } ${css}`,
     body,
     image: avatar || cover || undefined,
+    script:
+      opts.trackUrl && !opts.anteprima
+        ? `(function(){var u=${JSON.stringify(opts.trackUrl).replace(/</g, '\\u003c')};document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[data-blocco]');if(!a)return;try{navigator.sendBeacon(u,JSON.stringify({b:a.getAttribute('data-blocco')}))}catch(_){}},true)})();`
+        : '',
   };
 }
 
@@ -607,6 +619,6 @@ ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}"><link rel="cano
   ${r.css}
 </style>
 </head>
-<body>${r.body}</body>
+<body>${r.body}${r.script ? `<script>${r.script}</script>` : ''}</body>
 </html>`;
 }

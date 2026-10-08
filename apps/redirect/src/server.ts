@@ -1,8 +1,8 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, parsePayload, type DenqrPageData } from '@qrv/core';
-import { recordScan } from './analytics.js';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, parsePayload, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
 import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
@@ -167,6 +167,9 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
           referrer: request.headers.referer,
           utm: outcome.qr.utm,
         });
+        if (outcome.qr.type === 'denqrpage') {
+          void recordPageEvent({ qrId: outcome.qr.id, orgId: outcome.qr.orgId, shortCode, ip, userAgent, kind: 'view', source: 'qr' });
+        }
         const esito = renderHosted(outcome.qr, { shortCode, os });
         if ('redirect' in esito) return reply.redirect(esito.redirect, 302);
         return reply
@@ -194,10 +197,50 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       return reply.redirect(`${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`, 302);
     }
     const dati = parsePayload('denqrpage', outcome.qr.payload) as unknown as DenqrPageData;
+    void recordPageEvent({
+      qrId: outcome.qr.id,
+      orgId: outcome.qr.orgId,
+      shortCode,
+      ip: clientIp(request),
+      userAgent: request.headers['user-agent'] ?? '',
+      kind: 'view',
+      source: 'link',
+    });
     return reply
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-store')
       .send(paginaDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/p/${slug}`));
+  });
+
+  /* Tocco su un pulsante di una DenQr Page (`sendBeacon` dalla pagina).
+     L'etichetta non si prende da chi chiama ma dal contenuto salvato: così
+     nelle statistiche compare solo quello che c'è davvero sulla pagina. */
+  app.post<{ Params: { shortCode: string } }>('/:shortCode/clic', async (request, reply) => {
+    reply.status(204);
+    let blocco = '';
+    try {
+      const corpo = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;
+      blocco = String((corpo as { b?: unknown } | null)?.b ?? '').slice(0, 60);
+    } catch {
+      return reply.send();
+    }
+    const qr = blocco ? await loadQrConfig(request.params.shortCode).catch(() => null) : null;
+    if (!qr || qr.type !== 'denqrpage' || qr.status !== 'active') return reply.send();
+    const dati = parsePayload('denqrpage', qr.payload) as unknown as DenqrPageData;
+    const voce = descriviBlocco(dati, blocco);
+    if (!voce) return reply.send();
+    void recordPageEvent({
+      qrId: qr.id,
+      orgId: qr.orgId,
+      shortCode: request.params.shortCode,
+      ip: clientIp(request),
+      userAgent: request.headers['user-agent'] ?? '',
+      kind: 'click',
+      blockId: blocco,
+      blockLabel: voce.label,
+      blockKind: voce.kind,
+    });
+    return reply.send();
   });
 
   app.get('/:shortCode', handler);
@@ -273,4 +316,27 @@ function osName(userAgent: string): string | null {
   if (ua.includes('windows')) return 'Windows';
   if (ua.includes('linux')) return 'Linux';
   return null;
+}
+
+const ETICHETTA_CONTATTO: Record<string, string> = {
+  phone: 'Telefono', whatsapp: 'WhatsApp', email: 'Email', website: 'Sito web', address: 'Indirizzo',
+};
+
+/** Nome leggibile del pulsante toccato, `null` se non esiste sulla pagina. */
+function descriviBlocco(d: DenqrPageData, id: string): { label: string; kind: string } | null {
+  if (id === 'salva') return { label: 'Salva contatto', kind: 'salva' };
+  if (id.startsWith('social:')) {
+    const rete = id.slice(7) as PageSocial;
+    return d.socials?.[rete] ? { label: PAGE_SOCIAL_INFO[rete]?.nome ?? rete, kind: 'social' } : null;
+  }
+  if (id.startsWith('contatto:')) {
+    const campo = id.slice(9);
+    const etichetta = ETICHETTA_CONTATTO[campo];
+    return etichetta && (d as unknown as Record<string, string | undefined>)[campo] ? { label: etichetta, kind: 'contatto' } : null;
+  }
+  const attivi = (d.blocks ?? []).filter((b) => b && b.enabled !== false && (b.value ?? '').trim());
+  const b = attivi.find((x, i) => (x.id ?? String(i)) === id);
+  if (!b) return null;
+  const info = PAGE_BLOCK_INFO[b.kind as PageBlockKind];
+  return { label: b.label?.trim() || info?.etichetta || 'Link', kind: b.kind };
 }

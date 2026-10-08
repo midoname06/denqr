@@ -146,6 +146,7 @@ model Organization {
   files         UploadedFile[]
   scanEvents    QrScanEvent[]
   scanDaily     QrScanDaily[]
+  pageEvents    PageEvent[]
   apiKeys       ApiKey[]
   webhooks      Webhook[]
   apiEvents     ApiEvent[]
@@ -372,6 +373,7 @@ model QrCode {
   design       QrDesign?
   scanEvents   QrScanEvent[]
   scanDaily    QrScanDaily[]
+  pageEvents   PageEvent[]
 
   @@index([orgId, status, createdAt])
   @@index([orgId, folderId])
@@ -504,6 +506,34 @@ model QrScanEvent {
 
 /// Rollup giornaliero: alimenta i grafici della dashboard senza scansionare
 /// la tabella degli eventi.
+/// DenQr Page: visite della pagina (dal QR o dal link denqr.com/p/<nome>)
+/// e click sui suoi pulsanti. Come per le scansioni, nessun IP grezzo.
+model PageEvent {
+  id          String   @id @default(cuid())
+  qrId        String
+  orgId       String
+  ts          DateTime @default(now())
+  /// `view` (pagina aperta) | `click` (pulsante, social o contatto toccato)
+  kind        String
+  /// Da dove arriva la visita: `qr` | `link`
+  source      String?
+  /// Pulsante toccato: id del blocco, oppure `social:<rete>`, `contatto:<campo>`, `salva`.
+  blockId     String?
+  blockLabel  String?
+  blockKind   String?
+  country     String?
+  countryName String?
+  deviceType  String?
+  os          String?
+  visitorHash String?
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, kind, ts])
+  @@map("page_events")
+}
+
 model QrScanDaily {
   id      String   @id @default(cuid())
   qrId    String

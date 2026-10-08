@@ -128,3 +128,51 @@ export async function recordScan(input: ScanInput): Promise<void> {
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
+
+/* -------------------------------------------------------- DenQr Page -- */
+
+export interface PageEventInput {
+  qrId: string;
+  orgId: string;
+  shortCode: string;
+  ip: string;
+  userAgent: string;
+  kind: 'view' | 'click';
+  source?: 'qr' | 'link' | null;
+  blockId?: string | null;
+  blockLabel?: string | null;
+  blockKind?: string | null;
+}
+
+/** Bot e anteprime dei link nelle chat: non sono persone che guardano la pagina. */
+const BOT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slack|discord|embedly|curl|wget|python-requests|headless/i;
+
+/**
+ * Visita o click su una DenQr Page. Come le scansioni: dopo la risposta,
+ * nessun IP grezzo, e un errore qui non tocca mai chi sta visitando.
+ */
+export async function recordPageEvent(input: PageEventInput): Promise<void> {
+  try {
+    if (BOT.test(input.userAgent)) return;
+    const geo = await lookupGeo(input.ip);
+    const parsed = UAParser(input.userAgent);
+    await prisma.pageEvent.create({
+      data: {
+        qrId: input.qrId,
+        orgId: input.orgId,
+        kind: input.kind,
+        source: input.source ?? null,
+        blockId: input.blockId?.slice(0, 60) ?? null,
+        blockLabel: input.blockLabel?.slice(0, 80) ?? null,
+        blockKind: input.blockKind?.slice(0, 30) ?? null,
+        country: geo.country,
+        countryName: geo.countryName,
+        deviceType: parsed.device.type ?? (parsed.device.model ? 'mobile' : 'desktop'),
+        os: parsed.os.name ?? null,
+        visitorHash: visitorHash(input.ip, input.userAgent, input.shortCode),
+      },
+    });
+  } catch (error) {
+    console.error('[analytics] evento pagina non registrato:', (error as Error).message);
+  }
+}

@@ -362,6 +362,91 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     }
   });
 
+  /* ------------------------------------------ DenQr Page: statistiche -- */
+
+  /**
+   * Visite, scansioni, click e CTR di una DenQr Page sul periodo scelto,
+   * con link più cliccati, dispositivi, paesi e andamento giorno per giorno.
+   * Il periodo non va oltre lo storico incluso nel piano.
+   */
+  app.get('/:id/page-stats', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { days: richiesti } = z.object({ days: z.coerce.number().int().min(1).max(365).default(30) }).parse(request.query);
+
+    const qr = await context.db.qrCode.findFirst({ where: { id }, select: { id: true, type: true } });
+    if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+    if (qr.type !== 'denqrpage') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Statistiche disponibili solo per le DenQr Page.');
+
+    const days = Math.min(richiesti, context.entitlements.features.analytics_retention_days || richiesti);
+    const since = new Date();
+    since.setHours(0, 0, 0, 0);
+    since.setDate(since.getDate() - (days - 1));
+
+    const base = { qrId: qr.id, ts: { gte: since } };
+    const [views, viewsDaLink, clicks, scans, perLink, dispositivi, paesi, serieEventi, serieScansioni] = await Promise.all([
+      prisma.pageEvent.count({ where: { ...base, kind: 'view' } }),
+      prisma.pageEvent.count({ where: { ...base, kind: 'view', source: 'link' } }),
+      prisma.pageEvent.count({ where: { ...base, kind: 'click' } }),
+      prisma.qrScanEvent.count({ where: { qrId: qr.id, ts: { gte: since } } }),
+      prisma.pageEvent.groupBy({
+        by: ['blockId', 'blockLabel', 'blockKind'],
+        where: { ...base, kind: 'click' },
+        _count: { _all: true },
+        orderBy: { _count: { blockId: 'desc' } },
+        take: 10,
+      }),
+      prisma.pageEvent.groupBy({ by: ['deviceType'], where: { ...base, kind: 'view' }, _count: { _all: true } }),
+      prisma.pageEvent.groupBy({
+        by: ['country', 'countryName'],
+        where: { ...base, kind: 'view' },
+        _count: { _all: true },
+        orderBy: { _count: { country: 'desc' } },
+        take: 8,
+      }),
+      prisma.$queryRaw<{ giorno: Date; kind: string; n: bigint }[]>`
+        SELECT date_trunc('day', "ts") AS giorno, "kind", COUNT(*) AS n
+        FROM "page_events" WHERE "qrId" = ${qr.id} AND "ts" >= ${since}
+        GROUP BY 1, 2`,
+      prisma.$queryRaw<{ giorno: Date; n: bigint }[]>`
+        SELECT date_trunc('day', "ts") AS giorno, COUNT(*) AS n
+        FROM "qr_scan_events" WHERE "qrId" = ${qr.id} AND "ts" >= ${since}
+        GROUP BY 1`,
+    ]);
+
+    const chiave = (d: Date) => d.toISOString().slice(0, 10);
+    const serie = new Map<string, { day: string; views: number; scans: number; clicks: number }>();
+    for (let i = 0; i < days; i++) {
+      const d = new Date(since);
+      d.setDate(since.getDate() + i);
+      serie.set(chiave(d), { day: chiave(d), views: 0, scans: 0, clicks: 0 });
+    }
+    for (const r of serieEventi) {
+      const v = serie.get(chiave(r.giorno));
+      if (v) v[r.kind === 'click' ? 'clicks' : 'views'] += Number(r.n);
+    }
+    for (const r of serieScansioni) {
+      const v = serie.get(chiave(r.giorno));
+      if (v) v.scans += Number(r.n);
+    }
+
+    return {
+      days,
+      totals: {
+        views,
+        viewsFromLink: viewsDaLink,
+        viewsFromQr: views - viewsDaLink,
+        scans,
+        clicks,
+        ctr: views > 0 ? clicks / views : 0,
+      },
+      links: perLink.map((l) => ({ id: l.blockId, label: l.blockLabel ?? 'Link', kind: l.blockKind, clicks: l._count._all })),
+      devices: dispositivi.map((d) => ({ device: d.deviceType ?? 'altro', count: d._count._all })).sort((a, b) => b.count - a.count),
+      countries: paesi.map((p) => ({ country: p.country, name: p.countryName ?? p.country ?? 'Sconosciuto', count: p._count._all })),
+      series: [...serie.values()],
+    };
+  });
+
   /* ------------------------------------------------ cambio destinazione -- */
   app.post('/:id/destination', async (request) => {
     const context = requireRole(request, 'member');

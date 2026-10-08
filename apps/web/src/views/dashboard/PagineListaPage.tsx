@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ExternalLink, Pencil, Plus, Smartphone } from 'lucide-react';
+import { BarChart3, ExternalLink, Pencil, Plus, Smartphone } from 'lucide-react';
 import { PAGE_TEMPLATE_PRESETS, type DenqrPageData, type PageTemplate } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
@@ -101,6 +101,9 @@ export function PagineListaPage() {
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                   <ButtonLink to={`/dashboard/pagine/${r.id}`} variant="primary" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={14} />}>
                     Modifica
+                  </ButtonLink>
+                  <ButtonLink to={`/dashboard/pagine/${r.id}?scheda=statistiche`} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<BarChart3 size={14} />}>
+                    Statistiche
                   </ButtonLink>
                   {(r.pageUrl || r.shortUrl) && (
                     <ButtonLink href={r.pageUrl || r.shortUrl} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">

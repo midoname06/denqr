@@ -200,3 +200,17 @@ export async function impostaSlugPagina(id: string, slug: string | null): Promis
   const res = await api<{ qr: ApiQrListItem }>(`/api/v1/qr/${id}/page-slug`, { method: 'PUT', body: { slug } });
   return mapRecord(res.qr);
 }
+
+export interface StatistichePagina {
+  days: number;
+  totals: { views: number; viewsFromLink: number; viewsFromQr: number; scans: number; clicks: number; ctr: number };
+  links: { id: string | null; label: string; kind: string | null; clicks: number }[];
+  devices: { device: string; count: number }[];
+  countries: { country: string | null; name: string; count: number }[];
+  series: { day: string; views: number; scans: number; clicks: number }[];
+}
+
+/** Visite, scansioni, click e CTR di una DenQr Page negli ultimi `days` giorni. */
+export async function statistichePagina(id: string, days = 30): Promise<StatistichePagina> {
+  return api<StatistichePagina>(`/api/v1/qr/${id}/page-stats`, { query: { days } });
+}

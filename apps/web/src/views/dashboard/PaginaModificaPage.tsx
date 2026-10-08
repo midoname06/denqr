@@ -9,6 +9,8 @@ import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { PageBuilder } from '@/components/denqr-page/PageBuilder';
+import { StatistichePagina } from '@/components/denqr-page/StatistichePagina';
+import { cn } from '@/utils/cn';
 import { getQrCode } from '@/services/qrCodesService';
 import { buildQrPreview } from '@/lib/qrPreview';
 import { friendlyError } from '@/lib/api';
@@ -37,6 +39,11 @@ export function PaginaNuovaPage() {
 export function PaginaModificaPage({ id }: { id: string }) {
   const [qr, setQr] = useState<QrCodeRecord | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
+  const [scheda, setScheda] = useState<'modifica' | 'statistiche'>('modifica');
+  /* `?scheda=statistiche` apre direttamente le statistiche (pulsante nella lista). */
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('scheda') === 'statistiche') setScheda('statistiche');
+  }, []);
 
   useEffect(() => {
     getQrCode(id)
@@ -93,7 +100,21 @@ export function PaginaModificaPage({ id }: { id: string }) {
       ) : !qr ? (
         <Skeleton className="h-[620px] w-full" />
       ) : (
-        <PageBuilder qrId={qr.id} datiSalvati={qr.payload as Partial<DenqrPageData>} qrSalvato={salvato} slugSalvato={qr.pageSlug ?? null} />
+        <>
+          <div role="tablist" aria-label="Sezioni della pagina" className="mb-6 inline-flex rounded-pill border border-line bg-surface p-1">
+            {(['modifica', 'statistiche'] as const).map((s) => (
+              <button key={s} type="button" role="tab" aria-selected={scheda === s} onClick={() => setScheda(s)}
+                className={cn('min-h-10 rounded-pill px-5 text-body font-semibold transition-colors', scheda === s ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}>
+                {s === 'modifica' ? 'Modifica pagina' : 'Statistiche'}
+              </button>
+            ))}
+          </div>
+          {/* Il builder resta montato (solo nascosto): passando alle statistiche le modifiche non salvate non si perdono. */}
+          {scheda === 'statistiche' && <StatistichePagina qrId={qr.id} />}
+          <div className={cn(scheda !== 'modifica' && 'hidden')}>
+            <PageBuilder qrId={qr.id} datiSalvati={qr.payload as Partial<DenqrPageData>} qrSalvato={salvato} slugSalvato={qr.pageSlug ?? null} />
+          </div>
+        </>
       )}
     </>
   );

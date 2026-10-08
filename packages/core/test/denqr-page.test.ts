@@ -70,3 +70,16 @@ describe('slug della pagina', () => {
     expect(erroreSlugPagina('Ciao')).not.toBeNull();
   });
 });
+
+describe('segnale dei click', () => {
+  it('solo sulla pagina vera, con un id su ogni elemento cliccabile', () => {
+    const vera = renderDenqrPage(base, { imageUrl: (v) => v, vcfUrl: '/c.vcf', trackUrl: 'https://qr.denqr.com/abc/clic' });
+    expect(vera.script).toContain('sendBeacon');
+    expect(vera.body).toContain('data-blocco="a"');
+    expect(vera.body).toContain('data-blocco="social:instagram"');
+    expect(vera.body).toContain('data-blocco="contatto:phone"');
+    expect(vera.body).toContain('data-blocco="salva"');
+    const anteprima = renderDenqrPage(base, { imageUrl: (v) => v, trackUrl: 'https://x', anteprima: true });
+    expect(anteprima.script).toBe('');
+  });
+});

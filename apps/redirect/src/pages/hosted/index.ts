@@ -165,5 +165,12 @@ export function icsText(qr: QrRedirectConfig): string | null {
  * `denqr.com/p/<nome>`; `url` è l'indirizzo pubblico, per le anteprime nelle chat.
  */
 export function paginaDenqr(d: DenqrPageData, shortCode: string, url?: string): string {
-  return denqrPageDocument(d, { imageUrl: immagine, vcfUrl: vcfUrl(shortCode), firmaHref: config.APP_URL, url });
+  const base = config.REDIRECT_URL.replace(/\/$/, '');
+  return denqrPageDocument(d, {
+    imageUrl: immagine,
+    vcfUrl: vcfUrl(shortCode),
+    firmaHref: config.APP_URL,
+    url,
+    trackUrl: `${base}/${encodeURIComponent(shortCode)}/clic`,
+  });
 }
