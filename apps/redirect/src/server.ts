@@ -201,7 +201,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       qrId: outcome.qr.id,
       orgId: outcome.qr.orgId,
       shortCode,
-      ip: clientIp(request),
+      ip: ipVisitatorePagina(request),
       userAgent: request.headers['user-agent'] ?? '',
       kind: 'view',
       source: 'link',
@@ -339,4 +339,15 @@ function descriviBlocco(d: DenqrPageData, id: string): { label: string; kind: st
   if (!b) return null;
   const info = PAGE_BLOCK_INFO[b.kind as PageBlockKind];
   return { label: b.label?.trim() || info?.etichetta || 'Link', kind: b.kind };
+}
+
+/**
+ * Su `/p/<nome>` la richiesta arriva dal sito, non dal visitatore: il sito
+ * mette l'indirizzo vero in `x-denqr-ip`. Vale solo per le statistiche della
+ * pagina (paese), quindi basta controllare che sia un indirizzo plausibile.
+ */
+function ipVisitatorePagina(request: { headers: Record<string, unknown>; ip: string }): string {
+  const dichiarato = request.headers['x-denqr-ip'];
+  if (typeof dichiarato === 'string' && /^[0-9a-f.:]{3,45}$/i.test(dichiarato.trim())) return dichiarato.trim();
+  return clientIp(request);
 }

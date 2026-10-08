@@ -21,6 +21,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     const valore = request.headers.get(nome);
     if (valore) intestazioni.set(nome, valore);
   }
+  /* Railway riscrive X-Forwarded-For sulla chiamata da qui al redirect (lì
+     diventa l'indirizzo di questo server): l'indirizzo vero del visitatore
+     viaggia in un'intestazione nostra, che il redirect legge solo su /p/. */
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim();
+  if (ip) intestazioni.set('x-denqr-ip', ip);
 
   let risposta: Response;
   try {
