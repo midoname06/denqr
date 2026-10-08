@@ -34,6 +34,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { Stepper } from '@/components/ui/Stepper';
 import { QrForm } from './QrForm';
 import { QrPreview } from './QrPreview';
+import { LOGO_D, QR_ESEMPIO_URL } from '@/lib/qrEsempio';
 import { QrCustomizer } from './QrCustomizer';
 import { DynamicQrUpsell } from './DynamicQrUpsell';
 import { LimiteDinamiciDialog } from './LimiteDinamiciDialog';
@@ -330,7 +331,12 @@ export function QrBuilder({
   /* Sotto l'anteprima: il dominio se il contenuto è un link, altrimenti il
      tipo di codice. */
   const urlDigitato = builder.data.url;
+  /* Niente ancora da codificare (manca il contenuto obbligatorio): si mostra
+     il QR di esempio di DenQr, scansionabile, con la "D" al centro. */
+  const inEsempio = !builder.result && builder.missingRequired.length > 0;
+
   const etichettaAnteprima = useMemo(() => {
+    if (inEsempio) return 'Esempio · denqr.com';
     const candidato = builder.result?.content ?? (typeof urlDigitato === 'string' ? urlDigitato : '');
     try {
       const u = new URL(candidato);
@@ -339,7 +345,7 @@ export function QrBuilder({
       /* non è un URL */
     }
     return `QR ${type.name}`;
-  }, [builder.result?.content, urlDigitato, type.name]);
+  }, [builder.result?.content, urlDigitato, type.name, inEsempio]);
 
   const statoAnteprima =
     passo === 0 ? 'Si aggiorna mentre scrivi' : passo === 1 ? 'Pronto per la personalizzazione' : 'Pronto da scaricare';
@@ -584,8 +590,8 @@ export function QrBuilder({
                       ha già una cornice sua, altrimenti si sommano. */}
                   {builder.design.frame === 'none' && <MirinoOro />}
                   <QrPreview
-                    payload={builder.result?.content ?? builder.livePayload}
-                    design={builder.design}
+                    payload={inEsempio ? QR_ESEMPIO_URL : builder.result?.content ?? builder.livePayload}
+                    design={inEsempio && !builder.design.logo ? { ...builder.design, logo: LOGO_D } : builder.design}
                     size={196}
                     loading={redrawing || builder.status === 'loading'}
                   />
