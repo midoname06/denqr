@@ -16,6 +16,7 @@ import { cn } from '@/utils/cn';
 // (riga di icone + builder), che resta l'unico punto d'ingresso.
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
+  { label: 'DenQr Page', to: '/denqr-page' },
   { label: 'Shop', to: '/prezzi' },
   { label: 'About', to: '/chi-siamo' },
   { label: 'Risorse', to: '/risorse' },
@@ -67,14 +68,14 @@ export function Navbar() {
         <Logo tone="light" />
 
         {/* Navigazione desktop */}
-        <nav aria-label="Principale" className="ml-6 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Principale" className="ml-2 hidden items-center gap-0.5 lg:flex xl:ml-6 xl:gap-1">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
                 cn(
-                  'rounded-pill px-4 py-2 text-body font-semibold transition-colors',
+                  'rounded-pill px-3 py-2 text-body font-semibold whitespace-nowrap transition-colors xl:px-4',
                   isActive ? 'bg-canvas-soft text-ink' : 'text-ink hover:bg-canvas-soft',
                 )
               }
@@ -99,7 +100,7 @@ export function Navbar() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cerca..."
-            className="h-10 w-44 rounded-pill bg-canvas-soft pr-10 pl-4 text-body text-ink placeholder:text-ink-subtle focus:bg-surface focus:outline-2 focus:outline-ink lg:w-52"
+            className="h-10 w-44 rounded-pill bg-canvas-soft pr-10 pl-4 text-body text-ink placeholder:text-ink-subtle focus:bg-surface focus:outline-2 focus:outline-ink lg:w-36 xl:w-52"
           />
           <Search
             size={15}
