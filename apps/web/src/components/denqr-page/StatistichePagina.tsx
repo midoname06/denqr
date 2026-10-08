@@ -15,6 +15,15 @@ import { cn } from '@/utils/cn';
 const numero = new Intl.NumberFormat('it-IT', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const percento = new Intl.NumberFormat('it-IT', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const giorno = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short' });
+/* Il database geografico dà i nomi in inglese ("Italy"): dal codice si ricava quello italiano. */
+const nomiPaesi = new Intl.DisplayNames(['it'], { type: 'region' });
+const nomePaese = (codice: string | null, nome: string) => {
+  try {
+    return codice ? (nomiPaesi.of(codice.toUpperCase()) ?? nome) : nome;
+  } catch {
+    return nome;
+  }
+};
 
 const PERIODI = [7, 30, 90] as const;
 const METRICHE = [
@@ -153,7 +162,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
               <Card padding="none" className="p-5 md:p-6">
                 <h3 className="text-body-lg font-bold text-ink">Paese</h3>
                 {dati ? (
-                  <Barre righe={dati.countries.map((c) => ({ chiave: c.country ?? c.name, nome: c.name, valore: c.count }))} vuoto="Nessuna visita ancora." />
+                  <Barre righe={dati.countries.map((c) => ({ chiave: c.country ?? c.name, nome: nomePaese(c.country, c.name), valore: c.count }))} vuoto="Nessuna visita ancora." />
                 ) : (
                   <Skeleton className="mt-4 h-20 w-full" />
                 )}
