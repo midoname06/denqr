@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Clock, Download,
   Info, Link2, Linkedin, Tags, Trash2, Upload, Video,
@@ -67,6 +67,13 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
   const bool = (k: string) => builder.data[k] === true;
   const set = (k: string, v: unknown) => builder.setField(k, v);
 
+  /* Titolo di partenza: il campo è obbligatorio ma quasi nessuno lo cerca
+     prima di generare. Si cambia nella scheda Aspetto. */
+  useEffect(() => {
+    if (!testo('title') && !testo('heading')) set('title', 'I miei link');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo all'avvio
+  }, []);
+
   const links = (builder.data.links as VoceLink[] | undefined) ?? [];
   const setLinks = (v: VoceLink[]) => set('links', v);
 
@@ -127,6 +134,9 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
   };
 
   const generaEAvanza = async () => {
+    /* Il titolo è obbligatorio e sta nella scheda Aspetto: se manca, la si
+       apre così il campo segnalato è sotto gli occhi. */
+    if (!aspetto.heading.trim()) setScheda('aspetto');
     const qr = await builder.generate();
     if (qr) setPasso(1);
   };
@@ -270,7 +280,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                       <Toggle checked={!aspetto.noLogo} onChange={(v) => set('noLogo', !v)} label="Mostra la foto sulla pagina" />
                     </div>
                     <div className="mt-5 grid gap-4">
-                      <Input label="Titolo" value={aspetto.heading} onChange={(e) => set('heading', e.target.value)} maxLength={80} placeholder="Il nome della tua attività" />
+                      <Input label="Titolo" required value={aspetto.heading} onChange={(e) => { set('title', e.target.value); set('heading', ''); }} maxLength={80} placeholder="Il nome della tua attività" />
                       <Input label="Descrizione" value={aspetto.description} onChange={(e) => set('description', e.target.value)} maxLength={200} placeholder="Una riga per raccontarti" />
                     </div>
                   </Sezione>
