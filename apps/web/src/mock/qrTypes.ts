@@ -687,6 +687,10 @@ export const QR_TYPES: QrTypeDefinition[] = [
        di riferimento). */
     id: 'music',
     slug: 'musica',
+    /* Non offerto (richiesta dell'utente, 9 ott 2026): sparisce dal catalogo
+       e /genera/musica risponde 404. I QR Music già creati continuano ad
+       aprirsi: il backend (tipo `mp3`) non cambia. */
+    ritirato: true,
     name: 'Music',
     chipLabel: 'Music',
     description: 'Condividi un brano MP3 o WAV con un QR Code',
