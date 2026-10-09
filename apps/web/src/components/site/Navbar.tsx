@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ricordaPagina } from '@/lib/ritorno';
-import { LayoutDashboard, LogOut, Menu, Search, ShieldAlert, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
+import { AlberoAccount, MenuAccount } from './MenuAccount';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
 import { ButtonLink } from '@/components/ui/Button';
@@ -42,7 +43,6 @@ export function Navbar() {
   // serve solo a sapere se mostrare "Accedi" o "Vai alla dashboard".
   const { status, me } = useSession({ redirect: false });
   const loggato = status === 'authenticated' && !!me;
-  const casa = me?.user.isAdmin ? '/admin' : '/dashboard';
 
   async function esci() {
     await logout();
@@ -110,28 +110,10 @@ export function Navbar() {
         </form>
 
         <div className="ml-auto flex items-center gap-3 md:ml-4">
-          {loggato ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void esci()}
-                className="hidden items-center gap-1.5 rounded-pill px-3 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft sm:flex"
-              >
-                <LogOut size={14} strokeWidth={2.5} aria-hidden />
-                Esci
-              </button>
-              <ButtonLink
-                to={casa}
-                size="sm"
-                variant="primary"
-                className="hidden sm:inline-flex"
-                iconLeft={
-                  me?.user.isAdmin ? <ShieldAlert size={15} /> : <LayoutDashboard size={15} />
-                }
-              >
-                {me?.user.isAdmin ? 'Pannello staff' : 'Dashboard'}
-              </ButtonLink>
-            </>
+          {loggato && me ? (
+            <div className="hidden sm:block">
+              <MenuAccount me={me} onEsci={() => void esci()} />
+            </div>
           ) : (
             <>
               <Link
@@ -187,24 +169,9 @@ export function Navbar() {
             >
               Tipi di QR Code
             </Link>
-            {loggato ? (
-              <div className="mt-5 flex flex-col gap-3">
-                <ButtonLink to={casa} variant="primary" size="md" fullWidth>
-                  {me?.user.isAdmin ? 'Pannello staff' : 'Vai alla dashboard'}
-                </ButtonLink>
-                <ButtonLink
-                  to="/"
-                  variant="outline"
-                  size="md"
-                  fullWidth
-                  iconLeft={<LogOut size={15} strokeWidth={2.5} />}
-                  onClick={(e: React.MouseEvent) => {
-                    e.preventDefault();
-                    void esci();
-                  }}
-                >
-                  Esci
-                </ButtonLink>
+            {loggato && me ? (
+              <div className="mt-5 rounded-[20px] border border-line p-1.5">
+                <AlberoAccount me={me} onEsci={() => void esci()} />
               </div>
             ) : (
               <div className="mt-5 flex gap-3">
