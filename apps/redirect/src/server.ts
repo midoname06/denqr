@@ -2,6 +2,7 @@ import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, parsePayload, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { prisma } from '@qrv/db';
 import { recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
 import { brandingPage } from './pages/branding.js';
@@ -11,6 +12,7 @@ import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } f
 import { icsText, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
 import {
   expiredPage,
+  fileNonDisponibilePage,
   notFoundPage,
   notStartedPage,
   passwordPage,
@@ -167,6 +169,12 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
           referrer: request.headers.referer,
           utm: outcome.qr.utm,
         });
+        /* QR File/PDF/Immagine/MP3/Video: se il file è stato eliminato (piano
+           Free scaduto) si dice chiaramente, invece di una pagina rotta. */
+        const idFile = (outcome.qr.payload as { fileId?: unknown } | null)?.fileId;
+        if (typeof idFile === 'string' && idFile && TIPI_CON_FILE.has(outcome.qr.type) && !(await fileEsiste(idFile))) {
+          return reply.status(410).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(fileNonDisponibilePage());
+        }
         if (outcome.qr.type === 'denqrpage') {
           void recordPageEvent({ qrId: outcome.qr.id, orgId: outcome.qr.orgId, shortCode, ip, userAgent, kind: 'view', source: 'qr' });
         }
@@ -350,4 +358,15 @@ function ipVisitatorePagina(request: { headers: Record<string, unknown>; ip: str
   const dichiarato = request.headers['x-denqr-ip'];
   if (typeof dichiarato === 'string' && /^[0-9a-f.:]{3,45}$/i.test(dichiarato.trim())) return dichiarato.trim();
   return clientIp(request);
+}
+
+const TIPI_CON_FILE = new Set(['file', 'pdf', 'image', 'mp3', 'video']);
+
+/** Il file esiste ancora? In dubbio (database lento o giù) si risponde sì. */
+async function fileEsiste(id: string): Promise<boolean> {
+  try {
+    return Boolean(await prisma.uploadedFile.findUnique({ where: { id }, select: { id: true } }));
+  } catch {
+    return true;
+  }
 }

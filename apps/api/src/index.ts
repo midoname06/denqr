@@ -11,6 +11,7 @@ import { pulisciAuditVecchi } from './lib/audit.js';
 import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitoraggioService.js';
 import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
 import { gestisciRegali } from './services/regaloService.js';
+import { gestisciScadenzaFile } from './services/scadenzaFileService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
 
@@ -70,6 +71,9 @@ setInterval(() => void gestisciScadenzaPianoGratuito(app.log), 24 * 60 * 60 * 10
 // Piani in regalo: promemoria 3 giorni prima della fine, poi ritorno al Free.
 // Ogni ora, così la scadenza scatta al massimo un'ora dopo la data promessa.
 setTimeout(() => void gestisciRegali(app.log), 6 * 60 * 1000).unref();
+// File del piano Free: scadenza, avviso via email, poi eliminazione. Ogni ora.
+setTimeout(() => void gestisciScadenzaFile(app.log), 8 * 60 * 1000).unref();
+setInterval(() => void gestisciScadenzaFile(app.log), 60 * 60 * 1000).unref();
 setInterval(() => void gestisciRegali(app.log), 60 * 60 * 1000).unref();
 
 // Webhook in uscita: consegne ogni minuto; eventi più vecchi di 30 giorni via una volta al giorno.

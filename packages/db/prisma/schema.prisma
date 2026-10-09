@@ -565,10 +565,16 @@ model UploadedFile {
   scanStatus   String   @default("pending") // pending | clean | infected
   uploadedBy   String
   createdAt    DateTime @default(now())
+  /// Piani con conservazione limitata (Free: 30 giorni): dopo questa data il
+  /// file viene eliminato. `null` = resta finché esiste l'organizzazione.
+  expiresAt      DateTime?
+  /// Quando è partita l'email di avviso: senza avviso il file non si elimina.
+  expiryWarnedAt DateTime?
 
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@index([orgId, createdAt])
+  @@index([expiresAt])
   @@map("uploaded_files")
 }
 

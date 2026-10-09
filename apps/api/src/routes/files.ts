@@ -117,7 +117,7 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
     if (body.byteLength > maxSingolo) {
       throw new AppError(
         ErrorCode.VALIDATION_FAILED,
-        `L'immagine supera il limite di ${Math.round(maxSingolo / 1024 / 1024)} MB del tuo piano.`,
+        `Il file supera il limite di ${Math.round(maxSingolo / 1024 / 1024)} MB del tuo piano.`,
       );
     }
     context.entitlements.assertQuota('storage_bytes', body.byteLength);
@@ -138,6 +138,11 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
         size: salvato.size,
         checksum: salvato.checksum,
         uploadedBy: context.userId,
+        /* Piano con conservazione limitata (Free): il file ha una data di
+           scadenza; passando a pagamento la scadenza sparisce. */
+        expiresAt: context.entitlements.features.file_retention_days
+          ? new Date(Date.now() + context.entitlements.features.file_retention_days * 24 * 60 * 60 * 1000)
+          : null,
       },
     });
 
@@ -147,6 +152,7 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
         url: `/api/v1/files/${record.id}`,
         mimeType: record.mimeType,
         size: record.size,
+        expiresAt: record.expiresAt,
       },
     });
   });

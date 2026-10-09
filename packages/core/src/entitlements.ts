@@ -39,6 +39,8 @@ export const planFeaturesSchema = z.object({
   team_seats: z.number().int().nullable(),
   storage_bytes: z.number().int(),
   file_upload_max_bytes: z.number().int(),
+  /** Giorni di conservazione dei file caricati; `null` = per sempre (piani a pagamento). */
+  file_retention_days: z.number().int().nullable().default(null),
   bulk_batch_limit: z.number().int(),
   api_rate_limit_per_min: z.number().int(),
   /** Richieste API al mese; `null` = illimitate. Le righe vecchie non l'hanno. */

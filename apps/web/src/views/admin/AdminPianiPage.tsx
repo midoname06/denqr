@@ -39,6 +39,7 @@ const LIMITI: { key: keyof PlanFeatures; label: string; illimitato: boolean; uni
   { key: 'analytics_retention_days', label: 'Storico statistiche (giorni)', illimitato: false },
   { key: 'storage_bytes', label: 'Spazio file (GB)', illimitato: false, unita: 'gb' },
   { key: 'file_upload_max_bytes', label: 'File singolo max (MB)', illimitato: false, unita: 'mb' },
+  { key: 'file_retention_days', label: 'Conservazione file (giorni)', illimitato: true },
   { key: 'bulk_batch_limit', label: 'QR per creazione in blocco', illimitato: false },
   { key: 'api_rate_limit_per_min', label: 'Richieste API al minuto', illimitato: false },
 ];

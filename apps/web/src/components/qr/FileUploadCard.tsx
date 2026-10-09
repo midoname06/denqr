@@ -130,6 +130,7 @@ export function FileUploadCard({
   }, []);
 
   const limiteUpload = Number(me?.entitlements.features.file_upload_max_bytes ?? 0);
+  const giorniConservazione = me?.entitlements.features.file_retention_days as number | null | undefined;
   const puoCaricare = Boolean(me) && limiteUpload > 0;
   const formatiSupportati = formatiDa(accept);
 
@@ -177,11 +178,22 @@ export function FileUploadCard({
       setBloccata(motivo);
       return;
     }
+    /* Controllo subito, prima di caricare: il server lo rifiuterebbe comunque,
+       ma dopo aver aspettato l'invio di tutto il file. */
+    if (limiteUpload > 0 && file.size > limiteUpload) {
+      setBloccata({
+        titolo: `Il file supera i ${formatBytes(limiteUpload)} del tuo piano`,
+        testo: `Questo file pesa ${formatBytes(file.size)}. Con Starter puoi caricare file fino a 15 MB, con Pro fino a 60 MB.`,
+        motivo: 'piano',
+      });
+      return;
+    }
     void carica(file);
   };
 
+  /* Solo i piani in vendita (gli stessi della pagina prezzi). */
   const pianiConSpazio = (piani ?? [])
-    .filter((p) => Number(p.features.file_upload_max_bytes ?? 0) > 0)
+    .filter((p) => p.isPublic && Number(p.features.file_upload_max_bytes ?? 0) > 0)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
@@ -322,6 +334,9 @@ export function FileUploadCard({
                         <CheckCircle2 size={11} className="shrink-0" aria-hidden />
                         <span className="truncate">{p.name}</span>
                       </span>
+                      <span className={cn('text-caption font-semibold', attivo ? 'text-ink' : 'text-ink-muted')}>
+                        {typeof p.features.file_retention_days === 'number' ? `Online ${p.features.file_retention_days} giorni` : 'Per sempre'}
+                      </span>
                     </div>
                   );
                 })}
@@ -332,6 +347,14 @@ export function FileUploadCard({
       </div>
 
       {errore && <p className="mt-2 text-label text-red-500">{errore}</p>}
+
+      {typeof giorniConservazione === 'number' && (
+        <p className="mt-3 rounded-[14px] border border-yellow-500/50 bg-yellow-100/50 px-3.5 py-2.5 text-label leading-snug text-ink">
+          <b>Piano {me?.entitlements.planName}:</b> il file resta online {giorniConservazione} giorni, poi viene eliminato e il QR mostra
+          “file non più disponibile”. Ti avvisiamo via email una settimana prima.{' '}
+          <a href="/prezzi" className="font-semibold underline underline-offset-2">Passa a Starter o Pro</a> per tenerlo per sempre.
+        </p>
+      )}
 
       <p className="mt-3 flex items-start gap-1.5 text-label leading-snug text-ink-subtle">
         <Info size={13} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />

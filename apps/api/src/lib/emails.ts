@@ -249,6 +249,27 @@ export const emails = {
     });
   },
 
+  /** Piano Free: i file caricati scadono, avviso qualche giorno prima. */
+  async filesExpiring(to: string, input: { nome: string; quanti: number; scadenza: Date }) {
+    const data = input.scadenza.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+    const cosa = input.quanti === 1 ? 'Il file che hai caricato' : `I ${input.quanti} file che hai caricato`;
+    const verbo = input.quanti === 1 ? 'verrà eliminato' : 'verranno eliminati';
+    await send({
+      to,
+      subject: input.quanti === 1 ? 'Il tuo file su DenQr sta per scadere' : 'I tuoi file su DenQr stanno per scadere',
+      text: `Ciao ${input.nome}, ${cosa.toLowerCase()} su DenQr ${verbo} il ${data}: sul piano Free i file restano online 30 giorni. Dopo quella data i QR Code che li aprono mostreranno "file non più disponibile". Per tenerli basta passare a Starter o Pro: ${config.APP_URL}/prezzi`,
+      html: layout({
+        title: input.quanti === 1 ? 'Il tuo file sta per scadere' : 'I tuoi file stanno per scadere',
+        body: p(
+          `Ciao ${esc(input.nome)}, ${esc(cosa.toLowerCase())} su DenQr ${verbo} il <b>${data}</b>: sul piano Free i file restano online 30 giorni.`,
+          `Dopo quella data i QR Code che li aprono mostreranno “file non più disponibile”, e il file non si potrà recuperare.`,
+          `Per tenerli basta passare a Starter o Pro prima della scadenza: i file restano dove sono e i QR continuano a funzionare.`,
+        ),
+        cta: { label: 'Scegli un piano', url: `${config.APP_URL}/prezzi` },
+      }),
+    });
+  },
+
   /**
    * Campagna coupon: ai piani gratuiti, ogni tanto, un codice sconto per
    * passare a pagamento. Il link porta ai prezzi col codice già in tasca.

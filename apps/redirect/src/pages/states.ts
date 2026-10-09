@@ -70,3 +70,14 @@ export function scanLimitPage(): string {
       <p>Questo QR&nbsp;Code ha raggiunto il numero massimo di scansioni previsto da chi lo ha creato.</p>`,
   });
 }
+
+/** Il file collegato al QR è stato eliminato (scadenza del piano Free). */
+export function fileNonDisponibilePage(): string {
+  return pageLayout({
+    title: 'File non più disponibile',
+    body: `
+      ${icona('scaduto')}
+      <h1 class="titolo">File non più disponibile</h1>
+      <p>Il file collegato a questo QR&nbsp;Code è stato rimosso. Contatta chi te lo ha condiviso per una versione aggiornata.</p>`,
+  });
+}

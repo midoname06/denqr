@@ -19,7 +19,7 @@ export const impostazioniSchema = z.object({
     .object({
       /** Soglia oltre cui il monitoraggio segnala lo storage come quasi pieno. */
       storageSogliaGb: z.number().int().min(1).max(10_000).default(50),
-      uploadMaxMb: z.number().int().min(1).max(100).default(12),
+      uploadMaxMb: z.number().int().min(1).max(100).default(60),
       registrazioniAperte: z.boolean().default(true),
     })
     .default({}),
