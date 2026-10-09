@@ -839,7 +839,22 @@ function buildDefault(type: QrTypeDefinition): QrPageContent {
 export function getPageContent(slug: string): QrPageContent | null {
   const type = QR_TYPES_BY_SLUG.get(slug);
   if (!type) return null;
-  return CONTENT[slug] ?? buildDefault(type);
+  const base = CONTENT[slug] ?? buildDefault(type);
+  /* Menu: tre ragioni concrete al posto dei sei vantaggi generici, e niente
+     "Come funziona": i tre passi li mostra già il builder. */
+  if (slug === 'menu') {
+    return {
+      ...base,
+      featuresTitle: 'Perché un menu digitale?',
+      features: [
+        { icon: RefreshCw, color: SKY, title: 'Prezzi sempre giusti', description: 'Cambi piatti e prezzi dal telefono: il QR sul tavolo resta lo stesso.' },
+        { icon: Smartphone, color: INDIGO, title: 'Nessuna app', description: 'Si apre con la fotocamera, in un attimo, anche con poca rete.' },
+        { icon: Palette, color: YELLOW, title: 'Il tuo stile', description: 'Sei disposizioni, foto, colori e caratteri del tuo locale.' },
+      ],
+      steps: undefined,
+    };
+  }
+  return base;
 }
 
 /* ----------------------------- Contenuti home ----------------------------- */
