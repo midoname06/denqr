@@ -409,7 +409,7 @@ export function QrTypePage({ slug }: { slug: string }) {
       <Section title={content.featuresTitle} tone="canvas">
         <FeatureGrid
           features={content.features}
-          columns={content.features.length >= 6 ? 6 : 5}
+          columns={content.features.length >= 6 ? 6 : content.features.length === 3 ? 3 : 5}
         />
       </Section>
 

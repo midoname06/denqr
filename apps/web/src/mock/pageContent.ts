@@ -554,19 +554,13 @@ const CONTENT: Record<string, QrPageContent> = {
     formTitle: 'Crea il tuo QR Più Links',
     formSubtitle: 'Aggiungi tutti i link che vuoi e condividili con un solo QR Code.',
     featuresTitle: 'Perché usare QR Più Links?',
+    /* Tre ragioni, non sei: il resto lo dice già il builder. Niente fascia
+       statistiche: i numeri di esempio non erano dati veri. */
     features: [
       { icon: Link2, color: RED, title: 'Tutti i link in uno', description: 'Sito web, social, contatti, cataloghi: tutto in un unico QR Code.' },
-      { icon: Palette, color: INDIGO, title: 'Personalizzazione completa', description: 'Scegli colori, stile, loghi e template in linea con il tuo brand.' },
-      { icon: BarChart3, color: YELLOW, title: 'Statistiche avanzate', description: 'Monitora scan, click e performance di ogni singolo link in tempo reale.' },
-      { icon: RefreshCw, color: SKY, title: 'Facile da modificare', description: 'Aggiorna o rimuovi link in qualsiasi momento senza cambiare QR Code.' },
-      { icon: ShieldCheck, color: GREEN, title: 'Affidabile e sicuro', description: 'Connessioni protette, link sempre attivi e massima affidabilità.' },
-      { icon: Globe, color: PURPLE, title: 'Funziona ovunque', description: 'Compatibile con tutti i dispositivi e le app di scansione.' },
+      { icon: RefreshCw, color: SKY, title: 'Lo modifichi quando vuoi', description: 'Aggiungi, togli o riordina i link senza cambiare il QR stampato.' },
+      { icon: BarChart3, color: YELLOW, title: 'Vedi cosa funziona', description: 'Scansioni, dispositivi e paesi, giorno per giorno.' },
     ],
-    showAnalytics: true,
-    analyticsTitle: 'Trasforma ogni scansione in un’',
-    analyticsAccent: 'opportunità.',
-    analyticsDescription:
-      'Un solo QR Code può convertire i tuoi contatti e offrire tutto ciò che offre la tua attività.',
     ctaTitle: 'Pronto a mettere tutto',
     ctaAccent: 'in un solo QR Code?',
     ctaLabel: 'Inizia gratuitamente',

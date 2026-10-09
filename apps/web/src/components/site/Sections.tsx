@@ -85,12 +85,13 @@ export function FeatureGrid({
   columns = 6,
 }: {
   features: Feature[];
-  columns?: 4 | 5 | 6;
+  columns?: 3 | 4 | 5 | 6;
 }) {
   return (
     <ul
       className={cn(
         'grid grid-cols-2 gap-4 sm:grid-cols-3',
+        columns === 3 && 'grid-cols-1 sm:grid-cols-3',
         columns === 4 && 'lg:grid-cols-4',
         columns === 5 && 'lg:grid-cols-5',
         columns === 6 && 'lg:grid-cols-6',
