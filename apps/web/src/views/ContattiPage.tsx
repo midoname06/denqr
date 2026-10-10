@@ -10,18 +10,15 @@ import {
   Lightbulb,
   Mail,
   MessageCircle,
-  Phone,
   Send,
   ShieldCheck,
   Zap,
 } from 'lucide-react';
 import { CtaBand } from '@/components/site/Sections';
-import { Card } from '@/components/ui/Card';
-import { Input, Textarea, Select } from '@/components/ui/Field';
+import { Input, Textarea } from '@/components/ui/Field';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { IconTile } from '@/components/ui/IconTile';
 import { Accordion } from '@/components/ui/Accordion';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { DEFAULT_DESIGN } from '@/types/qr';
@@ -62,6 +59,10 @@ const TRUST_BULLETS = [
    canale aveva il suo (blu, verde, giallo, viola): quattro accenti in una card. */
 const TILE = '#163300';
 
+/* Il telefono è stato tolto: il numero (+39 0123 456 789) era un segnaposto
+   finto. Si rimette qui quando c'è un numero vero. */
+const RICHIESTE = ['Supporto tecnico', 'Informazioni commerciali', 'Fatturazione', 'Altro'];
+
 const CANALI = [
   {
     icon: Mail,
@@ -70,14 +71,6 @@ const CANALI = [
     value: 'supporto@denqr.com',
     note: 'Ti rispondiamo entro 24 ore',
     href: 'mailto:supporto@denqr.com',
-  },
-  {
-    icon: Phone,
-    color: TILE,
-    label: 'Telefono',
-    value: '+39 0123 456 789',
-    note: 'Lun - Ven, 10:00 - 18:00',
-    href: 'tel:+390123456789',
   },
   {
     icon: BookOpen,
@@ -90,7 +83,7 @@ const CANALI = [
   {
     icon: Clock,
     color: TILE,
-    label: 'Orari di apertura',
+    label: 'Orari del supporto',
     value: 'Lun - Ven: 10:00 - 18:00',
     note: 'Sab - Dom: chiuso',
   },
@@ -200,118 +193,115 @@ export function ContattiPage() {
       </section>
 
       {/* ----------------------------- form + canali ----------------------------- */}
-      <section className="py-4 lg:py-8">
-        <div className="container-site grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-          <Card padding="lg">
-            <div className="mb-6 flex items-center gap-3">
-              <IconTile icon={Send} color={TILE} size="lg" />
-              <div>
-                <h2 className="text-[17px] font-bold text-ink">Inviaci un messaggio</h2>
-                <p className="text-body text-ink-muted">
-                  Compila il modulo e ti ricontatteremo al più presto.
-                </p>
+      {/* Un pannello solo, diviso in due: a sinistra chi risponde e come
+          raggiungerci (fascia verde scuro con la foto), a destra il modulo.
+          Prima erano due schede bianche affiancate, senza un punto focale. */}
+      <section className="py-6 lg:py-10">
+        <div className="container-site">
+          <div className="grid overflow-hidden rounded-panel border border-line bg-surface shadow-card lg:grid-cols-[0.85fr_1.15fr]">
+            <div className="flex flex-col bg-ink-deep text-white">
+              {/* eslint-disable-next-line @next/next/no-img-element -- foto statica, dimensioni note */}
+              <img
+                src="/contatti/supporto-scrivania.webp"
+                width={1200}
+                height={900}
+                alt="Una persona del supporto DenQr alla scrivania con le cuffie"
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/3] w-full object-cover"
+              />
+              <div className="flex flex-1 flex-col p-6 md:p-8">
+                <h2 className="text-[17px] font-bold">Altri modi per raggiungerci</h2>
+                <p className="mt-1 text-body text-white/75">Rispondiamo entro 24 ore lavorative.</p>
+                <ul className="mt-5 space-y-1">
+                  {CANALI.map((c) => {
+                    const riga = (
+                      <span className="flex items-center gap-3.5 rounded-[16px] p-2.5 transition-colors hover:bg-white/[0.06]">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink" aria-hidden>
+                          <c.icon size={19} strokeWidth={2.2} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-label font-semibold text-white/70">{c.label}</span>
+                          <span className="block truncate text-body-lg font-semibold">{c.value}</span>
+                          <span className="block text-label text-white/60">{c.note}</span>
+                        </span>
+                      </span>
+                    );
+                    return (
+                      <li key={c.label}>
+                        {c.href ? (
+                          c.href.startsWith('/') ? <Link href={c.href}>{riga}</Link> : <a href={c.href}>{riga}</a>
+                        ) : (
+                          riga
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </div>
 
-            <form className="grid gap-4 sm:grid-cols-2" onSubmit={invia}>
-              <Input
-                containerClassName="sm:col-span-2"
-                name="nome"
-                label="Nome e cognome"
-                required
-                placeholder="Il tuo nome"
-              />
-              <Input name="email" label="Email" type="email" required placeholder="la tua email" />
-              <Select
-                name="oggetto"
-                label="Tipo di richiesta"
-                required
-                placeholder="Seleziona un'opzione"
-                options={[
-                  { value: 'Supporto tecnico', label: 'Supporto tecnico' },
-                  { value: 'Informazioni commerciali', label: 'Informazioni commerciali' },
-                  { value: 'Fatturazione', label: 'Fatturazione' },
-                  { value: 'Altro', label: 'Altro' },
-                ]}
-              />
-              <Textarea
-                containerClassName="sm:col-span-2"
-                name="messaggio"
-                label="Messaggio"
-                required
-                rows={6}
-                placeholder="Scrivi qui il tuo messaggio…"
-              />
+            {/* Su telefono il modulo viene prima: è l'azione principale. */}
+            <div className="order-first p-6 md:p-10 lg:order-last">
+              <h2 className="text-[17px] font-bold text-ink">Inviaci un messaggio</h2>
+              <p className="mt-1 text-body text-ink-muted">Compila il modulo e ti ricontatteremo al più presto.</p>
 
-              {/* Trappola per i bot: invisibile e fuori dal giro dei Tab, una
-                  persona non la compila mai. Se arriva piena, scartiamo. */}
-              <input
-                type="text"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden
-                className="hidden"
-              />
+              <form className="mt-6 grid gap-5" onSubmit={invia}>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Input name="nome" label="Nome e cognome" required placeholder="Il tuo nome" autoComplete="name" />
+                  <Input name="email" label="Email" type="email" required placeholder="nome@esempio.it" autoComplete="email" />
+                </div>
 
-              {sent && (
-                <Alert tone="success" title="Messaggio inviato" className="sm:col-span-2">
-                  Grazie! Il nostro team ti risponderà entro 24 ore lavorative.
-                </Alert>
-              )}
-              {errore && (
-                <Alert tone="error" title="Invio non riuscito" className="sm:col-span-2">
-                  {errore}
-                </Alert>
-              )}
+                <fieldset>
+                  <legend className="mb-2 text-body font-semibold text-ink">
+                    Di cosa si tratta?<span className="ml-0.5 text-red-500" aria-hidden>*</span>
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {RICHIESTE.map((r, i) => (
+                      <label
+                        key={r}
+                        className="flex min-h-11 cursor-pointer items-center rounded-pill border border-ink/20 bg-surface px-4 text-body font-semibold text-ink transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-yellow-500 has-[:focus-visible]:ring-offset-2"
+                      >
+                        <input type="radio" name="oggetto" value={r} required={i === 0} className="sr-only" />
+                        {r}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
 
-              <div className="sm:col-span-2">
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  disabled={invio}
-                  iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
-                >
-                  {invio ? 'Invio in corso…' : 'Invia messaggio'}
-                </Button>
-              </div>
-            </form>
-          </Card>
+                <Textarea name="messaggio" label="Messaggio" required rows={6} placeholder="Raccontaci come possiamo aiutarti…" />
 
-          <Card padding="lg">
-            <div className="mb-5 flex items-center gap-3">
-              <IconTile icon={Headphones} color={TILE} size="lg" />
-              <h2 className="text-body-lg font-bold text-ink">Altre modalità di contatto</h2>
+                {/* Trappola per i bot: invisibile e fuori dal giro dei Tab, una
+                    persona non la compila mai. Se arriva piena, scartiamo. */}
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+
+                {sent && (
+                  <Alert tone="success" title="Messaggio inviato">
+                    Grazie! Il nostro team ti risponderà entro 24 ore lavorative.
+                  </Alert>
+                )}
+                {errore && (
+                  <Alert tone="error" title="Invio non riuscito">
+                    {errore}
+                  </Alert>
+                )}
+
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    disabled={invio}
+                    className="w-full sm:w-auto"
+                    iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
+                  >
+                    {invio ? 'Invio in corso…' : 'Invia messaggio'}
+                  </Button>
+                  <p className="text-label text-ink-muted">Usiamo i tuoi dati solo per risponderti.</p>
+                </div>
+              </form>
             </div>
-            <ul className="space-y-1">
-              {CANALI.map((c) => {
-                const row = (
-                  <span className="flex items-center gap-3.5 rounded-input px-2.5 py-3 transition-colors hover:bg-canvas">
-                    <IconTile icon={c.icon} color={c.color} size="md" />
-                    <span className="min-w-0">
-                      <span className="block text-label font-bold text-ink">{c.label}</span>
-                      <span className="block truncate text-body text-ink">{c.value}</span>
-                      <span className="block text-label text-ink-muted">{c.note}</span>
-                    </span>
-                  </span>
-                );
-                return (
-                  <li key={c.label}>
-                    {c.href ? (
-                      c.href.startsWith('/') ? (
-                        <Link href={c.href}>{row}</Link>
-                      ) : (
-                        <a href={c.href}>{row}</a>
-                      )
-                    ) : (
-                      row
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
+          </div>
         </div>
       </section>
 
