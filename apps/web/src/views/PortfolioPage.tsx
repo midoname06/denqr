@@ -180,13 +180,14 @@ export function PortfolioPage() {
                     <img src={s.foto} width={1200} height={900} alt={s.alt} loading="lazy" decoding="async" className="block aspect-[4/3] h-full w-full object-cover" />
                   </div>
                   <div className="flex flex-col justify-center p-6 md:p-10 lg:p-14">
-                    <p className="flex items-center gap-2 text-body font-bold text-ink-deep">
-                      <span className="flex size-9 items-center justify-center rounded-pill bg-yellow-100">
-                        <s.icona size={17} strokeWidth={2.3} aria-hidden />
+                    {/* Etichetta del servizio: pill scura come "SU MISURA" nell'hero, icona su tessera lime. */}
+                    <p className="inline-flex items-center gap-2.5 self-start rounded-pill bg-ink py-1.5 pr-5 pl-1.5 text-body-lg font-bold tracking-[0.06em] text-yellow-500 uppercase">
+                      <span className="flex size-9 items-center justify-center rounded-pill bg-yellow-500 text-ink">
+                        <s.icona size={18} strokeWidth={2.4} aria-hidden />
                       </span>
                       {s.nome}
                     </p>
-                    <h3 className="mt-4 font-display-wise text-[34px] leading-[0.95] text-ink uppercase lg:text-[44px]">{s.titolo}</h3>
+                    <h3 className="mt-5 font-display-wise text-[34px] leading-[0.95] text-ink uppercase lg:text-[44px]">{s.titolo}</h3>
                     <p className="mt-4 max-w-[46ch] text-body-lg text-ink-muted">{s.testo}</p>
                     <ul className="mt-6 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
                       {s.punti.map((p) => (
