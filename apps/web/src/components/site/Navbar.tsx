@@ -19,6 +19,7 @@ const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'DenQr Page', to: '/denqr-page' },
   { label: 'Shop', to: '/prezzi' },
+  { label: 'Portfolio', to: '/portfolio' },
   { label: 'About', to: '/chi-siamo' },
   { label: 'Risorse', to: '/risorse' },
   { label: 'Contatti', to: '/contatti' },
@@ -85,11 +86,11 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Ricerca */}
+        {/* Ricerca: tra 1024 e 1280 px lascia spazio ai link (sette voci). */}
         <form
           role="search"
           onSubmit={(e) => e.preventDefault()}
-          className="relative ml-auto hidden md:block"
+          className="relative ml-auto hidden md:block lg:hidden xl:block"
         >
           <label htmlFor="site-search" className="sr-only">
             Cerca nel sito
@@ -109,7 +110,7 @@ export function Navbar() {
           />
         </form>
 
-        <div className="ml-auto flex items-center gap-3 md:ml-4">
+        <div className="ml-auto flex items-center gap-3 md:ml-4 lg:ml-auto xl:ml-4">
           {loggato && me ? (
             <div className="hidden sm:block">
               <MenuAccount me={me} onEsci={() => void esci()} />

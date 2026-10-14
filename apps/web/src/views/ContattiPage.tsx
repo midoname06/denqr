@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -61,7 +61,9 @@ const TILE = '#163300';
 
 /* Il telefono è stato tolto: il numero (+39 0123 456 789) era un segnaposto
    finto. Si rimette qui quando c'è un numero vero. */
-const RICHIESTE = ['Supporto tecnico', 'Informazioni commerciali', 'Fatturazione', 'Altro'];
+const RICHIESTE = ['Supporto tecnico', 'Informazioni commerciali', 'Progetto su misura', 'Fatturazione', 'Altro'];
+/* `/contatti?richiesta=progetto` (dal portfolio) apre il modulo con la voce già scelta. */
+const DA_LINK: Record<string, string> = { progetto: 'Progetto su misura' };
 
 const CANALI = [
   {
@@ -94,6 +96,12 @@ export function ContattiPage() {
   const [sent, setSent] = useState(false);
   const [invio, setInvio] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
+  const [scelta, setScelta] = useState<string | null>(null);
+
+  useEffect(() => {
+    const r = new URLSearchParams(window.location.search).get('richiesta');
+    if (r && DA_LINK[r]) setScelta(DA_LINK[r]);
+  }, []);
 
   async function invia(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -196,7 +204,7 @@ export function ContattiPage() {
       {/* Un pannello solo, diviso in due: a sinistra chi risponde e come
           raggiungerci (fascia verde scuro con la foto), a destra il modulo.
           Prima erano due schede bianche affiancate, senza un punto focale. */}
-      <section className="py-6 lg:py-10">
+      <section id="modulo" className="scroll-mt-24 py-6 lg:py-10">
         <div className="container-site">
           <div className="grid overflow-hidden rounded-panel border border-line bg-surface shadow-card lg:grid-cols-[0.85fr_1.15fr]">
             <div className="flex flex-col bg-ink-deep text-white">
@@ -256,13 +264,14 @@ export function ContattiPage() {
                   <legend className="mb-2 text-body font-semibold text-ink">
                     Di cosa si tratta?<span className="ml-0.5 text-red-500" aria-hidden>*</span>
                   </legend>
-                  <div className="flex flex-wrap gap-2">
+                  {/* `key`: la voce scelta dal link arriva dopo il montaggio, così i radio ripartono con quella. */}
+                  <div key={scelta ?? ''} className="flex flex-wrap gap-2">
                     {RICHIESTE.map((r, i) => (
                       <label
                         key={r}
                         className="flex min-h-11 cursor-pointer items-center rounded-pill border border-ink/20 bg-surface px-4 text-body font-semibold text-ink transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-yellow-500 has-[:focus-visible]:ring-offset-2"
                       >
-                        <input type="radio" name="oggetto" value={r} required={i === 0} className="sr-only" />
+                        <input type="radio" name="oggetto" value={r} required={i === 0} defaultChecked={r === scelta} className="sr-only" />
                         {r}
                       </label>
                     ))}
