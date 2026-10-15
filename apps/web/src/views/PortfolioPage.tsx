@@ -110,7 +110,7 @@ export function PortfolioPage() {
               SU MISURA
             </p>
             <h1 className="mt-6 text-display-hero text-ink">
-              SaaS, app e siti web. <span className="text-ink-deep">Fatti come DenQr.</span>
+              SaaS app e siti web. <span className="text-ink-deep">Fatti come DenQr.</span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[18px] leading-[1.45] font-medium text-ink lg:text-[20px]">
               Lo stesso team che ha costruito DenQr progetta e sviluppa prodotti digitali per altre aziende: dall’idea alla messa online, e anche dopo.
