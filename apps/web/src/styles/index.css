@@ -120,6 +120,7 @@
   /* ---------- Layout ---------- */
   --container-site: 1280px;
   --spacing-nav: 76px; /* altezza navbar */
+  --spacing-barra-app: 64px; /* barra in basso su telefono (components/pwa/BarraApp) */
 }
 
 /* =========================================================================
@@ -156,11 +157,48 @@
   ::placeholder {
     color: var(--color-ink-subtle);
   }
+
+  ::selection {
+    background-color: var(--color-yellow-500);
+    color: var(--color-ink);
+  }
+
+  /* Su touch niente lampo grigio al tocco: lo stato premuto lo disegnano i componenti. */
+  a,
+  button,
+  label,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* App installata (schermo intero, senza browser): niente "rimbalzo" che
+   scopre lo sfondo grigio e niente menu del browser tenendo premuti
+   pulsanti e link, come in un'app vera. Il testo resta selezionabile. */
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: none;
+  }
+  a,
+  button,
+  img {
+    -webkit-touch-callout: none;
+  }
+  nav,
+  button {
+    user-select: none;
+  }
 }
 
 /* =========================================================================
    UTILITY DI SISTEMA
    ========================================================================= */
+
+/* Spazio sotto il contenuto per la barra in basso del telefono, barra Home
+   dell'iPhone compresa. Si toglie da lg in su: `spazio-barra-app lg:pb-0`. */
+@utility spazio-barra-app {
+  padding-bottom: calc(var(--spacing-barra-app) + env(safe-area-inset-bottom));
+}
 
 @utility container-site {
   width: 100%;

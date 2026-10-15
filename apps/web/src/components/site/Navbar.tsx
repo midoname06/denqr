@@ -4,11 +4,13 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ricordaPagina } from '@/lib/ritorno';
-import { Menu, Search, X } from 'lucide-react';
+import { CircleUserRound, House, Menu, Search, Smartphone, Tag, X } from 'lucide-react';
 import { AlberoAccount, MenuAccount } from './MenuAccount';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
 import { ButtonLink } from '@/components/ui/Button';
+import { BarraApp } from '@/components/pwa/BarraApp';
+import { InstallaApp } from '@/components/pwa/InstallaApp';
 import { useSession } from '@/hooks/useSession';
 import { logout } from '@/services/authService';
 import { cn } from '@/utils/cn';
@@ -64,6 +66,7 @@ export function Navbar() {
   }, [mobileOpen]);
 
   return (
+    <>
     <header className="sticky top-0 z-90 border-b border-line bg-surface">
       <div className="container-site flex h-nav items-center gap-4">
         <Logo tone="light" />
@@ -148,8 +151,8 @@ export function Navbar() {
 
       {/* Drawer mobile */}
       {mobileOpen && (
-        <div className="animate-fade-up border-t border-line bg-surface lg:hidden">
-          <nav aria-label="Mobile" className="container-site flex flex-col py-4">
+        <div className="animate-fade-up overflow-y-auto overscroll-contain border-t border-line bg-surface max-h-[calc(100dvh-var(--spacing-nav))] lg:hidden">
+          <nav aria-label="Mobile" className="container-site spazio-barra-app flex flex-col pt-4">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
@@ -188,5 +191,21 @@ export function Navbar() {
         </div>
       )}
     </header>
+
+    {/* Su telefono il sito si usa come un'app: barra in basso col pulsante
+        per creare un QR al centro, e l'invito a installarlo. */}
+    <BarraApp
+      crea={{ to: '/genera', label: 'Crea' }}
+      voci={[
+        { label: 'Home', icon: House, to: '/', end: true },
+        { label: 'DenQr Page', icon: Smartphone, to: '/denqr-page' },
+        { label: 'Prezzi', icon: Tag, to: '/prezzi', anche: ['/checkout'] },
+        loggato
+          ? { label: 'Account', icon: CircleUserRound, to: '/dashboard' }
+          : { label: 'Accedi', icon: CircleUserRound, to: '/login', anche: ['/registrati'] },
+      ]}
+    />
+    <InstallaApp />
+    </>
   );
 }

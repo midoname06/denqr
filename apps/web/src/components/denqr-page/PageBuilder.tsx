@@ -580,7 +580,7 @@ export function PageBuilder({
       <button
         type="button"
         onClick={() => { setVista('mobile'); setAnteprimaAperta(true); }}
-        className="fixed right-4 bottom-4 z-30 flex h-12 items-center gap-2 rounded-pill bg-ink px-5 text-body-lg font-semibold text-white shadow-[0_12px_30px_-8px_rgba(14,15,12,0.5)] lg:hidden"
+        className="fixed right-4 bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-30 flex h-12 items-center gap-2 rounded-pill bg-ink px-5 text-body-lg font-semibold text-white shadow-[0_12px_30px_-8px_rgba(14,15,12,0.5)] lg:hidden"
       >
         <Eye size={18} aria-hidden /> Anteprima
       </button>

@@ -43,7 +43,7 @@ export function CookieBanner() {
       role="dialog"
       aria-labelledby="cookie-titolo"
       aria-describedby="cookie-testo"
-      className="fixed inset-x-4 bottom-4 z-[80] mx-auto max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto rounded-card border border-line bg-white p-5 shadow-[0_24px_60px_-20px_rgba(12,27,41,0.45)] sm:inset-x-auto sm:left-5 sm:mx-0"
+      className="fixed inset-x-4 bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-[88] mx-auto max-h-[calc(100dvh-var(--spacing-barra-app)-6rem)] lg:bottom-4 lg:max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto rounded-card border border-line bg-white p-5 shadow-[0_24px_60px_-20px_rgba(12,27,41,0.45)] sm:inset-x-auto sm:left-5 sm:mx-0"
     >
       <div className="flex items-start gap-3">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">

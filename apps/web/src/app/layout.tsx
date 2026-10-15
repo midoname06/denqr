@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Archivo, Caveat, Inter } from 'next/font/google';
 import '@/styles/index.css';
 import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
 import { CookieBanner } from '@/components/site/CookieBanner';
+import { RegistraServiceWorker } from '@/components/pwa/RegistraServiceWorker';
 
 /* Font scaricato in fase di build e servito da noi: chi visita non fa
    nessuna richiesta a Google, quindi nessun trasferimento di IP a terzi. */
@@ -25,6 +26,12 @@ export const metadata: Metadata = {
   },
   description:
     'DenQr — La soluzione completa per creare, personalizzare e monitorare i tuoi QR Code.',
+  applicationName: 'DenQr',
+  /* iPhone: aggiunto alla schermata Home si apre a schermo intero, col nome
+     breve sotto l'icona e la barra di stato chiara come la navbar. */
+  appleWebApp: { capable: true, title: 'DenQr', statusBarStyle: 'default' },
+  /* Niente numeri trasformati in link blu da Safari (prezzi, codici). */
+  formatDetection: { telephone: false },
   /* Icona nello stile attuale (tessera lime, mirino verde scuro). `?v=2`:
      i browser tengono il favicon in cache a lungo, senza cambiare URL la
      vecchia icona navy e oro restava visibile. */
@@ -39,12 +46,23 @@ export const metadata: Metadata = {
   },
 };
 
+/* `viewportFit: cover`: su iPhone il contenuto arriva fino ai bordi e le
+   barre fisse usano `env(safe-area-inset-*)` per non finire sotto la tacca o
+   la barra Home. Colore della barra di stato: il bianco della navbar. */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#ffffff',
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="it" className={`${inter.variable} ${archivo.variable} ${caveat.variable}`}>
       <body>
         <ManutenzioneGate>{children}</ManutenzioneGate>
         <CookieBanner />
+        <RegistraServiceWorker />
       </body>
     </html>
   );

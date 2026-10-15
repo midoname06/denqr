@@ -11,6 +11,7 @@ import {
   LifeBuoy,
   LogOut,
   Menu,
+  MoreHorizontal,
   Plus,
   QrCode,
   Search,
@@ -30,6 +31,8 @@ import { ConfermaEmailWall } from '@/components/dashboard/ConfermaEmailWall';
 import { SessionePersa } from '@/components/dashboard/SessionePersa';
 import { NavLink } from '@/components/site/NavLink';
 import { ButtonLink } from '@/components/ui/Button';
+import { BarraApp } from '@/components/pwa/BarraApp';
+import { InstallaApp } from '@/components/pwa/InstallaApp';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { Badge } from '@/components/ui/Badge';
 import { NOTIFICATIONS } from '@/mock/account';
@@ -134,11 +137,11 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
     .toUpperCase();
 
   return (
-    <div className="min-h-screen bg-canvas lg:flex">
+    <div className="spazio-barra-app min-h-screen bg-canvas lg:flex lg:pb-0">
       {/* Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-90 flex w-64 flex-col bg-navy-900 p-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-90 flex w-64 flex-col bg-navy-900 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
@@ -364,6 +367,19 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 
         <main className="px-4 py-6 md:px-6 md:py-8">{children}</main>
       </div>
+
+      {/* Telefono: le quattro sezioni più usate a portata di pollice, "Altro"
+          apre il menu laterale completo. */}
+      <BarraApp
+        crea={{ to: '/genera', label: 'Crea' }}
+        voci={[
+          { label: 'Panoramica', icon: LayoutDashboard, to: '/dashboard', end: true },
+          { label: 'I miei QR', icon: QrCode, to: '/dashboard/qr-code' },
+          { label: 'Statistiche', icon: TrendingUp, to: '/dashboard/analytics' },
+          { label: 'Altro', icon: MoreHorizontal, onSelect: () => setOpen(true) },
+        ]}
+      />
+      <InstallaApp />
     </div>
   );
 }
