@@ -34,9 +34,7 @@ const COLUMNS = [
     links: [
       { label: 'Chi siamo', to: '/chi-siamo' },
       { label: 'Portfolio', to: '/portfolio' },
-      { label: 'Lavora con noi', to: '/chi-siamo' },
       { label: 'Contatti', to: '/contatti' },
-      { label: 'Press Kit', to: '/chi-siamo' },
     ],
   },
   {
