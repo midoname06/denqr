@@ -10,7 +10,7 @@ import {
   Palette,
   Play,
   Plus,
-  X,
+  Minus,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { TipoCard } from '@/components/site/TipoCard';
@@ -106,18 +106,19 @@ export function QrTypeMenu() {
                 aria-controls={pannelloId}
                 className={cn(voce, 'w-full', aperto && 'bg-canvas')}
               >
-                {aperto ? (
-                  <span
-                    className="flex size-[44px] items-center justify-center rounded-pill bg-navy-900/8"
-                    aria-hidden
-                  >
-                    <X size={20} strokeWidth={2.2} className="text-ink" />
-                  </span>
-                ) : (
-                  <IconaTipo slug="altro" fallback={Plus} color="#0E0F0C" />
-                )}
+                {/* Tondo piatto, non 3D: "+" apre gli altri tipi, "−" li richiude.
+                    Stessa misura (56px) delle icone dei tipi accanto. */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    'flex size-14 items-center justify-center rounded-pill transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/voce:-translate-y-0.5',
+                    aperto ? 'bg-ink text-yellow-500' : 'bg-yellow-500 text-ink',
+                  )}
+                >
+                  {aperto ? <Minus size={24} strokeWidth={2.6} /> : <Plus size={24} strokeWidth={2.6} />}
+                </span>
                 <span className="text-label leading-tight font-semibold text-ink">
-                  {aperto ? 'Chiudi' : 'E molto altro'}
+                  {aperto ? 'Mostra meno' : 'E molto altro'}
                 </span>
               </button>
             </li>
