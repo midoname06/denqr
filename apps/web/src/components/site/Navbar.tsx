@@ -198,7 +198,7 @@ export function Navbar() {
       crea={{ to: '/genera', label: 'Crea' }}
       voci={[
         { label: 'Home', icon: House, to: '/', end: true },
-        { label: 'DenQr Page', icon: Smartphone, to: '/denqr-page' },
+        { label: 'Pagina', icon: Smartphone, to: '/denqr-page' },
         { label: 'Prezzi', icon: Tag, to: '/prezzi', anche: ['/checkout'] },
         loggato
           ? { label: 'Account', icon: CircleUserRound, to: '/dashboard' }

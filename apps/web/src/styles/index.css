@@ -90,21 +90,22 @@
   --text-lead: 1.1875rem; /* 19px — sottotitolo hero */
   --text-lead--line-height: 1.6;
 
-  /* Scala dei testi piccoli, unica per tutto il sito (7 ott 2026). Al posto
-     delle 15 misure sparse (9.5px … 16px) ce ne sono quattro. Il peso resta
-     sull'elemento: le etichette e i badge sono già 600, il testo 400.
-       caption  10px · 400 · 1.5   didascalie, note minuscole
-       label    12px · 600         etichette, badge, chip
-       body     14px · 400 · 1.54  testo normale
-       body-lg  16px · 400         testo un po' più importante */
-  --text-caption: 0.625rem;
-  --text-caption--line-height: 1.5;
-  --text-label: 0.75rem;
+  /* Scala dei testi piccoli, unica per tutto il sito. 15 ott 2026: un
+     gradino più grande su richiesta (“il testo è molto piccolo”), sulla
+     scala Inter 10–18px del riferimento fornito; titoli e display invariati.
+       caption  12px · +0.25px · 1.45  didascalie, note (era 10px)
+       label    13px · 1.4             etichette, badge, chip (era 12px)
+       body     16px · 1.6             testo normale (era 14px)
+       body-lg  18px · 1.55            testo un po' più importante (era 16px) */
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.45;
+  --text-caption--letter-spacing: 0.25px;
+  --text-label: 0.8125rem;
   --text-label--line-height: 1.4;
-  --text-body: 0.875rem;
-  --text-body--line-height: 1.54;
-  --text-body-lg: 1rem;
-  --text-body-lg--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.55;
 
   /* ---------- Raggi ---------- */
   --radius-input: 12px;
@@ -137,6 +138,9 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Inter: cifre più aperte (ss01) e "a" a un piano (cv11). Archivo dei
+       titoli non ha queste varianti e resta com'è. */
+    font-feature-settings: 'ss01' on, 'cv11' on;
   }
 
   /* Titoli normali in Inter (come Wise: il carattere display solo nei momenti
