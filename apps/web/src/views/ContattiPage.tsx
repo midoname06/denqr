@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {
   ArrowRight,
   BookOpen,
-  Clock,
   Headphones,
   Lightbulb,
   Mail,
@@ -81,13 +80,6 @@ const CANALI = [
     value: 'Guide, casi d’uso e FAQ',
     note: 'Trova subito una risposta',
     href: '/risorse',
-  },
-  {
-    icon: Clock,
-    color: TILE,
-    label: 'Orari del supporto',
-    value: 'Lun - Ven: 10:00 - 18:00',
-    note: 'Sab - Dom: chiuso',
   },
 ];
 
