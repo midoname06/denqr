@@ -895,13 +895,16 @@ export const HOME_WHY = [
 export const HOME_TESTIMONIALS: { quote: string; name: string; role: string; rating: number }[] =
   [];
 
+/* Risposte verificate sul prodotto (piani in packages/db/src/plans.ts,
+   formati in components/qr/DownloadDialog.tsx): se cambia un limite, va
+   cambiato anche qui. */
 export const HOME_FAQ = [
-  { question: 'Cos’è un QR Code dinamico?', answer: 'È un QR Code il cui contenuto può essere modificato in qualsiasi momento senza dover rigenerare o ristampare il codice.' },
-  { question: 'I QR Code sono tracciabili?', answer: 'I QR Code dinamici registrano scansioni, posizione approssimativa, dispositivo e orario. I QR statici non sono tracciabili.' },
-  { question: 'Posso modificare il contenuto dopo aver generato il QR Code?', answer: 'Sì, con i QR Code dinamici puoi cambiare la destinazione quando vuoi dalla tua dashboard.' },
-  { question: 'I QR Code scadono?', answer: 'I QR Code statici non scadono mai. Quelli dinamici restano attivi finché il piano è attivo.' },
-  { question: 'È necessario creare un account per usare il servizio?', answer: 'No, puoi generare QR Code statici senza registrarti. L’account serve per salvarli e tracciarli.' },
-  { question: 'Quali formati di file sono disponibili?', answer: 'Puoi scaricare i tuoi QR Code in PNG, SVG, PDF ed EPS.' },
+  { question: 'Che differenza c’è tra QR statico e dinamico?', answer: 'Lo statico ha il contenuto scritto dentro il codice: funziona per sempre, ma non si può più cambiare. Il dinamico punta a un indirizzo DenQr: la destinazione la cambi tu dalla dashboard e in più conta le scansioni.' },
+  { question: 'Posso cambiare il link dopo aver stampato il QR?', answer: 'Sì, se il QR è dinamico: cambi la destinazione dalla dashboard e il codice già stampato porta subito al nuovo indirizzo. Niente ristampa.' },
+  { question: 'Vedo quante persone scansionano il mio QR?', answer: 'Sì, per i QR dinamici: scansioni giorno per giorno, dispositivo e paese. Non raccogliamo nomi né contatti di chi scansiona.' },
+  { question: 'I QR Code scadono?', answer: 'Gli statici mai: funzionano anche senza DenQr. I dinamici restano attivi finché c’è il tuo account; sul piano Free ognuno arriva fino a 500 scansioni, sui piani a pagamento senza limite.' },
+  { question: 'Serve un account?', answer: 'No per i QR statici: li crei e li scarichi subito. L’account, gratuito, serve per salvarli, creare QR dinamici e vedere le statistiche.' },
+  { question: 'In che formati posso scaricarli?', answer: 'PNG e SVG su tutti i piani. Con Starter si aggiunge il PDF pronto da stampare, con Pro anche l’EPS per tipografie e Illustrator.' },
 ];
 
 export const CONTACT_CHANNELS: ContentItem[] = [
