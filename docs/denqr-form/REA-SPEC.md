@@ -128,3 +128,17 @@ Dal video scaricato dall'utente (fotogrammi ogni 4 s, 0:55–5:35) [O]:
 - "Manage Forms": totali risposte e scansioni, tabella con Edit Form / Submissions,
   data, risposte, QR, scansioni; risposte in tabella con dettaglio laterale.
 Ricostruito in DenQr con stile e testi propri [S].
+
+## 9. Editor a due colonne, archivio, cartelle, modelli (16 ott 2026)
+
+Osservato dal vivo nell'account TIGER FORM (editor di oggi, diverso dal video) [O]:
+due colonne (pannello a schede Common Fields / Customization / AI + anteprima
+con selettore computer/telefono; Generate QR Code e Create Form in fondo al
+pannello); Manage Forms con filtro cartelle, schede Current/Archived, ricerca,
+colonne ordinabili, casella di selezione per riga.
+Fatto in DenQr [S]: editor a due colonne (le impostazioni del campo selezionato
+si aprono nel pannello a sinistra), Correnti/Archiviati (archiviare = stato
+`archived`, come il cestino: niente risposte, nulla cancellato, ripristinabile),
+cartelle (filtro, creazione, "sposta in cartella"), selezione multipla con
+azioni in blocco, 6 modelli pronti in `apps/web/src/lib/modelliModulo.ts`
+(galleria `/dashboard/moduli/modelli`, `?modello=<id>` apre l'editor già compilato).

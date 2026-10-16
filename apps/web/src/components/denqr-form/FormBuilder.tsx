@@ -12,6 +12,7 @@ import {
   CircleDot,
   Clock,
   Copy,
+  ArrowLeft,
   Download,
   Eye,
   GripVertical,
@@ -22,12 +23,10 @@ import {
   ListChecks,
   MapPin,
   Monitor,
-  Palette,
   Phone,
   Plus,
   QrCode,
   Save,
-  Send,
   Smartphone,
   Star,
   Trash2,
@@ -138,10 +137,13 @@ export function FormBuilder({
   qrId,
   datiSalvati,
   qrSalvato,
+  daModello,
 }: {
   qrId?: string;
   datiSalvati?: Partial<DenqrFormData>;
   qrSalvato?: GeneratedQr;
+  /** Il modulo parte da un modello pronto: non si riprende la bozza salvata. */
+  daModello?: boolean;
 }) {
   const { me } = useSession({ redirect: false });
   const pianoConModulo = (me?.entitlements?.features as { denqr_form?: boolean } | undefined)?.denqr_form === true;
@@ -153,10 +155,10 @@ export function FormBuilder({
     fields: datiSalvati?.fields?.length ? datiSalvati.fields : MODULO_INIZIALE.fields,
   }));
   const [scelto, setScelto] = useState<string | null>(null);
-  const [aperti, setAperti] = useState<Set<string>>(new Set(['contatto', 'risposte', 'scelte']));
+  const [scheda, setScheda] = useState<'campi' | 'aspetto' | 'invio'>('campi');
+  const [vistaTela, setVistaTela] = useState<'desktop' | 'mobile'>('desktop');
   const [anteprima, setAnteprima] = useState<'mobile' | 'desktop' | null>(null);
   const [mostraQr, setMostraQr] = useState(false);
-  const [aggiungiMobile, setAggiungiMobile] = useState(false);
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
   const [stato, setStato] = useState<'idle' | 'loading' | 'ok' | 'bozza'>('idle');
   const [errore, setErrore] = useState<string | null>(null);
@@ -168,10 +170,10 @@ export function FormBuilder({
 
   /* Bozza nel browser: solo per i moduli nuovi, mai sopra uno già pubblicato. */
   useEffect(() => {
-    if (modifica) return;
+    if (modifica || daModello) return;
     const b = leggiBozza();
     if (b?.fields?.length) setDati((d) => ({ ...d, ...b }));
-  }, [modifica]);
+  }, [modifica, daModello]);
 
   const set = <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => {
     setDati((d) => ({ ...d, [k]: v }));
@@ -185,7 +187,6 @@ export function FormBuilder({
     const c = campoNuovo(kind);
     set('fields', [...dati.fields, c]);
     setScelto(c.id);
-    setAggiungiMobile(false);
     requestAnimationFrame(() => document.getElementById(`campo-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   };
   const duplica = (id: string) => {
@@ -295,20 +296,10 @@ export function FormBuilder({
     }
   };
 
-  const toggleSezione = (id: string) =>
-    setAperti((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-
   const accento = dati.accent || '#163300';
 
   /* ---------------------------------------------------------- vista -- */
-  const tavolozza = (
-    <Componenti aperti={aperti} onToggle={toggleSezione} onAggiungi={aggiungi} dati={dati} set={set} />
-  );
+  const tipoTela = vistaTela === 'mobile' ? 'max-w-[400px]' : 'max-w-[760px]';
 
   return (
     <>
@@ -323,116 +314,149 @@ export function FormBuilder({
         </Alert>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_300px]">
-        {/* ------------------------------------------------ componenti -- */}
-        <aside className="hidden lg:block">
-          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface p-3">{tavolozza}</div>
-        </aside>
-
-        {/* --------------------------------------------------- modulo -- */}
-        <div className="min-w-0">
-          <div className="mx-auto max-w-[680px] overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_60px_-32px_rgba(14,15,12,0.35)] ring-1 ring-line">
-            <Testa dati={dati} set={set} titoloRef={titoloRef} />
-            <ol className="space-y-1 p-4 sm:p-6" onClick={(e) => e.target === e.currentTarget && setScelto(null)}>
-              {dati.fields.map((f) => (
-                <li
-                  key={f.id}
-                  id={`campo-${f.id}`}
-                  className="scroll-mt-28"
-                  onDragOver={(e) => {
-                    if (!trascinato) return;
-                    e.preventDefault();
-                    setSopra(f.id);
-                  }}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    if (trascinato) sposta(trascinato, f.id);
-                    setTrascinato(null);
-                    setSopra(null);
-                  }}
-                >
-                  <CampoTela
-                    campo={f}
-                    accento={accento}
-                    scelto={scelto === f.id}
-                    sopra={sopra === f.id && trascinato !== f.id}
-                    onScegli={() => setScelto(f.id)}
-                    onDuplica={() => duplica(f.id)}
-                    onElimina={() => elimina(f.id)}
-                    onTrascina={(on) => {
-                      setTrascinato(on ? f.id : null);
-                      if (!on) setSopra(null);
-                    }}
-                  />
-                  {/* Su telefono e tablet le impostazioni stanno sotto il campo. */}
-                  {scelto === f.id && (
-                    <div className="mt-2 mb-3 xl:hidden">
-                      <Impostazioni campo={f} onChange={(p) => setCampo(f.id, p)} onChiudi={() => setScelto(null)} />
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
-            <div className="px-4 pb-6 sm:px-6">
-              <button
-                type="button"
-                onClick={() => setAggiungiMobile(true)}
-                className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-input border-2 border-dashed border-line-strong text-body font-semibold text-ink hover:border-ink-deep hover:bg-yellow-100 lg:hidden"
-              >
-                <Plus size={18} strokeWidth={2.5} aria-hidden /> Aggiungi un campo
-              </button>
-              <div className="flex h-13 w-full items-center justify-center rounded-pill text-body-lg font-semibold" style={{ backgroundColor: accento, color: chiaro(accento) ? '#0E0F0C' : '#FFFFFF' }}>
-                {dati.submitLabel?.trim() || 'Invia'}
+      {/* Due colonne, come l'editor di oggi: pannello a sinistra, modulo a destra. */}
+      <div className="grid gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
+        {/* ------------------------------------------------ pannello -- */}
+        <aside className="order-2 lg:order-1">
+          <div className="flex flex-col overflow-hidden rounded-card border border-line bg-surface lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
+            {campoScelto ? (
+              <div className="hidden min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 lg:block">
+                <button type="button" onClick={() => setScelto(null)} className="mb-3 inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-body font-semibold text-ink-deep hover:bg-yellow-100">
+                  <ArrowLeft size={15} aria-hidden /> Tutti i campi
+                </button>
+                <Impostazioni campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} onChiudi={() => setScelto(null)} />
+              </div>
+            ) : null}
+            <div className={cn('flex min-h-0 flex-1 flex-col', campoScelto && 'lg:hidden')}>
+              <div role="tablist" aria-label="Pannello del modulo" className="m-3 grid grid-cols-3 gap-1 rounded-pill bg-canvas-soft p-1">
+                {(
+                  [
+                    ['campi', 'Campi'],
+                    ['aspetto', 'Aspetto'],
+                    ['invio', 'Dopo l’invio'],
+                  ] as const
+                ).map(([id, nome]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={scheda === id}
+                    onClick={() => setScheda(id)}
+                    className={cn('min-h-10 rounded-pill px-2 text-body font-semibold transition-colors', scheda === id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}
+                  >
+                    {nome}
+                  </button>
+                ))}
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+                {scheda === 'campi' && <Campi onAggiungi={aggiungi} />}
+                {scheda === 'aspetto' && <Aspetto dati={dati} set={set} />}
+                {scheda === 'invio' && <DopoInvio dati={dati} set={set} />}
               </div>
             </div>
-          </div>
-          <p className="mt-3 text-center text-label text-ink-muted">Clicca un campo per modificarlo · trascina la maniglia per spostarlo</p>
-        </div>
 
-        {/* ------------------------------------------------- azioni -- */}
-        <aside className="lg:col-span-2 xl:col-span-1">
-          <div className="space-y-3 xl:sticky xl:top-24">
-            <div className="grid gap-2 rounded-card border border-line bg-surface p-3 sm:grid-cols-3 xl:grid-cols-1">
+            <div className="grid gap-2 border-t border-line bg-surface p-3">
               <Button variant="primary" size="md" iconLeft={<QrCode size={16} />} loading={stato === 'loading'} onClick={() => void generaQr()}>
                 {pubblicato ? 'Salva e vedi il QR' : 'Genera QR Code'}
               </Button>
-              <Button variant="outline" size="md" iconLeft={stato === 'ok' || stato === 'bozza' ? <Check size={16} /> : <Save size={16} />} onClick={() => void salvaPerDopo()}>
-                {stato === 'bozza' ? 'Bozza salvata' : stato === 'ok' && pubblicato ? 'Salvato' : pubblicato ? 'Salva modifiche' : 'Salva per dopo'}
-              </Button>
-              <Button variant="outline" size="md" iconLeft={<Eye size={16} />} onClick={() => setAnteprima('mobile')}>
-                Anteprima
-              </Button>
-            </div>
-            {pubblicato && (
-              <a
-                href={pubblicato.shortUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-card border border-line bg-surface px-4 py-3 text-body font-semibold text-ink-deep hover:bg-yellow-100"
-              >
-                <Link2 size={16} aria-hidden /> <span className="min-w-0 truncate">{pubblicato.shortUrl.replace(/^https?:\/\//, '')}</span>
-              </a>
-            )}
-            <div className="hidden xl:block">
-              {campoScelto ? (
-                <Impostazioni campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} onChiudi={() => setScelto(null)} />
-              ) : (
-                <div className="rounded-card border border-dashed border-line-strong p-5 text-center">
-                  <p className="text-body font-semibold text-ink">Nessun campo selezionato</p>
-                  <p className="mt-1 text-label text-ink-muted">Clicca un campo nel modulo per cambiarne domanda, opzioni e obbligatorietà.</p>
-                </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="md" iconLeft={stato === 'ok' || stato === 'bozza' ? <Check size={16} /> : <Save size={16} />} onClick={() => void salvaPerDopo()}>
+                  {stato === 'bozza' ? 'Bozza salvata' : stato === 'ok' && pubblicato ? 'Salvato' : pubblicato ? 'Salva' : 'Salva per dopo'}
+                </Button>
+                <Button variant="outline" size="md" iconLeft={<Eye size={16} />} onClick={() => setAnteprima(vistaTela)}>
+                  Anteprima
+                </Button>
+              </div>
+              {pubblicato && (
+                <a href={pubblicato.shortUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-input px-3 py-2 text-label font-semibold text-ink-deep hover:bg-yellow-100">
+                  <Link2 size={14} aria-hidden /> <span className="min-w-0 truncate">{pubblicato.shortUrl.replace(/^https?:\/\//, '')}</span>
+                </a>
               )}
             </div>
           </div>
         </aside>
+
+        {/* --------------------------------------------------- modulo -- */}
+        <div className="order-1 min-w-0 lg:order-2">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-body text-ink-muted">Clicca un campo per modificarlo · trascina la maniglia per spostarlo</p>
+            <div role="radiogroup" aria-label="Vista" className="hidden shrink-0 rounded-pill border border-line bg-surface p-1 sm:inline-flex">
+              {(
+                [
+                  ['desktop', Monitor, 'Computer'],
+                  ['mobile', Smartphone, 'Telefono'],
+                ] as const
+              ).map(([v, Icona, nome]) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={vistaTela === v}
+                  aria-label={nome}
+                  title={nome}
+                  onClick={() => setVistaTela(v)}
+                  className={cn('flex size-9 items-center justify-center rounded-pill transition-colors', vistaTela === v ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}
+                >
+                  <Icona size={16} aria-hidden />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-[28px] p-3 sm:p-6" style={{ backgroundColor: dati.bgColor || '#E8EBE6' }}>
+            <div className={cn('mx-auto overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_60px_-32px_rgba(14,15,12,0.35)] ring-1 ring-line transition-[max-width] duration-300', tipoTela)}>
+              <Testa dati={dati} set={set} titoloRef={titoloRef} />
+              <ol className="space-y-1 p-4 sm:p-6" onClick={(e) => e.target === e.currentTarget && setScelto(null)}>
+                {dati.fields.map((f) => (
+                  <li
+                    key={f.id}
+                    id={`campo-${f.id}`}
+                    className="scroll-mt-28"
+                    onDragOver={(e) => {
+                      if (!trascinato) return;
+                      e.preventDefault();
+                      setSopra(f.id);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (trascinato) sposta(trascinato, f.id);
+                      setTrascinato(null);
+                      setSopra(null);
+                    }}
+                  >
+                    <CampoTela
+                      campo={f}
+                      accento={accento}
+                      scelto={scelto === f.id}
+                      sopra={sopra === f.id && trascinato !== f.id}
+                      onScegli={() => setScelto(f.id)}
+                      onDuplica={() => duplica(f.id)}
+                      onElimina={() => elimina(f.id)}
+                      onTrascina={(on) => {
+                        setTrascinato(on ? f.id : null);
+                        if (!on) setSopra(null);
+                      }}
+                    />
+                    {/* Su telefono e tablet le impostazioni stanno sotto il campo. */}
+                    {scelto === f.id && (
+                      <div className="mt-2 mb-3 lg:hidden">
+                        <Impostazioni campo={f} onChange={(p) => setCampo(f.id, p)} onChiudi={() => setScelto(null)} />
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <div className="px-4 pb-6 sm:px-6">
+                <div className="flex h-13 w-full items-center justify-center rounded-pill text-body-lg font-semibold" style={{ backgroundColor: accento, color: chiaro(accento) ? '#0E0F0C' : '#FFFFFF' }}>
+                  {dati.submitLabel?.trim() || 'Invia'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Componenti su telefono */}
-      <Modal open={aggiungiMobile} onClose={() => setAggiungiMobile(false)} title="Componenti del modulo" size="md">
-        {tavolozza}
-      </Modal>
-
-      {/* Anteprima a tutto schermo */}
+      {/* Anteprima vera a tutto schermo */}
       <Modal open={anteprima !== null} onClose={() => setAnteprima(null)} title="Anteprima del modulo" size="lg">
         <div className="mb-4 flex justify-center">
           <div role="radiogroup" aria-label="Vista" className="inline-flex rounded-pill border border-line bg-surface p-1">
@@ -460,13 +484,7 @@ export function FormBuilder({
       </Modal>
 
       {pubblicato && (
-        <QrDelModulo
-          aperto={mostraQr}
-          onChiudi={() => setMostraQr(false)}
-          qr={pubblicato}
-          design={design}
-          onDesign={(p) => setDesign((d) => ({ ...d, ...p }))}
-        />
+        <QrDelModulo aperto={mostraQr} onChiudi={() => setMostraQr(false)} qr={pubblicato} design={design} onDesign={(p) => setDesign((d) => ({ ...d, ...p }))} />
       )}
 
       <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />
@@ -486,34 +504,17 @@ function chiaro(hex: string): boolean {
   return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]! > 0.45;
 }
 
-/* ---------------------------------------------------- colonna sinistra -- */
+/* ---------------------------------------------------- pannello sinistro -- */
 
-function Componenti({
-  aperti,
-  onToggle,
-  onAggiungi,
-  dati,
-  set,
-}: {
-  aperti: Set<string>;
-  onToggle: (id: string) => void;
-  onAggiungi: (k: FormFieldKind) => void;
-  dati: DenqrFormData;
-  set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void;
-}) {
+/** Scheda "Campi": i componenti in gruppi; un clic aggiunge il campo in fondo al modulo. */
+function Campi({ onAggiungi }: { onAggiungi: (k: FormFieldKind) => void }) {
   return (
-    <div>
-      <div className="flex items-start gap-2.5 rounded-input bg-canvas-soft p-3">
-        <Plus size={16} className="mt-0.5 shrink-0 text-ink-deep" aria-hidden />
-        <div>
-          <p className="text-body font-semibold text-ink">Componenti del modulo</p>
-          <p className="text-label text-ink-muted">Un clic aggiunge il campo in fondo al modulo.</p>
-        </div>
-      </div>
-
+    <div className="space-y-5">
+      <p className="text-label text-ink-muted">Un clic aggiunge il campo in fondo al modulo.</p>
       {GRUPPI.map((g) => (
-        <Sezione key={g.id} id={g.id} titolo={g.titolo} aperta={aperti.has(g.id)} onToggle={onToggle}>
-          <div className="grid grid-cols-2 gap-1.5">
+        <section key={g.id}>
+          <h3 className="mb-2 text-body font-semibold text-ink">{g.titolo}</h3>
+          <div className="grid grid-cols-2 gap-2">
             {g.tipi.map((k) => {
               const Icona = ICONA[k];
               return (
@@ -521,47 +522,27 @@ function Componenti({
                   key={k}
                   type="button"
                   onClick={() => onAggiungi(k)}
-                  className="group flex min-h-11 items-center gap-2 rounded-input bg-canvas-soft px-2.5 text-left text-label font-semibold text-ink transition-colors hover:bg-yellow-100 hover:text-ink-deep"
+                  className="group flex min-h-12 items-center gap-2.5 rounded-input bg-canvas-soft px-3 text-left text-body font-semibold text-ink transition-colors hover:bg-yellow-100 hover:text-ink-deep"
                 >
-                  <Icona size={15} strokeWidth={2.2} className="shrink-0 text-ink-muted group-hover:text-ink-deep" aria-hidden />
+                  <Icona size={17} strokeWidth={2.2} className="shrink-0 text-ink-muted group-hover:text-ink-deep" aria-hidden />
                   <span className="min-w-0 leading-tight">{FORM_FIELD_INFO[k].nome}</span>
                 </button>
               );
             })}
           </div>
-        </Sezione>
+        </section>
       ))}
-
-      <Sezione id="aspetto" titolo="Aspetto" aperta={aperti.has('aspetto')} onToggle={onToggle} icona={Palette}>
-        <Aspetto dati={dati} set={set} />
-      </Sezione>
-
-      <Sezione id="invio" titolo="Dopo l’invio" aperta={aperti.has('invio')} onToggle={onToggle} icona={Send}>
-        <div className="space-y-3">
-          <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
-          <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />
-          <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder="Abbiamo ricevuto le tue risposte." rows={3} maxLength={500} />
-        </div>
-      </Sezione>
     </div>
   );
 }
 
-function Sezione({ id, titolo, aperta, onToggle, icona: Icona, children }: { id: string; titolo: string; aperta: boolean; onToggle: (id: string) => void; icona?: LucideIcon; children: ReactNode }) {
+function DopoInvio({ dati, set }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void }) {
   return (
-    <section className="mt-2">
-      <button
-        type="button"
-        aria-expanded={aperta}
-        onClick={() => onToggle(id)}
-        className={cn('flex min-h-10 w-full items-center gap-2 rounded-input px-3 text-left text-body font-semibold transition-colors', aperta ? 'bg-yellow-100 text-ink-deep' : 'text-ink hover:bg-canvas-soft')}
-      >
-        {Icona && <Icona size={15} aria-hidden />}
-        <span className="flex-1">{titolo}</span>
-        <ChevronDown size={16} aria-hidden className={cn('transition-transform', aperta && 'rotate-180')} />
-      </button>
-      {aperta && <div className="px-1 pt-2 pb-1">{children}</div>}
-    </section>
+    <div className="space-y-3.5">
+      <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
+      <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />
+      <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder="Abbiamo ricevuto le tue risposte." rows={4} maxLength={500} />
+    </div>
   );
 }
 

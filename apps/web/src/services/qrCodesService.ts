@@ -267,3 +267,8 @@ export async function riepilogoModuli(): Promise<RiepilogoModulo[]> {
   const r = await api<{ moduli: RiepilogoModulo[] }>('/api/v1/qr/forms/summary');
   return r.moduli;
 }
+
+/** Sposta un QR in una cartella (`null` = fuori da ogni cartella). */
+export async function spostaQrInCartella(id: string, folderId: string | null): Promise<void> {
+  await api(`/api/v1/qr/${id}`, { method: 'PATCH', body: { folderId } });
+}

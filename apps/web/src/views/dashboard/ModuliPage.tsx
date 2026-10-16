@@ -1,20 +1,24 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ClipboardList, ExternalLink, Inbox, Pencil, Plus, Search } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, ChevronDown, ClipboardList, ExternalLink, FolderOpen, FolderPlus, Inbox, LayoutTemplate, Pencil, Plus, Search } from 'lucide-react';
 import type { DenqrFormData } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Field';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { FormBuilder } from '@/components/denqr-form/FormBuilder';
 import { RisposteModulo } from '@/components/denqr-form/RisposteModulo';
 import { useSession } from '@/hooks/useSession';
-import { getQrCode, listQrCodes, riepilogoModuli, type RiepilogoModulo } from '@/services/qrCodesService';
+import { archiveQrCode, getQrCode, listQrCodes, restoreQrCode, riepilogoModuli, spostaQrInCartella, type RiepilogoModulo } from '@/services/qrCodesService';
+import { createFolder, listFolders, type ApiFolder } from '@/services/foldersService';
+import { MODELLI_MODULO, modelloModulo, type ModelloModulo } from '@/lib/modelliModulo';
 import { friendlyError } from '@/lib/api';
 import { buildQrPreview } from '@/lib/qrPreview';
 import type { GeneratedQr } from '@/services/qrService';
@@ -23,33 +27,97 @@ import { formatDate, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
 
 /**
- * I DenQr Form dell'organizzazione, in tabella come "Gestisci moduli" del
- * video: totali in alto (risposte e scansioni), poi una riga per modulo con
- * Modifica / Risposte, data, numero di risposte, QR e scansioni.
+ * I DenQr Form dell'organizzazione, in tabella come "Gestisci moduli" di
+ * TIGER FORM: totali in alto, schede Correnti / Archiviati, filtro per
+ * cartella, ricerca e selezione di più righe con azioni in blocco (sposta in
+ * cartella, archivia, ripristina). Archiviare un modulo smette di accettare
+ * risposte ma non cancella nulla: le risposte restano e il modulo si ripristina.
  */
 export function ModuliListaPage() {
   const { me } = useSession({ redirect: false });
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
   const [conti, setConti] = useState<Map<string, RiepilogoModulo>>(new Map());
+  const [cartelle, setCartelle] = useState<ApiFolder[]>([]);
+  const [stato, setStato] = useState<'correnti' | 'archiviati'>('correnti');
+  const [cartella, setCartella] = useState<string>('all');
   const [cerca, setCerca] = useState('');
+  const [scelti, setScelti] = useState<Set<string>>(new Set());
+  const [conferma, setConferma] = useState<'archivia' | null>(null);
+  const [occupato, setOccupato] = useState(false);
+  const [nuovaCartella, setNuovaCartella] = useState(false);
+  const [nomeCartella, setNomeCartella] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [avviso, setAvviso] = useState<string | null>(null);
   const pianoConModulo = (me?.entitlements?.features as { denqr_form?: boolean } | undefined)?.denqr_form === true;
 
-  useEffect(() => {
-    listQrCodes({ typeId: 'denqrform', status: 'all' })
-      .then(setRows)
+  const carica = useCallback(() => {
+    setRows(null);
+    listQrCodes({ typeId: 'denqrform', status: stato === 'archiviati' ? 'archived' : 'all', folderId: cartella })
+      .then((r) => {
+        setRows(r);
+        setScelti(new Set());
+      })
       .catch((err) => setError(friendlyError(err, 'Impossibile caricare i moduli.')));
+  }, [stato, cartella]);
+
+  useEffect(() => carica(), [carica]);
+  useEffect(() => {
     riepilogoModuli()
       .then((l) => setConti(new Map(l.map((x) => [x.qrId, x]))))
       .catch(() => undefined);
+    listFolders().then(setCartelle).catch(() => undefined);
   }, []);
 
+  const nomeCartellaDi = (id: string | null) => cartelle.find((c) => c.id === id)?.name ?? null;
   const visibili = (rows ?? []).filter((r) => {
     const t = ((r.payload as Partial<DenqrFormData>)?.title || r.name).toLowerCase();
     return t.includes(cerca.trim().toLowerCase());
   });
   const totRisposte = [...conti.values()].reduce((a, x) => a + x.totale, 0);
   const totScansioni = (rows ?? []).reduce((a, r) => a + (r.scans ?? 0), 0);
+  const tuttiScelti = visibili.length > 0 && visibili.every((r) => scelti.has(r.id));
+
+  const scegli = (id: string) =>
+    setScelti((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const scegliTutti = () => setScelti(tuttiScelti ? new Set() : new Set(visibili.map((r) => r.id)));
+
+  /* Azione su più moduli: se qualcuno fallisce si dice quanti, senza fermare gli altri. */
+  const sulleScelte = async (azione: (id: string) => Promise<unknown>, ok: string) => {
+    setOccupato(true);
+    setError(null);
+    setAvviso(null);
+    const ids = [...scelti];
+    const esiti = await Promise.allSettled(ids.map((id) => azione(id)));
+    const falliti = esiti.filter((e) => e.status === 'rejected').length;
+    if (falliti) setError(`${falliti} su ${ids.length} non sono riusciti. Riprova tra poco.`);
+    else setAvviso(ok);
+    setOccupato(false);
+    setConferma(null);
+    carica();
+    listFolders().then(setCartelle).catch(() => undefined);
+  };
+
+  const creaCartella = async () => {
+    const nome = nomeCartella.trim();
+    if (!nome) return;
+    setOccupato(true);
+    try {
+      const f = await createFolder({ name: nome });
+      setCartelle((l) => [...l, f]);
+      setNomeCartella('');
+      setNuovaCartella(false);
+      setCartella(f.id);
+    } catch (e) {
+      setError(friendlyError(e, 'Impossibile creare la cartella.'));
+    } finally {
+      setOccupato(false);
+    }
+  };
 
   return (
     <>
@@ -65,6 +133,7 @@ export function ModuliListaPage() {
       />
 
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
+      {avviso && <Alert tone="success" className="mb-4">{avviso}</Alert>}
       {me && !pianoConModulo && (
         <Alert tone="info" className="mb-4">
           Puoi creare e provare il tuo modulo; per pubblicarlo serve il piano Starter o Pro.{' '}
@@ -77,35 +146,141 @@ export function ModuliListaPage() {
           <ButtonLink to="/dashboard/moduli/nuovo" variant="primary" size="sm" iconLeft={<Plus size={14} />}>
             Crea modulo
           </ButtonLink>
-          <label className="relative ml-auto w-full sm:w-64">
-            <span className="sr-only">Cerca un modulo</span>
-            <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted" aria-hidden />
-            <input
-              value={cerca}
-              onChange={(e) => setCerca(e.target.value)}
-              placeholder="Cerca"
-              className="h-10 w-full rounded-pill border border-line-strong bg-surface pr-3 pl-9 text-body text-ink focus:border-ink focus:outline-none"
-            />
-          </label>
+          <ButtonLink to="/dashboard/moduli/modelli" variant="outline" size="sm" iconLeft={<LayoutTemplate size={14} />}>
+            Scegli un modello
+          </ButtonLink>
+
+          <div className="ml-auto flex w-full flex-wrap items-center gap-2 lg:w-auto">
+            <label className="relative">
+              <span className="sr-only">Cartella</span>
+              <FolderOpen size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted" aria-hidden />
+              <select
+                value={cartella}
+                onChange={(e) => setCartella(e.target.value)}
+                className="h-10 appearance-none rounded-pill border border-line-strong bg-surface pr-8 pl-9 text-body font-semibold text-ink focus:border-ink focus:outline-none"
+              >
+                <option value="all">Tutte le cartelle</option>
+                {cartelle.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <ChevronDown size={14} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted" aria-hidden />
+            </label>
+            <button
+              type="button"
+              onClick={() => setNuovaCartella(true)}
+              aria-label="Nuova cartella"
+              title="Nuova cartella"
+              className="flex size-10 items-center justify-center rounded-pill border border-line-strong text-ink hover:bg-canvas-soft"
+            >
+              <FolderPlus size={16} />
+            </button>
+            <div role="tablist" aria-label="Stato dei moduli" className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
+              {(
+                [
+                  ['correnti', 'Correnti'],
+                  ['archiviati', 'Archiviati'],
+                ] as const
+              ).map(([v, n]) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="tab"
+                  aria-selected={stato === v}
+                  onClick={() => {
+                    setStato(v);
+                    setAvviso(null);
+                  }}
+                  className={cn('min-h-8 rounded-pill px-3.5 text-body font-semibold transition-colors', stato === v ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <label className="relative w-full sm:w-52">
+              <span className="sr-only">Cerca un modulo</span>
+              <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted" aria-hidden />
+              <input
+                value={cerca}
+                onChange={(e) => setCerca(e.target.value)}
+                placeholder="Cerca"
+                className="h-10 w-full rounded-pill border border-line-strong bg-surface pr-3 pl-9 text-body text-ink focus:border-ink focus:outline-none"
+              />
+            </label>
+          </div>
         </div>
+
+        {/* Barra delle azioni in blocco: compare con almeno una riga scelta. */}
+        {scelti.size > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-yellow-100 px-4 py-3">
+            <p className="mr-1 text-body font-semibold text-ink-deep">
+              {scelti.size} {scelti.size === 1 ? 'selezionato' : 'selezionati'}
+            </p>
+            <label className="relative">
+              <span className="sr-only">Sposta in una cartella</span>
+              <select
+                value=""
+                disabled={occupato}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (!v) return;
+                  const cartellaId = v === '__nessuna' ? null : v;
+                  void sulleScelte((id) => spostaQrInCartella(id, cartellaId), cartellaId ? `Spostati nella cartella “${nomeCartellaDi(cartellaId)}”.` : 'Tolti dalla cartella.');
+                }}
+                className="h-9 appearance-none rounded-pill border border-ink-deep/30 bg-surface pr-8 pl-3.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
+              >
+                <option value="">Sposta in cartella…</option>
+                {cartelle.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+                <option value="__nessuna">Nessuna cartella</option>
+              </select>
+              <ChevronDown size={14} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-muted" aria-hidden />
+            </label>
+            {stato === 'correnti' ? (
+              <Button variant="dark" size="sm" iconLeft={<Archive size={14} />} disabled={occupato} onClick={() => setConferma('archivia')}>
+                Archivia
+              </Button>
+            ) : (
+              <Button variant="dark" size="sm" iconLeft={<ArchiveRestore size={14} />} loading={occupato} onClick={() => void sulleScelte(restoreQrCode, 'Moduli ripristinati: tornano ad accettare risposte.')}>
+                Ripristina
+              </Button>
+            )}
+            <button type="button" onClick={() => setScelti(new Set())} className="ml-auto h-9 rounded-pill px-3 text-body font-semibold text-ink-deep hover:bg-surface">
+              Annulla selezione
+            </button>
+          </div>
+        )}
 
         {!rows ? (
           <div className="space-y-2 p-4">
             <Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" />
           </div>
         ) : rows.length === 0 ? (
-          <EmptyState
-            icon={ClipboardList}
-            title="Nessun modulo ancora"
-            description="Crea un modulo con le tue domande, stampalo come QR e ricevi le risposte qui, pronte da scaricare in CSV."
-            action={<ButtonLink to="/dashboard/moduli/nuovo" variant="primary" iconLeft={<Plus size={14} />}>Crea il tuo modulo</ButtonLink>}
-            className="py-14"
-          />
+          stato === 'archiviati' ? (
+            <EmptyState icon={Archive} title="Nessun modulo archiviato" description="I moduli che archivi compaiono qui: smettono di accettare risposte, ma restano e si ripristinano quando vuoi." className="py-14" />
+          ) : (
+            <EmptyState
+              icon={ClipboardList}
+              title={cartella === 'all' ? 'Nessun modulo ancora' : 'Questa cartella è vuota'}
+              description="Parti da un modello pronto o da un modulo vuoto: stampalo come QR e ricevi le risposte qui, pronte da scaricare in CSV."
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <ButtonLink to="/dashboard/moduli/modelli" variant="primary" iconLeft={<LayoutTemplate size={14} />}>Scegli un modello</ButtonLink>
+                  <ButtonLink to="/dashboard/moduli/nuovo" variant="outline" iconLeft={<Plus size={14} />}>Modulo vuoto</ButtonLink>
+                </div>
+              }
+              className="py-14"
+            />
+          )
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left">
+            <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="border-b border-line text-label text-ink-muted">
+                  <th scope="col" className="w-12 px-4 py-3">
+                    <input type="checkbox" checked={tuttiScelti} onChange={scegliTutti} aria-label="Seleziona tutti" className="size-4.5 cursor-pointer accent-[#163300]" />
+                  </th>
                   <th scope="col" className="px-4 py-3 font-semibold">Modulo</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Azioni</th>
                   <th scope="col" className="px-4 py-3 font-semibold">Creato il</th>
@@ -118,22 +293,37 @@ export function ModuliListaPage() {
                 {visibili.map((r) => {
                   const p = (r.payload ?? {}) as Partial<DenqrFormData>;
                   const c = conti.get(r.id);
+                  const cart = nomeCartellaDi(r.folderId);
                   return (
-                    <tr key={r.id} className="border-b border-line last:border-0 hover:bg-canvas-soft/50">
+                    <tr key={r.id} className={cn('border-b border-line last:border-0 hover:bg-canvas-soft/50', scelti.has(r.id) && 'bg-yellow-100/60')}>
+                      <td className="px-4 py-3">
+                        <input type="checkbox" checked={scelti.has(r.id)} onChange={() => scegli(r.id)} aria-label={`Seleziona ${p.title || r.name}`} className="size-4.5 cursor-pointer accent-[#163300]" />
+                      </td>
                       <td className="px-4 py-3">
                         <p className="max-w-[260px] truncate text-body font-semibold text-ink">{p.title || r.name}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
-                            {r.status === 'active' ? 'Online' : r.status === 'paused' ? 'In pausa' : r.status}
-                          </Badge>
+                          {stato === 'archiviati' ? (
+                            <Badge tone="neutral">Archiviato</Badge>
+                          ) : (
+                            <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
+                              {r.status === 'active' ? 'Online' : r.status === 'paused' ? 'In pausa' : r.status}
+                            </Badge>
+                          )}
+                          {cart && (
+                            <span className="inline-flex items-center gap-1 rounded-pill bg-canvas-soft px-2 py-0.5 text-label font-semibold text-ink-muted">
+                              <FolderOpen size={12} aria-hidden /> {cart}
+                            </span>
+                          )}
                           <span className="text-label text-ink-muted">Modificato il {formatDate(r.updatedAt)}</span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-col gap-1.5">
-                          <ButtonLink to={`/dashboard/moduli/${r.id}`} variant="dark" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={13} />}>
-                            Modifica
-                          </ButtonLink>
+                          {stato === 'correnti' && (
+                            <ButtonLink to={`/dashboard/moduli/${r.id}`} variant="dark" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={13} />}>
+                              Modifica
+                            </ButtonLink>
+                          )}
                           <ButtonLink to={`/dashboard/moduli/${r.id}?scheda=risposte`} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Inbox size={13} />}>
                             Risposte{c?.nonLette ? ` · ${c.nonLette} nuove` : ''}
                           </ButtonLink>
@@ -144,7 +334,7 @@ export function ModuliListaPage() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <QrPreview matrix={buildQrPreview(r)?.matrix} payload={r.id} design={r.design} size={52} showBrackets={false} />
-                          {r.shortUrl && (
+                          {r.shortUrl && stato === 'correnti' && (
                             <a href={r.shortUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1 rounded-pill px-2 text-label font-semibold text-ink-deep hover:bg-yellow-100">
                               <ExternalLink size={13} aria-hidden /> Apri
                             </a>
@@ -161,6 +351,36 @@ export function ModuliListaPage() {
           </div>
         )}
       </Card>
+
+      <Modal
+        open={conferma === 'archivia'}
+        onClose={() => setConferma(null)}
+        title={`Archiviare ${scelti.size} ${scelti.size === 1 ? 'modulo' : 'moduli'}?`}
+        description="Smettono di accettare risposte e chi inquadra il QR non li trova più. Le risposte già arrivate restano, e puoi ripristinarli dalla scheda Archiviati."
+        size="sm"
+      >
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={() => setConferma(null)}>Annulla</Button>
+          <Button variant="dark" loading={occupato} onClick={() => void sulleScelte(archiveQrCode, 'Moduli archiviati. Li trovi nella scheda Archiviati.')}>
+            Archivia
+          </Button>
+        </div>
+      </Modal>
+
+      <Modal open={nuovaCartella} onClose={() => setNuovaCartella(false)} title="Nuova cartella" description="Per tenere in ordine i moduli di un evento, di un cliente o di un progetto." size="sm">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void creaCartella();
+          }}
+        >
+          <Input label="Nome della cartella" value={nomeCartella} onChange={(e) => setNomeCartella(e.target.value)} maxLength={60} autoFocus />
+          <div className="mt-5 flex justify-end gap-2">
+            <Button variant="outline" type="button" onClick={() => setNuovaCartella(false)}>Annulla</Button>
+            <Button variant="primary" type="submit" loading={occupato} disabled={!nomeCartella.trim()}>Crea cartella</Button>
+          </div>
+        </form>
+      </Modal>
     </>
   );
 }
@@ -174,20 +394,97 @@ function Totale({ etichetta, valore }: { etichetta: string; valore: number }) {
   );
 }
 
-/** Nuovo DenQr Form: editor + anteprima, "Pubblica" crea il QR dinamico. */
-export function ModuloNuovoPage() {
+/** Galleria dei modelli pronti: si sceglie un modello e si apre nell'editor, già compilato. */
+export function ModuliModelliPage() {
+  const categorie = ['Tutti', ...new Set(MODELLI_MODULO.map((m) => m.categoria))];
+  const [cat, setCat] = useState('Tutti');
+  const lista = MODELLI_MODULO.filter((m) => cat === 'Tutti' || m.categoria === cat);
   return (
     <>
       <PageHeader
-        title="Nuovo modulo"
-        description="Scrivi le domande, scegli i colori e pubblica: chi inquadra il QR compila il modulo dal telefono."
+        title="Modelli di moduli"
+        description="Parti da un modulo già scritto: lo trovi nell'editor, pronto da cambiare con le tue domande, i tuoi colori e il tuo logo."
         actions={
-          <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-            I miei moduli
-          </ButtonLink>
+          <>
+            <ButtonLink to="/dashboard/moduli/nuovo" variant="outline" size="sm" iconLeft={<Plus size={14} />}>
+              Modulo vuoto
+            </ButtonLink>
+            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
+              I miei moduli
+            </ButtonLink>
+          </>
         }
       />
-      <FormBuilder />
+      <div role="tablist" aria-label="Categorie" className="mb-5 flex flex-wrap gap-2">
+        {categorie.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="tab"
+            aria-selected={cat === c}
+            onClick={() => setCat(c)}
+            className={cn('min-h-10 rounded-pill px-4 text-body font-semibold transition-colors', cat === c ? 'bg-ink text-white' : 'bg-surface text-ink ring-1 ring-line hover:bg-canvas-soft')}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {lista.map((m) => {
+          const domande = m.dati.fields.filter((f) => f.kind !== 'sezione');
+          return (
+            <li key={m.id}>
+              <Card padding="md" className="flex h-full flex-col">
+                <Badge tone="neutral" className="self-start">{m.categoria}</Badge>
+                <h3 className="mt-3 text-body-lg font-semibold text-ink">{m.nome}</h3>
+                <p className="mt-1 text-body text-ink-muted">{m.descrizione}</p>
+                <ul className="mt-4 space-y-1.5 rounded-input bg-canvas-soft p-3">
+                  {domande.slice(0, 4).map((f) => (
+                    <li key={f.id} className="flex items-center gap-2 text-label text-ink">
+                      <span className="size-1.5 shrink-0 rounded-pill bg-ink-deep" aria-hidden />
+                      <span className="truncate">{f.label}</span>
+                    </li>
+                  ))}
+                  {domande.length > 4 && <li className="text-label text-ink-muted">e altre {domande.length - 4}</li>}
+                </ul>
+                <div className="mt-5 flex items-center justify-between gap-3 pt-1">
+                  <span className="text-label text-ink-muted">{domande.length} domande</span>
+                  <ButtonLink to={`/dashboard/moduli/nuovo?modello=${m.id}`} variant="primary" size="sm" iconRight={<ArrowRight size={14} />}>
+                    Usa questo modello
+                  </ButtonLink>
+                </div>
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+/** Nuovo DenQr Form: editor + anteprima, "Pubblica" crea il QR dinamico. Con `?modello=` parte da un modello pronto. */
+export function ModuloNuovoPage() {
+  const [modello, setModello] = useState<ModelloModulo | null | undefined>(undefined);
+  useEffect(() => {
+    setModello(modelloModulo(new URLSearchParams(window.location.search).get('modello')));
+  }, []);
+  return (
+    <>
+      <PageHeader
+        title={modello ? `Nuovo modulo · ${modello.nome}` : 'Nuovo modulo'}
+        description="Scrivi le domande, scegli i colori e pubblica: chi inquadra il QR compila il modulo dal telefono."
+        actions={
+          <>
+            <ButtonLink to="/dashboard/moduli/modelli" variant="outline" size="sm" iconLeft={<LayoutTemplate size={14} />}>
+              Modelli
+            </ButtonLink>
+            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
+              I miei moduli
+            </ButtonLink>
+          </>
+        }
+      />
+      {modello === undefined ? <Skeleton className="h-[620px] w-full" /> : <FormBuilder key={modello?.id ?? 'vuoto'} datiSalvati={modello?.dati} daModello={Boolean(modello)} />}
     </>
   );
 }
