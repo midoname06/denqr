@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, CloudOff, CreditCard, Minus, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, CloudOff, Minus, RefreshCw, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { PageHero } from '@/components/site/PageHero';
+import { HeroPrezziB } from '@/components/prezzi/HeroPrezzi';
 import { CtaBand, Section } from '@/components/site/Sections';
 import { Accordion } from '@/components/ui/Accordion';
 import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
@@ -127,25 +127,10 @@ export function PrezziPage() {
 
   return (
     <>
-      <PageHero
-        breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Prezzi' }]}
-        badge="Prezzi"
-        title="Prezzi semplici"
-        titleAccent="e chiari"
-        lead="Inizia gratis, passa a un piano quando ti serve tracciare di più. Disdici quando vuoi."
-        ctaPrimary={{ label: 'Inizia gratuitamente', to: '/registrati' }}
-        photoSrc="/page-hero/foto-prezzi.jpg"
-        photoW={960}
-        photoH={1200}
-        photoAlt="Una donna sorridente mostra il suo smartphone"
-        cards={[
-          { icon: CreditCard, label: 'Nessuna carta richiesta', position: 'top-[6%] -left-4 lg:-left-10' },
-          { icon: Check, label: 'Disdici quando vuoi', position: 'bottom-[10%] -right-2 lg:-right-8' },
-        ]}
-      />
+      <HeroPrezziB />
 
       <Section>
-        <div className="mx-auto max-w-2xl text-center">
+        <div id="piani" className="mx-auto max-w-2xl scroll-mt-24 text-center">
           <h2 className="text-display-section text-ink">
             Scegli il tuo piano
           </h2>
