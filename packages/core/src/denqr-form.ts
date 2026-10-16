@@ -1,0 +1,489 @@
+/**
+ * DenQr Form: un modulo che si apre inquadrando un QR (o dal link), si
+ * compila dal telefono e manda le risposte alla dashboard del proprietario.
+ *
+ * Questo file è l'unica fonte di verità del modulo:
+ *  - `FORM_FIELD_KINDS` e `FormField`: i campi possibili;
+ *  - `renderDenqrForm` / `denqrFormDocument`: l'HTML della pagina pubblica,
+ *    usato tale e quale anche dall'anteprima dell'editor;
+ *  - `validaRisposte`: il controllo delle risposte, sul server (redirect) e
+ *    nel browser prima dell'invio.
+ *
+ * Specifica: `docs/denqr-form/REA-SPEC.md`.
+ */
+
+export const FORM_FIELD_KINDS = [
+  'nome',
+  'email',
+  'telefono',
+  'indirizzo',
+  'testo',
+  'paragrafo',
+  'numero',
+  'data',
+  'ora',
+  'scelta',
+  'multipla',
+  'tendina',
+  'stelle',
+  'sezione',
+] as const;
+export type FormFieldKind = (typeof FORM_FIELD_KINDS)[number];
+
+/** Campi con un elenco di opzioni da scegliere. */
+export const FORM_KINDS_CON_OPZIONI: readonly FormFieldKind[] = ['scelta', 'multipla', 'tendina'];
+
+export interface FormField {
+  id: string;
+  kind: FormFieldKind;
+  label: string;
+  help?: string;
+  required?: boolean;
+  placeholder?: string;
+  options?: string[];
+}
+
+export interface DenqrFormData {
+  title: string;
+  description?: string;
+  fields: FormField[];
+  submitLabel?: string;
+  thanksTitle?: string;
+  thanksText?: string;
+  /** Colore del pulsante, delle scelte e del bordo attivo. */
+  accent?: string;
+  /** Sfondo della pagina attorno alla scheda. */
+  bgColor?: string;
+  /** Logo in cima alla scheda (percorso o URL dell'immagine caricata). */
+  logo?: string;
+}
+
+export const FORM_FIELD_INFO: Record<FormFieldKind, { nome: string; etichetta: string; segnaposto: string; gruppo: 'contatto' | 'risposta' | 'scelta' | 'layout' }> = {
+  nome: { nome: 'Nome e cognome', etichetta: 'Nome e cognome', segnaposto: 'Mario Rossi', gruppo: 'contatto' },
+  email: { nome: 'Email', etichetta: 'Email', segnaposto: 'nome@esempio.it', gruppo: 'contatto' },
+  telefono: { nome: 'Telefono', etichetta: 'Telefono', segnaposto: '+39 333 123 4567', gruppo: 'contatto' },
+  indirizzo: { nome: 'Indirizzo', etichetta: 'Indirizzo', segnaposto: 'Via Roma 10, Milano', gruppo: 'contatto' },
+  testo: { nome: 'Testo breve', etichetta: 'La tua risposta', segnaposto: 'Scrivi qui', gruppo: 'risposta' },
+  paragrafo: { nome: 'Testo lungo', etichetta: 'Messaggio', segnaposto: 'Scrivi qui', gruppo: 'risposta' },
+  numero: { nome: 'Numero', etichetta: 'Quanti?', segnaposto: '0', gruppo: 'risposta' },
+  data: { nome: 'Data', etichetta: 'Data', segnaposto: '', gruppo: 'risposta' },
+  ora: { nome: 'Ora', etichetta: 'Ora', segnaposto: '', gruppo: 'risposta' },
+  scelta: { nome: 'Scelta singola', etichetta: 'Scegli un’opzione', segnaposto: '', gruppo: 'scelta' },
+  multipla: { nome: 'Scelta multipla', etichetta: 'Scegli una o più opzioni', segnaposto: '', gruppo: 'scelta' },
+  tendina: { nome: 'Menu a tendina', etichetta: 'Seleziona', segnaposto: 'Seleziona…', gruppo: 'scelta' },
+  stelle: { nome: 'Valutazione', etichetta: 'Come valuti la tua esperienza?', segnaposto: '', gruppo: 'scelta' },
+  sezione: { nome: 'Titolo di sezione', etichetta: 'Nuova sezione', segnaposto: '', gruppo: 'layout' },
+};
+
+export const FORM_LIMITI = {
+  campi: 60,
+  opzioni: 30,
+  testo: 500,
+  paragrafo: 5000,
+};
+
+/* ------------------------------------------------------------------ util -- */
+
+function esc(v: unknown): string {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const colore = (v: string | undefined, fallback: string) => (v && HEX.test(v) ? v : fallback);
+
+function luminanza(hex: string): number {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => {
+    const s = x / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+}
+/** Testo leggibile sopra un colore: inchiostro sui chiari, bianco sugli scuri. */
+const testoSu = (hex: string) => (luminanza(hex) > 0.45 ? '#0E0F0C' : '#FFFFFF');
+function alfa(hex: string, a: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/** Campi visibili e compilabili (la sezione è solo un titolo). */
+export const formCampiDaCompilare = (d: Pick<DenqrFormData, 'fields'>) => (d.fields ?? []).filter((f) => f.kind !== 'sezione');
+
+/* ------------------------------------------------------------ validazione -- */
+
+export type ValoreRisposta = string | string[] | number;
+
+export interface RispostaCampo {
+  id: string;
+  label: string;
+  kind: FormFieldKind;
+  value: ValoreRisposta;
+}
+
+export type EsitoValidazione =
+  | { ok: true; risposte: RispostaCampo[] }
+  | { ok: false; errori: Record<string, string> };
+
+const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
+const RE_ORA = /^\d{2}:\d{2}$/;
+
+/**
+ * Controlla le risposte contro i campi del modulo. `input` arriva dal
+ * browser (JSON) o da un invio classico (`f_<id>`): le chiavi sono gli id
+ * dei campi. Le risposte salvate si portano dietro etichetta e tipo, così
+ * restano leggibili anche se il modulo cambia dopo.
+ */
+export function validaRisposte(d: Pick<DenqrFormData, 'fields'>, input: Record<string, unknown>): EsitoValidazione {
+  const errori: Record<string, string> = {};
+  const risposte: RispostaCampo[] = [];
+  for (const f of formCampiDaCompilare(d)) {
+    const grezzo = input[f.id];
+    const etichetta = f.label?.trim() || FORM_FIELD_INFO[f.kind].etichetta;
+    const comeTesto = (v: unknown) => (Array.isArray(v) ? String(v[0] ?? '') : v == null ? '' : String(v)).trim();
+    const vuoto = (v: ValoreRisposta | null) => v == null || v === '' || (Array.isArray(v) && v.length === 0);
+    let valore: ValoreRisposta | null = null;
+    let errore: string | null = null;
+
+    switch (f.kind) {
+      case 'multipla': {
+        const lista = (Array.isArray(grezzo) ? grezzo : grezzo == null || grezzo === '' ? [] : [grezzo]).map((x) => String(x).trim());
+        const ammesse = new Set(f.options ?? []);
+        const scelte = [...new Set(lista.filter((x) => ammesse.has(x)))];
+        valore = scelte;
+        if (lista.length !== scelte.length) errore = 'Scegli tra le opzioni proposte.';
+        break;
+      }
+      case 'scelta':
+      case 'tendina': {
+        const v = comeTesto(grezzo);
+        valore = v;
+        if (v && !(f.options ?? []).includes(v)) errore = 'Scegli tra le opzioni proposte.';
+        break;
+      }
+      case 'stelle': {
+        const v = comeTesto(grezzo);
+        if (v) {
+          const n = Number(v);
+          if (Number.isInteger(n) && n >= 1 && n <= 5) valore = n;
+          else errore = 'Scegli da 1 a 5 stelle.';
+        }
+        break;
+      }
+      case 'numero': {
+        const v = comeTesto(grezzo).replace(',', '.');
+        if (v) {
+          const n = Number(v);
+          if (Number.isFinite(n) && Math.abs(n) < 1e12) valore = n;
+          else errore = 'Scrivi un numero.';
+        }
+        break;
+      }
+      case 'email': {
+        const v = comeTesto(grezzo).slice(0, 200);
+        valore = v;
+        if (v && !RE_EMAIL.test(v)) errore = 'Scrivi un indirizzo email valido.';
+        break;
+      }
+      case 'data': {
+        const v = comeTesto(grezzo);
+        valore = v;
+        if (v && !RE_DATA.test(v)) errore = 'Scegli una data.';
+        break;
+      }
+      case 'ora': {
+        const v = comeTesto(grezzo);
+        valore = v;
+        if (v && !RE_ORA.test(v)) errore = 'Scegli un orario.';
+        break;
+      }
+      case 'telefono': {
+        const v = comeTesto(grezzo).slice(0, 40);
+        valore = v;
+        if (v && v.replace(/[^\d]/g, '').length < 6) errore = 'Scrivi un numero di telefono valido.';
+        break;
+      }
+      case 'paragrafo':
+        valore = comeTesto(grezzo).slice(0, FORM_LIMITI.paragrafo);
+        break;
+      default:
+        valore = comeTesto(grezzo).slice(0, FORM_LIMITI.testo);
+    }
+
+    if (!errore && f.required && vuoto(valore)) errore = 'Questo campo è obbligatorio.';
+    if (errore) errori[f.id] = errore;
+    else if (!vuoto(valore)) risposte.push({ id: f.id, label: etichetta, kind: f.kind, value: valore! });
+  }
+  if (Object.keys(errori).length) return { ok: false, errori };
+  if (risposte.length === 0) return { ok: false, errori: { _: 'Compila almeno un campo.' } };
+  return { ok: true, risposte };
+}
+
+/** Una risposta come testo semplice (CSV, email, tabella). */
+export function rispostaComeTesto(v: ValoreRisposta | undefined | null): string {
+  if (v == null) return '';
+  if (Array.isArray(v)) return v.join(', ');
+  return String(v);
+}
+
+/* --------------------------------------------------------------- render -- */
+
+export interface FormRenderOptions {
+  /** Dove inviare le risposte (POST). In anteprima non si invia nulla. */
+  actionUrl: string;
+  /** Rende assoluto il percorso del logo (l'anteprima `srcDoc` non ha un indirizzo). */
+  imageUrl?: (v: string) => string;
+  anteprima?: boolean;
+  /** Link della firma "Creato con DenQr". */
+  firmaHref?: string;
+}
+
+export interface FormRendered {
+  title: string;
+  description: string;
+  background: string;
+  themeColor: string;
+  css: string;
+  body: string;
+  script: string;
+}
+
+const STELLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+const SPUNTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function campoHtml(f: FormField): string {
+  const info = FORM_FIELD_INFO[f.kind];
+  const id = `c_${esc(f.id)}`;
+  const nome = `f_${esc(f.id)}`;
+  const etichetta = esc(f.label?.trim() || info.etichetta);
+  const obbl = f.required ? ' required' : '';
+  const asterisco = f.required ? '<span class="df-obbl" aria-hidden="true">*</span>' : '';
+  const aiuto = f.help?.trim() ? `<p class="df-aiuto" id="${id}_a">${esc(f.help)}</p>` : '';
+  const descr = f.help?.trim() ? ` aria-describedby="${id}_a"` : '';
+  const segnaposto = esc(f.placeholder?.trim() || info.segnaposto);
+  const errore = `<p class="df-errore" id="${id}_e" role="alert" hidden></p>`;
+  const obblAttr = f.required ? ' data-obbl="1"' : '';
+
+  if (f.kind === 'sezione') {
+    return `<div class="df-sezione"><h2>${etichetta}</h2>${f.help?.trim() ? `<p>${esc(f.help)}</p>` : ''}</div>`;
+  }
+
+  const input = (type: string, extra = '') =>
+    `<input class="df-input" id="${id}" name="${nome}" type="${type}" placeholder="${segnaposto}"${obbl}${descr}${extra}>`;
+
+  let controllo = '';
+  switch (f.kind) {
+    case 'nome':
+      controllo = input('text', ' autocomplete="name" maxlength="200"');
+      break;
+    case 'email':
+      controllo = input('email', ' autocomplete="email" inputmode="email" maxlength="200"');
+      break;
+    case 'telefono':
+      controllo = input('tel', ' autocomplete="tel" inputmode="tel" maxlength="40"');
+      break;
+    case 'indirizzo':
+      controllo = input('text', ' autocomplete="street-address" maxlength="500"');
+      break;
+    case 'testo':
+      controllo = input('text', ' maxlength="500"');
+      break;
+    case 'numero':
+      controllo = input('text', ' inputmode="decimal"');
+      break;
+    case 'data':
+      controllo = input('date');
+      break;
+    case 'ora':
+      controllo = input('time');
+      break;
+    case 'paragrafo':
+      controllo = `<textarea class="df-input df-area" id="${id}" name="${nome}" rows="4" maxlength="5000" placeholder="${segnaposto}"${obbl}${descr}></textarea>`;
+      break;
+    case 'tendina':
+      controllo = `<div class="df-tendina"><select class="df-input" id="${id}" name="${nome}"${obbl}${descr}><option value="">${segnaposto}</option>${(f.options ?? [])
+        .map((o) => `<option value="${esc(o)}">${esc(o)}</option>`)
+        .join('')}</select></div>`;
+      break;
+    case 'scelta':
+    case 'multipla': {
+      const tipo = f.kind === 'scelta' ? 'radio' : 'checkbox';
+      const opzioni = (f.options ?? [])
+        .map(
+          (o, i) =>
+            `<label class="df-opzione"><input type="${tipo}" name="${nome}" value="${esc(o)}"${f.kind === 'scelta' && f.required && i === 0 ? ' required' : ''}><span class="df-segno" aria-hidden="true">${SPUNTA}</span><span>${esc(o)}</span></label>`,
+        )
+        .join('');
+      return `<fieldset class="df-campo" data-campo="${esc(f.id)}"${obblAttr}${descr}><legend class="df-etichetta">${etichetta}${asterisco}</legend>${aiuto}<div class="df-opzioni">${opzioni}</div>${errore}</fieldset>`;
+    }
+    case 'stelle': {
+      const stelle = [5, 4, 3, 2, 1]
+        .map(
+          (n) =>
+            `<input type="radio" id="${id}_${n}" name="${nome}" value="${n}"${f.required && n === 5 ? ' required' : ''}><label for="${id}_${n}" title="${n} su 5"><span class="df-sr">${n} su 5</span>${STELLA}</label>`,
+        )
+        .join('');
+      return `<fieldset class="df-campo" data-campo="${esc(f.id)}"${obblAttr}${descr}><legend class="df-etichetta">${etichetta}${asterisco}</legend>${aiuto}<div class="df-stelle">${stelle}</div>${errore}</fieldset>`;
+    }
+  }
+  return `<div class="df-campo" data-campo="${esc(f.id)}"${obblAttr}><label class="df-etichetta" for="${id}">${etichetta}${asterisco}</label>${aiuto}${controllo}${errore}</div>`;
+}
+
+export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): FormRendered {
+  const accento = colore(d.accent, '#163300');
+  const sfondo = colore(d.bgColor, '#E8EBE6');
+  const suAccento = testoSu(accento);
+  const titolo = d.title?.trim() || 'Modulo';
+  const logo = d.logo?.trim() ? (opts.imageUrl ? opts.imageUrl(d.logo.trim()) : d.logo.trim()) : '';
+  const campi = (d.fields ?? []).map(campoHtml).join('');
+  const grazieTitolo = d.thanksTitle?.trim() || 'Grazie!';
+  const grazieTesto = d.thanksText?.trim() || 'Abbiamo ricevuto le tue risposte.';
+
+  const css = `
+  .df { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#0E0F0C; font-feature-settings:'ss01' on,'cv11' on; }
+  .df-scheda { width:100%; max-width:640px; background:#fff; border-radius:28px; box-shadow:0 24px 60px -32px rgba(14,15,12,.35); overflow:hidden; }
+  .df-testa { padding:32px 28px 8px; }
+  .df-logo { display:block; max-height:56px; max-width:180px; object-fit:contain; margin-bottom:20px; }
+  .df-testa h1 { margin:0; font-size:28px; line-height:1.15; font-weight:800; letter-spacing:-0.02em; text-wrap:balance; }
+  .df-testa p { margin:10px 0 0; font-size:16px; line-height:1.55; color:#3a3d38; white-space:pre-line; }
+  .df-corpo { padding:20px 28px 32px; display:flex; flex-direction:column; gap:22px; }
+  .df-campo { border:0; margin:0; padding:0; min-width:0; }
+  .df-etichetta { display:block; padding:0; margin:0 0 8px; font-size:16px; font-weight:600; line-height:1.4; }
+  .df-obbl { color:#C0392B; margin-left:3px; }
+  .df-aiuto { margin:-4px 0 8px; font-size:14px; color:#5e615b; line-height:1.45; }
+  .df-input { width:100%; min-height:50px; padding:12px 14px; border:1.5px solid #d9dcd5; border-radius:14px; background:#fff; font:inherit; font-size:16px; color:#0E0F0C; transition:border-color .2s, box-shadow .2s; -webkit-appearance:none; appearance:none; }
+  .df-input::placeholder { color:#8a8d86; }
+  .df-input:focus { outline:none; border-color:${accento}; box-shadow:0 0 0 4px ${alfa(accento, 0.15)}; }
+  .df-area { min-height:120px; resize:vertical; line-height:1.5; }
+  .df-tendina { position:relative; }
+  .df-tendina::after { content:''; position:absolute; right:18px; top:50%; width:8px; height:8px; border-right:2px solid #0E0F0C; border-bottom:2px solid #0E0F0C; transform:translateY(-70%) rotate(45deg); pointer-events:none; }
+  .df-tendina .df-input { padding-right:44px; }
+  .df-opzioni { display:flex; flex-direction:column; gap:8px; }
+  .df-opzione { display:flex; align-items:center; gap:12px; min-height:52px; padding:12px 14px; border:1.5px solid #d9dcd5; border-radius:14px; cursor:pointer; font-size:16px; line-height:1.35; transition:border-color .2s, background-color .2s; }
+  .df-opzione:hover { border-color:${alfa(accento, 0.5)}; }
+  .df-opzione input { position:absolute; opacity:0; width:1px; height:1px; }
+  .df-segno { flex:none; display:flex; align-items:center; justify-content:center; width:22px; height:22px; border:1.5px solid #b9bdb4; border-radius:7px; color:transparent; transition:background-color .2s, border-color .2s; }
+  .df-opzione input[type=radio] + .df-segno { border-radius:999px; }
+  .df-segno svg { width:14px; height:14px; }
+  .df-opzione:has(input:checked) { border-color:${accento}; background:${alfa(accento, 0.07)}; }
+  .df-opzione input:checked + .df-segno { background:${accento}; border-color:${accento}; color:${suAccento}; }
+  .df-opzione:has(input:focus-visible) { box-shadow:0 0 0 4px ${alfa(accento, 0.2)}; }
+  .df-stelle { display:inline-flex; flex-direction:row-reverse; gap:4px; }
+  .df-stelle input { position:absolute; opacity:0; width:1px; height:1px; }
+  .df-stelle label { cursor:pointer; color:#d9dcd5; transition:color .15s, transform .15s; }
+  .df-stelle label svg { width:40px; height:40px; fill:currentColor; display:block; }
+  .df-stelle label:hover, .df-stelle label:hover ~ label, .df-stelle input:checked ~ label { color:#F5B301; }
+  .df-stelle input:focus-visible + label { transform:scale(1.1); }
+  .df-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .df-sezione { padding-top:8px; border-top:1px solid #ebece8; }
+  .df-sezione h2 { margin:14px 0 0; font-size:20px; font-weight:800; letter-spacing:-0.01em; }
+  .df-sezione p { margin:6px 0 0; font-size:15px; color:#3a3d38; line-height:1.5; }
+  .df-errore { margin:8px 0 0; font-size:14px; font-weight:600; color:#B42318; }
+  .df-campo.df-ko .df-input, .df-campo.df-ko .df-opzione { border-color:#D92D20; }
+  .df-invia { margin-top:6px; width:100%; min-height:54px; border:0; border-radius:999px; background:${accento}; color:${suAccento}; font:inherit; font-size:17px; font-weight:700; cursor:pointer; transition:transform .15s, opacity .2s; }
+  .df-invia:hover { opacity:.92; } .df-invia:active { transform:scale(.99); }
+  .df-invia:disabled { opacity:.6; cursor:progress; }
+  .df-invia:focus-visible { outline:3px solid ${alfa(accento, 0.35)}; outline-offset:3px; }
+  .df-generale { margin:0; font-size:14px; font-weight:600; color:#B42318; text-align:center; }
+  .df-grazie { padding:56px 28px 60px; text-align:center; }
+  .df-grazie .df-ok { width:72px; height:72px; margin:0 auto; display:flex; align-items:center; justify-content:center; border-radius:999px; background:${accento}; color:${suAccento}; }
+  .df-grazie .df-ok svg { width:36px; height:36px; }
+  .df-grazie h2 { margin:22px 0 0; font-size:26px; font-weight:800; letter-spacing:-0.02em; }
+  .df-grazie p { margin:10px auto 0; max-width:40ch; font-size:16px; color:#3a3d38; line-height:1.55; white-space:pre-line; }
+  .df-trappola { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .df-firma { margin-top:20px; font-size:13px; color:${testoSu(sfondo) === '#FFFFFF' ? 'rgba(255,255,255,.7)' : '#5e615b'}; text-decoration:none; }
+  .df-firma b { font-weight:700; }
+  @media (max-width:480px) { .df { padding:12px 10px 32px; } .df-testa { padding:26px 20px 4px; } .df-corpo { padding:18px 20px 26px; } .df-testa h1 { font-size:24px; } }
+  @media (prefers-reduced-motion:reduce) { .df * { transition:none !important; } }`;
+
+  const firma = opts.firmaHref
+    ? `<a class="df-firma" href="${esc(opts.firmaHref)}" target="_blank" rel="noopener">Creato con <b>DenQr</b></a>`
+    : '';
+
+  const body = `<main class="df"><div class="df-scheda">
+  <div id="df-modulo">
+    <header class="df-testa">${logo ? `<img class="df-logo" src="${esc(logo)}" alt="">` : ''}<h1>${esc(titolo)}</h1>${d.description?.trim() ? `<p>${esc(d.description)}</p>` : ''}</header>
+    <form class="df-corpo" method="post" action="${esc(opts.actionUrl)}" novalidate>
+      ${campi || '<p class="df-aiuto">Aggiungi un campo per iniziare.</p>'}
+      <div class="df-trappola" aria-hidden="true"><label>Sito <input type="text" name="sito" tabindex="-1" autocomplete="off"></label></div>
+      <p class="df-generale" id="df-generale" role="alert" hidden></p>
+      <button class="df-invia" type="submit">${esc(d.submitLabel?.trim() || 'Invia')}</button>
+    </form>
+  </div>
+  <div class="df-grazie" id="df-grazie" hidden><div class="df-ok">${SPUNTA}</div><h2>${esc(grazieTitolo)}</h2><p>${esc(grazieTesto)}</p></div>
+</div>${firma}</main>`;
+
+  /* Invio con fetch e risposta JSON; senza JavaScript il modulo si invia lo
+     stesso (POST classico) e il server risponde con la pagina "grazie". */
+  const script = `(function(){
+var form=document.querySelector('.df-corpo'); if(!form) return;
+var anteprima=${opts.anteprima ? 'true' : 'false'};
+function pulisci(){form.querySelectorAll('.df-campo').forEach(function(c){c.classList.remove('df-ko');var e=c.querySelector('.df-errore');if(e){e.hidden=true;e.textContent='';}});var g=document.getElementById('df-generale');g.hidden=true;g.textContent='';}
+function mostra(err){var primo=null;Object.keys(err).forEach(function(id){var c=form.querySelector('[data-campo="'+id.replace(/"/g,'')+'"]');if(!c){var g=document.getElementById('df-generale');g.textContent=err[id];g.hidden=false;return;}c.classList.add('df-ko');var e=c.querySelector('.df-errore');if(e){e.textContent=err[id];e.hidden=false;}if(!primo)primo=c;});if(primo){primo.scrollIntoView({behavior:'smooth',block:'center'});var i=primo.querySelector('input,textarea,select');if(i)i.focus({preventScroll:true});}}
+function grazie(){document.getElementById('df-modulo').hidden=true;var g=document.getElementById('df-grazie');g.hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+function sistemato(ev){var c=ev.target.closest&&ev.target.closest('.df-ko');if(!c)return;c.classList.remove('df-ko');var e=c.querySelector('.df-errore');if(e){e.hidden=true;e.textContent='';}}
+form.addEventListener('input',sistemato);form.addEventListener('change',sistemato);
+form.addEventListener('submit',function(ev){ev.preventDefault();pulisci();
+var dati={};new FormData(form).forEach(function(v,k){if(k.indexOf('f_')!==0)return;var id=k.slice(2);if(dati[id]===undefined)dati[id]=v;else if(Array.isArray(dati[id]))dati[id].push(v);else dati[id]=[dati[id],v];});
+form.querySelectorAll('input[type=checkbox]').forEach(function(c){var id=c.name.slice(2);if(dati[id]!==undefined&&!Array.isArray(dati[id]))dati[id]=[dati[id]];});
+var mancanti={};form.querySelectorAll('[data-obbl]').forEach(function(c){var id=c.getAttribute('data-campo');var v=dati[id];if(v===undefined||String(v).trim()===''||(Array.isArray(v)&&!v.length))mancanti[id]='Questo campo è obbligatorio.';});
+if(Object.keys(mancanti).length){mostra(mancanti);return;}
+if(anteprima){grazie();return;}
+var b=form.querySelector('.df-invia');b.disabled=true;
+fetch(form.action,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({risposte:dati,sito:(form.elements.sito||{}).value||''})})
+.then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
+.then(function(x){b.disabled=false;if(x.ok){grazie();return;}mostra(x.j&&x.j.errori?x.j.errori:{_:(x.j&&x.j.messaggio)||'Invio non riuscito. Riprova tra poco.'});})
+.catch(function(){b.disabled=false;mostra({_:'Connessione assente. Controlla la rete e riprova.'});});
+});
+})();`;
+
+  return {
+    title: titolo,
+    description: d.description?.trim() ?? '',
+    background: sfondo,
+    themeColor: sfondo,
+    css,
+    body,
+    script,
+  };
+}
+
+/** Documento HTML completo della pagina pubblica del modulo. */
+export function denqrFormDocument(d: DenqrFormData, opts: FormRenderOptions & { url?: string }): string {
+  const r = renderDenqrForm(d, opts);
+  return `<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(r.title)}</title>
+${r.description ? `<meta name="description" content="${esc(r.description.slice(0, 200))}">` : ''}
+<meta property="og:title" content="${esc(r.title)}">
+${r.description ? `<meta property="og:description" content="${esc(r.description.slice(0, 200))}">` : ''}
+${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ''}
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="${esc(r.themeColor)}">
+<style>
+  *,*::before,*::after { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body { background:${r.background}; -webkit-font-smoothing:antialiased; padding-bottom:env(safe-area-inset-bottom); }
+  ${r.css}
+</style>
+</head>
+<body>${r.body}<script>${r.script}</script></body>
+</html>`;
+}
+
+/** Pagina "grazie" per l'invio senza JavaScript (POST classico). */
+export function denqrFormGrazieDocument(d: DenqrFormData, opts: Omit<FormRenderOptions, 'actionUrl'>): string {
+  const r = renderDenqrForm(d, { ...opts, actionUrl: '#' });
+  const corpo = r.body
+    .replace('<div id="df-modulo">', '<div id="df-modulo" hidden>')
+    .replace('<div class="df-grazie" id="df-grazie" hidden>', '<div class="df-grazie" id="df-grazie">');
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(d.thanksTitle?.trim() || 'Grazie!')}</title><meta name="robots" content="noindex"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:${r.background};-webkit-font-smoothing:antialiased}${r.css}</style></head><body>${corpo}</body></html>`;
+}

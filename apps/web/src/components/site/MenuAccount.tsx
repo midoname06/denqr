@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  BarChart3, Building2, ChevronDown, ChevronRight, CreditCard, Gem, LayoutDashboard, LifeBuoy, LogOut,
+  BarChart3, Building2, ChevronDown, ClipboardList, ChevronRight, CreditCard, Gem, LayoutDashboard, LifeBuoy, LogOut,
   QrCode, Settings, ShieldAlert, Smartphone, UserRound, Users, UtensilsCrossed,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -32,6 +32,7 @@ function alberoPer(me: MeResponse): Voce[] {
         { id: 'panoramica', nome: 'Panoramica', icona: LayoutDashboard, to: '/dashboard' },
         { id: 'qr', nome: 'I miei QR Code', icona: QrCode, to: '/dashboard/qr-code' },
         { id: 'pagine', nome: 'DenQr Page', icona: Smartphone, to: '/dashboard/pagine' },
+        { id: 'moduli', nome: 'DenQr Form', icona: ClipboardList, to: '/dashboard/moduli' },
         { id: 'menu', nome: 'Menu digitale', icona: UtensilsCrossed, to: '/dashboard/menu' },
         { id: 'statistiche', nome: 'Statistiche', icona: BarChart3, to: '/dashboard/analytics' },
       ],

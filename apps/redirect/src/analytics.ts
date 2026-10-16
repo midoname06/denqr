@@ -190,3 +190,33 @@ function tipoDispositivo(parsed: ReturnType<typeof UAParser>): string {
   if (tipo) return tipo;
   return /android|iphone|mobi/i.test(parsed.ua) ? 'mobile' : 'desktop';
 }
+
+export interface FormSubmissionInput {
+  qrId: string;
+  orgId: string;
+  ip: string;
+  userAgent: string;
+  source: 'qr' | 'link';
+  answers: unknown[];
+}
+
+/**
+ * DenQr Form: salva una risposta. Paese e dispositivo come le statistiche
+ * di DenQr Page; nessun IP salvato. A differenza degli eventi qui l'errore
+ * risale: chi compila deve sapere se l'invio non è andato a buon fine.
+ */
+export async function recordFormSubmission(input: FormSubmissionInput): Promise<void> {
+  const geo = await lookupGeo(input.ip).catch(() => ({ country: null, countryName: null }));
+  const parsed = UAParser(input.userAgent);
+  await prisma.formSubmission.create({
+    data: {
+      qrId: input.qrId,
+      orgId: input.orgId,
+      answers: input.answers as object[],
+      source: input.source,
+      country: geo.country,
+      countryName: geo.countryName,
+      deviceType: tipoDispositivo(parsed),
+    },
+  });
+}

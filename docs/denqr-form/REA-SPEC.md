@@ -1,0 +1,114 @@
+# DenQr Form — specifica (indagine REA + Playwright, 16 ott 2026)
+
+Riferimento studiato: **TIGER FORM** di QR TIGER (`form-qr-code-generator.com`) e il
+video "How to Create and Share Forms Easily with TIGER FORM" (YouTube `H8fJhpAnwv4`,
+6:21). Ricostruzione *clean-room*: da qui si costruisce con codice, testi, icone e
+marchio DenQr. Nessun codice, asset o testo loro va nel prodotto.
+
+Legenda: **[O]** osservato · **[D]** dedotto · **[S]** scelta nostra.
+Evidenze: REA `ev_36422bed…` (elenco pagine CDP), `ev_40c9ba05…` (ispezione della
+home: app Nuxt/Vue, 48 risorse tutte sul loro dominio, testi via accessibilità);
+Playwright: home, `/pricing`, `/templates`, `/form` (editor aperto senza account,
+campi aggiunti, schede Customization e AI); trascrizione inglese del video.
+
+## 1. Cos'è
+
+- [O] Un costruttore di moduli online: chi lo crea ottiene un **link e un QR
+  dinamico**; chi inquadra compila il modulo dal telefono; le risposte arrivano
+  in una dashboard.
+- [O] Usi dichiarati: iscrizioni a eventi, candidature, valutazioni, sondaggi,
+  feedback, prenotazioni, consensi, ordini al ristorante, quiz ed esami.
+- [O] Il QR resta lo stesso dopo la pubblicazione: le modifiche al modulo si
+  vedono subito (video 5:10).
+
+## 2. Editor (`/form`, si apre senza account)
+
+- [O] Colonna sinistra a tre schede: **Campi** · **Personalizzazione** · **AI**.
+  A destra l'anteprima del modulo, con interruttore computer/telefono.
+- [O] Intestazione: titolo e descrizione; lingua del modulo (≈30 lingue).
+- [O] Ogni clic su un campo lo aggiunge in fondo all'anteprima, con avviso
+  "Field added to the form".
+- [O] **Campi base**: Nome (nome + cognome), Indirizzo, Telefono, Genere, Email,
+  Titolo (testo di sezione), Descrizione, Data, Ora, Testo breve, Testo lungo.
+- [O] **Campi generali**: Scelta singola, Scelta multipla, Selezione a più livelli
+  (menu a cascata), Lista di controllo, Posizione, Firma, Numero, Tabella ("Sheet").
+- [O] **Campi multimediali**: Audio, Documento, Foto, Video (caricati da chi
+  risponde, dedotto dalla voce "Space Available" nei piani).
+- [O] **Personalizzazione**: logo (PNG/JPG/SVG); sfondo intestazione pieno,
+  sfumato o immagine; colore del testo; colore intestazione e pulsante;
+  sfondo esterno per tablet/computer; temi pronti ("Presets").
+- [O] **AI**: una casella "Descrivi il tuo modulo" → "Genera modulo".
+- [O] **Modalità quiz** (interruttore in alto): punti per domanda, risposte
+  giuste, punteggio minimo, tempo limite, una domanda per volta, domande
+  mescolate, risposte giuste e punteggio alla fine, messaggi di superato,
+  non superato e tempo scaduto.
+- [O] Pulsanti finali: **Genera QR Code** e **Crea modulo**. Il salvataggio
+  richiede l'account (dedotto: senza account "Genera QR Code" porta all'AI).
+- [ ] Non osservato: il tratto 2:45–4:00 del video, solo immagini senza voce;
+  YouTube ha rifiutato il download (HTTP 403). Probabilmente contiene la
+  pubblicazione e le impostazioni del modulo.
+
+## 3. Dopo la creazione
+
+- [O] Personalizzazione del QR (motivo, occhi, logo, colori, cornice con
+  invito) o un modello; esportazione singola o più QR per pagina, con
+  formato carta.
+- [O] Dashboard "Gestisci moduli": modifica, **risposte**, statistiche.
+- [O] **Esporta le risposte** per analizzarle (formato non visto; CSV o Excel
+  probabili [D]).
+- [O] Condivisione via email o copia del link.
+- [O] Modelli pronti per categoria: candidature, iscrizioni, eventi, sondaggi,
+  sondaggi rapidi, segnalazioni, richieste, prenotazioni, consensi, checklist,
+  lavoro, informazioni, valutazioni, feedback.
+- [O] Funzioni del QR nei piani: conteggio e luogo delle scansioni, pagina di
+  ringraziamento personalizzata, password, notifica alle scansioni, scadenza,
+  Google Analytics, dominio proprio.
+- [O] Integrazioni dichiarate: HubSpot, Zapier, Canva; API.
+
+## 4. Piani (loro, per orientamento)
+
+- [O] Free: 5 moduli, 100 risposte/mese, 100 MB, 100 campi per modulo, il loro
+  logo sul modulo. Starter $14: 25 moduli, 1.000 risposte, 1 GB. Business $32:
+  50 moduli, 2.000 risposte, 10 GB. Professional $113: 130 moduli, 6.000 risposte.
+
+## 5. Come lo costruiamo in DenQr
+
+- [S] Nuovo tipo di QR ospitato **`denqrform`**, come DenQr Page: plugin in
+  `packages/core/src/registry/plugins-hosted.ts`, dati del modulo nel JSON del
+  QR, pagina servita dal redirect (`qr.denqr.com/<codice>`) e da un indirizzo
+  breve `denqr.com/f/<nome>`.
+- [S] Un **unico renderer** del modulo in `@qrv/core` (come `renderDenqrPage`),
+  usato sia dalla pagina pubblica sia dall'anteprima dell'editor: quello che
+  vedi è quello che compila il cliente.
+- [S] **Risposte** in una tabella nuova `form_submissions` (qrId, orgId, data,
+  risposte JSON, file collegati, paese e dispositivo come le statistiche di
+  DenQr Page). Invio dalla pagina pubblica al redirect, con protezione dai bot
+  (campo trappola, limite di invii per IP) e validazione dei campi
+  obbligatori lato server.
+- [S] Dashboard: elenco moduli, risposte in tabella e scheda singola,
+  **esportazione CSV**, email al proprietario a ogni risposta (opzionale).
+- [S] Limiti per piano con le funzioni di piano esistenti (`plans.ts` +
+  migrazione), come per DenQr Page e i file.
+- [S] Stile DenQr (lime, sabbia, verde scuro, Archivo/Inter), testi italiani,
+  nessuna immagine con testo.
+
+## 6. Non faremo (per ora)
+
+- [S] Copiare marchio, testi, icone o modelli di TIGER FORM.
+- [S] Integrazioni HubSpot/Zapier e dominio proprio: dopo, se servono.
+
+## 7. Decisioni dell'utente e fasi (16 ott 2026)
+
+- Campi della prima versione: contatto (nome, email, telefono, indirizzo),
+  risposte (testo breve e lungo, numero, data, ora), scelte (singola,
+  multipla, tendina, stelle), titolo di sezione. Niente file da chi risponde.
+- Piani: **solo Starter e Pro** pubblicano (funzione `denqr_form`); sul Free
+  si prepara e si prova nell'anteprima, come DenQr Page.
+- **Fase 1 (fatta)**: tipo `denqrform`, renderer e validazione in `@qrv/core`,
+  pagina pubblica e invio (`qr.denqr.com/<codice>/risposta`, trappola per i
+  bot, 10 invii ogni 10 minuti per indirizzo), tabella `form_submissions`,
+  editor e risposte in `/dashboard/moduli`, CSV, pagina `/denqr-form`.
+- Fase 2: email al proprietario a ogni risposta; modelli pronti.
+- Fase 3: quiz con punteggio (risposte giuste, punti, soglia, tempo).
+- Fase 4: modulo creato con l'AI da una descrizione.
+- Da valutare: link breve `denqr.com/f/<nome>` (riusando `pageSlug`).

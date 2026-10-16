@@ -949,13 +949,28 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
 
 const FORMATI: DownloadFormat[] = ['png', 'svg'];
 
-function PaginaOnline({ qr, design, onDesign, modifica, link }: {
+/** Testi del riquadro: quelli di DenQr Page, o di un altro prodotto (DenQr Form). */
+export interface TestiQrOnline {
+  online: string;
+  titolo: string;
+  testo: string;
+  apri: string;
+}
+const TESTI_PAGINA: TestiQrOnline = {
+  online: 'La tua DenQr Page è online',
+  titolo: 'Il QR della tua pagina',
+  testo: 'Questo QR porta sempre alla tua DenQr Page. Puoi modificare contenuti e link in qualsiasi momento senza ristamparlo.',
+  apri: 'Visualizza pagina',
+};
+
+export function PaginaOnline({ qr, design, onDesign, modifica, link, testi = TESTI_PAGINA }: {
   qr: GeneratedQr;
   /** Link da condividere: denqr.com/p/<nome> se scelto, altrimenti quello del QR. */
   link: string;
   design: QrDesign;
   onDesign: (patch: Partial<QrDesign>) => void;
   modifica: boolean;
+  testi?: TestiQrOnline;
 }) {
   const [personalizza, setPersonalizza] = useState(false);
   const [scarico, setScarico] = useState<DownloadFormat | null>(null);
@@ -996,13 +1011,11 @@ function PaginaOnline({ qr, design, onDesign, modifica, link }: {
         <div>
           {!modifica && (
             <p className="inline-flex items-center gap-2 rounded-pill bg-yellow-500 px-3 py-1 text-label font-bold text-ink">
-              <Check size={14} strokeWidth={3} /> La tua DenQr Page è online
+              <Check size={14} strokeWidth={3} /> {testi.online}
             </p>
           )}
-          <h2 className="mt-4 font-display-wise text-[34px] leading-[0.95] uppercase sm:text-[40px]">Il QR della tua pagina</h2>
-          <p className="mt-3 max-w-[52ch] text-body-lg text-white/80">
-            Questo QR porta sempre alla tua DenQr Page. Puoi modificare contenuti e link in qualsiasi momento senza ristamparlo.
-          </p>
+          <h2 className="mt-4 font-display-wise text-[34px] leading-[0.95] uppercase sm:text-[40px]">{testi.titolo}</h2>
+          <p className="mt-3 max-w-[52ch] text-body-lg text-white/80">{testi.testo}</p>
           {link && (
             <div className="mt-5 flex max-w-[520px] items-center gap-2 rounded-pill bg-white/10 p-1.5 pl-4 ring-1 ring-white/15">
               <span className="min-w-0 flex-1 truncate text-body font-semibold">{link.replace(/^https?:\/\//, '')}</span>
@@ -1014,7 +1027,7 @@ function PaginaOnline({ qr, design, onDesign, modifica, link }: {
           <div className="mt-5 flex flex-wrap gap-2.5">
             {link && (
               <ButtonLink href={link} target="_blank" rel="noopener noreferrer" variant="primary" size="md" iconLeft={<ExternalLink size={16} />}>
-                Visualizza pagina
+                {testi.apri}
               </ButtonLink>
             )}
             {FORMATI.map((f) => (

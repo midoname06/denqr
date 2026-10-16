@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Bell,
+  ClipboardList,
   CreditCard,
   FolderOpen,
   LayoutDashboard,
@@ -49,6 +50,7 @@ const NAV = [
   { to: '/dashboard/qr-code', label: 'I miei QR Code', icon: QrCode },
   { to: '/dashboard/menu', label: 'Menu digitale', icon: UtensilsCrossed },
   { to: '/dashboard/pagine', label: 'DenQr Page', icon: Smartphone },
+  { to: '/dashboard/moduli', label: 'DenQr Form', icon: ClipboardList },
   { to: '/dashboard/analytics', label: 'Statistiche', icon: TrendingUp },
   { to: '/dashboard/cartelle', label: 'Cartelle', icon: FolderOpen },
   { to: '/dashboard/template', label: 'Template', icon: LayoutTemplate },

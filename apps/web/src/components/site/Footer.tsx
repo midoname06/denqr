@@ -15,6 +15,7 @@ const COLUMNS = [
     links: [
       { label: 'Generatore QR', to: '/genera' },
       { label: 'DenQr Page', to: '/denqr-page' },
+      { label: 'DenQr Form', to: '/denqr-form' },
       { label: 'Funzionalità', to: '/#builder' },
       { label: 'Prezzi', to: '/prezzi' },
       { label: 'API per sviluppatori', to: '/sviluppatori' },

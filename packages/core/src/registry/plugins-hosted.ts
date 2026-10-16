@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { AnyQrTypePlugin } from './types.js';
 import { normalizeUrl } from './helpers.js';
 import { PAGE_BLOCK_KINDS, PAGE_BUTTON_STYLES, PAGE_FONTS, PAGE_SPACINGS, PAGE_TEMPLATES } from '../denqr-page.js';
+import { FORM_FIELD_KINDS, FORM_KINDS_CON_OPZIONI, FORM_LIMITI } from '../denqr-form.js';
 
 /**
  * Tipi che, in modalità dinamica, servono una pagina generata dalla
@@ -451,6 +452,56 @@ export const denqrPagePlugin: AnyQrTypePlugin = {
     buttonStyle: z.enum(PAGE_BUTTON_STYLES).optional().default('pieno').catch('pieno'),
     font: z.enum(PAGE_FONTS).optional().default('moderno').catch('moderno'),
     spacing: z.enum(PAGE_SPACINGS).optional().default('normale').catch('normale'),
+  }),
+  encodeStatic: null,
+  resolveDestination: null,
+  hostedPage: true,
+};
+
+const campoModulo = z
+  .object({
+    id: z.string().trim().min(1).max(40),
+    kind: z.enum(FORM_FIELD_KINDS).catch('testo'),
+    label: z.string().trim().max(200).optional().default(''),
+    help: z.string().trim().max(300).optional().default(''),
+    required: z.boolean().optional().default(false),
+    placeholder: z.string().trim().max(120).optional().default(''),
+    options: z.array(z.string().trim().min(1).max(120)).max(FORM_LIMITI.opzioni).optional().default([]),
+  })
+  .superRefine((f, ctx) => {
+    if (FORM_KINDS_CON_OPZIONI.includes(f.kind) && f.options.length < 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['options'], message: `Aggiungi almeno un\u2019opzione a \u201c${f.label || 'scelta'}\u201d` });
+    }
+  });
+
+/**
+ * DenQr Form: titolo, campi, testi di invio e ringraziamento, colori. La
+ * pagina la disegna `renderDenqrForm` (`denqr-form.ts`), la stessa funzione
+ * dell'anteprima nell'editor; le risposte le controlla `validaRisposte`.
+ * Solo dinamico: il modulo si modifica senza ristampare il QR.
+ */
+export const denqrFormPlugin: AnyQrTypePlugin = {
+  id: 'denqrform',
+  slug: 'denqr-form',
+  name: 'DenQr Form',
+  category: 'business',
+  supportsStatic: false,
+  supportsDynamic: true,
+  schema: z.object({
+    title: z.string().trim().min(1, 'Dai un titolo al modulo').max(120),
+    description: z.string().trim().max(1000).optional().default(''),
+    fields: z
+      .array(campoModulo)
+      .min(1, 'Aggiungi almeno un campo')
+      .max(FORM_LIMITI.campi)
+      .refine((l) => l.some((f) => f.kind !== 'sezione'), 'Aggiungi almeno un campo da compilare')
+      .refine((l) => new Set(l.map((f) => f.id)).size === l.length, 'Due campi hanno lo stesso identificativo'),
+    submitLabel: z.string().trim().max(40).optional().default(''),
+    thanksTitle: z.string().trim().max(80).optional().default(''),
+    thanksText: z.string().trim().max(500).optional().default(''),
+    accent: hexColor.optional().default(''),
+    bgColor: hexColor.optional().default(''),
+    logo: z.string().trim().max(500).optional().default(''),
   }),
   encodeStatic: null,
   resolveDestination: null,

@@ -1,4 +1,4 @@
-import { denqrPageDocument, denqrPageVcard, getPlugin, parsePayload, type DenqrPageData } from '@qrv/core';
+import { denqrFormDocument, denqrPageDocument, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -47,6 +47,9 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
 
     case 'denqrpage':
       return { html: paginaDenqr(d as DenqrPageData, ctx.shortCode) };
+
+    case 'denqrform':
+      return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode) };
 
     case 'multilink':
     case 'linkinbio':
@@ -172,5 +175,23 @@ export function paginaDenqr(d: DenqrPageData, shortCode: string, url?: string): 
     firmaHref: config.APP_URL,
     url,
     trackUrl: `${base}/${encodeURIComponent(shortCode)}/clic`,
+  });
+}
+
+/** Indirizzo a cui il modulo invia le risposte. */
+export function rispostaUrl(shortCode: string): string {
+  return `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}/risposta`;
+}
+
+/**
+ * DenQr Form: il documento lo costruisce `@qrv/core`, lo stesso
+ * dell'anteprima nell'editor. Le risposte vanno a `/<codice>/risposta`.
+ */
+export function moduloDenqr(d: DenqrFormData, shortCode: string, url?: string): string {
+  return denqrFormDocument(d, {
+    actionUrl: rispostaUrl(shortCode),
+    imageUrl: immagine,
+    firmaHref: config.APP_URL,
+    url,
   });
 }

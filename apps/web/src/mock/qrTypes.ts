@@ -658,6 +658,25 @@ export const QR_TYPES: QrTypeDefinition[] = [
     ],
   },
   {
+    /* DenQr Page: il builder vive in /dashboard/pagine (editor + anteprima
+       live), non in /genera. `ritirato` la tiene fuori dal catalogo dei
+       tipi, ma la definizione serve a useQrBuilder e alla lista dei QR. */
+    id: 'denqrform',
+    slug: 'denqr-form',
+    ritirato: true,
+    name: 'DenQr Form',
+    chipLabel: 'DenQr Form',
+    description: 'Un modulo da compilare dal telefono, con le risposte in dashboard',
+    icon: ClipboardList,
+    color: '#9FE870',
+    category: 'business',
+    dynamic: true,
+    fields: [
+      { name: 'title', label: 'Titolo', kind: 'text', required: true },
+      SOLO_DINAMICO,
+    ],
+  },
+  {
     id: 'multilink',
     slug: 'piu-links',
     name: 'Più Links',

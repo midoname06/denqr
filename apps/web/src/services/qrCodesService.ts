@@ -1,7 +1,7 @@
 import type { QrDesign } from '@/types/qr';
 import type { QrCodeRecord, QrStatus } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
-import { api } from '@/lib/api';
+import { api, apiBlob } from '@/lib/api';
 
 /**
  * qrCodesService — lista e azioni sui QR salvati, contro l'API reale.
@@ -213,4 +213,44 @@ export interface StatistichePagina {
 /** Visite, scansioni, click e CTR di una DenQr Page negli ultimi `days` giorni. */
 export async function statistichePagina(id: string, days = 30): Promise<StatistichePagina> {
   return api<StatistichePagina>(`/api/v1/qr/${id}/page-stats`, { query: { days } });
+}
+
+/* ------------------------------------------------------------ DenQr Form -- */
+
+export interface RispostaModulo {
+  id: string;
+  createdAt: string;
+  answers: { id: string; label: string; kind: string; value: string | string[] | number }[];
+  source: string | null;
+  countryName: string | null;
+  deviceType: string | null;
+  readAt: string | null;
+}
+
+export interface PaginaRisposte {
+  totale: number;
+  nonLette: number;
+  ultimi7: number;
+  page: number;
+  limit: number;
+  risposte: RispostaModulo[];
+}
+
+/** Risposte di un DenQr Form, dalla più recente. */
+export async function risposteModulo(id: string, page = 1, limit = 25): Promise<PaginaRisposte> {
+  return api<PaginaRisposte>(`/api/v1/qr/${id}/form-responses`, { query: { page, limit } });
+}
+
+/** Segna come lette alcune risposte, o tutte. */
+export async function segnaRisposteLette(id: string, scelta: { ids?: string[]; tutte?: boolean }): Promise<{ aggiornate: number }> {
+  return api<{ aggiornate: number }>(`/api/v1/qr/${id}/form-responses/read`, { method: 'POST', body: scelta });
+}
+
+export async function eliminaRispostaModulo(id: string, rispostaId: string): Promise<void> {
+  await api(`/api/v1/qr/${id}/form-responses/${rispostaId}`, { method: 'DELETE' });
+}
+
+/** CSV di tutte le risposte (separatore `;`, si apre in Excel). */
+export async function scaricaRisposteCsv(id: string): Promise<{ blob: Blob; fileName: string | null }> {
+  return apiBlob(`/api/v1/qr/${id}/form-responses.csv`);
 }

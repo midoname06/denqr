@@ -147,6 +147,7 @@ model Organization {
   scanEvents    QrScanEvent[]
   scanDaily     QrScanDaily[]
   pageEvents    PageEvent[]
+  formSubmissions FormSubmission[]
   apiKeys       ApiKey[]
   webhooks      Webhook[]
   apiEvents     ApiEvent[]
@@ -374,6 +375,7 @@ model QrCode {
   scanEvents   QrScanEvent[]
   scanDaily    QrScanDaily[]
   pageEvents   PageEvent[]
+  formSubmissions FormSubmission[]
 
   @@index([orgId, status, createdAt])
   @@index([orgId, folderId])
@@ -532,6 +534,32 @@ model PageEvent {
 
   @@index([qrId, kind, ts])
   @@map("page_events")
+}
+
+/// DenQr Form: una risposta inviata da chi compila il modulo. Le risposte si
+/// portano dietro etichetta e tipo di ogni campo (`answers`), così restano
+/// leggibili anche se il modulo viene modificato dopo.
+model FormSubmission {
+  id          String   @id @default(cuid())
+  qrId        String
+  orgId       String
+  createdAt   DateTime @default(now())
+  /// [{ id, label, kind, value }] — vedi `RispostaCampo` in @qrv/core
+  answers     Json
+  /// `qr` (inquadrato) | `link` (denqr.com/f/…)
+  source      String?
+  country     String?
+  countryName String?
+  deviceType  String?
+  /// Letta dal proprietario nella dashboard
+  readAt      DateTime?
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, createdAt])
+  @@index([orgId, createdAt])
+  @@map("form_submissions")
 }
 
 model QrScanDaily {

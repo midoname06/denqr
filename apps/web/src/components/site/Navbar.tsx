@@ -23,6 +23,7 @@ import { cn } from '@/utils/cn';
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'DenQr Page', to: '/denqr-page' },
+  { label: 'DenQr Form', to: '/denqr-form' },
   { label: 'Prezzi', to: '/prezzi' },
   { label: 'Portfolio', to: '/portfolio' },
   { label: 'About', to: '/chi-siamo' },
@@ -33,6 +34,7 @@ const NAV_LINKS = [
 const NAV_PRIMA = [
   { label: 'Home', to: '/' },
   { label: 'DenQr Page', to: '/denqr-page' },
+  { label: 'DenQr Form', to: '/denqr-form' },
   { label: 'Prezzi', to: '/prezzi' },
 ];
 const NAV_DOPO = [{ label: 'Contatti', to: '/contatti' }];

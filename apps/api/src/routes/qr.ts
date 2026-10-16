@@ -11,12 +11,17 @@ import {
   buildMatrix,
   encodeQrContent,
   erroreSlugPagina,
+  FORM_FIELD_INFO,
+  formCampiDaCompilare,
   getPlugin,
   normalizzaSlugPagina,
   parseDesign,
   parsePayload,
   renderSvg,
+  rispostaComeTesto,
   validateDesign,
+  type DenqrFormData,
+  type RispostaCampo,
 } from '@qrv/core';
 import { Prisma, prisma, emitEvent } from '@qrv/db';
 import { authenticate, ctx, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
@@ -369,6 +374,108 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
    * con link più cliccati, dispositivi, paesi e andamento giorno per giorno.
    * Il periodo non va oltre lo storico incluso nel piano.
    */
+  /* DenQr Form: risposte del modulo, dalla più recente. */
+  async function moduloDellOrg(context: ReturnType<typeof ctx>, id: string) {
+    const qr = await context.db.qrCode.findFirst({
+      where: { id },
+      select: {
+        id: true,
+        type: true,
+        name: true,
+        destinations: { where: { isActive: true }, orderBy: { priority: 'asc' }, take: 1, select: { payload: true } },
+      },
+    });
+    if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
+    if (qr.type !== 'denqrform') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Risposte disponibili solo per i DenQr Form.');
+    return { id: qr.id, type: qr.type, name: qr.name, payload: qr.destinations[0]?.payload ?? {} };
+  }
+
+  app.get('/:id/form-responses', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { page, limit } = z
+      .object({ page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(25) })
+      .parse(request.query);
+    const qr = await moduloDellOrg(context, id);
+    const where = { qrId: qr.id };
+    const [totale, nonLette, righe, ultimi7] = await Promise.all([
+      prisma.formSubmission.count({ where }),
+      prisma.formSubmission.count({ where: { ...where, readAt: null } }),
+      prisma.formSubmission.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: { id: true, createdAt: true, answers: true, source: true, countryName: true, deviceType: true, readAt: true },
+      }),
+      prisma.formSubmission.count({ where: { ...where, createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } } }),
+    ]);
+    return { totale, nonLette, ultimi7, page, limit, risposte: righe };
+  });
+
+  /* Segna come lette (una, o tutte con `tutte: true`). */
+  app.post('/:id/form-responses/read', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const body = z.object({ ids: z.array(z.string()).max(200).optional(), tutte: z.boolean().optional() }).parse(request.body ?? {});
+    const qr = await moduloDellOrg(context, id);
+    const { count } = await prisma.formSubmission.updateMany({
+      where: { qrId: qr.id, readAt: null, ...(body.tutte ? {} : { id: { in: body.ids ?? [] } }) },
+      data: { readAt: new Date() },
+    });
+    return { aggiornate: count };
+  });
+
+  app.delete('/:id/form-responses/:rid', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id, rid } = z.object({ id: z.string(), rid: z.string() }).parse(request.params);
+    const qr = await moduloDellOrg(context, id);
+    const { count } = await prisma.formSubmission.deleteMany({ where: { id: rid, qrId: qr.id } });
+    if (!count) throw new AppError(ErrorCode.NOT_FOUND, 'Risposta non trovata');
+    return { ok: true };
+  });
+
+  /* Esportazione CSV: una colonna per campo del modulo attuale, più quelle
+     dei campi tolti nel frattempo (le risposte salvate se le portano dietro). */
+  app.get('/:id/form-responses.csv', async (request, reply) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const qr = await moduloDellOrg(context, id);
+    const righe = await prisma.formSubmission.findMany({
+      where: { qrId: qr.id },
+      orderBy: { createdAt: 'asc' },
+      take: 50_000,
+      select: { createdAt: true, answers: true, countryName: true, deviceType: true },
+    });
+    const dati = parsePayload('denqrform', qr.payload) as unknown as DenqrFormData;
+    const colonne = new Map<string, string>();
+    for (const f of formCampiDaCompilare(dati)) colonne.set(f.id, f.label?.trim() || FORM_FIELD_INFO[f.kind].etichetta);
+    for (const r of righe) for (const a of (r.answers as unknown as RispostaCampo[]) ?? []) if (!colonne.has(a.id)) colonne.set(a.id, a.label);
+
+    const cella = (v: string) => {
+      /* Niente formule eseguite da Excel/Fogli (=, +, -, @ all'inizio). */
+      const sicuro = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+      return /[",;\n\r]/.test(sicuro) ? `"${sicuro.replace(/"/g, '""')}"` : sicuro;
+    };
+    const intestazione = ['Data', ...colonne.values(), 'Paese', 'Dispositivo'];
+    const linee = [intestazione.map(cella).join(';')];
+    for (const r of righe) {
+      const perId = new Map(((r.answers as unknown as RispostaCampo[]) ?? []).map((a) => [a.id, a.value]));
+      const data = r.createdAt.toLocaleString('it-IT', { timeZone: 'Europe/Rome' });
+      linee.push(
+        [data, ...[...colonne.keys()].map((k) => rispostaComeTesto(perId.get(k))), r.countryName ?? '', r.deviceType ?? '']
+          .map((v) => cella(String(v)))
+          .join(';'),
+      );
+    }
+    const nome = (qr.name || 'risposte').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'risposte';
+    /* BOM: Excel apre l'UTF-8 con gli accenti giusti; `;` è il separatore che Excel italiano si aspetta. */
+    return reply
+      .header('content-type', 'text/csv; charset=utf-8')
+      .header('content-disposition', `attachment; filename="${nome}-risposte.csv"`)
+      .send(`\uFEFF${linee.join('\r\n')}`);
+  });
+
   app.get('/:id/page-stats', async (request) => {
     const context = ctx(request);
     const { id } = z.object({ id: z.string() }).parse(request.params);

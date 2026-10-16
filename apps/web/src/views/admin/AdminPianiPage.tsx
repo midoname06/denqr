@@ -61,6 +61,7 @@ const FLAG: { key: keyof PlanFeatures; label: string }[] = [
   { key: 'sso_ready', label: 'SSO' },
   { key: 'menu', label: 'Menu digitale' },
   { key: 'denqr_page', label: 'DenQr Page' },
+  { key: 'denqr_form', label: 'DenQr Form' },
 ];
 
 const FORMATI = ['png', 'svg', 'pdf', 'eps', 'jpg'];

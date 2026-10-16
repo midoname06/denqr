@@ -1,15 +1,16 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, parsePayload, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormDocument, denqrFormGrazieDocument, parsePayload, validaRisposte, type DenqrFormData, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
-import { recordPageEvent, recordScan } from './analytics.js';
+import { recordFormSubmission, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
 import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
-import { icsText, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
+import { icsText, paginaDenqr, renderHosted, rispostaUrl, vcfText } from './pages/hosted/index.js';
+import { immagine } from './pages/hosted/shared.js';
 import {
   expiredPage,
   fileNonDisponibilePage,
@@ -43,11 +44,18 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
      cioè `application/x-www-form-urlencoded`. Fastify di suo legge solo JSON:
      senza questo parser la richiesta veniva rifiutata (415) prima ancora di
      controllare la password, e l'utente vedeva "errore interno". */
+  /* Le chiavi ripetute (caselle multiple di DenQr Form) diventano un elenco:
+     `Object.fromEntries` teneva solo l'ultima. Limite alzato per i moduli. */
   app.addContentTypeParser(
     'application/x-www-form-urlencoded',
-    { parseAs: 'string', bodyLimit: 4096 },
+    { parseAs: 'string', bodyLimit: 64 * 1024 },
     (_request, body, done) => {
-      done(null, Object.fromEntries(new URLSearchParams(body as string)));
+      const out: Record<string, string | string[]> = {};
+      for (const [k, v] of new URLSearchParams(body as string)) {
+        const prima = out[k];
+        out[k] = prima === undefined ? v : Array.isArray(prima) ? [...prima, v] : [prima, v];
+      }
+      done(null, out);
     },
   );
 
@@ -251,6 +259,68 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     return reply.send();
   });
 
+  /* DenQr Form: invio delle risposte. JSON dal modulo (fetch) oppure invio
+     classico senza JavaScript (`f_<id>`). Le risposte le controlla
+     `validaRisposte` di @qrv/core, la stessa regola del browser. Il campo
+     trappola `sito` pieno = bot: si finge un invio riuscito. */
+  app.post<{ Params: { shortCode: string } }>('/:shortCode/risposta', async (request, reply) => {
+    const shortCode = request.params.shortCode;
+    const json = (request.headers['content-type'] ?? '').includes('application/json');
+    const corpo = (request.body ?? {}) as Record<string, unknown>;
+    const errore = (status: number, messaggio: string) =>
+      json
+        ? reply.status(status).send({ ok: false, messaggio })
+        : reply.status(status).type('text/html; charset=utf-8').send(notFoundPage());
+
+    const qr = await loadQrConfig(shortCode).catch(() => null);
+    if (!qr || qr.type !== 'denqrform') return errore(404, 'Modulo non trovato.');
+    if (qr.status !== 'active') return errore(410, 'Questo modulo non accetta più risposte.');
+
+    const ip = clientIp(request);
+    if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, 'Hai inviato troppe risposte. Riprova tra qualche minuto.');
+
+    const dati = parsePayload('denqrform', qr.payload) as unknown as DenqrFormData;
+    const grazie = () =>
+      json
+        ? reply.send({ ok: true })
+        : reply.type('text/html; charset=utf-8').header('cache-control', 'no-store').send(denqrFormGrazieDocument(dati, { imageUrl: immagine, firmaHref: config.APP_URL }));
+
+    if (String(corpo.sito ?? '').trim()) return grazie();
+
+    let input: Record<string, unknown> = {};
+    if (json) {
+      const r = corpo.risposte;
+      input = r && typeof r === 'object' && !Array.isArray(r) ? (r as Record<string, unknown>) : {};
+    } else {
+      for (const [k, v] of Object.entries(corpo)) if (k.startsWith('f_')) input[k.slice(2)] = v;
+    }
+
+    const esito = validaRisposte(dati, input);
+    if (!esito.ok) {
+      if (json) return reply.status(422).send({ ok: false, errori: esito.errori });
+      return reply
+        .status(422)
+        .type('text/html; charset=utf-8')
+        .header('cache-control', 'no-store')
+        .send(denqrFormDocument(dati, { actionUrl: rispostaUrl(shortCode), imageUrl: immagine, firmaHref: config.APP_URL }));
+    }
+
+    try {
+      await recordFormSubmission({
+        qrId: qr.id,
+        orgId: qr.orgId,
+        ip,
+        userAgent: request.headers['user-agent'] ?? '',
+        source: request.headers.referer?.includes('/f/') ? 'link' : 'qr',
+        answers: esito.risposte,
+      });
+    } catch (error) {
+      request.log.error({ error, shortCode }, 'risposta modulo non salvata');
+      return errore(500, 'Invio non riuscito. Riprova tra poco.');
+    }
+    return grazie();
+  });
+
   app.get('/:shortCode', handler);
   app.post('/:shortCode', handler); // submit del form password
 
@@ -369,4 +439,21 @@ async function fileEsiste(id: string): Promise<boolean> {
   } catch {
     return true;
   }
+}
+
+/* Limite di invii per modulo e indirizzo: 10 ogni 10 minuti. In memoria:
+   basta contro il riempimento automatico, senza tabelle in più. */
+const INVII = new Map<string, number[]>();
+const FINESTRA_INVII_MS = 10 * 60 * 1000;
+function troppiInvii(chiave: string): boolean {
+  const ora = Date.now();
+  const recenti = (INVII.get(chiave) ?? []).filter((t) => ora - t < FINESTRA_INVII_MS);
+  if (recenti.length >= 10) {
+    INVII.set(chiave, recenti);
+    return true;
+  }
+  recenti.push(ora);
+  INVII.set(chiave, recenti);
+  if (INVII.size > 50_000) INVII.clear();
+  return false;
 }
