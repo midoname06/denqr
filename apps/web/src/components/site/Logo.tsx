@@ -3,41 +3,62 @@
 import Link from 'next/link';
 import { cn } from '@/utils/cn';
 
+/** Colori del logo (16 ott 2026, disegno scelto dall'utente). */
+export const LOGO_COLORI = {
+  tessera: '#82C644',
+  segno: '#062312',
+  qr: '#5FA82A',
+};
+
 /**
- * Marchio DenQr — un mirino a quattro archetti che inquadra un occhio di
- * finder (il quadrato-ritaglio-punto che ogni QR reale usa per farsi
- * trovare dallo scanner). Stessa grammatica della cornice gialla
- * nell'anteprima live del generatore (`MirinoOro` in `QrBuilder.tsx`).
+ * Marchio DenQr — mirino a quattro angoli spessi attorno a un occhio di
+ * finder (quadrato con un punto forato al centro), il disegno scelto
+ * dall'utente il 16 ott 2026.
  *
- * Monocromatico: un solo `color` lo rende ricolorabile per il fondo navy, per
- * quello chiaro, per la stampa in tinta unita e per il favicon (che invece
- * usa la variante con la propria tessera, in `public/favicon.svg`).
+ * Monocromatico: un solo `color` lo rende ricolorabile. `buco` è il colore
+ * del forellino al centro (quello del fondo su cui sta). La versione con la
+ * tessera verde è `LogoTessera`, ed è quella del favicon e dell'icona app.
  */
 export function LogoMark({
   size = 30,
-  color = 'var(--color-yellow-500)',
+  color = LOGO_COLORI.tessera,
+  buco = 'transparent',
   className,
 }: {
   size?: number;
   color?: string;
+  buco?: string;
   className?: string;
 }) {
   return (
-    <svg
-      viewBox="0 0 100 100"
-      width={size}
-      height={size}
-      className={cn('shrink-0', className)}
-      aria-hidden
-    >
-      {/* mirino: quattro archetti a L, uno per angolo */}
-      <path d="M15 32 V15 H32" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M68 15 H85 V32" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M32 85 H15 V68" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M85 68 V85 H68" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      {/* occhio del finder: anello + punto centrale */}
-      <rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke={color} strokeWidth="7" />
-      <rect x="47" y="47" width="6" height="6" rx="1.3" fill={color} />
+    <svg viewBox="0 0 100 100" width={size} height={size} className={cn('shrink-0', className)} aria-hidden>
+      <g fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 37V22h15" />
+        <path d="M63 22h15v15" />
+        <path d="M22 63v15h15" />
+        <path d="M78 63v15H63" />
+      </g>
+      <rect x="37.5" y="37.5" width="25" height="25" rx="7" fill="none" stroke={color} strokeWidth="8.5" />
+      <rect x="46" y="46" width="8" height="8" rx="2" fill={color} />
+      <rect x="48.6" y="48.6" width="2.8" height="2.8" rx="0.8" fill={buco} />
+    </svg>
+  );
+}
+
+/** Tessera verde con il mirino scuro: il logo vero e proprio. */
+export function LogoTessera({ size = 32, className }: { size?: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className={cn('shrink-0', className)} aria-hidden>
+      <rect width="100" height="100" rx="24" fill={LOGO_COLORI.tessera} />
+      <g fill="none" stroke={LOGO_COLORI.segno} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 37V22h15" />
+        <path d="M63 22h15v15" />
+        <path d="M22 63v15h15" />
+        <path d="M78 63v15H63" />
+      </g>
+      <rect x="37.5" y="37.5" width="25" height="25" rx="7" fill="none" stroke={LOGO_COLORI.segno} strokeWidth="8.5" />
+      <rect x="46" y="46" width="8" height="8" rx="2" fill={LOGO_COLORI.segno} />
+      <rect x="48.6" y="48.6" width="2.8" height="2.8" rx="0.8" fill={LOGO_COLORI.tessera} />
     </svg>
   );
 }
@@ -47,41 +68,21 @@ export function Logo({
   size = 'md',
   className,
 }: {
-  /** `dark` = su fondo navy (testo bianco), `light` = su fondo chiaro. */
+  /** `dark` = su fondo scuro (scritta bianca), `light` = su fondo chiaro. */
   tone?: 'dark' | 'light';
   size?: 'sm' | 'md';
   className?: string;
 }) {
+  const lato = size === 'md' ? 34 : 30;
   return (
-    <Link
-      href="/"
-      aria-label="DenQr — home"
-      className={cn('inline-flex items-center gap-2.5', className)}
-    >
-      {tone === 'dark' ? (
-        <LogoMark size={size === 'md' ? 30 : 26} />
-      ) : (
-        /* Su fondo chiaro il mirino lime a tratto sottile sparisce: va in una
-           tessera lime piena con il tratto verde scuro, come il favicon. */
-        <span
-          className={cn(
-            'inline-flex items-center justify-center rounded-[9px] bg-yellow-500',
-            size === 'md' ? 'size-8' : 'size-7',
-          )}
-        >
-          <LogoMark size={size === 'md' ? 26 : 22} color="var(--color-ink-deep)" />
-        </span>
-      )}
+    <Link href="/" aria-label="DenQr — home" className={cn('inline-flex items-center gap-2.5', className)}>
+      <LogoTessera size={lato} />
+      {/* Inter 900 stretto, "Den" scuro e "Qr" verde: la parte che dice cosa fa il prodotto. */}
       <span
-        className={cn(
-          'font-extrabold tracking-[-0.01em]',
-          size === 'md' ? 'text-[19px]' : 'text-[17px]',
-          tone === 'dark' ? 'text-white' : 'text-ink',
-        )}
+        className={cn('font-black tracking-[-0.035em] leading-none', size === 'md' ? 'text-[24px]' : 'text-[21px]')}
+        style={{ color: tone === 'dark' ? '#FFFFFF' : LOGO_COLORI.segno }}
       >
-        {/* "Qr" in giallo: è la parte che dice cosa fa il prodotto, e riprende
-            il colore della CTA primaria senza aggiungere un secondo accento. */}
-        Den<span className={tone === 'dark' ? 'text-yellow-500' : 'text-ink-deep'}>Qr</span>
+        Den<span style={{ color: tone === 'dark' ? LOGO_COLORI.tessera : LOGO_COLORI.qr }}>Qr</span>
       </span>
     </Link>
   );

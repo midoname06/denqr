@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/RadioCard';
 import { Alert } from '@/components/ui/Alert';
 import { GoogleButton } from '@/components/auth/GoogleButton';
-import { LogoMark } from '@/components/site/Logo';
+import { LOGO_COLORI, LogoTessera } from '@/components/site/Logo';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { register } from '@/services/authService';
 import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
@@ -209,9 +209,9 @@ export function RegistratiPage() {
                 }}
               >
                 <div className="flex items-center gap-[3cqw] pt-[7cqw]">
-                  <LogoMark size={16} className="w-[11cqw]" />
-                  <span className="text-[9cqw] leading-none font-extrabold tracking-[-0.01em] text-white">
-                    Den<span className="text-yellow-500">Qr</span>
+                  <LogoTessera size={16} className="h-auto w-[11cqw]" />
+                  <span className="text-[9cqw] leading-none font-black tracking-[-0.035em] text-white">
+                    Den<span style={{ color: LOGO_COLORI.tessera }}>Qr</span>
                   </span>
                 </div>
                 <div className="mt-[8cqw] w-[76%]">

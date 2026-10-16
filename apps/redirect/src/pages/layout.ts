@@ -36,22 +36,23 @@ export const BASE_CSS = `
     text-transform: uppercase; letter-spacing: -0.01em; line-height: .95; margin: 0; text-wrap: balance;
   }
   .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-  .logo .tessera { display: inline-flex; width: 36px; height: 36px; border-radius: 10px; background: var(--lime); align-items: center; justify-content: center; flex: none; }
-  .logo .tessera svg { width: 28px; height: 28px; }
-  .logo .nome { font-weight: 800; font-size: 21px; letter-spacing: -0.01em; }
-  .logo .nome b { color: var(--ink-deep); font-weight: 800; }
+  .logo .tessera { display: inline-flex; width: 36px; height: 36px; flex: none; }
+  .logo .tessera svg { width: 36px; height: 36px; }
+  .logo .nome { font-weight: 900; font-size: 24px; letter-spacing: -0.035em; color: #062312; }
+  .logo .nome b { color: #5FA82A; font-weight: 900; }
 `;
 
 /**
- * Marchio DenQr come nel sito (`LogoMark` in `apps/web/src/components/site/Logo.tsx`
- * e `public/favicon.svg`): mirino a quattro archetti attorno a un occhio di
- * finder, verde scuro su tessera lime.
+ * Logo DenQr come nel sito (`LogoTessera` in `apps/web/src/components/site/Logo.tsx`
+ * e `public/favicon.svg`): tessera verde #82c644 con il mirino #062312.
  */
 const MIRINO = `<svg viewBox="0 0 100 100" aria-hidden="true">
-<g fill="none" stroke="#163300" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
-<path d="M15 32 V15 H32"/><path d="M68 15 H85 V32"/><path d="M32 85 H15 V68"/><path d="M85 68 V85 H68"/>
-<rect x="33" y="33" width="34" height="34" rx="9"/></g>
-<rect x="46.5" y="46.5" width="7" height="7" rx="1.5" fill="#163300"/></svg>`;
+<rect width="100" height="100" rx="24" fill="#82C644"/>
+<g fill="none" stroke="#062312" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+<path d="M22 37V22h15"/><path d="M63 22h15v15"/><path d="M22 63v15h15"/><path d="M78 63v15H63"/></g>
+<rect x="37.5" y="37.5" width="25" height="25" rx="7" fill="none" stroke="#062312" stroke-width="8.5"/>
+<rect x="46" y="46" width="8" height="8" rx="2" fill="#062312"/>
+<rect x="48.6" y="48.6" width="2.8" height="2.8" rx="0.8" fill="#82C644"/></svg>`;
 
 export function logoHtml(href = APP_URL, classe = ''): string {
   return `<a class="logo ${classe}" href="${escapeHtml(href)}" rel="noopener" aria-label="DenQr"><span class="tessera">${MIRINO}</span><span class="nome">Den<b>Qr</b></span></a>`;

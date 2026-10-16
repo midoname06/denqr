@@ -32,17 +32,17 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'DenQr', statusBarStyle: 'default' },
   /* Niente numeri trasformati in link blu da Safari (prezzi, codici). */
   formatDetection: { telephone: false },
-  /* Icona nello stile attuale (tessera lime, mirino verde scuro). `?v=2`:
+  /* Icona nello stile attuale (tessera lime, mirino verde scuro). `?v=3`:
      i browser tengono il favicon in cache a lungo, senza cambiare URL la
      vecchia icona navy e oro restava visibile. */
   icons: {
     icon: [
-      { url: '/favicon.svg?v=2', type: 'image/svg+xml' },
-      { url: '/favicon-48.png?v=2', type: 'image/png', sizes: '48x48' },
-      { url: '/favicon-32.png?v=2', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon.svg?v=3', type: 'image/svg+xml' },
+      { url: '/favicon-48.png?v=3', type: 'image/png', sizes: '48x48' },
+      { url: '/favicon-32.png?v=3', type: 'image/png', sizes: '32x32' },
     ],
-    shortcut: '/favicon.ico?v=2',
-    apple: { url: '/apple-touch-icon.png?v=2', sizes: '180x180' },
+    shortcut: '/favicon.ico?v=3',
+    apple: { url: '/apple-touch-icon.png?v=3', sizes: '180x180' },
   },
 };
 

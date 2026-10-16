@@ -43,8 +43,8 @@ export function brandingPage(destinazione: string, appUrl: string): string {
   }
   .sopra { font-size: 14px; color: var(--muted); margin: 0 0 18px; }
   .marchio { gap: 14px; }
-  .marchio .tessera { width: 64px; height: 64px; border-radius: 18px; }
-  .marchio .tessera svg { width: 50px; height: 50px; }
+  .marchio .tessera { width: 64px; height: 64px; }
+  .marchio .tessera svg { width: 64px; height: 64px; }
   .marchio .nome { font-size: 44px; letter-spacing: -0.03em; line-height: 1; }
   .barra { height: 6px; border-radius: 999px; background: var(--sage); margin: 28px 0 0; overflow: hidden; }
   .barra i { display: block; height: 100%; width: 100%; background: var(--lime); border-radius: inherit;

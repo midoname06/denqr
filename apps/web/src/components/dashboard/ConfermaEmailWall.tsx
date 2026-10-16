@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { MailCheck } from 'lucide-react';
-import { LogoMark } from '@/components/site/Logo';
+import { LogoTessera } from '@/components/site/Logo';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -38,7 +38,7 @@ export function ConfermaEmailWall({
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
       <Card padding="lg" className="w-full max-w-[460px] text-center">
-        <LogoMark size={34} className="mx-auto" />
+        <LogoTessera size={40} className="mx-auto" />
 
         <div className="mx-auto mt-6 flex size-12 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">
           <MailCheck size={22} strokeWidth={2} />

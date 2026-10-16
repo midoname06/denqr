@@ -46,7 +46,7 @@ function layout({ title, body, cta, hero }: LayoutOptions): string {
         <tr><td style="padding:0 0 20px">
           <!-- Logo su tessera bianca: in modalità scura (Gmail, Outlook) lo sfondo
                diventa nero ma l'immagine no, e il "DenQr" scuro sparirebbe. -->
-          <a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-chip.png')}" width="125" height="48" alt="DenQr" style="display:block;border:0"></a>
+          <a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-chip.png')}" width="129" height="48" alt="DenQr" style="display:block;border:0"></a>
         </td></tr>
         <tr><td>
           ${

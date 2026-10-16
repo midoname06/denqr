@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, ScanLine } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
-import { LogoMark } from '@/components/site/Logo';
+import { LOGO_COLORI, LogoTessera } from '@/components/site/Logo';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { Reveal } from '@/components/ui/Reveal';
 import { DEFAULT_DESIGN } from '@/types/qr';
@@ -144,9 +144,9 @@ export function HomeHero() {
               >
                 <div className="flex h-full flex-col items-center px-[8cqw] pt-[9cqw]">
                   <div className="flex items-center gap-[2cqw]">
-                    <LogoMark size={22} className="w-[9cqw]" />
-                    <span className="text-[8cqw] leading-none font-extrabold tracking-[-0.01em] text-white">
-                      Den<span className="text-yellow-500">Qr</span>
+                    <LogoTessera size={22} className="h-auto w-[9cqw]" />
+                    <span className="text-[8cqw] leading-none font-black tracking-[-0.035em] text-white">
+                      Den<span style={{ color: LOGO_COLORI.tessera }}>Qr</span>
                     </span>
                   </div>
 
