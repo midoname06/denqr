@@ -374,6 +374,22 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
    * con link più cliccati, dispositivi, paesi e andamento giorno per giorno.
    * Il periodo non va oltre lo storico incluso nel piano.
    */
+  /* DenQr Form: quante risposte (e quante da leggere) per ogni modulo dell'organizzazione. */
+  app.get('/forms/summary', async (request) => {
+    const context = ctx(request);
+    const moduli = await context.db.qrCode.findMany({ where: { type: 'denqrform' }, select: { id: true } });
+    const ids = moduli.map((m) => m.id);
+    if (ids.length === 0) return { moduli: [] };
+    const [tutte, daLeggere] = await Promise.all([
+      prisma.formSubmission.groupBy({ by: ['qrId'], where: { qrId: { in: ids } }, _count: { _all: true }, _max: { createdAt: true } }),
+      prisma.formSubmission.groupBy({ by: ['qrId'], where: { qrId: { in: ids }, readAt: null }, _count: { _all: true } }),
+    ]);
+    const nuove = new Map(daLeggere.map((r) => [r.qrId, r._count._all]));
+    return {
+      moduli: tutte.map((r) => ({ qrId: r.qrId, totale: r._count._all, nonLette: nuove.get(r.qrId) ?? 0, ultima: r._max.createdAt })),
+    };
+  });
+
   /* DenQr Form: risposte del modulo, dalla più recente. */
   async function moduloDellOrg(context: ReturnType<typeof ctx>, id: string) {
     const qr = await context.db.qrCode.findFirst({

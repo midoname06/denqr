@@ -254,3 +254,16 @@ export async function eliminaRispostaModulo(id: string, rispostaId: string): Pro
 export async function scaricaRisposteCsv(id: string): Promise<{ blob: Blob; fileName: string | null }> {
   return apiBlob(`/api/v1/qr/${id}/form-responses.csv`);
 }
+
+export interface RiepilogoModulo {
+  qrId: string;
+  totale: number;
+  nonLette: number;
+  ultima: string | null;
+}
+
+/** Risposte totali e da leggere per ogni DenQr Form dell'organizzazione. */
+export async function riepilogoModuli(): Promise<RiepilogoModulo[]> {
+  const r = await api<{ moduli: RiepilogoModulo[] }>('/api/v1/qr/forms/summary');
+  return r.moduli;
+}

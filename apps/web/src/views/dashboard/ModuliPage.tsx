@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ClipboardList, ExternalLink, Inbox, Pencil, Plus } from 'lucide-react';
-import { formCampiDaCompilare, type DenqrFormData } from '@qrv/core';
+import { ArrowLeft, ClipboardList, ExternalLink, Inbox, Pencil, Plus, Search } from 'lucide-react';
+import type { DenqrFormData } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -14,7 +14,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { FormBuilder } from '@/components/denqr-form/FormBuilder';
 import { RisposteModulo } from '@/components/denqr-form/RisposteModulo';
 import { useSession } from '@/hooks/useSession';
-import { getQrCode, listQrCodes } from '@/services/qrCodesService';
+import { getQrCode, listQrCodes, riepilogoModuli, type RiepilogoModulo } from '@/services/qrCodesService';
 import { friendlyError } from '@/lib/api';
 import { buildQrPreview } from '@/lib/qrPreview';
 import type { GeneratedQr } from '@/services/qrService';
@@ -22,10 +22,16 @@ import type { QrCodeRecord } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
 
-/** I DenQr Form dell'organizzazione: ognuno è un QR dinamico con il suo modulo. */
+/**
+ * I DenQr Form dell'organizzazione, in tabella come "Gestisci moduli" del
+ * video: totali in alto (risposte e scansioni), poi una riga per modulo con
+ * Modifica / Risposte, data, numero di risposte, QR e scansioni.
+ */
 export function ModuliListaPage() {
   const { me } = useSession({ redirect: false });
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
+  const [conti, setConti] = useState<Map<string, RiepilogoModulo>>(new Map());
+  const [cerca, setCerca] = useState('');
   const [error, setError] = useState<string | null>(null);
   const pianoConModulo = (me?.entitlements?.features as { denqr_form?: boolean } | undefined)?.denqr_form === true;
 
@@ -33,17 +39,28 @@ export function ModuliListaPage() {
     listQrCodes({ typeId: 'denqrform', status: 'all' })
       .then(setRows)
       .catch((err) => setError(friendlyError(err, 'Impossibile caricare i moduli.')));
+    riepilogoModuli()
+      .then((l) => setConti(new Map(l.map((x) => [x.qrId, x]))))
+      .catch(() => undefined);
   }, []);
+
+  const visibili = (rows ?? []).filter((r) => {
+    const t = ((r.payload as Partial<DenqrFormData>)?.title || r.name).toLowerCase();
+    return t.includes(cerca.trim().toLowerCase());
+  });
+  const totRisposte = [...conti.values()].reduce((a, x) => a + x.totale, 0);
+  const totScansioni = (rows ?? []).reduce((a, r) => a + (r.scans ?? 0), 0);
 
   return (
     <>
       <PageHeader
-        title="DenQr Form"
-        description="Moduli che si aprono inquadrando un QR: iscrizioni, sondaggi, prenotazioni e feedback, con le risposte qui."
+        title="I miei moduli"
+        description="Le risposte arrivano qui. Ogni modulo ha il suo QR, che non cambia anche se modifichi le domande."
         actions={
-          <ButtonLink to="/dashboard/moduli/nuovo" variant="primary" size="sm" iconLeft={<Plus size={14} />}>
-            Nuovo modulo
-          </ButtonLink>
+          <div className="flex items-center gap-5">
+            <Totale etichetta="Risposte" valore={totRisposte} />
+            <Totale etichetta="Scansioni dei QR" valore={totScansioni} />
+          </div>
         }
       />
 
@@ -55,12 +72,28 @@ export function ModuliListaPage() {
         </Alert>
       )}
 
-      {!rows ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <Skeleton className="h-40" /><Skeleton className="h-40" /><Skeleton className="h-40" />
+      <Card padding="none" className="overflow-hidden">
+        <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
+          <ButtonLink to="/dashboard/moduli/nuovo" variant="primary" size="sm" iconLeft={<Plus size={14} />}>
+            Crea modulo
+          </ButtonLink>
+          <label className="relative ml-auto w-full sm:w-64">
+            <span className="sr-only">Cerca un modulo</span>
+            <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-muted" aria-hidden />
+            <input
+              value={cerca}
+              onChange={(e) => setCerca(e.target.value)}
+              placeholder="Cerca"
+              className="h-10 w-full rounded-pill border border-line-strong bg-surface pr-3 pl-9 text-body text-ink focus:border-ink focus:outline-none"
+            />
+          </label>
         </div>
-      ) : rows.length === 0 ? (
-        <Card padding="none">
+
+        {!rows ? (
+          <div className="space-y-2 p-4">
+            <Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" />
+          </div>
+        ) : rows.length === 0 ? (
           <EmptyState
             icon={ClipboardList}
             title="Nessun modulo ancora"
@@ -68,50 +101,76 @@ export function ModuliListaPage() {
             action={<ButtonLink to="/dashboard/moduli/nuovo" variant="primary" iconLeft={<Plus size={14} />}>Crea il tuo modulo</ButtonLink>}
             className="py-14"
           />
-        </Card>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {rows.map((r) => {
-            const p = (r.payload ?? {}) as Partial<DenqrFormData>;
-            const domande = formCampiDaCompilare({ fields: p.fields ?? [] }).length;
-            return (
-              <Card key={r.id} padding="md">
-                <div className="flex items-start gap-4">
-                  <div className="shrink-0">
-                    <QrPreview matrix={buildQrPreview(r)?.matrix} payload={r.id} design={r.design} size={84} showBrackets={false} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-body-lg font-semibold text-ink">{p.title || r.name}</p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
-                        {r.status === 'active' ? 'Online' : r.status === 'paused' ? 'In pausa' : r.status}
-                      </Badge>
-                    </div>
-                    <p className="mt-2 text-label text-ink-muted">
-                      {domande} {domande === 1 ? 'domanda' : 'domande'} · {formatNumber(r.scans)} scansioni
-                    </p>
-                    <p className="text-label text-ink-muted">Aggiornato il {formatDate(r.updatedAt)}</p>
-                  </div>
-                </div>
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-                  <ButtonLink to={`/dashboard/moduli/${r.id}?scheda=risposte`} variant="primary" size="sm" rounded="input" uppercase={false} iconLeft={<Inbox size={14} />}>
-                    Risposte
-                  </ButtonLink>
-                  <ButtonLink to={`/dashboard/moduli/${r.id}`} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={14} />}>
-                    Modifica
-                  </ButtonLink>
-                  {r.shortUrl && (
-                    <ButtonLink href={r.shortUrl} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
-                      Apri
-                    </ButtonLink>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px] text-left">
+              <thead>
+                <tr className="border-b border-line text-label text-ink-muted">
+                  <th scope="col" className="px-4 py-3 font-semibold">Modulo</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Azioni</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Creato il</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Risposte</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">QR Code</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Scansioni</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibili.map((r) => {
+                  const p = (r.payload ?? {}) as Partial<DenqrFormData>;
+                  const c = conti.get(r.id);
+                  return (
+                    <tr key={r.id} className="border-b border-line last:border-0 hover:bg-canvas-soft/50">
+                      <td className="px-4 py-3">
+                        <p className="max-w-[260px] truncate text-body font-semibold text-ink">{p.title || r.name}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
+                            {r.status === 'active' ? 'Online' : r.status === 'paused' ? 'In pausa' : r.status}
+                          </Badge>
+                          <span className="text-label text-ink-muted">Modificato il {formatDate(r.updatedAt)}</span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col gap-1.5">
+                          <ButtonLink to={`/dashboard/moduli/${r.id}`} variant="dark" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={13} />}>
+                            Modifica
+                          </ButtonLink>
+                          <ButtonLink to={`/dashboard/moduli/${r.id}?scheda=risposte`} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Inbox size={13} />}>
+                            Risposte{c?.nonLette ? ` · ${c.nonLette} nuove` : ''}
+                          </ButtonLink>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-body text-ink">{formatDate(r.createdAt)}</td>
+                      <td className="px-4 py-3 text-right font-display-wise text-[24px] tabular-nums text-ink">{formatNumber(c?.totale ?? 0)}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <QrPreview matrix={buildQrPreview(r)?.matrix} payload={r.id} design={r.design} size={52} showBrackets={false} />
+                          {r.shortUrl && (
+                            <a href={r.shortUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1 rounded-pill px-2 text-label font-semibold text-ink-deep hover:bg-yellow-100">
+                              <ExternalLink size={13} aria-hidden /> Apri
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-right text-body-lg font-semibold tabular-nums text-ink">{formatNumber(r.scans)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {visibili.length === 0 && <p className="p-6 text-center text-body text-ink-muted">Nessun modulo corrisponde a “{cerca}”.</p>}
+          </div>
+        )}
+      </Card>
     </>
+  );
+}
+
+function Totale({ etichetta, valore }: { etichetta: string; valore: number }) {
+  return (
+    <div className="text-right">
+      <p className="text-label text-ink-muted">{etichetta}</p>
+      <p className="font-display-wise text-[28px] leading-none tabular-nums text-ink-deep">{formatNumber(valore)}</p>
+    </div>
   );
 }
 

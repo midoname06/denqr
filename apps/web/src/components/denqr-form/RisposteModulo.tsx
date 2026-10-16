@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { CheckCheck, Download, Inbox, Monitor, Smartphone, Tablet, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CheckCheck, Download, Inbox, Monitor, Smartphone, Tablet, Trash2, X } from 'lucide-react';
 import { rispostaComeTesto } from '@qrv/core';
 import { Card } from '@/components/ui/Card';
 import { Alert } from '@/components/ui/Alert';
@@ -21,6 +21,9 @@ import { cn } from '@/utils/cn';
 
 const numero = new Intl.NumberFormat('it-IT', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const quando = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const testoRisposta = (a?: RispostaModulo['answers'][number]) =>
+  !a ? '' : a.kind === 'stelle' ? `${'★'.repeat(Number(a.value))}${'☆'.repeat(5 - Number(a.value))}` : rispostaComeTesto(a.value);
+
 const DISPOSITIVO: Record<string, { nome: string; icona: typeof Smartphone }> = {
   mobile: { nome: 'Telefono', icona: Smartphone },
   tablet: { nome: 'Tablet', icona: Tablet },
@@ -40,6 +43,24 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
   const [scarico, setScarico] = useState(false);
   const [daEliminare, setDaEliminare] = useState<RispostaModulo | null>(null);
   const [elimino, setElimino] = useState(false);
+  const [aperta, setAperta] = useState<RispostaModulo | null>(null);
+
+  /* Le colonne: le domande che compaiono nelle risposte, al massimo 4. */
+  const colonne = useMemo(() => {
+    const viste = new Map<string, string>();
+    for (const r of altre) for (const a of r.answers) if (!viste.has(a.id)) viste.set(a.id, a.label);
+    return [...viste].slice(0, 4).map(([id, label]) => ({ id, label }));
+  }, [altre]);
+
+  /* Aprire una risposta la segna come letta. */
+  const apri = (r: RispostaModulo) => {
+    setAperta(r);
+    if (r.readAt) return;
+    const ora = new Date().toISOString();
+    setAltre((l) => l.map((x) => (x.id === r.id ? { ...x, readAt: ora } : x)));
+    setDati((d) => (d ? { ...d, nonLette: Math.max(0, d.nonLette - 1) } : d));
+    void segnaRisposteLette(qrId, { ids: [r.id] }).catch(() => undefined);
+  };
 
   const carica = useCallback(
     (p: number) =>
@@ -92,6 +113,7 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
       setAltre((l) => l.filter((r) => r.id !== daEliminare.id));
       setDati((d) => (d ? { ...d, totale: d.totale - 1, nonLette: d.nonLette - (daEliminare.readAt ? 0 : 1) } : d));
       setDaEliminare(null);
+      setAperta(null);
     } catch (e) {
       setErrore(friendlyError(e, 'Eliminazione non riuscita.'));
     } finally {
@@ -126,9 +148,10 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
       </div>
 
       {!dati ? (
-        <div className="space-y-3">
-          <Skeleton className="h-36 w-full" />
-          <Skeleton className="h-36 w-full" />
+        <div className="space-y-2">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
         </div>
       ) : altre.length === 0 ? (
         <Card padding="none">
@@ -140,48 +163,84 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
           />
         </Card>
       ) : (
-        <ol className="space-y-3">
-          {altre.map((r, i) => {
-            const nuova = !r.readAt;
-            const disp = r.deviceType ? DISPOSITIVO[r.deviceType] : null;
-            const IconaDisp = disp?.icona;
-            return (
-              <li key={r.id} className={cn('rounded-card border bg-surface p-5', nuova ? 'border-ink-deep' : 'border-line')}>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span className="text-body font-semibold text-ink">#{numero.format(dati.totale - i)}</span>
-                  <span className="text-label text-ink-muted">{quando.format(new Date(r.createdAt))}</span>
-                  {nuova && <span className="rounded-pill bg-yellow-500 px-2 py-0.5 text-caption font-semibold text-ink">Nuova</span>}
-                  <span className="ml-auto flex items-center gap-3 text-label text-ink-muted">
-                    {IconaDisp && (
-                      <span className="inline-flex items-center gap-1">
-                        <IconaDisp size={14} aria-hidden /> {disp?.nome}
-                      </span>
-                    )}
-                    {r.countryName && <span>{r.countryName}</span>}
-                    <button
-                      type="button"
-                      onClick={() => setDaEliminare(r)}
-                      aria-label="Elimina questa risposta"
-                      className="flex size-9 items-center justify-center rounded-pill text-ink-muted transition-colors hover:bg-red-100 hover:text-red-500"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </span>
-                </div>
-                <dl className="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
-                  {r.answers.map((a) => (
-                    <div key={a.id} className={cn('min-w-0', a.kind === 'paragrafo' && 'sm:col-span-2')}>
-                      <dt className="text-label text-ink-muted">{a.label}</dt>
-                      <dd className="mt-0.5 text-body-lg break-words whitespace-pre-line text-ink">
-                        {a.kind === 'stelle' ? `${'★'.repeat(Number(a.value))}${'☆'.repeat(5 - Number(a.value))}` : rispostaComeTesto(a.value)}
-                      </dd>
-                    </div>
+        <Card padding="none" className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-left">
+              <thead>
+                <tr className="border-b border-line text-label text-ink-muted">
+                  <th scope="col" className="w-14 px-4 py-3 font-semibold">#</th>
+                  {colonne.map((c) => (
+                    <th key={c.id} scope="col" className="px-4 py-3 font-semibold">{c.label}</th>
                   ))}
-                </dl>
-              </li>
-            );
-          })}
-        </ol>
+                  <th scope="col" className="px-4 py-3 font-semibold">Ricevuta</th>
+                </tr>
+              </thead>
+              <tbody>
+                {altre.map((r, i) => {
+                  const perId = new Map(r.answers.map((a) => [a.id, a]));
+                  return (
+                    <tr
+                      key={r.id}
+                      onClick={() => apri(r)}
+                      className={cn('cursor-pointer border-b border-line last:border-0 transition-colors hover:bg-yellow-100/60', aperta?.id === r.id && 'bg-yellow-100', !r.readAt && 'font-semibold')}
+                    >
+                      <td className="px-4 py-3 text-body tabular-nums text-ink-muted">
+                        <span className="inline-flex items-center gap-1.5">
+                          {!r.readAt && <span className="size-2 rounded-pill bg-yellow-500 ring-2 ring-ink-deep/20" aria-label="Nuova" />}
+                          {numero.format(dati.totale - i)}
+                        </span>
+                      </td>
+                      {colonne.map((c) => (
+                        <td key={c.id} className="max-w-[220px] truncate px-4 py-3 text-body text-ink">
+                          {testoRisposta(perId.get(c.id)) || <span className="text-ink-subtle">—</span>}
+                        </td>
+                      ))}
+                      <td className="px-4 py-3 text-label whitespace-nowrap text-ink-muted">{quando.format(new Date(r.createdAt))}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {/* Pannello laterale con la risposta completa, come nel video. */}
+      {aperta && (
+        <>
+          <button type="button" aria-label="Chiudi" onClick={() => setAperta(null)} className="fixed inset-0 z-[90] bg-ink/30" />
+          <aside role="dialog" aria-label="Risposta" className="fixed inset-y-0 right-0 z-[91] flex w-full max-w-[440px] animate-fade-up flex-col bg-surface shadow-[0_0_60px_-10px_rgba(14,15,12,0.4)]">
+            <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-body-lg font-semibold text-ink">Risposta #{numero.format(dati!.totale - altre.findIndex((x) => x.id === aperta.id))}</p>
+                <p className="text-label text-ink-muted">
+                  {quando.format(new Date(aperta.createdAt))}
+                  {aperta.deviceType && DISPOSITIVO[aperta.deviceType] ? ` · ${DISPOSITIVO[aperta.deviceType]!.nome}` : ''}
+                  {aperta.countryName ? ` · ${aperta.countryName}` : ''}
+                </p>
+              </div>
+              <button type="button" onClick={() => setAperta(null)} aria-label="Chiudi" className="flex size-9 items-center justify-center rounded-pill text-ink hover:bg-canvas-soft">
+                <X size={18} />
+              </button>
+            </div>
+            <dl className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+              {aperta.answers.map((a) => (
+                <div key={a.id}>
+                  <dt className="text-label font-semibold text-ink-muted">{a.label}</dt>
+                  <dd className="mt-1 rounded-[12px] bg-canvas-soft px-3 py-2.5 text-body-lg break-words whitespace-pre-line text-ink">{testoRisposta(a)}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="flex gap-2 border-t border-line px-5 py-4">
+              <Button variant="outline" iconLeft={<Trash2 size={15} />} onClick={() => setDaEliminare(aperta)} className="text-red-500">
+                Elimina
+              </Button>
+              <Button variant="dark" className="ml-auto" onClick={() => setAperta(null)}>
+                Chiudi
+              </Button>
+            </div>
+          </aside>
+        </>
       )}
 
       {dati && altre.length < dati.totale && (

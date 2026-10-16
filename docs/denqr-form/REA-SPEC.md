@@ -112,3 +112,19 @@ campi aggiunti, schede Customization e AI); trascrizione inglese del video.
 - Fase 3: quiz con punteggio (risposte giuste, punti, soglia, tempo).
 - Fase 4: modulo creato con l'AI da una descrizione.
 - Da valutare: link breve `denqr.com/f/<nome>` (riusando `pageSlug`).
+
+## 8. Editor rifatto sul video (16 ott 2026)
+
+Dal video scaricato dall'utente (fotogrammi ogni 4 s, 0:55–5:35) [O]:
+- tre colonne: componenti a sinistra (sezioni Common/Basic/Multimedia/Special/Appearance),
+  il modulo al centro modificabile (titolo e descrizione nella testa, campi con maniglia
+  per trascinare), a destra Generate QR Code / Save for later / Preview;
+- clic su un campo → barra Clone/Edit/Delete e pannello con etichetta, opzioni
+  (aggiungi, riordina, elimina) e "Required";
+- anteprima a tutto schermo con Mobile/Desktop, sfondo ("backdrop") su desktop;
+- testa del modulo colorata (pieno, sfumato, immagine) con logo;
+- "Generate QR Code" → finestra di personalizzazione del QR ed esportazione
+  (anche più QR per foglio: [S] non fatto ora);
+- "Manage Forms": totali risposte e scansioni, tabella con Edit Form / Submissions,
+  data, risposte, QR, scansioni; risposte in tabella con dettaglio laterale.
+Ricostruito in DenQr con stile e testi propri [S].

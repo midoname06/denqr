@@ -1,27 +1,33 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   AlignLeft,
-  ArrowDown,
-  ArrowUp,
   AtSign,
   Calendar,
+  Check,
   CheckSquare,
   ChevronDown,
   CircleDot,
   Clock,
   Copy,
+  Download,
   Eye,
+  GripVertical,
   Hash,
   Heading,
   ImagePlus,
+  Link2,
   ListChecks,
   MapPin,
   Monitor,
+  Palette,
   Phone,
   Plus,
+  QrCode,
+  Save,
+  Send,
   Smartphone,
   Star,
   Trash2,
@@ -37,11 +43,12 @@ import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal';
 import { Toggle } from '@/components/ui/Toggle';
 import { Input, Textarea } from '@/components/ui/Field';
+import { QrPreview } from '@/components/qr/QrPreview';
+import { QrCustomizer } from '@/components/qr/QrCustomizer';
 import { FunzionePremiumDialog, type FunzioneBloccata } from '@/components/qr/FunzionePremiumDialog';
-import { PaginaOnline } from '@/components/denqr-page/PageBuilder';
 import { uploadImmagine } from '@/services/filesService';
 import { changeQrDestination } from '@/services/qrCodesService';
-import { generateQr, type GeneratedQr } from '@/services/qrService';
+import { downloadQr, generateQr, type DownloadFormat, type GeneratedQr } from '@/services/qrService';
 import { DEFAULT_DESIGN, type QrDesign } from '@/types/qr';
 import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
@@ -64,36 +71,35 @@ const ICONA: Record<FormFieldKind, LucideIcon> = {
   sezione: Heading,
 };
 
-const GRUPPI: { titolo: string; tipi: FormFieldKind[] }[] = [
-  { titolo: 'Contatto', tipi: ['nome', 'email', 'telefono', 'indirizzo'] },
-  { titolo: 'Risposte', tipi: ['testo', 'paragrafo', 'numero', 'data', 'ora'] },
-  { titolo: 'Scelte', tipi: ['scelta', 'multipla', 'tendina', 'stelle'] },
-  { titolo: 'Struttura', tipi: ['sezione'] },
+const GRUPPI: { id: string; titolo: string; tipi: FormFieldKind[] }[] = [
+  { id: 'contatto', titolo: 'Campi di contatto', tipi: ['nome', 'indirizzo', 'telefono', 'email'] },
+  { id: 'risposte', titolo: 'Campi di risposta', tipi: ['testo', 'paragrafo', 'numero', 'data', 'ora'] },
+  { id: 'scelte', titolo: 'Scelte', tipi: ['scelta', 'multipla', 'tendina', 'stelle'] },
+  { id: 'struttura', titolo: 'Campi speciali', tipi: ['sezione'] },
 ];
 
-const ACCENTI = ['#163300', '#0E0F0C', '#1F4FD8', '#B4235A', '#C2410C', '#0F766E', '#6D28D9'];
+const COLORI = ['#163300', '#0E0F0C', '#1F4FD8', '#B4235A', '#C2410C', '#0F766E', '#6D28D9'];
 const SFONDI = ['#E8EBE6', '#FFFFFF', '#F4F1EA', '#EAF2FB', '#FBEFF3', '#163300', '#0E0F0C'];
+const CHIAVE_BOZZA = 'denqr:modulo:bozza';
 
 const nuovoId = () => `c${Math.random().toString(36).slice(2, 8)}`;
 
 function campoNuovo(kind: FormFieldKind): FormField {
-  const info = FORM_FIELD_INFO[kind];
   return {
     id: nuovoId(),
     kind,
-    label: info.etichetta,
+    label: FORM_FIELD_INFO[kind].etichetta,
     required: false,
     options: FORM_KINDS_CON_OPZIONI.includes(kind) ? ['Opzione 1', 'Opzione 2'] : [],
   };
 }
 
 export const MODULO_INIZIALE: DenqrFormData = {
-  title: 'Il mio modulo',
-  description: 'Compila i campi e premi Invia: ci vuole un minuto.',
+  title: '',
+  description: '',
   fields: [
     { id: 'nome', kind: 'nome', label: 'Nome e cognome', required: true, options: [] },
     { id: 'email', kind: 'email', label: 'Email', required: true, options: [] },
-    { id: 'messaggio', kind: 'paragrafo', label: 'Messaggio', required: false, options: [] },
   ],
   submitLabel: 'Invia',
   thanksTitle: 'Grazie!',
@@ -101,15 +107,32 @@ export const MODULO_INIZIALE: DenqrFormData = {
   accent: '#163300',
   bgColor: '#E8EBE6',
   logo: '',
+  headerType: 'pieno',
+  headerColor: '#163300',
+  headerImage: '',
+  backdrop: '',
 };
 
-type Scheda = 'domande' | 'aspetto' | 'invio';
+const leggiBozza = (): Partial<DenqrFormData> | null => {
+  try {
+    const v = localStorage.getItem(CHIAVE_BOZZA);
+    return v ? (JSON.parse(v) as Partial<DenqrFormData>) : null;
+  } catch {
+    return null;
+  }
+};
 
 /**
- * Editor del DenQr Form: domande, aspetto e messaggio dopo l'invio a
- * sinistra, anteprima del telefono a destra (stesso renderer della pagina
- * pubblica). "Pubblica" crea il QR dinamico; in modifica salva sul QR già
- * stampato.
+ * Editor del DenQr Form, sul modello del video di TIGER FORM:
+ *  - a sinistra i componenti (un clic aggiunge il campo in fondo), l'aspetto
+ *    e il messaggio dopo l'invio, in sezioni che si aprono e chiudono;
+ *  - al centro il modulo com'è, modificabile: titolo e descrizione si
+ *    scrivono direttamente nella fascia in testa, i campi si selezionano con
+ *    un clic e si riordinano trascinando la maniglia;
+ *  - a destra Genera QR Code, Salva per dopo, Anteprima e, sotto, le
+ *    impostazioni del campo selezionato.
+ * L'anteprima vera (stesso renderer della pagina pubblica) è a tutto schermo,
+ * con telefono e computer.
  */
 export function FormBuilder({
   qrId,
@@ -124,33 +147,46 @@ export function FormBuilder({
   const pianoConModulo = (me?.entitlements?.features as { denqr_form?: boolean } | undefined)?.denqr_form === true;
   const modifica = Boolean(qrId);
 
-  const [dati, setDati] = useState<DenqrFormData>(() => ({ ...MODULO_INIZIALE, ...(datiSalvati ?? {}), fields: datiSalvati?.fields?.length ? datiSalvati.fields : MODULO_INIZIALE.fields }));
-  const [scheda, setScheda] = useState<Scheda>('domande');
-  const [aperto, setAperto] = useState<string | null>(null);
-  const [aggiungi, setAggiungi] = useState(false);
-  const [vista, setVista] = useState<'mobile' | 'desktop'>('mobile');
-  const [anteprimaAperta, setAnteprimaAperta] = useState(false);
+  const [dati, setDati] = useState<DenqrFormData>(() => ({
+    ...MODULO_INIZIALE,
+    ...(datiSalvati ?? {}),
+    fields: datiSalvati?.fields?.length ? datiSalvati.fields : MODULO_INIZIALE.fields,
+  }));
+  const [scelto, setScelto] = useState<string | null>(null);
+  const [aperti, setAperti] = useState<Set<string>>(new Set(['contatto', 'risposte', 'scelte']));
+  const [anteprima, setAnteprima] = useState<'mobile' | 'desktop' | null>(null);
+  const [mostraQr, setMostraQr] = useState(false);
+  const [aggiungiMobile, setAggiungiMobile] = useState(false);
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
-  const [salvataggio, setSalvataggio] = useState<'idle' | 'loading' | 'ok'>('idle');
+  const [stato, setStato] = useState<'idle' | 'loading' | 'ok' | 'bozza'>('idle');
   const [errore, setErrore] = useState<string | null>(null);
   const [pubblicato, setPubblicato] = useState<GeneratedQr | null>(qrSalvato ?? null);
   const [design, setDesign] = useState<QrDesign>(qrSalvato?.design ?? DEFAULT_DESIGN);
-  const [caricaLogo, setCaricaLogo] = useState(false);
-  const fileLogo = useRef<HTMLInputElement>(null);
+  const [trascinato, setTrascinato] = useState<string | null>(null);
+  const [sopra, setSopra] = useState<string | null>(null);
+  const titoloRef = useRef<HTMLInputElement>(null);
+
+  /* Bozza nel browser: solo per i moduli nuovi, mai sopra uno già pubblicato. */
+  useEffect(() => {
+    if (modifica) return;
+    const b = leggiBozza();
+    if (b?.fields?.length) setDati((d) => ({ ...d, ...b }));
+  }, [modifica]);
 
   const set = <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => {
     setDati((d) => ({ ...d, [k]: v }));
-    setSalvataggio('idle');
+    setStato('idle');
   };
-  const setCampo = (id: string, patch: Partial<FormField>) =>
-    set('fields', dati.fields.map((f) => (f.id === id ? { ...f, ...patch } : f)));
-  const sposta = (id: string, verso: -1 | 1) => {
-    const i = dati.fields.findIndex((f) => f.id === id);
-    const j = i + verso;
-    if (i < 0 || j < 0 || j >= dati.fields.length) return;
-    const lista = [...dati.fields];
-    [lista[i], lista[j]] = [lista[j]!, lista[i]!];
-    set('fields', lista);
+  const setCampo = (id: string, patch: Partial<FormField>) => set('fields', dati.fields.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+  const campoScelto = dati.fields.find((f) => f.id === scelto) ?? null;
+
+  const aggiungi = (kind: FormFieldKind) => {
+    if (dati.fields.length >= FORM_LIMITI.campi) return;
+    const c = campoNuovo(kind);
+    set('fields', [...dati.fields, c]);
+    setScelto(c.id);
+    setAggiungiMobile(false);
+    requestAnimationFrame(() => document.getElementById(`campo-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   };
   const duplica = (id: string) => {
     const i = dati.fields.findIndex((f) => f.id === id);
@@ -159,21 +195,26 @@ export function FormBuilder({
     const lista = [...dati.fields];
     lista.splice(i + 1, 0, copia);
     set('fields', lista);
-    setAperto(copia.id);
+    setScelto(copia.id);
   };
-  const elimina = (id: string) => set('fields', dati.fields.filter((f) => f.id !== id));
-  const aggiungiCampo = (kind: FormFieldKind) => {
-    if (dati.fields.length >= FORM_LIMITI.campi) return;
-    const c = campoNuovo(kind);
-    set('fields', [...dati.fields, c]);
-    setAperto(c.id);
-    setAggiungi(false);
-    requestAnimationFrame(() => document.getElementById(`campo-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  const elimina = (id: string) => {
+    set('fields', dati.fields.filter((f) => f.id !== id));
+    if (scelto === id) setScelto(null);
+  };
+  const sposta = (da: string, a: string) => {
+    if (da === a) return;
+    const lista = [...dati.fields];
+    const i = lista.findIndex((f) => f.id === da);
+    const j = lista.findIndex((f) => f.id === a);
+    if (i < 0 || j < 0) return;
+    const [x] = lista.splice(i, 1);
+    lista.splice(j, 0, x!);
+    set('fields', lista);
   };
 
-  /* Pulizia prima dell'invio: niente opzioni vuote o doppie. */
   const payload = (): DenqrFormData => ({
     ...dati,
+    title: dati.title.trim(),
     fields: dati.fields.map((f) => ({
       ...f,
       label: f.label?.trim() || FORM_FIELD_INFO[f.kind].etichetta,
@@ -182,488 +223,751 @@ export function FormBuilder({
   });
 
   const problema = useMemo(() => {
-    if (!dati.title.trim()) return { scheda: 'domande' as Scheda, campo: null, testo: 'Dai un titolo al modulo.' };
-    if (!dati.fields.some((f) => f.kind !== 'sezione')) return { scheda: 'domande' as Scheda, campo: null, testo: 'Aggiungi almeno una domanda.' };
-    const senzaOpzioni = dati.fields.find((f) => FORM_KINDS_CON_OPZIONI.includes(f.kind) && !(f.options ?? []).some((o) => o.trim()));
-    if (senzaOpzioni) return { scheda: 'domande' as Scheda, campo: senzaOpzioni.id, testo: `Aggiungi almeno un’opzione a “${senzaOpzioni.label || 'scelta'}”.` };
+    if (!dati.title.trim()) return { campo: '_titolo', testo: 'Scrivi il titolo del modulo nella fascia in alto.' };
+    if (!dati.fields.some((f) => f.kind !== 'sezione')) return { campo: null, testo: 'Aggiungi almeno un campo da compilare.' };
+    const senza = dati.fields.find((f) => FORM_KINDS_CON_OPZIONI.includes(f.kind) && !(f.options ?? []).some((o) => o.trim()));
+    if (senza) return { campo: senza.id, testo: `Aggiungi almeno un’opzione a “${senza.label || 'scelta'}”.` };
     return null;
   }, [dati]);
 
-  const pubblica = async () => {
-    setErrore(null);
-    if (problema) {
-      setScheda(problema.scheda);
-      if (problema.campo) setAperto(problema.campo);
-      setErrore(problema.testo);
-      return;
+  const controlla = () => {
+    if (!problema) return true;
+    setErrore(problema.testo);
+    if (problema.campo === '_titolo') titoloRef.current?.focus();
+    else if (problema.campo) {
+      setScelto(problema.campo);
+      document.getElementById(`campo-${problema.campo}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
+    return false;
+  };
+
+  /* Pubblica (la prima volta) o salva sul QR già stampato. */
+  const salvaOnline = async (): Promise<GeneratedQr | null> => {
+    setErrore(null);
+    if (!controlla()) return null;
     if (!pianoConModulo) {
       setBloccata({
         titolo: 'DenQr Form',
         testo: 'DenQr Form è incluso nei piani Starter e Pro. Puoi preparare il modulo e provarlo in anteprima; per pubblicarlo e raccogliere risposte passa a un piano.',
         motivo: 'piano',
       });
-      return;
+      return null;
     }
-    setSalvataggio('loading');
+    setStato('loading');
     try {
       if (pubblicato) {
         await changeQrDestination(pubblicato.id, payload());
-      } else {
-        const qr = await generateQr({
-          typeId: 'denqrform',
-          data: { ...payload(), mode: 'dynamic' },
-          design,
-          mode: 'dynamic',
-          name: dati.title.trim(),
-        });
-        setPubblicato(qr);
-        requestAnimationFrame(() => document.getElementById('pagina-online')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        setStato('ok');
+        return pubblicato;
       }
-      setSalvataggio('ok');
+      const qr = await generateQr({ typeId: 'denqrform', data: { ...payload(), mode: 'dynamic' }, design, mode: 'dynamic', name: dati.title.trim() });
+      setPubblicato(qr);
+      setStato('ok');
+      try {
+        localStorage.removeItem(CHIAVE_BOZZA);
+      } catch {
+        /* niente */
+      }
+      return qr;
     } catch (e) {
-      setSalvataggio('idle');
+      setStato('idle');
       setErrore(friendlyError(e, 'Salvataggio non riuscito. Riprova tra poco.'));
+      return null;
     }
   };
 
-  const scegliLogo = async (file: File | undefined) => {
-    if (!file) return;
+  const generaQr = async () => {
+    const qr = await salvaOnline();
+    if (qr) setMostraQr(true);
+  };
+
+  const salvaPerDopo = async () => {
     setErrore(null);
-    setCaricaLogo(true);
+    if (pubblicato) {
+      await salvaOnline();
+      return;
+    }
     try {
-      const salvata = await uploadImmagine(file);
-      set('logo', salvata.url);
-    } catch (e) {
-      setErrore(friendlyError(e, 'Caricamento del logo non riuscito.'));
-    } finally {
-      setCaricaLogo(false);
-      if (fileLogo.current) fileLogo.current.value = '';
+      localStorage.setItem(CHIAVE_BOZZA, JSON.stringify(dati));
+      setStato('bozza');
+    } catch {
+      setErrore('Non riesco a salvare la bozza in questo browser.');
     }
   };
 
-  const etichettaPubblica = pubblicato ? (salvataggio === 'ok' ? 'Salvato' : 'Salva modifiche') : 'Pubblica il modulo';
+  const toggleSezione = (id: string) =>
+    setAperti((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+
+  const accento = dati.accent || '#163300';
+
+  /* ---------------------------------------------------------- vista -- */
+  const tavolozza = (
+    <Componenti aperti={aperti} onToggle={toggleSezione} onAggiungi={aggiungi} dati={dati} set={set} />
+  );
 
   return (
     <>
-      {pubblicato && (
-        <PaginaOnline
-          qr={pubblicato}
-          design={design}
-          onDesign={(p) => setDesign((d) => ({ ...d, ...p }))}
-          modifica={modifica}
-          link={pubblicato.shortUrl}
-          testi={{
-            online: 'Il tuo modulo è online',
-            titolo: 'Il QR del tuo modulo',
-            testo: 'Chi inquadra questo QR apre il modulo e lo compila dal telefono. Puoi cambiare domande e colori quando vuoi, senza ristamparlo.',
-            apri: 'Apri il modulo',
-          }}
-        />
+      {errore && (
+        <Alert tone="error" className="mb-4">
+          {errore}
+        </Alert>
+      )}
+      {!modifica && me && !pianoConModulo && (
+        <Alert tone="info" className="mb-4">
+          Puoi creare il modulo e provarlo nell’anteprima; per pubblicarlo serve il piano Starter o Pro.
+        </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start xl:gap-8">
+      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_300px]">
+        {/* ------------------------------------------------ componenti -- */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface p-3">{tavolozza}</div>
+        </aside>
+
+        {/* --------------------------------------------------- modulo -- */}
         <div className="min-w-0">
-          <div role="tablist" aria-label="Sezioni del modulo" className="mb-5 inline-flex rounded-pill border border-line bg-surface p-1">
-            {(
-              [
-                ['domande', 'Domande'],
-                ['aspetto', 'Aspetto'],
-                ['invio', 'Dopo l’invio'],
-              ] as const
-            ).map(([id, nome]) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={scheda === id}
-                onClick={() => setScheda(id)}
-                className={cn('min-h-10 rounded-pill px-4 text-body font-semibold transition-colors sm:px-5', scheda === id ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}
-              >
-                {nome}
-              </button>
-            ))}
-          </div>
-
-          {scheda === 'domande' && (
-            <div className="space-y-4">
-              <Riquadro>
-                <Input label="Titolo del modulo" value={dati.title} onChange={(e) => set('title', e.target.value)} maxLength={120} required />
-                <div className="mt-4">
-<Textarea
-                  label="Descrizione"
-                  hint="Facoltativa: due righe su cosa chiedi e perché."
-                  value={dati.description ?? ''}
-                  onChange={(e) => set('description', e.target.value)}
-                  rows={2}
-                  maxLength={1000}
-                />
-              </div>
-              </Riquadro>
-
-              <ol className="space-y-2.5">
-                {dati.fields.map((f, i) => (
-                  <li key={f.id} id={`campo-${f.id}`} className="scroll-mt-24">
-                    <SchedaCampo
-                      campo={f}
-                      aperto={aperto === f.id}
-                      onApri={() => setAperto(aperto === f.id ? null : f.id)}
-                      onChange={(p) => setCampo(f.id, p)}
-                      onSu={i > 0 ? () => sposta(f.id, -1) : undefined}
-                      onGiu={i < dati.fields.length - 1 ? () => sposta(f.id, 1) : undefined}
-                      onDuplica={() => duplica(f.id)}
-                      onElimina={() => elimina(f.id)}
-                    />
-                  </li>
-                ))}
-              </ol>
-
-              {aggiungi ? (
-                <Riquadro>
-                  <div className="flex items-center justify-between">
-                    <p className="text-body-lg font-semibold text-ink">Aggiungi una domanda</p>
-                    <button type="button" onClick={() => setAggiungi(false)} aria-label="Chiudi" className="flex size-9 items-center justify-center rounded-pill text-ink hover:bg-canvas-soft">
-                      <X size={18} />
-                    </button>
-                  </div>
-                  <div className="mt-3 space-y-4">
-                    {GRUPPI.map((g) => (
-                      <div key={g.titolo}>
-                        <p className="text-label font-semibold text-ink-muted">{g.titolo}</p>
-                        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                          {g.tipi.map((k) => {
-                            const Icona = ICONA[k];
-                            return (
-                              <button
-                                key={k}
-                                type="button"
-                                onClick={() => aggiungiCampo(k)}
-                                className="group flex min-h-12 items-center gap-2.5 rounded-input border border-line bg-surface px-3 text-left text-body font-semibold text-ink transition-colors hover:border-ink-deep hover:bg-yellow-100"
-                              >
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep transition-colors group-hover:bg-yellow-500 group-hover:text-ink">
-                                  <Icona size={16} strokeWidth={2.2} aria-hidden />
-                                </span>
-                                {FORM_FIELD_INFO[k].nome}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </Riquadro>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setAggiungi(true)}
-                  disabled={dati.fields.length >= FORM_LIMITI.campi}
-                  className="flex min-h-14 w-full items-center justify-center gap-2 rounded-card border-2 border-dashed border-line-strong text-body-lg font-semibold text-ink transition-colors hover:border-ink-deep hover:bg-yellow-100 disabled:opacity-50"
+          <div className="mx-auto max-w-[680px] overflow-hidden rounded-[28px] bg-surface shadow-[0_24px_60px_-32px_rgba(14,15,12,0.35)] ring-1 ring-line">
+            <Testa dati={dati} set={set} titoloRef={titoloRef} />
+            <ol className="space-y-1 p-4 sm:p-6" onClick={(e) => e.target === e.currentTarget && setScelto(null)}>
+              {dati.fields.map((f) => (
+                <li
+                  key={f.id}
+                  id={`campo-${f.id}`}
+                  className="scroll-mt-28"
+                  onDragOver={(e) => {
+                    if (!trascinato) return;
+                    e.preventDefault();
+                    setSopra(f.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (trascinato) sposta(trascinato, f.id);
+                    setTrascinato(null);
+                    setSopra(null);
+                  }}
                 >
-                  <Plus size={18} strokeWidth={2.5} aria-hidden /> Aggiungi una domanda
-                </button>
-              )}
-            </div>
-          )}
-
-          {scheda === 'aspetto' && (
-            <div className="space-y-4">
-              <Riquadro titolo="Logo">
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="flex size-20 items-center justify-center overflow-hidden rounded-card border border-line bg-canvas-soft">
-                    {dati.logo ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- immagine caricata dall'utente
-                      <img src={dati.logo} alt="Logo del modulo" className="max-h-16 max-w-16 object-contain" />
-                    ) : (
-                      <ImagePlus size={22} className="text-ink-muted" aria-hidden />
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <input ref={fileLogo} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e) => void scegliLogo(e.target.files?.[0])} />
-                    <Button variant="outline" size="sm" loading={caricaLogo} onClick={() => fileLogo.current?.click()}>
-                      {dati.logo ? 'Cambia logo' : 'Carica logo'}
-                    </Button>
-                    {dati.logo && (
-                      <Button variant="ghost" size="sm" onClick={() => set('logo', '')}>
-                        Togli
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                <p className="mt-2 text-label text-ink-muted">PNG, JPG o SVG. Compare in cima al modulo.</p>
-              </Riquadro>
-              <Riquadro titolo="Colore principale" sotto="Pulsante Invia, scelte selezionate e bordo del campo attivo.">
-                <Colori valore={dati.accent ?? ''} opzioni={ACCENTI} onChange={(v) => set('accent', v)} />
-              </Riquadro>
-              <Riquadro titolo="Sfondo della pagina" sotto="Il colore attorno alla scheda bianca del modulo.">
-                <Colori valore={dati.bgColor ?? ''} opzioni={SFONDI} onChange={(v) => set('bgColor', v)} />
-              </Riquadro>
-            </div>
-          )}
-
-          {scheda === 'invio' && (
-            <div className="space-y-4">
-              <Riquadro>
-                <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
-              </Riquadro>
-              <Riquadro titolo="Messaggio di ringraziamento" sotto="Lo vede chi ha appena inviato le risposte.">
-                <Input label="Titolo" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />
-                <div className="mt-4">
-<Textarea
-                  label="Testo"
-                  value={dati.thanksText ?? ''}
-                  onChange={(e) => set('thanksText', e.target.value)}
-                  placeholder="Abbiamo ricevuto le tue risposte."
-                  rows={3}
-                  maxLength={500}
-                />
+                  <CampoTela
+                    campo={f}
+                    accento={accento}
+                    scelto={scelto === f.id}
+                    sopra={sopra === f.id && trascinato !== f.id}
+                    onScegli={() => setScelto(f.id)}
+                    onDuplica={() => duplica(f.id)}
+                    onElimina={() => elimina(f.id)}
+                    onTrascina={(on) => {
+                      setTrascinato(on ? f.id : null);
+                      if (!on) setSopra(null);
+                    }}
+                  />
+                  {/* Su telefono e tablet le impostazioni stanno sotto il campo. */}
+                  {scelto === f.id && (
+                    <div className="mt-2 mb-3 xl:hidden">
+                      <Impostazioni campo={f} onChange={(p) => setCampo(f.id, p)} onChiudi={() => setScelto(null)} />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <div className="px-4 pb-6 sm:px-6">
+              <button
+                type="button"
+                onClick={() => setAggiungiMobile(true)}
+                className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-input border-2 border-dashed border-line-strong text-body font-semibold text-ink hover:border-ink-deep hover:bg-yellow-100 lg:hidden"
+              >
+                <Plus size={18} strokeWidth={2.5} aria-hidden /> Aggiungi un campo
+              </button>
+              <div className="flex h-13 w-full items-center justify-center rounded-pill text-body-lg font-semibold" style={{ backgroundColor: accento, color: chiaro(accento) ? '#0E0F0C' : '#FFFFFF' }}>
+                {dati.submitLabel?.trim() || 'Invia'}
               </div>
-              </Riquadro>
             </div>
-          )}
-
-          {errore && (
-            <Alert tone="error" className="mt-5">
-              {errore}
-            </Alert>
-          )}
-          {!modifica && me && !pianoConModulo && (
-            <Alert tone="info" className="mt-5">
-              Puoi creare il modulo e provarlo nell’anteprima; per pubblicarlo serve il piano Starter o Pro.
-            </Alert>
-          )}
-
-          <div className="sticky bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-20 mt-6 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface/95 p-3 shadow-raised backdrop-blur lg:bottom-4">
-            <Button variant="primary" size="lg" loading={salvataggio === 'loading'} onClick={() => void pubblica()} className="flex-1 sm:flex-none">
-              {etichettaPubblica}
-            </Button>
-            <Button variant="outline" size="lg" iconLeft={<Eye size={16} />} onClick={() => setAnteprimaAperta(true)} className="lg:hidden">
-              Anteprima
-            </Button>
-            <p className="text-label text-ink-muted">
-              {dati.fields.filter((f) => f.kind !== 'sezione').length} domande · le modifiche si vedono subito sul QR già stampato
-            </p>
           </div>
+          <p className="mt-3 text-center text-label text-ink-muted">Clicca un campo per modificarlo · trascina la maniglia per spostarlo</p>
         </div>
 
-        {/* Anteprima fissa su computer */}
-        <aside className="hidden lg:sticky lg:top-24 lg:block">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-body font-semibold text-ink">Anteprima</p>
-            <VistaSwitch vista={vista} onChange={setVista} />
+        {/* ------------------------------------------------- azioni -- */}
+        <aside className="lg:col-span-2 xl:col-span-1">
+          <div className="space-y-3 xl:sticky xl:top-24">
+            <div className="grid gap-2 rounded-card border border-line bg-surface p-3 sm:grid-cols-3 xl:grid-cols-1">
+              <Button variant="primary" size="md" iconLeft={<QrCode size={16} />} loading={stato === 'loading'} onClick={() => void generaQr()}>
+                {pubblicato ? 'Salva e vedi il QR' : 'Genera QR Code'}
+              </Button>
+              <Button variant="outline" size="md" iconLeft={stato === 'ok' || stato === 'bozza' ? <Check size={16} /> : <Save size={16} />} onClick={() => void salvaPerDopo()}>
+                {stato === 'bozza' ? 'Bozza salvata' : stato === 'ok' && pubblicato ? 'Salvato' : pubblicato ? 'Salva modifiche' : 'Salva per dopo'}
+              </Button>
+              <Button variant="outline" size="md" iconLeft={<Eye size={16} />} onClick={() => setAnteprima('mobile')}>
+                Anteprima
+              </Button>
+            </div>
+            {pubblicato && (
+              <a
+                href={pubblicato.shortUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 rounded-card border border-line bg-surface px-4 py-3 text-body font-semibold text-ink-deep hover:bg-yellow-100"
+              >
+                <Link2 size={16} aria-hidden /> <span className="min-w-0 truncate">{pubblicato.shortUrl.replace(/^https?:\/\//, '')}</span>
+              </a>
+            )}
+            <div className="hidden xl:block">
+              {campoScelto ? (
+                <Impostazioni campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} onChiudi={() => setScelto(null)} />
+              ) : (
+                <div className="rounded-card border border-dashed border-line-strong p-5 text-center">
+                  <p className="text-body font-semibold text-ink">Nessun campo selezionato</p>
+                  <p className="mt-1 text-label text-ink-muted">Clicca un campo nel modulo per cambiarne domanda, opzioni e obbligatorietà.</p>
+                </div>
+              )}
+            </div>
           </div>
-          <FormPreview dati={dati} vista={vista} altezza={vista === 'mobile' ? 640 : 640} />
-          <p className="mt-3 text-center text-label text-ink-muted">Prova a compilarlo: in anteprima non si invia nulla.</p>
         </aside>
       </div>
 
-      <Modal open={anteprimaAperta} onClose={() => setAnteprimaAperta(false)} title="Anteprima del modulo" size="md">
-        <FormPreview dati={dati} vista="mobile" altezza={560} />
+      {/* Componenti su telefono */}
+      <Modal open={aggiungiMobile} onClose={() => setAggiungiMobile(false)} title="Componenti del modulo" size="md">
+        {tavolozza}
       </Modal>
+
+      {/* Anteprima a tutto schermo */}
+      <Modal open={anteprima !== null} onClose={() => setAnteprima(null)} title="Anteprima del modulo" size="lg">
+        <div className="mb-4 flex justify-center">
+          <div role="radiogroup" aria-label="Vista" className="inline-flex rounded-pill border border-line bg-surface p-1">
+            {(
+              [
+                ['mobile', Smartphone, 'Telefono'],
+                ['desktop', Monitor, 'Computer'],
+              ] as const
+            ).map(([v, Icona, nome]) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={anteprima === v}
+                onClick={() => setAnteprima(v)}
+                className={cn('inline-flex min-h-9 items-center gap-2 rounded-pill px-4 text-body font-semibold transition-colors', anteprima === v ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}
+              >
+                <Icona size={15} aria-hidden /> {nome}
+              </button>
+            ))}
+          </div>
+        </div>
+        {anteprima && <FormPreview dati={dati} vista={anteprima} altezza={anteprima === 'mobile' ? 600 : 760} />}
+        <p className="mt-3 text-center text-label text-ink-muted">Puoi compilarlo: in anteprima non si invia nulla.</p>
+      </Modal>
+
+      {pubblicato && (
+        <QrDelModulo
+          aperto={mostraQr}
+          onChiudi={() => setMostraQr(false)}
+          qr={pubblicato}
+          design={design}
+          onDesign={(p) => setDesign((d) => ({ ...d, ...p }))}
+        />
+      )}
 
       <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />
     </>
   );
 }
 
-/* ----------------------------------------------------------- componenti -- */
+/* ---------------------------------------------------------------- util -- */
 
-function Riquadro({ titolo, sotto, children }: { titolo?: string; sotto?: string; children: ReactNode }) {
+function chiaro(hex: string): boolean {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
+  const n = parseInt(hex.slice(1), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => {
+    const s = x / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]! > 0.45;
+}
+
+/* ---------------------------------------------------- colonna sinistra -- */
+
+function Componenti({
+  aperti,
+  onToggle,
+  onAggiungi,
+  dati,
+  set,
+}: {
+  aperti: Set<string>;
+  onToggle: (id: string) => void;
+  onAggiungi: (k: FormFieldKind) => void;
+  dati: DenqrFormData;
+  set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void;
+}) {
   return (
-    <section className="rounded-card border border-line bg-surface p-5">
-      {titolo && <h3 className="text-body-lg font-semibold text-ink">{titolo}</h3>}
-      {sotto && <p className="mt-0.5 text-body text-ink-muted">{sotto}</p>}
-      <div className={cn(titolo && 'mt-4')}>{children}</div>
+    <div>
+      <div className="flex items-start gap-2.5 rounded-input bg-canvas-soft p-3">
+        <Plus size={16} className="mt-0.5 shrink-0 text-ink-deep" aria-hidden />
+        <div>
+          <p className="text-body font-semibold text-ink">Componenti del modulo</p>
+          <p className="text-label text-ink-muted">Un clic aggiunge il campo in fondo al modulo.</p>
+        </div>
+      </div>
+
+      {GRUPPI.map((g) => (
+        <Sezione key={g.id} id={g.id} titolo={g.titolo} aperta={aperti.has(g.id)} onToggle={onToggle}>
+          <div className="grid grid-cols-2 gap-1.5">
+            {g.tipi.map((k) => {
+              const Icona = ICONA[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => onAggiungi(k)}
+                  className="group flex min-h-11 items-center gap-2 rounded-input bg-canvas-soft px-2.5 text-left text-label font-semibold text-ink transition-colors hover:bg-yellow-100 hover:text-ink-deep"
+                >
+                  <Icona size={15} strokeWidth={2.2} className="shrink-0 text-ink-muted group-hover:text-ink-deep" aria-hidden />
+                  <span className="min-w-0 leading-tight">{FORM_FIELD_INFO[k].nome}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Sezione>
+      ))}
+
+      <Sezione id="aspetto" titolo="Aspetto" aperta={aperti.has('aspetto')} onToggle={onToggle} icona={Palette}>
+        <Aspetto dati={dati} set={set} />
+      </Sezione>
+
+      <Sezione id="invio" titolo="Dopo l’invio" aperta={aperti.has('invio')} onToggle={onToggle} icona={Send}>
+        <div className="space-y-3">
+          <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
+          <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />
+          <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder="Abbiamo ricevuto le tue risposte." rows={3} maxLength={500} />
+        </div>
+      </Sezione>
+    </div>
+  );
+}
+
+function Sezione({ id, titolo, aperta, onToggle, icona: Icona, children }: { id: string; titolo: string; aperta: boolean; onToggle: (id: string) => void; icona?: LucideIcon; children: ReactNode }) {
+  return (
+    <section className="mt-2">
+      <button
+        type="button"
+        aria-expanded={aperta}
+        onClick={() => onToggle(id)}
+        className={cn('flex min-h-10 w-full items-center gap-2 rounded-input px-3 text-left text-body font-semibold transition-colors', aperta ? 'bg-yellow-100 text-ink-deep' : 'text-ink hover:bg-canvas-soft')}
+      >
+        {Icona && <Icona size={15} aria-hidden />}
+        <span className="flex-1">{titolo}</span>
+        <ChevronDown size={16} aria-hidden className={cn('transition-transform', aperta && 'rotate-180')} />
+      </button>
+      {aperta && <div className="px-1 pt-2 pb-1">{children}</div>}
     </section>
   );
 }
 
-function VistaSwitch({ vista, onChange }: { vista: 'mobile' | 'desktop'; onChange: (v: 'mobile' | 'desktop') => void }) {
+function CaricaImmagine({ etichetta, valore, onChange, nota }: { etichetta: string; valore: string; onChange: (v: string) => void; nota?: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [carico, setCarico] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+  const scegli = async (file?: File) => {
+    if (!file) return;
+    setErrore(null);
+    setCarico(true);
+    try {
+      const r = await uploadImmagine(file);
+      onChange(r.url);
+    } catch (e) {
+      setErrore(friendlyError(e, 'Caricamento non riuscito.'));
+    } finally {
+      setCarico(false);
+      if (ref.current) ref.current.value = '';
+    }
+  };
   return (
-    <div role="radiogroup" aria-label="Vista dell'anteprima" className="inline-flex rounded-pill border border-line bg-surface p-1">
-      {(
-        [
-          ['mobile', Smartphone, 'Telefono'],
-          ['desktop', Monitor, 'Computer'],
-        ] as const
-      ).map(([v, Icona, nome]) => (
-        <button
-          key={v}
-          type="button"
-          role="radio"
-          aria-checked={vista === v}
-          aria-label={nome}
-          onClick={() => onChange(v)}
-          className={cn('flex size-9 items-center justify-center rounded-pill transition-colors', vista === v ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}
-        >
-          <Icona size={16} aria-hidden />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Colori({ valore, opzioni, onChange }: { valore: string; opzioni: string[]; onChange: (v: string) => void }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2.5">
-      {opzioni.map((c) => (
-        <button
-          key={c}
-          type="button"
-          aria-label={`Colore ${c}`}
-          aria-pressed={valore.toLowerCase() === c.toLowerCase()}
-          onClick={() => onChange(c)}
-          className={cn(
-            'size-10 rounded-pill ring-1 ring-line transition-transform hover:scale-105',
-            valore.toLowerCase() === c.toLowerCase() && 'ring-[3px] ring-ink ring-offset-2',
+    <div>
+      <p className="mb-1.5 text-label font-semibold text-ink">{etichetta}</p>
+      <div className="flex items-center gap-2.5 rounded-input border border-line p-2">
+        <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-canvas-soft">
+          {valore ? (
+            // eslint-disable-next-line @next/next/no-img-element -- immagine caricata dall'utente
+            <img src={valore} alt="" className="size-full object-cover" />
+          ) : (
+            <ImagePlus size={18} className="text-ink-muted" aria-hidden />
           )}
-          style={{ backgroundColor: c }}
-        />
-      ))}
-      <label className="flex h-10 items-center gap-2 rounded-pill border border-line px-3 text-label font-semibold text-ink">
-        <input type="color" value={/^#[0-9a-f]{6}$/i.test(valore) ? valore : '#163300'} onChange={(e) => onChange(e.target.value.toUpperCase())} className="size-6 cursor-pointer rounded-pill border-0 bg-transparent p-0" />
-        Altro
-      </label>
+        </span>
+        <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e) => void scegli(e.target.files?.[0])} />
+        <Button variant="outline" size="sm" loading={carico} onClick={() => ref.current?.click()}>
+          {valore ? 'Cambia' : 'Carica'}
+        </Button>
+        {valore && (
+          <button type="button" onClick={() => onChange('')} aria-label={`Togli ${etichetta.toLowerCase()}`} className="ml-auto flex size-8 items-center justify-center rounded-pill text-ink-muted hover:bg-canvas-soft hover:text-ink">
+            <X size={15} />
+          </button>
+        )}
+      </div>
+      {(errore || nota) && <p className={cn('mt-1 text-label', errore ? 'text-red-500' : 'text-ink-muted')}>{errore ?? nota}</p>}
     </div>
   );
 }
 
-function SchedaCampo({
-  campo,
-  aperto,
-  onApri,
-  onChange,
-  onSu,
-  onGiu,
-  onDuplica,
-  onElimina,
-}: {
-  campo: FormField;
-  aperto: boolean;
-  onApri: () => void;
-  onChange: (p: Partial<FormField>) => void;
-  onSu?: () => void;
-  onGiu?: () => void;
-  onDuplica: () => void;
-  onElimina: () => void;
-}) {
-  const info = FORM_FIELD_INFO[campo.kind];
-  const Icona = ICONA[campo.kind];
-  const conOpzioni = FORM_KINDS_CON_OPZIONI.includes(campo.kind);
-  const sezione = campo.kind === 'sezione';
-  const opzioni = campo.options ?? [];
-  const conSegnaposto = ['nome', 'email', 'telefono', 'indirizzo', 'testo', 'paragrafo', 'numero', 'tendina'].includes(campo.kind);
-
+function Colori({ etichetta, valore, opzioni, onChange }: { etichetta: string; valore: string; opzioni: string[]; onChange: (v: string) => void }) {
   return (
-    <div className={cn('rounded-card border bg-surface transition-colors', aperto ? 'border-ink-deep' : 'border-line')}>
-      <div className="flex items-center gap-3 p-3 pr-2">
-        <button type="button" onClick={onApri} aria-expanded={aperto} className="flex min-w-0 flex-1 items-center gap-3 rounded-input p-1 text-left">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep">
-            <Icona size={18} strokeWidth={2.2} aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-body-lg font-semibold text-ink">{campo.label || info.etichetta}</span>
-            <span className="block truncate text-label text-ink-muted">
-              {info.nome}
-              {campo.required ? ' · obbligatoria' : ''}
-              {conOpzioni ? ` · ${opzioni.length} opzioni` : ''}
-            </span>
-          </span>
-          <ChevronDown size={18} aria-hidden className={cn('shrink-0 text-ink-muted transition-transform', aperto && 'rotate-180')} />
-        </button>
-        <div className="flex shrink-0 items-center">
-          <IconaAzione etichetta="Sposta su" onClick={onSu}>
-            <ArrowUp size={16} />
-          </IconaAzione>
-          <IconaAzione etichetta="Sposta giù" onClick={onGiu}>
-            <ArrowDown size={16} />
-          </IconaAzione>
+    <div>
+      <p className="mb-1.5 text-label font-semibold text-ink">{etichetta}</p>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {opzioni.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={`Colore ${c}`}
+            aria-pressed={valore.toLowerCase() === c.toLowerCase()}
+            onClick={() => onChange(c)}
+            className={cn('size-8 rounded-pill ring-1 ring-line transition-transform hover:scale-105', valore.toLowerCase() === c.toLowerCase() && 'ring-[3px] ring-ink ring-offset-2')}
+            style={{ backgroundColor: c }}
+          />
+        ))}
+        <label className="relative flex size-8 cursor-pointer items-center justify-center rounded-pill ring-1 ring-line" title="Altro colore">
+          <Plus size={14} aria-hidden />
+          <span className="sr-only">Altro colore</span>
+          <input type="color" value={/^#[0-9a-f]{6}$/i.test(valore) ? valore : '#163300'} onChange={(e) => onChange(e.target.value.toUpperCase())} className="absolute inset-0 cursor-pointer opacity-0" />
+        </label>
+      </div>
+    </div>
+  );
+}
+
+function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void }) {
+  const tipo = dati.headerType ?? 'pieno';
+  return (
+    <div className="space-y-4">
+      <CaricaImmagine etichetta="Logo" valore={dati.logo ?? ''} onChange={(v) => set('logo', v)} nota="In cima alla fascia del modulo." />
+      <div>
+        <p className="mb-1.5 text-label font-semibold text-ink">Fascia in alto</p>
+        <div role="radiogroup" className="grid grid-cols-3 gap-1 rounded-input bg-canvas-soft p-1">
+          {(
+            [
+              ['pieno', 'Pieno'],
+              ['sfumato', 'Sfumato'],
+              ['immagine', 'Immagine'],
+            ] as const
+          ).map(([v, n]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={tipo === v}
+              onClick={() => set('headerType', v)}
+              className={cn('min-h-9 rounded-[10px] text-label font-semibold transition-colors', tipo === v ? 'bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink')}
+            >
+              {n}
+            </button>
+          ))}
         </div>
       </div>
+      {tipo === 'immagine' ? (
+        <CaricaImmagine etichetta="Immagine della fascia" valore={dati.headerImage ?? ''} onChange={(v) => set('headerImage', v)} nota="Il testo diventa bianco sopra la foto." />
+      ) : (
+        <Colori etichetta="Colore della fascia" valore={dati.headerColor ?? ''} opzioni={COLORI} onChange={(v) => set('headerColor', v)} />
+      )}
+      <Colori etichetta="Pulsante e scelte" valore={dati.accent ?? ''} opzioni={COLORI} onChange={(v) => set('accent', v)} />
+      <Colori etichetta="Sfondo della pagina" valore={dati.bgColor ?? ''} opzioni={SFONDI} onChange={(v) => set('bgColor', v)} />
+      <CaricaImmagine etichetta="Immagine di sfondo" valore={dati.backdrop ?? ''} onChange={(v) => set('backdrop', v)} nota="Si vede attorno al modulo su tablet e computer." />
+    </div>
+  );
+}
 
-      {aperto && (
-        <div className="space-y-4 border-t border-line p-4">
-          <Input label={sezione ? 'Titolo della sezione' : 'Domanda'} value={campo.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={200} />
-          <Input
-            label={sezione ? 'Testo sotto il titolo' : 'Aiuto'}
-            hint={sezione ? 'Facoltativo.' : 'Facoltativo: una riga sotto la domanda.'}
-            value={campo.help ?? ''}
-            onChange={(e) => onChange({ help: e.target.value })}
-            maxLength={300}
-          />
-          {conSegnaposto && (
-            <Input
-              label={campo.kind === 'tendina' ? 'Testo prima della scelta' : 'Testo d’esempio nel campo'}
-              value={campo.placeholder ?? ''}
-              onChange={(e) => onChange({ placeholder: e.target.value })}
-              placeholder={info.segnaposto}
-              maxLength={120}
-            />
-          )}
+/* ------------------------------------------------------ modulo al centro -- */
 
-          {conOpzioni && (
-            <div>
-              <p className="mb-2 text-body font-semibold text-ink">Opzioni</p>
-              <ul className="space-y-2">
-                {opzioni.map((o, i) => (
-                  <li key={i} className="flex items-center gap-2">
-                    <input
-                      value={o}
-                      onChange={(e) => onChange({ options: opzioni.map((x, j) => (j === i ? e.target.value : x)) })}
-                      aria-label={`Opzione ${i + 1}`}
-                      maxLength={120}
-                      className="h-11 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3 text-body text-ink focus:border-ink focus:outline-none"
-                    />
-                    <IconaAzione etichetta={`Togli l’opzione ${i + 1}`} onClick={opzioni.length > 1 ? () => onChange({ options: opzioni.filter((_, j) => j !== i) }) : undefined}>
-                      <X size={16} />
-                    </IconaAzione>
-                  </li>
-                ))}
-              </ul>
-              {opzioni.length < FORM_LIMITI.opzioni && (
-                <button
-                  type="button"
-                  onClick={() => onChange({ options: [...opzioni, `Opzione ${opzioni.length + 1}`] })}
-                  className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-pill px-3 text-body font-semibold text-ink-deep hover:bg-yellow-100"
-                >
-                  <Plus size={16} strokeWidth={2.5} aria-hidden /> Aggiungi opzione
-                </button>
-              )}
+function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; titoloRef: React.RefObject<HTMLInputElement | null> }) {
+  const tipo = dati.headerType ?? 'pieno';
+  const colore = dati.headerColor || dati.accent || '#163300';
+  const conImmagine = tipo === 'immagine' && dati.headerImage;
+  const sfondo = conImmagine
+    ? `linear-gradient(rgba(14,15,12,.45),rgba(14,15,12,.55)),url("${dati.headerImage}") center/cover`
+    : tipo === 'sfumato'
+      ? `linear-gradient(135deg,${colore},${colore}b8)`
+      : colore;
+  const testo = conImmagine || !chiaro(colore) ? '#FFFFFF' : '#0E0F0C';
+  const segnaposto = testo === '#FFFFFF' ? 'placeholder:text-white/55' : 'placeholder:text-ink/45';
+  return (
+    <header className="px-5 pt-7 pb-6 text-center sm:px-8" style={{ background: sfondo, color: testo }}>
+      {dati.logo && (
+        // eslint-disable-next-line @next/next/no-img-element -- logo caricato dall'utente
+        <img src={dati.logo} alt="" className="mx-auto mb-4 max-h-14 max-w-[160px] rounded-[10px] object-contain" />
+      )}
+      <label className="sr-only" htmlFor="modulo-titolo">Titolo del modulo</label>
+      <input
+        id="modulo-titolo"
+        ref={titoloRef}
+        value={dati.title}
+        onChange={(e) => set('title', e.target.value)}
+        placeholder="Titolo del modulo"
+        maxLength={120}
+        className={cn('w-full rounded-input bg-transparent px-2 py-1 text-center text-[26px] leading-tight font-extrabold tracking-[-0.02em] outline-none hover:bg-white/10 focus:bg-white/15', segnaposto)}
+        style={{ color: testo }}
+      />
+      <label className="sr-only" htmlFor="modulo-descrizione">Descrizione</label>
+      <textarea
+        id="modulo-descrizione"
+        value={dati.description ?? ''}
+        onChange={(e) => set('description', e.target.value)}
+        placeholder="Descrizione (facoltativa): due righe su cosa chiedi e perché"
+        rows={2}
+        maxLength={1000}
+        className={cn('mt-1 w-full resize-none rounded-input bg-transparent px-2 py-1 text-center text-body-lg opacity-90 outline-none hover:bg-white/10 focus:bg-white/15', segnaposto)}
+        style={{ color: testo }}
+      />
+    </header>
+  );
+}
+
+function CampoTela({
+  campo,
+  accento,
+  scelto,
+  sopra,
+  onScegli,
+  onDuplica,
+  onElimina,
+  onTrascina,
+}: {
+  campo: FormField;
+  accento: string;
+  scelto: boolean;
+  sopra: boolean;
+  onScegli: () => void;
+  onDuplica: () => void;
+  onElimina: () => void;
+  onTrascina: (on: boolean) => void;
+}) {
+  const info = FORM_FIELD_INFO[campo.kind];
+  const etichetta = campo.label || info.etichetta;
+  const segnaposto = campo.placeholder || info.segnaposto;
+  const scatola = 'flex min-h-11 items-center rounded-[12px] border border-line-strong bg-surface px-3 text-body text-ink-subtle';
+
+  let controllo: ReactNode = null;
+  switch (campo.kind) {
+    case 'sezione':
+      controllo = null;
+      break;
+    case 'paragrafo':
+      controllo = <div className={cn(scatola, 'min-h-20 items-start pt-2.5')}>{segnaposto}</div>;
+      break;
+    case 'data':
+      controllo = <div className={cn(scatola, 'justify-between')}>gg/mm/aaaa <Calendar size={16} aria-hidden /></div>;
+      break;
+    case 'ora':
+      controllo = <div className={cn(scatola, 'justify-between')}>--:-- <Clock size={16} aria-hidden /></div>;
+      break;
+    case 'tendina':
+      controllo = <div className={cn(scatola, 'justify-between')}>{segnaposto} <ChevronDown size={16} aria-hidden /></div>;
+      break;
+    case 'scelta':
+    case 'multipla':
+      controllo = (
+        <div className="space-y-1.5">
+          {(campo.options ?? []).map((o, i) => (
+            <div key={i} className="flex min-h-10 items-center gap-2.5 rounded-[12px] border border-line-strong px-3 text-body text-ink">
+              <span className={cn('size-4.5 shrink-0 border-[1.5px] border-line-strong', campo.kind === 'scelta' ? 'rounded-pill' : 'rounded-[5px]')} />
+              {o || <span className="text-ink-subtle">Opzione vuota</span>}
             </div>
-          )}
+          ))}
+        </div>
+      );
+      break;
+    case 'stelle':
+      controllo = (
+        <div className="flex gap-1 text-line-strong">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Star key={n} size={30} fill="currentColor" strokeWidth={0} aria-hidden />
+          ))}
+        </div>
+      );
+      break;
+    default:
+      controllo = <div className={scatola}>{segnaposto}</div>;
+  }
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-            {!sezione ? (
-              <Toggle checked={Boolean(campo.required)} onChange={(v) => onChange({ required: v })} label="Obbligatoria" />
-            ) : (
-              <span />
-            )}
-            <div className="flex items-center gap-1">
-              <Button variant="ghost" size="sm" iconLeft={<Copy size={14} />} onClick={onDuplica}>
-                Duplica
-              </Button>
-              <Button variant="ghost" size="sm" iconLeft={<Trash2 size={14} />} onClick={onElimina} className="text-red-500">
-                Elimina
-              </Button>
-            </div>
-          </div>
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onScegli}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget && (e.preventDefault(), onScegli())}
+      className={cn(
+        'group relative rounded-[16px] border-2 p-3 pr-10 text-left transition-colors outline-none focus-visible:border-ink',
+        scelto ? 'bg-yellow-100/50' : 'border-transparent hover:bg-canvas-soft/70',
+        sopra && 'border-dashed border-ink-deep',
+      )}
+      style={scelto ? { borderColor: accento } : undefined}
+    >
+      <span
+        draggable
+        onDragStart={(e) => {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', campo.id);
+          onTrascina(true);
+        }}
+        onDragEnd={() => onTrascina(false)}
+        onClick={(e) => e.stopPropagation()}
+        title="Trascina per spostare"
+        aria-label="Trascina per spostare"
+        className="absolute top-3 right-2 flex size-8 cursor-grab items-center justify-center rounded-[8px] text-ink-muted opacity-60 group-hover:opacity-100 hover:bg-surface active:cursor-grabbing"
+      >
+        <GripVertical size={16} aria-hidden />
+      </span>
+
+      {campo.kind === 'sezione' ? (
+        <div className="border-t border-line pt-3">
+          <p className="text-[19px] font-extrabold tracking-[-0.01em] text-ink">{etichetta}</p>
+          {campo.help && <p className="mt-1 text-body text-ink-muted">{campo.help}</p>}
+        </div>
+      ) : (
+        <>
+          <p className="mb-2 text-body font-semibold text-ink">
+            {etichetta}
+            {campo.required && <span className="ml-0.5 text-red-500">*</span>}
+          </p>
+          {campo.help && <p className="-mt-1 mb-2 text-label text-ink-muted">{campo.help}</p>}
+          {controllo}
+        </>
+      )}
+
+      {scelto && (
+        <div className="mt-3 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <button type="button" onClick={onDuplica} className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-surface px-3 text-label font-semibold text-ink ring-1 ring-line hover:bg-canvas-soft">
+            <Copy size={13} aria-hidden /> Duplica
+          </button>
+          <button type="button" onClick={onElimina} className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-surface px-3 text-label font-semibold text-red-500 ring-1 ring-line hover:bg-red-100">
+            <Trash2 size={13} aria-hidden /> Elimina
+          </button>
         </div>
       )}
     </div>
   );
 }
 
-function IconaAzione({ etichetta, onClick, children }: { etichetta: string; onClick?: () => void; children: ReactNode }) {
+/* ------------------------------------------------- impostazioni campo -- */
+
+function Impostazioni({ campo, onChange, onChiudi }: { campo: FormField; onChange: (p: Partial<FormField>) => void; onChiudi: () => void }) {
+  const info = FORM_FIELD_INFO[campo.kind];
+  const Icona = ICONA[campo.kind];
+  const sezione = campo.kind === 'sezione';
+  const conOpzioni = FORM_KINDS_CON_OPZIONI.includes(campo.kind);
+  const opzioni = campo.options ?? [];
+  const conSegnaposto = ['nome', 'email', 'telefono', 'indirizzo', 'testo', 'paragrafo', 'numero', 'tendina'].includes(campo.kind);
+
   return (
-    <button
-      type="button"
-      aria-label={etichetta}
-      title={etichetta}
-      onClick={onClick}
-      disabled={!onClick}
-      className="flex size-10 items-center justify-center rounded-pill text-ink transition-colors hover:bg-canvas-soft disabled:pointer-events-none disabled:opacity-30"
-    >
-      {children}
-    </button>
+    <section className="rounded-card border border-line bg-surface p-4 shadow-raised">
+      <div className="flex items-center gap-2.5">
+        <span className="flex size-9 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep">
+          <Icona size={16} aria-hidden />
+        </span>
+        <p className="flex-1 text-body-lg font-semibold text-ink">{info.nome}</p>
+        <button type="button" onClick={onChiudi} aria-label="Chiudi le impostazioni" className="flex size-8 items-center justify-center rounded-pill text-ink-muted hover:bg-canvas-soft hover:text-ink">
+          <X size={16} />
+        </button>
+      </div>
+      <div className="mt-4 space-y-3.5">
+        <Input label={sezione ? 'Titolo' : 'Etichetta'} value={campo.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={200} />
+        <Input label={sezione ? 'Testo sotto il titolo' : 'Aiuto'} value={campo.help ?? ''} onChange={(e) => onChange({ help: e.target.value })} placeholder="Facoltativo" maxLength={300} />
+        {conSegnaposto && (
+          <Input label="Testo d’esempio" value={campo.placeholder ?? ''} onChange={(e) => onChange({ placeholder: e.target.value })} placeholder={info.segnaposto} maxLength={120} />
+        )}
+        {conOpzioni && (
+          <div>
+            <p className="mb-1.5 text-label font-semibold text-ink">Opzioni</p>
+            <ul className="space-y-1.5">
+              {opzioni.map((o, i) => (
+                <li key={i} className="flex items-center gap-1.5">
+                  <input
+                    value={o}
+                    onChange={(e) => onChange({ options: opzioni.map((x, j) => (j === i ? e.target.value : x)) })}
+                    aria-label={`Opzione ${i + 1}`}
+                    maxLength={120}
+                    className="h-10 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3 text-body text-ink focus:border-ink focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Togli l’opzione ${i + 1}`}
+                    disabled={opzioni.length <= 1}
+                    onClick={() => onChange({ options: opzioni.filter((_, j) => j !== i) })}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-pill text-ink-muted hover:bg-red-100 hover:text-red-500 disabled:opacity-30"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {opzioni.length < FORM_LIMITI.opzioni && (
+              <button type="button" onClick={() => onChange({ options: [...opzioni, `Opzione ${opzioni.length + 1}`] })} className="mt-1.5 inline-flex h-9 items-center gap-1.5 rounded-pill px-2.5 text-body font-semibold text-ink-deep hover:bg-yellow-100">
+                <Plus size={15} strokeWidth={2.5} aria-hidden /> Aggiungi opzione
+              </button>
+            )}
+          </div>
+        )}
+        {!sezione && (
+          <div className="border-t border-line pt-3">
+            <Toggle checked={Boolean(campo.required)} onChange={(v) => onChange({ required: v })} label="Obbligatorio" />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
+/* ----------------------------------------------------- QR del modulo -- */
+
+const FORMATI: DownloadFormat[] = ['png', 'svg', 'pdf'];
+
+function QrDelModulo({ aperto, onChiudi, qr, design, onDesign }: { aperto: boolean; onChiudi: () => void; qr: GeneratedQr; design: QrDesign; onDesign: (p: Partial<QrDesign>) => void }) {
+  const [scarico, setScarico] = useState<DownloadFormat | null>(null);
+  const [copiato, setCopiato] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+  const scarica = async (f: DownloadFormat) => {
+    setErrore(null);
+    setScarico(f);
+    try {
+      await downloadQr({ ...qr, design }, f, 1024, { consentiLocale: true });
+    } catch (e) {
+      setErrore(friendlyError(e, 'Download non riuscito.'));
+    } finally {
+      setScarico(null);
+    }
+  };
+  const copia = async () => {
+    try {
+      await navigator.clipboard.writeText(qr.shortUrl);
+      setCopiato(true);
+      setTimeout(() => setCopiato(false), 2000);
+    } catch {
+      setErrore('Copia non riuscita: seleziona il link e copialo a mano.');
+    }
+  };
+  return (
+    <Modal open={aperto} onClose={onChiudi} title="Il QR del tuo modulo" description="Personalizzalo e scaricalo. Il link resta lo stesso anche se cambi il modulo." size="lg">
+      <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="md:sticky md:top-0 md:self-start">
+          <div className="rounded-card bg-canvas-soft p-4">
+            <QrPreview payload={qr.content} design={design} size={188} />
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 rounded-pill border border-line p-1 pl-3">
+            <span className="min-w-0 flex-1 truncate text-label font-semibold text-ink">{qr.shortUrl.replace(/^https?:\/\//, '')}</span>
+            <button type="button" onClick={() => void copia()} className="inline-flex h-8 items-center gap-1 rounded-pill bg-ink px-3 text-label font-semibold text-white">
+              {copiato ? <Check size={13} /> : <Copy size={13} />} {copiato ? 'Copiato' : 'Copia'}
+            </button>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-1.5">
+            {FORMATI.map((f) => (
+              <Button key={f} variant={f === 'png' ? 'primary' : 'outline'} size="sm" loading={scarico === f} iconLeft={<Download size={14} />} onClick={() => void scarica(f)}>
+                {f.toUpperCase()}
+              </Button>
+            ))}
+          </div>
+          {errore && <p className="mt-2 text-label text-red-500">{errore}</p>}
+        </div>
+        <QrCustomizer design={design} onChange={onDesign} layout="list" title={null} />
+      </div>
+    </Modal>
+  );
+}
