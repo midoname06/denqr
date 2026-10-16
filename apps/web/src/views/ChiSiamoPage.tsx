@@ -1,7 +1,7 @@
 'use client';
 
-import { Heart, Rocket, ShieldCheck, Users } from 'lucide-react';
-import { PageHero } from '@/components/site/PageHero';
+import { Rocket, ShieldCheck } from 'lucide-react';
+import { HeroChiSiamoA } from '@/components/chi-siamo/HeroChiSiamo';
 import { CtaBand, Section } from '@/components/site/Sections';
 import { Bento, type Riquadro } from '@/components/site/Bento';
 import { Card } from '@/components/ui/Card';
@@ -53,22 +53,7 @@ const VALORI: Riquadro[] = [
 export function ChiSiamoPage() {
   return (
     <>
-      <PageHero
-        breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Chi siamo' }]}
-        badge="Chi siamo"
-        title="La squadra dietro"
-        titleAccent="DenQr"
-        lead="Siamo un team italiano che costruisce strumenti semplici per collegare il mondo fisico a quello digitale."
-        ctaPrimary={{ label: 'Contattaci', to: '/contatti' }}
-        photoSrc="/page-hero/foto-chisiamo.jpg"
-        photoW={960}
-        photoH={1200}
-        photoAlt="Un uomo sorridente seduto alla scrivania con il portatile"
-        cards={[
-          { icon: Users, label: 'Un team italiano', position: 'top-[6%] -left-4 lg:-left-10' },
-          { icon: Heart, label: 'Prodotti fatti con cura', position: 'bottom-[10%] -right-2 lg:-right-8' },
-        ]}
-      />
+      <HeroChiSiamoA />
 
       {/* "I nostri numeri" nascosta: i valori venivano da `mock/analytics`
           (cifre e crescite d'esempio, non dati reali). Torna quando ci sarà

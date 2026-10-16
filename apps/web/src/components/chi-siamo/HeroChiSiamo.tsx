@@ -1,0 +1,86 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowRight, ChevronRight, Heart, MapPin, Users } from 'lucide-react';
+import { ButtonLink } from '@/components/ui/Button';
+import { Reveal } from '@/components/ui/Reveal';
+import { cn } from '@/utils/cn';
+
+/*
+  Hero di Chi siamo (foto Higgsfield in public/chi-siamo/).
+  Solo cose già dette sul sito: team italiano, prodotti fatti con cura,
+  supporto da persone. Nessun numero o anno inventato.
+*/
+
+const PUNTI = [
+  { icona: MapPin, testo: 'Un team italiano' },
+  { icona: Heart, testo: 'Prodotti fatti con cura' },
+  { icona: Users, testo: 'Supporto da persone, non da un bot' },
+];
+
+const LEAD = 'Siamo un team italiano che costruisce strumenti semplici per collegare il mondo fisico a quello digitale.';
+
+function Briciole({ chiaro }: { chiaro?: boolean }) {
+  return (
+    <nav aria-label="Percorso" className={cn('flex items-center gap-1.5 text-label', chiaro ? 'text-white/60' : 'text-ink-muted')}>
+      <Link href="/" className={cn('transition-colors', chiaro ? 'hover:text-white' : 'hover:text-ink')}>Home</Link>
+      <ChevronRight size={13} aria-hidden />
+      <span className={chiaro ? 'text-white' : 'text-ink'} aria-current="page">Chi siamo</span>
+    </nav>
+  );
+}
+
+function Foto({ src, w, h, alt, className, priorita }: { src: string; w: number; h: number; alt: string; className?: string; priorita?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- foto statiche (webp)
+    <img src={src} width={w} height={h} alt={alt} fetchPriority={priorita ? 'high' : undefined} decoding="async" className={cn('block size-full object-cover', className)} />
+  );
+}
+
+/** Hero di Chi siamo: verde scuro, testo a sinistra, tre foto a incastro a destra. */
+export function HeroChiSiamoA() {
+  return (
+    <section className="relative overflow-hidden bg-ink-deep text-white">
+      <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-yellow-500/10 blur-3xl" />
+      <div className="container-site relative grid items-center gap-12 py-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-20">
+        <Reveal>
+          <Briciole chiaro />
+          <h1 className="mt-6 text-display-hero">
+            Persone vere, <span className="text-yellow-500">strumenti semplici.</span>
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-[18px] leading-[1.5] text-white/80 lg:text-[20px]">{LEAD}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <ButtonLink to="/contatti" variant="primary" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
+              Contattaci
+            </ButtonLink>
+            <ButtonLink to="/portfolio" variant="onDark" size="lg">
+              Guarda il portfolio
+            </ButtonLink>
+          </div>
+          <ul className="mt-9 grid gap-3 sm:flex sm:flex-wrap sm:gap-x-6">
+            {PUNTI.map(({ icona: Icona, testo }) => (
+              <li key={testo} className="flex items-center gap-2 text-body text-white/85">
+                <Icona size={16} strokeWidth={2.2} className="text-yellow-500" aria-hidden />
+                {testo}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+
+        {/* Mosaico: la coppia alta a sinistra, il gruppo e il dettaglio a destra. */}
+        <Reveal delay={120} className="grid h-[440px] grid-cols-[0.9fr_1.1fr] grid-rows-2 gap-3 sm:h-[540px] sm:gap-4">
+          <div className="row-span-2 overflow-hidden rounded-[26px]">
+            <Foto src="/chi-siamo/hero-duo.webp" w={900} h={1200} alt="Due colleghi sorridono davanti a un portatile" priorita />
+          </div>
+          <div className="overflow-hidden rounded-[26px]">
+            <Foto src="/chi-siamo/hero-team.webp" w={1920} h={1080} alt="Quattro colleghe ridono attorno a un tavolo in ufficio" />
+          </div>
+          <div className="relative overflow-hidden rounded-[26px]">
+            <Foto src="/chi-siamo/hero-dettaglio.webp" w={1000} h={1000} alt="Un caffè e un QR Code su un tavolino" />
+            <span className="absolute right-3 bottom-3 rounded-pill bg-yellow-500 px-3 py-1.5 text-label font-semibold text-ink">Made in Italy</span>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
