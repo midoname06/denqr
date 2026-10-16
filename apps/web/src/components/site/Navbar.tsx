@@ -45,14 +45,15 @@ const SOTTOMENU_RISORSE = [
 
 const dentro = (path: string, to: string) => path === to || path.startsWith(`${to}/`);
 /* Effetto di Wise (platform): al passaggio la voce diventa una pillola verde
-   chiaro (#e2f6d5) con testo verde scuro, in 0,35 s con la loro curva. La
-   voce della pagina corrente resta sulla stessa pillola. */
+   chiaro (#e2f6d5) con testo verde scuro, in 0,35 s con la loro curva. Solo al
+   passaggio: la voce della pagina in cui sei NON resta evidenziata (richiesta
+   dell'utente); `aria-current` resta per chi usa lo screen reader. */
 const DISSOLVENZA = 'transition-[color,background-color] duration-[350ms] ease-[cubic-bezier(0.8,0.05,0.2,0.95)]';
-const classeVoce = (attiva: boolean) =>
+const classeVoce = (aperta = false) =>
   cn(
     'rounded-pill px-2.5 py-2.5 text-body font-semibold whitespace-nowrap xl:px-4 xl:text-body-lg',
     DISSOLVENZA,
-    attiva ? 'bg-yellow-100 text-ink-deep' : 'text-ink hover:bg-yellow-100 hover:text-ink-deep',
+    aperta ? 'bg-yellow-100 text-ink-deep' : 'text-ink hover:bg-yellow-100 hover:text-ink-deep',
   );
 
 /**
@@ -101,13 +102,13 @@ export function Navbar() {
         {/* Navigazione desktop */}
         <nav aria-label="Principale" className="ml-2 hidden items-center gap-0.5 lg:flex xl:ml-8 xl:gap-1">
           {NAV_PRIMA.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({ isActive }) => classeVoce(isActive)}>
+            <NavLink key={link.to} to={link.to} end={link.to === '/'} className={() => classeVoce()}>
               {link.label}
             </NavLink>
           ))}
           <SottomenuRisorse pathname={pathname} />
           {NAV_DOPO.map((link) => (
-            <NavLink key={link.to} to={link.to} className={({ isActive }) => classeVoce(isActive)}>
+            <NavLink key={link.to} to={link.to} className={() => classeVoce()}>
               {link.label}
             </NavLink>
           ))}
@@ -223,7 +224,6 @@ function SottomenuRisorse({ pathname }: { pathname: string }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const apertoAlle = useRef(0);
   const idPannello = useId();
-  const attiva = SOTTOMENU_RISORSE.some((v) => dentro(pathname, v.to));
 
   useEffect(() => setAperto(false), [pathname]);
   useEffect(() => {
@@ -261,7 +261,7 @@ function SottomenuRisorse({ pathname }: { pathname: string }) {
         aria-controls={idPannello}
         /* Col mouse il passaggio l'ha appena aperto: un clic subito dopo non lo richiude. */
         onClick={() => setAperto((a) => (a && Date.now() - apertoAlle.current > 400 ? false : true))}
-        className={cn(classeVoce(attiva || aperto), 'inline-flex items-center gap-1')}
+        className={cn(classeVoce(aperto), 'inline-flex items-center gap-1')}
       >
         Risorse
         <ChevronDown size={16} strokeWidth={2.4} aria-hidden className={cn('transition-transform duration-300', aperto && 'rotate-180')} />
@@ -277,13 +277,13 @@ function SottomenuRisorse({ pathname }: { pathname: string }) {
                   <Link
                     href={to}
                     aria-current={corrente ? 'page' : undefined}
-                    className={cn('group flex items-start gap-3.5 rounded-[16px] p-3', DISSOLVENZA, corrente ? 'bg-yellow-100' : 'hover:bg-yellow-100')}
+                    className={cn('group flex items-start gap-3.5 rounded-[16px] p-3 hover:bg-yellow-100', DISSOLVENZA)}
                   >
                     <span
                       className={cn(
                         'flex size-11 shrink-0 items-center justify-center rounded-pill',
                         DISSOLVENZA,
-                        corrente ? 'bg-yellow-500 text-ink' : 'bg-yellow-100 text-ink-deep group-hover:bg-yellow-500 group-hover:text-ink',
+                        'bg-yellow-100 text-ink-deep group-hover:bg-yellow-500 group-hover:text-ink',
                       )}
                     >
                       <Icona size={20} strokeWidth={2.2} aria-hidden />
