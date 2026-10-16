@@ -88,7 +88,7 @@ const GRUPPI: Gruppo[] = [
 ];
 
 const DIRETTI = [
-  { label: 'Shop', to: '/prezzi', anche: ['/checkout'], icona: Tag },
+  { label: 'Prezzi', to: '/prezzi', anche: ['/checkout'], icona: Tag },
   { label: 'Portfolio', to: '/portfolio', anche: [] as string[], icona: Briefcase },
 ];
 
