@@ -7,7 +7,7 @@ import { SegnaPassaggioAuth } from '@/components/auth/SegnaPassaggioAuth';
 
 const NAV = [
   { label: 'Home', to: '/' },
-  { label: 'Shop', to: '/prezzi' },
+  { label: 'Prezzi', to: '/prezzi' },
   { label: 'About', to: '/chi-siamo' },
   { label: 'Risorse', to: '/risorse' },
   { label: 'Contatti', to: '/contatti' },
