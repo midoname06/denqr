@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ricordaPagina } from '@/lib/ritorno';
-import { CircleUserRound, House, Menu, Smartphone, Tag, X } from 'lucide-react';
+import { BookOpen, Briefcase, ChevronDown, CircleUserRound, House, Menu, Smartphone, Tag, Users, X } from 'lucide-react';
 import { AlberoAccount, MenuAccount } from './MenuAccount';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
@@ -17,6 +17,9 @@ import { cn } from '@/utils/cn';
 
 // Niente più pagina "Servizi": ogni tipo di QR si crea dalla home
 // (riga di icone + builder), che resta l'unico punto d'ingresso.
+//
+// Sul telefono il menu resta l'elenco completo; su computer About e
+// Portfolio stanno nel sottomenu di "Risorse", così la barra ha meno voci.
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
   { label: 'DenQr Page', to: '/denqr-page' },
@@ -26,6 +29,26 @@ const NAV_LINKS = [
   { label: 'Risorse', to: '/risorse' },
   { label: 'Contatti', to: '/contatti' },
 ];
+
+const NAV_PRIMA = [
+  { label: 'Home', to: '/' },
+  { label: 'DenQr Page', to: '/denqr-page' },
+  { label: 'Prezzi', to: '/prezzi' },
+];
+const NAV_DOPO = [{ label: 'Contatti', to: '/contatti' }];
+
+const SOTTOMENU_RISORSE = [
+  { label: 'Risorse e FAQ', to: '/risorse', descrizione: 'Guide, tipi di QR e domande frequenti', icona: BookOpen },
+  { label: 'About', to: '/chi-siamo', descrizione: 'Il team e i valori di DenQr', icona: Users },
+  { label: 'Portfolio', to: '/portfolio', descrizione: 'SaaS, app e siti web su misura', icona: Briefcase },
+];
+
+const dentro = (path: string, to: string) => path === to || path.startsWith(`${to}/`);
+const classeVoce = (attiva: boolean) =>
+  cn(
+    'rounded-pill px-2.5 py-2.5 text-body font-semibold whitespace-nowrap transition-colors xl:px-4 xl:text-body-lg',
+    attiva ? 'bg-canvas-soft text-ink' : 'text-ink hover:bg-canvas-soft',
+  );
 
 /**
  * Navbar — barra bianca del design system (`nav-bar`): logo · link in
@@ -72,17 +95,14 @@ export function Navbar() {
 
         {/* Navigazione desktop */}
         <nav aria-label="Principale" className="ml-2 hidden items-center gap-0.5 lg:flex xl:ml-8 xl:gap-1">
-          {NAV_LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              className={({ isActive }) =>
-                cn(
-                  'rounded-pill px-2.5 py-2.5 text-body font-semibold whitespace-nowrap transition-colors xl:px-4 xl:text-body-lg',
-                  isActive ? 'bg-canvas-soft text-ink' : 'text-ink hover:bg-canvas-soft',
-                )
-              }
-            >
+          {NAV_PRIMA.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({ isActive }) => classeVoce(isActive)}>
+              {link.label}
+            </NavLink>
+          ))}
+          <SottomenuRisorse pathname={pathname} />
+          {NAV_DOPO.map((link) => (
+            <NavLink key={link.to} to={link.to} className={({ isActive }) => classeVoce(isActive)}>
               {link.label}
             </NavLink>
           ))}
@@ -183,5 +203,96 @@ export function Navbar() {
     />
     <InstallaApp />
     </>
+  );
+}
+
+/**
+ * "Risorse ▾": apre un sottomenu con Risorse e FAQ, About e Portfolio. Si apre
+ * al passaggio del mouse (con un attimo di tolleranza) o al clic o da
+ * tastiera; si chiude con Esc, clic fuori o cambio pagina. La voce è accesa
+ * se si è su una delle tre pagine.
+ */
+function SottomenuRisorse({ pathname }: { pathname: string }) {
+  const [aperto, setAperto] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const apertoAlle = useRef(0);
+  const idPannello = useId();
+  const attiva = SOTTOMENU_RISORSE.some((v) => dentro(pathname, v.to));
+
+  useEffect(() => setAperto(false), [pathname]);
+  useEffect(() => {
+    if (!aperto) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAperto(false);
+    const fuori = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setAperto(false);
+    };
+    document.addEventListener('keydown', esc);
+    document.addEventListener('pointerdown', fuori);
+    return () => {
+      document.removeEventListener('keydown', esc);
+      document.removeEventListener('pointerdown', fuori);
+    };
+  }, [aperto]);
+
+  const apri = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    setAperto((a) => {
+      if (!a) apertoAlle.current = Date.now();
+      return true;
+    });
+  }, []);
+  const chiudiPresto = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAperto(false), 140);
+  }, []);
+  const col = (fn: () => void) => (e: React.PointerEvent) => e.pointerType === 'mouse' && fn();
+
+  return (
+    <div ref={box} className="relative" onPointerEnter={col(apri)} onPointerLeave={col(chiudiPresto)}>
+      <button
+        type="button"
+        aria-expanded={aperto}
+        aria-controls={idPannello}
+        /* Col mouse il passaggio l'ha appena aperto: un clic subito dopo non lo richiude. */
+        onClick={() => setAperto((a) => (a && Date.now() - apertoAlle.current > 400 ? false : true))}
+        className={cn(classeVoce(attiva || aperto), 'inline-flex items-center gap-1')}
+      >
+        Risorse
+        <ChevronDown size={16} strokeWidth={2.4} aria-hidden className={cn('transition-transform duration-300', aperto && 'rotate-180')} />
+      </button>
+
+      {aperto && (
+        <div id={idPannello} className="absolute top-full left-0 z-10 w-[340px] pt-2">
+          <ul className="animate-fade-up rounded-[22px] bg-surface p-2 shadow-[0_24px_60px_-24px_rgba(14,15,12,0.4)] ring-1 ring-line">
+            {SOTTOMENU_RISORSE.map(({ label, to, descrizione, icona: Icona }) => {
+              const corrente = dentro(pathname, to);
+              return (
+                <li key={to}>
+                  <Link
+                    href={to}
+                    aria-current={corrente ? 'page' : undefined}
+                    className={cn('group flex items-start gap-3.5 rounded-[16px] p-3 transition-colors', corrente ? 'bg-canvas-soft' : 'hover:bg-canvas-soft')}
+                  >
+                    <span
+                      className={cn(
+                        'flex size-11 shrink-0 items-center justify-center rounded-[14px] transition-colors',
+                        corrente ? 'bg-yellow-500 text-ink' : 'bg-canvas-soft text-ink-deep group-hover:bg-yellow-500 group-hover:text-ink',
+                      )}
+                    >
+                      <Icona size={20} strokeWidth={2.2} aria-hidden />
+                    </span>
+                    <span className="min-w-0 pt-0.5">
+                      <span className="block text-body-lg font-semibold text-ink">{label}</span>
+                      <span className="mt-0.5 block text-label text-ink-muted">{descrizione}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
   );
 }
