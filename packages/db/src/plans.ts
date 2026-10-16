@@ -102,7 +102,7 @@ export const PLANS: PlanSeed[] = [
     code: 'starter',
     name: 'Starter',
     description: 'Per chi stampa davvero: 12 dinamici, scansioni illimitate, PDF e bulk.',
-    priceMonthly: 499,
+    priceMonthly: 599,
     priceYearly: 4990,
     sortOrder: 1,
     isPublic: true,
