@@ -91,7 +91,7 @@ export function DownloadDialog({
           </p>
 
           {/* formato */}
-          <p className="mt-6 text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Formato</p>
+          <p className="mt-6 text-label font-semibold text-ink-subtle">Formato</p>
           <div role="radiogroup" aria-label="Formato del file" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {FORMATI.map((f) => {
               const ok = disponibile(f.id);
@@ -134,7 +134,7 @@ export function DownloadDialog({
 
           {/* dimensione */}
           <div className="mt-6 flex items-baseline justify-between">
-            <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Dimensione</p>
+            <p className="text-label font-semibold text-ink-subtle">Dimensione</p>
             {!vettoriale && (
               <p className="text-label text-ink-muted">
                 <span className="font-bold text-ink">{px} × {px} px</span> · in stampa ≈ {cmAStampa(px)} cm

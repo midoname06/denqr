@@ -49,7 +49,7 @@ export function DynamicQrUpsell({
       <div className="grid sm:grid-cols-[1.05fr_0.95fr]">
         {/* ------------------------------- testo ------------------------------- */}
         <div className="order-2 flex flex-col justify-center p-7 sm:order-1 sm:p-9">
-          <p className="text-label font-bold tracking-[0.14em] text-indigo-500 uppercase">
+          <p className="text-label font-semibold text-indigo-500">
             {perTipo ? 'Account gratuito' : 'QR dinamico'}
           </p>
 

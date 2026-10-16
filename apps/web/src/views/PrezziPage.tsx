@@ -347,7 +347,7 @@ export function PrezziPage() {
             <table className="w-full min-w-[640px] border-collapse text-body">
               <thead>
                 <tr className="border-b border-line">
-                  <th scope="col" className="px-5 py-4 text-left text-label font-bold tracking-[0.06em] text-ink-subtle uppercase">
+                  <th scope="col" className="px-5 py-4 text-left text-label font-semibold text-ink-subtle">
                     Funzione
                   </th>
                   {plans.map((p) => (

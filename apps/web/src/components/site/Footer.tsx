@@ -90,8 +90,10 @@ export function Footer() {
   return (
     <footer className="bg-navy-800 text-white">
       <div className="container-site py-14">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_repeat(4,0.8fr)_1.3fr]">
-          <div>
+        {/* Da 1280px: marchio · quattro colonne larghe quanto la voce più lunga ·
+            newsletter. Tra 1024 e 1280 due righe, così nessun link va a capo. */}
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.2fr_repeat(4,max-content)_1.3fr] xl:gap-x-10">
+          <div className="sm:col-span-2 xl:col-span-1">
             <Logo />
             <p className="mt-4 max-w-64 text-body leading-relaxed text-white/70">
               La soluzione completa per creare, personalizzare e monitorare i
@@ -118,7 +120,7 @@ export function Footer() {
 
           {COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="mb-4 text-label font-bold tracking-[0.08em] uppercase">
+              <h2 className="mb-4 text-body font-semibold text-white">
                 {col.title}
               </h2>
               <ul className="lg:space-y-2.5">
@@ -128,14 +130,14 @@ export function Footer() {
                       <button
                         type="button"
                         onClick={apriPreferenzeCookie}
-                        className="block py-2.5 text-body text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
+                        className="block py-2.5 text-left text-body whitespace-nowrap text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
                         {l.label}
                       </button>
                     ) : (
                       <Link
                         href={l.to}
-                        className="block py-2.5 text-body text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
+                        className="block py-2.5 text-body whitespace-nowrap text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
                         {l.label}
                       </Link>
@@ -146,8 +148,8 @@ export function Footer() {
             </nav>
           ))}
 
-          <div>
-            <h2 className="mb-2 text-body font-bold">Newsletter</h2>
+          <div className="sm:col-span-2 xl:col-span-1">
+            <h2 className="mb-2 text-body font-semibold">Newsletter</h2>
             <p className="mb-4 text-body text-white/70">
               Ricevi aggiornamenti e novità
             </p>

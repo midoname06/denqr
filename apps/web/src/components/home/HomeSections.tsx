@@ -217,7 +217,7 @@ export function SocialProof() {
   return (
     <section className="py-12">
       <div className="container-site">
-        <p className="text-center text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">
+        <p className="text-center text-label font-semibold text-ink-subtle">
           Scelto da aziende e professionisti
         </p>
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">

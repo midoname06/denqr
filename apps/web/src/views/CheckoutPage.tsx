@@ -160,7 +160,7 @@ function CheckoutInner() {
 
           {plan ? (
             <>
-              <p className="mt-10 text-body font-bold tracking-[0.08em] text-yellow-500 uppercase">
+              <p className="mt-10 text-body font-semibold text-yellow-500">
                 Abbonamento
               </p>
               <h1 className="mt-2 text-display-app">

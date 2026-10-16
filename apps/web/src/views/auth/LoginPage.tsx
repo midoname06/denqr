@@ -78,7 +78,7 @@ export function LoginPage() {
       </div>
 
       <div className="lg:mt-7">
-        <p className="text-label font-bold tracking-[0.1em] text-ink-muted uppercase">
+        <p className="text-label font-semibold text-ink-muted">
           Accesso al tuo account
         </p>
         <h1 className="mt-1.5 text-display-card text-ink">

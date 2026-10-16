@@ -187,7 +187,7 @@ export function Hero({
 
           {showSocials && (
             <div className="mt-6 lg:mt-8">
-              <p className="mb-2.5 text-label font-bold tracking-[0.1em] text-white/60 uppercase">
+              <p className="mb-2.5 text-label font-semibold text-white/60">
                 Seguici su
               </p>
               <ul className="flex gap-3">

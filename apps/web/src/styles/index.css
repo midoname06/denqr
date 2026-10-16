@@ -316,6 +316,16 @@
   font-weight: 500;
 }
 
+/* Testi piccoli: tre pesi soli, come la scala Inter di riferimento
+   (16 ott 2026): 400 testo, 500 dettagli, 600 enfasi. Grassetti 700/800 su
+   caption, label, body e body-lg tornano a 600: su testo piccolo pesavano e
+   rendevano le pagine disordinate (cinque pesi diversi a 16px). I titoli
+   grandi e i display (Archivo 900) non sono toccati. Regola fuori dai layer:
+   vince sulle utility, ma `:where()` la tiene a specificità zero. */
+:where(.text-caption, .text-label, .text-body, .text-body-lg):where(.font-bold, .font-extrabold) {
+  font-weight: 600;
+}
+
 /* Nasconde la scrollbar mantenendo lo scroll (chip row mobile). */
 @utility no-scrollbar {
   scrollbar-width: none;
