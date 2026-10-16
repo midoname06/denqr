@@ -34,7 +34,7 @@ import { cn } from '@/utils/cn';
  * risposte ma non cancella nulla: le risposte restano e il modulo si ripristina.
  */
 export function ModuliListaPage() {
-  const { me } = useSession({ redirect: false });
+  const { me, refresh } = useSession({ redirect: false });
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
   const [conti, setConti] = useState<Map<string, RiepilogoModulo>>(new Map());
   const [cartelle, setCartelle] = useState<ApiFolder[]>([]);
@@ -49,6 +49,8 @@ export function ModuliListaPage() {
   const [error, setError] = useState<string | null>(null);
   const [avviso, setAvviso] = useState<string | null>(null);
   const pianoConModulo = (me?.entitlements?.features as { denqr_form?: boolean } | undefined)?.denqr_form === true;
+  const quota = me?.entitlements?.quotas?.denqr_form;
+  const nomePiano = me?.entitlements?.planName ?? '';
 
   const carica = useCallback(() => {
     setRows(null);
@@ -99,6 +101,8 @@ export function ModuliListaPage() {
     setOccupato(false);
     setConferma(null);
     carica();
+    /* Archiviare o ripristinare cambia quanti moduli del piano sono usati. */
+    void refresh?.();
     listFolders().then(setCartelle).catch(() => undefined);
   };
 
@@ -136,9 +140,30 @@ export function ModuliListaPage() {
       {avviso && <Alert tone="success" className="mb-4">{avviso}</Alert>}
       {me && !pianoConModulo && (
         <Alert tone="info" className="mb-4">
-          Puoi creare e provare il tuo modulo; per pubblicarlo serve il piano Starter o Pro.{' '}
+          Puoi creare e provare il tuo modulo; per pubblicarlo e avere il QR serve il piano Starter (1 modulo) o Pro (5 moduli).{' '}
           <Link href="/prezzi" className="font-semibold underline">Vedi i piani</Link>
         </Alert>
+      )}
+      {me && pianoConModulo && quota && quota.limit !== null && (
+        <div className={cn('mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border p-4', quota.exceeded ? 'border-ink-deep bg-yellow-100' : 'border-line bg-surface')}>
+          <div className="min-w-0 flex-1">
+            <p className="text-body font-semibold text-ink">
+              Moduli pubblicati: {quota.used} di {quota.limit}
+              <span className="font-normal text-ink-muted"> · piano {nomePiano}</span>
+            </p>
+            <div className="mt-2 h-2 max-w-xs overflow-hidden rounded-pill bg-canvas-soft" aria-hidden>
+              <div className="h-full rounded-pill bg-yellow-500" style={{ width: `${Math.min(100, (quota.used / Math.max(1, quota.limit)) * 100)}%` }} />
+            </div>
+            {quota.exceeded && (
+              <p className="mt-2 text-body text-ink-muted">
+                Per pubblicarne un altro archivia un modulo che non ti serve{quota.limit < 5 ? ' oppure passa a Pro, che ne include 5' : ''}.
+              </p>
+            )}
+          </div>
+          {quota.exceeded && quota.limit < 5 && (
+            <ButtonLink to="/prezzi" variant="primary" size="sm">Passa a Pro</ButtonLink>
+          )}
+        </div>
       )}
 
       <Card padding="none" className="overflow-hidden">

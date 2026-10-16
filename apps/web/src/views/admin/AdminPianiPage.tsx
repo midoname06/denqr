@@ -36,6 +36,7 @@ const LIMITI: { key: keyof PlanFeatures; label: string; illimitato: boolean; uni
   { key: 'scans_per_dynamic_qr', label: 'Scansioni per QR dinamico', illimitato: true },
   { key: 'team_seats', label: 'Membri del team', illimitato: true },
   { key: 'folder_limit', label: 'Cartelle', illimitato: true },
+  { key: 'denqr_form_limit', label: 'Moduli DenQr Form', illimitato: true },
   { key: 'analytics_retention_days', label: 'Storico statistiche (giorni)', illimitato: false },
   { key: 'storage_bytes', label: 'Spazio file (GB)', illimitato: false, unita: 'gb' },
   { key: 'file_upload_max_bytes', label: 'File singolo max (MB)', illimitato: false, unita: 'mb' },

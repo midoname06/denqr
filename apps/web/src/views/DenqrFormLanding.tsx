@@ -226,7 +226,7 @@ export function DenqrFormLanding() {
           <div className="flex flex-col items-start gap-8 rounded-panel bg-yellow-500 px-6 py-12 md:px-12 lg:flex-row lg:items-center lg:justify-between lg:py-14">
             <div>
               <h2 className="font-display-wise text-[40px] leading-[0.92] text-ink uppercase lg:text-[56px]">Il tuo primo modulo in cinque minuti.</h2>
-              <p className="mt-4 max-w-[46ch] text-body-lg text-ink">Lo prepari e lo provi gratis nell’anteprima. Per pubblicarlo serve il piano Starter o Pro.</p>
+              <p className="mt-4 max-w-[46ch] text-body-lg text-ink">Lo prepari e lo provi gratis nell’anteprima. Per pubblicarlo e avere il QR serve un piano: Starter include 1 modulo, Pro ne include 5.</p>
             </div>
             <ButtonLink to={CREA} variant="dark" size="lg" className="shrink-0" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
               Crea il tuo modulo

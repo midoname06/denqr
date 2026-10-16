@@ -34,6 +34,7 @@ export interface Entitlements {
   features: Record<string, unknown>;
   quotas: {
     dynamic_qr: QuotaState;
+    denqr_form?: QuotaState;
     storage: QuotaState;
     team: QuotaState;
   };

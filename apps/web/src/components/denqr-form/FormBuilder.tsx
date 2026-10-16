@@ -147,6 +147,8 @@ export function FormBuilder({
 }) {
   const { me } = useSession({ redirect: false });
   const pianoConModulo = (me?.entitlements?.features as { denqr_form?: boolean } | undefined)?.denqr_form === true;
+  const quotaModuli = me?.entitlements?.quotas?.denqr_form;
+  const nomePiano = me?.entitlements?.planName ?? 'attuale';
   const modifica = Boolean(qrId);
 
   const [dati, setDati] = useState<DenqrFormData>(() => ({
@@ -250,6 +252,16 @@ export function FormBuilder({
       setBloccata({
         titolo: 'DenQr Form',
         testo: 'DenQr Form è incluso nei piani Starter e Pro. Puoi preparare il modulo e provarlo in anteprima; per pubblicarlo e raccogliere risposte passa a un piano.',
+        motivo: 'piano',
+      });
+      return null;
+    }
+    /* Limite di moduli del piano (Starter 1, Pro 5): vale solo per un modulo nuovo, uno già pubblicato si salva sempre. */
+    if (!pubblicato && quotaModuli?.exceeded && quotaModuli.limit !== null) {
+      const n = quotaModuli.limit;
+      setBloccata({
+        titolo: 'Hai raggiunto il limite di moduli',
+        testo: `Il piano ${nomePiano} include ${n} ${n === 1 ? 'modulo' : 'moduli'} DenQr Form e li stai già usando tutti. Puoi archiviare un modulo che non ti serve${n < 5 ? ' oppure passare a Pro, che ne include 5' : ''}.`,
         motivo: 'piano',
       });
       return null;

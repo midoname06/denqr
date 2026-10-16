@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { denqrFormDocument, parsePayload, renderDenqrForm, rispostaComeTesto, validaRisposte, type DenqrFormData } from '../src/index.js';
+import { Entitlements, parsePlanFeatures, denqrFormDocument, parsePayload, renderDenqrForm, rispostaComeTesto, validaRisposte, type DenqrFormData } from '../src/index.js';
 
 const MODULO: DenqrFormData = {
   title: 'Iscrizione <workshop>',
@@ -78,5 +78,33 @@ describe('schema denqrform', () => {
   it('accetta un modulo valido', () => {
     const d = parsePayload('denqrform', MODULO) as unknown as DenqrFormData;
     expect(d.fields).toHaveLength(7);
+  });
+});
+
+describe('limite di moduli per piano', () => {
+  const base = {
+    dynamic_qr_limit: 12, static_qr_limit: null, scans_per_dynamic_qr: null, analytics_retention_days: 90, download_formats: ['png'],
+    folders: true, templates: true, bulk: true, api: true, password_protection: false, expiration: true, smart_url: false, utm: true,
+    geofencing: false, white_label: false, custom_domain: false, integrations: false, scan_alerts: false, sso_ready: false,
+    team_seats: 1, storage_bytes: 1, file_upload_max_bytes: 1, bulk_batch_limit: 1, api_rate_limit_per_min: 1, webhooks: false,
+  };
+  const piano = (limite: number | null, usati: number) =>
+    Entitlements.from({
+      planCode: 'x',
+      planName: 'Starter',
+      features: parsePlanFeatures({ ...base, denqr_form: true, denqr_form_limit: limite }),
+      usage: { denqr_form_limit: usati },
+    } as never);
+  it('Starter: il primo modulo passa, il secondo no', () => {
+    expect(() => piano(1, 0).assertQuota('denqr_form_limit')).not.toThrow();
+    expect(() => piano(1, 1).assertQuota('denqr_form_limit')).toThrow(/limite di 1 moduli DenQr Form/);
+  });
+  it('Pro: cinque moduli, il sesto no', () => {
+    expect(() => piano(5, 4).assertQuota('denqr_form_limit')).not.toThrow();
+    expect(() => piano(5, 5).assertQuota('denqr_form_limit')).toThrow();
+  });
+  it('null = illimitati; senza la chiave il limite è 0', () => {
+    expect(() => piano(null, 999).assertQuota('denqr_form_limit')).not.toThrow();
+    expect(parsePlanFeatures(base).denqr_form_limit).toBe(0);
   });
 });

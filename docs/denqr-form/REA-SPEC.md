@@ -142,3 +142,12 @@ si aprono nel pannello a sinistra), Correnti/Archiviati (archiviare = stato
 cartelle (filtro, creazione, "sposta in cartella"), selezione multipla con
 azioni in blocco, 6 modelli pronti in `apps/web/src/lib/modelliModulo.ts`
 (galleria `/dashboard/moduli/modelli`, `?modello=<id>` apre l'editor già compilato).
+
+## 10. Limiti per piano (16 ott 2026, richiesta dell'utente)
+
+Il QR del modulo si ottiene solo con un piano a pagamento, con un tetto ai moduli
+pubblicati: **Starter 1, Pro 5**, Free 0 (si prepara e si prova, non si pubblica),
+piani non in vendita illimitati. Funzione di piano `denqr_form_limit`; contano i moduli
+non archiviati (archiviare libera un posto). Il controllo è sul server alla creazione,
+al ripristino da archivio e alla duplicazione (`qrService.ts`); l'editor avvisa prima di
+provarci e l'elenco mostra "Moduli pubblicati: N di M". Si cambia dal pannello staff.
