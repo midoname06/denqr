@@ -44,10 +44,15 @@ const SOTTOMENU_RISORSE = [
 ];
 
 const dentro = (path: string, to: string) => path === to || path.startsWith(`${to}/`);
+/* Effetto di Wise (platform): al passaggio la voce diventa una pillola verde
+   chiaro (#e2f6d5) con testo verde scuro, in 0,35 s con la loro curva. La
+   voce della pagina corrente resta sulla stessa pillola. */
+const DISSOLVENZA = 'transition-[color,background-color] duration-[350ms] ease-[cubic-bezier(0.8,0.05,0.2,0.95)]';
 const classeVoce = (attiva: boolean) =>
   cn(
-    'rounded-pill px-2.5 py-2.5 text-body font-semibold whitespace-nowrap transition-colors xl:px-4 xl:text-body-lg',
-    attiva ? 'bg-canvas-soft text-ink' : 'text-ink hover:bg-canvas-soft',
+    'rounded-pill px-2.5 py-2.5 text-body font-semibold whitespace-nowrap xl:px-4 xl:text-body-lg',
+    DISSOLVENZA,
+    attiva ? 'bg-yellow-100 text-ink-deep' : 'text-ink hover:bg-yellow-100 hover:text-ink-deep',
   );
 
 /**
@@ -118,7 +123,7 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="hidden rounded-pill px-3 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft sm:block xl:text-body-lg"
+                className={cn("hidden rounded-pill px-3 py-2.5 text-body font-semibold text-ink hover:bg-yellow-100 hover:text-ink-deep sm:block xl:text-body-lg", DISSOLVENZA)}
               >
                 Accedi
               </Link>
@@ -272,12 +277,13 @@ function SottomenuRisorse({ pathname }: { pathname: string }) {
                   <Link
                     href={to}
                     aria-current={corrente ? 'page' : undefined}
-                    className={cn('group flex items-start gap-3.5 rounded-[16px] p-3 transition-colors', corrente ? 'bg-canvas-soft' : 'hover:bg-canvas-soft')}
+                    className={cn('group flex items-start gap-3.5 rounded-[16px] p-3', DISSOLVENZA, corrente ? 'bg-yellow-100' : 'hover:bg-yellow-100')}
                   >
                     <span
                       className={cn(
-                        'flex size-11 shrink-0 items-center justify-center rounded-[14px] transition-colors',
-                        corrente ? 'bg-yellow-500 text-ink' : 'bg-canvas-soft text-ink-deep group-hover:bg-yellow-500 group-hover:text-ink',
+                        'flex size-11 shrink-0 items-center justify-center rounded-pill',
+                        DISSOLVENZA,
+                        corrente ? 'bg-yellow-500 text-ink' : 'bg-yellow-100 text-ink-deep group-hover:bg-yellow-500 group-hover:text-ink',
                       )}
                     >
                       <Icona size={20} strokeWidth={2.2} aria-hidden />
