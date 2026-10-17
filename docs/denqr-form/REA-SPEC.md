@@ -168,3 +168,12 @@ provarci e l'elenco mostra "Moduli pubblicati: N di M". Si cambia dal pannello s
 - **Crea con l'AI** [S]: `POST /qr/forms/ai` (Claude, stessa chiave dei menu, 10 richieste
   l'ora per organizzazione); il risultato è ripulito (tipi ammessi, opzioni ≥ 2, risposte giuste
   tra le opzioni, max 25 campi) e sostituisce i campi nell'editor; l'aspetto resta.
+
+## 12. Link breve denqr.com/f/<nome> (17 ott 2026)
+
+Come `/p/<nome>` delle DenQr Page: stessa colonna `pageSlug` (unica, quindi un nome vale per
+una sola pagina o modulo), campo "Link breve del modulo" nella scheda "Dopo l'invio" (segue il
+titolo finché non lo si tocca), salvato dopo il modulo via `PUT /qr/:id/page-slug`. Il sito
+(`app/f/[slug]/route.ts`) inoltra al redirect `GET /f/:slug`, che mostra lo stesso modulo del QR
+senza contare una scansione. L'invio parte dal browser verso `qr.denqr.com/<codice>/risposta`:
+per questo quella rotta risponde con CORS solo a `APP_URL`.

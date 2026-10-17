@@ -315,7 +315,7 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     return { qr: serializeQr(updated) };
   });
 
-  /* ---------------------------------------- DenQr Page: denqr.com/p/<nome> -- */
+  /* ------------------------ DenQr Page: denqr.com/p/<nome>, DenQr Form: denqr.com/f/<nome> -- */
 
   /** Il nome è libero? `qrId` esclude la pagina che lo usa già (la propria). */
   app.get('/page-slug/available', async (request) => {
@@ -337,8 +337,8 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
 
     const qr = await context.db.qrCode.findFirst({ where: { id } });
     if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
-    if (qr.type !== 'denqrpage') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Solo una DenQr Page può avere un nome di pagina.');
-    context.entitlements.assertFeature('denqr_page');
+    if (qr.type !== 'denqrpage' && qr.type !== 'denqrform') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Solo una DenQr Page o un DenQr Form può avere un nome nel link.');
+    context.entitlements.assertFeature(qr.type === 'denqrform' ? 'denqr_form' : 'denqr_page');
 
     const slug = grezzo === null ? null : normalizzaSlugPagina(grezzo);
     if (slug !== null) {
@@ -748,7 +748,7 @@ function serializeQr(qr: SerializableQr) {
       ? `${process.env.REDIRECT_URL ?? 'http://localhost:4001'}/${qr.shortCode}`
       : null,
     pageSlug: qr.pageSlug ?? null,
-    pageUrl: qr.pageSlug ? `${config.APP_URL.replace(/\/$/, '')}/p/${qr.pageSlug}` : null,
+    pageUrl: qr.pageSlug ? `${config.APP_URL.replace(/\/$/, '')}/${qr.type === 'denqrform' ? 'f' : 'p'}/${qr.pageSlug}` : null,
     payload: destination?.payload ?? null,
     /* Regole Smart URL della destinazione attiva: servono alla dashboard per riaprirle nel form. */
     rules: (destination?.rules as unknown[] | null | undefined) ?? null,

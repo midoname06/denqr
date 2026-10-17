@@ -1059,23 +1059,25 @@ export function PaginaOnline({ qr, design, onDesign, modifica, link, testi = TES
 
 /* ------------------------------------------------- link denqr.com/p/... -- */
 
-function CampoSlug({ valore, stato, onChange, onBlur }: {
+export function CampoSlug({ valore, stato, onChange, onBlur, prefisso = 'denqr.com/p/', id = 'denqr-page-slug', etichetta = 'Il link della tua pagina' }: {
+  prefisso?: string;
+  id?: string;
+  etichetta?: string;
   valore: string;
   stato: { stato: 'vuoto' | 'controllo' | 'libero' | 'occupato'; messaggio: string | null };
   onChange: (v: string) => void;
   onBlur: () => void;
 }) {
-  const id = 'denqr-page-slug';
   return (
     <div className="mb-5">
-      <label htmlFor={id} className="block text-body font-semibold text-ink">Il link della tua pagina</label>
+      <label htmlFor={id} className="block text-body font-semibold text-ink">{etichetta}</label>
       <div
         className={cn(
           'mt-2 flex h-12 items-center overflow-hidden rounded-input border bg-surface transition-shadow focus-within:ring-3 focus-within:ring-yellow-500/50',
           stato.stato === 'occupato' ? 'border-red-500' : 'border-ink',
         )}
       >
-        <span className="flex h-full shrink-0 items-center border-r border-line bg-canvas-soft px-3.5 text-body font-semibold text-ink-muted">denqr.com/p/</span>
+        <span className="flex h-full shrink-0 items-center border-r border-line bg-canvas-soft px-3.5 text-body font-semibold text-ink-muted">{prefisso}</span>
         <input
           id={id}
           value={valore}

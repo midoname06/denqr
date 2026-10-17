@@ -595,7 +595,7 @@ export function ModuloModificaPage({ id }: { id: string }) {
           {scheda === 'risposte' && <RisposteModulo qrId={qr.id} />}
           {/* L'editor resta montato (solo nascosto): passando alle risposte le modifiche non salvate non si perdono. */}
           <div className={cn(scheda !== 'modifica' && 'hidden')}>
-            <FormBuilder qrId={qr.id} datiSalvati={qr.payload as Partial<DenqrFormData>} qrSalvato={salvato} />
+            <FormBuilder qrId={qr.id} datiSalvati={qr.payload as Partial<DenqrFormData>} qrSalvato={salvato} slugSalvato={qr.pageSlug ?? null} />
           </div>
         </>
       )}

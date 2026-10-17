@@ -9,7 +9,7 @@ import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
-import { icsText, paginaDenqr, renderHosted, rispostaUrl, vcfText } from './pages/hosted/index.js';
+import { icsText, moduloDenqr, paginaDenqr, renderHosted, rispostaUrl, vcfText } from './pages/hosted/index.js';
 import { immagine } from './pages/hosted/shared.js';
 import {
   expiredPage,
@@ -226,6 +226,45 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-store')
       .send(paginaDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/p/${slug}`));
+  });
+
+  /* DenQr Form con il nome scelto: `denqr.com/f/<nome>` (inoltrata dal sito).
+     Stessa pagina del QR; l'invio delle risposte va comunque a
+     `/<codice>/risposta` (vedi CORS qui sotto). Non è una scansione. */
+  app.get<{ Params: { slug: string } }>('/f/:slug', async (request, reply) => {
+    const slug = request.params.slug.toLowerCase();
+    const shortCode = /^[a-z0-9-]{3,40}$/.test(slug) ? await shortCodeDaSlug(slug) : null;
+    const outcome = shortCode ? await resolveQr(shortCode, {}).catch(() => null) : null;
+    if (!shortCode || !outcome) {
+      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+    }
+    if (outcome.kind !== 'hosted' || outcome.qr.type !== 'denqrform') {
+      return reply.redirect(`${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`, 302);
+    }
+    const dati = parsePayload('denqrform', outcome.qr.payload) as unknown as DenqrFormData;
+    return reply
+      .type('text/html; charset=utf-8')
+      .header('cache-control', 'no-store')
+      .send(moduloDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/f/${slug}`));
+  });
+
+  /* Dal link /f/<nome> (denqr.com) il modulo invia a qr.denqr.com: serve il
+     permesso CORS, solo per il sito. Il campo trappola e il limite di invii
+     restano quelli di sempre. */
+  const consentiSito = (origin: unknown) => {
+    const sito = config.APP_URL.replace(/\/$/, '');
+    return typeof origin === 'string' && origin === sito ? sito : null;
+  };
+  app.options<{ Params: { shortCode: string } }>('/:shortCode/risposta', async (request, reply) => {
+    const o = consentiSito(request.headers.origin);
+    if (o) reply.header('access-control-allow-origin', o).header('access-control-allow-methods', 'POST, OPTIONS').header('access-control-allow-headers', 'content-type').header('access-control-max-age', '600').header('vary', 'Origin');
+    return reply.status(204).send();
+  });
+  app.addHook('onSend', async (request, reply) => {
+    if (request.method === 'POST' && /\/risposta$/.test(request.url.split('?')[0] ?? '')) {
+      const o = consentiSito(request.headers.origin);
+      if (o) reply.header('access-control-allow-origin', o).header('vary', 'Origin');
+    }
   });
 
   /* Tocco su un pulsante di una DenQr Page (`sendBeacon` dalla pagina).

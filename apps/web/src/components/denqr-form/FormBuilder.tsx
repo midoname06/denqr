@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
+import { erroreSlugPagina, normalizzaSlugPagina, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
 import { useSession } from '@/hooks/useSession';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -47,11 +47,12 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { QrCustomizer } from '@/components/qr/QrCustomizer';
 import { FunzionePremiumDialog, type FunzioneBloccata } from '@/components/qr/FunzionePremiumDialog';
 import { uploadImmagine } from '@/services/filesService';
-import { aiModuloDisponibile, changeQrDestination, generaModuloAi } from '@/services/qrCodesService';
+import { aiModuloDisponibile, changeQrDestination, controllaSlugPagina, generaModuloAi, impostaSlugPagina } from '@/services/qrCodesService';
 import { downloadQr, generateQr, type DownloadFormat, type GeneratedQr } from '@/services/qrService';
 import { DEFAULT_DESIGN, type QrDesign } from '@/types/qr';
 import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
+import { CampoSlug } from '@/components/denqr-page/PageBuilder';
 import { FormPreview } from './FormPreview';
 
 const ICONA: Record<FormFieldKind, LucideIcon> = {
@@ -138,8 +139,10 @@ export function FormBuilder({
   qrId,
   datiSalvati,
   qrSalvato,
+  slugSalvato,
   daModello,
 }: {
+  slugSalvato?: string | null;
   qrId?: string;
   datiSalvati?: Partial<DenqrFormData>;
   qrSalvato?: GeneratedQr;
@@ -157,6 +160,11 @@ export function FormBuilder({
     ...(datiSalvati ?? {}),
     fields: datiSalvati?.fields?.length ? datiSalvati.fields : MODULO_INIZIALE.fields,
   }));
+  /* Link breve denqr.com/f/<nome>: segue il titolo finché non lo si tocca. */
+  const [slug, setSlug] = useState(slugSalvato ?? '');
+  const [slugToccato, setSlugToccato] = useState(Boolean(slugSalvato));
+  const [slugAttivo, setSlugAttivo] = useState<string | null>(slugSalvato ?? null);
+  const [statoSlug, setStatoSlug] = useState<{ stato: 'vuoto' | 'controllo' | 'libero' | 'occupato'; messaggio: string | null }>({ stato: 'vuoto', messaggio: null });
   const [scelto, setScelto] = useState<string | null>(null);
   const [scheda, setScheda] = useState<'campi' | 'aspetto' | 'invio'>('campi');
   const [vistaTela, setVistaTela] = useState<'desktop' | 'mobile'>('desktop');
@@ -223,6 +231,47 @@ export function FormBuilder({
     setScheda('campi');
   };
 
+  useEffect(() => {
+    if (slugSalvato === undefined) return;
+    setSlug(slugSalvato ?? '');
+    setSlugAttivo(slugSalvato ?? null);
+    setSlugToccato(Boolean(slugSalvato));
+  }, [slugSalvato]);
+  useEffect(() => {
+    if (!slugToccato) setSlug(normalizzaSlugPagina(dati.title));
+  }, [dati.title, slugToccato]);
+  const idQr = qrId ?? pubblicato?.id;
+  useEffect(() => {
+    if (!slug) return setStatoSlug({ stato: 'vuoto', messaggio: null });
+    const errore = erroreSlugPagina(slug);
+    if (errore) return setStatoSlug({ stato: 'occupato', messaggio: errore });
+    if (slug === slugAttivo) return setStatoSlug({ stato: 'libero', messaggio: null });
+    if (!me) return setStatoSlug({ stato: 'vuoto', messaggio: null });
+    setStatoSlug({ stato: 'controllo', messaggio: null });
+    let annullato = false;
+    const t = setTimeout(() => {
+      controllaSlugPagina(slug, idQr)
+        .then((r) => !annullato && setStatoSlug({ stato: r.available ? 'libero' : 'occupato', messaggio: r.reason }))
+        .catch(() => !annullato && setStatoSlug({ stato: 'vuoto', messaggio: null }));
+    }, 400);
+    return () => {
+      annullato = true;
+      clearTimeout(t);
+    };
+  }, [slug, slugAttivo, me, idQr]);
+
+  /* Il nome si salva dopo il modulo: se non va a buon fine il modulo resta online sul link del QR. */
+  const salvaSlug = async (id: string) => {
+    const voluto = slug || null;
+    if (voluto === slugAttivo) return;
+    try {
+      const r = await impostaSlugPagina(id, voluto);
+      setSlugAttivo(r.pageSlug ?? null);
+    } catch (e) {
+      setErrore(`Il modulo è salvato, ma il link denqr.com/f/${slug} no: ${friendlyError(e, 'riprova.')}`);
+    }
+  };
+
   const payload = (): DenqrFormData => ({
     ...dati,
     title: dati.title.trim(),
@@ -282,15 +331,21 @@ export function FormBuilder({
       });
       return null;
     }
+    if (slug && statoSlug.stato === 'occupato') {
+      setErrore(`Il link denqr.com/f/${slug} non è disponibile: scegli un altro nome nella scheda “Dopo l’invio” o lascia il campo vuoto.`);
+      return null;
+    }
     setStato('loading');
     try {
       if (pubblicato) {
         await changeQrDestination(pubblicato.id, payload());
+        await salvaSlug(pubblicato.id);
         setStato('ok');
         return pubblicato;
       }
       const qr = await generateQr({ typeId: 'denqrform', data: { ...payload(), mode: 'dynamic' }, design, mode: 'dynamic', name: dati.title.trim() });
       setPubblicato(qr);
+      await salvaSlug(qr.id);
       setStato('ok');
       try {
         localStorage.removeItem(CHIAVE_BOZZA);
@@ -384,7 +439,25 @@ export function FormBuilder({
                   </div>
                 )}
                 {scheda === 'aspetto' && <Aspetto dati={dati} set={set} />}
-                {scheda === 'invio' && <DopoInvio dati={dati} set={set} emailAccount={me?.user?.email ?? ''} />}
+                {scheda === 'invio' && <DopoInvio
+                    dati={dati}
+                    set={set}
+                    emailAccount={me?.user?.email ?? ''}
+                    linkBreve={
+                      <CampoSlug
+                        id="denqr-form-slug"
+                        prefisso="denqr.com/f/"
+                        etichetta="Link breve del modulo"
+                        valore={slug}
+                        stato={statoSlug}
+                        onChange={(v) => {
+                          setSlugToccato(true);
+                          setSlug(normalizzaSlugPagina(v));
+                        }}
+                        onBlur={() => undefined}
+                      />
+                    }
+                  />}
               </div>
             </div>
 
@@ -401,8 +474,8 @@ export function FormBuilder({
                 </Button>
               </div>
               {pubblicato && (
-                <a href={pubblicato.shortUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-input px-3 py-2 text-label font-semibold text-ink-deep hover:bg-yellow-100">
-                  <Link2 size={14} aria-hidden /> <span className="min-w-0 truncate">{pubblicato.shortUrl.replace(/^https?:\/\//, '')}</span>
+                <a href={slugAttivo && typeof window !== 'undefined' ? `${window.location.origin}/f/${slugAttivo}` : pubblicato.shortUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-input px-3 py-2 text-label font-semibold text-ink-deep hover:bg-yellow-100">
+                  <Link2 size={14} aria-hidden /> <span className="min-w-0 truncate">{slugAttivo ? `denqr.com/f/${slugAttivo}` : pubblicato.shortUrl.replace(/^https?:\/\//, '')}</span>
                 </a>
               )}
             </div>
@@ -569,12 +642,13 @@ function Campi({ onAggiungi }: { onAggiungi: (k: FormFieldKind) => void }) {
   );
 }
 
-function DopoInvio({ dati, set, emailAccount }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; emailAccount: string }) {
+function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNode; dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; emailAccount: string }) {
   const domande = dati.fields.filter((f) => FORM_KINDS_QUIZ.includes(f.kind));
   const conRisposta = domande.filter((f) => (f.correct ?? []).length > 0);
   const punti = conRisposta.reduce((t, f) => t + (f.points ?? 1), 0);
   return (
     <div className="space-y-5">
+      {linkBreve}
       <div className="space-y-3.5">
         <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
         <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />

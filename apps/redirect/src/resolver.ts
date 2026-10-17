@@ -228,15 +228,17 @@ export async function resolveQr(
 
 /* ------------------------------------------------- DenQr Page /p/<nome> -- */
 
+/* Il nome vale sia per le DenQr Page (/p/<nome>) sia per i DenQr Form (/f/<nome>). */
 const SLUG_TTL_MS = CACHE_TTL_SECONDS * 1000;
 const slugCache = new Map<string, { shortCode: string; scade: number }>();
+const TIPI_CON_NOME = new Set(['denqrpage', 'denqrform']);
 
-/** Da `denqr.com/p/<nome>` allo shortCode del QR, con una piccola cache. */
+/** Da `denqr.com/p/<nome>` o `/f/<nome>` allo shortCode del QR, con una piccola cache. */
 export async function shortCodeDaSlug(slug: string): Promise<string | null> {
   const voce = slugCache.get(slug);
   if (voce && voce.scade > Date.now()) return voce.shortCode;
   const qr = await prisma.qrCode.findUnique({ where: { pageSlug: slug }, select: { shortCode: true, type: true } });
-  const shortCode = qr && qr.type === 'denqrpage' ? qr.shortCode : null;
+  const shortCode = qr && TIPI_CON_NOME.has(qr.type) ? qr.shortCode : null;
   /* Solo i nomi trovati: un nome appena scelto deve funzionare subito. */
   if (!shortCode) return null;
   if (slugCache.size > 5000) slugCache.clear();
