@@ -28,6 +28,7 @@ import {
   QrCode,
   Save,
   Smartphone,
+  Sparkles,
   Star,
   Trash2,
   Type,
@@ -35,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
+import { FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
 import { useSession } from '@/hooks/useSession';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -46,7 +47,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { QrCustomizer } from '@/components/qr/QrCustomizer';
 import { FunzionePremiumDialog, type FunzioneBloccata } from '@/components/qr/FunzionePremiumDialog';
 import { uploadImmagine } from '@/services/filesService';
-import { changeQrDestination } from '@/services/qrCodesService';
+import { aiModuloDisponibile, changeQrDestination, generaModuloAi } from '@/services/qrCodesService';
 import { downloadQr, generateQr, type DownloadFormat, type GeneratedQr } from '@/services/qrService';
 import { DEFAULT_DESIGN, type QrDesign } from '@/types/qr';
 import { friendlyError } from '@/lib/api';
@@ -215,6 +216,13 @@ export function FormBuilder({
     set('fields', lista);
   };
 
+  /* Il modulo pensato dall'AI prende il posto di quello in editor; l'aspetto (colori, logo) resta. */
+  const sostituisciConAi = (m: Partial<DenqrFormData>) => {
+    setDati((d) => ({ ...d, ...m, fields: m.fields?.length ? m.fields : d.fields }));
+    setScelto(null);
+    setScheda('campi');
+  };
+
   const payload = (): DenqrFormData => ({
     ...dati,
     title: dati.title.trim(),
@@ -222,7 +230,10 @@ export function FormBuilder({
       ...f,
       label: f.label?.trim() || FORM_FIELD_INFO[f.kind].etichetta,
       options: FORM_KINDS_CON_OPZIONI.includes(f.kind) ? [...new Set((f.options ?? []).map((o) => o.trim()).filter(Boolean))] : [],
+      /* Risposte giuste: solo quelle che sono ancora tra le opzioni, e solo se il quiz è acceso. */
+      correct: dati.quiz && FORM_KINDS_QUIZ.includes(f.kind) ? (f.correct ?? []).filter((c) => (f.options ?? []).some((o) => o.trim() === c)) : [],
     })),
+    notifyTo: dati.notify ? dati.notifyTo?.trim() ?? '' : '',
   });
 
   const problema = useMemo(() => {
@@ -230,6 +241,11 @@ export function FormBuilder({
     if (!dati.fields.some((f) => f.kind !== 'sezione')) return { campo: null, testo: 'Aggiungi almeno un campo da compilare.' };
     const senza = dati.fields.find((f) => FORM_KINDS_CON_OPZIONI.includes(f.kind) && !(f.options ?? []).some((o) => o.trim()));
     if (senza) return { campo: senza.id, testo: `Aggiungi almeno un’opzione a “${senza.label || 'scelta'}”.` };
+    if (dati.quiz) {
+      const conRisposta = dati.fields.filter((f) => FORM_KINDS_QUIZ.includes(f.kind) && (f.correct ?? []).some((c) => (f.options ?? []).includes(c)));
+      if (conRisposta.length === 0) return { campo: null, testo: 'Quiz acceso: scegli una domanda a scelta e segna la risposta giusta (nelle impostazioni del campo).' };
+    }
+    if (dati.notify && dati.notifyTo?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dati.notifyTo.trim())) return { campo: null, testo: 'L’indirizzo per le notifiche non è valido (scheda “Dopo l’invio”).' };
     return null;
   }, [dati]);
 
@@ -336,7 +352,7 @@ export function FormBuilder({
                 <button type="button" onClick={() => setScelto(null)} className="mb-3 inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-body font-semibold text-ink-deep hover:bg-yellow-100">
                   <ArrowLeft size={15} aria-hidden /> Tutti i campi
                 </button>
-                <Impostazioni campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} onChiudi={() => setScelto(null)} />
+                <Impostazioni quiz={Boolean(dati.quiz)} campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} onChiudi={() => setScelto(null)} />
               </div>
             ) : null}
             <div className={cn('flex min-h-0 flex-1 flex-col', campoScelto && 'lg:hidden')}>
@@ -361,9 +377,14 @@ export function FormBuilder({
                 ))}
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-                {scheda === 'campi' && <Campi onAggiungi={aggiungi} />}
+                {scheda === 'campi' && (
+                  <div className="space-y-4">
+                    <CreaConAi onModulo={sostituisciConAi} />
+                    <Campi onAggiungi={aggiungi} />
+                  </div>
+                )}
                 {scheda === 'aspetto' && <Aspetto dati={dati} set={set} />}
-                {scheda === 'invio' && <DopoInvio dati={dati} set={set} />}
+                {scheda === 'invio' && <DopoInvio dati={dati} set={set} emailAccount={me?.user?.email ?? ''} />}
               </div>
             </div>
 
@@ -452,7 +473,7 @@ export function FormBuilder({
                     {/* Su telefono e tablet le impostazioni stanno sotto il campo. */}
                     {scelto === f.id && (
                       <div className="mt-2 mb-3 lg:hidden">
-                        <Impostazioni campo={f} onChange={(p) => setCampo(f.id, p)} onChiudi={() => setScelto(null)} />
+                        <Impostazioni quiz={Boolean(dati.quiz)} campo={f} onChange={(p) => setCampo(f.id, p)} onChiudi={() => setScelto(null)} />
                       </div>
                     )}
                   </li>
@@ -548,13 +569,134 @@ function Campi({ onAggiungi }: { onAggiungi: (k: FormFieldKind) => void }) {
   );
 }
 
-function DopoInvio({ dati, set }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void }) {
+function DopoInvio({ dati, set, emailAccount }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; emailAccount: string }) {
+  const domande = dati.fields.filter((f) => FORM_KINDS_QUIZ.includes(f.kind));
+  const conRisposta = domande.filter((f) => (f.correct ?? []).length > 0);
+  const punti = conRisposta.reduce((t, f) => t + (f.points ?? 1), 0);
   return (
-    <div className="space-y-3.5">
-      <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
-      <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />
-      <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder="Abbiamo ricevuto le tue risposte." rows={4} maxLength={500} />
+    <div className="space-y-5">
+      <div className="space-y-3.5">
+        <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
+        <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />
+        <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder="Abbiamo ricevuto le tue risposte." rows={4} maxLength={500} />
+      </div>
+
+      <section className="rounded-card border border-line p-4">
+        <Toggle checked={Boolean(dati.notify)} onChange={(v) => set('notify', v)} label="Email a ogni risposta" />
+        <p className="mt-1.5 text-body text-ink-muted">Ti scriviamo appena qualcuno compila il modulo, con le sue risposte. Se ne arrivano tante insieme, un solo messaggio.</p>
+        {dati.notify && (
+          <div className="mt-3">
+            <Input
+              label="Scrivi a"
+              type="email"
+              value={dati.notifyTo ?? ''}
+              onChange={(e) => set('notifyTo', e.target.value)}
+              placeholder={emailAccount || 'nome@esempio.it'}
+              hint={emailAccount ? `Lascia vuoto per usare ${emailAccount}.` : 'Lascia vuoto per usare l’email del tuo account.'}
+              maxLength={200}
+            />
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-card border border-line p-4">
+        <Toggle checked={Boolean(dati.quiz)} onChange={(v) => set('quiz', v)} label="Quiz con punteggio" />
+        <p className="mt-1.5 text-body text-ink-muted">Trasforma il modulo in un test: per ogni domanda a scelta segni la risposta giusta e i punti. Il punteggio si calcola sul nostro server, le risposte giuste non si vedono nella pagina.</p>
+        {dati.quiz && (
+          <div className="mt-3 space-y-3.5">
+            <p className={cn('rounded-input px-3 py-2 text-body', conRisposta.length ? 'bg-yellow-100 text-ink-deep' : 'bg-red-100 text-red-500')}>
+              {conRisposta.length
+                ? `${conRisposta.length} ${conRisposta.length === 1 ? 'domanda con risposta giusta' : 'domande con risposta giusta'}, ${punti} ${punti === 1 ? 'punto' : 'punti'} in tutto.`
+                : domande.length
+                  ? 'Seleziona una domanda a scelta e segna la risposta giusta.'
+                  : 'Aggiungi un campo “Scelta singola”, “Scelta multipla” o “Menu a tendina” per fare le domande.'}
+            </p>
+            <Input
+              label="Punteggio minimo per superarlo (%)"
+              type="number"
+              min={0}
+              max={100}
+              value={String(dati.quizPass ?? 0)}
+              onChange={(e) => set('quizPass', Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))))}
+              hint="0 = nessuna soglia, si mostra solo il punteggio."
+            />
+            <Toggle checked={dati.quizShowResult !== false} onChange={(v) => set('quizShowResult', v)} label="Mostra il punteggio a chi risponde" />
+            {dati.quizShowResult !== false && (
+              <>
+                <Toggle checked={Boolean(dati.quizShowCorrect)} onChange={(v) => set('quizShowCorrect', v)} label="Mostra le risposte giuste" />
+                <Input label="Messaggio se supera" value={dati.quizPassText ?? ''} onChange={(e) => set('quizPassText', e.target.value)} placeholder="Complimenti, hai superato il quiz!" maxLength={300} />
+                <Input label="Messaggio se non supera" value={dati.quizFailText ?? ''} onChange={(e) => set('quizFailText', e.target.value)} placeholder="Non hai raggiunto il punteggio minimo." maxLength={300} />
+              </>
+            )}
+          </div>
+        )}
+      </section>
     </div>
+  );
+}
+
+/** Crea il modulo con l'AI: una descrizione, il modulo (o il quiz) pronto da rivedere. */
+function CreaConAi({ onModulo }: { onModulo: (m: Partial<DenqrFormData>) => void }) {
+  const [disponibile, setDisponibile] = useState<boolean | null>(null);
+  const [aperto, setAperto] = useState(false);
+  const [testo, setTesto] = useState('');
+  const [attesa, setAttesa] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
+  const [fatto, setFatto] = useState(false);
+
+  useEffect(() => {
+    let vivo = true;
+    aiModuloDisponibile().then((v) => vivo && setDisponibile(v)).catch(() => vivo && setDisponibile(false));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  if (disponibile === false) return null;
+
+  const crea = async () => {
+    setErrore(null);
+    setFatto(false);
+    setAttesa(true);
+    try {
+      onModulo(await generaModuloAi(testo.trim()));
+      setFatto(true);
+    } catch (e) {
+      setErrore(friendlyError(e));
+    } finally {
+      setAttesa(false);
+    }
+  };
+
+  return (
+    <section className="rounded-card border border-line bg-canvas-soft p-3.5">
+      <button type="button" onClick={() => setAperto((v) => !v)} aria-expanded={aperto} className="flex w-full items-center gap-2.5 text-left">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep">
+          <Sparkles size={16} aria-hidden />
+        </span>
+        <span className="flex-1">
+          <span className="block text-body-lg font-semibold text-ink">Crea con l’AI</span>
+          <span className="block text-body text-ink-muted">Descrivi il modulo o il quiz, lo prepariamo noi.</span>
+        </span>
+        <ChevronDown size={18} aria-hidden className={cn('shrink-0 text-ink-muted transition-transform', aperto && 'rotate-180')} />
+      </button>
+      {aperto && (
+        <div className="mt-3 space-y-3">
+          <Textarea
+            label="Che modulo ti serve?"
+            value={testo}
+            onChange={(e) => setTesto(e.target.value)}
+            rows={4}
+            maxLength={1500}
+            placeholder="Es. Iscrizione a una cena di beneficenza con scelta del menu e allergie. Oppure: quiz di 5 domande sulla storia di Roma."
+          />
+          {errore && <Alert tone="error">{errore}</Alert>}
+          {fatto && <Alert tone="success">Fatto. Rivedi i campi qui sotto: sostituiscono quelli di prima.</Alert>}
+          <Button variant="primary" size="md" iconLeft={<Sparkles size={16} />} loading={attesa} disabled={testo.trim().length < 8} onClick={() => void crea()}>
+            {attesa ? 'Sto preparando il modulo…' : 'Crea il modulo'}
+          </Button>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -842,7 +984,7 @@ function CampoTela({
 
 /* ------------------------------------------------- impostazioni campo -- */
 
-function Impostazioni({ campo, onChange, onChiudi }: { campo: FormField; onChange: (p: Partial<FormField>) => void; onChiudi: () => void }) {
+function Impostazioni({ campo, onChange, onChiudi, quiz }: { campo: FormField; onChange: (p: Partial<FormField>) => void; onChiudi: () => void; quiz: boolean }) {
   const info = FORM_FIELD_INFO[campo.kind];
   const Icona = ICONA[campo.kind];
   const sezione = campo.kind === 'sezione';
@@ -875,7 +1017,7 @@ function Impostazioni({ campo, onChange, onChiudi }: { campo: FormField; onChang
                 <li key={i} className="flex items-center gap-1.5">
                   <input
                     value={o}
-                    onChange={(e) => onChange({ options: opzioni.map((x, j) => (j === i ? e.target.value : x)) })}
+                    onChange={(e) => onChange({ options: opzioni.map((x, j) => (j === i ? e.target.value : x)), correct: (campo.correct ?? []).map((c) => (c === o ? e.target.value : c)) })}
                     aria-label={`Opzione ${i + 1}`}
                     maxLength={120}
                     className="h-10 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3 text-body text-ink focus:border-ink focus:outline-none"
@@ -884,7 +1026,7 @@ function Impostazioni({ campo, onChange, onChiudi }: { campo: FormField; onChang
                     type="button"
                     aria-label={`Togli l’opzione ${i + 1}`}
                     disabled={opzioni.length <= 1}
-                    onClick={() => onChange({ options: opzioni.filter((_, j) => j !== i) })}
+                    onClick={() => onChange({ options: opzioni.filter((_, j) => j !== i), correct: (campo.correct ?? []).filter((c) => c !== o) })}
                     className="flex size-9 shrink-0 items-center justify-center rounded-pill text-ink-muted hover:bg-red-100 hover:text-red-500 disabled:opacity-30"
                   >
                     <Trash2 size={15} />
@@ -897,6 +1039,48 @@ function Impostazioni({ campo, onChange, onChiudi }: { campo: FormField; onChang
                 <Plus size={15} strokeWidth={2.5} aria-hidden /> Aggiungi opzione
               </button>
             )}
+          </div>
+        )}
+        {quiz && FORM_KINDS_QUIZ.includes(campo.kind) && (
+          <div className="rounded-input border border-line bg-canvas-soft p-3">
+            <p className="text-label font-semibold text-ink">Quiz: risposta giusta</p>
+            <p className="mt-0.5 text-body text-ink-muted">{campo.kind === 'multipla' ? 'Segna tutte le opzioni giuste.' : 'Segna l’opzione giusta.'}</p>
+            <ul className="mt-2 space-y-1">
+              {opzioni.filter((o) => o.trim()).map((o, i) => {
+                const giusta = (campo.correct ?? []).includes(o);
+                return (
+                  <li key={i}>
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-input px-2 hover:bg-surface">
+                      <input
+                        type={campo.kind === 'multipla' ? 'checkbox' : 'radio'}
+                        name={`giusta-${campo.id}`}
+                        checked={giusta}
+                        onChange={() =>
+                          onChange({
+                            correct: campo.kind === 'multipla' ? (giusta ? (campo.correct ?? []).filter((c) => c !== o) : [...(campo.correct ?? []), o]) : [o],
+                          })
+                        }
+                        className="size-4 accent-[#163300]"
+                      />
+                      <span className="min-w-0 flex-1 truncate text-body text-ink">{o}</span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-2.5 flex items-center gap-2.5">
+              <label htmlFor={`punti-${campo.id}`} className="text-body font-semibold text-ink">Punti</label>
+              <input
+                id={`punti-${campo.id}`}
+                type="number"
+                min={0}
+                max={100}
+                value={campo.points ?? 1}
+                onChange={(e) => onChange({ points: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })}
+                className="h-10 w-20 rounded-input border border-line-strong bg-surface px-3 text-body text-ink focus:border-ink focus:outline-none"
+              />
+              {(campo.correct ?? []).length === 0 && <span className="text-body text-ink-muted">Senza risposta giusta non conta.</span>}
+            </div>
           </div>
         )}
         {!sezione && (

@@ -12,6 +12,7 @@ import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitora
 import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
 import { gestisciRegali } from './services/regaloService.js';
 import { gestisciScadenzaFile } from './services/scadenzaFileService.js';
+import { notificaRisposteModuli } from './services/notificaModuliService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
 
@@ -75,6 +76,9 @@ setTimeout(() => void gestisciRegali(app.log), 6 * 60 * 1000).unref();
 setTimeout(() => void gestisciScadenzaFile(app.log), 8 * 60 * 1000).unref();
 setInterval(() => void gestisciScadenzaFile(app.log), 60 * 60 * 1000).unref();
 setInterval(() => void gestisciRegali(app.log), 60 * 60 * 1000).unref();
+
+// DenQr Form: email a ogni risposta, ogni minuto.
+setInterval(() => void notificaRisposteModuli(app.log), 60 * 1000).unref();
 
 // Webhook in uscita: consegne ogni minuto; eventi più vecchi di 30 giorni via una volta al giorno.
 setInterval(() => void consegnaWebhook(app.log), 60 * 1000).unref();

@@ -128,7 +128,7 @@ export async function traduciMenu(testi: unknown, lingue: string[]): Promise<Rec
 
 /* ---------------------------------------------------------------- Claude -- */
 
-async function chiediClaude(input: { system: string; content: unknown[]; maxTokens: number }): Promise<string> {
+export async function chiediClaude(input: { system: string; content: unknown[]; maxTokens: number }): Promise<string> {
   if (!config.ANTHROPIC_API_KEY) {
     throw new AppError(ErrorCode.FEATURE_NOT_AVAILABLE, 'Le funzioni AI del menu non sono attive su questo server.');
   }
@@ -161,7 +161,7 @@ async function chiediClaude(input: { system: string; content: unknown[]; maxToke
 }
 
 /** Il modello a volte incornicia il JSON in ```json …```: si prende il primo oggetto. */
-function estraiJson(testo: string): unknown {
+export function estraiJson(testo: string): unknown {
   const pulito = testo.replace(/```(?:json)?/gi, '').trim();
   const inizio = pulito.indexOf('{');
   const fine = pulito.lastIndexOf('}');

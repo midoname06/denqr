@@ -553,12 +553,18 @@ model FormSubmission {
   deviceType  String?
   /// Letta dal proprietario nella dashboard
   readAt      DateTime?
+  /// Quiz: punti ottenuti e punti totali (null se il modulo non è un quiz)
+  score       Int?
+  scoreMax    Int?
+  /// Quando è partita l'email di notifica al proprietario (null = da mandare)
+  notifiedAt  DateTime?
 
   qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@index([qrId, createdAt])
   @@index([orgId, createdAt])
+  @@index([notifiedAt])
   @@map("form_submissions")
 }
 

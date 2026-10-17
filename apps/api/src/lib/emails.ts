@@ -373,6 +373,41 @@ export const emails = {
     });
   },
 
+  /**
+   * DenQr Form: nuove risposte a un modulo. Con una sola risposta il corpo
+   * è l'elenco domanda/risposta; con più risposte (arrivate nello stesso
+   * minuto) una riga per ciascuna, per non riempire la posta.
+   * Il testo viene da chi compila il modulo: ogni valore passa da `esc`.
+   */
+  async nuoveRisposteModulo(
+    to: string,
+    input: { modulo: string; url: string; totale: number; risposte: { quando: Date; punteggio?: string; righe: { domanda: string; risposta: string }[] }[] },
+  ) {
+    const blocco = (r: (typeof input.risposte)[number]) =>
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;background:${BRAND.sage};border-radius:16px"><tr><td style="padding:16px 18px">
+        ${r.punteggio ? `<p style="margin:0 0 10px;font-size:15px;font-weight:700;color:${BRAND.inkDeep}">Punteggio: ${esc(r.punteggio)}</p>` : ''}
+        ${r.righe
+          .slice(0, 30)
+          .map(
+            (x) =>
+              `<p style="margin:0 0 8px;font-size:14px;line-height:20px;color:${BRAND.muted}">${esc(x.domanda)}<br><span style="font-size:16px;line-height:22px;color:${BRAND.ink};font-weight:600">${esc(x.risposta.slice(0, 600)) || '&mdash;'}</span></p>`,
+          )
+          .join('')}
+      </td></tr></table>`;
+    const una = input.totale === 1;
+    const extra = input.totale > input.risposte.length ? p(`Ne vedi ${input.risposte.length} qui; le altre ${input.totale - input.risposte.length} sono nella dashboard.`) : '';
+    await send({
+      to,
+      subject: una ? `Nuova risposta a “${input.modulo}”` : `${input.totale} nuove risposte a “${input.modulo}”`,
+      text: `${una ? 'Nuova risposta' : `${input.totale} nuove risposte`} al modulo “${input.modulo}”. Aprile qui: ${input.url}`,
+      html: layout({
+        title: una ? 'Nuova risposta' : `${input.totale} nuove risposte`,
+        body: p(`Qualcuno ha compilato il modulo <strong>${esc(input.modulo)}</strong>.`) + `<div style="margin:18px 0 0">${input.risposte.map(blocco).join('')}</div>` + extra,
+        cta: { label: 'Apri le risposte', url: input.url },
+      }),
+    });
+  },
+
   async scanAlert(to: string, qrName: string, scans: number) {
     await send({
       to,

@@ -27,6 +27,8 @@ import { Prisma, prisma, emitEvent } from '@qrv/db';
 import { authenticate, ctx, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { config } from '../config.js';
+import { aiDisponibile } from '../services/menuAiService.js';
+import { generaModuloConAi } from '../services/formAiService.js';
 import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import {
   archiveQr,
@@ -374,6 +376,25 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
    * con link più cliccati, dispositivi, paesi e andamento giorno per giorno.
    * Il periodo non va oltre lo storico incluso nel piano.
    */
+  /* DenQr Form: crea un modulo (o un quiz) dall'AI partendo da una descrizione.
+     Serve per sapere subito se la funzione è attiva, senza consumare una richiesta. */
+  app.get('/forms/ai', async (request) => {
+    ctx(request);
+    return { disponibile: aiDisponibile() };
+  });
+  const richiesteAi = new Map<string, number[]>();
+  app.post('/forms/ai', async (request) => {
+    const context = requireRole(request, 'member');
+    if (!aiDisponibile()) throw new AppError(ErrorCode.FEATURE_NOT_AVAILABLE, 'La creazione con l\u2019AI non è attiva su questo server.');
+    const { descrizione } = z.object({ descrizione: z.string().trim().min(8, 'Descrivi il modulo in qualche parola in più').max(1500) }).parse(request.body);
+    /* 10 richieste l'ora per organizzazione: ogni richiesta è una chiamata a pagamento. */
+    const ora = Date.now();
+    const recenti = (richiesteAi.get(context.orgId) ?? []).filter((t) => ora - t < 60 * 60 * 1000);
+    if (recenti.length >= 10) throw new AppError(ErrorCode.RATE_LIMITED, 'Hai già creato molti moduli con l\u2019AI nell\u2019ultima ora. Riprova più tardi.');
+    richiesteAi.set(context.orgId, [...recenti, ora]);
+    return { modulo: await generaModuloConAi(descrizione) };
+  });
+
   /* DenQr Form: quante risposte (e quante da leggere) per ogni modulo dell'organizzazione. */
   app.get('/forms/summary', async (request) => {
     const context = ctx(request);
@@ -422,7 +443,7 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
-        select: { id: true, createdAt: true, answers: true, source: true, countryName: true, deviceType: true, readAt: true },
+        select: { id: true, createdAt: true, answers: true, source: true, countryName: true, deviceType: true, readAt: true, score: true, scoreMax: true },
       }),
       prisma.formSubmission.count({ where: { ...where, createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } } }),
     ]);
@@ -461,7 +482,7 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
       where: { qrId: qr.id },
       orderBy: { createdAt: 'asc' },
       take: 50_000,
-      select: { createdAt: true, answers: true, countryName: true, deviceType: true },
+      select: { createdAt: true, answers: true, countryName: true, deviceType: true, score: true, scoreMax: true },
     });
     const dati = parsePayload('denqrform', qr.payload) as unknown as DenqrFormData;
     const colonne = new Map<string, string>();
@@ -473,13 +494,14 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
       const sicuro = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
       return /[",;\n\r]/.test(sicuro) ? `"${sicuro.replace(/"/g, '""')}"` : sicuro;
     };
-    const intestazione = ['Data', ...colonne.values(), 'Paese', 'Dispositivo'];
+    const conPunteggio = righe.some((r) => r.score != null);
+    const intestazione = ['Data', ...colonne.values(), ...(conPunteggio ? ['Punteggio', 'Punti totali'] : []), 'Paese', 'Dispositivo'];
     const linee = [intestazione.map(cella).join(';')];
     for (const r of righe) {
       const perId = new Map(((r.answers as unknown as RispostaCampo[]) ?? []).map((a) => [a.id, a.value]));
       const data = r.createdAt.toLocaleString('it-IT', { timeZone: 'Europe/Rome' });
       linee.push(
-        [data, ...[...colonne.keys()].map((k) => rispostaComeTesto(perId.get(k))), r.countryName ?? '', r.deviceType ?? '']
+        [data, ...[...colonne.keys()].map((k) => rispostaComeTesto(perId.get(k))), ...(conPunteggio ? [r.score ?? '', r.scoreMax ?? ''] : []), r.countryName ?? '', r.deviceType ?? '']
           .map((v) => cella(String(v)))
           .join(';'),
       );

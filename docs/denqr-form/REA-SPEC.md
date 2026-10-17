@@ -151,3 +151,20 @@ piani non in vendita illimitati. Funzione di piano `denqr_form_limit`; contano i
 non archiviati (archiviare libera un posto). Il controllo è sul server alla creazione,
 al ripristino da archivio e alla duplicazione (`qrService.ts`); l'editor avvisa prima di
 provarci e l'elenco mostra "Moduli pubblicati: N di M". Si cambia dal pannello staff.
+
+## 11. Fasi 2-4: email, quiz, AI (17 ott 2026)
+
+- **Email a ogni risposta** [S]: interruttore nella scheda "Dopo l'invio" (`notify`, `notifyTo`;
+  vuoto = email dell'account). Il redirect salva la risposta con `notifiedAt = null` solo se
+  l'avviso è attivo; l'API (`notificaModuliService`, ogni minuto) prenota le righe, manda
+  una email per modulo (più risposte insieme = un solo messaggio, fino a 5 per esteso) e
+  rimette a null se l'invio fallisce (entro 24 ore). Nessuna variabile nuova su Railway.
+- **Quiz** [O: TIGER FORM ha punti, soglia, messaggi] [S]: campi scelta/multipla/tendina con
+  `correct` e `points`; `quiz`, `quizPass` (%), `quizShowResult`, `quizShowCorrect`, testi
+  superato/non superato. `valutaQuiz` gira SOLO sul server (redirect): le risposte giuste non
+  stanno mai nell'HTML pubblico (c'è un test). Multipla = tutte e sole. Punteggio salvato
+  in `score`/`scoreMax`, colonna nella tabella, nel dettaglio e nel CSV. Non fatti: tempo
+  limite, una domanda per volta, domande mescolate.
+- **Crea con l'AI** [S]: `POST /qr/forms/ai` (Claude, stessa chiave dei menu, 10 richieste
+  l'ora per organizzazione); il risultato è ripulito (tipi ammessi, opzioni ≥ 2, risposte giuste
+  tra le opzioni, max 25 campi) e sostituisce i campi nell'editor; l'aspetto resta.

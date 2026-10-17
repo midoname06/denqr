@@ -198,6 +198,9 @@ export interface FormSubmissionInput {
   userAgent: string;
   source: 'qr' | 'link';
   answers: unknown[];
+  score?: number | null;
+  scoreMax?: number | null;
+  notificare?: boolean;
 }
 
 /**
@@ -217,6 +220,10 @@ export async function recordFormSubmission(input: FormSubmissionInput): Promise<
       country: geo.country,
       countryName: geo.countryName,
       deviceType: tipoDispositivo(parsed),
+      score: input.score ?? null,
+      scoreMax: input.scoreMax ?? null,
+      /* Senza notifica attiva non c'è nulla da mandare: l'API guarda solo i null. */
+      notifiedAt: input.notificare ? null : new Date(),
     },
   });
 }

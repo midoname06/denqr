@@ -41,6 +41,9 @@ export interface FormField {
   required?: boolean;
   placeholder?: string;
   options?: string[];
+  /** Quiz: le risposte giuste (testo delle opzioni) e i punti che valgono. */
+  correct?: string[];
+  points?: number;
 }
 
 export interface DenqrFormData {
@@ -62,6 +65,65 @@ export interface DenqrFormData {
   headerImage?: string;
   /** Immagine di sfondo attorno al modulo, solo su tablet e computer. */
   backdrop?: string;
+  /** Email a ogni risposta: a `notifyTo`, o all'indirizzo del proprietario se vuoto. */
+  notify?: boolean;
+  notifyTo?: string;
+  /** Quiz con punteggio: le risposte giuste stanno sui campi (`correct`, `points`). */
+  quiz?: boolean;
+  /** Percentuale di punti per essere "superato" (0 = nessuna soglia). */
+  quizPass?: number;
+  quizShowResult?: boolean;
+  quizShowCorrect?: boolean;
+  quizPassText?: string;
+  quizFailText?: string;
+}
+
+/** Campi su cui il quiz può dare un punteggio. */
+export const FORM_KINDS_QUIZ: readonly FormFieldKind[] = ['scelta', 'multipla', 'tendina'];
+export const FORM_PUNTI_MAX = 100;
+
+export interface EsitoQuiz {
+  punti: number;
+  totale: number;
+  percentuale: number;
+  superato: boolean | null;
+  /** Per ogni domanda: se è giusta e (se richiesto) qual era la risposta giusta. */
+  dettaglio: { id: string; label: string; giusta: boolean; punti: number; corretta?: string[] }[];
+}
+
+/**
+ * Punteggio del quiz. Una domanda vale `points` (default 1) solo se la
+ * risposta coincide esattamente con quelle giuste (scelta multipla: tutte e
+ * sole). Il calcolo avviene SEMPRE sul server: le risposte giuste non
+ * escono mai nella pagina pubblica.
+ */
+export function valutaQuiz(d: Pick<DenqrFormData, 'fields' | 'quiz' | 'quizPass' | 'quizShowCorrect'>, risposte: { id: string; value: ValoreRisposta }[]): EsitoQuiz | null {
+  if (!d.quiz) return null;
+  const domande = (d.fields ?? []).filter((f) => FORM_KINDS_QUIZ.includes(f.kind) && (f.correct?.length ?? 0) > 0);
+  if (domande.length === 0) return null;
+  const date = new Map(risposte.map((r) => [r.id, r.value]));
+  let punti = 0;
+  let totale = 0;
+  const dettaglio: EsitoQuiz['dettaglio'] = [];
+  for (const f of domande) {
+    const vale = Math.max(0, Math.min(FORM_PUNTI_MAX, Math.round(f.points ?? 1)));
+    const giuste = new Set(f.correct);
+    const v = date.get(f.id);
+    const scelte = new Set(Array.isArray(v) ? v.map(String) : v == null || v === '' ? [] : [String(v)]);
+    const giusta = scelte.size === giuste.size && [...scelte].every((x) => giuste.has(x));
+    totale += vale;
+    if (giusta) punti += vale;
+    dettaglio.push({
+      id: f.id,
+      label: f.label?.trim() || FORM_FIELD_INFO[f.kind].etichetta,
+      giusta,
+      punti: giusta ? vale : 0,
+      ...(d.quizShowCorrect ? { corretta: [...giuste] } : {}),
+    });
+  }
+  const percentuale = totale > 0 ? Math.round((punti / totale) * 100) : 0;
+  const soglia = d.quizPass ?? 0;
+  return { punti, totale, percentuale, superato: soglia > 0 ? percentuale >= soglia : null, dettaglio };
 }
 
 export const FORM_FIELD_INFO: Record<FormFieldKind, { nome: string; etichetta: string; segnaposto: string; gruppo: 'contatto' | 'risposta' | 'scelta' | 'layout' }> = {
@@ -247,6 +309,18 @@ export interface FormRenderOptions {
   anteprima?: boolean;
   /** Link della firma "Creato con DenQr". */
   firmaHref?: string;
+  /** Risultato del quiz già pronto (pagina "grazie" senza JavaScript). */
+  esitoHtml?: string;
+}
+
+/** Risultato del quiz come HTML (invio senza JavaScript). Con JavaScript lo disegna lo script. */
+export function esitoQuizHtml(d: Pick<DenqrFormData, 'quizShowResult' | 'quizShowCorrect' | 'quizPassText' | 'quizFailText'>, e: EsitoQuiz | null): string {
+  if (!e || d.quizShowResult === false) return '';
+  const testo = e.superato === true ? d.quizPassText?.trim() || 'Complimenti, hai superato il quiz!' : e.superato === false ? d.quizFailText?.trim() || 'Non hai raggiunto il punteggio minimo.' : '';
+  const righe = d.quizShowCorrect
+    ? `<ul class="df-dettaglio">${e.dettaglio.map((r) => `<li class="${r.giusta ? 'ok' : 'ko'}">${esc(r.label)}${r.giusta ? '' : `<span>Risposta giusta: ${esc((r.corretta ?? []).join(', '))}</span>`}</li>`).join('')}</ul>`
+    : '';
+  return `<p class="df-punti">${e.punti}<small> / ${e.totale}</small></p>${testo ? `<p class="df-verdetto ${e.superato ? 'ok' : 'ko'}">${esc(testo)}</p>` : ''}${righe}`;
 }
 
 export interface FormRendered {
@@ -412,6 +486,16 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   .df-grazie .df-ok svg { width:36px; height:36px; }
   .df-grazie h2 { margin:22px 0 0; font-size:26px; font-weight:800; letter-spacing:-0.02em; }
   .df-grazie p { margin:10px auto 0; max-width:40ch; font-size:16px; color:#3a3d38; line-height:1.55; white-space:pre-line; }
+  .df-esito { margin:24px auto 0; max-width:420px; padding:20px; border-radius:20px; background:#f4f6f2; text-align:center; }
+  .df-esito[hidden] { display:none; }
+  .df-punti { margin:0; font-size:40px; font-weight:800; letter-spacing:-0.02em; line-height:1; }
+  .df-punti small { font-size:18px; font-weight:600; color:#5e615b; }
+  .df-verdetto { margin:10px 0 0 !important; font-size:16px; font-weight:700; }
+  .df-verdetto.ok { color:#1d6b2f; } .df-verdetto.ko { color:#B42318; }
+  .df-dettaglio { margin:16px 0 0; padding:0; list-style:none; text-align:left; display:flex; flex-direction:column; gap:8px; }
+  .df-dettaglio li { font-size:15px; line-height:1.4; padding:10px 12px; border-radius:12px; background:#fff; }
+  .df-dettaglio li.ok::before { content:'✓ '; color:#1d6b2f; font-weight:800; } .df-dettaglio li.ko::before { content:'✕ '; color:#B42318; font-weight:800; }
+  .df-dettaglio li span { display:block; margin-top:2px; font-size:14px; color:#5e615b; }
   .df-trappola { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .df-firma { margin-top:20px; font-size:13px; color:${testoSu(sfondo) === '#FFFFFF' ? 'rgba(255,255,255,.7)' : '#5e615b'}; text-decoration:none; }
   .df-firma b { font-weight:700; }
@@ -432,7 +516,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
       <button class="df-invia" type="submit">${esc(d.submitLabel?.trim() || 'Invia')}</button>
     </form>
   </div>
-  <div class="df-grazie" id="df-grazie" hidden><div class="df-ok">${SPUNTA}</div><h2>${esc(grazieTitolo)}</h2><p>${esc(grazieTesto)}</p></div>
+  <div class="df-grazie" id="df-grazie" hidden><div class="df-ok">${SPUNTA}</div><h2>${esc(grazieTitolo)}</h2><p>${esc(grazieTesto)}</p><div class="df-esito" id="df-esito"${opts.esitoHtml ? '' : ' hidden'}>${opts.esitoHtml ?? ''}</div></div>
 </div>${firma}</main>`;
 
   /* Invio con fetch e risposta JSON; senza JavaScript il modulo si invia lo
@@ -442,7 +526,11 @@ var form=document.querySelector('.df-corpo'); if(!form) return;
 var anteprima=${opts.anteprima ? 'true' : 'false'};
 function pulisci(){form.querySelectorAll('.df-campo').forEach(function(c){c.classList.remove('df-ko');var e=c.querySelector('.df-errore');if(e){e.hidden=true;e.textContent='';}});var g=document.getElementById('df-generale');g.hidden=true;g.textContent='';}
 function mostra(err){var primo=null;Object.keys(err).forEach(function(id){var c=form.querySelector('[data-campo="'+id.replace(/"/g,'')+'"]');if(!c){var g=document.getElementById('df-generale');g.textContent=err[id];g.hidden=false;return;}c.classList.add('df-ko');var e=c.querySelector('.df-errore');if(e){e.textContent=err[id];e.hidden=false;}if(!primo)primo=c;});if(primo){primo.scrollIntoView({behavior:'smooth',block:'center'});var i=primo.querySelector('input,textarea,select');if(i)i.focus({preventScroll:true});}}
-function grazie(){document.getElementById('df-modulo').hidden=true;var g=document.getElementById('df-grazie');g.hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+var PT=${JSON.stringify({ pass: d.quizPassText?.trim() || 'Complimenti, hai superato il quiz!', fail: d.quizFailText?.trim() || 'Non hai raggiunto il punteggio minimo.', show: d.quizShowResult !== false, giuste: !!d.quizShowCorrect }).replace(/</g, '\\u003c')};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+function esito(es){var b=document.getElementById('df-esito');if(!b||!es||!PT.show)return;b.textContent='';var p=el('p','df-punti',String(es.punti));p.appendChild(el('small','',' / '+es.totale));b.appendChild(p);if(es.superato!==null){b.appendChild(el('p','df-verdetto '+(es.superato?'ok':'ko'),es.superato?PT.pass:PT.fail));}
+if(PT.giuste&&es.dettaglio){var ul=el('ul','df-dettaglio');es.dettaglio.forEach(function(r){var li=el('li',r.giusta?'ok':'ko',r.label);if(!r.giusta&&r.corretta)li.appendChild(el('span','','Risposta giusta: '+r.corretta.join(', ')));ul.appendChild(li);});b.appendChild(ul);}b.hidden=false;}
+function grazie(es){document.getElementById('df-modulo').hidden=true;var g=document.getElementById('df-grazie');g.hidden=false;esito(es);window.scrollTo({top:0,behavior:'smooth'});}
 function sistemato(ev){var c=ev.target.closest&&ev.target.closest('.df-ko');if(!c)return;c.classList.remove('df-ko');var e=c.querySelector('.df-errore');if(e){e.hidden=true;e.textContent='';}}
 form.addEventListener('input',sistemato);form.addEventListener('change',sistemato);
 form.addEventListener('submit',function(ev){ev.preventDefault();pulisci();
@@ -454,7 +542,7 @@ if(anteprima){grazie();return;}
 var b=form.querySelector('.df-invia');b.disabled=true;
 fetch(form.action,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({risposte:dati,sito:(form.elements.sito||{}).value||''})})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
-.then(function(x){b.disabled=false;if(x.ok){grazie();return;}mostra(x.j&&x.j.errori?x.j.errori:{_:(x.j&&x.j.messaggio)||'Invio non riuscito. Riprova tra poco.'});})
+.then(function(x){b.disabled=false;if(x.ok){grazie(x.j&&x.j.esito);return;}mostra(x.j&&x.j.errori?x.j.errori:{_:(x.j&&x.j.messaggio)||'Invio non riuscito. Riprova tra poco.'});})
 .catch(function(){b.disabled=false;mostra({_:'Connessione assente. Controlla la rete e riprova.'});});
 });
 })();`;

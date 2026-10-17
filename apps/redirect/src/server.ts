@@ -1,7 +1,7 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormDocument, denqrFormGrazieDocument, parsePayload, validaRisposte, type DenqrFormData, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormDocument, denqrFormGrazieDocument, esitoQuizHtml, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -280,10 +280,13 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, 'Hai inviato troppe risposte. Riprova tra qualche minuto.');
 
     const dati = parsePayload('denqrform', qr.payload) as unknown as DenqrFormData;
-    const grazie = () =>
+    const grazie = (esitoQuiz: EsitoQuiz | null = null) =>
       json
-        ? reply.send({ ok: true })
-        : reply.type('text/html; charset=utf-8').header('cache-control', 'no-store').send(denqrFormGrazieDocument(dati, { imageUrl: immagine, firmaHref: config.APP_URL }));
+        ? reply.send({ ok: true, ...(esitoQuiz && dati.quizShowResult !== false ? { esito: esitoQuiz } : {}) })
+        : reply
+            .type('text/html; charset=utf-8')
+            .header('cache-control', 'no-store')
+            .send(denqrFormGrazieDocument(dati, { imageUrl: immagine, firmaHref: config.APP_URL, esitoHtml: esitoQuizHtml(dati, esitoQuiz) }));
 
     if (String(corpo.sito ?? '').trim()) return grazie();
 
@@ -305,8 +308,12 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         .send(denqrFormDocument(dati, { actionUrl: rispostaUrl(shortCode), imageUrl: immagine, firmaHref: config.APP_URL }));
     }
 
+    const quiz = valutaQuiz(dati, esito.risposte);
     try {
       await recordFormSubmission({
+        score: quiz?.punti ?? null,
+        scoreMax: quiz?.totale ?? null,
+        notificare: Boolean(dati.notify),
         qrId: qr.id,
         orgId: qr.orgId,
         ip,
@@ -318,7 +325,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       request.log.error({ error, shortCode }, 'risposta modulo non salvata');
       return errore(500, 'Invio non riuscito. Riprova tra poco.');
     }
-    return grazie();
+    return grazie(quiz);
   });
 
   app.get('/:shortCode', handler);

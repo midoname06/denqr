@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Entitlements, parsePlanFeatures, denqrFormDocument, parsePayload, renderDenqrForm, rispostaComeTesto, validaRisposte, type DenqrFormData } from '../src/index.js';
+import { Entitlements, esitoQuizHtml, parsePlanFeatures, denqrFormDocument, valutaQuiz, parsePayload, renderDenqrForm, rispostaComeTesto, validaRisposte, type DenqrFormData } from '../src/index.js';
 
 const MODULO: DenqrFormData = {
   title: 'Iscrizione <workshop>',
@@ -106,5 +106,64 @@ describe('limite di moduli per piano', () => {
   it('null = illimitati; senza la chiave il limite è 0', () => {
     expect(() => piano(null, 999).assertQuota('denqr_form_limit')).not.toThrow();
     expect(parsePlanFeatures(base).denqr_form_limit).toBe(0);
+  });
+});
+
+describe('quiz con punteggio', () => {
+  const quiz: DenqrFormData = {
+    title: 'Test',
+    quiz: true,
+    quizPass: 60,
+    quizShowCorrect: true,
+    fields: [
+      { id: 'a', kind: 'scelta', label: 'Capitale d’Italia?', options: ['Roma', 'Milano'], correct: ['Roma'], points: 2 },
+      { id: 'b', kind: 'multipla', label: 'Colori della bandiera', options: ['Verde', 'Bianco', 'Rosso', 'Blu'], correct: ['Verde', 'Bianco', 'Rosso'], points: 3 },
+      { id: 'c', kind: 'testo', label: 'Il tuo nome' },
+    ],
+  };
+
+  it('somma i punti solo delle risposte esatte', () => {
+    const e = valutaQuiz(quiz, [{ id: 'a', value: 'Roma' }, { id: 'b', value: ['Verde', 'Bianco'] }])!;
+    expect(e).toMatchObject({ punti: 2, totale: 5, percentuale: 40, superato: false });
+    expect(e.dettaglio.find((d) => d.id === 'b')).toMatchObject({ giusta: false, corretta: ['Verde', 'Bianco', 'Rosso'] });
+  });
+
+  it('la scelta multipla vale solo se è giusta per intero', () => {
+    const e = valutaQuiz(quiz, [{ id: 'a', value: 'Roma' }, { id: 'b', value: ['Rosso', 'Verde', 'Bianco'] }])!;
+    expect(e).toMatchObject({ punti: 5, totale: 5, percentuale: 100, superato: true });
+    expect(valutaQuiz(quiz, [{ id: 'b', value: ['Verde', 'Bianco', 'Rosso', 'Blu'] }])!.punti).toBe(0);
+  });
+
+  it('senza risposta data la domanda è sbagliata, senza soglia non c’è verdetto', () => {
+    expect(valutaQuiz(quiz, [])!.punti).toBe(0);
+    expect(valutaQuiz({ ...quiz, quizPass: 0 }, [{ id: 'a', value: 'Roma' }])!.superato).toBeNull();
+  });
+
+  it('non è un quiz se è spento o non ha risposte giuste', () => {
+    expect(valutaQuiz({ ...quiz, quiz: false }, [])).toBeNull();
+    expect(valutaQuiz({ ...quiz, fields: [{ id: 'a', kind: 'scelta', label: 'x', options: ['1'], correct: [] }] }, [])).toBeNull();
+  });
+
+  it('non rivela le risposte giuste se non richiesto', () => {
+    const e = valutaQuiz({ ...quiz, quizShowCorrect: false }, [{ id: 'a', value: 'Milano' }])!;
+    expect(JSON.stringify(e)).not.toContain('Roma');
+  });
+
+  it('la pagina pubblica non contiene mai le risposte giuste', () => {
+    const html = denqrFormDocument(quiz, { actionUrl: '/x/risposta' });
+    expect(html).not.toContain('correct');
+    expect(html).toContain('df-esito');
+  });
+
+  it('il risultato in HTML esce con testo sicuro', () => {
+    const html = esitoQuizHtml({ quizShowResult: true, quizShowCorrect: true, quizPassText: '<b>Bravo</b>' }, valutaQuiz(quiz, [{ id: 'a', value: 'Roma' }, { id: 'b', value: ['Verde', 'Bianco', 'Rosso'] }])!);
+    expect(html).toContain('5<small> / 5');
+    expect(html).toContain('&lt;b&gt;Bravo');
+  });
+
+  it('lo schema accetta e ripulisce notifiche e quiz', () => {
+    const ok = parsePayload('denqrform', { ...quiz, notify: true, notifyTo: 'a@b.it' });
+    expect(ok).toMatchObject({ notify: true, notifyTo: 'a@b.it', quiz: true });
+    expect(() => parsePayload('denqrform', { ...quiz, notifyTo: 'non-una-email' })).toThrow();
   });
 });

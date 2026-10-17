@@ -467,6 +467,8 @@ const campoModulo = z
     required: z.boolean().optional().default(false),
     placeholder: z.string().trim().max(120).optional().default(''),
     options: z.array(z.string().trim().min(1).max(120)).max(FORM_LIMITI.opzioni).optional().default([]),
+    correct: z.array(z.string().trim().min(1).max(120)).max(FORM_LIMITI.opzioni).optional().default([]),
+    points: z.number().int().min(0).max(100).optional().default(1),
   })
   .superRefine((f, ctx) => {
     if (FORM_KINDS_CON_OPZIONI.includes(f.kind) && f.options.length < 1) {
@@ -506,6 +508,14 @@ export const denqrFormPlugin: AnyQrTypePlugin = {
     headerColor: hexColor.optional().default(''),
     headerImage: z.string().trim().max(500).optional().default(''),
     backdrop: z.string().trim().max(500).optional().default(''),
+    notify: z.boolean().optional().default(false),
+    notifyTo: z.string().trim().max(200).optional().default('').refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Scrivi un indirizzo email valido per le notifiche'),
+    quiz: z.boolean().optional().default(false),
+    quizPass: z.number().int().min(0).max(100).optional().default(0),
+    quizShowResult: z.boolean().optional().default(true),
+    quizShowCorrect: z.boolean().optional().default(false),
+    quizPassText: z.string().trim().max(300).optional().default(''),
+    quizFailText: z.string().trim().max(300).optional().default(''),
   }),
   encodeStatic: null,
   resolveDestination: null,

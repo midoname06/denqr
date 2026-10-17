@@ -46,6 +46,7 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
   const [aperta, setAperta] = useState<RispostaModulo | null>(null);
 
   /* Le colonne: le domande che compaiono nelle risposte, al massimo 4. */
+  const conPunteggio = altre.some((r) => r.score != null);
   const colonne = useMemo(() => {
     const viste = new Map<string, string>();
     for (const r of altre) for (const a of r.answers) if (!viste.has(a.id)) viste.set(a.id, a.label);
@@ -172,6 +173,7 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
                   {colonne.map((c) => (
                     <th key={c.id} scope="col" className="px-4 py-3 font-semibold">{c.label}</th>
                   ))}
+                  {conPunteggio && <th scope="col" className="px-4 py-3 font-semibold">Punteggio</th>}
                   <th scope="col" className="px-4 py-3 font-semibold">Ricevuta</th>
                 </tr>
               </thead>
@@ -195,6 +197,9 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
                           {testoRisposta(perId.get(c.id)) || <span className="text-ink-subtle">—</span>}
                         </td>
                       ))}
+                      {conPunteggio && (
+                        <td className="px-4 py-3 text-body whitespace-nowrap tabular-nums text-ink">{r.score != null ? `${r.score} / ${r.scoreMax}` : <span className="text-ink-subtle">—</span>}</td>
+                      )}
                       <td className="px-4 py-3 text-label whitespace-nowrap text-ink-muted">{quando.format(new Date(r.createdAt))}</td>
                     </tr>
                   );
@@ -224,6 +229,12 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
               </button>
             </div>
             <dl className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
+              {aperta.score != null && (
+                <div className="rounded-[12px] bg-yellow-100 px-3 py-2.5">
+                  <dt className="text-label font-semibold text-ink-deep">Punteggio del quiz</dt>
+                  <dd className="mt-0.5 text-body-lg font-semibold text-ink">{aperta.score} / {aperta.scoreMax}{aperta.scoreMax ? ` (${Math.round((aperta.score / aperta.scoreMax) * 100)}%)` : ''}</dd>
+                </div>
+              )}
               {aperta.answers.map((a) => (
                 <div key={a.id}>
                   <dt className="text-label font-semibold text-ink-muted">{a.label}</dt>

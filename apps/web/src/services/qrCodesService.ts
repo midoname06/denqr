@@ -1,3 +1,4 @@
+import type { DenqrFormData } from '@qrv/core';
 import type { QrDesign } from '@/types/qr';
 import type { QrCodeRecord, QrStatus } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
@@ -225,6 +226,8 @@ export interface RispostaModulo {
   countryName: string | null;
   deviceType: string | null;
   readAt: string | null;
+  score?: number | null;
+  scoreMax?: number | null;
 }
 
 export interface PaginaRisposte {
@@ -271,4 +274,16 @@ export async function riepilogoModuli(): Promise<RiepilogoModulo[]> {
 /** Sposta un QR in una cartella (`null` = fuori da ogni cartella). */
 export async function spostaQrInCartella(id: string, folderId: string | null): Promise<void> {
   await api(`/api/v1/qr/${id}`, { method: 'PATCH', body: { folderId } });
+}
+
+/** DenQr Form: la creazione con l'AI è attiva su questo server? */
+export async function aiModuloDisponibile(): Promise<boolean> {
+  const r = await api<{ disponibile: boolean }>('/api/v1/qr/forms/ai');
+  return r.disponibile;
+}
+
+/** DenQr Form: un modulo (o un quiz) pensato dall'AI da una descrizione. */
+export async function generaModuloAi(descrizione: string): Promise<Partial<DenqrFormData>> {
+  const r = await api<{ modulo: Partial<DenqrFormData> }>('/api/v1/qr/forms/ai', { method: 'POST', body: { descrizione } });
+  return r.modulo;
 }
