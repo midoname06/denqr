@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ricordaPagina } from '@/lib/ritorno';
-import { BookOpen, Briefcase, ChevronDown, CircleUserRound, House, Menu, Smartphone, Tag, Users, X } from 'lucide-react';
+import { BookOpen, Briefcase, ChevronDown, CircleUserRound, ClipboardList, House, Menu, Plus, Smartphone, Tag, Users, X } from 'lucide-react';
 import { AlberoAccount, MenuAccount } from './MenuAccount';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
@@ -22,24 +22,24 @@ import { cn } from '@/utils/cn';
 // Portfolio stanno nel sottomenu di "Risorse", così la barra ha meno voci.
 const NAV_LINKS = [
   { label: 'Home', to: '/' },
+  { label: 'Genera QR Code', to: '/genera' },
   { label: 'DenQr Page', to: '/denqr-page' },
   { label: 'DenQr Form', to: '/denqr-form' },
   { label: 'Prezzi', to: '/prezzi' },
-  { label: 'Portfolio', to: '/portfolio' },
+  { label: 'Risorse e FAQ', to: '/risorse' },
   { label: 'About', to: '/chi-siamo' },
-  { label: 'Risorse', to: '/risorse' },
+  { label: 'Portfolio', to: '/portfolio' },
   { label: 'Contatti', to: '/contatti' },
 ];
 
-const NAV_PRIMA = [
-  { label: 'Home', to: '/' },
-  { label: 'DenQr Page', to: '/denqr-page' },
-  { label: 'DenQr Form', to: '/denqr-form' },
-  { label: 'Prezzi', to: '/prezzi' },
+/* Ordine fisso su computer, come nella proposta: Home · Genera QR Code ·
+   Soluzioni ▾ · Prezzi · Guide e Risorse ▾ · Contatti, e a destra il pulsante
+   verde "Crea un QR Code" sempre visibile. */
+const SOLUZIONI = [
+  { label: 'DenQr Page', to: '/denqr-page', descrizione: 'La tua pagina su un QR: link, contatti, social', icona: Smartphone },
+  { label: 'DenQr Form', to: '/denqr-form', descrizione: 'Moduli, sondaggi e quiz che si compilano da un QR', icona: ClipboardList },
 ];
-const NAV_DOPO = [{ label: 'Contatti', to: '/contatti' }];
-
-const SOTTOMENU_RISORSE = [
+const GUIDE_RISORSE = [
   { label: 'Risorse e FAQ', to: '/risorse', descrizione: 'Guide, tipi di QR e domande frequenti', icona: BookOpen },
   { label: 'About', to: '/chi-siamo', descrizione: 'Il team e i valori di DenQr', icona: Users },
   { label: 'Portfolio', to: '/portfolio', descrizione: 'SaaS, app e siti web su misura', icona: Briefcase },
@@ -53,7 +53,7 @@ const dentro = (path: string, to: string) => path === to || path.startsWith(`${t
 const DISSOLVENZA = 'transition-[color,background-color] duration-[350ms] ease-[cubic-bezier(0.8,0.05,0.2,0.95)]';
 const classeVoce = (aperta = false) =>
   cn(
-    'rounded-pill px-2.5 py-2.5 text-body font-semibold whitespace-nowrap xl:px-4 xl:text-body-lg',
+    'rounded-pill px-2 py-2.5 text-[15px] font-semibold whitespace-nowrap xl:px-3.5',
     DISSOLVENZA,
     aperta ? 'bg-yellow-100 text-ink-deep' : 'text-ink hover:bg-yellow-100 hover:text-ink-deep',
   );
@@ -98,26 +98,21 @@ export function Navbar() {
   return (
     <>
     <header className="sticky top-0 z-90 border-b border-line bg-surface">
-      <div className="container-site flex h-nav items-center gap-4">
+      <div className="container-site flex h-nav items-center gap-3 xl:gap-4">
         <Logo tone="light" />
 
         {/* Navigazione desktop */}
-        <nav aria-label="Principale" className="ml-2 hidden items-center gap-0.5 lg:flex xl:ml-8 xl:gap-1">
-          {NAV_PRIMA.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.to === '/'} className={() => classeVoce()}>
-              {link.label}
-            </NavLink>
-          ))}
-          <SottomenuRisorse pathname={pathname} />
-          {NAV_DOPO.map((link) => (
-            <NavLink key={link.to} to={link.to} className={() => classeVoce()}>
-              {link.label}
-            </NavLink>
-          ))}
+        <nav aria-label="Principale" className="hidden items-center gap-0 lg:flex xl:ml-6 xl:gap-1">
+          <NavLink to="/" end className={() => classeVoce()}>Home</NavLink>
+          <NavLink to="/genera" className={() => classeVoce()}>Genera QR Code</NavLink>
+          <Sottomenu etichetta="Soluzioni" voci={SOLUZIONI} pathname={pathname} />
+          <NavLink to="/prezzi" className={() => classeVoce()}>Prezzi</NavLink>
+          <Sottomenu etichetta="Guide e Risorse" voci={GUIDE_RISORSE} pathname={pathname} />
+          <NavLink to="/contatti" className={() => classeVoce()}>Contatti</NavLink>
         </nav>
 
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-1.5 xl:gap-3">
           {loggato && me ? (
             <div className="hidden sm:block">
               <MenuAccount me={me} onEsci={() => void esci()} />
@@ -126,20 +121,17 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className={cn("hidden rounded-pill px-3 py-2.5 text-body font-semibold text-ink hover:bg-yellow-100 hover:text-ink-deep sm:block xl:text-body-lg", DISSOLVENZA)}
+                className={cn("hidden rounded-pill px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-yellow-100 hover:text-ink-deep sm:block", DISSOLVENZA)}
               >
                 Accedi
               </Link>
-              <ButtonLink
-                to="/registrati"
-                size="md"
-                variant="primary"
-                className="hidden sm:inline-flex"
-              >
-                Registrati
-              </ButtonLink>
             </>
           )}
+          {/* Sempre visibile, anche con l'account: crea un QR è l'azione principale. */}
+          <ButtonLink to="/genera" size="md" variant="primary" iconLeft={<Plus size={16} strokeWidth={2.6} aria-hidden />} className="hidden whitespace-nowrap sm:inline-flex">
+            <span className="xl:hidden">Crea QR</span>
+            <span className="hidden xl:inline">Crea un QR Code</span>
+          </ButtonLink>
 
           <button
             type="button"
@@ -171,12 +163,6 @@ export function Navbar() {
                 {link.label}
               </NavLink>
             ))}
-            <Link
-              href="/genera"
-              className="border-b border-line py-3.5 text-body-lg font-semibold text-ink"
-            >
-              Tipi di QR Code
-            </Link>
             {loggato && me ? (
               <div className="mt-5 rounded-[20px] border border-line p-1.5">
                 <AlberoAccount me={me} onEsci={() => void esci()} />
@@ -215,12 +201,12 @@ export function Navbar() {
 }
 
 /**
- * "Risorse ▾": apre un sottomenu con Risorse e FAQ, About e Portfolio. Si apre
+ * Voce con sottomenu (Soluzioni, Guide e Risorse). Si apre
  * al passaggio del mouse (con un attimo di tolleranza) o al clic o da
  * tastiera; si chiude con Esc, clic fuori o cambio pagina. La voce è accesa
  * se si è su una delle tre pagine.
  */
-function SottomenuRisorse({ pathname }: { pathname: string }) {
+function Sottomenu({ etichetta, voci, pathname }: { etichetta: string; voci: { label: string; to: string; descrizione: string; icona: typeof BookOpen }[]; pathname: string }) {
   const [aperto, setAperto] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -265,14 +251,14 @@ function SottomenuRisorse({ pathname }: { pathname: string }) {
         onClick={() => setAperto((a) => (a && Date.now() - apertoAlle.current > 400 ? false : true))}
         className={cn(classeVoce(aperto), 'inline-flex items-center gap-1')}
       >
-        Risorse
+        {etichetta}
         <ChevronDown size={16} strokeWidth={2.4} aria-hidden className={cn('transition-transform duration-300', aperto && 'rotate-180')} />
       </button>
 
       {aperto && (
         <div id={idPannello} className="absolute top-full left-0 z-10 w-[340px] pt-2">
           <ul className="animate-fade-up rounded-[22px] bg-surface p-2 shadow-[0_24px_60px_-24px_rgba(14,15,12,0.4)] ring-1 ring-line">
-            {SOTTOMENU_RISORSE.map(({ label, to, descrizione, icona: Icona }) => {
+            {voci.map(({ label, to, descrizione, icona: Icona }) => {
               const corrente = dentro(pathname, to);
               return (
                 <li key={to}>
