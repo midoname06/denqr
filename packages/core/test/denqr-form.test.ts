@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Entitlements, esitoQuizHtml, parsePlanFeatures, denqrFormDocument, valutaQuiz, parsePayload, renderDenqrForm, rispostaComeTesto, validaRisposte, type DenqrFormData } from '../src/index.js';
+import { Entitlements, esitoQuizHtml, traduciEtichettaPredefinita, parsePlanFeatures, denqrFormDocument, valutaQuiz, parsePayload, renderDenqrForm, rispostaComeTesto, validaRisposte, type DenqrFormData } from '../src/index.js';
 
 const MODULO: DenqrFormData = {
   title: 'Iscrizione <workshop>',
@@ -165,5 +165,28 @@ describe('quiz con punteggio', () => {
     const ok = parsePayload('denqrform', { ...quiz, notify: true, notifyTo: 'a@b.it' });
     expect(ok).toMatchObject({ notify: true, notifyTo: 'a@b.it', quiz: true });
     expect(() => parsePayload('denqrform', { ...quiz, notifyTo: 'non-una-email' })).toThrow();
+  });
+});
+
+describe('lingua del modulo', () => {
+  it('pulsante, ringraziamento ed errori seguono la lingua', () => {
+    const html = denqrFormDocument({ ...MODULO, lang: 'en' }, { actionUrl: '/x' });
+    expect(html).toContain('lang="en"');
+    expect(html).toContain('>Submit<');
+    expect(html).toContain('Thank you!');
+    const r = validaRisposte({ ...MODULO, lang: 'fr' }, {});
+    expect(r.ok === false && r.errori.n).toBe('Ce champ est obligatoire.');
+  });
+
+  it('di default è italiano, e il testo scritto dall’utente non si tocca', () => {
+    expect(denqrFormDocument(MODULO, { actionUrl: '/x' })).toContain('>Invia<');
+    expect(denqrFormDocument({ ...MODULO, lang: 'en', submitLabel: 'Prenota' }, { actionUrl: '/x' })).toContain('>Prenota<');
+  });
+
+  it('traduce solo le etichette predefinite', () => {
+    expect(traduciEtichettaPredefinita('email', 'Email', 'de')).toBe('E-Mail');
+    expect(traduciEtichettaPredefinita('nome', 'Nome e cognome', 'en')).toBe('Full name');
+    expect(traduciEtichettaPredefinita('nome', 'Full name', 'it')).toBe('Nome e cognome');
+    expect(traduciEtichettaPredefinita('email', 'La tua mail aziendale', 'en')).toBeNull();
   });
 });

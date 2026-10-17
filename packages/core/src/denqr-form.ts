@@ -47,6 +47,25 @@ const TESTI = {
 type ChiaveTesto = keyof (typeof TESTI)['it'];
 const tx = (lang: string | undefined, k: ChiaveTesto): string => (TESTI[(lang as FormLang) in TESTI ? (lang as FormLang) : 'it'] ?? TESTI.it)[k];
 
+/** Testi di default (pulsante, ringraziamento) nella lingua del modulo. */
+export const formTestiDefault = (lang: string | undefined) => ({ invia: tx(lang, 'invia'), graziet: tx(lang, 'graziet'), graziex: tx(lang, 'graziex') });
+
+/** Etichette predefinite dei campi nelle varie lingue (quando l'utente non le ha riscritte). */
+const ETICHETTE: Record<Exclude<FormLang, 'it'>, Record<string, string>> = {
+  en: { nome: 'Full name', email: 'Email', telefono: 'Phone', indirizzo: 'Address', testo: 'Your answer', paragrafo: 'Message', numero: 'How many?', data: 'Date', ora: 'Time', scelta: 'Choose an option', multipla: 'Choose one or more options', tendina: 'Select', stelle: 'How would you rate your experience?', sezione: 'New section' },
+  fr: { nome: 'Nom et prénom', email: 'E-mail', telefono: 'Téléphone', indirizzo: 'Adresse', testo: 'Votre réponse', paragrafo: 'Message', numero: 'Combien ?', data: 'Date', ora: 'Heure', scelta: 'Choisissez une option', multipla: 'Choisissez une ou plusieurs options', tendina: 'Sélectionnez', stelle: 'Comment évaluez-vous votre expérience ?', sezione: 'Nouvelle section' },
+  de: { nome: 'Vor- und Nachname', email: 'E-Mail', telefono: 'Telefon', indirizzo: 'Adresse', testo: 'Ihre Antwort', paragrafo: 'Nachricht', numero: 'Wie viele?', data: 'Datum', ora: 'Uhrzeit', scelta: 'Option wählen', multipla: 'Eine oder mehrere Optionen wählen', tendina: 'Auswählen', stelle: 'Wie bewerten Sie Ihre Erfahrung?', sezione: 'Neuer Abschnitt' },
+  es: { nome: 'Nombre y apellidos', email: 'Correo electrónico', telefono: 'Teléfono', indirizzo: 'Dirección', testo: 'Tu respuesta', paragrafo: 'Mensaje', numero: '¿Cuántos?', data: 'Fecha', ora: 'Hora', scelta: 'Elige una opción', multipla: 'Elige una o más opciones', tendina: 'Selecciona', stelle: '¿Cómo valoras tu experiencia?', sezione: 'Nueva sección' },
+};
+/** Se `label` è l'etichetta predefinita di quel tipo in una lingua qualsiasi, la restituisce nella lingua `a`; altrimenti `null`. */
+export function traduciEtichettaPredefinita(kind: string, label: string, a: FormLang): string | null {
+  const l = label.trim();
+  const italiana = (FORM_FIELD_INFO as Record<string, { etichetta: string; nome: string }>)[kind];
+  const note = [italiana?.etichetta, italiana?.nome, ...Object.values(ETICHETTE).map((m) => m[kind])].filter(Boolean);
+  if (!note.includes(l)) return null;
+  return a === 'it' ? italiana?.etichetta ?? null : ETICHETTE[a][kind] ?? null;
+}
+
 export interface FormField {
   id: string;
   kind: FormFieldKind;

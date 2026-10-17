@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { erroreSlugPagina, normalizzaSlugPagina, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
+import { erroreSlugPagina, normalizzaSlugPagina, formTestiDefault, traduciEtichettaPredefinita, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
 import { useSession } from '@/hooks/useSession';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -116,9 +116,9 @@ export const MODULO_INIZIALE: DenqrFormData = {
     { id: 'nome', kind: 'nome', label: 'Nome e cognome', required: true, options: [] },
     { id: 'email', kind: 'email', label: 'Email', required: true, options: [] },
   ],
-  submitLabel: 'Invia',
-  thanksTitle: 'Grazie!',
-  thanksText: 'Abbiamo ricevuto le tue risposte.',
+  submitLabel: '',
+  thanksTitle: '',
+  thanksText: '',
   accent: '#163300',
   bgColor: '#E8EBE6',
   logo: '',
@@ -208,9 +208,26 @@ export function FormBuilder({
   const setCampo = (id: string, patch: Partial<FormField>) => set('fields', dati.fields.map((f) => (f.id === id ? { ...f, ...patch } : f)));
   const campoScelto = dati.fields.find((f) => f.id === scelto) ?? null;
 
+  /* Cambiando lingua: i testi lasciati ai valori predefiniti (pulsante, ringraziamento, etichette dei campi) passano alla nuova lingua; quelli scritti dall'utente restano. */
+  const cambiaLingua = (lang: FormLang) => {
+    const prima = (['it', 'en', 'fr', 'de', 'es'] as FormLang[]).map((l) => formTestiDefault(l));
+    const predefinito = (v: string | undefined, k: 'invia' | 'graziet' | 'graziex') => !v?.trim() || prima.some((t) => t[k] === v.trim());
+    setDati((d) => ({
+      ...d,
+      lang,
+      submitLabel: predefinito(d.submitLabel, 'invia') ? '' : d.submitLabel,
+      thanksTitle: predefinito(d.thanksTitle, 'graziet') ? '' : d.thanksTitle,
+      thanksText: predefinito(d.thanksText, 'graziex') ? '' : d.thanksText,
+      fields: d.fields.map((f) => {
+        const t = traduciEtichettaPredefinita(f.kind, f.label ?? '', lang);
+        return t ? { ...f, label: t } : f;
+      }),
+    }));
+  };
   const aggiungi = (kind: FormFieldKind, preset?: Partial<FormField>) => {
     if (dati.fields.length >= FORM_LIMITI.campi) return;
-    const c = { ...campoNuovo(kind), ...(preset ?? {}) } as FormField;
+    const base = campoNuovo(kind);
+    const c = { ...base, label: traduciEtichettaPredefinita(kind, base.label, dati.lang ?? 'it') ?? base.label, ...(preset ?? {}) } as FormField;
     if (preset?.options) c.options = [...preset.options];
     set('fields', [...dati.fields, c]);
     setScelto(c.id);
@@ -446,7 +463,7 @@ export function FormBuilder({
                 {scheda === 'campi' && (
                   <div className="space-y-4">
                     <CreaConAi onModulo={sostituisciConAi} />
-                    <Campi dati={dati} set={set} onAggiungi={aggiungi} />
+                    <Campi dati={dati} set={set} cambiaLingua={cambiaLingua} onAggiungi={aggiungi} />
                   </div>
                 )}
                 {scheda === 'aspetto' && <Aspetto dati={dati} set={set} />}
@@ -560,7 +577,7 @@ export function FormBuilder({
               </ol>
               <div className="px-4 pb-6 sm:px-6">
                 <div className="flex h-13 w-full items-center justify-center rounded-pill text-body-lg font-semibold" style={{ backgroundColor: accento, color: chiaro(accento) ? '#0E0F0C' : '#FFFFFF' }}>
-                  {dati.submitLabel?.trim() || 'Invia'}
+                  {dati.submitLabel?.trim() || formTestiDefault(dati.lang).invia}
                 </div>
               </div>
             </div>
@@ -631,8 +648,10 @@ function chiaro(hex: string): boolean {
 function Campi({
   dati,
   set,
+  cambiaLingua,
   onAggiungi,
 }: {
+  cambiaLingua: (l: FormLang) => void;
   dati: DenqrFormData;
   set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void;
   onAggiungi: (k: FormFieldKind, preset?: Partial<FormField>) => void;
@@ -647,7 +666,7 @@ function Campi({
             Lingua
             <select
               value={dati.lang ?? 'it'}
-              onChange={(e) => set('lang', e.target.value as FormLang)}
+              onChange={(e) => cambiaLingua(e.target.value as FormLang)}
               aria-label="Lingua del modulo"
               className="h-10 rounded-input border border-line-strong bg-surface px-2.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
             >
@@ -710,9 +729,9 @@ function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNod
     <div className="space-y-5">
       {linkBreve}
       <div className="space-y-3.5">
-        <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder="Invia" maxLength={40} />
-        <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder="Grazie!" maxLength={80} />
-        <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder="Abbiamo ricevuto le tue risposte." rows={4} maxLength={500} />
+        <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder={formTestiDefault(dati.lang).invia} maxLength={40} />
+        <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder={formTestiDefault(dati.lang).graziet} maxLength={80} />
+        <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder={formTestiDefault(dati.lang).graziex} rows={4} maxLength={500} />
       </div>
 
       <section className="rounded-card border border-line p-4">
