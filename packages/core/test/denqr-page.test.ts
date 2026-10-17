@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { denqrPageVcard, getPlugin, pageBlockHref, renderDenqrPage, type DenqrPageData } from '../src/index.js';
+import { PAGE_TEMPLATES, PAGE_TEMPLATE_PRESETS, denqrPageDocument, denqrPageVcard, getPlugin, pageBlockHref, renderDenqrPage, type DenqrPageData } from '../src/index.js';
 
 const base: DenqrPageData = {
   name: 'Studio Rossi',
@@ -81,5 +81,18 @@ describe('segnale dei click', () => {
     expect(vera.body).toContain('data-blocco="salva"');
     const anteprima = renderDenqrPage(base, { imageUrl: (v) => v, trackUrl: 'https://x', anteprima: true });
     expect(anteprima.script).toBe('');
+  });
+});
+
+describe('modelli della pagina', () => {
+  it('ogni modello ha un aspetto completo e una pagina che si disegna', () => {
+    for (const id of PAGE_TEMPLATES) {
+      const p = PAGE_TEMPLATE_PRESETS[id];
+      expect(p.nome).toBeTruthy();
+      for (const k of ['accentColor', 'bgColor', 'textColor', 'buttonColor'] as const) expect(p.aspetto[k]).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      const html = denqrPageDocument({ template: id, ...p.aspetto, name: 'Prova' }, { imageUrl: (v) => v });
+      expect(html).toContain(p.aspetto.bgColor);
+    }
+    expect(PAGE_TEMPLATES.length).toBe(14);
   });
 });

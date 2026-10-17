@@ -30,7 +30,7 @@ export type PageFont = (typeof PAGE_FONTS)[number];
 export const PAGE_SPACINGS = ['compatta', 'normale', 'ampia'] as const;
 export type PageSpacing = (typeof PAGE_SPACINGS)[number];
 
-export const PAGE_TEMPLATES = ['minimal', 'professional', 'creator', 'business', 'dark', 'elegant'] as const;
+export const PAGE_TEMPLATES = ['minimal', 'professional', 'creator', 'business', 'dark', 'elegant', 'tramonto', 'oceano', 'rosa', 'notte', 'foresta', 'lavanda', 'sole', 'studio'] as const;
 export type PageTemplate = (typeof PAGE_TEMPLATES)[number];
 
 export interface PageBlock {
@@ -103,6 +103,46 @@ export const PAGE_TEMPLATE_PRESETS: Record<
     nome: 'Elegant',
     nota: 'Serif, toni caldi',
     aspetto: { accentColor: '#5B4A2E', bgColor: '#F6F2EA', textColor: '#1F1A14', buttonColor: '#1F1A14', buttonStyle: 'minimal', font: 'elegante', spacing: 'ampia' },
+  },
+  tramonto: {
+    nome: 'Tramonto',
+    nota: 'Caldo, arancio e crema',
+    aspetto: { accentColor: '#C2410C', bgColor: '#FFF3E8', textColor: '#2B1608', buttonColor: '#C2410C', buttonStyle: 'pieno', font: 'arrotondato', spacing: 'normale' },
+  },
+  oceano: {
+    nome: 'Oceano',
+    nota: 'Azzurro, fresco',
+    aspetto: { accentColor: '#0B5FA5', bgColor: '#EAF4FB', textColor: '#0A2540', buttonColor: '#0B5FA5', buttonStyle: 'soft', font: 'moderno', spacing: 'normale' },
+  },
+  rosa: {
+    nome: 'Rosa',
+    nota: 'Morbido, romantico',
+    aspetto: { accentColor: '#B4235A', bgColor: '#FDEEF3', textColor: '#3A0D1F', buttonColor: '#B4235A', buttonStyle: 'pieno', font: 'arrotondato', spacing: 'ampia' },
+  },
+  notte: {
+    nome: 'Notte',
+    nota: 'Blu notte, accento ciano',
+    aspetto: { accentColor: '#7DD3FC', bgColor: '#0B1220', textColor: '#F1F5F9', buttonColor: '#7DD3FC', buttonStyle: 'pieno', font: 'deciso', spacing: 'normale' },
+  },
+  foresta: {
+    nome: 'Foresta',
+    nota: 'Verde naturale, a contorno',
+    aspetto: { accentColor: '#14532D', bgColor: '#E6F0E4', textColor: '#0F2A17', buttonColor: '#14532D', buttonStyle: 'outline', font: 'moderno', spacing: 'ampia' },
+  },
+  lavanda: {
+    nome: 'Lavanda',
+    nota: 'Viola tenue, morbido',
+    aspetto: { accentColor: '#6D28D9', bgColor: '#F2EDFC', textColor: '#231046', buttonColor: '#6D28D9', buttonStyle: 'soft', font: 'arrotondato', spacing: 'normale' },
+  },
+  sole: {
+    nome: 'Sole',
+    nota: 'Giallo, allegro e deciso',
+    aspetto: { accentColor: '#0E0F0C', bgColor: '#FFD93B', textColor: '#0E0F0C', buttonColor: '#0E0F0C', buttonStyle: 'pieno', font: 'deciso', spacing: 'compatta' },
+  },
+  studio: {
+    nome: 'Studio',
+    nota: 'Galleria, minimale',
+    aspetto: { accentColor: '#0E0F0C', bgColor: '#F3F2EE', textColor: '#0E0F0C', buttonColor: '#0E0F0C', buttonStyle: 'minimal', font: 'elegante', spacing: 'ampia' },
   },
 };
 

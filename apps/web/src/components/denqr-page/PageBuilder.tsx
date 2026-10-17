@@ -388,7 +388,7 @@ export function PageBuilder({
           <Card padding="none" className="p-5 md:p-7">
             {sezione === 'modello' && (
               <Sezione titolo="Scegli un modello" testo="Parti da uno stile e poi cambia colori, font e pulsanti quando vuoi.">
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {PAGE_TEMPLATES.map((t) => (
                     <li key={t}>
                       <ModelloCard id={t} attivo={template === t} onClick={() => applicaModello(t)} />
@@ -734,31 +734,33 @@ function Riga({ chiara }: { chiara?: boolean }) {
 
 function ModelloCard({ id, attivo, onClick }: { id: PageTemplate; attivo: boolean; onClick: () => void }) {
   const p = PAGE_TEMPLATE_PRESETS[id];
-  const a = p.aspetto;
-  const testoChiaro = !chiaro(a.buttonColor);
   return (
     <button type="button" aria-pressed={attivo} onClick={onClick}
       className={cn(
-        'group w-full overflow-hidden rounded-[20px] border bg-surface text-left transition-all',
+        'group w-full overflow-hidden rounded-[22px] border bg-surface text-left transition-all',
         attivo ? 'border-ink ring-2 ring-yellow-500 ring-offset-2' : 'border-line hover:-translate-y-0.5 hover:border-ink hover:shadow-card',
       )}>
-      <span className="flex flex-col items-center gap-1.5 px-6 pt-5 pb-4" style={{ background: a.bgColor }}>
-        <span className="size-9 rounded-pill" style={{ background: a.accentColor, boxShadow: `0 0 0 3px ${a.bgColor}` }} />
-        <span className="h-2 w-16 rounded-pill" style={{ background: a.textColor, opacity: 0.85 }} />
-        <span className="mb-1 h-1.5 w-10 rounded-pill" style={{ background: a.textColor, opacity: 0.4 }} />
-        <span className="flex h-6 w-full items-center rounded-[7px] px-2" style={{ background: a.buttonColor }}>
-          <span className={cn('h-1.5 w-1/2 rounded-pill', testoChiaro ? 'bg-white/80' : 'bg-ink/60')} />
-        </span>
-        <span className="w-full" style={{ color: a.textColor }}>
-          <MiniPulsante stile={a.buttonStyle} colore={a.buttonColor} />
-        </span>
+      {/* Anteprima vera del modello: la pagina disegnata dallo stesso renderer, in un telefono, su uno sfondo Higgsfield. */}
+      <span className="relative block aspect-[3/4] overflow-hidden bg-canvas-soft">
+        {/* eslint-disable-next-line @next/next/no-img-element -- anteprima statica, dimensioni note */}
+        <img
+          src={`/denqr-page/modelli/${id}.webp`}
+          alt={`Anteprima del modello ${p.nome}`}
+          width={600}
+          height={800}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+        {attivo && (
+          <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-pill bg-yellow-500 text-ink shadow-card">
+            <Check size={16} strokeWidth={3} />
+          </span>
+        )}
       </span>
-      <span className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
-        <span>
-          <span className="block text-body font-bold text-ink">{p.nome}</span>
-          <span className="block text-label text-ink-muted">{p.nota}</span>
-        </span>
-        {attivo && <span className="flex size-6 items-center justify-center rounded-pill bg-yellow-500 text-ink"><Check size={14} strokeWidth={3} /></span>}
+      <span className="block border-t border-line px-4 py-3">
+        <span className="block text-body font-bold text-ink">{p.nome}</span>
+        <span className="block text-label text-ink-muted">{p.nota}</span>
       </span>
     </button>
   );
