@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowRight, BarChart3, Palette, RefreshCw, Search } from 'lucide-react';
-import { GeneraStudio } from '@/components/qr/GeneraStudio';
+import { GeneraAnimazione } from '@/components/qr/GeneraAnimazione';
 import { CtaBand, Section, TypeCardGrid } from '@/components/site/Sections';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { Card } from '@/components/ui/Card';
@@ -57,7 +57,7 @@ export function GeneraIndexPage() {
 
   return (
     <>
-      <GeneraStudio immagine="/genera/studio.webp" />
+      <GeneraAnimazione immagine="/genera/studio.webp" />
 
       <Section>
         <div
