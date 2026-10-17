@@ -502,16 +502,19 @@ export function ModuliModelliPage() {
  */
 function BarraEditor({ titolo, dettaglio, actions }: { titolo: string; dettaglio?: string | null; actions: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <div className="flex min-w-0 flex-1 basis-64 items-baseline gap-2.5">
-        <h1 className="shrink-0 text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">{titolo}</h1>
+    <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-5 py-3">
+      <div className="flex min-w-0 flex-1 basis-64 items-center gap-3">
+        <h1 className="shrink-0 text-[20px] leading-tight font-extrabold tracking-[-0.01em] text-ink">{titolo}</h1>
         {dettaglio && (
-          <span className="min-w-0 truncate text-body-lg font-semibold text-ink-muted" title={dettaglio}>
-            {dettaglio}
-          </span>
+          <>
+            <span className="h-6 w-px shrink-0 bg-line-strong" aria-hidden />
+            <span className="min-w-0 truncate text-body-lg font-semibold text-ink-muted" title={dettaglio}>
+              {dettaglio}
+            </span>
+          </>
         )}
       </div>
-      <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -531,9 +534,6 @@ export function ModuloNuovoPage() {
           <>
             <ButtonLink to="/dashboard/moduli/modelli" variant="outline" size="sm" iconLeft={<LayoutTemplate size={14} />}>
               Modelli
-            </ButtonLink>
-            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-              I miei moduli
             </ButtonLink>
           </>
         }
@@ -592,9 +592,6 @@ export function ModuloModificaPage({ id }: { id: string }) {
                 Apri il modulo
               </ButtonLink>
             )}
-            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-              I miei moduli
-            </ButtonLink>
           </>
         }
       />

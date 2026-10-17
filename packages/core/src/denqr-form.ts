@@ -96,6 +96,10 @@ export interface DenqrFormData {
   headerType?: 'pieno' | 'sfumato' | 'immagine';
   headerColor?: string;
   headerImage?: string;
+  /** Testo della fascia: allineamento, grandezza del titolo, colore (auto = leggibile sul fondo). */
+  headerAlign?: 'centro' | 'sinistra';
+  headerSize?: 'piccolo' | 'medio' | 'grande';
+  headerText?: 'auto' | 'chiaro' | 'scuro';
   /** Immagine di sfondo attorno al modulo, solo su tablet e computer. */
   backdrop?: string;
   /** Lingua dei testi fissi del modulo (default italiano). */
@@ -463,7 +467,9 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
     : d.headerType === 'sfumato'
       ? `linear-gradient(135deg,${fondoTesta},${alfa(fondoTesta, 0.72)})`
       : fondoTesta;
-  const testoTesta = immagineTesta ? '#FFFFFF' : testoSu(fondoTesta);
+  const testoTesta = d.headerText === 'chiaro' ? '#FFFFFF' : d.headerText === 'scuro' ? '#0E0F0C' : immagineTesta ? '#FFFFFF' : testoSu(fondoTesta);
+  const allinea = d.headerAlign === 'sinistra' ? 'left' : 'center';
+  const titoloPx = d.headerSize === 'piccolo' ? 22 : d.headerSize === 'grande' ? 36 : 28;
   const fondale = img(d.backdrop);
   const campi = (d.fields ?? []).map(campoHtml).join('');
   const grazieTitolo = d.thanksTitle?.trim() || tx(d.lang, 'graziet');
@@ -472,10 +478,10 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   const css = `
   .df { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#0E0F0C; font-feature-settings:'ss01' on,'cv11' on; }
   .df-scheda { width:100%; max-width:640px; background:#fff; border-radius:28px; box-shadow:0 24px 60px -32px rgba(14,15,12,.35); overflow:hidden; }
-  .df-testa { padding:32px 28px 30px; background:${sfondoTesta}; color:${testoTesta}; text-align:center; }
-  .df-logo { display:block; max-height:64px; max-width:180px; object-fit:contain; margin:0 auto 16px; border-radius:12px; }
-  .df-testa h1 { margin:0; font-size:28px; line-height:1.15; font-weight:800; letter-spacing:-0.02em; text-wrap:balance; }
-  .df-testa p { margin:10px auto 0; max-width:46ch; font-size:16px; line-height:1.55; opacity:.88; white-space:pre-line; }
+  .df-testa { padding:32px 28px 30px; background:${sfondoTesta}; color:${testoTesta}; text-align:${allinea}; }
+  .df-logo { display:block; max-height:64px; max-width:180px; object-fit:contain; margin:0 ${allinea === 'left' ? '0' : 'auto'} 16px; border-radius:12px; }
+  .df-testa h1 { margin:0; font-size:${titoloPx}px; line-height:1.15; font-weight:800; letter-spacing:-0.02em; text-wrap:balance; }
+  .df-testa p { margin:10px ${allinea === 'left' ? '0' : 'auto'} 0; max-width:46ch; font-size:16px; line-height:1.55; opacity:.88; white-space:pre-line; }
   ${fondale ? `@media (min-width:768px){ body{ background:${sfondo} url("${fondale.replace(/"/g, '%22')}") center/cover fixed !important; } }` : ''}
   .df-corpo { padding:26px 28px 32px; display:flex; flex-direction:column; gap:22px; }
   .df-campo { border:0; margin:0; padding:0; min-width:0; }
@@ -534,7 +540,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   .df-trappola { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   .df-firma { margin-top:20px; font-size:13px; color:${testoSu(sfondo) === '#FFFFFF' ? 'rgba(255,255,255,.7)' : '#5e615b'}; text-decoration:none; }
   .df-firma b { font-weight:700; }
-  @media (max-width:480px) { .df { padding:12px 10px 32px; } .df-testa { padding:26px 20px 24px; } .df-corpo { padding:22px 20px 26px; } .df-testa h1 { font-size:24px; } }
+  @media (max-width:480px) { .df { padding:12px 10px 32px; } .df-testa { padding:26px 20px 24px; } .df-corpo { padding:22px 20px 26px; } .df-testa h1 { font-size:${Math.min(titoloPx, 26)}px; } }
   @media (prefers-reduced-motion:reduce) { .df * { transition:none !important; } }`;
 
   const firma = opts.firmaHref

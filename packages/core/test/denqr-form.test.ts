@@ -190,3 +190,17 @@ describe('lingua del modulo', () => {
     expect(traduciEtichettaPredefinita('email', 'La tua mail aziendale', 'en')).toBeNull();
   });
 });
+
+describe('testo della fascia', () => {
+  it('allineamento, grandezza e colore del titolo', () => {
+    const html = denqrFormDocument({ ...MODULO, headerAlign: 'sinistra', headerSize: 'grande', headerText: 'scuro', headerColor: '#163300' }, { actionUrl: '/x' });
+    expect(html).toContain('text-align:left');
+    expect(html).toContain('font-size:36px');
+    expect(html).toMatch(/\.df-testa \{[^}]*color:#0E0F0C/);
+  });
+  it('di default centrato, medio, automatico', () => {
+    const html = denqrFormDocument(MODULO, { actionUrl: '/x' });
+    expect(html).toContain('text-align:center');
+    expect(html).toContain('font-size:28px');
+  });
+});

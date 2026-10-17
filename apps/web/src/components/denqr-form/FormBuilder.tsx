@@ -924,6 +924,28 @@ function Colori({ etichetta, valore, opzioni, onChange }: { etichetta: string; v
   );
 }
 
+function Segmenti<T extends string>({ etichetta, valore, opzioni, onChange }: { etichetta: string; valore: T; opzioni: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
+  return (
+    <div>
+      <p className="mb-1 text-label text-ink-muted">{etichetta}</p>
+      <div role="radiogroup" aria-label={etichetta} className="grid gap-1 rounded-input bg-canvas-soft p-1" style={{ gridTemplateColumns: `repeat(${opzioni.length}, minmax(0, 1fr))` }}>
+        {opzioni.map(([v, n]) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={valore === v}
+            onClick={() => onChange(v)}
+            className={cn('min-h-9 rounded-[10px] px-1 text-label font-semibold transition-colors', valore === v ? 'bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink')}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void }) {
   const tipo = dati.headerType ?? 'pieno';
   return (
@@ -957,6 +979,27 @@ function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof Den
       ) : (
         <Colori etichetta="Colore della fascia" valore={dati.headerColor ?? ''} opzioni={COLORI} onChange={(v) => set('headerColor', v)} />
       )}
+      <div className="space-y-3">
+        <p className="text-label font-semibold text-ink">Testo della fascia</p>
+        <Segmenti
+          etichetta="Allineamento"
+          valore={dati.headerAlign ?? 'centro'}
+          opzioni={[['sinistra', 'A sinistra'], ['centro', 'Al centro']]}
+          onChange={(v) => set('headerAlign', v)}
+        />
+        <Segmenti
+          etichetta="Grandezza del titolo"
+          valore={dati.headerSize ?? 'medio'}
+          opzioni={[['piccolo', 'Piccolo'], ['medio', 'Medio'], ['grande', 'Grande']]}
+          onChange={(v) => set('headerSize', v)}
+        />
+        <Segmenti
+          etichetta="Colore del testo"
+          valore={dati.headerText ?? 'auto'}
+          opzioni={[['auto', 'Automatico'], ['chiaro', 'Chiaro'], ['scuro', 'Scuro']]}
+          onChange={(v) => set('headerText', v)}
+        />
+      </div>
       <Colori etichetta="Pulsante e scelte" valore={dati.accent ?? ''} opzioni={COLORI} onChange={(v) => set('accent', v)} />
       <Colori etichetta="Sfondo della pagina" valore={dati.bgColor ?? ''} opzioni={SFONDI} onChange={(v) => set('bgColor', v)} />
       <CaricaImmagine etichetta="Immagine di sfondo" valore={dati.backdrop ?? ''} onChange={(v) => set('backdrop', v)} nota="Si vede attorno al modulo su tablet e computer." />
@@ -975,14 +1018,17 @@ function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends 
     : tipo === 'sfumato'
       ? `linear-gradient(135deg,${colore},${colore}b8)`
       : colore;
-  const testo = conImmagine || !chiaro(colore) ? '#FFFFFF' : '#0E0F0C';
+  const testo = dati.headerText === 'chiaro' ? '#FFFFFF' : dati.headerText === 'scuro' ? '#0E0F0C' : conImmagine || !chiaro(colore) ? '#FFFFFF' : '#0E0F0C';
+  const sinistra = dati.headerAlign === 'sinistra';
+  const px = dati.headerSize === 'piccolo' ? 22 : dati.headerSize === 'grande' ? 36 : 28;
   const segnaposto = testo === '#FFFFFF' ? 'placeholder:text-white/55' : 'placeholder:text-ink/45';
   return (
-    <header className="px-5 pt-7 pb-6 text-center sm:px-8" style={{ background: sfondo, color: testo }}>
+    <header className={cn('group/testa px-5 pt-7 pb-6 sm:px-8', sinistra ? 'text-left' : 'text-center')} style={{ background: sfondo, color: testo }}>
       {dati.logo && (
         // eslint-disable-next-line @next/next/no-img-element -- logo caricato dall'utente
-        <img src={dati.logo} alt="" className="mx-auto mb-4 max-h-14 max-w-[160px] rounded-[10px] object-contain" />
+        <img src={dati.logo} alt="" className={cn('mb-4 max-h-14 max-w-[160px] rounded-[10px] object-contain', sinistra ? 'mr-auto' : 'mx-auto')} />
       )}
+      <p className="pointer-events-none mb-1 text-[12px] font-semibold tracking-wide uppercase opacity-0 transition-opacity group-hover/testa:opacity-70 group-focus-within/testa:opacity-70">Clicca per scrivere il titolo e la descrizione</p>
       <label className="sr-only" htmlFor="modulo-titolo">Titolo del modulo</label>
       <input
         id="modulo-titolo"
@@ -991,8 +1037,8 @@ function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends 
         onChange={(e) => set('title', e.target.value)}
         placeholder="Titolo del modulo"
         maxLength={120}
-        className={cn('w-full rounded-input bg-transparent px-2 py-1 text-center text-[26px] leading-tight font-extrabold tracking-[-0.02em] outline-none hover:bg-white/10 focus:bg-white/15', segnaposto)}
-        style={{ color: testo }}
+        className={cn('w-full rounded-input bg-transparent px-2 py-1 leading-tight font-extrabold tracking-[-0.02em] outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
+        style={{ color: testo, fontSize: px }}
       />
       <label className="sr-only" htmlFor="modulo-descrizione">Descrizione</label>
       <textarea
@@ -1002,7 +1048,7 @@ function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends 
         placeholder="Descrizione (facoltativa): due righe su cosa chiedi e perché"
         rows={2}
         maxLength={1000}
-        className={cn('mt-1 w-full resize-none rounded-input bg-transparent px-2 py-1 text-center text-body-lg opacity-90 outline-none hover:bg-white/10 focus:bg-white/15', segnaposto)}
+        className={cn('mt-1 w-full resize-none rounded-input bg-transparent px-2 py-1 text-body-lg opacity-90 outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
         style={{ color: testo }}
       />
     </header>
