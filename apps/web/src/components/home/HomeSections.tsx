@@ -19,7 +19,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
-import { QR_TYPES_ATTIVI, QR_TYPES_BY_SLUG } from '@/mock/qrTypes';
+import { QR_TYPES_BY_SLUG, QR_TYPES_VETRINA, hrefTipo } from '@/mock/qrTypes';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D, TOP_COUNTRIES } from '@/mock/analytics';
 import {
   HOME_ALL_TYPES,
@@ -64,7 +64,7 @@ export function QrTypeMenu() {
   /* "E molto altro" apre qui sotto gli altri tipi (quelli che non sono già
      nella riga), invece di portare via dalla pagina. */
   const inRiga = new Set(voci.map((v) => v.tipo.slug));
-  const altri = QR_TYPES_ATTIVI.filter((t) => !inRiga.has(t.slug));
+  const altri = QR_TYPES_VETRINA.filter((t) => !inRiga.has(t.slug));
 
   useEffect(() => {
     if (!aperto) return;
@@ -138,7 +138,7 @@ export function QrTypeMenu() {
               <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
                 {altri.map((tipo) => (
                   <li key={tipo.id}>
-                    <Link href={`/genera/${tipo.slug}`} className={voce}>
+                    <Link href={hrefTipo(tipo.slug)} className={voce}>
                       <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
                       <span className="text-label leading-tight font-semibold text-ink">
                         {tipo.name}
@@ -184,7 +184,7 @@ export function StatsBand() {
         <div className="rounded-panel bg-navy-900 p-7 text-white lg:p-10">
           <ul className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
             {HOME_STATS.map((s) => {
-              const value = s.value ?? String(QR_TYPES_ATTIVI.length);
+              const value = s.value ?? String(QR_TYPES_VETRINA.length);
               return (
                 <li key={s.label}>
                   <span className="block font-display-wise text-[64px] leading-[0.85] text-yellow-500 lg:text-[88px]">
@@ -709,7 +709,7 @@ export function AllTypesSection() {
           </span>
           <span className="text-left">
             <span className="block text-label leading-tight font-extrabold text-ink">
-              {QR_TYPES_ATTIVI.length} soluzioni
+              {QR_TYPES_VETRINA.length} soluzioni
             </span>
             <span className="block text-label leading-tight text-ink-muted">
               {HOME_ALL_TYPES.miniCardLabel}

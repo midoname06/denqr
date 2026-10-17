@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/Field';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
-import { QR_CATEGORIES, QR_TYPES_ATTIVI } from '@/mock/qrTypes';
+import { QR_CATEGORIES, QR_TYPES_VETRINA } from '@/mock/qrTypes';
 
 const ADVANTAGES = [
   {
@@ -37,7 +37,7 @@ export function GeneraIndexPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return QR_TYPES_ATTIVI.filter(
+    return QR_TYPES_VETRINA.filter(
       (t) =>
         (category === 'all' || t.category === category) &&
         (q === '' ||
@@ -47,11 +47,11 @@ export function GeneraIndexPage() {
   }, [query, category]);
 
   const categorie = [
-    { id: 'all', label: 'Tutti', n: QR_TYPES_ATTIVI.length },
+    { id: 'all', label: 'Tutti', n: QR_TYPES_VETRINA.length },
     ...QR_CATEGORIES.map((c) => ({
       id: c.id,
       label: c.label,
-      n: QR_TYPES_ATTIVI.filter((t) => t.category === c.id).length,
+      n: QR_TYPES_VETRINA.filter((t) => t.category === c.id).length,
     })),
   ];
 

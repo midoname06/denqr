@@ -651,6 +651,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
     icon: Smartphone,
     color: '#9FE870',
     category: 'social',
+    tag: 'Pagina online',
     dynamic: true,
     fields: [
       { name: 'name', label: 'Nome', kind: 'text', required: true },
@@ -670,6 +671,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
     icon: ClipboardList,
     color: '#9FE870',
     category: 'business',
+    tag: 'Moduli e quiz',
     dynamic: true,
     fields: [
       { name: 'title', label: 'Titolo', kind: 'text', required: true },
@@ -1016,6 +1018,26 @@ export const QR_TYPES: QrTypeDefinition[] = [
 
 /** I tipi effettivamente offerti: è questa la lista che vede tutta la UI. */
 export const QR_TYPES_ATTIVI = QR_TYPES.filter((t) => !t.ritirato);
+
+/**
+ * La vetrina dei tipi: i tipi del generatore più DenQr Page e DenQr Form, che
+ * non si creano in /genera (hanno un editor dedicato in dashboard) ma devono
+ * comparire accanto agli altri, nella pagina Genera, nella riga dei tipi e nel
+ * menu della home. Il collegamento giusto lo dà `hrefTipo`.
+ */
+export const QR_TYPES_VETRINA = (() => {
+  const lista = [...QR_TYPES_ATTIVI];
+  const extra = ['denqrpage', 'denqrform']
+    .map((id) => QR_TYPES.find((t) => t.id === id))
+    .filter((t): t is QrTypeDefinition => Boolean(t));
+  const dopo = lista.findIndex((t) => t.slug === 'piu-links');
+  lista.splice(dopo >= 0 ? dopo + 1 : lista.length, 0, ...extra);
+  return lista;
+})();
+
+/** Dove porta un tipo: il builder di /genera, oppure la pagina del prodotto per Page e Form. */
+export const hrefTipo = (slug: string): string =>
+  slug === 'denqr-page' ? '/denqr-page' : slug === 'denqr-form' ? '/denqr-form' : `/genera/${slug}`;
 
 export const QR_TYPES_BY_SLUG = new Map(QR_TYPES_ATTIVI.map((t) => [t.slug, t]));
 /* Include anche i tipi ritirati: la dashboard deve poter dare un nome a un QR

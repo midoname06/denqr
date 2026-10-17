@@ -10,7 +10,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { TipoCard } from '@/components/site/TipoCard';
 import { IconaTipo } from '@/components/site/IconaTipo';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
-import { CHIP_ROW_TYPES, QR_TYPES_ATTIVI } from '@/mock/qrTypes';
+import { CHIP_ROW_TYPES, QR_TYPES_ATTIVI, QR_TYPES_VETRINA, hrefTipo } from '@/mock/qrTypes';
 import type { SeriesPoint } from '@/components/ui/Chart';
 import { formatDelta, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
@@ -395,7 +395,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
   const primaRiga = CHIP_ROW_TYPES.some((t) => t.slug === activeSlug)
     ? CHIP_ROW_TYPES
     : [...CHIP_ROW_TYPES, ...QR_TYPES_ATTIVI.filter((t) => t.slug === activeSlug)];
-  const tipi = aperto ? QR_TYPES_ATTIVI : primaRiga;
+  const tipi = aperto ? QR_TYPES_VETRINA : primaRiga;
 
   return (
     // Sale sopra il bordo dell'hero (-mt-8) ma non resta fissa durante lo
@@ -426,7 +426,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
             return (
               <li key={t.id} className={aperto ? undefined : 'min-w-[92px] flex-1'}>
                 <NavLink
-                  to={`/genera/${t.slug}`}
+                  to={hrefTipo(t.slug)}
                   className={cn(
                     'group/voce flex h-[104px] flex-col items-center justify-center gap-1.5 rounded-input px-2 text-center transition-colors',
                     active
@@ -532,7 +532,7 @@ export function TypeCardGrid({
       {types.map((t) => (
         <li key={t.slug}>
           <TipoCard
-            href={`/genera/${t.slug}`}
+            href={hrefTipo(t.slug)}
             icona={`/home/tipi/${t.slug}.webp`}
             titolo={t.name}
             descrizione={t.description}
