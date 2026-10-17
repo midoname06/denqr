@@ -110,7 +110,8 @@ TEMPLATES = [
         "cta": ("Torna alla dashboard", "https://denqr.com/dashboard"),
     },
     {
-        # Parte 7 giorni dopo il PRIMO QR statico, una volta sola, e solo se
+        # Parte 7 giorni dopo il PRIMO QR statico, una volta sola, solo per chi è
+        # sul piano Free (lo decide l'API quando manda l'evento), e solo se
         # nel frattempo non ha creato un QR dinamico (automazione Resend:
         # trigger `qr.primo_statico` → attesa di `qr.dinamico_creato` 7 giorni).
         "slug": "qr-dinamico",
