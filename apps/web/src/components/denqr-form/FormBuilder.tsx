@@ -640,18 +640,6 @@ function Campi({
   const voce = 'group flex min-h-12 items-center gap-2.5 rounded-input bg-canvas-soft px-3 text-left text-body font-semibold text-ink transition-colors hover:bg-yellow-100 hover:text-ink-deep';
   return (
     <div className="space-y-5">
-      <section className="rounded-card border border-line bg-canvas-soft p-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep">
-            <ListChecks size={16} aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1">
-            <Toggle checked={Boolean(dati.quiz)} onChange={(v) => set('quiz', v)} label="Quiz con punteggio" />
-          </div>
-        </div>
-        <p className="mt-1.5 text-body text-ink-muted">Trasforma il modulo in un test: segni la risposta giusta e i punti di ogni domanda. Le regole sono in “Dopo l’invio”.</p>
-      </section>
-
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-3">
           <h3 className="text-body font-semibold text-ink">Intestazione</h3>
