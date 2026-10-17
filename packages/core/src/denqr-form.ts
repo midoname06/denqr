@@ -33,6 +33,20 @@ export type FormFieldKind = (typeof FORM_FIELD_KINDS)[number];
 /** Campi con un elenco di opzioni da scegliere. */
 export const FORM_KINDS_CON_OPZIONI: readonly FormFieldKind[] = ['scelta', 'multipla', 'tendina'];
 
+/** Lingue del modulo: testi fissi (pulsante, errori, ringraziamento, quiz) nella lingua scelta. */
+export const FORM_LINGUE = { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español' } as const;
+export type FormLang = keyof typeof FORM_LINGUE;
+
+const TESTI = {
+  it: { invia: 'Invia', graziet: 'Grazie!', graziex: 'Abbiamo ricevuto le tue risposte.', obbl: 'Questo campo è obbligatorio.', opz: 'Scegli tra le opzioni proposte.', stelle: 'Scegli da 1 a 5 stelle.', num: 'Scrivi un numero.', email: 'Scrivi un indirizzo email valido.', data: 'Scegli una data.', ora: 'Scegli un orario.', tel: 'Scrivi un numero di telefono valido.', vuoto: 'Compila almeno un campo.', rete: 'Connessione assente. Controlla la rete e riprova.', fallito: 'Invio non riuscito. Riprova tra poco.', creato: 'Creato con', modulo: 'Modulo', super: 'Complimenti, hai superato il quiz!', non: 'Non hai raggiunto il punteggio minimo.', giusta: 'Risposta giusta: ' },
+  en: { invia: 'Submit', graziet: 'Thank you!', graziex: 'We received your answers.', obbl: 'This field is required.', opz: 'Choose one of the options.', stelle: 'Choose from 1 to 5 stars.', num: 'Enter a number.', email: 'Enter a valid email address.', data: 'Pick a date.', ora: 'Pick a time.', tel: 'Enter a valid phone number.', vuoto: 'Fill in at least one field.', rete: 'No connection. Check your network and try again.', fallito: 'Could not send. Please try again shortly.', creato: 'Made with', modulo: 'Form', super: 'Congratulations, you passed the quiz!', non: 'You did not reach the minimum score.', giusta: 'Correct answer: ' },
+  fr: { invia: 'Envoyer', graziet: 'Merci !', graziex: 'Nous avons bien reçu vos réponses.', obbl: 'Ce champ est obligatoire.', opz: 'Choisissez parmi les options proposées.', stelle: 'Choisissez de 1 à 5 étoiles.', num: 'Saisissez un nombre.', email: 'Saisissez une adresse e-mail valide.', data: 'Choisissez une date.', ora: 'Choisissez une heure.', tel: 'Saisissez un numéro de téléphone valide.', vuoto: 'Remplissez au moins un champ.', rete: 'Pas de connexion. Vérifiez votre réseau et réessayez.', fallito: 'Envoi impossible. Réessayez dans un instant.', creato: 'Créé avec', modulo: 'Formulaire', super: 'Félicitations, vous avez réussi le quiz !', non: 'Vous n’avez pas atteint le score minimum.', giusta: 'Bonne réponse : ' },
+  de: { invia: 'Senden', graziet: 'Danke!', graziex: 'Wir haben Ihre Antworten erhalten.', obbl: 'Dieses Feld ist erforderlich.', opz: 'Wählen Sie eine der Optionen.', stelle: 'Wählen Sie 1 bis 5 Sterne.', num: 'Geben Sie eine Zahl ein.', email: 'Geben Sie eine gültige E-Mail-Adresse ein.', data: 'Wählen Sie ein Datum.', ora: 'Wählen Sie eine Uhrzeit.', tel: 'Geben Sie eine gültige Telefonnummer ein.', vuoto: 'Füllen Sie mindestens ein Feld aus.', rete: 'Keine Verbindung. Prüfen Sie das Netz und versuchen Sie es erneut.', fallito: 'Senden fehlgeschlagen. Bitte gleich nochmal versuchen.', creato: 'Erstellt mit', modulo: 'Formular', super: 'Glückwunsch, Sie haben das Quiz bestanden!', non: 'Die Mindestpunktzahl wurde nicht erreicht.', giusta: 'Richtige Antwort: ' },
+  es: { invia: 'Enviar', graziet: '¡Gracias!', graziex: 'Hemos recibido tus respuestas.', obbl: 'Este campo es obligatorio.', opz: 'Elige entre las opciones propuestas.', stelle: 'Elige de 1 a 5 estrellas.', num: 'Escribe un número.', email: 'Escribe un correo electrónico válido.', data: 'Elige una fecha.', ora: 'Elige una hora.', tel: 'Escribe un número de teléfono válido.', vuoto: 'Rellena al menos un campo.', rete: 'Sin conexión. Revisa la red e inténtalo de nuevo.', fallito: 'No se pudo enviar. Inténtalo de nuevo en un momento.', creato: 'Creado con', modulo: 'Formulario', super: '¡Enhorabuena, has superado el cuestionario!', non: 'No has alcanzado la puntuación mínima.', giusta: 'Respuesta correcta: ' },
+} as const;
+type ChiaveTesto = keyof (typeof TESTI)['it'];
+const tx = (lang: string | undefined, k: ChiaveTesto): string => (TESTI[(lang as FormLang) in TESTI ? (lang as FormLang) : 'it'] ?? TESTI.it)[k];
+
 export interface FormField {
   id: string;
   kind: FormFieldKind;
@@ -65,6 +79,8 @@ export interface DenqrFormData {
   headerImage?: string;
   /** Immagine di sfondo attorno al modulo, solo su tablet e computer. */
   backdrop?: string;
+  /** Lingua dei testi fissi del modulo (default italiano). */
+  lang?: FormLang;
   /** Email a ogni risposta: a `notifyTo`, o all'indirizzo del proprietario se vuoto. */
   notify?: boolean;
   notifyTo?: string;
@@ -207,7 +223,7 @@ const RE_ORA = /^\d{2}:\d{2}$/;
  * dei campi. Le risposte salvate si portano dietro etichetta e tipo, così
  * restano leggibili anche se il modulo cambia dopo.
  */
-export function validaRisposte(d: Pick<DenqrFormData, 'fields'>, input: Record<string, unknown>): EsitoValidazione {
+export function validaRisposte(d: Pick<DenqrFormData, 'fields' | 'lang'>, input: Record<string, unknown>): EsitoValidazione {
   const errori: Record<string, string> = {};
   const risposte: RispostaCampo[] = [];
   for (const f of formCampiDaCompilare(d)) {
@@ -224,14 +240,14 @@ export function validaRisposte(d: Pick<DenqrFormData, 'fields'>, input: Record<s
         const ammesse = new Set(f.options ?? []);
         const scelte = [...new Set(lista.filter((x) => ammesse.has(x)))];
         valore = scelte;
-        if (lista.length !== scelte.length) errore = 'Scegli tra le opzioni proposte.';
+        if (lista.length !== scelte.length) errore = tx(d.lang, 'opz');
         break;
       }
       case 'scelta':
       case 'tendina': {
         const v = comeTesto(grezzo);
         valore = v;
-        if (v && !(f.options ?? []).includes(v)) errore = 'Scegli tra le opzioni proposte.';
+        if (v && !(f.options ?? []).includes(v)) errore = tx(d.lang, 'opz');
         break;
       }
       case 'stelle': {
@@ -239,7 +255,7 @@ export function validaRisposte(d: Pick<DenqrFormData, 'fields'>, input: Record<s
         if (v) {
           const n = Number(v);
           if (Number.isInteger(n) && n >= 1 && n <= 5) valore = n;
-          else errore = 'Scegli da 1 a 5 stelle.';
+          else errore = tx(d.lang, 'stelle');
         }
         break;
       }
@@ -248,32 +264,32 @@ export function validaRisposte(d: Pick<DenqrFormData, 'fields'>, input: Record<s
         if (v) {
           const n = Number(v);
           if (Number.isFinite(n) && Math.abs(n) < 1e12) valore = n;
-          else errore = 'Scrivi un numero.';
+          else errore = tx(d.lang, 'num');
         }
         break;
       }
       case 'email': {
         const v = comeTesto(grezzo).slice(0, 200);
         valore = v;
-        if (v && !RE_EMAIL.test(v)) errore = 'Scrivi un indirizzo email valido.';
+        if (v && !RE_EMAIL.test(v)) errore = tx(d.lang, 'email');
         break;
       }
       case 'data': {
         const v = comeTesto(grezzo);
         valore = v;
-        if (v && !RE_DATA.test(v)) errore = 'Scegli una data.';
+        if (v && !RE_DATA.test(v)) errore = tx(d.lang, 'data');
         break;
       }
       case 'ora': {
         const v = comeTesto(grezzo);
         valore = v;
-        if (v && !RE_ORA.test(v)) errore = 'Scegli un orario.';
+        if (v && !RE_ORA.test(v)) errore = tx(d.lang, 'ora');
         break;
       }
       case 'telefono': {
         const v = comeTesto(grezzo).slice(0, 40);
         valore = v;
-        if (v && v.replace(/[^\d]/g, '').length < 6) errore = 'Scrivi un numero di telefono valido.';
+        if (v && v.replace(/[^\d]/g, '').length < 6) errore = tx(d.lang, 'tel');
         break;
       }
       case 'paragrafo':
@@ -283,12 +299,12 @@ export function validaRisposte(d: Pick<DenqrFormData, 'fields'>, input: Record<s
         valore = comeTesto(grezzo).slice(0, FORM_LIMITI.testo);
     }
 
-    if (!errore && f.required && vuoto(valore)) errore = 'Questo campo è obbligatorio.';
+    if (!errore && f.required && vuoto(valore)) errore = tx(d.lang, 'obbl');
     if (errore) errori[f.id] = errore;
     else if (!vuoto(valore)) risposte.push({ id: f.id, label: etichetta, kind: f.kind, value: valore! });
   }
   if (Object.keys(errori).length) return { ok: false, errori };
-  if (risposte.length === 0) return { ok: false, errori: { _: 'Compila almeno un campo.' } };
+  if (risposte.length === 0) return { ok: false, errori: { _: tx(d.lang, 'vuoto') } };
   return { ok: true, risposte };
 }
 
@@ -314,11 +330,11 @@ export interface FormRenderOptions {
 }
 
 /** Risultato del quiz come HTML (invio senza JavaScript). Con JavaScript lo disegna lo script. */
-export function esitoQuizHtml(d: Pick<DenqrFormData, 'quizShowResult' | 'quizShowCorrect' | 'quizPassText' | 'quizFailText'>, e: EsitoQuiz | null): string {
+export function esitoQuizHtml(d: Pick<DenqrFormData, 'quizShowResult' | 'quizShowCorrect' | 'quizPassText' | 'quizFailText' | 'lang'>, e: EsitoQuiz | null): string {
   if (!e || d.quizShowResult === false) return '';
-  const testo = e.superato === true ? d.quizPassText?.trim() || 'Complimenti, hai superato il quiz!' : e.superato === false ? d.quizFailText?.trim() || 'Non hai raggiunto il punteggio minimo.' : '';
+  const testo = e.superato === true ? d.quizPassText?.trim() || tx(d.lang, 'super') : e.superato === false ? d.quizFailText?.trim() || tx(d.lang, 'non') : '';
   const righe = d.quizShowCorrect
-    ? `<ul class="df-dettaglio">${e.dettaglio.map((r) => `<li class="${r.giusta ? 'ok' : 'ko'}">${esc(r.label)}${r.giusta ? '' : `<span>Risposta giusta: ${esc((r.corretta ?? []).join(', '))}</span>`}</li>`).join('')}</ul>`
+    ? `<ul class="df-dettaglio">${e.dettaglio.map((r) => `<li class="${r.giusta ? 'ok' : 'ko'}">${esc(r.label)}${r.giusta ? '' : `<span>${esc(tx(d.lang, 'giusta'))}${esc((r.corretta ?? []).join(', '))}</span>`}</li>`).join('')}</ul>`
     : '';
   return `<p class="df-punti">${e.punti}<small> / ${e.totale}</small></p>${testo ? `<p class="df-verdetto ${e.superato ? 'ok' : 'ko'}">${esc(testo)}</p>` : ''}${righe}`;
 }
@@ -418,7 +434,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   const accento = colore(d.accent, '#163300');
   const sfondo = colore(d.bgColor, '#E8EBE6');
   const suAccento = testoSu(accento);
-  const titolo = d.title?.trim() || 'Modulo';
+  const titolo = d.title?.trim() || tx(d.lang, 'modulo');
   const img = (v?: string) => (v?.trim() ? (opts.imageUrl ? opts.imageUrl(v.trim()) : v.trim()) : '');
   const logo = img(d.logo);
   const fondoTesta = colore(d.headerColor, accento);
@@ -431,8 +447,8 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   const testoTesta = immagineTesta ? '#FFFFFF' : testoSu(fondoTesta);
   const fondale = img(d.backdrop);
   const campi = (d.fields ?? []).map(campoHtml).join('');
-  const grazieTitolo = d.thanksTitle?.trim() || 'Grazie!';
-  const grazieTesto = d.thanksText?.trim() || 'Abbiamo ricevuto le tue risposte.';
+  const grazieTitolo = d.thanksTitle?.trim() || tx(d.lang, 'graziet');
+  const grazieTesto = d.thanksText?.trim() || tx(d.lang, 'graziex');
 
   const css = `
   .df { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#0E0F0C; font-feature-settings:'ss01' on,'cv11' on; }
@@ -503,7 +519,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   @media (prefers-reduced-motion:reduce) { .df * { transition:none !important; } }`;
 
   const firma = opts.firmaHref
-    ? `<a class="df-firma" href="${esc(opts.firmaHref)}" target="_blank" rel="noopener">Creato con <b>DenQr</b></a>`
+    ? `<a class="df-firma" href="${esc(opts.firmaHref)}" target="_blank" rel="noopener">${esc(tx(d.lang, 'creato'))} <b>DenQr</b></a>`
     : '';
 
   const body = `<main class="df"><div class="df-scheda">
@@ -513,7 +529,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
       ${campi || '<p class="df-aiuto">Aggiungi un campo per iniziare.</p>'}
       <div class="df-trappola" aria-hidden="true"><label>Sito <input type="text" name="sito" tabindex="-1" autocomplete="off"></label></div>
       <p class="df-generale" id="df-generale" role="alert" hidden></p>
-      <button class="df-invia" type="submit">${esc(d.submitLabel?.trim() || 'Invia')}</button>
+      <button class="df-invia" type="submit">${esc(d.submitLabel?.trim() || tx(d.lang, 'invia'))}</button>
     </form>
   </div>
   <div class="df-grazie" id="df-grazie" hidden><div class="df-ok">${SPUNTA}</div><h2>${esc(grazieTitolo)}</h2><p>${esc(grazieTesto)}</p><div class="df-esito" id="df-esito"${opts.esitoHtml ? '' : ' hidden'}>${opts.esitoHtml ?? ''}</div></div>
@@ -526,24 +542,24 @@ var form=document.querySelector('.df-corpo'); if(!form) return;
 var anteprima=${opts.anteprima ? 'true' : 'false'};
 function pulisci(){form.querySelectorAll('.df-campo').forEach(function(c){c.classList.remove('df-ko');var e=c.querySelector('.df-errore');if(e){e.hidden=true;e.textContent='';}});var g=document.getElementById('df-generale');g.hidden=true;g.textContent='';}
 function mostra(err){var primo=null;Object.keys(err).forEach(function(id){var c=form.querySelector('[data-campo="'+id.replace(/"/g,'')+'"]');if(!c){var g=document.getElementById('df-generale');g.textContent=err[id];g.hidden=false;return;}c.classList.add('df-ko');var e=c.querySelector('.df-errore');if(e){e.textContent=err[id];e.hidden=false;}if(!primo)primo=c;});if(primo){primo.scrollIntoView({behavior:'smooth',block:'center'});var i=primo.querySelector('input,textarea,select');if(i)i.focus({preventScroll:true});}}
-var PT=${JSON.stringify({ pass: d.quizPassText?.trim() || 'Complimenti, hai superato il quiz!', fail: d.quizFailText?.trim() || 'Non hai raggiunto il punteggio minimo.', show: d.quizShowResult !== false, giuste: !!d.quizShowCorrect }).replace(/</g, '\\u003c')};
+var PT=${JSON.stringify({ pass: d.quizPassText?.trim() || tx(d.lang, 'super'), fail: d.quizFailText?.trim() || tx(d.lang, 'non'), giustaT: tx(d.lang, 'giusta'), obbl: tx(d.lang, 'obbl'), rete: tx(d.lang, 'rete'), fallito: tx(d.lang, 'fallito'), show: d.quizShowResult !== false, giuste: !!d.quizShowCorrect }).replace(/</g, '\\u003c')};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
 function esito(es){var b=document.getElementById('df-esito');if(!b||!es||!PT.show)return;b.textContent='';var p=el('p','df-punti',String(es.punti));p.appendChild(el('small','',' / '+es.totale));b.appendChild(p);if(es.superato!==null){b.appendChild(el('p','df-verdetto '+(es.superato?'ok':'ko'),es.superato?PT.pass:PT.fail));}
-if(PT.giuste&&es.dettaglio){var ul=el('ul','df-dettaglio');es.dettaglio.forEach(function(r){var li=el('li',r.giusta?'ok':'ko',r.label);if(!r.giusta&&r.corretta)li.appendChild(el('span','','Risposta giusta: '+r.corretta.join(', ')));ul.appendChild(li);});b.appendChild(ul);}b.hidden=false;}
+if(PT.giuste&&es.dettaglio){var ul=el('ul','df-dettaglio');es.dettaglio.forEach(function(r){var li=el('li',r.giusta?'ok':'ko',r.label);if(!r.giusta&&r.corretta)li.appendChild(el('span','',PT.giustaT+r.corretta.join(', ')));ul.appendChild(li);});b.appendChild(ul);}b.hidden=false;}
 function grazie(es){document.getElementById('df-modulo').hidden=true;var g=document.getElementById('df-grazie');g.hidden=false;esito(es);window.scrollTo({top:0,behavior:'smooth'});}
 function sistemato(ev){var c=ev.target.closest&&ev.target.closest('.df-ko');if(!c)return;c.classList.remove('df-ko');var e=c.querySelector('.df-errore');if(e){e.hidden=true;e.textContent='';}}
 form.addEventListener('input',sistemato);form.addEventListener('change',sistemato);
 form.addEventListener('submit',function(ev){ev.preventDefault();pulisci();
 var dati={};new FormData(form).forEach(function(v,k){if(k.indexOf('f_')!==0)return;var id=k.slice(2);if(dati[id]===undefined)dati[id]=v;else if(Array.isArray(dati[id]))dati[id].push(v);else dati[id]=[dati[id],v];});
 form.querySelectorAll('input[type=checkbox]').forEach(function(c){var id=c.name.slice(2);if(dati[id]!==undefined&&!Array.isArray(dati[id]))dati[id]=[dati[id]];});
-var mancanti={};form.querySelectorAll('[data-obbl]').forEach(function(c){var id=c.getAttribute('data-campo');var v=dati[id];if(v===undefined||String(v).trim()===''||(Array.isArray(v)&&!v.length))mancanti[id]='Questo campo è obbligatorio.';});
+var mancanti={};form.querySelectorAll('[data-obbl]').forEach(function(c){var id=c.getAttribute('data-campo');var v=dati[id];if(v===undefined||String(v).trim()===''||(Array.isArray(v)&&!v.length))mancanti[id]=PT.obbl;});
 if(Object.keys(mancanti).length){mostra(mancanti);return;}
 if(anteprima){grazie();return;}
 var b=form.querySelector('.df-invia');b.disabled=true;
 fetch(form.action,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({risposte:dati,sito:(form.elements.sito||{}).value||''})})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
-.then(function(x){b.disabled=false;if(x.ok){grazie(x.j&&x.j.esito);return;}mostra(x.j&&x.j.errori?x.j.errori:{_:(x.j&&x.j.messaggio)||'Invio non riuscito. Riprova tra poco.'});})
-.catch(function(){b.disabled=false;mostra({_:'Connessione assente. Controlla la rete e riprova.'});});
+.then(function(x){b.disabled=false;if(x.ok){grazie(x.j&&x.j.esito);return;}mostra(x.j&&x.j.errori?x.j.errori:{_:(x.j&&x.j.messaggio)||PT.fallito});})
+.catch(function(){b.disabled=false;mostra({_:PT.rete});});
 });
 })();`;
 
@@ -562,7 +578,7 @@ fetch(form.action,{method:'POST',headers:{'content-type':'application/json'},bod
 export function denqrFormDocument(d: DenqrFormData, opts: FormRenderOptions & { url?: string }): string {
   const r = renderDenqrForm(d, opts);
   return `<!doctype html>
-<html lang="it">
+<html lang="${d.lang && d.lang in FORM_LINGUE ? d.lang : 'it'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -590,5 +606,5 @@ export function denqrFormGrazieDocument(d: DenqrFormData, opts: Omit<FormRenderO
   const corpo = r.body
     .replace('<div id="df-modulo">', '<div id="df-modulo" hidden>')
     .replace('<div class="df-grazie" id="df-grazie" hidden>', '<div class="df-grazie" id="df-grazie">');
-  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(d.thanksTitle?.trim() || 'Grazie!')}</title><meta name="robots" content="noindex"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:${r.background};-webkit-font-smoothing:antialiased}${r.css}</style></head><body>${corpo}</body></html>`;
+  return `<!doctype html><html lang="${d.lang && d.lang in FORM_LINGUE ? d.lang : 'it'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(d.thanksTitle?.trim() || tx(d.lang, 'graziet'))}</title><meta name="robots" content="noindex"><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:${r.background};-webkit-font-smoothing:antialiased}${r.css}</style></head><body>${corpo}</body></html>`;
 }

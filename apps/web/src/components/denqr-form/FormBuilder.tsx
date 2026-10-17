@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { erroreSlugPagina, normalizzaSlugPagina, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
+import { erroreSlugPagina, normalizzaSlugPagina, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
 import { useSession } from '@/hooks/useSession';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -71,6 +71,20 @@ const ICONA: Record<FormFieldKind, LucideIcon> = {
   stelle: Star,
   sezione: Heading,
 };
+
+/** Campi già pronti: un tipo base con etichetta e opzioni precompilate. */
+const PRONTI = {
+  genere: { nome: 'Genere', kind: 'scelta', icona: User, campo: { label: 'Genere', options: ['Donna', 'Uomo', 'Altro', 'Preferisco non dirlo'] } },
+  sino: { nome: 'Sì / No', kind: 'scelta', icona: CircleDot, campo: { label: 'Domanda sì o no', options: ['Sì', 'No'] } },
+  lista: { nome: 'Lista di controllo', kind: 'multipla', icona: ListChecks, campo: { label: 'Seleziona quello che serve', options: ['Voce 1', 'Voce 2', 'Voce 3'] } },
+  consenso: { nome: 'Consenso privacy', kind: 'multipla', icona: CheckSquare, campo: { label: 'Privacy', required: true, options: ['Accetto il trattamento dei miei dati personali'] } },
+  sito: { nome: 'Sito web', kind: 'testo', icona: Link2, campo: { label: 'Sito web', placeholder: 'https://' } },
+  nascita: { nome: 'Data di nascita', kind: 'data', icona: Calendar, campo: { label: 'Data di nascita' } },
+} as const satisfies Record<string, { nome: string; kind: FormFieldKind; icona: LucideIcon; campo: Partial<FormField> }>;
+type ProntoId = keyof typeof PRONTI;
+const GRUPPI_PRONTI: { id: string; titolo: string; ids: ProntoId[] }[] = [
+  { id: 'comuni', titolo: 'Campi già pronti', ids: ['genere', 'nascita', 'sino', 'lista', 'consenso', 'sito'] },
+];
 
 const GRUPPI: { id: string; titolo: string; tipi: FormFieldKind[] }[] = [
   { id: 'contatto', titolo: 'Campi di contatto', tipi: ['nome', 'indirizzo', 'telefono', 'email'] },
@@ -194,9 +208,10 @@ export function FormBuilder({
   const setCampo = (id: string, patch: Partial<FormField>) => set('fields', dati.fields.map((f) => (f.id === id ? { ...f, ...patch } : f)));
   const campoScelto = dati.fields.find((f) => f.id === scelto) ?? null;
 
-  const aggiungi = (kind: FormFieldKind) => {
+  const aggiungi = (kind: FormFieldKind, preset?: Partial<FormField>) => {
     if (dati.fields.length >= FORM_LIMITI.campi) return;
-    const c = campoNuovo(kind);
+    const c = { ...campoNuovo(kind), ...(preset ?? {}) } as FormField;
+    if (preset?.options) c.options = [...preset.options];
     set('fields', [...dati.fields, c]);
     setScelto(c.id);
     requestAnimationFrame(() => document.getElementById(`campo-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
@@ -431,7 +446,7 @@ export function FormBuilder({
                 {scheda === 'campi' && (
                   <div className="space-y-4">
                     <CreaConAi onModulo={sostituisciConAi} />
-                    <Campi onAggiungi={aggiungi} />
+                    <Campi dati={dati} set={set} onAggiungi={aggiungi} />
                   </div>
                 )}
                 {scheda === 'aspetto' && <Aspetto dati={dati} set={set} />}
@@ -613,9 +628,54 @@ function chiaro(hex: string): boolean {
 /* ---------------------------------------------------- pannello sinistro -- */
 
 /** Scheda "Campi": i componenti in gruppi; un clic aggiunge il campo in fondo al modulo. */
-function Campi({ onAggiungi }: { onAggiungi: (k: FormFieldKind) => void }) {
+function Campi({
+  dati,
+  set,
+  onAggiungi,
+}: {
+  dati: DenqrFormData;
+  set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void;
+  onAggiungi: (k: FormFieldKind, preset?: Partial<FormField>) => void;
+}) {
+  const voce = 'group flex min-h-12 items-center gap-2.5 rounded-input bg-canvas-soft px-3 text-left text-body font-semibold text-ink transition-colors hover:bg-yellow-100 hover:text-ink-deep';
   return (
     <div className="space-y-5">
+      <section className="rounded-card border border-line bg-canvas-soft p-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep">
+            <ListChecks size={16} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <Toggle checked={Boolean(dati.quiz)} onChange={(v) => set('quiz', v)} label="Quiz con punteggio" />
+          </div>
+        </div>
+        <p className="mt-1.5 text-body text-ink-muted">Trasforma il modulo in un test: segni la risposta giusta e i punti di ogni domanda. Le regole sono in “Dopo l’invio”.</p>
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-end justify-between gap-3">
+          <h3 className="text-body font-semibold text-ink">Intestazione</h3>
+          <label className="flex items-center gap-2 text-label text-ink-muted">
+            Lingua
+            <select
+              value={dati.lang ?? 'it'}
+              onChange={(e) => set('lang', e.target.value as FormLang)}
+              aria-label="Lingua del modulo"
+              className="h-10 rounded-input border border-line-strong bg-surface px-2.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
+            >
+              {(Object.keys(FORM_LINGUE) as FormLang[]).map((l) => (
+                <option key={l} value={l}>
+                  {FORM_LINGUE[l]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <Input label="Titolo del modulo" value={dati.title} onChange={(e) => set('title', e.target.value)} placeholder="Es. Iscrizione al workshop" maxLength={120} />
+        <Textarea label="Descrizione" value={dati.description ?? ''} onChange={(e) => set('description', e.target.value)} placeholder="Due righe su cosa chiedi e perché" rows={3} maxLength={1000} />
+        <p className="text-label text-ink-muted">La lingua cambia pulsante, errori e ringraziamento; le domande le scrivi tu.</p>
+      </section>
+
       <p className="text-label text-ink-muted">Un clic aggiunge il campo in fondo al modulo.</p>
       {GRUPPI.map((g) => (
         <section key={g.id}>
@@ -624,14 +684,26 @@ function Campi({ onAggiungi }: { onAggiungi: (k: FormFieldKind) => void }) {
             {g.tipi.map((k) => {
               const Icona = ICONA[k];
               return (
-                <button
-                  key={k}
-                  type="button"
-                  onClick={() => onAggiungi(k)}
-                  className="group flex min-h-12 items-center gap-2.5 rounded-input bg-canvas-soft px-3 text-left text-body font-semibold text-ink transition-colors hover:bg-yellow-100 hover:text-ink-deep"
-                >
+                <button key={k} type="button" onClick={() => onAggiungi(k)} className={voce}>
                   <Icona size={17} strokeWidth={2.2} className="shrink-0 text-ink-muted group-hover:text-ink-deep" aria-hidden />
                   <span className="min-w-0 leading-tight">{FORM_FIELD_INFO[k].nome}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {GRUPPI_PRONTI.map((g) => (
+        <section key={g.id}>
+          <h3 className="mb-2 text-body font-semibold text-ink">{g.titolo}</h3>
+          <div className="grid grid-cols-2 gap-2">
+            {g.ids.map((id) => {
+              const p = PRONTI[id];
+              const Icona = p.icona;
+              return (
+                <button key={id} type="button" onClick={() => onAggiungi(p.kind, p.campo as Partial<FormField>)} className={voce}>
+                  <Icona size={17} strokeWidth={2.2} className="shrink-0 text-ink-muted group-hover:text-ink-deep" aria-hidden />
+                  <span className="min-w-0 leading-tight">{p.nome}</span>
                 </button>
               );
             })}

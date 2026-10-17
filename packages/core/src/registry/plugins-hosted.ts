@@ -508,6 +508,7 @@ export const denqrFormPlugin: AnyQrTypePlugin = {
     headerColor: hexColor.optional().default(''),
     headerImage: z.string().trim().max(500).optional().default(''),
     backdrop: z.string().trim().max(500).optional().default(''),
+    lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
     notify: z.boolean().optional().default(false),
     notifyTo: z.string().trim().max(200).optional().default('').refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Scrivi un indirizzo email valido per le notifiche'),
     quiz: z.boolean().optional().default(false),
