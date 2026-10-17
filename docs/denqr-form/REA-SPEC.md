@@ -177,3 +177,11 @@ titolo finché non lo si tocca), salvato dopo il modulo via `PUT /qr/:id/page-sl
 (`app/f/[slug]/route.ts`) inoltra al redirect `GET /f/:slug`, che mostra lo stesso modulo del QR
 senza contare una scansione. L'invio parte dal browser verso `qr.denqr.com/<codice>/risposta`:
 il redirect ha già CORS aperto (`@fastify/cors`, `origin: true`), quindi non serve altro.
+
+## 13. Modelli con foto (17 ott 2026)
+
+21 modelli in `apps/web/src/lib/modelliModulo.ts` (Lavoro, Eventi, Sondaggi, Prenotazioni, Feedback), ognuno con
+fascia fotografica, colore del pulsante e sfondo propri (`look(id, accento, sfondo)`). Le foto sono
+generate con l'API Higgsfield (nessun testo), in `apps/web/public/denqr-form/modelli/<id>.webp`,
+~1600 px di larghezza, ritagliate a banner. Il modello salva l'URL assoluto `https://denqr.com/...`
+(la pagina pubblica vive su un altro dominio). Per cambiare una foto: stesso nome file.

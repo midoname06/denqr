@@ -460,6 +460,13 @@ export function ModuliModelliPage() {
           return (
             <li key={m.id}>
               <Card padding="md" className="flex h-full flex-col">
+                <div
+                  className="relative mb-4 flex aspect-[16/7] items-end overflow-hidden rounded-[18px]"
+                  style={{ backgroundColor: m.dati.headerColor || m.dati.accent || '#163300', backgroundImage: m.dati.headerImage ? `url("${m.dati.headerImage}")` : undefined, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                >
+                  <span className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(14,15,12,0.05) 30%, rgba(14,15,12,0.55))' }} aria-hidden />
+                  <span className="relative m-3 rounded-pill px-3 py-1 text-label font-semibold" style={{ backgroundColor: m.dati.accent, color: '#FFFFFF' }}>{m.dati.submitLabel || 'Invia'}</span>
+                </div>
                 <Badge tone="neutral" className="self-start">{m.categoria}</Badge>
                 <h3 className="mt-3 text-body-lg font-semibold text-ink">{m.nome}</h3>
                 <p className="mt-1 text-body text-ink-muted">{m.descrizione}</p>
