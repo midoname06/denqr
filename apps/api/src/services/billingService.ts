@@ -168,11 +168,26 @@ export async function createSubscriptionIntent(
   // Senza questo elenco esplicito Stripe limita l'abbonamento alla sola
   // carta: gli altri metodi attivi in Stripe → Fatture (PayPal, Klarna,
   // Link) non compaiono da soli nel Payment Element.
-  const paymentMethodTypes: Stripe.SubscriptionCreateParams.PaymentSettings.PaymentMethodType[] = [
-    'card',
-    'paypal',
-    'link',
-  ];
+  // Klarna (opzione "paga subito", valida anche per gli abbonamenti in Italia)
+  // va attivata in Stripe → Impostazioni → Metodi di pagamento: se non lo è,
+  // Stripe rifiuta l'elenco, e allora si riprova senza Klarna (vedi `conKlarna`).
+  const metodiBase: Stripe.SubscriptionCreateParams.PaymentSettings.PaymentMethodType[] = ['card', 'paypal', 'link'];
+  // Il tipo dell'SDK non elenca ancora 'klarna' per gli abbonamenti, ma l'API lo accetta se è attivo.
+  let paymentMethodTypes = [...metodiBase, 'klarna' as unknown as (typeof metodiBase)[number]];
+  /** Esegue `crea` con Klarna; se Stripe dice che Klarna non è attivo, ripete senza. */
+  async function conKlarna<T>(crea: () => Promise<T>): Promise<T> {
+    try {
+      return await crea();
+    } catch (error) {
+      const testo = error instanceof Error ? error.message : '';
+      const param = (error as { param?: string } | null)?.param ?? '';
+      /* Solo se il rifiuto riguarda l'elenco dei metodi (o Klarna): ogni altro errore resta tale. */
+      if (!/klarna|payment_method_types/i.test(`${testo} ${param}`)) throw error;
+      console.warn('[billing] Klarna non attivo su Stripe, checkout senza Klarna:', testo);
+      paymentMethodTypes = [...metodiBase];
+      return crea();
+    }
+  }
   let subscription: Stripe.Subscription;
 
   const vivo = record?.stripeSubscriptionId && STATI_STRIPE_VIVI.includes(record.status);
@@ -189,16 +204,18 @@ export async function createSubscriptionIntent(
     } else if (item.price.id === priceId) {
       throw new AppError(ErrorCode.VALIDATION_FAILED, 'Hai già questo piano');
     } else {
-      subscription = await stripeClient.subscriptions.update(attuale.id, {
-        items: [{ id: item.id, price: priceId }],
-        proration_behavior: 'always_invoice',
-        payment_behavior: 'default_incomplete',
-        payment_settings: { payment_method_types: paymentMethodTypes },
-        cancel_at_period_end: false,
-        discounts,
-        metadata,
-        expand,
-      });
+      subscription = await conKlarna(() =>
+        stripeClient!.subscriptions.update(attuale.id, {
+          items: [{ id: item.id, price: priceId }],
+          proration_behavior: 'always_invoice',
+          payment_behavior: 'default_incomplete',
+          payment_settings: { payment_method_types: paymentMethodTypes },
+          cancel_at_period_end: false,
+          discounts,
+          metadata,
+          expand,
+        }),
+      );
     }
   } else {
     subscription = await creaNuovoAbbonamento();
@@ -213,18 +230,20 @@ export async function createSubscriptionIntent(
     });
     await Promise.all(pendenti.data.map((s) => stripeClient!.subscriptions.cancel(s.id)));
 
-    return stripeClient!.subscriptions.create({
-      customer: customerId!,
-      items: [{ price: priceId! }],
-      payment_behavior: 'default_incomplete',
-      payment_settings: {
-        save_default_payment_method: 'on_subscription',
-        payment_method_types: paymentMethodTypes,
-      },
-      discounts,
-      metadata,
-      expand,
-    });
+    return conKlarna(() =>
+      stripeClient!.subscriptions.create({
+        customer: customerId!,
+        items: [{ price: priceId! }],
+        payment_behavior: 'default_incomplete',
+        payment_settings: {
+          save_default_payment_method: 'on_subscription',
+          payment_method_types: paymentMethodTypes,
+        },
+        discounts,
+        metadata,
+        expand,
+      }),
+    );
   }
 
   const invoice = subscription.latest_invoice as Stripe.Invoice | null;
