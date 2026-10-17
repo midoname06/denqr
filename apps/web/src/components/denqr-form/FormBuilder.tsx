@@ -12,7 +12,6 @@ import {
   CircleDot,
   Clock,
   Copy,
-  ArrowLeft,
   Download,
   Eye,
   GripVertical,
@@ -24,6 +23,7 @@ import {
   MapPin,
   Monitor,
   Phone,
+  Pencil,
   Plus,
   QrCode,
   Save,
@@ -166,6 +166,7 @@ export function FormBuilder({
   const [slugAttivo, setSlugAttivo] = useState<string | null>(slugSalvato ?? null);
   const [statoSlug, setStatoSlug] = useState<{ stato: 'vuoto' | 'controllo' | 'libero' | 'occupato'; messaggio: string | null }>({ stato: 'vuoto', messaggio: null });
   const [scelto, setScelto] = useState<string | null>(null);
+  const [modificaAperta, setModificaAperta] = useState(false);
   const [scheda, setScheda] = useState<'campi' | 'aspetto' | 'invio'>('campi');
   const [vistaTela, setVistaTela] = useState<'desktop' | 'mobile'>('desktop');
   const [anteprima, setAnteprima] = useState<'mobile' | 'desktop' | null>(null);
@@ -211,7 +212,10 @@ export function FormBuilder({
   };
   const elimina = (id: string) => {
     set('fields', dati.fields.filter((f) => f.id !== id));
-    if (scelto === id) setScelto(null);
+    if (scelto === id) {
+      setScelto(null);
+      setModificaAperta(false);
+    }
   };
   const sposta = (da: string, a: string) => {
     if (da === a) return;
@@ -402,15 +406,7 @@ export function FormBuilder({
         {/* ------------------------------------------------ pannello -- */}
         <aside className="order-2 lg:order-1">
           <div className="flex flex-col overflow-hidden rounded-card border border-line bg-surface lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
-            {campoScelto ? (
-              <div className="hidden min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 lg:block">
-                <button type="button" onClick={() => setScelto(null)} className="mb-3 inline-flex h-9 items-center gap-1.5 rounded-pill px-3 text-body font-semibold text-ink-deep hover:bg-yellow-100">
-                  <ArrowLeft size={15} aria-hidden /> Tutti i campi
-                </button>
-                <Impostazioni quiz={Boolean(dati.quiz)} campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} onChiudi={() => setScelto(null)} />
-              </div>
-            ) : null}
-            <div className={cn('flex min-h-0 flex-1 flex-col', campoScelto && 'lg:hidden')}>
+            <div className="flex min-h-0 flex-1 flex-col">
               <div role="tablist" aria-label="Pannello del modulo" className="m-3 grid grid-cols-3 gap-1 rounded-pill bg-canvas-soft p-1">
                 {(
                   [
@@ -536,6 +532,7 @@ export function FormBuilder({
                       scelto={scelto === f.id}
                       sopra={sopra === f.id && trascinato !== f.id}
                       onScegli={() => setScelto(f.id)}
+                      onModifica={() => setModificaAperta(true)}
                       onDuplica={() => duplica(f.id)}
                       onElimina={() => elimina(f.id)}
                       onTrascina={(on) => {
@@ -543,12 +540,6 @@ export function FormBuilder({
                         if (!on) setSopra(null);
                       }}
                     />
-                    {/* Su telefono e tablet le impostazioni stanno sotto il campo. */}
-                    {scelto === f.id && (
-                      <div className="mt-2 mb-3 lg:hidden">
-                        <Impostazioni quiz={Boolean(dati.quiz)} campo={f} onChange={(p) => setCampo(f.id, p)} onChiudi={() => setScelto(null)} />
-                      </div>
-                    )}
                   </li>
                 ))}
               </ol>
@@ -589,6 +580,15 @@ export function FormBuilder({
         <p className="mt-3 text-center text-label text-ink-muted">Puoi compilarlo: in anteprima non si invia nulla.</p>
       </Modal>
 
+      <Modal
+        open={modificaAperta && Boolean(campoScelto)}
+        onClose={() => setModificaAperta(false)}
+        title={campoScelto ? FORM_FIELD_INFO[campoScelto.kind].nome : 'Campo'}
+        size="md"
+        footer={<Button variant="primary" size="md" onClick={() => setModificaAperta(false)}>Fatto</Button>}
+      >
+        {campoScelto && <Impostazioni quiz={Boolean(dati.quiz)} campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} />}
+      </Modal>
       {pubblicato && (
         <QrDelModulo aperto={mostraQr} onChiudi={() => setMostraQr(false)} qr={pubblicato} design={design} onDesign={(p) => setDesign((d) => ({ ...d, ...p }))} />
       )}
@@ -936,6 +936,7 @@ function CampoTela({
   scelto,
   sopra,
   onScegli,
+  onModifica,
   onDuplica,
   onElimina,
   onTrascina,
@@ -945,6 +946,7 @@ function CampoTela({
   scelto: boolean;
   sopra: boolean;
   onScegli: () => void;
+  onModifica: () => void;
   onDuplica: () => void;
   onElimina: () => void;
   onTrascina: (on: boolean) => void;
@@ -1044,6 +1046,9 @@ function CampoTela({
 
       {scelto && (
         <div className="mt-3 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
+          <button type="button" onClick={onModifica} className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-ink px-3 text-label font-semibold text-white hover:bg-ink/90">
+            <Pencil size={13} aria-hidden /> Modifica
+          </button>
           <button type="button" onClick={onDuplica} className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-surface px-3 text-label font-semibold text-ink ring-1 ring-line hover:bg-canvas-soft">
             <Copy size={13} aria-hidden /> Duplica
           </button>
@@ -1058,25 +1063,15 @@ function CampoTela({
 
 /* ------------------------------------------------- impostazioni campo -- */
 
-function Impostazioni({ campo, onChange, onChiudi, quiz }: { campo: FormField; onChange: (p: Partial<FormField>) => void; onChiudi: () => void; quiz: boolean }) {
+function Impostazioni({ campo, onChange, quiz }: { campo: FormField; onChange: (p: Partial<FormField>) => void; quiz: boolean }) {
   const info = FORM_FIELD_INFO[campo.kind];
-  const Icona = ICONA[campo.kind];
   const sezione = campo.kind === 'sezione';
   const conOpzioni = FORM_KINDS_CON_OPZIONI.includes(campo.kind);
   const opzioni = campo.options ?? [];
   const conSegnaposto = ['nome', 'email', 'telefono', 'indirizzo', 'testo', 'paragrafo', 'numero', 'tendina'].includes(campo.kind);
 
   return (
-    <section className="rounded-card border border-line bg-surface p-4 shadow-raised">
-      <div className="flex items-center gap-2.5">
-        <span className="flex size-9 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep">
-          <Icona size={16} aria-hidden />
-        </span>
-        <p className="flex-1 text-body-lg font-semibold text-ink">{info.nome}</p>
-        <button type="button" onClick={onChiudi} aria-label="Chiudi le impostazioni" className="flex size-8 items-center justify-center rounded-pill text-ink-muted hover:bg-canvas-soft hover:text-ink">
-          <X size={16} />
-        </button>
-      </div>
+    <div>
       <div className="mt-4 space-y-3.5">
         <Input label={sezione ? 'Titolo' : 'Etichetta'} value={campo.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={200} />
         <Input label={sezione ? 'Testo sotto il titolo' : 'Aiuto'} value={campo.help ?? ''} onChange={(e) => onChange({ help: e.target.value })} placeholder="Facoltativo" maxLength={300} />
@@ -1163,7 +1158,7 @@ function Impostazioni({ campo, onChange, onChiudi, quiz }: { campo: FormField; o
           </div>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
