@@ -176,4 +176,4 @@ una sola pagina o modulo), campo "Link breve del modulo" nella scheda "Dopo l'in
 titolo finché non lo si tocca), salvato dopo il modulo via `PUT /qr/:id/page-slug`. Il sito
 (`app/f/[slug]/route.ts`) inoltra al redirect `GET /f/:slug`, che mostra lo stesso modulo del QR
 senza contare una scansione. L'invio parte dal browser verso `qr.denqr.com/<codice>/risposta`:
-per questo quella rotta risponde con CORS solo a `APP_URL`.
+il redirect ha già CORS aperto (`@fastify/cors`, `origin: true`), quindi non serve altro.
