@@ -263,6 +263,9 @@ model Subscription {
   giftedByName         String?
   /// Quando è partita l'email "il regalo finisce tra pochi giorni".
   giftReminderSentAt   DateTime?
+  /// Abbonamento a pagamento che sta per finire (annullato o con fine periodo): per quale
+  /// `currentPeriodEnd` è già partito l'avviso. Un rinnovo sposta la data e riarma l'avviso.
+  expiryReminderFor    DateTime?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
@@ -272,6 +275,7 @@ model Subscription {
   @@index([stripeCustomerId])
   @@index([freeExpiresAt])
   @@index([giftEndsAt])
+  @@index([currentPeriodEnd])
   @@map("subscriptions")
 }
 

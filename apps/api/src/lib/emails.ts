@@ -355,6 +355,31 @@ export const emails = {
     });
   },
 
+  /**
+   * Abbonamento a pagamento che finisce tra pochi giorni (annullato): parte una
+   * settimana prima della fine del periodo, una sola volta (`scadenzaPianoService`).
+   */
+  async planExpiring(to: string, input: { nome: string; piano: string; scadenza: Date; giorni: number }) {
+    const data = dataLunga(input.scadenza);
+    const quando = input.giorni <= 1 ? 'domani' : `tra ${input.giorni} giorni`;
+    const url = `${config.APP_URL}/dashboard/fatturazione`;
+    await send({
+      to,
+      subject: `Il tuo piano DenQr ${input.piano} sta per scadere`,
+      text: `Ciao ${input.nome}, il tuo piano ${input.piano} scade il ${data} (${quando}). Dopo quella data l'account torna al piano gratuito: i QR Code dinamici oltre la quota gratuita vengono sospesi, ma nessun dato viene cancellato. Per continuare senza interruzioni riattiva il piano: ${url}`,
+      html: layout({
+        title: 'Il tuo piano sta per scadere',
+        hero: 'hero-scadenza.png',
+        body: p(
+          `Ciao ${esc(input.nome)}, il tuo piano <b>${esc(input.piano)}</b> scade il <b>${data}</b> (${quando}).`,
+          `Dopo quella data l’account torna al piano gratuito: i QR Code dinamici oltre la quota gratuita vengono <b>sospesi</b>, e le funzioni del piano ${esc(input.piano)} si fermano. <b>Nessun dato viene cancellato</b>: riattivando il piano torna tutto subito attivo.`,
+          `Per continuare senza interruzioni basta riattivare l’abbonamento: ci vuole un minuto.`,
+        ),
+        cta: { label: 'Riattiva il piano', url },
+      }),
+    });
+  },
+
   /** Il regalo è finito: l'account è tornato al Free. */
   async giftEnded(to: string, input: { nome: string; piano: string }) {
     const url = `${config.APP_URL}/prezzi`;

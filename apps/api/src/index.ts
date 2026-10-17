@@ -12,6 +12,7 @@ import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitora
 import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
 import { gestisciRegali } from './services/regaloService.js';
 import { gestisciScadenzaFile } from './services/scadenzaFileService.js';
+import { avvisaPianiInScadenza } from './services/scadenzaPianoService.js';
 import { notificaRisposteModuli } from './services/notificaModuliService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
@@ -76,6 +77,9 @@ setTimeout(() => void gestisciRegali(app.log), 6 * 60 * 1000).unref();
 setTimeout(() => void gestisciScadenzaFile(app.log), 8 * 60 * 1000).unref();
 setInterval(() => void gestisciScadenzaFile(app.log), 60 * 60 * 1000).unref();
 setInterval(() => void gestisciRegali(app.log), 60 * 60 * 1000).unref();
+// Abbonamenti a pagamento che finiscono entro 7 giorni: un avviso per periodo. Ogni ora.
+setTimeout(() => void avvisaPianiInScadenza(app.log), 10 * 60 * 1000).unref();
+setInterval(() => void avvisaPianiInScadenza(app.log), 60 * 60 * 1000).unref();
 
 // DenQr Form: email a ogni risposta, ogni minuto.
 setInterval(() => void notificaRisposteModuli(app.log), 60 * 1000).unref();
