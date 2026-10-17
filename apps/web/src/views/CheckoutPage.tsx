@@ -25,26 +25,39 @@ import { cn } from '@/utils/cn';
 type Intervallo = 'month' | 'year';
 
 /** Gli input carta di Stripe vestiti come il resto del sito. */
+/* Aspetto del Payment Element (iframe di Stripe): colori e forme del sito,
+   non quelli di Stripe. I metodi di pagamento sono righe con pallino
+   (accordion), non schede strette: con carta, PayPal e Klarna il testo delle
+   schede si tagliava, e su telefono le righe sono più comode da toccare. */
 const APPEARANCE: Appearance = {
   theme: 'stripe',
   variables: {
-    colorPrimary: '#fdb312',
+    colorPrimary: '#163300',
     colorBackground: '#ffffff',
-    colorText: '#0c1b29',
-    colorTextSecondary: '#64748b',
-    colorTextPlaceholder: '#94a3b8',
-    colorDanger: '#fd292c',
-    borderRadius: '8px',
+    colorText: '#0e0f0c',
+    colorTextSecondary: '#5e615b',
+    colorTextPlaceholder: '#8a8d86',
+    colorDanger: '#d92d20',
+    borderRadius: '14px',
     fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    fontSizeBase: '14px',
-    spacingUnit: '4px',
+    fontSizeBase: '15px',
+    spacingUnit: '5px',
+    spacingGridRow: '18px',
   },
   rules: {
-    '.Input': { border: '1px solid #e5e7eb', boxShadow: 'none', padding: '11px 12px' },
-    '.Input:focus': { border: '1px solid #fdb312', boxShadow: '0 0 0 3px rgba(253,179,18,0.25)' },
-    '.Label': { fontWeight: '600', fontSize: '12.5px', color: '#0c1b29' },
-    '.Tab': { border: '1px solid #e5e7eb', boxShadow: 'none' },
-    '.Tab--selected': { borderColor: '#fdb312', boxShadow: '0 0 0 3px rgba(253,179,18,0.25)' },
+    '.Input': { border: '1.5px solid #d9dcd5', boxShadow: 'none', padding: '13px 14px' },
+    '.Input:hover': { borderColor: '#b9bdb4' },
+    '.Input:focus': { border: '1.5px solid #163300', boxShadow: '0 0 0 4px rgba(159,232,112,0.45)' },
+    '.Label': { fontWeight: '600', fontSize: '13.5px', color: '#0e0f0c', marginBottom: '8px' },
+    '.Error': { fontSize: '13px', fontWeight: '600' },
+    '.AccordionItem': { border: '1.5px solid #e3e5df', borderRadius: '18px', boxShadow: 'none', padding: '16px 18px', backgroundColor: '#ffffff' },
+    '.AccordionItem:hover': { borderColor: '#b9bdb4' },
+    '.AccordionItem--selected': { borderColor: '#163300', backgroundColor: '#f4fbee', boxShadow: '0 0 0 1px #163300' },
+    '.RadioIcon': { width: '22px' },
+    '.RadioIconOuter': { stroke: '#b9bdb4', strokeWidth: '1.5' },
+    '.RadioIconOuter--checked': { stroke: '#163300' },
+    '.RadioIconInner': { fill: '#163300' },
+    '.TermsText': { fontSize: '12.5px', color: '#5e615b' },
   },
 };
 
@@ -416,7 +429,7 @@ function FormPagamento({ plan, intent }: { plan: ApiPlan; intent: SubscriptionIn
       <div className={cn(!pronto && 'sr-only')}>
         <PaymentElement
           onReady={() => setPronto(true)}
-          options={{ layout: 'tabs', terms: { card: 'never' } }}
+          options={{ layout: { type: 'accordion', defaultCollapsed: false, radios: 'always', spacedAccordionItems: true }, terms: { card: 'never' } }}
         />
       </div>
 
