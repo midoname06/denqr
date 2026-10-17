@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, ChevronDown, ClipboardList, ExternalLink, FolderOpen, FolderPlus, Inbox, LayoutTemplate, Pencil, Plus, Search } from 'lucide-react';
@@ -494,6 +495,27 @@ export function ModuliModelliPage() {
   );
 }
 
+/**
+ * Intestazione compatta dell'editor del modulo: una riga sola, il titolo non va
+ * mai a capo né spinge i pulsanti fuori (un nome lungo si accorcia con "…").
+ * Il grande titolo delle altre pagine qui toglieva spazio all'editor.
+ */
+function BarraEditor({ titolo, dettaglio, actions }: { titolo: string; dettaglio?: string | null; actions: ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex min-w-0 flex-1 basis-64 items-baseline gap-2.5">
+        <h1 className="shrink-0 text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">{titolo}</h1>
+        {dettaglio && (
+          <span className="min-w-0 truncate text-body-lg font-semibold text-ink-muted" title={dettaglio}>
+            {dettaglio}
+          </span>
+        )}
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+    </div>
+  );
+}
+
 /** Nuovo DenQr Form: editor + anteprima, "Pubblica" crea il QR dinamico. Con `?modello=` parte da un modello pronto. */
 export function ModuloNuovoPage() {
   const [modello, setModello] = useState<ModelloModulo | null | undefined>(undefined);
@@ -502,9 +524,9 @@ export function ModuloNuovoPage() {
   }, []);
   return (
     <>
-      <PageHeader
-        title={modello ? `Nuovo modulo · ${modello.nome}` : 'Nuovo modulo'}
-        description="Scrivi le domande, scegli i colori e pubblica: chi inquadra il QR compila il modulo dal telefono."
+      <BarraEditor
+        titolo="Nuovo modulo"
+        dettaglio={modello?.nome}
         actions={
           <>
             <ButtonLink to="/dashboard/moduli/modelli" variant="outline" size="sm" iconLeft={<LayoutTemplate size={14} />}>
@@ -560,9 +582,9 @@ export function ModuloModificaPage({ id }: { id: string }) {
 
   return (
     <>
-      <PageHeader
-        title={titolo ? `DenQr Form · ${titolo}` : 'Modulo'}
-        description="Le risposte arrivano qui. Puoi cambiare domande e colori: il QR stampato resta lo stesso."
+      <BarraEditor
+        titolo="Modulo"
+        dettaglio={titolo}
         actions={
           <>
             {qr?.shortUrl && (
