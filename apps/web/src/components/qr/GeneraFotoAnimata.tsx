@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronRight, Pause, Play, Sparkles, Wifi } from 'lucide-react';
+import { ArrowDown, ArrowRight, Check, ChevronRight, Pause, Play, Sparkles, Wifi } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
 
@@ -51,6 +51,17 @@ const PASSI = [
     chipTesto: '#0E0F0C',
   },
 ] as const;
+
+/** Scende dolce all'elenco dei tipi e porta il cursore nella ricerca (senza far scattare la pagina). */
+function vaiAiTipi(e: React.MouseEvent<HTMLAnchorElement>) {
+  const meta = document.getElementById('tipi');
+  if (!meta) return;
+  e.preventDefault();
+  const fermo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  meta.scrollIntoView({ behavior: fermo ? 'auto' : 'smooth', block: 'start' });
+  history.replaceState(null, '', '#tipi');
+  window.setTimeout(() => meta.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true }), fermo ? 0 : 700);
+}
 
 export function GeneraFotoAnimata() {
   const video = useRef<HTMLVideoElement>(null);
@@ -147,10 +158,21 @@ export function GeneraFotoAnimata() {
       <ol aria-label="I tre passi" className="relative mt-12 grid gap-4 lg:mt-16 lg:grid-cols-3 lg:gap-5">
         {PASSI.map((p, i) => (
           <li key={p.titolo} className="relative">
-            <article
-              className="group relative flex h-full flex-col overflow-hidden rounded-panel p-6 pb-0 sm:p-7 sm:pb-0"
+            {/* Un clic su una card porta giù, all'elenco dei tipi da scegliere. */}
+            <a
+              href="#tipi"
+              onClick={vaiAiTipi}
+              className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-panel p-6 pb-0 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_26px_50px_-28px_rgba(14,15,12,0.55)] focus-visible:ring-4 focus-visible:ring-ink/40 focus-visible:outline-none sm:p-7 sm:pb-0"
               style={{ backgroundColor: p.fondo, color: p.testoColore }}
+              aria-label={`${p.titolo}: scegli il tipo di QR qui sotto`}
             >
+              <span
+                className="absolute top-5 right-5 flex size-11 items-center justify-center rounded-pill opacity-80 transition-[transform,opacity] duration-300 group-hover:translate-y-0.5 group-hover:opacity-100 sm:top-6 sm:right-6"
+                style={{ backgroundColor: p.chip, color: p.chipTesto }}
+                aria-hidden
+              >
+                <ArrowDown size={20} strokeWidth={2.6} />
+              </span>
               <span className="flex size-12 items-center justify-center rounded-pill text-[20px] font-extrabold" style={{ backgroundColor: p.chip, color: p.chipTesto }}>
                 {p.n}
               </span>
@@ -168,7 +190,7 @@ export function GeneraFotoAnimata() {
                   className="pointer-events-none -mr-2 -mb-1 w-[190px] rotate-[7deg] drop-shadow-[0_22px_26px_rgba(0,0,0,0.28)] transition-transform duration-500 ease-out group-hover:-translate-y-2 group-hover:rotate-[1deg] sm:w-[210px]"
                 />
               </div>
-            </article>
+            </a>
             {i < PASSI.length - 1 && (
               <span className="pointer-events-none absolute top-1/2 -right-[22px] z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-pill bg-white text-ink shadow-[0_10px_26px_-10px_rgba(14,15,12,0.55)] ring-1 ring-line lg:flex" aria-hidden>
                 <ChevronRight size={20} strokeWidth={2.6} />
