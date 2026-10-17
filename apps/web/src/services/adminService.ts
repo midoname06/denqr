@@ -517,6 +517,7 @@ export interface PlanFeatures {
   denqr_page: boolean;
   denqr_form: boolean;
   denqr_form_limit: number | null;
+  denqr_page_limit: number | null;
   team_seats: number | null;
   storage_bytes: number;
   file_upload_max_bytes: number;

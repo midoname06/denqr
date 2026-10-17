@@ -32,6 +32,7 @@ export interface PlanFeatures {
   denqr_form: boolean;
   /** DenQr Form pubblicabili (non archiviati); `null` = illimitati. */
   denqr_form_limit: number | null;
+  denqr_page_limit: number | null;
   team_seats: number | null;
   storage_bytes: number;
   file_upload_max_bytes: number;
@@ -93,6 +94,7 @@ export const PLANS: PlanSeed[] = [
       denqr_page: false,
       denqr_form: false,
       denqr_form_limit: 0,
+      denqr_page_limit: 0,
       team_seats: 1,
       storage_bytes: 500 * MB,
       file_upload_max_bytes: 5 * MB,
@@ -136,6 +138,7 @@ export const PLANS: PlanSeed[] = [
       denqr_page: true,
       denqr_form: true,
       denqr_form_limit: 1,
+      denqr_page_limit: 5,
       team_seats: 1,
       storage_bytes: 2 * GB,
       file_upload_max_bytes: 15 * MB,
@@ -179,6 +182,7 @@ export const PLANS: PlanSeed[] = [
       denqr_page: true,
       denqr_form: true,
       denqr_form_limit: 5,
+      denqr_page_limit: 10,
       team_seats: 3,
       storage_bytes: 10 * GB,
       file_upload_max_bytes: 60 * MB,
@@ -222,6 +226,7 @@ export const PLANS: PlanSeed[] = [
       denqr_page: true,
       denqr_form: true,
       denqr_form_limit: null,
+      denqr_page_limit: null,
       team_seats: 10,
       storage_bytes: 50 * GB,
       file_upload_max_bytes: 60 * MB,
@@ -265,6 +270,7 @@ export const PLANS: PlanSeed[] = [
       denqr_page: true,
       denqr_form: true,
       denqr_form_limit: null,
+      denqr_page_limit: null,
       team_seats: null,
       storage_bytes: 500 * GB,
       file_upload_max_bytes: 60 * MB,

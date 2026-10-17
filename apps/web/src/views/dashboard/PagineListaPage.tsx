@@ -14,6 +14,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { useSession } from '@/hooks/useSession';
 import { listQrCodes } from '@/services/qrCodesService';
 import { friendlyError } from '@/lib/api';
+import { cn } from '@/utils/cn';
 import { buildQrPreview } from '@/lib/qrPreview';
 import type { QrCodeRecord } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
@@ -24,6 +25,8 @@ export function PagineListaPage() {
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const pianoConPagina = (me?.entitlements?.features as { denqr_page?: boolean } | undefined)?.denqr_page === true;
+  const quota = me?.entitlements?.quotas?.denqr_page;
+  const nomePiano = me?.entitlements?.planName ?? '';
 
   useEffect(() => {
     listQrCodes({ typeId: 'denqrpage', status: 'all' })
@@ -46,9 +49,29 @@ export function PagineListaPage() {
       {error && <Alert tone="error" className="mb-4">{error}</Alert>}
       {me && !pianoConPagina && (
         <Alert tone="info" className="mb-4">
-          Puoi creare e provare la tua pagina; per pubblicarla serve il piano Starter o Pro.{' '}
+          Puoi creare e provare la tua pagina; per pubblicarla serve il piano Starter (5 pagine) o Pro (10 pagine).{' '}
           <Link href="/prezzi" className="font-semibold underline">Vedi i piani</Link>
         </Alert>
+      )}
+
+      {me && pianoConPagina && quota && quota.limit !== null && (
+        <div className={cn('mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border p-4', quota.exceeded ? 'border-ink-deep bg-yellow-100' : 'border-line bg-surface')}>
+          <div className="min-w-0 flex-1">
+            <p className="text-body font-semibold text-ink">
+              Pagine pubblicate: {quota.used} di {quota.limit}
+              <span className="font-normal text-ink-muted"> · piano {nomePiano}</span>
+            </p>
+            <div className="mt-2 h-2 max-w-xs overflow-hidden rounded-pill bg-canvas-soft" aria-hidden>
+              <div className="h-full rounded-pill bg-yellow-500" style={{ width: `${Math.min(100, (quota.used / Math.max(1, quota.limit)) * 100)}%` }} />
+            </div>
+            {quota.exceeded && (
+              <p className="mt-2 text-body text-ink-muted">
+                Per crearne un'altra archivia una pagina che non ti serve{quota.limit < 10 ? ' oppure passa a Pro, che ne include 10' : ''}.
+              </p>
+            )}
+          </div>
+          {quota.exceeded && quota.limit < 10 && <ButtonLink to="/prezzi" variant="primary" size="sm">Passa a Pro</ButtonLink>}
+        </div>
       )}
 
       {!rows ? (

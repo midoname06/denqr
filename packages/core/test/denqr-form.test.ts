@@ -109,6 +109,34 @@ describe('limite di moduli per piano', () => {
   });
 });
 
+describe('limite di pagine DenQr Page per piano', () => {
+  const base = {
+    dynamic_qr_limit: 12, static_qr_limit: null, scans_per_dynamic_qr: null, analytics_retention_days: 90, download_formats: ['png'],
+    folders: true, templates: true, bulk: true, api: true, password_protection: false, expiration: true, smart_url: false, utm: true,
+    geofencing: false, white_label: false, custom_domain: false, integrations: false, scan_alerts: false, sso_ready: false,
+    team_seats: 1, storage_bytes: 1, file_upload_max_bytes: 1, bulk_batch_limit: 1, api_rate_limit_per_min: 1, webhooks: false,
+  };
+  const piano = (limite: number | null, usate: number) =>
+    Entitlements.from({
+      planCode: 'x',
+      planName: 'Starter',
+      features: parsePlanFeatures({ ...base, denqr_page: true, denqr_page_limit: limite }),
+      usage: { denqr_page_limit: usate },
+    } as never);
+  it('Starter: cinque pagine, la sesta no', () => {
+    expect(() => piano(5, 4).assertQuota('denqr_page_limit')).not.toThrow();
+    expect(() => piano(5, 5).assertQuota('denqr_page_limit')).toThrow(/limite di 5 pagine DenQr Page/);
+  });
+  it('Pro: dieci pagine, l’undicesima no', () => {
+    expect(() => piano(10, 9).assertQuota('denqr_page_limit')).not.toThrow();
+    expect(() => piano(10, 10).assertQuota('denqr_page_limit')).toThrow();
+  });
+  it('null = illimitate; senza la chiave il limite è 0', () => {
+    expect(() => piano(null, 999).assertQuota('denqr_page_limit')).not.toThrow();
+    expect(parsePlanFeatures(base).denqr_page_limit).toBe(0);
+  });
+});
+
 describe('quiz con punteggio', () => {
   const quiz: DenqrFormData = {
     title: 'Test',

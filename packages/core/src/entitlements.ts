@@ -39,6 +39,8 @@ export const planFeaturesSchema = z.object({
   denqr_form: z.boolean().default(false),
   /** Quanti DenQr Form (non archiviati) si possono avere; `null` = illimitati. Senza la chiave: 0, per prudenza. */
   denqr_form_limit: z.number().int().nullable().default(0),
+  /** Quante DenQr Page non archiviate si possono avere (null = illimitate). */
+  denqr_page_limit: z.number().int().nullable().default(0),
   team_seats: z.number().int().nullable(),
   storage_bytes: z.number().int(),
   file_upload_max_bytes: z.number().int(),
@@ -68,6 +70,7 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   folders: 'le cartelle',
   folder_limit: 'cartelle',
   denqr_form_limit: 'moduli DenQr Form',
+  denqr_page_limit: 'pagine DenQr Page',
   templates: 'i template',
   bulk: 'la generazione massiva',
   api: "l'API",
@@ -191,6 +194,7 @@ export class Entitlements {
       quotas: {
         dynamic_qr: this.quota('dynamic_qr_limit'),
         denqr_form: this.quota('denqr_form_limit'),
+        denqr_page: this.quota('denqr_page_limit'),
         storage: this.quota('storage_bytes'),
         team: this.quota('team_seats'),
         api: this.quota('api_requests_per_month'),

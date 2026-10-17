@@ -112,6 +112,8 @@ export function PageBuilder({
   const builder = useQrBuilder(type);
   const { me } = useSession({ redirect: false });
   const pianoConPagina = (me?.entitlements?.features as { denqr_page?: boolean } | undefined)?.denqr_page === true;
+  const quotaPagine = me?.entitlements?.quotas?.denqr_page;
+  const nomePiano = me?.entitlements?.planName ?? 'attuale';
   const modifica = Boolean(qrId);
 
   const [sezione, setSezione] = useState<SezioneId>(modifica ? 'profilo' : 'modello');
@@ -295,6 +297,16 @@ export function PageBuilder({
       setBloccata({
         titolo: 'DenQr Page',
         testo: 'La DenQr Page è inclusa nei piani Starter e Pro. Puoi prepararla e vederla in anteprima; per pubblicarla e collegarla al QR passa a un piano.',
+        motivo: 'piano',
+      });
+      return;
+    }
+    /* Limite di pagine del piano (Starter 5, Pro 10): vale solo per una pagina nuova, una già pubblicata si salva sempre. */
+    if (!idQr && quotaPagine?.exceeded && quotaPagine.limit !== null) {
+      const n = quotaPagine.limit;
+      setBloccata({
+        titolo: 'Hai raggiunto il limite di pagine',
+        testo: `Il piano ${nomePiano} include ${n} DenQr Page e le stai già usando tutte. Puoi archiviare una pagina che non ti serve${n < 10 ? ' oppure passare a Pro, che ne include 10' : ''}.`,
         motivo: 'piano',
       });
       return;

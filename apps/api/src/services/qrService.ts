@@ -98,7 +98,10 @@ export async function createQr(context: RequestContext, input: CreateQrInput) {
   }
   // Il menu digitale è una funzione dei piani a pagamento.
   if (plugin.id === 'menu') context.entitlements.assertFeature('menu');
-  if (plugin.id === 'denqrpage') context.entitlements.assertFeature('denqr_page');
+  if (plugin.id === 'denqrpage') {
+    context.entitlements.assertFeature('denqr_page');
+    context.entitlements.assertQuota('denqr_page_limit');
+  }
   if (plugin.id === 'denqrform') {
     context.entitlements.assertFeature('denqr_form');
     context.entitlements.assertQuota('denqr_form_limit');
@@ -354,6 +357,10 @@ export async function restoreQr(context: RequestContext, qrId: string) {
     context.entitlements.assertFeature('denqr_form');
     context.entitlements.assertQuota('denqr_form_limit');
   }
+  if (qr.type === 'denqrpage') {
+    context.entitlements.assertFeature('denqr_page');
+    context.entitlements.assertQuota('denqr_page_limit');
+  }
 
   await prisma.qrCode.update({
     where: { id: qr.id },
@@ -402,6 +409,7 @@ export async function duplicateQr(context: RequestContext, qrId: string) {
     context.entitlements.assertQuota('dynamic_qr_limit');
   }
   if (source.type === 'denqrform') context.entitlements.assertQuota('denqr_form_limit');
+  if (source.type === 'denqrpage') context.entitlements.assertQuota('denqr_page_limit');
 
   const copy = await prisma.qrCode.create({
     data: {

@@ -17,6 +17,7 @@ export const PUNTI: Record<string, string[]> = {
   starter: [
     'Tutto del piano Free, e in più:',
     '12 QR dinamici, scansioni illimitate',
+    '5 pagine DenQr Page',
     '1 modulo DenQr Form con QR e risposte',
     'Scadenza programmata sui codici',
     'Bulk QR: fino a 100 codici alla volta',
@@ -28,6 +29,7 @@ export const PUNTI: Record<string, string[]> = {
   pro: [
     'Tutto del piano Starter, e in più:',
     '100 QR dinamici',
+    '10 pagine DenQr Page',
     '5 moduli DenQr Form',
     'File fino a 60 MB · protezione con password',
     'Regole per paese e città (Smart URL)',

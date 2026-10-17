@@ -49,7 +49,7 @@ export function hasRole(role: OrgRole, minimum: OrgRole): boolean {
 
 /** Carica piano e consumi correnti dell'organizzazione. */
 export async function loadEntitlements(orgId: string): Promise<Entitlements> {
-  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount] = await Promise.all([
+  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount, pagineCount] = await Promise.all([
     prisma.subscription.findUnique({ where: { orgId }, include: { plan: true } }),
     prisma.usageCounter.findMany({ where: { orgId } }),
     prisma.qrCode.count({
@@ -60,6 +60,8 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
     prisma.folder.count({ where: { orgId } }),
     // I moduli archiviati non contano: archiviare libera un posto.
     prisma.qrCode.count({ where: { orgId, type: 'denqrform', status: { not: 'archived' } } }),
+    // Idem per le DenQr Page.
+    prisma.qrCode.count({ where: { orgId, type: 'denqrpage', status: { not: 'archived' } } }),
   ]);
 
   const plan =
@@ -90,6 +92,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       dynamic_qr_limit: dynamicCount,
       folder_limit: folderCount,
       denqr_form_limit: moduliCount,
+      denqr_page_limit: pagineCount,
       team_seats: memberCount,
       storage_bytes: storage._sum.size ?? 0,
       ...Object.fromEntries(
