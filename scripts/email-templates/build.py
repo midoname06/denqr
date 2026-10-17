@@ -110,6 +110,27 @@ TEMPLATES = [
         "cta": ("Torna alla dashboard", "https://denqr.com/dashboard"),
     },
     {
+        # Parte 7 giorni dopo il PRIMO QR statico, una volta sola, e solo se
+        # nel frattempo non ha creato un QR dinamico (automazione Resend:
+        # trigger `qr.primo_statico` → attesa di `qr.dinamico_creato` 7 giorni).
+        "slug": "qr-dinamico",
+        "preheader": "Cambi la destinazione anche dopo la stampa e vedi le statistiche.",
+        "hero": "hero-qr-dinamico.png",
+        "hero_alt": "Un QR Code su una base verde con due frecce che si rincorrono",
+        "title": "Lo sapevi che puoi creare anche QR Code dinamici?",
+        "intro": [
+            "Una settimana fa hai creato il tuo primo QR Code statico, {{{NOME}}}. Funziona benissimo, ma c'è una cosa che non può fare: cambiare. Quello che c'è dentro resta uguale per sempre.",
+            "Il QR dinamico invece è un QR che puoi guidare anche dopo averlo stampato:",
+        ],
+        "items": [
+            ("Cambi la destinazione quando vuoi", "il codice stampato resta lo stesso, tu aggiorni link o contenuto senza ristampare."),
+            ("Vedi le scansioni", "quante volte viene letto, da dove, con quale telefono e a che ora."),
+            ("Fa molto di più di un link", "pagine con i tuoi contatti, menu, moduli da compilare, WhatsApp e altro."),
+        ],
+        "outro": "Provarlo non costa niente: il piano gratuito include già 3 QR dinamici.",
+        "cta": ("Crea un QR dinamico", "https://denqr.com/genera"),
+    },
+    {
         # Transazionale: parte dall'API (`emails.planGifted` in apps/api) con
         # `template: { id: 'piano-regalato', variables }`, non da
         # un'automazione. Per questo il footer non ha "annulla l'iscrizione".

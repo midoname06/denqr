@@ -205,6 +205,19 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
       },
     });
 
+    // Per la mail "Lo sapevi che puoi creare anche QR dinamici?": il PRIMO QR
+    // statico avvia l'attesa di 7 giorni (automazione Resend), un QR dinamico
+    // creato nel frattempo la annulla. Si manda un solo `primo_statico` per
+    // organizzazione, così l'email non può partire due volte.
+    if (input.mode === 'dynamic') {
+      inviaEventoSenzaBloccare({ evento: 'qr.dinamico_creato', email: context.email, payload: { tipo: qr.type } });
+    } else {
+      const statici = await context.db.qrCode.count({ where: { mode: 'static' } });
+      if (statici === 1) {
+        inviaEventoSenzaBloccare({ evento: 'qr.primo_statico', email: context.email, payload: { tipo: qr.type } });
+      }
+    }
+
     return reply.status(201).send({ qr: serializeQr(qr), warnings });
   });
 
