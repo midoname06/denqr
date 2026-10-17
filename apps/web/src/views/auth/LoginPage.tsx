@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/RadioCard';
 import { Alert } from '@/components/ui/Alert';
 import { Logo } from '@/components/site/Logo';
@@ -232,17 +232,14 @@ export function LoginPage() {
 
       <GoogleButton next={dopoLogin} />
 
-      {/* Sotto `lg` il link "Registrati" in alto è nascosto: sta qui. */}
-      <p className="mt-6 text-center text-body text-ink-muted lg:hidden">
-        Non hai ancora un account?{' '}
-        <Link
-          href={conRitorno('/registrati', dopoLogin)}
-          className="inline-flex items-center gap-1 font-bold text-yellow-600 underline-offset-2 hover:underline"
-        >
-          Registrati
-          <ArrowRight size={14} strokeWidth={2.5} aria-hidden />
-        </Link>
-      </p>
+      {/* Iscrizione ben visibile sotto il modulo, su ogni larghezza. */}
+      <div className="mt-6 rounded-[20px] bg-canvas-soft p-4 text-center">
+        <p className="text-body font-semibold text-ink">Non hai ancora un account?</p>
+        <p className="mt-0.5 text-label text-ink-muted">Iscriviti gratis: ci metti un minuto.</p>
+        <ButtonLink to={conRitorno('/registrati', dopoLogin)} variant="outline" size="md" fullWidth className="mt-3" iconRight={<ArrowRight size={16} strokeWidth={2.5} aria-hidden />}>
+          Iscriviti
+        </ButtonLink>
+      </div>
       </>
       )}
     </Card>
