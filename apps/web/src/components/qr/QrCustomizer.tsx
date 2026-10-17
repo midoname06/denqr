@@ -40,7 +40,7 @@ type PanelId = 'colors' | 'logo' | 'pattern' | 'eyes' | 'frame' | 'templates';
  * Legge il file del logo e lo riduce a 320 px su canvas: un data-URI piccolo
  * che sta comodo nel design salvato e nell'SVG esportato.
  */
-function logoInDataUri(file: File): Promise<string> {
+export function logoInDataUri(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

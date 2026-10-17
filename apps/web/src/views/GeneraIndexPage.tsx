@@ -1,13 +1,12 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowRight, BarChart3, Grid2x2, Palette, RefreshCw, Search, Sparkles } from 'lucide-react';
-import { PageHero } from '@/components/site/PageHero';
+import { ArrowRight, BarChart3, Palette, RefreshCw, Search } from 'lucide-react';
+import { GeneraStudio } from '@/components/qr/GeneraStudio';
 import { CtaBand, Section, TypeCardGrid } from '@/components/site/Sections';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
-import { Stepper } from '@/components/ui/Stepper';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
@@ -58,35 +57,7 @@ export function GeneraIndexPage() {
 
   return (
     <>
-      <PageHero
-        breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Genera QR Code' }]}
-        badge="Genera QR Code"
-        title="Genera"
-        titleAccent="il tuo QR Code"
-        lead="Scegli il tipo di contenuto, personalizza il tuo QR Code e rendilo unico. Dinamico, tracciabile e sempre aggiornabile."
-        ctaPrimary={{ label: 'Inizia ora', to: '#tipi' }}
-        photoSrc="/page-hero/foto-generaindice.jpg"
-        photoW={960}
-        photoH={1200}
-        photoAlt="Un ragazzo sorridente indica lo schermo del suo smartphone"
-        cards={[
-          { icon: Grid2x2, label: 'Oltre 20 soluzioni', position: 'top-[6%] -left-4 lg:-left-10' },
-          { icon: Sparkles, label: 'Un tipo per ogni idea', position: 'bottom-[10%] -right-2 lg:-right-8' },
-        ]}
-      />
-
-      <div className="container-site relative z-10 -mt-8">
-        <Card padding="md">
-          <Stepper
-            current={0}
-            steps={[
-              { label: 'Scegli il tipo di QR', description: 'Seleziona cosa vuoi condividere' },
-              { label: 'Crea il contenuto', description: 'Inserisci e personalizza i dettagli' },
-              { label: 'Personalizza e scarica', description: 'Design, test e download' },
-            ]}
-          />
-        </Card>
-      </div>
+      <GeneraStudio immagine="/genera/studio.webp" />
 
       <Section>
         <div

@@ -22,6 +22,8 @@ export type BuilderStatus = 'idle' | 'loading' | 'success' | 'error';
    riparte vuoto e la bozza vecchia si cancella: l'utente lo ha chiesto. */
 const CHIAVE_BOZZA = 'denqr.bozza.';
 const CHIAVE_AUTH = 'denqr.passato-da-auth';
+/** Colori e logo scelti nella pagina "Genera" (GeneraStudio): si applicano una volta sola al builder. */
+export const CHIAVE_DESIGN_INIZIALE = 'denqr.design-iniziale';
 /** Oltre questo tempo il passaggio dal login non conta più. */
 const VALIDITA_AUTH_MS = 60 * 60 * 1000;
 
@@ -91,6 +93,13 @@ export function useQrBuilder(type: QrTypeDefinition) {
   useEffect(() => {
     if (bozzaLetta.current) return;
     bozzaLetta.current = true;
+    try {
+      const raw = window.sessionStorage.getItem(CHIAVE_DESIGN_INIZIALE);
+      window.sessionStorage.removeItem(CHIAVE_DESIGN_INIZIALE);
+      if (raw) setDesign({ ...DEFAULT_DESIGN, ...(JSON.parse(raw) as Partial<QrDesign>) });
+    } catch {
+      /* storage non disponibile o valore rovinato: si parte dal design di default */
+    }
     if (!tornaDaAuth()) {
       scriviBozza(type.id, null);
       return;

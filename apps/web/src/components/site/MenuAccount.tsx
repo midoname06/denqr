@@ -131,7 +131,7 @@ export function MenuAccount({ me, onEsci }: { me: MeResponse; onEsci: () => void
         <span className="flex size-9 items-center justify-center rounded-pill bg-ink text-label font-bold text-yellow-500">
           {iniziali(nome)}
         </span>
-        <span className="max-w-[120px] truncate text-body font-semibold text-ink">{primoNome}</span>
+        <span className="hidden max-w-[120px] truncate text-[15px] font-semibold text-ink xl:inline">{primoNome}</span>
         <ChevronDown size={16} className={cn('text-ink transition-transform duration-200', aperto && 'rotate-180')} aria-hidden />
       </button>
 
