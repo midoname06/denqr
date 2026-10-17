@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  ArrowLeft,
   Bell,
   ClipboardList,
   CreditCard,
@@ -137,6 +138,34 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
     .slice(0, 2)
     .join('')
     .toUpperCase();
+
+  /* Editor del modulo (nuovo o esistente): pagina dedicata a tutta larghezza,
+     senza il menu della dashboard, come l'editor di QR Tiger. Elenco e
+     modelli restano nella dashboard. */
+  if (/^\/dashboard\/moduli\/(?!modelli\/?$)[^/]+\/?$/.test(pathname)) {
+    return (
+      <div className="min-h-screen bg-canvas">
+        <header className="sticky top-0 z-70 border-b border-line bg-surface">
+          <div className="mx-auto flex h-16 max-w-[1800px] items-center gap-4 px-4 md:px-8">
+            <Logo size="sm" tone="light" />
+            <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
+            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
+              I miei moduli
+            </ButtonLink>
+            <div className="ml-auto flex items-center gap-2.5">
+              <span className="hidden text-right sm:block">
+                <span className="block text-label leading-tight font-bold text-ink">{me.user.name}</span>
+                <span className="block text-label text-ink-muted">{me.organization.name}</span>
+              </span>
+              <span className="flex size-9 items-center justify-center rounded-pill bg-navy-900 text-label font-bold text-white">{initials || '?'}</span>
+              <Badge tone="yellow" className="hidden md:inline-flex">{me.entitlements.planName}</Badge>
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-[1800px] px-4 py-6 md:px-8 md:py-8">{children}</main>
+      </div>
+    );
+  }
 
   return (
     <div className="spazio-barra-app min-h-screen bg-canvas lg:flex lg:pb-0">
