@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { QrPreview } from './QrPreview';
+import { CampoTelefono } from './CampoTelefono';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
 import { QrCustomizer } from './QrCustomizer';
 import type { DownloadFormat } from '@/services/qrService';
@@ -329,9 +330,9 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 </Sezione>
 
                 <Sezione titolo="Contatti">
-                  <Campo nome="Telefono (cellulare)" type="tel" {...campo('mobile')} />
-                  <Campo nome="Telefono (lavoro)" type="tel" {...campo('phone')} />
-                  <Campo nome="Fax" type="tel" largo {...campo('fax')} />
+                  <CampoTel etichetta="Cellulare" placeholder="333 123 4567" largo valore={dato('mobile')} onChange={(v) => builder.setField('mobile', v)} />
+                  <CampoTel etichetta="Telefono lavoro" placeholder="02 1234 5678" largo valore={dato('phone')} onChange={(v) => builder.setField('phone', v)} />
+                  <CampoTel etichetta="Fax" placeholder="02 1234 5679" largo valore={dato('fax')} onChange={(v) => builder.setField('fax', v)} />
                   <Campo nome="Email (nome@esempio.it)" type="email" largo controllo="email" errore={builder.status === 'error' ? builder.erroriFormato.email : undefined} {...campo('email')} />
                 </Sezione>
 
@@ -703,6 +704,15 @@ function Campo({
       onBlur={() => setToccato(true)}
       {...rest}
     />
+  );
+}
+
+/** Numero con bandiera e prefisso (stesso campo di WhatsApp e SMS). */
+function CampoTel({ etichetta, placeholder, valore, onChange, largo }: { etichetta: string; placeholder: string; valore: string; onChange: (v: string) => void; largo?: boolean }) {
+  return (
+    <div className={largo ? 'col-span-2' : undefined}>
+      <CampoTelefono label={etichetta} value={valore} onChange={onChange} placeholder={placeholder} />
+    </div>
   );
 }
 
