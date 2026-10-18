@@ -283,6 +283,24 @@ export function MenuBuilder({
   };
   const stile = (dati.style || '') as MenuStyle | '';
 
+  /* Menu nuovo: si parte dal modello Premium già compilato, così il telefono
+     mostra subito un menu vero. Non in modifica, né se c'è già qualcosa (bozza
+     ripresa dopo il login): il controllo aspetta un giro per leggere i dati aggiornati. */
+  const datiRef = useRef(builder.data);
+  datiRef.current = builder.data;
+  const premiumSeminato = useRef(false);
+  useEffect(() => {
+    if (modifica || premiumSeminato.current) return;
+    premiumSeminato.current = true;
+    const t = window.setTimeout(() => {
+      const d = datiRef.current;
+      const vuoto = !(d.sections as unknown[] | undefined)?.length && !d.style && (!d.venue || d.venue === '');
+      if (vuoto) applicaPro('premium');
+    }, 0);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al primo montaggio
+  }, []);
+
   /* ---------------------------------------------------- genera/salva -- */
   const generaEAvanza = async () => {
     if (!pianoConMenu) {

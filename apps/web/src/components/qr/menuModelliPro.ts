@@ -32,6 +32,21 @@ const CONTATTI = { phone: '+39 02 1234 5678', maps: 'https://maps.google.com' };
 
 export const MENU_MODELLI_PRO: MenuModelloPro[] = [
   {
+    id: 'premium',
+    nome: 'Premium',
+    dati: {
+      style: 'premium', venue: 'Lumière', description: 'Fine dining',
+      heroTitle: 'Menù', heroSubtitle: 'Un’esperienza sensoriale', banner: foto('premium', 'hero'),
+      ...CONTATTI,
+      sections: sezioni('premium', [
+        ['Antipasti', [['Scampi marinati', '16', 'Agrumi, caviale e crema di piselli'], ['Capesante scottate', '18', 'Purea di piselli e menta']]],
+        ['Primi', [['Raviolo di astice', '22', 'Raviolo ripieno, bisque ed erbe aromatiche'], ['Risotto allo zafferano', '20', 'Mantecato al burro, foglia d’oro']]],
+        ['Secondi', [['Filetto di branzino', '20', 'Su crema di topinambur e verdure croccanti'], ['Piccione arrosto', '28', 'Jus ai frutti di bosco']]],
+        ['Dessert', [['Sfera al cioccolato', '9', 'Cuore morbido e gelato alla vaniglia'], ['Millefoglie', '9', 'Crema alla vaniglia e foglia d’oro']]],
+      ]),
+    },
+  },
+  {
     id: 'classico',
     nome: 'Classico elegante',
     dati: {
@@ -88,21 +103,6 @@ export const MENU_MODELLI_PRO: MenuModelloPro[] = [
         ['Primi', [['Pappardelle al cinghiale', '14', 'Pasta fresca con ragù di cinghiale'], ['Ribollita', '10', 'Pane, cavolo nero e fagioli', ['veg']]]],
         ['Secondi', [['Bistecca alla fiorentina', '24', 'Carne selezionata alla griglia'], ['Salsiccia e fagioli', '13', 'Fagioli all’uccelletto']]],
         ['Dessert', [['Cantucci e vin santo', '6', 'Dolci tipici toscani'], ['Torta della nonna', '6', 'Crema e pinoli']]],
-      ]),
-    },
-  },
-  {
-    id: 'premium',
-    nome: 'Premium',
-    dati: {
-      style: 'premium', venue: 'Lumière', description: 'Fine dining',
-      heroTitle: 'Menù', heroSubtitle: 'Un’esperienza sensoriale', banner: foto('premium', 'hero'),
-      ...CONTATTI,
-      sections: sezioni('premium', [
-        ['Antipasti', [['Scampi marinati', '16', 'Agrumi, caviale e crema di piselli'], ['Capesante scottate', '18', 'Purea di piselli e menta']]],
-        ['Primi', [['Raviolo di astice', '22', 'Raviolo ripieno, bisque ed erbe aromatiche'], ['Risotto allo zafferano', '20', 'Mantecato al burro, foglia d’oro']]],
-        ['Secondi', [['Filetto di branzino', '20', 'Su crema di topinambur e verdure croccanti'], ['Piccione arrosto', '28', 'Jus ai frutti di bosco']]],
-        ['Dessert', [['Sfera al cioccolato', '9', 'Cuore morbido e gelato alla vaniglia'], ['Millefoglie', '9', 'Crema alla vaniglia e foglia d’oro']]],
       ]),
     },
   },

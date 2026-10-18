@@ -226,7 +226,7 @@ export type MenuLayout = (typeof MENU_LAYOUTS)[number];
 
 export const MENU_FONTS = ['classico', 'pulito', 'morbido', 'moderno', 'amichevole'] as const;
 /** Stili "pro" del menu (copertina con foto, tab a pillola, barra in basso). Vuoto = layout classici. */
-export const MENU_STYLES = ['classico', 'scuro', 'minimal', 'rustico', 'premium'] as const;
+export const MENU_STYLES = ['premium', 'classico', 'scuro', 'minimal', 'rustico'] as const;
 export type MenuStyle = (typeof MENU_STYLES)[number];
 export const MENU_SHAPES = ['cerchio', 'arrotondato', 'quadrato'] as const;
 /** Etichette dei piatti: chiavi corte, testo deciso dal renderer. */
