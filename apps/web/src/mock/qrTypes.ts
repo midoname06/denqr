@@ -210,12 +210,6 @@ export const QR_TYPES: QrTypeDefinition[] = [
         kind: 'password',
         placeholder: 'Inserisci la password',
       },
-      {
-        name: 'hidden',
-        label: 'Rete nascosta',
-        kind: 'toggle',
-        hint: 'La rete non trasmette il suo nome (SSID).',
-      },
     ],
   },
   {
