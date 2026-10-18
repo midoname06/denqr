@@ -42,7 +42,7 @@ export function HeroChiSiamoA() {
   return (
     <section className="relative overflow-hidden bg-ink-deep text-white">
       <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-yellow-500/10 blur-3xl" />
-      <div className="container-site relative grid items-center gap-12 py-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-20">
+      <div className="container-site relative grid items-center gap-12 py-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-12">
         <Reveal>
           <Briciole chiaro />
           <h1 className="mt-6 text-display-hero">
@@ -68,7 +68,7 @@ export function HeroChiSiamoA() {
         </Reveal>
 
         {/* Mosaico: la coppia alta a sinistra, il gruppo e il dettaglio a destra. */}
-        <Reveal delay={120} className="grid h-[440px] grid-cols-[0.9fr_1.1fr] grid-rows-2 gap-3 sm:h-[540px] sm:gap-4">
+        <Reveal delay={120} className="grid h-[440px] grid-cols-[0.9fr_1.1fr] grid-rows-2 gap-3 sm:h-[540px] sm:gap-4 lg:h-[470px]">
           <div className="row-span-2 overflow-hidden rounded-[26px]">
             <Foto src="/chi-siamo/hero-duo.webp" w={900} h={1200} alt="Due colleghi sorridono davanti a un portatile" priorita />
           </div>

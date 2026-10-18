@@ -57,7 +57,7 @@ export function HomeHero() {
 
   return (
     <section className="relative overflow-hidden bg-canvas-soft">
-      <div className="container-site relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pt-20 lg:pb-24">
+      <div className="container-site relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pt-12 lg:pb-14">
         {/* ------------------------- colonna testo ------------------------- */}
         <Reveal>
           {/* `lg:-mr-12`: con lo spazio tra le parole ("QR CODE", non "QRCODE") la
@@ -112,7 +112,7 @@ export function HomeHero() {
         <Reveal delay={120} className="relative mx-auto w-full max-w-[440px] lg:max-w-[480px]">
           {/* Il telefono viene tagliato in basso e sfumato: a figura intera
               sarebbe alto quasi mille pixel e farebbe esplodere l'hero. */}
-          <div className="relative mx-auto h-[420px] w-full max-w-[280px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_74%,transparent_99%)] sm:h-[470px] sm:max-w-[310px] lg:h-[530px] lg:max-w-[340px]">
+          <div className="relative mx-auto h-[420px] w-full max-w-[280px] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_74%,transparent_99%)] sm:h-[470px] sm:max-w-[310px] lg:h-[470px] lg:max-w-[300px]">
             <div className="relative w-full" style={SCREEN}>
               <img
                 src={PHONE_SRC}

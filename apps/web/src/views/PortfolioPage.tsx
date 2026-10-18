@@ -104,7 +104,7 @@ export function PortfolioPage() {
     <>
       {/* ------------------------------------------------------- hero -- */}
       <section className="relative overflow-hidden bg-canvas-soft">
-        <div className="container-site grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-20 lg:pb-24">
+        <div className="container-site grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-12 lg:pb-14">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-label font-bold tracking-[0.08em] text-yellow-500">
               SU MISURA
@@ -135,7 +135,7 @@ export function PortfolioPage() {
             </ul>
           </Reveal>
 
-          <Reveal delay={120} className="relative mx-auto w-full max-w-[440px] lg:mr-0">
+          <Reveal delay={120} className="relative mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[400px]">
             <div className="overflow-hidden rounded-panel bg-[#b9bdb4]">
               {/* eslint-disable-next-line @next/next/no-img-element -- foto statica */}
               <img

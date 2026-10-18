@@ -92,7 +92,7 @@ export function DenqrPageLanding() {
     <>
       {/* ------------------------------------------------------- hero -- */}
       <section className="relative overflow-hidden bg-canvas-soft">
-        <div className="container-site grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-20 lg:pb-24">
+        <div className="container-site grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-12 lg:pb-14">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-label font-bold tracking-[0.08em] text-yellow-500">
               <Smartphone size={14} aria-hidden /> DENQR PAGE
@@ -136,7 +136,7 @@ export function DenqrPageLanding() {
               <p className="mt-1 text-label font-semibold text-ink-muted">Inquadra</p>
             </div>
             <div className="w-full max-w-[330px] [mask-image:linear-gradient(to_bottom,#000_82%,transparent_100%)]">
-              <PagePreview dati={ESEMPIO} altezza={560} />
+              <PagePreview dati={ESEMPIO} altezza={480} />
             </div>
           </Reveal>
         </div>

@@ -33,7 +33,7 @@ function Briciole({ chiaro }: { chiaro?: boolean }) {
 export function HeroPrezziB() {
   return (
     <section className="overflow-hidden bg-canvas-soft">
-      <div className="container-site grid items-center gap-12 py-12 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-20">
+      <div className="container-site grid items-center gap-12 py-12 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-12">
         <Reveal>
           <Briciole />
           <h1 className="mt-6 text-display-hero text-ink">
@@ -60,7 +60,7 @@ export function HeroPrezziB() {
           </ul>
         </Reveal>
 
-        <Reveal delay={120} className="relative mx-auto w-full max-w-[480px] lg:mr-0">
+        <Reveal delay={120} className="relative mx-auto w-full max-w-[480px] lg:mr-0 lg:max-w-[376px]">
           <div aria-hidden className="absolute -top-5 -right-5 bottom-10 left-10 rounded-panel bg-yellow-500" />
           <div className="relative overflow-hidden rounded-panel shadow-[0_30px_60px_-30px_rgba(14,15,12,0.45)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- foto statica */}
