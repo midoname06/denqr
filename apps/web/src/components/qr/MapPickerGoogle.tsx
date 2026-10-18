@@ -213,7 +213,7 @@ export function MapPickerGoogle({
         className="mt-3 overflow-hidden rounded-input border border-line bg-canvas"
       />
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {(
           [
             ['Latitudine', value.lat],

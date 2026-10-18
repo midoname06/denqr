@@ -63,7 +63,7 @@ function CardPassword() {
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
       {ok && <Alert tone="success" className="mb-4">Password aggiornata.</Alert>}
       <form
-        className="grid gap-4 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         onSubmit={async (e) => {
           e.preventDefault();
           setErrore(null);
@@ -188,7 +188,7 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
             </Button>
           </div>
         ) : setup ? (
-          <div className="grid gap-5 sm:grid-cols-[180px_1fr] sm:items-start">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-[180px_1fr] sm:items-start">
             <div
               className="rounded-card border border-line bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
               // SVG generato dal nostro renderer, non contenuto arbitrario.

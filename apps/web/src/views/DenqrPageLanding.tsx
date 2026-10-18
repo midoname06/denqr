@@ -92,7 +92,7 @@ export function DenqrPageLanding() {
     <>
       {/* ------------------------------------------------------- hero -- */}
       <section className="relative overflow-hidden bg-canvas-soft">
-        <div className="container-site grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-12 lg:pb-14">
+        <div className="container-site grid grid-cols-1 items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-12 lg:pb-14">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-label font-bold tracking-[0.08em] text-yellow-500">
               <Smartphone size={14} aria-hidden /> DENQR PAGE
@@ -149,7 +149,7 @@ export function DenqrPageLanding() {
           <p className="mx-auto mt-3 max-w-2xl text-center text-body-lg text-ink-muted">
             Niente codice, niente grafico. Scegli, scrivi, pubblichi.
           </p>
-          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {PASSI.map((p, i) => (
               <li key={p.titolo} className="relative border-t-2 border-ink pt-5">
                 <span className="font-display-wise text-[44px] leading-none text-ink-deep">{String(i + 1).padStart(2, '0')}</span>
@@ -165,7 +165,7 @@ export function DenqrPageLanding() {
       <section className="pb-16 lg:pb-24">
         <div className="container-site">
           <div className="overflow-hidden rounded-panel bg-ink-deep px-6 py-12 text-white md:px-12 lg:py-16">
-            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
                 <h2 className="font-display-wise text-[40px] leading-[0.92] uppercase lg:text-[56px]">
                   Non solo un QR. <span className="text-yellow-500">Una pagina che lavora per te.</span>
@@ -177,7 +177,7 @@ export function DenqrPageLanding() {
                   Crea la tua pagina
                 </ButtonLink>
               </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {VANTAGGI.map(({ icona: Icona, titolo, testo }) => (
                   <li key={titolo} className="rounded-[22px] bg-white/[0.07] p-5 ring-1 ring-white/10">
                     <span className="flex size-11 items-center justify-center rounded-pill bg-yellow-500 text-ink">
@@ -200,7 +200,7 @@ export function DenqrPageLanding() {
           <p className="mx-auto mt-3 max-w-2xl text-center text-body-lg text-ink-muted">
             Parti da uno stile e rendilo tuo: colori, font e pulsanti si cambiano in un clic.
           </p>
-          <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
+          <ul className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-6">
             {MODELLI_VETRINA.map(({ id, dati }) => (
               <li key={id} className="flex flex-col items-center">
                 <div className="w-full max-w-[310px] [mask-image:linear-gradient(to_bottom,#000_80%,transparent_100%)]">

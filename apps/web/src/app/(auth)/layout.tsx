@@ -43,7 +43,7 @@ const PUNTI = [
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid grid-cols-1 min-h-screen lg:grid-cols-2">
       <SegnaPassaggioAuth />
       {/* ------------------------------------------------ pannello scuro -- */}
       <aside className="relative hidden overflow-hidden bg-navy-900 text-white lg:block">

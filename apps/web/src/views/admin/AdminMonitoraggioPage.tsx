@@ -107,7 +107,7 @@ export function AdminMonitoraggioPage() {
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
 
       {!dati ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-[96px]" />
           ))}
@@ -147,7 +147,7 @@ export function AdminMonitoraggioPage() {
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Servizio nome="API" ok={dati.servizi.api.ok} dettaglio="Risponde: stai leggendo questa pagina" />
             <Servizio
               nome="Database"
@@ -176,7 +176,7 @@ export function AdminMonitoraggioPage() {
             />
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-4">
             <Metrica
               etichetta="Storage"
               valore={formatBytes(dati.servizi.storage.usatoBytes)}

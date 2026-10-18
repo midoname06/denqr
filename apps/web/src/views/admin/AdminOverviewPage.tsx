@@ -50,14 +50,14 @@ export function AdminOverviewPage() {
       )}
 
       {!dati && !errore ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-[124px]" />
           ))}
         </div>
       ) : dati ? (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               icon={Users}
               label="Utenti registrati"
@@ -80,7 +80,7 @@ export function AdminOverviewPage() {
             />
           </div>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link href="/admin/abbonamenti" className="block">
               <StatCard
                 icon={Gem}
@@ -112,7 +112,7 @@ export function AdminOverviewPage() {
             </Link>
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Card padding="md" className="lg:col-span-2">
               <CardHeader
                 title="Scansioni — ultimi 30 giorni"
@@ -159,7 +159,7 @@ export function AdminOverviewPage() {
             </Card>
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Card padding="md">
               <CardHeader title="Abbonamenti per piano" />
               <ul className="space-y-2.5">

@@ -46,7 +46,7 @@ export function DynamicQrUpsell({
       size="lg"
       bare
     >
-      <div className="grid sm:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid grid-cols-1 sm:grid-cols-[1.05fr_0.95fr]">
         {/* ------------------------------- testo ------------------------------- */}
         <div className="order-2 flex flex-col justify-center p-7 sm:order-1 sm:p-9">
           <p className="text-label font-semibold text-indigo-500">

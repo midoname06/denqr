@@ -399,7 +399,7 @@ export function MenuBuilder({
         )}
 
         {passo === 0 && (
-          <div className="grid gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-10">
+          <div className="grid grid-cols-1 gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-10">
             {/* ------------------------------ editor a schede ------------------------------ */}
             <div className="min-w-0 lg:min-h-[720px]">
               <div role="tablist" aria-label="Sezioni del menu" className="inline-flex flex-wrap rounded-pill border border-line bg-canvas-soft p-1">
@@ -433,12 +433,12 @@ export function MenuBuilder({
                     <Campo etichetta="Nome del locale" valore={testo('venue')} onChange={(v) => set('venue', v)} placeholder="Es. Pizzeria Vesuvio" />
                     <Campo etichetta="Sottotitolo (facoltativo)" valore={testo('description')} onChange={(v) => set('description', v)} placeholder="Es. Forno a legna dal 1985" />
                     {stile && (
-                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <Input label="Titolo della copertina" value={testo('heroTitle')} onChange={(e) => set('heroTitle', e.target.value)} placeholder={MENU_STYLE_INFO[stile].titoloDefault} maxLength={60} />
                         <Input label="Riga sotto il titolo" value={testo('heroSubtitle')} onChange={(e) => set('heroSubtitle', e.target.value)} placeholder="Es. Tradizione italiana" maxLength={80} />
                       </div>
                     )}
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <Immagine
                         etichetta="Logo"
                         url={testo('logo')}
@@ -456,7 +456,7 @@ export function MenuBuilder({
                       />
                     </div>
                     {erroreFoto && <p className="mt-2 text-label text-red-500">{erroreFoto}</p>}
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <label className="block text-label font-semibold text-ink">
                         Valuta
                         <select value={testo('currency') || 'EUR'} onChange={(e) => set('currency', e.target.value)}
@@ -601,7 +601,7 @@ export function MenuBuilder({
                         <ChevronDown size={18} className="text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
                       </summary>
                       <div className="border-t border-line p-4">
-                    <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                             <ColoreEtichetta etichetta="Tab attivo" valore={dati.pillColor || dati.accentColor || '#D62828'} onChange={(v) => set('pillColor', v)} />
                       <ColoreEtichetta etichetta="Nome del locale" valore={dati.nameColor || '#1C1917'} onChange={(v) => set('nameColor', v)} />
                       <ColoreEtichetta etichetta="Testo dei piatti" valore={dati.textColor || '#1C1917'} onChange={(v) => set('textColor', v)} />
@@ -613,7 +613,7 @@ export function MenuBuilder({
 
                     <p className="mt-3 text-label font-semibold text-ink">Dimensione testo</p>
                     <Segmento valore={dati.textSize ?? 'm'} opzioni={[{ id: 's', label: 'Piccolo' }, { id: 'm', label: 'Medio' }, { id: 'l', label: 'Grande' }]} onChange={(v) => set('textSize', v)} />
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <p className="text-label font-semibold text-ink">Forma del logo</p>
                         <Segmento valore={dati.logoShape ?? 'cerchio'} opzioni={MENU_SHAPES.map((s) => ({ id: s, label: SHAPE_LABEL[s] }))} onChange={(v) => set('logoShape', v)} />
@@ -704,7 +704,7 @@ export function MenuBuilder({
         )}
 
         {passo > 0 && (
-          <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
             <div className="p-5 md:p-6">
               {passo === 1 && (
                 <>

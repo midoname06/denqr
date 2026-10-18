@@ -278,7 +278,7 @@ function ModalePiano({
       <div className="space-y-6">
         {errore && <Alert tone="error">{errore}</Alert>}
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input label="Nome" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
           <div className="flex items-end pb-2">
             <Toggle checked={isPublic} onChange={setIsPublic} tone="indigo" label="Visibile nella pagina prezzi" />
@@ -295,7 +295,7 @@ function ModalePiano({
 
         <section>
           <h3 className="mb-3 text-body font-bold text-ink">Prezzo</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Input label="Mensile (€)" inputMode="decimal" value={mensile} onChange={(e) => setMensile(e.target.value)} />
             <Input label="Annuale (€)" inputMode="decimal" value={annuale} onChange={(e) => setAnnuale(e.target.value)} />
           </div>
@@ -310,7 +310,7 @@ function ModalePiano({
 
         <section>
           <h3 className="mb-3 text-body font-bold text-ink">Limiti</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {LIMITI.map((l) => {
               const illimitato = features[l.key] === null;
               return (
@@ -339,7 +339,7 @@ function ModalePiano({
 
         <section>
           <h3 className="mb-3 text-body font-bold text-ink">Funzioni incluse</h3>
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {FLAG.map((f) => (
               <Checkbox
                 key={f.key}

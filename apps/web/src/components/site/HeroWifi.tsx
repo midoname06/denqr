@@ -69,7 +69,7 @@ export function HeroWifi({
         <circle cx="100" cy="162" r="9" fill="currentColor" stroke="none" />
       </svg>
 
-      <div className="container-site relative grid w-full items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:pt-8 lg:pb-11">
+      <div className="container-site relative grid grid-cols-1 w-full items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:pt-8 lg:pb-11">
         <Reveal>
           {breadcrumb && (
             <nav aria-label="Percorso" className="mb-5">

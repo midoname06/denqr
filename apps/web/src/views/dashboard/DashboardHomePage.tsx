@@ -102,7 +102,7 @@ export function DashboardHomePage() {
       )}
 
       {/* ----------------------------------------- tre riquadri in testa -- */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Piano: l'unico riquadro scuro, perché è l'unico che chiede
             un'azione (passare di piano) invece di riportare un numero. */}
         <Card tone="dark" padding="md" className="relative overflow-hidden bg-navy-900">
@@ -249,7 +249,7 @@ export function DashboardHomePage() {
       </div>
 
       {/* ------------------------------------------- andamento + device -- */}
-      <div className="mt-6 grid gap-4 xl:grid-cols-[1.6fr_1fr]">
+      <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Card padding="md">
           <CardHeader
             title="Scansioni negli ultimi 30 giorni"

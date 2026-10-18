@@ -83,7 +83,7 @@ export function DenqrFormLanding() {
     <>
       {/* ------------------------------------------------------- hero -- */}
       <section className="relative overflow-hidden bg-canvas-soft">
-        <div className="container-site grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-12 lg:pb-14">
+        <div className="container-site grid grid-cols-1 items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-12 lg:pb-14">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-label font-semibold tracking-[0.06em] text-yellow-500">
               <Inbox size={14} aria-hidden /> DENQR FORM
@@ -136,7 +136,7 @@ export function DenqrFormLanding() {
       <section id="come-funziona" className="scroll-mt-24 py-16 lg:py-24">
         <div className="container-site">
           <h2 className="section-title">Dal foglio di carta al QR in tre passi</h2>
-          <ol className="mt-12 grid gap-x-8 gap-y-10 md:grid-cols-3">
+          <ol className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
             {PASSI.map((p, i) => (
               <li key={p.titolo} className="border-t-2 border-ink pt-5">
                 <span className="font-display-wise text-[44px] leading-none text-ink-deep">{String(i + 1).padStart(2, '0')}</span>
@@ -152,7 +152,7 @@ export function DenqrFormLanding() {
       <section className="pb-16 lg:pb-24">
         <div className="container-site">
           <div className="overflow-hidden rounded-panel bg-ink-deep px-6 py-12 text-white md:px-12 lg:py-16">
-            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
                 <h2 className="font-display-wise text-[40px] leading-[0.92] uppercase lg:text-[56px]">
                   Niente più fogli. <span className="text-yellow-500">Solo risposte.</span>
@@ -164,7 +164,7 @@ export function DenqrFormLanding() {
                   Crea il tuo modulo
                 </ButtonLink>
               </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {VANTAGGI.map(({ icona: Icona, titolo, testo }) => (
                   <li key={titolo} className="rounded-[22px] bg-white/[0.07] p-5 ring-1 ring-white/10">
                     <span className="flex size-11 items-center justify-center rounded-pill bg-yellow-500 text-ink">
@@ -182,7 +182,7 @@ export function DenqrFormLanding() {
 
       {/* ------------------------------------------------- dove si usa -- */}
       <section className="bg-canvas-soft py-16 lg:py-24">
-        <div className="container-site grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="container-site grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <Reveal className="overflow-hidden rounded-panel">
             {/* eslint-disable-next-line @next/next/no-img-element -- foto statica (Higgsfield) */}
             <img

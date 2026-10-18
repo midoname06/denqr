@@ -74,7 +74,7 @@ export function RisorsePage() {
       {/* FAQ a due colonne: il titolo resta fermo a sinistra mentre si
           scorrono le domande; su telefono sta sopra. */}
       <section id="faq" className="scroll-mt-24 bg-canvas py-16 lg:py-24">
-        <div className="container-site grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div className="container-site grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start">
             <h2 className="text-display-section text-ink">Domande frequenti</h2>
             <p className="mt-4 max-w-[36ch] text-body-lg text-ink-muted">

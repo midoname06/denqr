@@ -92,7 +92,7 @@ export function CartellePage() {
       )}
 
       {folders === null ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <li key={i}>
               <Skeleton className="h-32 w-full rounded-card" />
@@ -113,7 +113,7 @@ export function CartellePage() {
           />
         </Card>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {folders.map((f) => (
             <li key={f.id}>
               <Card interactive padding="md" className="h-full">

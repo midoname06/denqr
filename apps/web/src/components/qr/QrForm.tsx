@@ -116,7 +116,7 @@ function FieldRows({
   leading?: React.ReactNode;
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {leading && <div className="sm:col-span-1">{leading}</div>}
       {/* `hidden` non prende una cella: serve solo a portare un valore di
           default nei dati (es. la modalità dei tipi solo dinamici), non ha
@@ -389,7 +389,7 @@ function QrField({
     case 'promo-denqr-form':
       return (
         <div className="overflow-hidden rounded-[22px] border border-line bg-canvas">
-          <div className="grid items-center gap-0 sm:grid-cols-[1.1fr_1fr]">
+          <div className="grid grid-cols-1 items-center gap-0 sm:grid-cols-[1.1fr_1fr]">
             <div className="p-5 sm:p-6">
               <span className="inline-flex items-center gap-2">
                 <LogoTessera size={28} />
@@ -559,7 +559,7 @@ function LinkList({
             className="flex items-center gap-2 rounded-input border border-line bg-surface px-3 py-2.5"
           >
             <GripVertical size={15} className="shrink-0 text-ink-subtle" aria-hidden />
-            <div className="grid min-w-0 flex-1 gap-1.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 min-w-0 flex-1 gap-1.5 sm:grid-cols-2">
               <input
                 aria-label="Etichetta del link"
                 value={item.label}

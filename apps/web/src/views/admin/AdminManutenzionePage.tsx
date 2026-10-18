@@ -85,7 +85,7 @@ export function AdminManutenzionePage() {
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
         <Card padding="lg">
           {!stato ? (
             <div className="space-y-4">

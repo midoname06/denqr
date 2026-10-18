@@ -57,7 +57,7 @@ export function HomeHero() {
 
   return (
     <section className="relative overflow-hidden bg-canvas-soft">
-      <div className="container-site relative grid items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pt-12 lg:pb-14">
+      <div className="container-site relative grid grid-cols-1 items-center gap-10 pt-10 pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-8 lg:pt-12 lg:pb-14">
         {/* ------------------------- colonna testo ------------------------- */}
         <Reveal>
           {/* `lg:-mr-12`: con lo spazio tra le parole ("QR CODE", non "QRCODE") la

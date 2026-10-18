@@ -82,7 +82,7 @@ export function DownloadDialog({
 
   return (
     <Modal open={open} onClose={onClose} title="Scarica il QR Code" size="lg" bare>
-      <div className="grid sm:grid-cols-[minmax(0,1fr)_220px]">
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_220px]">
         {/* ------------------------------------------------- opzioni -- */}
         <div className="p-6 sm:p-7">
           <h2 className="text-display-card text-ink">Scarica il QR Code</h2>

@@ -179,7 +179,7 @@ function Ruoli() {
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
       {avviso && <Alert tone="success" className="mb-4">{avviso}</Alert>}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {RUOLI_STAFF.map((r) => (
           <Card key={r.value} padding="sm">
             <div className="flex items-center justify-between gap-2">

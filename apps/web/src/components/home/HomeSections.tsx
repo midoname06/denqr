@@ -253,7 +253,7 @@ const SOLUTIONS_IMG_H = 876;
 export function SolutionsSection() {
   return (
     <section id="soluzioni" className="scroll-mt-24 py-12 lg:py-16">
-      <div className="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      <div className="container-site grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <h2 className="text-display-section text-ink">
             {HOME_SOLUTIONS.titleBefore}
@@ -284,7 +284,7 @@ export function SolutionsSection() {
             ))}
           </ul>
 
-          <ul className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
             {HOME_SOLUTIONS.bullets.map((b) => (
               <li key={b} className="flex items-start gap-3 text-body text-ink">
                 <span
@@ -409,7 +409,7 @@ export function StepsSection() {
           {HOME_STEPS_SUBTITLE}
         </p>
 
-        <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-[1fr_1fr] lg:gap-8">
+        <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[1fr_1fr] lg:gap-8">
           <div role="tablist" aria-label={HOME_STEPS_TITLE} className="flex flex-col gap-3">
             {HOME_STEPS.map((step, i) => {
               const aperto = i === attivo;
@@ -518,7 +518,7 @@ export function AnalyticsSection() {
     // Più stretta sotto che sopra: le tre schede che seguono (`FeatureCards`)
     // sono il seguito dello stesso discorso, "cosa ottieni", non un capitolo nuovo.
     <section className="pt-12 pb-6 lg:pt-16 lg:pb-8">
-      <div className="container-site grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+      <div className="container-site grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
         <Reveal className="order-2 lg:order-1">
           <Card radius="panel" padding="none" className="overflow-hidden shadow-pop">
             <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
@@ -554,7 +554,7 @@ export function AnalyticsSection() {
                 <LineChart data={SCANS_30D} tone="light" height={150} />
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-card border border-line p-4">
                   <DonutChart slices={DEVICES} tone="light" title="Dispositivi" size={92} />
                 </div>
@@ -817,7 +817,7 @@ export function FinalCta() {
       <div className="container-site">
         <Reveal className="relative overflow-hidden rounded-panel bg-navy-900 px-7 py-12 text-white lg:px-14 lg:py-20">
 
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1.3fr_0.7fr]">
+          <div className="relative grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.3fr_0.7fr]">
             <div>
               {/* `hero-band-dark`: titolo lime su nero-oliva. */}
               <h2 className="text-display-section max-w-2xl text-yellow-500">

@@ -363,7 +363,7 @@ export function PageBuilder({
         />
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
         {/* ------------------------------------------------ editor -- */}
         <div className="min-w-0 space-y-4">
           <nav aria-label="Sezioni dell'editor" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
@@ -389,7 +389,7 @@ export function PageBuilder({
           <Card padding="none" className="p-5 md:p-7">
             {sezione === 'modello' && (
               <Sezione titolo="Scegli un modello" testo="Parti da uno stile e poi cambia colori, font e pulsanti quando vuoi.">
-                <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {PAGE_TEMPLATES.map((t) => (
                     <li key={t}>
                       <ModelloCard id={t} attivo={template === t} onClick={() => applicaModello(t)} />
@@ -401,14 +401,14 @@ export function PageBuilder({
 
             {sezione === 'profilo' && (
               <Sezione titolo="Profilo" testo="Chi sei e cosa fai: è la prima cosa che vede chi inquadra il QR.">
-                <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
                   <FotoCampo etichetta="Foto o logo" url={testo('avatar')} tonda caricando={caricando === 'avatar'}
                     onFile={(f) => void carica(f, 'avatar')} onRimuovi={() => set('avatar', '')} />
                   <FotoCampo etichetta="Immagine di copertina" url={testo('cover')} caricando={caricando === 'cover'}
                     onFile={(f) => void carica(f, 'cover')} onRimuovi={() => set('cover', '')} />
                 </div>
                 {erroreFoto && <p className="mt-2 text-label text-red-500">{erroreFoto}</p>}
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Input label="Nome o titolo" required value={testo('name')} onChange={(e) => set('name', e.target.value)} placeholder="Studio Rossi" maxLength={80} />
                   <Input label="Sottotitolo" value={testo('role')} onChange={(e) => set('role', e.target.value)} placeholder="Hair Stylist · Milano" maxLength={80} />
                   <Input label="Nome attività" value={testo('business')} onChange={(e) => set('business', e.target.value)} placeholder="Studio Rossi Parrucchieri" maxLength={80} />
@@ -447,7 +447,7 @@ export function PageBuilder({
 
             {sezione === 'social' && (
               <Sezione titolo="Social" testo="Scrivi lo username o incolla il link: le icone compaiono da sole sotto il profilo.">
-                <ul className="grid gap-3 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {PAGE_SOCIALS.map((r) => (
                     <li key={r}>
                       <Input
@@ -465,7 +465,7 @@ export function PageBuilder({
 
             {sezione === 'contatti' && (
               <Sezione titolo="Contatti" testo="Compaiono in una scheda in fondo alla pagina. Lascia vuoto quello che non vuoi mostrare.">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <CampoTelefono label="Telefono" value={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 02 1234 5678" />
                   <CampoTelefono label="WhatsApp" value={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 333 123 4567" />
                   <Input label="Email" type="email" value={testo('email')} onChange={(e) => set('email', e.target.value)} placeholder="ciao@studiorossi.it" iconLeft={<Mail size={16} />} />
@@ -489,7 +489,7 @@ export function PageBuilder({
                   <Segmento valore={tema} opzioni={[{ id: 'chiaro', label: 'Chiaro' }, { id: 'scuro', label: 'Scuro' }]} onChange={(v) => cambiaTema(v as 'chiaro' | 'scuro')} />
                 </Gruppo>
                 <Gruppo titolo="Colori">
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Colore etichetta="Colore principale" valore={testo('accentColor') || preset.accentColor} onChange={(v) => set('accentColor', v)} />
                     <Colore etichetta="Sfondo" valore={testo('bgColor') || preset.bgColor} onChange={(v) => set('bgColor', v)} />
                     <Colore etichetta="Testo" valore={testo('textColor') || preset.textColor} onChange={(v) => set('textColor', v)} />
@@ -936,7 +936,7 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
             </div>
             {aperta && (
               <div className="border-t border-line p-4">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Input label="Testo del pulsante" value={b.label ?? ''} onChange={(e) => onAggiorna(b.id!, { label: e.target.value })} placeholder={info.etichetta} maxLength={60} />
                   {/* Chiamata e WhatsApp: numero con bandiera. Se nel blocco c'è già
                       un link (es. wa.me/…) resta il campo libero, per non rovinarlo. */}
@@ -1028,7 +1028,7 @@ export function PaginaOnline({ qr, design, onDesign, modifica, link, testi = TES
 
   return (
     <section id="pagina-online" className="mb-6 scroll-mt-24 overflow-hidden rounded-panel bg-ink-deep text-white">
-      <div className="grid gap-6 p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+      <div className="grid grid-cols-1 gap-6 p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div>
           {!modifica && (
             <p className="inline-flex items-center gap-2 rounded-pill bg-yellow-500 px-3 py-1 text-label font-bold text-ink">
@@ -1067,7 +1067,7 @@ export function PaginaOnline({ qr, design, onDesign, modifica, link, testi = TES
       </div>
 
       <Modal open={personalizza} onClose={() => setPersonalizza(false)} title="Personalizza il QR" description="Colori, forme, logo e cornice. Il link resta lo stesso." size="lg">
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_200px]">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_200px]">
           <QrCustomizer design={design} onChange={onDesign} layout="list" title={null} />
           <div className="md:sticky md:top-0">
             <QrPreview payload={qr.content} design={design} size={200} />

@@ -165,7 +165,7 @@ export function AdminAbbonamentiPage() {
         </Alert>
       )}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {contatori ? (
           <>
             {contatori.perPiano.map((p) => (

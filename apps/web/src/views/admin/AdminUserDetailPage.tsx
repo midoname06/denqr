@@ -192,11 +192,11 @@ export function AdminUserDetailPage({ id }: { id: string }) {
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card padding="md">
             <CardHeader title="Dati account" />
-            <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
               <Dato etichetta="Iscritto il" valore={formatDateTime(u.createdAt)} />
               <Dato etichetta="Ultimo accesso" valore={u.lastLoginAt ? formatDateTime(u.lastLoginAt) : 'mai'} />
               <Dato

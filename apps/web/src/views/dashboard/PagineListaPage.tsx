@@ -75,7 +75,7 @@ export function PagineListaPage() {
       )}
 
       {!rows ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           <Skeleton className="h-40" /><Skeleton className="h-40" /><Skeleton className="h-40" />
         </div>
       ) : rows.length === 0 ? (
@@ -89,7 +89,7 @@ export function PagineListaPage() {
           />
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => {
             const p = (r.payload ?? {}) as Partial<DenqrPageData>;
             const modello = PAGE_TEMPLATE_PRESETS[(p.template ?? 'minimal') as PageTemplate];

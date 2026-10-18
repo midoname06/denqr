@@ -33,7 +33,7 @@ function Briciole({ chiaro }: { chiaro?: boolean }) {
 export function HeroPrezziB() {
   return (
     <section className="overflow-hidden bg-canvas-soft">
-      <div className="container-site grid items-center gap-12 py-12 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-12">
+      <div className="container-site grid grid-cols-1 items-center gap-12 py-12 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-12">
         <Reveal>
           <Briciole />
           <h1 className="mt-6 text-display-hero text-ink">

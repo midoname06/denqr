@@ -188,7 +188,7 @@ export function PrezziPage() {
 
         {/* ------------------------------------------------------- schede -- */}
         {plans === null ? (
-          <ul className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3">
+          <ul className="mx-auto mt-10 grid grid-cols-1 max-w-5xl gap-5 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i}>
                 <Skeleton className="h-[520px] w-full rounded-panel" />
@@ -216,7 +216,7 @@ export function PrezziPage() {
             />
           </Card>
         ) : (
-          <ul className="mx-auto mt-10 grid max-w-5xl gap-5 lg:grid-cols-3 lg:items-end">
+          <ul className="mx-auto mt-10 grid grid-cols-1 max-w-5xl gap-5 lg:grid-cols-3 lg:items-end">
             {plans.map((plan) => {
               const consigliato = plan.code === CONSIGLIATO;
               const attuale = plan.code === currentPlanCode;

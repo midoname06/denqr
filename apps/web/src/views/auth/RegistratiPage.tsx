@@ -131,7 +131,7 @@ export function RegistratiPage() {
     <section className="relative overflow-hidden bg-canvas-soft">
       {/* Aloni di marca dietro il contenuto, come nell'hero della home. */}
 
-      <div className="container-site relative grid items-start gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
+      <div className="container-site relative grid grid-cols-1 items-start gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
         {/* ------------------------------ colonna sinistra ------------------------------ */}
         <div>
           <Badge tone="yellow" uppercase>
@@ -261,7 +261,7 @@ export function RegistratiPage() {
               else setError(res.message);
             }}
           >
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
                 label="Nome"
                 required

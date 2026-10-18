@@ -126,7 +126,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
             </div>
           </Card>
 
-          <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.3fr_1fr]">
             <Card padding="none" className="p-5 md:p-6">
               <h3 className="text-body-lg font-bold text-ink">Link più cliccati</h3>
               {primo && (

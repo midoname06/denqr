@@ -78,7 +78,7 @@ export function HeroMenu({
         className="pointer-events-none absolute -right-8 -bottom-10 hidden w-44 rotate-[14deg] opacity-95 blur-[2.5px] lg:block" />
       {/* eslint-enable @next/next/no-img-element */}
 
-      <div className="container-site relative grid items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.86fr_1.14fr] lg:gap-8 lg:pt-8 lg:pb-12">
+      <div className="container-site relative grid grid-cols-1 items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.86fr_1.14fr] lg:gap-8 lg:pt-8 lg:pb-12">
         <Reveal>
           {breadcrumb && (
             <nav aria-label="Percorso" className="mb-5">

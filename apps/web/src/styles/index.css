@@ -406,3 +406,24 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Telefoni e tablet (puntatore "grosso"). Fuori da ogni @layer di proposito:
+   così vince sulle classi Tailwind dei campi.
+   1. iPhone ingrandisce la pagina quando si tocca un campo con il testo sotto
+      i 16px, e poi bisogna scorrere a destra e a sinistra: i campi di testo
+      restano a 16px.
+   2. La pagina non scorre mai di lato: se un elemento sfora, viene tagliato
+      invece di spostare tutto. `clip` (non `hidden`) non crea un contenitore
+      di scorrimento, quindi i `position: sticky` continuano a funzionare. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
+}

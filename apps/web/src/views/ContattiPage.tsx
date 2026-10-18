@@ -124,7 +124,7 @@ export function ContattiPage() {
       {/* --------------------------------- hero --------------------------------- */}
       <section className="relative overflow-hidden bg-canvas-soft">
 
-        <div className="container-site relative grid items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16">
+        <div className="container-site relative grid grid-cols-1 items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16">
           <div>
             <Badge tone="yellow" uppercase>
               Contattaci
@@ -198,7 +198,7 @@ export function ContattiPage() {
           Prima erano due schede bianche affiancate, senza un punto focale. */}
       <section id="modulo" className="scroll-mt-24 py-6 lg:py-10">
         <div className="container-site">
-          <div className="grid overflow-hidden rounded-panel border border-line bg-surface shadow-card lg:grid-cols-[0.85fr_1.15fr]">
+          <div className="grid grid-cols-1 overflow-hidden rounded-panel border border-line bg-surface shadow-card lg:grid-cols-[0.85fr_1.15fr]">
             <div className="flex flex-col bg-ink-deep text-white">
               {/* eslint-disable-next-line @next/next/no-img-element -- foto statica, dimensioni note */}
               <img
@@ -247,7 +247,7 @@ export function ContattiPage() {
               <p className="mt-1 text-body text-ink-muted">Compila il modulo e ti ricontatteremo al più presto.</p>
 
               <form className="mt-6 grid gap-5" onSubmit={invia}>
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Input name="nome" label="Nome e cognome" required placeholder="Il tuo nome" autoComplete="name" />
                   <Input name="email" label="Email" type="email" required placeholder="nome@esempio.it" autoComplete="email" />
                 </div>

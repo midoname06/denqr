@@ -149,7 +149,7 @@ export function AdminSupportoPage() {
 
       {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Card padding="md">
           <p className="text-label font-bold tracking-[0.08em] text-ink-subtle uppercase">Da lavorare</p>
           <p className="mt-1 text-[24px] font-black text-ink">{contatori ? contatori.aperti : '—'}</p>

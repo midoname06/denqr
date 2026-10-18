@@ -42,7 +42,7 @@ export function HeroChiSiamoA() {
   return (
     <section className="relative overflow-hidden bg-ink-deep text-white">
       <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-yellow-500/10 blur-3xl" />
-      <div className="container-site relative grid items-center gap-12 py-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-12">
+      <div className="container-site relative grid grid-cols-1 items-center gap-12 py-12 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:py-12">
         <Reveal>
           <Briciole chiaro />
           <h1 className="mt-6 text-display-hero">

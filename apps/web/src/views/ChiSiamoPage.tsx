@@ -64,7 +64,7 @@ export function ChiSiamoPage() {
       </Section>
 
       <Section title="La nostra storia">
-        <ol className="grid gap-4 md:grid-cols-4">
+        <ol className="grid grid-cols-1 gap-4 md:grid-cols-4">
           {TIMELINE.map((t) => (
             <li key={t.year}>
               <Card className="h-full" padding="md">

@@ -135,7 +135,7 @@ export function AnalyticsPage() {
         </div>
       </Card>
 
-      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <li>
           <StatCard
             icon={ScanLine}
@@ -175,7 +175,7 @@ export function AnalyticsPage() {
         )}
       </Card>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card padding="md">
           <CardHeader title="Dispositivi" />
           {overview && devices.length > 0 ? (

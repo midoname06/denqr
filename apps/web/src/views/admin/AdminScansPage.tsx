@@ -114,7 +114,7 @@ export function AdminScansPage() {
         </Alert>
       )}
 
-      <div className="mb-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Classifica titolo="Paesi" voci={riepilogo?.paesi} totale={riepilogo?.totale} />
         <Classifica titolo="Dispositivi" voci={riepilogo?.dispositivi} totale={riepilogo?.totale} />
         <Classifica titolo="Browser" voci={riepilogo?.browser} totale={riepilogo?.totale} />

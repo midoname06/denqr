@@ -60,7 +60,7 @@ export function MenuListaPage() {
       )}
 
       {!rows ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           <Skeleton className="h-40" /><Skeleton className="h-40" /><Skeleton className="h-40" />
         </div>
       ) : rows.length === 0 ? (
@@ -74,7 +74,7 @@ export function MenuListaPage() {
           />
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((r) => {
             const p = (r.payload ?? {}) as { venue?: string; layout?: string; sections?: { items?: unknown[] }[] };
             const piatti = (p.sections ?? []).reduce((a, s) => a + (s.items?.length ?? 0), 0);

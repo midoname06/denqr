@@ -231,7 +231,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
             telefono è 248px e non cresce, quindi una colonna proporzionale
             gli costruisce attorno solo margine vuoto. Tutto lo spazio che
             avanza va ai modelli, che invece ne hanno bisogno. */}
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
           {/* ----------------------- pannello del passo ---------------------- */}
           <div className="p-5 md:p-6">
             {passo === 0 && (
@@ -317,7 +317,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 Così tutto il form sta in poco spazio e mentre si scrive
                 l'anteprima a destra resta sempre in vista. */}
             <div className="mt-6 space-y-6">
-              <div className="grid gap-x-5 gap-y-6 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2">
                 <Sezione titolo="Il tuo nome">
                   <Campo nome="Nome *" required {...campo('firstName')} />
                   <Campo nome="Cognome *" required {...campo('lastName')} />
@@ -357,7 +357,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 />
               </div>
 
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 {/* Foto: il riquadro c'è, il caricamento no. Vedi la nota. */}
                 <div>
                   <IntestazioneSezione titolo="Foto principale" />
@@ -454,7 +454,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 </div>
               </div>
 
-              <div className="grid gap-x-5 gap-y-6 md:grid-cols-[minmax(0,1fr)_220px]">
+              <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-[minmax(0,1fr)_220px]">
                 <div>
                   <IntestazioneSezione titolo="Collegamenti ai social" />
                   <ul className="flex flex-wrap gap-2.5">
@@ -476,7 +476,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                     })}
                   </ul>
                   {reti.length > 0 && (
-                    <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
                       {RETI.filter((r) => reti.includes(r.id)).map((r) => (
                         <Input
                           key={r.id}

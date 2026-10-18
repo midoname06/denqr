@@ -157,7 +157,7 @@ function CheckoutInner() {
 
   return (
     <div className="bg-canvas">
-      <div className="mx-auto grid min-h-[calc(100vh-72px)] max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="mx-auto grid grid-cols-1 min-h-[calc(100vh-72px)] max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {/* ------------------------------------------------ riepilogo -- */}
         <aside className="bg-navy-900 px-6 py-8 text-white sm:px-10 lg:py-12">
           <div className="flex items-center justify-between">

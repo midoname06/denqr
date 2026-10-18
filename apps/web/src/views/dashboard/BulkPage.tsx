@@ -49,7 +49,7 @@ export function BulkPage() {
         />
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
         <Card padding="md">
           <CardHeader
             title="1. Carica il file CSV"
@@ -65,7 +65,7 @@ export function BulkPage() {
 
           {file && (
             <>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Select
                   label="Tipo di QR Code"
                   value={typeId}

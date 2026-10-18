@@ -212,7 +212,7 @@ export interface StatItem {
 export function StatBand({ stats }: { stats: StatItem[] }) {
   return (
     <Card tone="dark" radius="panel" padding="lg">
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s, i) => (
           <li
             key={s.label}
@@ -272,7 +272,7 @@ export function AnalyticsBand({
 }) {
   return (
     <Card tone="dark" radius="panel" padding="lg">
-      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.3fr_0.9fr] lg:items-center">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.3fr_0.9fr] lg:items-center">
         <div>
           <h3 className="text-[24px] leading-tight font-extrabold">{title}</h3>
           {description && (
@@ -485,7 +485,7 @@ export function TestimonialGrid({
   items: { quote: string; name: string; role: string; rating: number }[];
 }) {
   return (
-    <ul className="grid gap-4 md:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {items.map((t) => (
         <li key={t.name}>
           <Card className="h-full" padding="md">

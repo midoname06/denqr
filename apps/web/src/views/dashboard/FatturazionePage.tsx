@@ -107,7 +107,7 @@ export function FatturazionePage() {
         </Alert>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr]">
         <Card padding="lg">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>

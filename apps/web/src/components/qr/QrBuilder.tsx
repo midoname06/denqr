@@ -360,7 +360,7 @@ export function QrBuilder({
 
         {/* L'anteprima del codice ha una dimensione propria e non guadagna
             nulla da una colonna larga: resta a destra, stretta e appiccicata. */}
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
           {/* ----------------------- pannello del passo ---------------------- */}
           <div className="space-y-5">
           <Card padding="none" radius="panel" className="p-5 md:p-7">
@@ -815,7 +815,7 @@ function VantaggiDinamico({ chiedeDinamico, className }: { chiedeDinamico: boole
       <h3 className="max-w-[22ch] pr-24 font-display-wise text-[30px] leading-[0.95] uppercase sm:text-[36px]">
         {chiedeDinamico ? 'Il tuo QR dinamico include' : 'Perché scegliere un QR dinamico?'}
       </h3>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {VANTAGGI_DINAMICO.map(({ titolo, testo, icona: Icona }) => (
           <li key={titolo} className="rounded-[20px] bg-white/[0.07] p-4 ring-1 ring-white/10">
             <span className="flex size-10 items-center justify-center rounded-pill bg-yellow-500 text-ink">
@@ -931,7 +931,7 @@ function SceltaTipoQr({
   const opzioni = [...(field.options ?? [])].sort((a) => (a.value === 'static' ? -1 : 1));
 
   return (
-    <div role="radiogroup" aria-label={field.label} className="grid gap-3 sm:grid-cols-2">
+    <div role="radiogroup" aria-label={field.label} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {opzioni.map((o) => {
         const dinamico = o.value === 'dynamic';
         const checked = o.value === value;

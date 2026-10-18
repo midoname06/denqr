@@ -43,7 +43,7 @@ export function ImpostazioniPage() {
         <Card padding="lg" className="max-w-3xl">
           <CardHeader title="Dati personali" subtitle="Queste informazioni compaiono sulle tue vCard." />
           <form
-            className="grid gap-4 sm:grid-cols-2"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
             onSubmit={(e) => {
               e.preventDefault();
               setSaved(true);

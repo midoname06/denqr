@@ -203,7 +203,7 @@ export function FileUploadCard({
         <span className="ml-0.5 text-red-500">*</span>
       </p>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {/* ------------------------------ dropzone ----------------------------- */}
         <div
           onDragOver={(e) => {

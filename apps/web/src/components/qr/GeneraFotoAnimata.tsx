@@ -87,7 +87,7 @@ export function GeneraFotoAnimata() {
 
   return (
     <section aria-labelledby="genera-titolo" className="container-site pt-8 pb-4 lg:pt-12">
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
         <div>
           <p className="inline-flex items-center gap-2 rounded-pill bg-yellow-100 px-3.5 py-1.5 text-label font-semibold text-ink-deep">
             <span className="size-1.5 rounded-pill bg-ink-deep" aria-hidden /> Genera QR Code
@@ -155,7 +155,7 @@ export function GeneraFotoAnimata() {
         </div>
       </div>
       {/* ---------------------------------------------- i tre passi -- */}
-      <ol aria-label="I tre passi" className="relative mt-12 grid gap-4 lg:mt-16 lg:grid-cols-3 lg:gap-5">
+      <ol aria-label="I tre passi" className="relative mt-12 grid grid-cols-1 gap-4 lg:mt-16 lg:grid-cols-3 lg:gap-5">
         {PASSI.map((p, i) => (
           <li key={p.titolo} className="relative">
             {/* Un clic su una card porta giù, all'elenco dei tipi da scegliere. */}

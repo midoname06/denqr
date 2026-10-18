@@ -104,7 +104,7 @@ export function PortfolioPage() {
     <>
       {/* ------------------------------------------------------- hero -- */}
       <section className="relative overflow-hidden bg-canvas-soft">
-        <div className="container-site grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-12 lg:pb-14">
+        <div className="container-site grid grid-cols-1 items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-12 lg:pb-14">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-label font-bold tracking-[0.08em] text-yellow-500">
               SU MISURA
@@ -174,7 +174,7 @@ export function PortfolioPage() {
           <ul className="mt-12 space-y-6 lg:mt-16 lg:space-y-8">
             {SERVIZI.map((s, i) => (
               <li key={s.id} id={s.id} className="scroll-mt-24">
-                <Reveal className="grid overflow-hidden rounded-panel border border-line bg-surface lg:grid-cols-2">
+                <Reveal className="grid grid-cols-1 overflow-hidden rounded-panel border border-line bg-surface lg:grid-cols-2">
                   <div className={i % 2 === 1 ? 'lg:order-last' : undefined}>
                     {/* eslint-disable-next-line @next/next/no-img-element -- foto statica */}
                     <img src={s.foto} width={1200} height={900} alt={s.alt} loading="lazy" decoding="async" className="block aspect-[4/3] h-full w-full object-cover" />
@@ -189,7 +189,7 @@ export function PortfolioPage() {
                     </p>
                     <h3 className="mt-5 font-display-wise text-[34px] leading-[0.95] text-ink uppercase lg:text-[44px]">{s.titolo}</h3>
                     <p className="mt-4 max-w-[46ch] text-body-lg text-ink-muted">{s.testo}</p>
-                    <ul className="mt-6 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                    <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
                       {s.punti.map((p) => (
                         <li key={p} className="flex items-start gap-2 text-body text-ink">
                           <Check size={16} strokeWidth={2.6} className="mt-0.5 shrink-0 text-ink-deep" aria-hidden />
@@ -209,7 +209,7 @@ export function PortfolioPage() {
       <section id="denqr" className="scroll-mt-24 pb-16 lg:pb-24">
         <div className="container-site">
           <div className="overflow-hidden rounded-panel bg-ink-deep text-white">
-            <div className="grid gap-10 px-6 py-12 md:px-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-6 lg:py-16">
+            <div className="grid grid-cols-1 gap-10 px-6 py-12 md:px-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-6 lg:py-16">
               <div>
                 <p className="inline-flex rounded-pill bg-yellow-500 px-3 py-1 text-label font-bold text-ink">Caso studio</p>
                 <h2 className="mt-5 font-display-wise text-[40px] leading-[0.92] uppercase lg:text-[56px]">
@@ -218,7 +218,7 @@ export function PortfolioPage() {
                 <p className="mt-5 max-w-[46ch] text-body-lg text-white/80">
                   Il sito che stai guardando è il nostro lavoro più grande: un prodotto in abbonamento con pagamenti, statistiche e un’area di lavoro per ogni cliente.
                 </p>
-                <ul className="mt-7 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                <ul className="mt-7 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
                   {DENQR_FATTI.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-body text-white/90">
                       <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
@@ -262,14 +262,14 @@ export function PortfolioPage() {
 
       {/* -------------------------------------------------- processo -- */}
       <section className="bg-canvas-soft py-16 lg:py-24">
-        <div className="container-site grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
+        <div className="container-site grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
           <Reveal className="overflow-hidden rounded-panel">
             {/* eslint-disable-next-line @next/next/no-img-element -- foto statica */}
             <img src="/portfolio/processo.webp" width={1200} height={900} alt="Due persone che disegnano le schermate di un’app su fogli e post-it" loading="lazy" decoding="async" className="block aspect-[4/3] w-full object-cover" />
           </Reveal>
           <div>
             <h2 className="text-display-section text-ink">Come lavoriamo</h2>
-            <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+            <ol className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2">
               {PASSI.map((p, i) => (
                 <li key={p.titolo} className="border-t-2 border-ink pt-4">
                   <span className="font-display-wise text-[40px] leading-none text-ink-deep">{String(i + 1).padStart(2, '0')}</span>

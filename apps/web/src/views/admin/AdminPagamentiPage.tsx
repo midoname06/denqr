@@ -95,7 +95,7 @@ export function AdminPagamentiPage() {
 function Transazioni({ riepilogo }: { riepilogo: AdminPaymentsSummary | null }) {
   if (!riepilogo) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-[96px]" />
         ))}
@@ -105,14 +105,14 @@ function Transazioni({ riepilogo }: { riepilogo: AdminPaymentsSummary | null }) 
   const serie = riepilogo.serieMensile.map((m) => ({ label: m.mese.slice(5), value: m.importo / 100 }));
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Numero etichetta="MRR" valore={euro(riepilogo.mrr)} nota={`ARR ${euro(riepilogo.arr)}`} />
         <Numero etichetta="Incassato 30 giorni" valore={euro(riepilogo.incassato30)} nota={`${formatNumber(riepilogo.riuscite)} pagamenti riusciti in totale`} />
         <Numero etichetta="Totale incassato" valore={euro(riepilogo.totaleIncassato)} nota={`${formatNumber(riepilogo.clientiPaganti)} clienti paganti`} />
         <Numero etichetta="LTV medio" valore={euro(riepilogo.ltv)} nota="incasso medio per cliente pagante" />
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card padding="md" className="lg:col-span-2">
           <CardHeader title="Entrate — ultimi 12 mesi" subtitle="Somma delle fatture pagate, per mese di emissione." />
           {serie.some((s) => s.value > 0) ? (

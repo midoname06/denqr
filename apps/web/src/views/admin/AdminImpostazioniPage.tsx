@@ -68,12 +68,12 @@ export function AdminImpostazioniPage() {
       {avviso && <Alert tone="success" className="mb-4">{avviso}</Alert>}
 
       {!form ? (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Skeleton className="h-64" />
           <Skeleton className="h-64" />
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div className="space-y-4">
             <Card padding="md">
               <CardHeader title="Generali" />

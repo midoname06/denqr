@@ -434,7 +434,7 @@ export function FormBuilder({
       )}
 
       {/* Due colonne, come l'editor di oggi: pannello a sinistra, modulo a destra. */}
-      <div className="grid gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start">
         {/* ------------------------------------------------ pannello -- */}
         <aside className="order-2 lg:order-1">
           <div className="flex flex-col overflow-hidden rounded-card border border-line bg-surface lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
@@ -1317,7 +1317,7 @@ function QrDelModulo({ aperto, onChiudi, qr, design, onDesign }: { aperto: boole
   };
   return (
     <Modal open={aperto} onClose={onChiudi} title="Il QR del tuo modulo" description="Personalizzalo e scaricalo. Il link resta lo stesso anche se cambi il modulo." size="lg">
-      <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <div className="md:sticky md:top-0 md:self-start">
           <div className="rounded-card bg-canvas-soft p-4">
             <QrPreview payload={qr.content} design={design} size={188} />

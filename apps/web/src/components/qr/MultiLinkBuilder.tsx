@@ -162,7 +162,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
         </div>
 
         {passo === 0 && (
-          <div className="grid gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+          <div className="grid grid-cols-1 gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
             {/* --------------------------- editor a schede --------------------------- */}
             <div className="min-w-0">
               <div role="tablist" aria-label="Sezioni della pagina" className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
@@ -240,7 +240,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                                   <IconaAzione etichetta="Rimuovi" onClick={() => setLinks(links.filter((x) => x.id !== l.id))} pericolo><Trash2 size={16} /></IconaAzione>
                                 </div>
                               </div>
-                              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <Input label="Testo del pulsante" value={l.label} onChange={(e) => aggiornaLink(l.id, { label: e.target.value })} maxLength={60} />
                                 {l.network === 'whatsapp' && /^$|^https:\/\/wa\.me\/\d+$/.test(l.url.trim()) ? (
                                   /* WhatsApp: si scrive il numero con la bandiera e il link wa.me si costruisce da solo. */
@@ -384,7 +384,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                     <div className="space-y-6 border-t border-line p-4">
                       <div>
                         <p className="mb-2 text-body font-semibold text-ink">Colore dei testi</p>
-                        <div className="grid gap-3 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <Colore etichetta="Titolo" valore={aspetto.headingColor || '#FFFFFF'} onChange={(v) => set('headingColor', v)} />
                           <Colore etichetta="Descrizione" valore={aspetto.descriptionColor || '#FFFFFF'} onChange={(v) => set('descriptionColor', v)} />
                         </div>
@@ -412,7 +412,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
         )}
 
         {passo > 0 && (
-          <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:divide-x lg:divide-y-0">
             <div className="p-5 md:p-6">
               {passo === 1 && (
                 <>
@@ -514,7 +514,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
             checked={aspetto.hoursEnabled ?? false} onChange={(e) => set('hoursEnabled', e.target.checked)} />
           Mostra gli orari sulla pagina
         </label>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input label="Aperto da" type="time" value={testo('hoursFrom')} onChange={(e) => set('hoursFrom', e.target.value)} />
           <Input label="Aperto fino a" type="time" value={testo('hoursTo')} onChange={(e) => set('hoursTo', e.target.value)} />
         </div>

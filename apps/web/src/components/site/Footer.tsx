@@ -93,7 +93,7 @@ export function Footer() {
       <div className="container-site py-14">
         {/* Da 1280px: marchio · quattro colonne larghe quanto la voce più lunga ·
             newsletter. Tra 1024 e 1280 due righe, così nessun link va a capo. */}
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.2fr_repeat(4,max-content)_1.3fr] xl:gap-x-10">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.2fr_repeat(4,max-content)_1.3fr] xl:gap-x-10">
           <div className="sm:col-span-2 xl:col-span-1">
             <Logo />
             <p className="mt-4 max-w-64 text-body leading-relaxed text-white/70">

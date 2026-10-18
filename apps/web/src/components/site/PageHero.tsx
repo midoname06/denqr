@@ -55,7 +55,7 @@ export function PageHero({
   return (
     <section className="relative overflow-hidden bg-canvas-soft">
 
-      <div className="container-site relative grid items-center gap-10 pt-8 pb-12 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8 lg:pt-10 lg:pb-14">
+      <div className="container-site relative grid grid-cols-1 items-center gap-10 pt-8 pb-12 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8 lg:pt-10 lg:pb-14">
         <Reveal>
           {breadcrumb && (
             <nav aria-label="Percorso" className="mb-5">

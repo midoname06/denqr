@@ -264,7 +264,7 @@ function ModaleNuovoCoupon({ onClose, onCreato }: { onClose: () => void; onCreat
           maxLength={30}
           hint="Solo lettere, numeri, trattino e underscore. Da 3 a 30 caratteri."
         />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select
             label="Tipo di sconto"
             value={form.tipo}
@@ -282,7 +282,7 @@ function ModaleNuovoCoupon({ onClose, onCreato }: { onClose: () => void; onCreat
             hint={form.tipo === 'percent' ? 'Da 1 a 100.' : 'Es. 5 per 5,00 €.'}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select
             label="Durata"
             value={form.durata}
@@ -303,7 +303,7 @@ function ModaleNuovoCoupon({ onClose, onCreato }: { onClose: () => void; onCreat
             />
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             label="Utilizzi massimi (opzionale)"
             inputMode="numeric"
@@ -406,7 +406,7 @@ function ModaleInvio({
     >
       <div className="space-y-4">
         {errore && <Alert tone="error">{errore}</Alert>}
-        <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[180px_1fr]">
           <Select
             label="Piano"
             value={piano}

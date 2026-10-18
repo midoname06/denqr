@@ -137,7 +137,7 @@ export function GeneraIndexPage() {
       {/* Banda vantaggi */}
       <Section>
         <Card tone="dark" radius="panel" padding="lg">
-          <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
             <div>
               <h2 className="font-display-wise text-[40px] leading-[0.9] uppercase lg:text-[52px]">
                 Trasforma ogni scansione in un’
@@ -158,7 +158,7 @@ export function GeneraIndexPage() {
               </ButtonLink>
             </div>
 
-            <ul className="grid gap-6 sm:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-3">
               {ADVANTAGES.map(({ icon: Icon, title, description }) => (
                 <li key={title}>
                   <Icon size={22} className="text-yellow-500" strokeWidth={1.8} aria-hidden />
