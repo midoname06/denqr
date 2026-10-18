@@ -794,16 +794,13 @@ export function MenuBuilder({
             Altri modelli per tipo di locale
             <ChevronDown size={18} className="text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
           </summary>
-          <ul className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-6 border-t border-line p-4 sm:grid-cols-3">
             {MENU_TEMPLATES.map((t) => (
               <li key={t.id}>
-                <button type="button" onClick={() => applicaModello(t.id)}
-                  className="flex w-full items-start gap-3 rounded-input border border-line bg-white p-3 text-left transition-all hover:border-ink-subtle hover:shadow-card">
-                  <span className="mt-0.5 size-8 shrink-0 rounded-input" style={{ background: t.colore }} aria-hidden />
-                  <span className="min-w-0">
-                    <span className="block text-body font-bold text-ink">{t.nome}</span>
-                    <span className="block text-label text-ink-muted">{t.descrizione}</span>
-                  </span>
+                <button type="button" onClick={() => applicaModello(t.id)} className="group block w-full text-center" aria-label={`Usa il modello ${t.nome}`}>
+                  <MiniMenu dati={t.dati} />
+                  <span className="mt-2.5 block text-body font-bold text-ink">{t.nome}</span>
+                  <span className="mt-0.5 block text-label text-ink-muted">{t.descrizione}</span>
                 </button>
               </li>
             ))}
