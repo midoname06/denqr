@@ -593,20 +593,30 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
     .map((s, i) => `<button type="button" class="chip" role="tab" aria-selected="${i === 0}" data-tab="${idSicuro(s.id, i)}" data-t="s:${esc(kSez(s, i))}:name">${esc(s.name)}</button>`)
     .join('');
 
-  const piatto = (it: MenuItemData, k: string) => {
+  /* Schede di dettaglio: una per piatto, aperta toccando la riga. Ogni testo ha
+     data-t, così segue la lingua scelta come il resto del menu. */
+  const dettagli: string[] = [];
+  const dettaglio = (it: MenuItemData, k: string, sezione: string, sk: string) => {
+    const fotoGrande = it.photo ? `<img class="dt-f" src="${esc(opts.imageUrl(it.photo))}" alt="" loading="lazy">` : '';
+    const etichette = (it.tags ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
+    dettagli.push(`<section class="det" id="d-${esc(k)}" hidden aria-label="${esc(it.name)}"><div class="dt-top${it.photo ? ' con-foto' : ''}"><button type="button" class="dt-back" data-back aria-label="Torna al menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Menù</span></button>${fotoGrande}</div><div class="dt-body"><p class="dt-sez" data-t="s:${esc(sk)}:name">${esc(sezione)}</p><div class="dt-h"><h2 class="dt-nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h2><span class="price">${esc(prezzo(it.price))}</span></div>${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}${etichette}</div>` : ''}${it.description ? `<p class="dt-ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}<button type="button" class="dt-chiudi" data-back>Torna al menu</button></div></section>`);
+  };
+  const piatto = (it: MenuItemData, k: string, sezione: string, sk: string) => {
+    dettaglio(it, k, sezione, sk);
+    const lungo = (it.description ?? '').length > 75;
     const foto = fotoItem
       ? it.photo
         ? `<img class="it-f" src="${esc(opts.imageUrl(it.photo))}" alt="" loading="lazy">`
         : '<span class="it-f ph" aria-hidden="true"></span>'
       : '';
     const etichette = (it.tags ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
-    return `<article class="it${it.soldOut ? ' is-sold' : ''}">${foto}<div class="it-b"><div class="it-h"><h3 class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h3><span class="price">${esc(prezzo(it.price))}</span></div>${it.description ? `<p class="ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}${etichette}</div>` : ''}</div></article>`;
+    return `<article class="it${it.soldOut ? ' is-sold' : ''}" role="button" tabindex="0" data-det="d-${esc(k)}" aria-label="${esc(it.name)}: apri i dettagli">${foto}<div class="it-b"><div class="it-h"><h3 class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h3><span class="price">${esc(prezzo(it.price))}</span></div>${it.description ? `<p class="ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}${lungo ? '<span class="more">Leggi tutto ›</span>' : ''}${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}${etichette}</div>` : ''}</div></article>`;
   };
 
   const pannelli = sezioni
     .map((s, i) => {
       const sk = kSez(s, i);
-      return `<section class="panel${i === 0 ? ' on' : ''}" data-panel="${idSicuro(s.id, i)}">${s.note ? `<p class="pm-note" data-t="s:${esc(sk)}:note">${esc(s.note)}</p>` : ''}<div class="pm-list">${s.items.map((it, j) => piatto(it, kPiatto(it, sk, j))).join('')}</div></section>`;
+      return `<section class="panel${i === 0 ? ' on' : ''}" data-panel="${idSicuro(s.id, i)}">${s.note ? `<p class="pm-note" data-t="s:${esc(sk)}:note">${esc(s.note)}</p>` : ''}<div class="pm-list">${s.items.map((it, j) => piatto(it, kPiatto(it, sk, j), s.name, sk)).join('')}</div></section>`;
     })
     .join('');
 
@@ -626,7 +636,7 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
 
   const fonti = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">';
   const scuroFondo = !chiaro(P.bg);
-  const body = `${fonti}<div class="menu pm${barra ? ' con-barra' : ''}${opts.anteprima ? ' anteprima' : ''}" data-lingue="${esc([linguaBase, ...lingue].join(','))}">${top}${copertina}<div class="chips" role="tablist">${chips}</div>${pannelli}${firma}${barra}</div>${json}`;
+  const body = `${fonti}<div class="menu pm${barra ? ' con-barra' : ''}${opts.anteprima ? ' anteprima' : ''}" data-lingue="${esc([linguaBase, ...lingue].join(','))}"><div class="pm-main">${top}${copertina}<div class="chips" role="tablist">${chips}</div>${pannelli}${firma}</div>${dettagli.join('')}${barra}</div>${json}`;
 
   const serif = "'Cormorant Garamond', 'Iowan Old Style', Georgia, serif";
   const css = `
@@ -634,6 +644,7 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
       color:var(--ink); background:${P.bg}; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size:${(14.5 * size).toFixed(2)}px; line-height:1.45;
       width:100%; max-width:560px; margin:0 auto; min-height:100vh; padding-bottom:28px; }
     .pm.con-barra { padding-bottom:96px; }
+    .pm.in-dettaglio .pm-main { display:none; }
     .pm img { display:block; }
     .pm .ph { background:var(--line); }
     .pm-top { display:flex; align-items:center; gap:12px; padding:16px 18px 14px; background:${P.top}; border-bottom:1px solid var(--line); }
@@ -669,6 +680,27 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
     .it .nm { margin:0; font-family:${serif}; font-weight:600; font-size:${(18 * size).toFixed(1)}px; line-height:1.2; letter-spacing:.005em; }
     .it .price { flex:none; font-family:${serif}; font-weight:600; font-size:${(17 * size).toFixed(1)}px; color:var(--acc); font-variant-numeric:lining-nums tabular-nums; white-space:nowrap; }
     .it .ds { margin:3px 0 0; color:var(--muted); font-size:${(12.5 * size).toFixed(1)}px; line-height:1.45; }
+    .it { cursor:pointer; transition:background-color .2s; } .it:active { background:${P.line}; }
+    .it:focus-visible { outline:2px solid var(--acc); outline-offset:-2px; }
+    .it .ds { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .it .more { display:inline-block; margin-top:4px; font-size:${(11.5 * size).toFixed(1)}px; font-weight:600; color:var(--acc); }
+    .det[hidden] { display:none; } .det { animation:pm-in .25s ease-out; }
+    .dt-top { position:relative; padding:14px 14px 0; }
+    .dt-top.con-foto { padding:0; }
+    .pm.anteprima .dt-top { padding-top:44px; } .pm.anteprima .dt-top.con-foto { padding-top:0; }
+    .dt-f { width:100%; aspect-ratio:1/1; object-fit:cover; }
+    .dt-back { display:inline-flex; align-items:center; gap:2px; border:0; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; padding:8px 14px 8px 8px; border-radius:999px; color:var(--ink); background:${P.line}; }
+    .dt-top.con-foto .dt-back { position:absolute; left:14px; top:14px; z-index:2; background:rgba(0,0,0,.55); color:#fff; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+    .pm.anteprima .dt-top.con-foto .dt-back { top:44px; }
+    .dt-back svg { width:18px; height:18px; }
+    .dt-body { padding:20px 22px 28px; }
+    .dt-sez { margin:0 0 6px; font-size:${(10.5 * size).toFixed(1)}px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); }
+    .dt-h { display:flex; align-items:baseline; justify-content:space-between; gap:14px; }
+    .dt-nm { margin:0; font-family:${serif}; font-weight:600; font-size:${(30 * size).toFixed(1)}px; line-height:1.1; text-wrap:balance; }
+    .dt-h .price { font-family:${serif}; font-weight:600; font-size:${(24 * size).toFixed(1)}px; color:var(--acc); white-space:nowrap; font-variant-numeric:lining-nums tabular-nums; }
+    .dt-body .it-t { margin-top:12px; }
+    .dt-ds { margin:16px 0 0; font-size:${(15.5 * size).toFixed(1)}px; line-height:1.65; color:var(--ink); opacity:.88; white-space:pre-line; }
+    .dt-chiudi { display:block; width:100%; margin-top:26px; padding:13px; border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--ink); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
     .it-t { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
     .it .tag { font-size:${(10 * size).toFixed(1)}px; font-weight:600; letter-spacing:.04em; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
     .it .sold { font-size:${(10 * size).toFixed(1)}px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:var(--acc); color:var(--pill-ink); }
@@ -688,8 +720,16 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
   const script = `(function(){var root=document.querySelector('.menu.pm');if(!root)return;var tabs=root.querySelector('.chips');
 function mostra(id){root.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===id)});if(tabs&&window.scrollY>tabs.offsetTop)window.scrollTo({top:tabs.offsetTop});}
 var lingueOrd=(root.getAttribute('data-lingue')||'').split(',').filter(Boolean);var attuale=lingueOrd[0];
+var aperto=null,pushed=false,scrollY0=0;
+function apri(id){var el=document.getElementById(id);if(!el)return;scrollY0=window.scrollY;aperto=id;root.classList.add('in-dettaglio');root.querySelectorAll('.det').forEach(function(d){d.hidden=d!==el;});window.scrollTo(0,0);try{history.pushState({det:id},'');pushed=true;}catch(err){pushed=false;}}
+function chiudi(){if(!aperto)return;aperto=null;root.classList.remove('in-dettaglio');root.querySelectorAll('.det').forEach(function(d){d.hidden=true;});window.scrollTo(0,scrollY0);}
+function indietro(){if(pushed){pushed=false;try{history.back();return;}catch(err){}}chiudi();}
+window.addEventListener('popstate',function(){pushed=false;chiudi();});
+root.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('it')){e.preventDefault();apri(e.target.getAttribute('data-det'));}if(e.key==='Escape'&&aperto)indietro();});
 root.addEventListener('click',function(e){var chip=e.target.closest('.chip[data-tab]');if(chip){root.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-selected',c===chip?'true':'false')});chip.scrollIntoView({block:'nearest',inline:'center'});mostra(chip.getAttribute('data-tab'));return;}
-if(e.target.closest('[data-top]')){window.scrollTo({top:0,behavior:'smooth'});return;}
+var riga=e.target.closest('.it[data-det]');if(riga){apri(riga.getAttribute('data-det'));return;}
+if(e.target.closest('[data-back]')){indietro();return;}
+if(e.target.closest('[data-top]')){if(aperto){indietro();}else window.scrollTo({top:0,behavior:'smooth'});return;}
 if(e.target.closest('[data-lang-next]')&&lingueOrd.length>1){var i=lingueOrd.indexOf(attuale);lingua(lingueOrd[(i+1)%lingueOrd.length]);}});
 var src=document.getElementById('m-i18n');var I18N=null;try{I18N=src?JSON.parse(src.textContent):null;}catch(err){}
 function lingua(l){if(!I18N||!I18N[l])return;attuale=l;var base=I18N[Object.keys(I18N)[0]];var t=I18N[l];root.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.textContent=t[k]||base[k]||'';});root.querySelectorAll('.pm-lang span').forEach(function(s){s.textContent=l.toUpperCase();});try{localStorage.setItem('denqr-menu-lang',l);}catch(err){}root.setAttribute('dir',l==='ar'?'rtl':'ltr');}
