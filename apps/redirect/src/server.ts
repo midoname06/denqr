@@ -1,7 +1,7 @@
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormDocument, denqrFormGrazieDocument, esitoQuizHtml, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormGrazieDocument, esitoQuizHtml, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -9,7 +9,7 @@ import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
-import { icsText, moduloDenqr, paginaDenqr, renderHosted, rispostaUrl, vcfText } from './pages/hosted/index.js';
+import { icsText, moduloDenqr, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
 import { immagine } from './pages/hosted/shared.js';
 import {
   expiredPage,
@@ -195,7 +195,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         if (outcome.qr.type === 'denqrpage') {
           void recordPageEvent({ qrId: outcome.qr.id, orgId: outcome.qr.orgId, shortCode, ip, userAgent, kind: 'view', source: 'qr' });
         }
-        const esito = renderHosted(outcome.qr, { shortCode, os });
+        const esito = renderHosted(outcome.qr, { shortCode, os, paese: geo.country });
         if ('redirect' in esito) return reply.redirect(esito.redirect, 302);
         return reply
           .type('text/html; charset=utf-8')
@@ -254,7 +254,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     return reply
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-store')
-      .send(moduloDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/f/${slug}`));
+      .send(moduloDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/f/${slug}`, (await lookupGeo(clientIp(request))).country));
   });
 
   /* Tocco su un pulsante di una DenQr Page (`sendBeacon` dalla pagina).
@@ -334,7 +334,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         .status(422)
         .type('text/html; charset=utf-8')
         .header('cache-control', 'no-store')
-        .send(denqrFormDocument(dati, { actionUrl: rispostaUrl(shortCode), imageUrl: immagine, firmaHref: config.APP_URL }));
+        .send(moduloDenqr(dati, shortCode, undefined, (await lookupGeo(clientIp(request))).country));
     }
 
     const quiz = valutaQuiz(dati, esito.risposte);

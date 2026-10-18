@@ -26,6 +26,8 @@ export interface ContestoOspitato {
   shortCode: string;
   /** Sistema operativo di chi scansiona, dal user agent. */
   os: string | null;
+  /** Paese di chi guarda (ISO, dal GeoIP): preseleziona la bandiera nei campi telefono. */
+  paese?: string | null;
 }
 
 /** `qr.denqr.com/<shortCode>/contatto.vcf` — il file vCard per "Salva contatto". */
@@ -49,7 +51,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
       return { html: paginaDenqr(d as DenqrPageData, ctx.shortCode) };
 
     case 'denqrform':
-      return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode) };
+      return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese) };
 
     case 'multilink':
     case 'linkinbio':
@@ -187,11 +189,13 @@ export function rispostaUrl(shortCode: string): string {
  * DenQr Form: il documento lo costruisce `@qrv/core`, lo stesso
  * dell'anteprima nell'editor. Le risposte vanno a `/<codice>/risposta`.
  */
-export function moduloDenqr(d: DenqrFormData, shortCode: string, url?: string): string {
+export function moduloDenqr(d: DenqrFormData, shortCode: string, url?: string, paese?: string | null): string {
   return denqrFormDocument(d, {
     actionUrl: rispostaUrl(shortCode),
     imageUrl: immagine,
     firmaHref: config.APP_URL,
     url,
+    paese: paese ?? undefined,
+    flagBase: `${config.APP_URL.replace(/\/$/, '')}/flags`,
   });
 }

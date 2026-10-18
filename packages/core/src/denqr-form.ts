@@ -12,6 +12,8 @@
  * Specifica: `docs/denqr-form/REA-SPEC.md`.
  */
 
+import { paesiTelefono } from './telefono.js';
+
 export const FORM_FIELD_KINDS = [
   'nome',
   'email',
@@ -38,11 +40,11 @@ export const FORM_LINGUE = { it: 'Italiano', en: 'English', fr: 'Français', de:
 export type FormLang = keyof typeof FORM_LINGUE;
 
 const TESTI = {
-  it: { invia: 'Invia', graziet: 'Grazie!', graziex: 'Abbiamo ricevuto le tue risposte.', obbl: 'Questo campo è obbligatorio.', opz: 'Scegli tra le opzioni proposte.', stelle: 'Scegli da 1 a 5 stelle.', num: 'Scrivi un numero.', email: 'Scrivi un indirizzo email valido.', data: 'Scegli una data.', ora: 'Scegli un orario.', tel: 'Scrivi un numero di telefono valido.', vuoto: 'Compila almeno un campo.', rete: 'Connessione assente. Controlla la rete e riprova.', fallito: 'Invio non riuscito. Riprova tra poco.', creato: 'Creato con', modulo: 'Modulo', super: 'Complimenti, hai superato il quiz!', non: 'Non hai raggiunto il punteggio minimo.', giusta: 'Risposta giusta: ' },
-  en: { invia: 'Submit', graziet: 'Thank you!', graziex: 'We received your answers.', obbl: 'This field is required.', opz: 'Choose one of the options.', stelle: 'Choose from 1 to 5 stars.', num: 'Enter a number.', email: 'Enter a valid email address.', data: 'Pick a date.', ora: 'Pick a time.', tel: 'Enter a valid phone number.', vuoto: 'Fill in at least one field.', rete: 'No connection. Check your network and try again.', fallito: 'Could not send. Please try again shortly.', creato: 'Made with', modulo: 'Form', super: 'Congratulations, you passed the quiz!', non: 'You did not reach the minimum score.', giusta: 'Correct answer: ' },
-  fr: { invia: 'Envoyer', graziet: 'Merci !', graziex: 'Nous avons bien reçu vos réponses.', obbl: 'Ce champ est obligatoire.', opz: 'Choisissez parmi les options proposées.', stelle: 'Choisissez de 1 à 5 étoiles.', num: 'Saisissez un nombre.', email: 'Saisissez une adresse e-mail valide.', data: 'Choisissez une date.', ora: 'Choisissez une heure.', tel: 'Saisissez un numéro de téléphone valide.', vuoto: 'Remplissez au moins un champ.', rete: 'Pas de connexion. Vérifiez votre réseau et réessayez.', fallito: 'Envoi impossible. Réessayez dans un instant.', creato: 'Créé avec', modulo: 'Formulaire', super: 'Félicitations, vous avez réussi le quiz !', non: 'Vous n’avez pas atteint le score minimum.', giusta: 'Bonne réponse : ' },
-  de: { invia: 'Senden', graziet: 'Danke!', graziex: 'Wir haben Ihre Antworten erhalten.', obbl: 'Dieses Feld ist erforderlich.', opz: 'Wählen Sie eine der Optionen.', stelle: 'Wählen Sie 1 bis 5 Sterne.', num: 'Geben Sie eine Zahl ein.', email: 'Geben Sie eine gültige E-Mail-Adresse ein.', data: 'Wählen Sie ein Datum.', ora: 'Wählen Sie eine Uhrzeit.', tel: 'Geben Sie eine gültige Telefonnummer ein.', vuoto: 'Füllen Sie mindestens ein Feld aus.', rete: 'Keine Verbindung. Prüfen Sie das Netz und versuchen Sie es erneut.', fallito: 'Senden fehlgeschlagen. Bitte gleich nochmal versuchen.', creato: 'Erstellt mit', modulo: 'Formular', super: 'Glückwunsch, Sie haben das Quiz bestanden!', non: 'Die Mindestpunktzahl wurde nicht erreicht.', giusta: 'Richtige Antwort: ' },
-  es: { invia: 'Enviar', graziet: '¡Gracias!', graziex: 'Hemos recibido tus respuestas.', obbl: 'Este campo es obligatorio.', opz: 'Elige entre las opciones propuestas.', stelle: 'Elige de 1 a 5 estrellas.', num: 'Escribe un número.', email: 'Escribe un correo electrónico válido.', data: 'Elige una fecha.', ora: 'Elige una hora.', tel: 'Escribe un número de teléfono válido.', vuoto: 'Rellena al menos un campo.', rete: 'Sin conexión. Revisa la red e inténtalo de nuevo.', fallito: 'No se pudo enviar. Inténtalo de nuevo en un momento.', creato: 'Creado con', modulo: 'Formulario', super: '¡Enhorabuena, has superado el cuestionario!', non: 'No has alcanzado la puntuación mínima.', giusta: 'Respuesta correcta: ' },
+  it: { invia: 'Invia', graziet: 'Grazie!', graziex: 'Abbiamo ricevuto le tue risposte.', obbl: 'Questo campo è obbligatorio.', opz: 'Scegli tra le opzioni proposte.', stelle: 'Scegli da 1 a 5 stelle.', num: 'Scrivi un numero.', email: 'Scrivi un indirizzo email valido.', data: 'Scegli una data.', ora: 'Scegli un orario.', tel: 'Scrivi un numero di telefono valido.', vuoto: 'Compila almeno un campo.', rete: 'Connessione assente. Controlla la rete e riprova.', fallito: 'Invio non riuscito. Riprova tra poco.', creato: 'Creato con', modulo: 'Modulo', super: 'Complimenti, hai superato il quiz!', non: 'Non hai raggiunto il punteggio minimo.', giusta: 'Risposta giusta: ', cercapaese: 'Cerca paese o prefisso' },
+  en: { invia: 'Submit', graziet: 'Thank you!', graziex: 'We received your answers.', obbl: 'This field is required.', opz: 'Choose one of the options.', stelle: 'Choose from 1 to 5 stars.', num: 'Enter a number.', email: 'Enter a valid email address.', data: 'Pick a date.', ora: 'Pick a time.', tel: 'Enter a valid phone number.', vuoto: 'Fill in at least one field.', rete: 'No connection. Check your network and try again.', fallito: 'Could not send. Please try again shortly.', creato: 'Made with', modulo: 'Form', super: 'Congratulations, you passed the quiz!', non: 'You did not reach the minimum score.', giusta: 'Correct answer: ', cercapaese: 'Search country or code' },
+  fr: { invia: 'Envoyer', graziet: 'Merci !', graziex: 'Nous avons bien reçu vos réponses.', obbl: 'Ce champ est obligatoire.', opz: 'Choisissez parmi les options proposées.', stelle: 'Choisissez de 1 à 5 étoiles.', num: 'Saisissez un nombre.', email: 'Saisissez une adresse e-mail valide.', data: 'Choisissez une date.', ora: 'Choisissez une heure.', tel: 'Saisissez un numéro de téléphone valide.', vuoto: 'Remplissez au moins un champ.', rete: 'Pas de connexion. Vérifiez votre réseau et réessayez.', fallito: 'Envoi impossible. Réessayez dans un instant.', creato: 'Créé avec', modulo: 'Formulaire', super: 'Félicitations, vous avez réussi le quiz !', non: 'Vous n’avez pas atteint le score minimum.', giusta: 'Bonne réponse : ', cercapaese: 'Rechercher un pays ou un indicatif' },
+  de: { invia: 'Senden', graziet: 'Danke!', graziex: 'Wir haben Ihre Antworten erhalten.', obbl: 'Dieses Feld ist erforderlich.', opz: 'Wählen Sie eine der Optionen.', stelle: 'Wählen Sie 1 bis 5 Sterne.', num: 'Geben Sie eine Zahl ein.', email: 'Geben Sie eine gültige E-Mail-Adresse ein.', data: 'Wählen Sie ein Datum.', ora: 'Wählen Sie eine Uhrzeit.', tel: 'Geben Sie eine gültige Telefonnummer ein.', vuoto: 'Füllen Sie mindestens ein Feld aus.', rete: 'Keine Verbindung. Prüfen Sie das Netz und versuchen Sie es erneut.', fallito: 'Senden fehlgeschlagen. Bitte gleich nochmal versuchen.', creato: 'Erstellt mit', modulo: 'Formular', super: 'Glückwunsch, Sie haben das Quiz bestanden!', non: 'Die Mindestpunktzahl wurde nicht erreicht.', giusta: 'Richtige Antwort: ', cercapaese: 'Land oder Vorwahl suchen' },
+  es: { invia: 'Enviar', graziet: '¡Gracias!', graziex: 'Hemos recibido tus respuestas.', obbl: 'Este campo es obligatorio.', opz: 'Elige entre las opciones propuestas.', stelle: 'Elige de 1 a 5 estrellas.', num: 'Escribe un número.', email: 'Escribe un correo electrónico válido.', data: 'Elige una fecha.', ora: 'Elige una hora.', tel: 'Escribe un número de teléfono válido.', vuoto: 'Rellena al menos un campo.', rete: 'Sin conexión. Revisa la red e inténtalo de nuevo.', fallito: 'No se pudo enviar. Inténtalo de nuevo en un momento.', creato: 'Creado con', modulo: 'Formulario', super: '¡Enhorabuena, has superado el cuestionario!', non: 'No has alcanzado la puntuación mínima.', giusta: 'Respuesta correcta: ', cercapaese: 'Buscar país o prefijo' },
 } as const;
 type ChiaveTesto = keyof (typeof TESTI)['it'];
 const tx = (lang: string | undefined, k: ChiaveTesto): string => (TESTI[(lang as FormLang) in TESTI ? (lang as FormLang) : 'it'] ?? TESTI.it)[k];
@@ -350,6 +352,16 @@ export interface FormRenderOptions {
   firmaHref?: string;
   /** Risultato del quiz già pronto (pagina "grazie" senza JavaScript). */
   esitoHtml?: string;
+  /** Paese (ISO) da preselezionare nei campi telefono, di solito dall'IP di chi compila. */
+  paese?: string;
+  /** Cartella delle bandiere (`<base>/IT.svg`); senza, i campi telefono restano semplici. */
+  flagBase?: string;
+}
+
+interface ContestoCampo {
+  lang?: string;
+  paese?: string;
+  flagBase?: string;
 }
 
 /** Risultato del quiz come HTML (invio senza JavaScript). Con JavaScript lo disegna lo script. */
@@ -375,7 +387,7 @@ export interface FormRendered {
 const STELLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
 const SPUNTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-function campoHtml(f: FormField): string {
+function campoHtml(f: FormField, ctx: ContestoCampo = {}): string {
   const info = FORM_FIELD_INFO[f.kind];
   const id = `c_${esc(f.id)}`;
   const nome = `f_${esc(f.id)}`;
@@ -403,9 +415,15 @@ function campoHtml(f: FormField): string {
     case 'email':
       controllo = input('email', ' autocomplete="email" inputmode="email" maxlength="200"');
       break;
-    case 'telefono':
-      controllo = input('tel', ' autocomplete="tel" inputmode="tel" maxlength="40"');
+    case 'telefono': {
+      const cc = (ctx.paese ?? 'IT').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) || 'IT';
+      const campo = input('tel', ' autocomplete="tel-national" inputmode="tel" maxlength="40"');
+      // Senza bandiere (o senza JavaScript) resta il campo semplice di prima.
+      controllo = ctx.flagBase
+        ? `<div class="df-tel" data-cc="${esc(cc)}" data-flags="${esc(ctx.flagBase)}"><button type="button" class="df-pref" aria-haspopup="listbox" aria-expanded="false"><img class="df-flag" alt="" width="22" height="16"><span class="df-dial"></span><i class="df-freccia" aria-hidden="true"></i></button>${campo}<div class="df-lista" hidden><input type="search" class="df-cerca" placeholder="${esc(tx(ctx.lang, 'cercapaese'))}" aria-label="${esc(tx(ctx.lang, 'cercapaese'))}" autocomplete="off"><ul role="listbox"></ul></div></div>`
+        : campo;
       break;
+    }
     case 'indirizzo':
       controllo = input('text', ' autocomplete="street-address" maxlength="500"');
       break;
@@ -471,14 +489,15 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   const allinea = d.headerAlign === 'sinistra' ? 'left' : 'center';
   const titoloPx = d.headerSize === 'piccolo' ? 22 : d.headerSize === 'grande' ? 36 : 28;
   const fondale = img(d.backdrop);
-  const campi = (d.fields ?? []).map(campoHtml).join('');
+  const campi = (d.fields ?? []).map((f) => campoHtml(f, { lang: d.lang, paese: opts.paese, flagBase: opts.flagBase })).join('');
+  const haTelefono = !!opts.flagBase && (d.fields ?? []).some((f) => f.kind === 'telefono');
   const grazieTitolo = d.thanksTitle?.trim() || tx(d.lang, 'graziet');
   const grazieTesto = d.thanksText?.trim() || tx(d.lang, 'graziex');
 
   const css = `
   .df { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#0E0F0C; font-feature-settings:'ss01' on,'cv11' on; }
-  .df-scheda { width:100%; max-width:640px; background:#fff; border-radius:28px; box-shadow:0 24px 60px -32px rgba(14,15,12,.35); overflow:hidden; }
-  .df-testa { padding:32px 28px 30px; background:${sfondoTesta}; color:${testoTesta}; text-align:${allinea}; }
+  .df-scheda { width:100%; max-width:640px; background:#fff; border-radius:28px; box-shadow:0 24px 60px -32px rgba(14,15,12,.35); }
+  .df-testa { border-radius:28px 28px 0 0; padding:32px 28px 30px; background:${sfondoTesta}; color:${testoTesta}; text-align:${allinea}; }
   .df-logo { display:block; max-height:64px; max-width:180px; object-fit:contain; margin:0 ${allinea === 'left' ? '0' : 'auto'} 16px; border-radius:12px; }
   .df-testa h1 { margin:0; font-size:${titoloPx}px; line-height:1.15; font-weight:800; letter-spacing:-0.02em; text-wrap:balance; }
   .df-testa p { margin:10px ${allinea === 'left' ? '0' : 'auto'} 0; max-width:46ch; font-size:16px; line-height:1.55; opacity:.88; white-space:pre-line; }
@@ -495,6 +514,22 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   .df-tendina { position:relative; }
   .df-tendina::after { content:''; position:absolute; right:18px; top:50%; width:8px; height:8px; border-right:2px solid #0E0F0C; border-bottom:2px solid #0E0F0C; transform:translateY(-70%) rotate(45deg); pointer-events:none; }
   .df-tendina .df-input { padding-right:44px; }
+  .df-tel { position:relative; display:flex; align-items:stretch; border:1.5px solid #d9dcd5; border-radius:14px; background:#fff; transition:border-color .2s, box-shadow .2s; }
+  .df-tel:focus-within { border-color:${accento}; box-shadow:0 0 0 4px ${alfa(accento, 0.15)}; }
+  .df-tel .df-input { border:0; box-shadow:none; background:transparent; min-width:0; flex:1; border-radius:0 14px 14px 0; }
+  .df-campo.df-ko .df-tel { border-color:#D92D20; }
+  .df-pref { flex:none; display:flex; align-items:center; gap:8px; padding:0 12px; border:0; border-right:1.5px solid #ebece8; border-radius:12px 0 0 12px; background:transparent; font:inherit; font-size:16px; color:#0E0F0C; cursor:pointer; }
+  .df-pref:hover { background:#f4f6f2; }
+  .df-flag { width:22px; height:16px; border-radius:3px; object-fit:cover; box-shadow:0 0 0 1px rgba(0,0,0,.12); }
+  .df-freccia { width:7px; height:7px; border-right:2px solid #5e615b; border-bottom:2px solid #5e615b; transform:translateY(-2px) rotate(45deg); }
+  .df-lista { position:absolute; z-index:20; left:0; right:0; top:calc(100% + 6px); background:#fff; border:1px solid #d9dcd5; border-radius:16px; box-shadow:0 20px 40px -20px rgba(14,15,12,.4); overflow:hidden; }
+  .df-lista[hidden] { display:none; }
+  .df-cerca { width:100%; box-sizing:border-box; border:0; border-bottom:1px solid #ebece8; padding:12px 14px; font:inherit; font-size:16px; outline:none; background:transparent; }
+  .df-lista ul { list-style:none; margin:0; padding:4px 0; max-height:240px; overflow-y:auto; }
+  .df-lista li { display:flex; align-items:center; gap:12px; padding:10px 14px; font-size:15px; cursor:pointer; }
+  .df-lista li:hover, .df-lista li[aria-selected=true] { background:#f4f6f2; }
+  .df-lista li span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .df-lista li b { font-weight:500; color:#5e615b; }
   .df-opzioni { display:flex; flex-direction:column; gap:8px; }
   .df-opzione { display:flex; align-items:center; gap:12px; min-height:52px; padding:12px 14px; border:1.5px solid #d9dcd5; border-radius:14px; cursor:pointer; font-size:16px; line-height:1.35; transition:border-color .2s, background-color .2s; }
   .df-opzione:hover { border-color:${alfa(accento, 0.5)}; }
@@ -574,6 +609,26 @@ if(PT.giuste&&es.dettaglio){var ul=el('ul','df-dettaglio');es.dettaglio.forEach(
 function grazie(es){document.getElementById('df-modulo').hidden=true;var g=document.getElementById('df-grazie');g.hidden=false;esito(es);window.scrollTo({top:0,behavior:'smooth'});}
 function sistemato(ev){var c=ev.target.closest&&ev.target.closest('.df-ko');if(!c)return;c.classList.remove('df-ko');var e=c.querySelector('.df-errore');if(e){e.hidden=true;e.textContent='';}}
 form.addEventListener('input',sistemato);form.addEventListener('change',sistemato);
+${haTelefono ? `var PAESI=${JSON.stringify(paesiTelefono(d.lang)).replace(/</g, '\\u003c')};
+function bandiere(){document.querySelectorAll('.df-tel').forEach(function(box){
+var inp=box.querySelector('.df-input'),btn=box.querySelector('.df-pref'),lista=box.querySelector('.df-lista'),ul=lista.querySelector('ul'),cerca=lista.querySelector('.df-cerca'),flag=box.querySelector('.df-flag'),dial=box.querySelector('.df-dial'),base=box.getAttribute('data-flags');
+var nome=inp.name;inp.removeAttribute('name');var nasc=document.createElement('input');nasc.type='hidden';nasc.name=nome;box.appendChild(nasc);
+var cc=box.getAttribute('data-cc');
+function paese(c){for(var i=0;i<PAESI.length;i++)if(PAESI[i].cc===c)return PAESI[i];return PAESI[0];}
+function aggiorna(){var p=paese(cc);flag.src=base+'/'+p.cc+'.svg';dial.textContent='+'+p.prefisso;var n=inp.value.replace(/[^\\d\\s().-]/g,'').trim();nasc.value=n?'+'+p.prefisso+' '+n:'';}
+function scegli(c){cc=c;aggiorna();chiudi();inp.focus();}
+function disegna(q){q=(q||'').toLowerCase().replace(/^\\+/,'');ul.textContent='';PAESI.forEach(function(p){if(q&&p.nome.toLowerCase().indexOf(q)<0&&p.cc.toLowerCase()!==q&&p.prefisso.indexOf(q)!==0)return;var li=document.createElement('li');li.setAttribute('role','option');li.setAttribute('aria-selected',p.cc===cc?'true':'false');var im=document.createElement('img');im.className='df-flag';im.alt='';im.width=22;im.height=16;im.loading='lazy';im.src=base+'/'+p.cc+'.svg';var sp=document.createElement('span');sp.textContent=p.nome;var b=document.createElement('b');b.textContent='+'+p.prefisso;li.appendChild(im);li.appendChild(sp);li.appendChild(b);li.addEventListener('click',function(){scegli(p.cc);});ul.appendChild(li);});}
+function apri(){disegna('');cerca.value='';lista.hidden=false;btn.setAttribute('aria-expanded','true');cerca.focus();}
+function chiudi(){lista.hidden=true;btn.setAttribute('aria-expanded','false');}
+btn.addEventListener('click',function(){if(lista.hidden)apri();else chiudi();});
+cerca.addEventListener('input',function(){disegna(cerca.value);});
+document.addEventListener('mousedown',function(e){if(!box.contains(e.target))chiudi();});
+box.addEventListener('keydown',function(e){if(e.key==='Escape'){chiudi();btn.focus();}});
+inp.addEventListener('input',function(){var v=inp.value.trim();if(v.charAt(0)==='+'){var d=v.replace(/\\D/g,'');for(var n=4;n>0;n--){var pre=d.slice(0,n);var t=PAESI.filter(function(p){return p.prefisso===pre;})[0];if(t){cc=t.cc;inp.value=d.slice(n);break;}}}aggiorna();});
+aggiorna();
+});}
+bandiere();` : ''}
+
 form.addEventListener('submit',function(ev){ev.preventDefault();pulisci();
 var dati={};new FormData(form).forEach(function(v,k){if(k.indexOf('f_')!==0)return;var id=k.slice(2);if(dati[id]===undefined)dati[id]=v;else if(Array.isArray(dati[id]))dati[id].push(v);else dati[id]=[dati[id],v];});
 form.querySelectorAll('input[type=checkbox]').forEach(function(c){var id=c.name.slice(2);if(dati[id]!==undefined&&!Array.isArray(dati[id]))dati[id]=[dati[id]];});

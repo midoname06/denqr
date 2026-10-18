@@ -281,6 +281,9 @@ importers:
 
   packages/core:
     dependencies:
+      libphonenumber-js:
+        specifier: ^1.13.15
+        version: 1.13.15
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4

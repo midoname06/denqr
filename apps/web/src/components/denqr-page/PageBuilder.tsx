@@ -23,6 +23,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal';
 import { Toggle } from '@/components/ui/Toggle';
 import { Input, Textarea } from '@/components/ui/Field';
+import { CampoTelefono } from '@/components/qr/CampoTelefono';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { QrCustomizer } from '@/components/qr/QrCustomizer';
 import { FunzionePremiumDialog, type FunzioneBloccata } from '@/components/qr/FunzionePremiumDialog';
@@ -465,8 +466,8 @@ export function PageBuilder({
             {sezione === 'contatti' && (
               <Sezione titolo="Contatti" testo="Compaiono in una scheda in fondo alla pagina. Lascia vuoto quello che non vuoi mostrare.">
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Input label="Telefono" type="tel" value={testo('phone')} onChange={(e) => set('phone', e.target.value)} placeholder="+39 02 1234 5678" iconLeft={<Phone size={16} />} />
-                  <Input label="WhatsApp" type="tel" value={testo('whatsapp')} onChange={(e) => set('whatsapp', e.target.value)} placeholder="+39 333 123 4567" />
+                  <CampoTelefono label="Telefono" value={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 02 1234 5678" />
+                  <CampoTelefono label="WhatsApp" value={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 333 123 4567" />
                   <Input label="Email" type="email" value={testo('email')} onChange={(e) => set('email', e.target.value)} placeholder="ciao@studiorossi.it" iconLeft={<Mail size={16} />} />
                   <Input label="Sito web" value={testo('website')} onChange={(e) => set('website', e.target.value)} placeholder="www.studiorossi.it" iconLeft={<Globe size={16} />} />
                   <Input containerClassName="sm:col-span-2" label="Indirizzo" value={testo('address')} onChange={(e) => set('address', e.target.value)} placeholder="Via Roma 10, Milano" iconLeft={<MapPin size={16} />} />
@@ -937,14 +938,20 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
               <div className="border-t border-line p-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Input label="Testo del pulsante" value={b.label ?? ''} onChange={(e) => onAggiorna(b.id!, { label: e.target.value })} placeholder={info.etichetta} maxLength={60} />
-                  <Input
-                    label={info.nome}
-                    value={b.value}
-                    onChange={(e) => onAggiorna(b.id!, { value: e.target.value })}
-                    placeholder={info.segnaposto}
-                    maxLength={500}
-                    error={linkRotto ? 'Non sembra un link valido: scrivilo per intero, es. https://www.esempio.it' : undefined}
-                  />
+                  {/* Chiamata e WhatsApp: numero con bandiera. Se nel blocco c'è già
+                      un link (es. wa.me/…) resta il campo libero, per non rovinarlo. */}
+                  {(b.kind === 'call' || b.kind === 'whatsapp') && !/^https?:/i.test(b.value.trim()) ? (
+                    <CampoTelefono label={info.nome} value={b.value} onChange={(v) => onAggiorna(b.id!, { value: v })} placeholder={info.segnaposto} />
+                  ) : (
+                    <Input
+                      label={info.nome}
+                      value={b.value}
+                      onChange={(e) => onAggiorna(b.id!, { value: e.target.value })}
+                      placeholder={info.segnaposto}
+                      maxLength={500}
+                      error={linkRotto ? 'Non sembra un link valido: scrivilo per intero, es. https://www.esempio.it' : undefined}
+                    />
+                  )}
                 </div>
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
                   <Button variant="ghost" size="sm" rounded="input" uppercase={false} iconLeft={<CopyPlus size={15} />} onClick={() => onDuplica(b.id!)}>Duplica</Button>
