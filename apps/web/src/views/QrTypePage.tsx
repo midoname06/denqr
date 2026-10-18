@@ -30,10 +30,10 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
 import { HeroMenu } from '@/components/site/HeroMenu';
+import { FeatureBento } from '@/components/site/FeatureBento';
 import {
   AnalyticsBand,
   CtaBand,
-  FeatureGrid,
   Section,
   StepsRow,
   TypeChipRow,
@@ -424,10 +424,7 @@ export function QrTypePage({ slug }: { slug: string }) {
       </section>
 
       <Section title={content.featuresTitle} tone="canvas">
-        <FeatureGrid
-          features={content.features}
-          columns={content.features.length >= 6 ? 6 : content.features.length === 3 ? 3 : 5}
-        />
+        <FeatureBento features={content.features} />
       </Section>
 
       {content.steps && (
