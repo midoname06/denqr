@@ -451,20 +451,23 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
               aria-expanded={aperto}
               aria-label={aperto ? 'Mostra meno tipi di QR Code' : 'Mostra tutti i tipi di QR Code'}
               onClick={() => setAperto((v) => !v)}
-              className="group/voce flex h-[104px] w-full flex-col items-center justify-center gap-1.5 rounded-input bg-canvas px-2 text-center text-ink transition-colors hover:bg-indigo-100"
-            >
-              {aperto ? (
-                <span
-                  className="flex size-[44px] items-center justify-center rounded-pill bg-indigo-100"
-                  aria-hidden
-                >
-                  <Minus size={20} strokeWidth={1.9} className="text-indigo-500" />
-                </span>
-              ) : (
-                <IconaTipo slug="altro" fallback={Plus} color="#163300" size={52} />
+              className={cn(
+                'group/voce flex h-[104px] w-full flex-col items-center justify-center gap-1.5 rounded-input px-2 text-center text-ink transition-colors hover:bg-canvas',
+                aperto && 'bg-canvas',
               )}
-              <span className="text-label font-semibold whitespace-nowrap">
-                {aperto ? 'Meno' : 'Altro'}
+            >
+              {/* Stesso tondo piatto del menu della home: "+" apre, "−" chiude. */}
+              <span
+                aria-hidden
+                className={cn(
+                  'flex size-[52px] items-center justify-center rounded-pill transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/voce:-translate-y-0.5',
+                  aperto ? 'bg-ink text-yellow-500' : 'bg-yellow-500 text-ink',
+                )}
+              >
+                {aperto ? <Minus size={24} strokeWidth={2.6} /> : <Plus size={24} strokeWidth={2.6} />}
+              </span>
+              <span className="text-label leading-tight font-semibold">
+                {aperto ? 'Mostra meno' : 'E molto altro'}
               </span>
             </button>
           </li>
