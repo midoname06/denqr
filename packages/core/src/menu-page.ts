@@ -462,7 +462,7 @@ var lb=e.target.closest('.m-lang button');if(lb){lingua(lb.getAttribute('data-la
 var src=document.getElementById('m-i18n');var I18N=null;try{I18N=src?JSON.parse(src.textContent):null;}catch(err){}
 function lingua(l){if(!I18N||!I18N[l])return;var base=I18N[Object.keys(I18N)[0]];var t=I18N[l];root.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.textContent=t[k]||base[k]||'';});root.querySelectorAll('.m-lang button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===l?'true':'false');});try{localStorage.setItem('denqr-menu-lang',l);}catch(err){}
 root.setAttribute('dir',l==='ar'?'rtl':'ltr');}
-if(I18N){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
+if(I18N&&!${opts.anteprima ? 'true' : 'false'}){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
 
   const background = sfondoImg
     ? `${bgColor} url("${esc(sfondoImg)}") center / cover no-repeat fixed`
@@ -733,7 +733,7 @@ if(e.target.closest('[data-top]')){if(aperto){indietro();}else window.scrollTo({
 if(e.target.closest('[data-lang-next]')&&lingueOrd.length>1){var i=lingueOrd.indexOf(attuale);lingua(lingueOrd[(i+1)%lingueOrd.length]);}});
 var src=document.getElementById('m-i18n');var I18N=null;try{I18N=src?JSON.parse(src.textContent):null;}catch(err){}
 function lingua(l){if(!I18N||!I18N[l])return;attuale=l;var base=I18N[Object.keys(I18N)[0]];var t=I18N[l];root.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.textContent=t[k]||base[k]||'';});root.querySelectorAll('.pm-lang span').forEach(function(s){s.textContent=l.toUpperCase();});try{localStorage.setItem('denqr-menu-lang',l);}catch(err){}root.setAttribute('dir',l==='ar'?'rtl':'ltr');}
-if(I18N){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
+if(I18N&&!${opts.anteprima ? 'true' : 'false'}){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
 
   return {
     title: d.venue,
@@ -744,5 +744,46 @@ if(I18N){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(e
     body,
     script,
     image: banner || logo || undefined,
+  };
+}
+
+/**
+ * Il menu come lo vede chi sceglie la lingua `lingua`: i testi (descrizione,
+ * sezioni, piatti) sono sostituiti dalla traduzione e l'originale diventa a
+ * sua volta una lingua scelta, così il selettore del menu resta coerente.
+ * Serve all'anteprima del builder; la pagina pubblica cambia lingua da sola.
+ * Senza traduzione per quella lingua, o se è la lingua del menu, torna `d`.
+ */
+export function menuInLingua(d: MenuPageData, lingua: string | undefined): MenuPageData {
+  const base = d.language ?? 'it';
+  const t = lingua && lingua !== base ? d.translations?.[lingua] : undefined;
+  if (!lingua || !t) return d;
+
+  const sk = (s: MenuSectionData, i: number) => s.id || `s${i}`;
+  const ik = (it: MenuItemData, s: string, j: number) => it.id || `${s}-${j}`;
+
+  const originale: MenuTranslation = { description: d.description ?? '', sections: {}, items: {} };
+  const sezioni = d.sections.map((s, i) => {
+    const k = sk(s, i);
+    originale.sections![k] = { name: s.name, note: s.note ?? '' };
+    return {
+      ...s,
+      name: t.sections?.[k]?.name || s.name,
+      note: t.sections?.[k]?.note || s.note,
+      items: s.items.map((it, j) => {
+        const ki = ik(it, k, j);
+        originale.items![ki] = { name: it.name, description: it.description ?? '' };
+        return { ...it, name: t.items?.[ki]?.name || it.name, description: t.items?.[ki]?.description || it.description };
+      }),
+    };
+  });
+
+  const { [lingua]: _scelta, ...altre } = d.translations ?? {};
+  return {
+    ...d,
+    language: lingua,
+    description: t.description || d.description,
+    sections: sezioni,
+    translations: { ...altre, [base]: originale },
   };
 }

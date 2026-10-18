@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import {
   MENU_CURRENCIES, MENU_FONTS, MENU_LANGUAGE_LABEL, MENU_LAYOUTS, MENU_SHAPES, MENU_STYLES, MENU_STYLE_INFO, MENU_TAGS, MENU_TAG_LABEL,
-  formattaPrezzo, type MenuItemData, type MenuLayout, type MenuPageData, type MenuSectionData, type MenuStyle, type MenuTranslation,
+  formattaPrezzo, menuInLingua, type MenuItemData, type MenuLayout, type MenuPageData, type MenuSectionData, type MenuStyle, type MenuTranslation,
 } from '@qrv/core';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
@@ -90,6 +90,8 @@ export function MenuBuilder({
   const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const [modelli, setModelli] = useState(false);
   const [anteprimaAperta, setAnteprimaAperta] = useState(false);
+  /* Lingua mostrata nell'anteprima ('' = quella del menu). */
+  const [linguaAnteprima, setLinguaAnteprima] = useState('');
   const [caricando, setCaricando] = useState<string | null>(null);
   const [erroreFoto, setErroreFoto] = useState<string | null>(null);
   /* Piatto o sezione aperti nella finestra di modifica. */
@@ -165,6 +167,7 @@ export function MenuBuilder({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- dipende da tutto builder.data
     [builder.data],
   );
+  const datiAnteprima = useMemo(() => menuInLingua(dati, linguaAnteprima), [dati, linguaAnteprima]);
 
   /* ---------------------------------------------------------- foto -- */
   const carica = async (file: File, dove: string, applica: (url: string) => void) => {
@@ -256,6 +259,9 @@ export function MenuBuilder({
       const nuove = await traduciMenu(testi, lingue);
       set('translations', { ...traduzioni, ...nuove });
       setLingueScelte([]);
+      // Dopo la traduzione l'anteprima passa alla prima lingua nuova: si vede subito il risultato.
+      const prima = lingue.find((l) => l in nuove);
+      if (prima) setLinguaAnteprima(prima);
     } catch (e) {
       setErroreTraduzione(friendlyError(e, 'Traduzione non riuscita.'));
     } finally {
@@ -265,6 +271,7 @@ export function MenuBuilder({
   const rimuoviLingua = (l: string) => {
     const { [l]: _via, ...resto } = traduzioni;
     set('translations', resto);
+    if (linguaAnteprima === l) setLinguaAnteprima('');
   };
 
   /* Un modello sostituisce contenuto e aspetto: prima si azzerano i campi di
@@ -637,7 +644,7 @@ export function MenuBuilder({
                   <Riquadro titolo="Lingue">
                     <label className="block text-label font-semibold text-ink">
                       Lingua del menu
-                      <select value={linguaMenu} onChange={(e) => set('language', e.target.value)}
+                      <select value={linguaMenu} onChange={(e) => { set('language', e.target.value); setLinguaAnteprima(''); }}
                         className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-label font-normal outline-none focus:border-indigo-500">
                         {Object.entries(MENU_LANGUAGE_LABEL).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
                       </select>
@@ -686,7 +693,8 @@ export function MenuBuilder({
 
             {/* ------------------------------ anteprima del telefono ------------------------------ */}
             <div className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
-              <MenuPreview dati={dati} larghezza={340} altezza={600} />
+              <MenuPreview dati={datiAnteprima} larghezza={340} altezza={600} />
+              <SelettoreLingua base={linguaMenu} lingue={Object.keys(traduzioni)} valore={linguaAnteprima || linguaMenu} onScegli={(l) => setLinguaAnteprima(l === linguaMenu ? '' : l)} />
               <p className="mt-3 text-center text-label text-ink-subtle">Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.</p>
             </div>
 
@@ -791,8 +799,9 @@ export function MenuBuilder({
       )}
       <Modal open={anteprimaAperta} onClose={() => setAnteprimaAperta(false)} title="Anteprima del menu" description="Come lo vede chi inquadra il codice. Tocca i tab e i piatti per provarlo." size="sm">
         <div className="flex justify-center pb-2">
-          <MenuPreview dati={dati} larghezza={340} altezza={620} />
+          <MenuPreview dati={datiAnteprima} larghezza={340} altezza={620} />
         </div>
+        <SelettoreLingua base={linguaMenu} lingue={Object.keys(traduzioni)} valore={linguaAnteprima || linguaMenu} onScegli={(l) => setLinguaAnteprima(l === linguaMenu ? '' : l)} />
       </Modal>
 
       <Modal open={modelli} onClose={() => setModelli(false)} title="Menu pronti" description="Scegli un modello: contenuti, foto e stile si applicano subito e poi cambi quello che vuoi. Sostituisce il menu attuale." size="lg">
@@ -1196,5 +1205,28 @@ function MiniMenu({ dati }: { dati: MenuPageData }) {
         <MenuPreview dati={dati} altezza={576} />
       </span>
     </span>
+  );
+}
+
+/** Lingue del menu: cambiano la lingua mostrata nell'anteprima (solo se ci sono traduzioni). */
+function SelettoreLingua({ base, lingue, valore, onScegli }: { base: string; lingue: string[]; valore: string; onScegli: (l: string) => void }) {
+  if (lingue.length === 0) return null;
+  return (
+    <div className="mt-3 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Lingua dell’anteprima">
+      {[base, ...lingue].map((l) => (
+        <button
+          key={l}
+          type="button"
+          aria-pressed={valore === l}
+          onClick={() => onScegli(l)}
+          className={cn(
+            'rounded-pill border px-3 py-1 text-label font-semibold transition-colors',
+            valore === l ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-muted hover:border-ink hover:text-ink',
+          )}
+        >
+          {MENU_LANGUAGE_LABEL[l] ?? l.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
 }
