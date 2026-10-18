@@ -5,6 +5,7 @@ import { ChevronDown, GripVertical, Plus, Trash2 } from 'lucide-react';
 import { erroreFormato } from '@/lib/validazione';
 import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
 import { Input, Select, Textarea } from '@/components/ui/Field';
+import { CampoTelefono } from './CampoTelefono';
 import { RadioCards } from '@/components/ui/RadioCard';
 import { Toggle } from '@/components/ui/Toggle';
 import { FileDrop } from '@/components/ui/FileDrop';
@@ -476,6 +477,20 @@ function QrField({
         />
       );
 
+    case 'tel':
+      return (
+        <CampoTelefono
+          label={field.label}
+          required={field.required}
+          error={errore}
+          hint={field.hint}
+          placeholder={field.placeholder}
+          value={str}
+          onChange={(v) => onChange(field.name, v)}
+          onBlur={() => setToccato(true)}
+        />
+      );
+
     default:
       return (
         <Input
@@ -483,7 +498,7 @@ function QrField({
           required={field.required}
           error={errore}
           hint={field.hint}
-          type={field.kind === 'url' ? 'url' : field.kind === 'email' ? 'email' : field.kind === 'tel' ? 'tel' : 'text'}
+          type={field.kind === 'url' ? 'url' : field.kind === 'email' ? 'email' : 'text'}
           placeholder={field.placeholder}
           maxLength={field.maxLength}
           value={str}

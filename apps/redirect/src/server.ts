@@ -65,6 +65,15 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     timestamp: new Date().toISOString(),
   }));
 
+  /* Paese di chi sta guardando, dall'IP: serve ai campi telefono dei builder
+     (bandiera e prefisso preselezionati). Non salva nulla e non risponde
+     con l'IP: solo il codice ISO, o null se il database non lo conosce. */
+  app.get('/geo/paese', async (request, reply) => {
+    const geo = await lookupGeo(clientIp(request));
+    reply.header('Cache-Control', 'private, max-age=3600');
+    return { country: geo.country };
+  });
+
   const handler = async (
     request: FastifyRequest<{ Params: { shortCode: string }; Querystring: { password?: string }; Body?: { password?: string } }>,
     reply: FastifyReply,
