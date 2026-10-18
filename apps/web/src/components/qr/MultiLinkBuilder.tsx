@@ -18,6 +18,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { Stepper } from '@/components/ui/Stepper';
 import { QrPreview } from './QrPreview';
 import { QrCustomizer } from './QrCustomizer';
+import { CampoTelefono } from './CampoTelefono';
 import { LinkPagePreview, type AspettoPagina, type VoceLink } from './LinkPagePreview';
 import { MODELLI_LINK, fotoModello, type ModelloLink } from './modelliLink';
 import { RETI, RETE_DI } from './linkNetworks';
@@ -241,13 +242,23 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                               </div>
                               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                 <Input label="Testo del pulsante" value={l.label} onChange={(e) => aggiornaLink(l.id, { label: e.target.value })} maxLength={60} />
-                                <Input
-                                  label="Indirizzo"
-                                  type="url"
-                                  value={l.url}
-                                  onChange={(e) => aggiornaLink(l.id, { url: e.target.value })}
-                                  placeholder={rete?.placeholder ?? 'https://…'}
-                                />
+                                {l.network === 'whatsapp' && /^$|^https:\/\/wa\.me\/\d+$/.test(l.url.trim()) ? (
+                                  /* WhatsApp: si scrive il numero con la bandiera e il link wa.me si costruisce da solo. */
+                                  <CampoTelefono
+                                    label="Numero WhatsApp"
+                                    placeholder="333 123 4567"
+                                    value={l.url ? `+${l.url.trim().replace(/\D/g, '')}` : ''}
+                                    onChange={(v) => aggiornaLink(l.id, { url: v.replace(/\D/g, '') ? `https://wa.me/${v.replace(/\D/g, '')}` : '' })}
+                                  />
+                                ) : (
+                                  <Input
+                                    label="Indirizzo"
+                                    type="url"
+                                    value={l.url}
+                                    onChange={(e) => aggiornaLink(l.id, { url: e.target.value })}
+                                    placeholder={rete?.placeholder ?? 'https://…'}
+                                  />
+                                )}
                               </div>
                             </li>
                           );
