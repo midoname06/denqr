@@ -26,7 +26,12 @@ export function MenuPreview({
     return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
       *,*::before,*::after{box-sizing:border-box} html,body{margin:0;min-height:100%}
       body{background:${r.background};-webkit-font-smoothing:antialiased}
-      body::-webkit-scrollbar{display:none} body{scrollbar-width:none}
+      /* Barra di scorrimento sottile, come su un telefono: 4px, tonda, trasparente finché non serve. */
+      html{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.4) transparent}
+      ::-webkit-scrollbar{width:4px;height:4px}
+      ::-webkit-scrollbar-track{background:transparent}
+      ::-webkit-scrollbar-thumb{background:rgba(128,128,128,.4);border-radius:999px}
+      ::-webkit-scrollbar-thumb:hover{background:rgba(128,128,128,.65)}
       ${r.css}
     </style></head><body>${r.body}<script>${r.script}</script></body></html>`;
   }, [dati]);
