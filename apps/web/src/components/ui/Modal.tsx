@@ -74,7 +74,9 @@ export function Modal({
     document.body.style.overflow = 'hidden';
     // Prima il campo da compilare, se c'è; altrimenti il primo bottone.
     const panel = panelRef.current;
-    const campo = panel?.querySelector<HTMLElement>('input:not([type=hidden]), textarea, select');
+    const campo =
+      panel?.querySelector<HTMLElement>('[data-autofocus]') ??
+      panel?.querySelector<HTMLElement>('input:not([type=hidden]):not([type=file]), textarea, select');
     (campo ?? panel?.querySelector<HTMLElement>('button, a'))?.focus();
 
     return () => {

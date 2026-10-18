@@ -225,6 +225,9 @@ export const MENU_LAYOUTS = [
 export type MenuLayout = (typeof MENU_LAYOUTS)[number];
 
 export const MENU_FONTS = ['classico', 'pulito', 'morbido', 'moderno', 'amichevole'] as const;
+/** Stili "pro" del menu (copertina con foto, tab a pillola, barra in basso). Vuoto = layout classici. */
+export const MENU_STYLES = ['classico', 'scuro', 'minimal', 'rustico', 'premium'] as const;
+export type MenuStyle = (typeof MENU_STYLES)[number];
 export const MENU_SHAPES = ['cerchio', 'arrotondato', 'quadrato'] as const;
 /** Etichette dei piatti: chiavi corte, testo deciso dal renderer. */
 export const MENU_TAGS = ['veg', 'vegano', 'senza-glutine', 'piccante', 'novita', 'consigliato'] as const;
@@ -298,6 +301,9 @@ export const menuPlugin: AnyQrTypePlugin = {
       pillColor: hexColor.optional().default(''),
       font: z.enum(MENU_FONTS).optional().default('morbido').catch('morbido'),
       textSize: z.enum(['s', 'm', 'l']).optional().default('m').catch('m'),
+      style: z.enum([...MENU_STYLES, '']).optional().default('').catch(''),
+      heroTitle: z.string().trim().max(60).optional().default(''),
+      heroSubtitle: z.string().trim().max(80).optional().default(''),
       logoShape: z.enum(MENU_SHAPES).optional().default('cerchio').catch('cerchio'),
       photoShape: z.enum(MENU_SHAPES).optional().default('arrotondato').catch('arrotondato'),
       /* Contatti: solo quelli compilati compaiono in alto a destra. */

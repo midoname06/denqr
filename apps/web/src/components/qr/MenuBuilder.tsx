@@ -3,11 +3,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Download, Image as ImageIcon,
-  Images, Info, Languages, LayoutTemplate, Lock, Plus, ScanLine, Sparkles, Trash2, Upload, UtensilsCrossed, X,
+  Images, Info, Languages, LayoutTemplate, Lock, Pencil, Plus, ScanLine, Sparkles, Trash2, Upload, UtensilsCrossed, X,
 } from 'lucide-react';
 import {
-  MENU_CURRENCIES, MENU_FONTS, MENU_LANGUAGE_LABEL, MENU_LAYOUTS, MENU_SHAPES, MENU_TAGS, MENU_TAG_LABEL,
-  type MenuItemData, type MenuLayout, type MenuPageData, type MenuSectionData, type MenuTranslation,
+  MENU_CURRENCIES, MENU_FONTS, MENU_LANGUAGE_LABEL, MENU_LAYOUTS, MENU_SHAPES, MENU_STYLES, MENU_STYLE_INFO, MENU_TAGS, MENU_TAG_LABEL,
+  formattaPrezzo, type MenuItemData, type MenuLayout, type MenuPageData, type MenuSectionData, type MenuStyle, type MenuTranslation,
 } from '@qrv/core';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
@@ -18,11 +18,12 @@ import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal';
 import { Stepper } from '@/components/ui/Stepper';
 import { Toggle } from '@/components/ui/Toggle';
-import { Input } from '@/components/ui/Field';
+import { Input, Textarea } from '@/components/ui/Field';
 import { QrPreview } from './QrPreview';
 import { QrCustomizer } from './QrCustomizer';
 import { MenuPreview } from './MenuPreview';
 import { MENU_TEMPLATES } from './menuTemplates';
+import { MENU_MODELLI_PRO, conFotoAssolute } from './menuModelliPro';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
 import { conRitorno } from '@/lib/ritorno';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
@@ -89,7 +90,9 @@ export function MenuBuilder({
   const [modelli, setModelli] = useState(false);
   const [caricando, setCaricando] = useState<string | null>(null);
   const [erroreFoto, setErroreFoto] = useState<string | null>(null);
-  const [sezioneAperta, setSezioneAperta] = useState<string | null>(null);
+  /* Piatto o sezione aperti nella finestra di modifica. */
+  const [piattoAperto, setPiattoAperto] = useState<{ sid: string; iid: string } | null>(null);
+  const [sezioneModifica, setSezioneModifica] = useState<string | null>(null);
   const [scheda, setScheda] = useState<'menu' | 'aspetto' | 'info'>('menu');
   const [salvataggio, setSalvataggio] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [erroreSalva, setErroreSalva] = useState<string | null>(null);
@@ -145,10 +148,13 @@ export function MenuBuilder({
       bgImage: testo('bgImage'),
       nameColor: testo('nameColor'),
       textColor: testo('textColor'),
-      accentColor: testo('accentColor') || '#D62828',
+      accentColor: testo('accentColor'),
       pillColor: testo('pillColor'),
       font: (testo('font') || 'morbido') as MenuPageData['font'],
       textSize: (testo('textSize') || 'm') as MenuPageData['textSize'],
+      style: (testo('style') || '') as MenuPageData['style'],
+      heroTitle: testo('heroTitle'),
+      heroSubtitle: testo('heroSubtitle'),
       logoShape: (testo('logoShape') || 'cerchio') as MenuPageData['logoShape'],
       photoShape: (testo('photoShape') || 'arrotondato') as MenuPageData['photoShape'],
       phone: testo('phone'), whatsapp: testo('whatsapp'), maps: testo('maps'), website: testo('website'),
@@ -187,10 +193,22 @@ export function MenuBuilder({
   const aggiungiSezione = () => {
     const s: MenuSectionData = { id: nuovoId('s'), name: '', note: '', photo: '', items: [] };
     setSezioni([...sezioni, s]);
-    setSezioneAperta(s.id!);
+    setSezioneModifica(s.id!);
   };
-  const aggiungiPiatto = (sid: string) =>
-    aggiornaSezione(sid, { items: [...(sezioni.find((s) => s.id === sid)?.items ?? []), { id: nuovoId('i'), name: '', price: '', description: '', photo: '', soldOut: false, tags: [] }] });
+  const aggiungiPiatto = (sid: string) => {
+    const iid = nuovoId('i');
+    aggiornaSezione(sid, { items: [...(sezioni.find((s) => s.id === sid)?.items ?? []), { id: iid, name: '', price: '', description: '', photo: '', soldOut: false, tags: [] }] });
+    setPiattoAperto({ sid, iid });
+  };
+  /* Chiudendo un piatto nuovo lasciato senza nome lo si toglie: niente righe vuote. */
+  const chiudiPiatto = () => {
+    if (piattoAperto) {
+      const s = sezioni.find((x) => x.id === piattoAperto.sid);
+      const it = s?.items.find((x) => x.id === piattoAperto.iid);
+      if (s && it && !it.name.trim() && !it.price?.trim() && !it.photo) aggiornaSezione(s.id!, { items: s.items.filter((x) => x.id !== it.id) });
+    }
+    setPiattoAperto(null);
+  };
 
   /* ------------------------------------------------- lettura AI del menu -- */
   const importaDaFile = async (file: File) => {
@@ -213,7 +231,6 @@ export function MenuBuilder({
       if (vuoto && letto.description && !testo('description')) set('description', letto.description);
       if (vuoto && letto.currency && MENU_CURRENCIES.some((c) => c.code === letto.currency)) set('currency', letto.currency);
       set('translations', {});
-      setSezioneAperta(nuove[0]?.id ?? null);
     } catch (e) {
       setErroreScan(friendlyError(e, 'Lettura non riuscita.'));
     } finally {
@@ -248,13 +265,23 @@ export function MenuBuilder({
     set('translations', resto);
   };
 
+  /* Un modello sostituisce contenuto e aspetto: prima si azzerano i campi di
+     stile, altrimenti restano colori o copertina del modello precedente. */
+  const applicaDati = (d: MenuPageData) => {
+    const azzera = { style: '', heroTitle: '', heroSubtitle: '', accentColor: '', pillColor: '', nameColor: '', textColor: '', banner: '', bgType: 'color', bgImage: '', translations: {} };
+    for (const [k, v] of Object.entries({ ...azzera, ...d })) set(k, v);
+    setModelli(false);
+    setPiattoAperto(null);
+  };
   const applicaModello = (id: string) => {
     const t = MENU_TEMPLATES.find((m) => m.id === id);
-    if (!t) return;
-    for (const [k, v] of Object.entries(t.dati)) set(k, v);
-    setModelli(false);
-    setSezioneAperta(null);
+    if (t) applicaDati(t.dati);
   };
+  const applicaPro = (id: MenuStyle) => {
+    const m = MENU_MODELLI_PRO.find((x) => x.id === id);
+    if (m) applicaDati(conFotoAssolute(m.dati, window.location.origin));
+  };
+  const stile = (dati.style || '') as MenuStyle | '';
 
   /* ---------------------------------------------------- genera/salva -- */
   const generaEAvanza = async () => {
@@ -318,7 +345,7 @@ export function MenuBuilder({
 
   return (
     <>
-      <Card padding="none" radius="card" className="overflow-hidden">
+      <Card padding="none" radius="card" className="overflow-clip">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
           <Stepper steps={PASSI} current={passo} onStepClick={modifica ? undefined : setPasso} />
           {passo === 0 && (
@@ -371,6 +398,12 @@ export function MenuBuilder({
                   <Riquadro titolo="Il tuo locale">
                     <Campo etichetta="Nome del locale" valore={testo('venue')} onChange={(v) => set('venue', v)} placeholder="Es. Pizzeria Vesuvio" />
                     <Campo etichetta="Sottotitolo (facoltativo)" valore={testo('description')} onChange={(v) => set('description', v)} placeholder="Es. Forno a legna dal 1985" />
+                    {stile && (
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <Input label="Titolo della copertina" value={testo('heroTitle')} onChange={(e) => set('heroTitle', e.target.value)} placeholder={MENU_STYLE_INFO[stile].titoloDefault} maxLength={60} />
+                        <Input label="Riga sotto il titolo" value={testo('heroSubtitle')} onChange={(e) => set('heroSubtitle', e.target.value)} placeholder="Es. Tradizione italiana" maxLength={80} />
+                      </div>
+                    )}
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       <Immagine
                         etichetta="Logo"
@@ -380,7 +413,7 @@ export function MenuBuilder({
                         onRimuovi={() => set('logo', '')}
                       />
                       <Immagine
-                        etichetta="Banner in alto"
+                        etichetta={stile ? "Foto di copertina" : "Banner in alto"}
                         url={testo('banner')}
                         largo
                         caricando={caricando === 'banner'}
@@ -426,112 +459,17 @@ export function MenuBuilder({
                         {erroreScan && <p className="mt-1.5 text-label text-red-500">{erroreScan}</p>}
                       </div>
                     )}
-                    {sezioni.length === 0 ? (
-                      <p className="text-label text-ink-muted">
-                        Aggiungi la prima sezione (es. Antipasti, Pizze, Bibite) e poi i piatti con i prezzi. Oppure parti da un menu pronto.
-                      </p>
-                    ) : (
-                      <ul className="space-y-2.5">
-                        {sezioni.map((s, i) => {
-                          const aperta = sezioneAperta === s.id;
-                          return (
-                            <li key={s.id} className="rounded-input border border-line bg-white">
-                              <div className="flex items-center gap-2 p-2.5">
-                                <button type="button" onClick={() => setSezioneAperta(aperta ? null : s.id!)} aria-expanded={aperta}
-                                  className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                                  <ChevronDown size={15} className={cn('shrink-0 text-ink-muted transition-transform', aperta && 'rotate-180')} />
-                                  <span className="truncate text-body font-semibold text-ink">{s.name || 'Sezione senza nome'}</span>
-                                  <span className="shrink-0 text-label text-ink-subtle">{s.items.length} {s.items.length === 1 ? 'piatto' : 'piatti'}</span>
-                                </button>
-                                <Frecce
-                                  su={i > 0} giu={i < sezioni.length - 1}
-                                  onSu={() => setSezioni(sposta(sezioni, i, -1))} onGiu={() => setSezioni(sposta(sezioni, i, 1))}
-                                  onRimuovi={() => setSezioni(sezioni.filter((x) => x.id !== s.id))}
-                                />
-                              </div>
-
-                              {aperta && (
-                                <div className="space-y-3 border-t border-line p-3">
-                                  <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-                                    <div className="space-y-2">
-                                      <input type="text" value={s.name} onChange={(e) => aggiornaSezione(s.id!, { name: e.target.value })}
-                                        placeholder="Nome sezione (es. Antipasti)" aria-label="Nome sezione"
-                                        className="h-9 w-full rounded-input border border-line-strong px-2.5 text-label font-semibold outline-none focus:border-indigo-500" />
-                                      <input type="text" value={s.note ?? ''} onChange={(e) => aggiornaSezione(s.id!, { note: e.target.value })}
-                                        placeholder="Nota (es. tutti i piatti con patatine)" aria-label="Nota della sezione"
-                                        className="h-9 w-full rounded-input border border-line-strong px-2.5 text-label outline-none focus:border-indigo-500" />
-                                    </div>
-                                    {layoutConFoto && (
-                                      <FotoMini url={s.photo ?? ''} caricando={caricando === `sec-${s.id}`} etichetta="Foto sezione"
-                                        onFile={(f) => void carica(f, `sec-${s.id}`, (u) => aggiornaSezione(s.id!, { photo: u }))}
-                                        onRimuovi={() => aggiornaSezione(s.id!, { photo: '' })}
-                                        onStock={strumenti?.stock ? () => setStock({ ricerca: s.name, applica: (u) => aggiornaSezione(s.id!, { photo: u }) }) : undefined} />
-                                    )}
-                                  </div>
-
-                                  <ul className="space-y-2">
-                                    {s.items.map((it, j) => (
-                                      <li key={it.id} className="rounded-input border border-line bg-canvas/50 p-2.5">
-                                        <div className="flex items-start gap-2">
-                                          {layoutConFoto && dati.showItemPhotos && (
-                                            <FotoMini url={it.photo ?? ''} caricando={caricando === `it-${it.id}`} etichetta="Foto piatto" piccola
-                                              onFile={(f) => void carica(f, `it-${it.id}`, (u) => aggiornaPiatto(s.id!, it.id!, { photo: u }))}
-                                              onRimuovi={() => aggiornaPiatto(s.id!, it.id!, { photo: '' })}
-                                              onStock={strumenti?.stock ? () => setStock({ ricerca: it.name, applica: (u) => aggiornaPiatto(s.id!, it.id!, { photo: u }) }) : undefined} />
-                                          )}
-                                          <div className="min-w-0 flex-1 space-y-1.5">
-                                            <div className="flex gap-1.5">
-                                              <input type="text" value={it.name} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { name: e.target.value })}
-                                                placeholder="Nome del piatto" aria-label="Nome del piatto"
-                                                className="h-9 min-w-0 flex-1 rounded-input border border-line-strong px-2.5 text-label font-semibold outline-none focus:border-indigo-500" />
-                                              <input type="text" inputMode="decimal" value={it.price ?? ''} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { price: e.target.value })}
-                                                placeholder="9,50" aria-label="Prezzo"
-                                                className="h-9 w-20 rounded-input border border-line-strong px-2.5 text-right text-label font-semibold outline-none focus:border-indigo-500" />
-                                            </div>
-                                            <input type="text" value={it.description ?? ''} onChange={(e) => aggiornaPiatto(s.id!, it.id!, { description: e.target.value })}
-                                              placeholder="Descrizione breve (facoltativa)" aria-label="Descrizione"
-                                              className="h-9 w-full rounded-input border border-line-strong px-2.5 text-label outline-none focus:border-indigo-500" />
-                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                                              <label className="flex cursor-pointer items-center gap-1.5 text-label font-semibold text-ink">
-                                                <input type="checkbox" className="size-3.5 accent-red-500" checked={Boolean(it.soldOut)}
-                                                  onChange={(e) => aggiornaPiatto(s.id!, it.id!, { soldOut: e.target.checked })} />
-                                                Esaurito
-                                              </label>
-                                              <div className="flex flex-wrap gap-1">
-                                                {MENU_TAGS.map((t) => {
-                                                  const on = (it.tags ?? []).includes(t);
-                                                  return (
-                                                    <button key={t} type="button" aria-pressed={on}
-                                                      onClick={() => aggiornaPiatto(s.id!, it.id!, { tags: on ? (it.tags ?? []).filter((x) => x !== t) : [...(it.tags ?? []), t].slice(-4) })}
-                                                      className={cn('rounded-pill border px-2 py-0.5 text-caption font-semibold transition-colors',
-                                                        on ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500' : 'border-line bg-white text-ink-muted hover:text-ink')}>
-                                                      {MENU_TAG_LABEL[t]}
-                                                    </button>
-                                                  );
-                                                })}
-                                              </div>
-                                            </div>
-                                          </div>
-                                          <Frecce su={j > 0} giu={j < s.items.length - 1} verticale
-                                            onSu={() => aggiornaSezione(s.id!, { items: sposta(s.items, j, -1) })}
-                                            onGiu={() => aggiornaSezione(s.id!, { items: sposta(s.items, j, 1) })}
-                                            onRimuovi={() => aggiornaSezione(s.id!, { items: s.items.filter((x) => x.id !== it.id) })} />
-                                        </div>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                  <button type="button" onClick={() => aggiungiPiatto(s.id!)}
-                                    className="flex items-center gap-1.5 text-label font-bold text-indigo-500 hover:underline">
-                                    <Plus size={14} /> Aggiungi piatto
-                                  </button>
-                                </div>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                    <Button variant="outline" size="sm" rounded="input" uppercase={false} className="mt-3" iconLeft={<Plus size={14} />} onClick={aggiungiSezione}>
+                    <ElencoSezioni
+                      sezioni={sezioni}
+                      conFoto={(stile ? true : layoutConFoto) && dati.showItemPhotos !== false}
+                      prezzo={(p) => formattaPrezzo(p, dati.currency, dati.currencyStyle)}
+                      onApriPiatto={(sid, iid) => setPiattoAperto({ sid, iid })}
+                      onModificaSezione={setSezioneModifica}
+                      onAggiungiPiatto={aggiungiPiatto}
+                      onSposta={(i, v) => setSezioni(sposta(sezioni, i, v))}
+                      onSpostaPiatto={(sid, j, v) => { const sz = sezioni.find((x) => x.id === sid); if (sz) aggiornaSezione(sid, { items: sposta(sz.items, j, v) }); }}
+                    />
+                    <Button variant="outline" size="md" rounded="input" uppercase={false} className="mt-3 w-full" iconLeft={<Plus size={16} />} onClick={aggiungiSezione}>
                       Aggiungi sezione
                     </Button>
                   </Riquadro>
@@ -540,6 +478,44 @@ export function MenuBuilder({
 
               {scheda === 'aspetto' && (
                 <div className="mt-6 space-y-8">
+                  <Riquadro titolo="Stile">
+                    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                      {MENU_STYLES.map((st) => {
+                        const info = MENU_STYLE_INFO[st];
+                        const on = stile === st;
+                        return (
+                          <li key={st}>
+                            <button type="button" aria-pressed={on} onClick={() => { set('style', st); set('accentColor', ''); }}
+                              className={cn('flex w-full flex-col items-start gap-2 rounded-[16px] border p-3 text-left transition-all',
+                                on ? 'border-ink ring-2 ring-yellow-500 ring-offset-1' : 'border-line hover:border-ink')}
+                              style={{ background: info.bg }}>
+                              <span className="flex gap-1">{info.pallini.map((c) => <span key={c} className="size-4 rounded-pill ring-1 ring-black/15" style={{ background: c }} />)}</span>
+                              <span className="font-serif text-[17px] leading-tight font-semibold" style={{ color: info.ink, fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{info.nome}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                      <li>
+                        <button type="button" aria-pressed={!stile} onClick={() => set('style', '')}
+                          className={cn('flex h-full w-full flex-col items-start justify-center gap-1 rounded-[16px] border bg-surface p-3 text-left transition-all',
+                            !stile ? 'border-ink ring-2 ring-yellow-500 ring-offset-1' : 'border-line hover:border-ink')}>
+                          <span className="text-label font-bold text-ink">Personalizzato</span>
+                          <span className="text-caption text-ink-muted">Scegli tu disposizione, colori e caratteri</span>
+                        </button>
+                      </li>
+                    </ul>
+                    {stile && (
+                      <div className="mt-4 space-y-3">
+                        <div className="max-w-sm">
+                          <ColoreEtichetta etichetta="Colore principale (tab e prezzi)" valore={dati.accentColor || MENU_STYLE_INFO[stile].accent} onChange={(v) => set('accentColor', v)} />
+                        </div>
+                        <Toggle tone="indigo" checked={dati.showItemPhotos ?? true} onChange={(v) => set('showItemPhotos', v)} label="Foto dei piatti" />
+                        <Toggle tone="indigo" checked={dati.showLogo ?? true} onChange={(v) => set('showLogo', v)} label="Mostra il logo" />
+                        <p className="text-label text-ink-muted">La barra in basso mostra da sola Chiama, Mappa e Lingua quando li compili in “Contatti e lingue”.</p>
+                      </div>
+                    )}
+                  </Riquadro>
+                  {!stile && (<>
                   <Riquadro titolo="Disposizione">
                     <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                       {MENU_LAYOUTS.map((l) => (
@@ -617,6 +593,7 @@ export function MenuBuilder({
                                         </div>
                     </details>
 </Riquadro>
+                  </>)}
                 </div>
               )}
 
@@ -777,23 +754,66 @@ export function MenuBuilder({
         )}
       </Card>
 
-      <Modal open={modelli} onClose={() => setModelli(false)} title="Menu pronti" description="Applica un modello e poi cambia quello che vuoi. Sostituisce sezioni e aspetto attuali." size="lg">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {MENU_TEMPLATES.map((t) => (
-            <li key={t.id}>
-              <button type="button" onClick={() => applicaModello(t.id)}
-                className="flex w-full items-start gap-3 rounded-input border border-line bg-white p-3 text-left transition-all hover:border-ink-subtle hover:shadow-card">
-                <span className="mt-0.5 size-8 shrink-0 rounded-input" style={{ background: t.colore }} aria-hidden />
-                <span className="min-w-0">
-                  <span className="block text-body font-bold text-ink">{t.nome}</span>
-                  <span className="block text-label text-ink-muted">{t.descrizione}</span>
-                  <span className="mt-1 block text-label text-ink-subtle">{t.dati.sections.length} sezioni · {t.dati.sections.reduce((a, s) => a + s.items.length, 0)} piatti</span>
-                </span>
-              </button>
-            </li>
-          ))}
+      <Modal open={modelli} onClose={() => setModelli(false)} title="Menu pronti" description="Scegli un modello: contenuti, foto e stile si applicano subito e poi cambi quello che vuoi. Sostituisce il menu attuale." size="lg">
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {MENU_MODELLI_PRO.map((m) => {
+            const info = MENU_STYLE_INFO[m.id];
+            return (
+              <li key={m.id}>
+                <button type="button" onClick={() => applicaPro(m.id)} className="group block w-full text-center" aria-label={`Usa il modello ${m.nome}`}>
+                  <MiniMenu dati={m.dati} />
+                  <span className="mt-2.5 block text-[17px] leading-tight font-semibold text-ink" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{m.nome}</span>
+                  <span className="mt-1.5 flex justify-center gap-1.5" aria-hidden>
+                    {info.pallini.map((c) => <span key={c} className="size-3.5 rounded-pill ring-1 ring-black/15" style={{ background: c }} />)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
+        <details className="group mt-6 rounded-[18px] border border-line">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-body font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            Altri modelli per tipo di locale
+            <ChevronDown size={18} className="text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
+            {MENU_TEMPLATES.map((t) => (
+              <li key={t.id}>
+                <button type="button" onClick={() => applicaModello(t.id)}
+                  className="flex w-full items-start gap-3 rounded-input border border-line bg-white p-3 text-left transition-all hover:border-ink-subtle hover:shadow-card">
+                  <span className="mt-0.5 size-8 shrink-0 rounded-input" style={{ background: t.colore }} aria-hidden />
+                  <span className="min-w-0">
+                    <span className="block text-body font-bold text-ink">{t.nome}</span>
+                    <span className="block text-label text-ink-muted">{t.descrizione}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       </Modal>
+
+      <PiattoDialog
+        sezioni={sezioni}
+        aperto={piattoAperto}
+        onClose={chiudiPiatto}
+        valuta={MENU_CURRENCIES.find((c) => c.code === (dati.currency || 'EUR'))?.symbol ?? '€'}
+        conFoto={(stile ? true : layoutConFoto) && dati.showItemPhotos !== false}
+        caricando={caricando}
+        onAggiorna={aggiornaPiatto}
+        onElimina={(sid, iid) => { const sz = sezioni.find((x) => x.id === sid); if (sz) aggiornaSezione(sid, { items: sz.items.filter((x) => x.id !== iid) }); setPiattoAperto(null); }}
+        onFoto={(sid, iid, f) => void carica(f, `it-${iid}`, (u) => aggiornaPiatto(sid, iid, { photo: u }))}
+        onStock={strumenti?.stock ? (sid, iid, q) => setStock({ ricerca: q, applica: (u) => aggiornaPiatto(sid, iid, { photo: u }) }) : undefined}
+      />
+      <SezioneDialog
+        sezione={sezioni.find((x) => x.id === sezioneModifica) ?? null}
+        conFoto={!stile && layoutConFoto && dati.showSectionPhotos !== false}
+        caricando={caricando}
+        onClose={() => { const sz = sezioni.find((x) => x.id === sezioneModifica); if (sz && !sz.name.trim() && sz.items.length === 0) setSezioni(sezioni.filter((x) => x.id !== sz.id)); setSezioneModifica(null); }}
+        onAggiorna={(patch) => sezioneModifica && aggiornaSezione(sezioneModifica, patch)}
+        onElimina={() => { setSezioni(sezioni.filter((x) => x.id !== sezioneModifica)); setSezioneModifica(null); }}
+        onFoto={(f) => sezioneModifica && void carica(f, `sec-${sezioneModifica}`, (u) => aggiornaSezione(sezioneModifica, { photo: u }))}
+      />
 
       <StockFotoModal open={Boolean(stock)} ricercaIniziale={stock?.ricerca ?? ''} onClose={() => setStock(null)} onScegli={(u) => stock?.applica(u)} />
 
@@ -835,16 +855,6 @@ function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id
   );
 }
 
-function Frecce({ su, giu, verticale, onSu, onGiu, onRimuovi }: { su: boolean; giu: boolean; verticale?: boolean; onSu: () => void; onGiu: () => void; onRimuovi: () => void }) {
-  return (
-    <div className={cn('flex shrink-0 items-center gap-0.5', verticale && 'flex-col')}>
-      <button type="button" aria-label="Sposta su" disabled={!su} onClick={onSu} className="rounded p-1 text-ink-muted hover:text-ink disabled:opacity-30"><ChevronUp size={14} /></button>
-      <button type="button" aria-label="Sposta giù" disabled={!giu} onClick={onGiu} className="rounded p-1 text-ink-muted hover:text-ink disabled:opacity-30"><ChevronDown size={14} /></button>
-      <button type="button" aria-label="Rimuovi" onClick={onRimuovi} className="rounded p-1 text-ink-muted hover:text-red-500"><X size={14} /></button>
-    </div>
-  );
-}
-
 function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { etichetta: string; url: string; largo?: boolean; caricando: boolean; onFile: (f: File) => void; onRimuovi: () => void }) {
   return (
     <div>
@@ -867,32 +877,6 @@ function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { eti
           <button type="button" onClick={onRimuovi} aria-label={`Rimuovi ${etichetta}`} className="rounded p-1 text-ink-muted hover:text-red-500"><Trash2 size={14} /></button>
         )}
       </div>
-    </div>
-  );
-}
-
-function FotoMini({ url, caricando, etichetta, piccola, onFile, onRimuovi, onStock }: { url: string; caricando: boolean; etichetta: string; piccola?: boolean; onFile: (f: File) => void; onRimuovi: () => void; onStock?: () => void }) {
-  const dim = piccola ? 'size-[68px]' : 'size-[86px]';
-  return (
-    <div className="relative shrink-0">
-      {onStock && !url && (
-        <button type="button" onClick={onStock} title="Scegli una foto stock" aria-label="Scegli una foto stock"
-          className="absolute -top-1.5 -right-1.5 z-[1] flex size-5 items-center justify-center rounded-pill bg-indigo-500 text-white shadow-card hover:bg-indigo-600"><Images size={11} /></button>
-      )}
-      <label title={etichetta} className={cn('flex cursor-pointer items-center justify-center overflow-hidden rounded-input border border-dashed border-line-strong bg-white text-ink-subtle', dim, caricando && 'pointer-events-none opacity-60')}>
-        {url ? (
-          // eslint-disable-next-line @next/next/no-img-element -- immagine caricata
-          <img src={url} alt="" aria-hidden className="size-full object-cover" />
-        ) : (
-          <span className="flex flex-col items-center gap-0.5 text-caption font-semibold"><Upload size={14} aria-hidden />Foto</span>
-        )}
-        <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
-          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
-      </label>
-      {url && (
-        <button type="button" onClick={onRimuovi} aria-label="Rimuovi foto"
-          className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-pill bg-navy-900 text-white shadow-card"><X size={11} /></button>
-      )}
     </div>
   );
 }
@@ -955,5 +939,224 @@ function Navigazione({ indietro, avanti, etichetta = 'Avanti' }: { indietro: () 
         <Button variant="primary" size="md" onClick={avanti} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>{etichetta}</Button>
       )}
     </div>
+  );
+}
+
+/* ---------------------------------------------------- editor dei piatti -- */
+
+/**
+ * Sezioni e piatti come li vede il cliente: righe leggibili (foto, nome,
+ * descrizione, prezzo). Si tocca un piatto per modificarlo in una finestra,
+ * invece di avere decine di campi aperti tutti insieme.
+ */
+function ElencoSezioni({
+  sezioni, conFoto, prezzo, onApriPiatto, onModificaSezione, onAggiungiPiatto, onSposta, onSpostaPiatto,
+}: {
+  sezioni: MenuSectionData[];
+  conFoto: boolean;
+  prezzo: (p?: string) => string;
+  onApriPiatto: (sid: string, iid: string) => void;
+  onModificaSezione: (sid: string) => void;
+  onAggiungiPiatto: (sid: string) => void;
+  onSposta: (i: number, verso: -1 | 1) => void;
+  onSpostaPiatto: (sid: string, j: number, verso: -1 | 1) => void;
+}) {
+  if (sezioni.length === 0) {
+    return (
+      <div className="rounded-[18px] border border-dashed border-line-strong bg-canvas-soft px-5 py-8 text-center">
+        <UtensilsCrossed size={22} className="mx-auto text-ink-subtle" aria-hidden />
+        <p className="mx-auto mt-2 max-w-[40ch] text-body text-ink-muted">
+          Crea la prima sezione (es. Antipasti, Pizze, Bibite) e aggiungi i piatti. Oppure parti da un menu pronto.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <ul className="space-y-4">
+      {sezioni.map((s, i) => (
+        <li key={s.id} className="overflow-hidden rounded-[18px] border border-line bg-white">
+          <div className="flex items-center gap-3 border-b border-line bg-canvas-soft/60 px-4 py-3">
+            <button type="button" onClick={() => onModificaSezione(s.id!)} className="group flex min-w-0 flex-1 items-center gap-2 text-left">
+              <span className="min-w-0">
+                <span className="block truncate text-body-lg font-bold text-ink">{s.name || 'Sezione senza nome'}</span>
+                {s.note && <span className="block truncate text-label text-ink-muted">{s.note}</span>}
+              </span>
+              <Pencil size={14} className="shrink-0 text-ink-subtle transition-colors group-hover:text-ink" aria-hidden />
+            </button>
+            <span className="shrink-0 text-label text-ink-subtle">{s.items.length} {s.items.length === 1 ? 'piatto' : 'piatti'}</span>
+            <span className="flex shrink-0">
+              <button type="button" aria-label="Sposta la sezione su" disabled={i === 0} onClick={() => onSposta(i, -1)} className="rounded p-1.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronUp size={16} /></button>
+              <button type="button" aria-label="Sposta la sezione giù" disabled={i === sezioni.length - 1} onClick={() => onSposta(i, 1)} className="rounded p-1.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronDown size={16} /></button>
+            </span>
+          </div>
+          <ul>
+            {s.items.map((it, j) => (
+              <li key={it.id} className="group/riga flex items-center border-b border-line last:border-b-0">
+                <button type="button" onClick={() => onApriPiatto(s.id!, it.id!)} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-canvas-soft">
+                  {conFoto && (
+                    it.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- foto caricata
+                      <img src={it.photo} alt="" aria-hidden className="size-12 shrink-0 rounded-[12px] object-cover" />
+                    ) : (
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-[12px] border border-dashed border-line-strong text-ink-subtle"><ImageIcon size={16} aria-hidden /></span>
+                    )
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className={cn('truncate text-body font-semibold', it.name ? 'text-ink' : 'text-ink-subtle')}>{it.name || 'Piatto senza nome'}</span>
+                      {it.soldOut && <span className="shrink-0 rounded-pill bg-red-100 px-2 py-0.5 text-caption font-bold text-red-600">Esaurito</span>}
+                    </span>
+                    {it.description && <span className="block truncate text-label text-ink-muted">{it.description}</span>}
+                  </span>
+                  <span className="shrink-0 text-body font-semibold text-ink tabular-nums">{prezzo(it.price) || '—'}</span>
+                </button>
+                <span className="flex shrink-0 flex-col pr-2 opacity-60 transition-opacity group-hover/riga:opacity-100">
+                  <button type="button" aria-label="Sposta su" disabled={j === 0} onClick={() => onSpostaPiatto(s.id!, j, -1)} className="rounded p-0.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronUp size={14} /></button>
+                  <button type="button" aria-label="Sposta giù" disabled={j === s.items.length - 1} onClick={() => onSpostaPiatto(s.id!, j, 1)} className="rounded p-0.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronDown size={14} /></button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => onAggiungiPiatto(s.id!)}
+            className="flex w-full items-center justify-center gap-1.5 border-t border-line px-4 py-3 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft">
+            <Plus size={16} strokeWidth={2.5} /> Aggiungi piatto
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PiattoDialog({
+  sezioni, aperto, onClose, valuta, conFoto, caricando, onAggiorna, onElimina, onFoto, onStock,
+}: {
+  sezioni: MenuSectionData[];
+  aperto: { sid: string; iid: string } | null;
+  onClose: () => void;
+  valuta: string;
+  conFoto: boolean;
+  caricando: string | null;
+  onAggiorna: (sid: string, iid: string, patch: Partial<MenuItemData>) => void;
+  onElimina: (sid: string, iid: string) => void;
+  onFoto: (sid: string, iid: string, f: File) => void;
+  onStock?: (sid: string, iid: string, ricerca: string) => void;
+}) {
+  const it = aperto ? sezioni.find((s) => s.id === aperto.sid)?.items.find((x) => x.id === aperto.iid) : undefined;
+  const nuovo = Boolean(it && !it.name && !it.price);
+  const agg = (patch: Partial<MenuItemData>) => aperto && onAggiorna(aperto.sid, aperto.iid, patch);
+  return (
+    <Modal
+      open={Boolean(it)}
+      onClose={onClose}
+      title={nuovo ? 'Nuovo piatto' : 'Modifica piatto'}
+      size="md"
+      footer={
+        <div className="flex w-full items-center justify-between gap-3">
+          <Button variant="ghost" size="md" rounded="input" uppercase={false} className="text-red-500 hover:text-red-600" iconLeft={<Trash2 size={15} />}
+            onClick={() => aperto && onElimina(aperto.sid, aperto.iid)}>Elimina</Button>
+          <Button variant="primary" size="md" onClick={onClose} iconRight={<Check size={15} strokeWidth={2.5} />}>Fatto</Button>
+        </div>
+      }
+    >
+      {it && aperto && (
+        <div className="space-y-4">
+          <div className={cn('grid gap-4', conFoto && 'sm:grid-cols-[132px_1fr]')}>
+            {conFoto && (
+              <div>
+                <label className={cn('relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[18px] border border-dashed border-line-strong bg-canvas-soft text-label font-semibold text-ink-muted transition-colors hover:border-ink',
+                  caricando === `it-${it.id}` && 'pointer-events-none opacity-60')}>
+                  {it.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- foto caricata
+                    <img src={it.photo} alt="" aria-hidden className="absolute inset-0 size-full object-cover" />
+                  ) : (
+                    <><Upload size={18} aria-hidden />{caricando === `it-${it.id}` ? 'Carico…' : 'Aggiungi foto'}</>
+                  )}
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+                    onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFoto(aperto.sid, aperto.iid, f); }} />
+                </label>
+                <div className="mt-1.5 flex justify-center gap-3 text-label font-semibold">
+                  {it.photo && <button type="button" onClick={() => agg({ photo: '' })} className="text-ink-muted hover:text-red-500">Rimuovi</button>}
+                  {onStock && !it.photo && <button type="button" onClick={() => onStock(aperto.sid, aperto.iid, it.name)} className="flex items-center gap-1 text-ink-muted hover:text-ink"><Images size={13} /> Foto stock</button>}
+                </div>
+              </div>
+            )}
+            <div className="space-y-3">
+              <Input label="Nome del piatto" value={it.name} data-autofocus onChange={(e) => agg({ name: e.target.value })} placeholder="Es. Tagliatelle al ragù" maxLength={120} />
+              <Input label="Prezzo" inputMode="decimal" value={it.price ?? ''} onChange={(e) => agg({ price: e.target.value })} placeholder="9,50" maxLength={20}
+                iconLeft={<span className="text-body font-semibold text-ink-muted">{valuta}</span>} />
+            </div>
+          </div>
+          <Textarea label="Descrizione (facoltativa)" rows={2} value={it.description ?? ''} onChange={(e) => agg({ description: e.target.value })} placeholder="Ingredienti o una riga che lo racconti" maxLength={240} />
+          <div>
+            <p className="mb-1.5 text-body font-semibold text-ink">Etichette</p>
+            <div className="flex flex-wrap gap-1.5">
+              {MENU_TAGS.map((t) => {
+                const on = (it.tags ?? []).includes(t);
+                return (
+                  <button key={t} type="button" aria-pressed={on}
+                    onClick={() => agg({ tags: on ? (it.tags ?? []).filter((x) => x !== t) : [...(it.tags ?? []), t].slice(-4) })}
+                    className={cn('rounded-pill border px-3 py-1.5 text-label font-semibold transition-colors',
+                      on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-muted hover:border-ink hover:text-ink')}>
+                    {MENU_TAG_LABEL[t]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <Toggle tone="indigo" checked={Boolean(it.soldOut)} onChange={(v) => agg({ soldOut: v })} label="Esaurito oggi" />
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function SezioneDialog({
+  sezione, conFoto, caricando, onClose, onAggiorna, onElimina, onFoto,
+}: {
+  sezione: MenuSectionData | null;
+  conFoto: boolean;
+  caricando: string | null;
+  onClose: () => void;
+  onAggiorna: (patch: Partial<MenuSectionData>) => void;
+  onElimina: () => void;
+  onFoto: (f: File) => void;
+}) {
+  return (
+    <Modal
+      open={Boolean(sezione)}
+      onClose={onClose}
+      title={sezione?.name ? 'Modifica sezione' : 'Nuova sezione'}
+      size="sm"
+      footer={
+        <div className="flex w-full items-center justify-between gap-3">
+          <Button variant="ghost" size="md" rounded="input" uppercase={false} className="text-red-500 hover:text-red-600" iconLeft={<Trash2 size={15} />} onClick={onElimina}>
+            Elimina sezione
+          </Button>
+          <Button variant="primary" size="md" onClick={onClose} iconRight={<Check size={15} strokeWidth={2.5} />}>Fatto</Button>
+        </div>
+      }
+    >
+      {sezione && (
+        <div className="space-y-3">
+          <Input label="Nome della sezione" value={sezione.name} data-autofocus onChange={(e) => onAggiorna({ name: e.target.value })} placeholder="Es. Antipasti" maxLength={80} />
+          <Input label="Nota (facoltativa)" value={sezione.note ?? ''} onChange={(e) => onAggiorna({ note: e.target.value })} placeholder="Es. Tutte le pizze con farina di tipo 1" maxLength={160} />
+          {conFoto && (
+            <Immagine etichetta="Foto della sezione" url={sezione.photo ?? ''} largo caricando={caricando === `sec-${sezione.id}`} onFile={onFoto} onRimuovi={() => onAggiorna({ photo: '' })} />
+          )}
+          {sezione.items.length > 0 && <p className="text-label text-ink-muted">Eliminando la sezione si eliminano anche i suoi {sezione.items.length} piatti.</p>}
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+/** Miniatura viva di un modello: il menu vero, rimpicciolito, dentro un telefono. */
+function MiniMenu({ dati }: { dati: MenuPageData }) {
+  return (
+    <span className="relative mx-auto block h-[300px] w-[150px] overflow-hidden rounded-[22px] shadow-card ring-1 ring-line transition-transform duration-300 group-hover:-translate-y-1">
+      <span className="pointer-events-none absolute top-0 left-0 block w-[300px] origin-top-left scale-50">
+        <MenuPreview dati={dati} altezza={576} />
+      </span>
+    </span>
   );
 }

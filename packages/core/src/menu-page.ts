@@ -1,4 +1,4 @@
-import type { MenuLayout } from './registry/plugins-hosted.js';
+import type { MenuLayout, MenuStyle } from './registry/plugins-hosted.js';
 
 /**
  * Menu digitale: lo stesso HTML per la pagina servita da `qr.denqr.com` e
@@ -58,6 +58,12 @@ export interface MenuPageData {
   pillColor?: string;
   font?: 'classico' | 'pulito' | 'morbido' | 'moderno' | 'amichevole';
   textSize?: 's' | 'm' | 'l';
+  /** Stile "pro": se c'è, il menu usa copertina, tab a pillola e barra in basso. */
+  style?: MenuStyle | '';
+  /** Titolo grande sulla copertina (es. "Il nostro menù"). */
+  heroTitle?: string;
+  /** Riga piccola sotto il titolo della copertina (es. "Tradizione italiana"). */
+  heroSubtitle?: string;
   logoShape?: 'cerchio' | 'arrotondato' | 'quadrato';
   photoShape?: 'cerchio' | 'arrotondato' | 'quadrato';
   phone?: string;
@@ -224,6 +230,7 @@ function contatti(d: MenuPageData, anteprima: boolean): string {
 }
 
 export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRendered {
+  if (d.style && d.style in MENU_STYLE_INFO) return renderMenuStile(d, d.style as MenuStyle, opts);
   const layout: MenuLayout = d.layout ?? 'tab-foto-sinistra';
   const bgColor = colore(d.bgColor, '#FFFFFF');
   const sfondoImg = d.bgType === 'image' && d.bgImage ? opts.imageUrl(d.bgImage) : '';
@@ -470,5 +477,232 @@ if(I18N){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(e
     body,
     script,
     image: logo || banner || undefined,
+  };
+}
+
+/* ------------------------------------------------------------ stili pro -- */
+
+interface PaletteStile {
+  nome: string;
+  /** Colori mostrati come pallini nella galleria dei modelli. */
+  pallini: [string, string, string];
+  bg: string;
+  top: string;
+  ink: string;
+  muted: string;
+  line: string;
+  accent: string;
+  /** Sfondo della barra in basso. */
+  bar: string;
+  /** Copertina con testo scuro (foto chiare: minimal, rustico). */
+  copertinaChiara: boolean;
+  titoloDefault: string;
+}
+
+export const MENU_STYLE_INFO: Record<MenuStyle, PaletteStile> = {
+  classico: { nome: 'Classico elegante', pallini: ['#D9C29A', '#FFFFFF', '#5B6B3A'], bg: '#F8F4EC', top: '#FFFFFF', ink: '#2A241F', muted: '#7A6F64', line: 'rgba(42,36,31,.10)', accent: '#B08D57', bar: '#FFFFFF', copertinaChiara: false, titoloDefault: 'Il nostro menù' },
+  scuro: { nome: 'Moderno scuro', pallini: ['#0F0F0F', '#C9A45C', '#7A1420'], bg: '#121212', top: '#121212', ink: '#F3EEE6', muted: '#A39E95', line: 'rgba(243,238,230,.10)', accent: '#C9A45C', bar: '#171717', copertinaChiara: false, titoloDefault: 'Menù' },
+  minimal: { nome: 'Minimal', pallini: ['#FFFFFF', '#55703A', '#D9C7A7'], bg: '#FFFFFF', top: '#FFFFFF', ink: '#1E2A1E', muted: '#6B746B', line: 'rgba(30,42,30,.09)', accent: '#55703A', bar: '#FFFFFF', copertinaChiara: true, titoloDefault: 'Il nostro menù' },
+  rustico: { nome: 'Rustico', pallini: ['#E3CFA8', '#6B4226', '#B5512E'], bg: '#F1E6D0', top: '#EADCC0', ink: '#3B2A1E', muted: '#7A6450', line: 'rgba(59,42,30,.14)', accent: '#A0522D', bar: '#E6D5B5', copertinaChiara: true, titoloDefault: 'Menù' },
+  premium: { nome: 'Premium', pallini: ['#0D1015', '#CBA35C', '#1C2A44'], bg: '#0D1015', top: '#0D1015', ink: '#F2EDE3', muted: '#9AA0AA', line: 'rgba(242,237,227,.09)', accent: '#CBA35C', bar: '#11151C', copertinaChiara: false, titoloDefault: 'Menù' },
+};
+
+const EMBLEMA: Record<MenuStyle, string> = {
+  // Disegni al tratto, niente testo: stanno al posto del logo quando manca.
+  classico: '<path d="M12 21V9M12 9c-3-1-5-3.5-5-6 2.5 0 4.5 2 5 4.5C12.5 5 14.5 3 17 3c0 2.5-2 5-5 6Zm-4 6c1.5-.2 3 .3 4 1.5 1-1.2 2.5-1.7 4-1.5-.2 1.8-1.8 3-4 3s-3.8-1.2-4-3Z"/>',
+  scuro: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6 6 18"/>',
+  minimal: '<path d="M12 21c0-6 0-9 3-13M12 21c-1-4-3.5-6-6-6.5M15 8c2-.3 3.5-1.5 4-3.5-2 0-3.6 1-4 3.5ZM15 8c-.3-2 .4-3.8 2-5"/><ellipse cx="9.5" cy="9" rx="2.2" ry="3.2" transform="rotate(-25 9.5 9)"/>',
+  rustico: '<path d="M3 20h18M5 20V11l4-3 3 2 3-4 4 4v10M9 20v-4h3v4M15 13h2"/>',
+  premium: '<path d="M12 3 9 9l3 12 3-12-3-6ZM9 9h6M6 21h12"/>',
+};
+
+const BARRA = {
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  lingua: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+} as const;
+
+/** "€ 7,00" → "€ 7": nei menu eleganti i centesimi a zero si omettono. */
+const prezzoBreve = (p: string) => p.replace(/,00$/, '');
+
+function datiTraduzioni(d: MenuPageData, sezioni: MenuSectionData[], kSez: (s: MenuSectionData, i: number) => string, kPiatto: (it: MenuItemData, sk: string, j: number) => string) {
+  const lingue = Object.keys(d.translations ?? {}).filter((l) => l !== (d.language ?? 'it'));
+  const originale: Record<string, string> = { description: d.description ?? '' };
+  sezioni.forEach((sz, i) => {
+    const sk = kSez(sz, i);
+    originale[`s:${sk}:name`] = sz.name;
+    originale[`s:${sk}:note`] = sz.note ?? '';
+    sz.items.forEach((it, j) => {
+      const k = kPiatto(it, sk, j);
+      originale[`i:${k}:name`] = it.name;
+      originale[`i:${k}:description`] = it.description ?? '';
+    });
+  });
+  const i18n: Record<string, Record<string, string>> = { [d.language ?? 'it']: originale };
+  for (const l of lingue) {
+    const t = d.translations![l]!;
+    const mappa: Record<string, string> = {};
+    if (t.description) mappa.description = t.description;
+    for (const [sk, v] of Object.entries(t.sections ?? {})) {
+      if (v.name) mappa[`s:${sk}:name`] = v.name;
+      if (v.note) mappa[`s:${sk}:note`] = v.note;
+    }
+    for (const [k, v] of Object.entries(t.items ?? {})) {
+      if (v.name) mappa[`i:${k}:name`] = v.name;
+      if (v.description) mappa[`i:${k}:description`] = v.description;
+    }
+    i18n[l] = mappa;
+  }
+  const json = lingue.length > 0 ? `<script type="application/json" id="m-i18n">${JSON.stringify(i18n).replace(/</g, '\\u003c')}</script>` : '';
+  return { lingue, json };
+}
+
+/**
+ * Menu negli stili "pro": barra con logo e nome, copertina con foto e titolo
+ * serif, tab a pillola che restano in alto, piatti con foto tonda a sinistra
+ * e prezzo a destra, barra di azioni in basso (menu, chiama, mappa, lingua).
+ * Stessi dati e stesse traduzioni dei layout classici.
+ */
+function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOptions): MenuRendered {
+  const P = MENU_STYLE_INFO[stile];
+  const accent = colore(d.accentColor, P.accent);
+  const pillInk = chiaro(accent) ? '#1C1917' : '#FFFFFF';
+  const size = d.textSize === 's' ? 0.94 : d.textSize === 'l' ? 1.08 : 1;
+  const fotoItem = d.showItemPhotos !== false;
+  const logo = d.showLogo !== false && d.logo ? opts.imageUrl(d.logo) : '';
+  const banner = d.banner ? opts.imageUrl(d.banner) : '';
+  const sezioni = (d.sections ?? []).filter((s) => s && s.name);
+  const kSez = (s: MenuSectionData, i: number) => s.id || `s${i}`;
+  const kPiatto = (it: MenuItemData, sk: string, j: number) => it.id || `${sk}-${j}`;
+  const prezzo = (p?: string) => prezzoBreve(formattaPrezzo(p, d.currency, d.currencyStyle));
+  const { lingue, json } = datiTraduzioni(d, sezioni, kSez, kPiatto);
+  const linguaBase = d.language ?? 'it';
+  const nofollow = opts.anteprima ? 'tabindex="-1" onclick="return false"' : 'target="_blank" rel="noopener"';
+
+  const marchio = logo
+    ? `<img class="pm-logo" src="${esc(logo)}" alt="">`
+    : `<svg class="pm-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EMBLEMA[stile]}</svg>`;
+  const linguaBtn = lingue.length > 0
+    ? `<button type="button" class="pm-lang" data-lang-next aria-label="Cambia lingua">${BARRA.lingua}<span>${esc(linguaBase.toUpperCase())}</span></button>`
+    : '';
+  const top = `<header class="pm-top">${marchio}<div class="pm-id"><b>${esc(d.venue)}</b>${d.description ? `<small data-t="description">${esc(d.description)}</small>` : ''}</div>${linguaBtn}</header>`;
+
+  const titolo = d.heroTitle?.trim() || P.titoloDefault;
+  const copertina = `<section class="pm-hero${banner ? '' : ' vuota'}"${banner ? ` style="background-image:url('${esc(banner)}')"` : ''}><div class="pm-hero-t"><h1>${esc(titolo)}</h1>${d.heroSubtitle?.trim() ? `<p>${esc(d.heroSubtitle)}</p>` : ''}</div></section>`;
+
+  const chips = sezioni
+    .map((s, i) => `<button type="button" class="chip" role="tab" aria-selected="${i === 0}" data-tab="${idSicuro(s.id, i)}" data-t="s:${esc(kSez(s, i))}:name">${esc(s.name)}</button>`)
+    .join('');
+
+  const piatto = (it: MenuItemData, k: string) => {
+    const foto = fotoItem
+      ? it.photo
+        ? `<img class="it-f" src="${esc(opts.imageUrl(it.photo))}" alt="" loading="lazy">`
+        : '<span class="it-f ph" aria-hidden="true"></span>'
+      : '';
+    const etichette = (it.tags ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
+    return `<article class="it${it.soldOut ? ' is-sold' : ''}">${foto}<div class="it-b"><div class="it-h"><h3 class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h3><span class="price">${esc(prezzo(it.price))}</span></div>${it.description ? `<p class="ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}${etichette}</div>` : ''}</div></article>`;
+  };
+
+  const pannelli = sezioni
+    .map((s, i) => {
+      const sk = kSez(s, i);
+      return `<section class="panel${i === 0 ? ' on' : ''}" data-panel="${idSicuro(s.id, i)}">${s.note ? `<p class="pm-note" data-t="s:${esc(sk)}:note">${esc(s.note)}</p>` : ''}<div class="pm-list">${s.items.map((it, j) => piatto(it, kPiatto(it, sk, j))).join('')}</div></section>`;
+    })
+    .join('');
+
+  /* Barra in basso: solo le azioni che il locale ha compilato. */
+  const azioni: string[] = [`<button type="button" class="on" data-top>${BARRA.menu}<span>Menù</span></button>`];
+  if (d.phone) azioni.push(`<a href="${esc(telHref(d.phone))}" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}>${ICONE.phone}<span>Chiama</span></a>`);
+  if (d.maps) azioni.push(`<a href="${esc(hrefSicuro(d.maps))}" ${nofollow}>${ICONE.pin}<span>Mappa</span></a>`);
+  if (d.whatsapp && azioni.length < 4) azioni.push(`<a href="${esc(waHref(d.whatsapp))}" ${nofollow}>${ICONE.whatsapp}<span>WhatsApp</span></a>`);
+  if (d.instagram && azioni.length < 4) azioni.push(`<a href="${esc(socialHref(d.instagram, 'https://instagram.com/'))}" ${nofollow}>${ICONE.instagram}<span>Instagram</span></a>`);
+  if (d.website && azioni.length < 4) azioni.push(`<a href="${esc(hrefSicuro(d.website))}" ${nofollow}>${ICONE.globe}<span>Sito</span></a>`);
+  if (lingue.length > 0) azioni.splice(Math.min(azioni.length, 3), 0, `<button type="button" data-lang-next>${BARRA.lingua}<span>Lingua</span></button>`);
+  const barra = azioni.length > 1 ? `<nav class="pm-bar" aria-label="Azioni">${azioni.slice(0, 5).join('')}</nav>` : '';
+
+  const firma = opts.firmaHref
+    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><span class="tessera" aria-hidden="true"><svg class="marchio" viewBox="0 0 100 100"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="#163300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="#163300" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="#163300"/></svg></span><span>Den<b>Qr</b></span></a>`
+    : '';
+
+  const fonti = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">';
+  const scuroFondo = !chiaro(P.bg);
+  const body = `${fonti}<div class="menu pm${barra ? ' con-barra' : ''}${opts.anteprima ? ' anteprima' : ''}" data-lingue="${esc([linguaBase, ...lingue].join(','))}">${top}${copertina}<div class="chips" role="tablist">${chips}</div>${pannelli}${firma}${barra}</div>${json}`;
+
+  const serif = "'Cormorant Garamond', 'Iowan Old Style', Georgia, serif";
+  const css = `
+    .pm { --acc:${accent}; --ink:${P.ink}; --muted:${P.muted}; --line:${P.line}; --pill-ink:${pillInk};
+      color:var(--ink); background:${P.bg}; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size:${(14.5 * size).toFixed(2)}px; line-height:1.45;
+      width:100%; max-width:560px; margin:0 auto; min-height:100vh; padding-bottom:28px; }
+    .pm.con-barra { padding-bottom:96px; }
+    .pm img { display:block; }
+    .pm .ph { background:var(--line); }
+    .pm-top { display:flex; align-items:center; gap:12px; padding:16px 18px 14px; background:${P.top}; border-bottom:1px solid var(--line); }
+    .pm.anteprima .pm-top { padding-top:40px; }
+    .pm-logo { width:38px; height:38px; border-radius:10px; object-fit:cover; flex:none; }
+    .pm-emb { width:30px; height:30px; flex:none; color:var(--acc); }
+    .pm-id { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+    .pm-id b { font-family:${serif}; font-weight:600; font-size:${(19 * size).toFixed(1)}px; letter-spacing:.16em; text-transform:uppercase; line-height:1.05; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pm-id small { font-size:${(9.5 * size).toFixed(1)}px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pm-lang { display:flex; align-items:center; gap:5px; border:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; font-size:12px; font-weight:600; padding:6px 10px; border-radius:999px; cursor:pointer; }
+    .pm-lang svg { width:15px; height:15px; }
+    .pm-hero { position:relative; height:228px; background:${scuroFondo ? '#1a1a1a' : '#e9e2d6'} center/cover no-repeat; display:flex; align-items:flex-end; }
+    .pm-hero::after { content:""; position:absolute; inset:0; background:${P.copertinaChiara ? `linear-gradient(to top, ${P.bg} 0%, ${P.bg}d9 28%, transparent 70%)` : 'linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,0) 75%)'}; }
+    .pm-hero.vuota { height:auto; padding-top:26px; background:${P.bg}; }
+    .pm-hero.vuota::after { display:none; }
+    .pm-hero-t { position:relative; z-index:1; padding:0 22px 20px; color:${P.copertinaChiara ? P.ink : '#FFFFFF'}; }
+    .pm-hero.vuota .pm-hero-t { color:var(--ink); }
+    .pm-hero h1 { margin:0; font-family:${serif}; font-weight:500; font-size:${(40 * size).toFixed(1)}px; line-height:1; letter-spacing:-.005em; ${P.copertinaChiara ? '' : 'text-shadow:0 2px 18px rgba(0,0,0,.35);'} }
+    .pm-hero p { margin:8px 0 0; font-size:${(10.5 * size).toFixed(1)}px; letter-spacing:.28em; text-transform:uppercase; opacity:.92; }
+    .pm .chips { display:flex; gap:6px; padding:14px 16px; overflow-x:auto; scrollbar-width:none; position:sticky; top:0; z-index:3; background:${P.bg}; border-bottom:1px solid var(--line); }
+    .pm .chips::-webkit-scrollbar { display:none; }
+    .pm .chip { flex:none; border:0; background:transparent; color:var(--ink); font:inherit; font-weight:500; font-size:${(13.5 * size).toFixed(1)}px; padding:8px 15px; border-radius:999px; cursor:pointer; transition:background-color .2s, color .2s; }
+    .pm .chip[aria-selected="true"] { background:var(--acc); color:var(--pill-ink); font-weight:600; }
+    .pm .panel { display:none; } .pm .panel.on { display:block; animation:pm-in .25s ease-out; }
+    @keyframes pm-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    .pm-note { margin:14px 18px 0; color:var(--muted); font-size:${(12.5 * size).toFixed(1)}px; font-style:italic; }
+    .pm-list { padding:4px 0; }
+    .it { display:flex; gap:14px; align-items:flex-start; padding:14px 18px; border-bottom:1px solid var(--line); }
+    .it:last-child { border-bottom:0; }
+    .it-f { width:66px; height:66px; border-radius:${stile === 'rustico' ? '10px' : '999px'}; object-fit:cover; flex:none; box-shadow:0 6px 16px -8px rgba(0,0,0,.45); }
+    .it-b { flex:1; min-width:0; padding-top:2px; }
+    .it-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+    .it .nm { margin:0; font-family:${serif}; font-weight:600; font-size:${(18 * size).toFixed(1)}px; line-height:1.2; letter-spacing:.005em; }
+    .it .price { flex:none; font-family:${serif}; font-weight:600; font-size:${(17 * size).toFixed(1)}px; color:var(--acc); font-variant-numeric:lining-nums tabular-nums; white-space:nowrap; }
+    .it .ds { margin:3px 0 0; color:var(--muted); font-size:${(12.5 * size).toFixed(1)}px; line-height:1.45; }
+    .it-t { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+    .it .tag { font-size:${(10 * size).toFixed(1)}px; font-weight:600; letter-spacing:.04em; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+    .it .sold { font-size:${(10 * size).toFixed(1)}px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:var(--acc); color:var(--pill-ink); }
+    .it.is-sold .nm, .it.is-sold .ds, .it.is-sold .it-f { opacity:.5; }
+    .pm-bar { position:fixed; left:50%; bottom:0; transform:translateX(-50%); z-index:5; width:100%; max-width:560px; display:flex; justify-content:space-around; gap:4px; padding:9px 10px max(10px, env(safe-area-inset-bottom)); background:${P.bar}; border-top:1px solid var(--line); box-shadow:0 -10px 30px -18px rgba(0,0,0,.35); }
+    .pm-bar a, .pm-bar button { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; border:0; background:none; color:var(--muted); font:inherit; font-size:10.5px; font-weight:500; text-decoration:none; cursor:pointer; padding:2px 0; }
+    .pm-bar svg { width:21px; height:21px; }
+    .pm-bar .on { color:var(--acc); }
+    .pm .firma { display:flex; align-items:center; justify-content:center; gap:6px; margin:28px 0 0; font-size:13px; font-weight:800; letter-spacing:-.01em; color:var(--muted); text-decoration:none; }
+    .pm .firma > span:last-child { color:${scuroFondo ? '#FFFFFF' : '#0E0F0C'}; }
+    .pm .firma .tessera { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; background:#9FE870; flex:none; }
+    .pm .firma .marchio { width:17px; height:17px; }
+    .pm .firma b { color:${scuroFondo ? '#9FE870' : '#163300'}; font-weight:800; }
+    @media (prefers-reduced-motion: reduce) { .pm .panel.on { animation:none; } }
+  `;
+
+  const script = `(function(){var root=document.querySelector('.menu.pm');if(!root)return;var tabs=root.querySelector('.chips');
+function mostra(id){root.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===id)});if(tabs&&window.scrollY>tabs.offsetTop)window.scrollTo({top:tabs.offsetTop});}
+var lingueOrd=(root.getAttribute('data-lingue')||'').split(',').filter(Boolean);var attuale=lingueOrd[0];
+root.addEventListener('click',function(e){var chip=e.target.closest('.chip[data-tab]');if(chip){root.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-selected',c===chip?'true':'false')});chip.scrollIntoView({block:'nearest',inline:'center'});mostra(chip.getAttribute('data-tab'));return;}
+if(e.target.closest('[data-top]')){window.scrollTo({top:0,behavior:'smooth'});return;}
+if(e.target.closest('[data-lang-next]')&&lingueOrd.length>1){var i=lingueOrd.indexOf(attuale);lingua(lingueOrd[(i+1)%lingueOrd.length]);}});
+var src=document.getElementById('m-i18n');var I18N=null;try{I18N=src?JSON.parse(src.textContent):null;}catch(err){}
+function lingua(l){if(!I18N||!I18N[l])return;attuale=l;var base=I18N[Object.keys(I18N)[0]];var t=I18N[l];root.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.textContent=t[k]||base[k]||'';});root.querySelectorAll('.pm-lang span').forEach(function(s){s.textContent=l.toUpperCase();});try{localStorage.setItem('denqr-menu-lang',l);}catch(err){}root.setAttribute('dir',l==='ar'?'rtl':'ltr');}
+if(I18N){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
+
+  return {
+    title: d.venue,
+    description: d.description || `Menu di ${d.venue}`,
+    background: P.bg,
+    themeColor: P.top,
+    css,
+    body,
+    script,
+    image: banner || logo || undefined,
   };
 }
