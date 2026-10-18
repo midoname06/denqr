@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
+import { HeroMenu } from '@/components/site/HeroMenu';
 import {
   AnalyticsBand,
   CtaBand,
@@ -359,22 +360,38 @@ export function QrTypePage({ slug }: { slug: string }) {
       {/* Hero fotografica, stessa taglia di quella della home: cambiano solo
           testo (per tipo, da `pageContent.ts`) e foto (per categoria — 26
           scatti diversi non erano gestibili, quattro sì). */}
-      <PageHero
-        breadcrumb={[
-          { label: 'Home', to: '/' },
-          { label: `QR ${type.name}` },
-        ]}
-        badge={`QR ${type.name}`}
-        title={content.heroTitle}
-        titleAccent={content.heroAccent}
-        lead={content.heroSubtitle}
-        ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
-        photoSrc={hero.src}
-        photoW={hero.w}
-        photoH={hero.h}
-        photoAlt={hero.alt}
-        cards={hero.cards}
-      />
+      {type.id === 'menu' ? (
+        /* Il menu digitale ha una hero tutta sua: foglie, telefono col menu
+           vero e card, tutto in HTML (niente testo dentro le immagini). */
+        <HeroMenu
+          breadcrumb={[
+            { label: 'Home', to: '/' },
+            { label: `QR ${type.name}` },
+          ]}
+          title={content.heroTitle}
+          titleAccent={content.heroAccent}
+          lead={content.heroSubtitle}
+          ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
+          trust={['Attivazione rapida', 'Nessun costo nascosto', 'Sempre aggiornato']}
+        />
+      ) : (
+        <PageHero
+          breadcrumb={[
+            { label: 'Home', to: '/' },
+            { label: `QR ${type.name}` },
+          ]}
+          badge={`QR ${type.name}`}
+          title={content.heroTitle}
+          titleAccent={content.heroAccent}
+          lead={content.heroSubtitle}
+          ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
+          photoSrc={hero.src}
+          photoW={hero.w}
+          photoH={hero.h}
+          photoAlt={hero.alt}
+          cards={hero.cards}
+        />
+      )}
 
       {/* Presente e fissa (sticky) in ogni pagina tipo, non solo dove
           `showChipRow` era esplicitamente true. */}
