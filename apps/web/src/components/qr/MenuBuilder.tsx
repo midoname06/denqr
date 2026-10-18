@@ -22,6 +22,7 @@ import { Input, Textarea } from '@/components/ui/Field';
 import { QrPreview } from './QrPreview';
 import { QrCustomizer } from './QrCustomizer';
 import { MenuPreview } from './MenuPreview';
+import { CampoTelefono } from './CampoTelefono';
 import { MENU_TEMPLATES } from './menuTemplates';
 import { MENU_MODELLI_PRO, conFotoAssolute } from './menuModelliPro';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
@@ -619,8 +620,8 @@ export function MenuBuilder({
                 <div className="mt-6 space-y-8">
                   <Riquadro titolo="Contatti e social">
                     <p className="mb-2 text-label text-ink-muted">Compaiono come icone in alto a destra. Solo quelli compilati.</p>
-                    <Campo etichetta="Telefono" valore={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 …" tipo="tel" />
-                    <Campo etichetta="WhatsApp" valore={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 …" tipo="tel" />
+                    <div className="mt-4 first:mt-0"><CampoTelefono label="Telefono" value={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 02 1234 5678" /></div>
+                    <div className="mt-4"><CampoTelefono label="WhatsApp" value={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 333 123 4567" /></div>
                     <Campo etichetta="Posizione (link Google Maps)" valore={testo('maps')} onChange={(v) => set('maps', v)} placeholder="https://maps.app.goo.gl/…" tipo="url" />
                     <Campo etichetta="Sito web" valore={testo('website')} onChange={(v) => set('website', v)} placeholder="https://…" tipo="url" />
                     <Campo etichetta="Instagram" valore={testo('instagram')} onChange={(v) => set('instagram', v)} placeholder="@nomelocale" />
