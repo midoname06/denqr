@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Download, Image as ImageIcon,
-  Images, Info, Languages, LayoutTemplate, Lock, Pencil, Plus, ScanLine, Sparkles, Trash2, Upload, UtensilsCrossed, X,
+  Eye, Images, Info, Languages, LayoutTemplate, Lock, Pencil, Plus, ScanLine, Sparkles, Trash2, Upload, UtensilsCrossed, X,
 } from 'lucide-react';
 import {
   MENU_CURRENCIES, MENU_FONTS, MENU_LANGUAGE_LABEL, MENU_LAYOUTS, MENU_SHAPES, MENU_STYLES, MENU_STYLE_INFO, MENU_TAGS, MENU_TAG_LABEL,
@@ -89,6 +89,7 @@ export function MenuBuilder({
   const [formato, setFormato] = useState<DownloadFormat>('png');
   const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const [modelli, setModelli] = useState(false);
+  const [anteprimaAperta, setAnteprimaAperta] = useState(false);
   const [caricando, setCaricando] = useState<string | null>(null);
   const [erroreFoto, setErroreFoto] = useState<string | null>(null);
   /* Piatto o sezione aperti nella finestra di modifica. */
@@ -368,9 +369,14 @@ export function MenuBuilder({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
           <Stepper steps={PASSI} current={passo} onStepClick={modifica ? undefined : setPasso} />
           {passo === 0 && (
-            <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<LayoutTemplate size={14} />} onClick={() => setModelli(true)}>
-              Menu pronti
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Eye size={14} />} onClick={() => setAnteprimaAperta(true)}>
+                Anteprima
+              </Button>
+              <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<LayoutTemplate size={14} />} onClick={() => setModelli(true)}>
+                Menu pronti
+              </Button>
+            </div>
           )}
         </div>
 
@@ -386,7 +392,7 @@ export function MenuBuilder({
         {passo === 0 && (
           <div className="grid gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-10">
             {/* ------------------------------ editor a schede ------------------------------ */}
-            <div className="min-w-0">
+            <div className="min-w-0 lg:min-h-[720px]">
               <div role="tablist" aria-label="Sezioni del menu" className="inline-flex flex-wrap rounded-pill border border-line bg-canvas-soft p-1">
                 {([
                   { id: 'menu', label: 'Piatti', n: sezioni.reduce((a, x) => a + x.items.length, 0) },
@@ -679,7 +685,7 @@ export function MenuBuilder({
             </div>
 
             {/* ------------------------------ anteprima del telefono ------------------------------ */}
-            <div className="lg:sticky lg:top-24 lg:self-start">
+            <div className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
               <MenuPreview dati={dati} larghezza={340} altezza={600} />
               <p className="mt-3 text-center text-label text-ink-subtle">Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.</p>
             </div>
@@ -772,6 +778,22 @@ export function MenuBuilder({
           </div>
         )}
       </Card>
+
+      {/* Anteprima in finestra: su telefono è l'unico modo di vedere il menu mentre lo scrivi. */}
+      {passo === 0 && !anteprimaAperta && (
+        <button
+          type="button"
+          onClick={() => setAnteprimaAperta(true)}
+          className="fixed right-4 bottom-24 z-30 flex h-12 items-center gap-2 rounded-pill bg-ink px-5 text-body font-semibold text-white shadow-pop transition-transform active:scale-95 lg:hidden"
+        >
+          <Eye size={17} aria-hidden /> Anteprima
+        </button>
+      )}
+      <Modal open={anteprimaAperta} onClose={() => setAnteprimaAperta(false)} title="Anteprima del menu" description="Come lo vede chi inquadra il codice. Tocca i tab e i piatti per provarlo." size="sm">
+        <div className="flex justify-center pb-2">
+          <MenuPreview dati={dati} larghezza={340} altezza={620} />
+        </div>
+      </Modal>
 
       <Modal open={modelli} onClose={() => setModelli(false)} title="Menu pronti" description="Scegli un modello: contenuti, foto e stile si applicano subito e poi cambi quello che vuoi. Sostituisce il menu attuale." size="lg">
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
