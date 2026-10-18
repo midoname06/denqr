@@ -21,7 +21,9 @@ interface VideoDati {
 export function videoPage(d: VideoDati): string {
   const titolo = d.title || 'Guarda il video';
   const incorporato = d.url ? embedVideo(d.url) : null;
-  const sorgente = d.fileId ? fileUrl(d.fileId) : d.url ? hrefSicuro(d.url) : '';
+  /* Il link ha la precedenza: i QR vecchi con un file caricato passano al link
+     appena ne viene inserito uno (il caricamento non si offre più nel builder). */
+  const sorgente = d.url ? hrefSicuro(d.url) : d.fileId ? fileUrl(d.fileId) : '';
 
   let lettore: string;
   if (incorporato) {
@@ -41,7 +43,7 @@ export function videoPage(d: VideoDati): string {
       <h1>${esc(titolo)}</h1>
       ${d.description ? `<p class="descr">${esc(d.description)}</p>` : ''}
       ${d.buttonUrl ? `<a class="btn btn-primary" href="${esc(hrefSicuro(d.buttonUrl))}" target="_blank" rel="noopener">${esc(d.buttonLabel || 'Scopri di più')}</a>` : ''}
-      ${!incorporato && d.fileId ? `<a class="btn btn-outline" href="${esc(sorgente)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>Scarica il video</span></a>` : ''}
+      ${!incorporato && !d.url && d.fileId ? `<a class="btn btn-outline" href="${esc(sorgente)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>Scarica il video</span></a>` : ''}
       ${incorporato ? `<a class="apri" href="${esc(hrefSicuro(d.url))}" target="_blank" rel="noopener">Apri su ${incorporato.provider === 'youtube' ? 'YouTube' : 'Vimeo'}</a>` : ''}
     </div>
   </article>
