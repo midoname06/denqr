@@ -30,6 +30,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { PageHero } from '@/components/site/PageHero';
 import { HeroMenu } from '@/components/site/HeroMenu';
+import { HeroWifi } from '@/components/site/HeroWifi';
 import { FeatureBento } from '@/components/site/FeatureBento';
 import {
   AnalyticsBand,
@@ -373,6 +374,18 @@ export function QrTypePage({ slug }: { slug: string }) {
           lead={content.heroSubtitle}
           ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
           trust={['Attivazione rapida', 'Nessun costo nascosto', 'Sempre aggiornato']}
+        />
+      ) : type.id === 'wifi' ? (
+        /* Stessa altezza delle altre hero: foto, QR WiFi vero in una card di vetro e tre card. */
+        <HeroWifi
+          breadcrumb={[
+            { label: 'Home', to: '/' },
+            { label: `QR ${type.name}` },
+          ]}
+          title={content.heroTitle}
+          titleAccent={content.heroAccent}
+          lead={content.heroSubtitle}
+          ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
         />
       ) : (
         <PageHero
