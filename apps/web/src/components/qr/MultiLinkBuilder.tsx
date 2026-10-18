@@ -19,6 +19,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import { QrPreview } from './QrPreview';
 import { QrCustomizer } from './QrCustomizer';
 import { LinkPagePreview, type AspettoPagina, type VoceLink } from './LinkPagePreview';
+import { MODELLI_LINK, fotoModello, type ModelloLink } from './modelliLink';
 import { RETI, RETE_DI } from './linkNetworks';
 import { uploadImmagine } from '@/services/filesService';
 import { friendlyError } from '@/lib/api';
@@ -94,6 +95,17 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
     hoursFrom: testo('hoursFrom'),
     hoursTo: testo('hoursTo'),
   };
+
+  /* Applicare un modello cambia solo l'aspetto: sfondo, colori dei testi e
+     stile dei pulsanti. Link, titolo e foto profilo non si toccano. */
+  const applicaModello = (m: ModelloLink) => {
+    set('bgType', 'image');
+    set('bgImage', fotoModello(m, window.location.origin));
+    set('headingColor', m.headingColor);
+    set('descriptionColor', m.descriptionColor);
+    set('theme', m.theme);
+  };
+  const modelloAttivo = MODELLI_LINK.find((m) => aspetto.bgType === 'image' && aspetto.bgImage?.endsWith(`/multilink/modelli/${m.foto}.webp`))?.id;
 
   const aggiungiRete = (id: string) => {
     const r = RETE_DI.get(id);
@@ -248,6 +260,28 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
 
               {scheda === 'aspetto' && (
                 <div className="mt-6 space-y-8">
+                  <Sezione titolo="Modelli">
+                    <p className="mb-3 text-label text-ink-muted">Applica sfondo, colori e stile dei pulsanti in un colpo. I tuoi link e il titolo restano uguali.</p>
+                    <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+                      {MODELLI_LINK.map((m) => (
+                        <li key={m.id}>
+                          <button
+                            type="button"
+                            onClick={() => applicaModello(m)}
+                            aria-pressed={modelloAttivo === m.id}
+                            aria-label={`Modello ${m.nome}`}
+                            className={cn(
+                              'group block w-full text-center',
+                            )}
+                          >
+                            <MiniModello m={m} attivo={modelloAttivo === m.id} />
+                            <span className="mt-1.5 block text-label font-semibold text-ink">{m.nome}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </Sezione>
+
                   <Sezione titolo="Profilo">
                     <div className="flex items-center gap-4">
                       {aspetto.logo ? (
@@ -609,5 +643,44 @@ function Navigazione({ indietro, avanti, etichetta = 'Avanti' }: { indietro: () 
         </Button>
       )}
     </div>
+  );
+}
+
+/** Miniatura di un modello: lo sfondo vero con titolo e tre pulsanti nei suoi colori. */
+function MiniModello({ m, attivo }: { m: ModelloLink; attivo: boolean }) {
+  const griglia = m.theme === 'griglia';
+  const contorno = m.theme === 'contorno';
+  const pill = (i: number) => (
+    <span
+      key={i}
+      className={cn('block rounded-full', griglia ? 'h-3.5' : m.theme === 'compatto' ? 'h-2' : 'h-3')}
+      style={{
+        background: contorno || griglia ? 'rgba(255,255,255,.94)' : m.pulsante,
+        border: contorno ? `1.5px solid ${m.pulsanteTesto}` : undefined,
+      }}
+    />
+  );
+  return (
+    <span
+      className={cn(
+        'relative block aspect-[9/16] w-full overflow-hidden rounded-[14px] border-2 bg-cover bg-center shadow-card transition-all group-hover:-translate-y-0.5',
+        attivo ? 'border-ink ring-2 ring-yellow-500 ring-offset-1' : 'border-transparent group-hover:border-ink/40',
+      )}
+      style={{ backgroundImage: `url(/multilink/modelli/${m.foto}.webp)` }}
+    >
+      <span className="absolute inset-x-0 top-[12%] flex flex-col items-center gap-1.5 px-2">
+        <span className="block size-5 rounded-full bg-white/90" />
+        <span className="block h-1.5 w-3/5 rounded-full" style={{ background: m.headingColor }} />
+        <span className="block h-1 w-2/5 rounded-full opacity-70" style={{ background: m.descriptionColor }} />
+      </span>
+      <span className={cn('absolute inset-x-2 bottom-[10%] gap-1.5', griglia ? 'grid grid-cols-2' : 'flex flex-col')}>
+        {(griglia ? [0, 1, 2, 3] : [0, 1, 2]).map(pill)}
+      </span>
+      {attivo && (
+        <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-ink text-yellow-500">
+          <Check size={12} strokeWidth={3} aria-hidden />
+        </span>
+      )}
+    </span>
   );
 }
