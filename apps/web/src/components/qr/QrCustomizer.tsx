@@ -80,117 +80,207 @@ const TEMPLATES: { id: string; label: string; design: Partial<QrDesign> }[] = [
   {
     id: 'instagram',
     label: 'Instagram',
-    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#C13584', gradient: '#F77737', gradientDirection: 'linear', eyeColor: '#833AB4', logo: logoDi('instagram'), frame: 'card', frameColor: '#C13584', frameText: 'SEGUICI' },
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#C13584', gradient: '#F77737', gradientDirection: 'linear', eyeColor: '#833AB4', logo: logoDi('instagram'), frame: 'card', frameColor: '#C13584', frameGradient: null, frameText: 'SEGUICI' },
   },
   {
     id: 'tiktok',
     label: 'TikTok',
-    design: { pattern: 'square', eyeStyle: 'rounded-lg-square', foreground: '#111111', gradient: null, eyeColor: '#25F4EE', logo: logoDi('tiktok'), frame: 'top', frameColor: '#111111', frameText: 'SEGUICI' },
+    design: { pattern: 'square', eyeStyle: 'rounded-lg-square', foreground: '#111111', gradient: null, eyeColor: '#25F4EE', logo: logoDi('tiktok'), frame: 'top', frameColor: '#111111', frameGradient: null, frameText: 'SEGUICI' },
   },
   {
     id: 'facebook',
     label: 'Facebook',
-    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#0866FF', gradient: null, eyeColor: null, logo: logoDi('facebook'), frame: 'card', frameColor: '#0866FF', frameText: 'SEGUICI' },
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#0866FF', gradient: null, eyeColor: null, logo: logoDi('facebook'), frame: 'card', frameColor: '#0866FF', frameGradient: null, frameText: 'SEGUICI' },
   },
   {
     id: 'youtube',
     label: 'YouTube',
-    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#FF0000', gradient: null, eyeColor: '#111111', logo: logoDi('youtube'), frame: 'card', frameColor: '#FF0000', frameText: 'GUARDA' },
+    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#FF0000', gradient: null, eyeColor: '#111111', logo: logoDi('youtube'), frame: 'card', frameColor: '#FF0000', frameGradient: null, frameText: 'GUARDA' },
   },
   {
     id: 'whatsapp',
     label: 'WhatsApp',
-    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#128C7E', gradient: '#25D366', gradientDirection: 'linear', eyeColor: null, logo: logoDi('whatsapp'), frame: 'card', frameColor: '#25D366', frameText: 'SCRIVICI' },
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#128C7E', gradient: '#25D366', gradientDirection: 'linear', eyeColor: null, logo: logoDi('whatsapp'), frame: 'card', frameColor: '#25D366', frameGradient: null, frameText: 'SCRIVICI' },
   },
   {
     id: 'spotify',
     label: 'Spotify',
-    design: { pattern: 'pixel', eyeStyle: 'rounded', foreground: '#191414', gradient: null, eyeColor: '#1DB954', logo: logoDi('spotify'), frame: 'card', frameColor: '#191414', frameText: 'PLAYLIST' },
+    design: { pattern: 'pixel', eyeStyle: 'rounded', foreground: '#191414', gradient: null, eyeColor: '#1DB954', logo: logoDi('spotify'), frame: 'card', frameColor: '#191414', frameGradient: null, frameText: 'PLAYLIST' },
   },
   {
     id: 'telegram',
     label: 'Telegram',
-    design: { pattern: 'rounded', eyeStyle: 'rounded-lg-dot', foreground: '#26A5E4', gradient: null, eyeColor: null, logo: logoDi('telegram'), frame: 'card', frameColor: '#26A5E4', frameText: 'UNISCITI' },
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg-dot', foreground: '#26A5E4', gradient: null, eyeColor: null, logo: logoDi('telegram'), frame: 'card', frameColor: '#26A5E4', frameGradient: null, frameText: 'UNISCITI' },
   },
   {
     id: 'x',
     label: 'X',
-    design: { pattern: 'square', eyeStyle: 'square-dot', foreground: '#000000', gradient: null, eyeColor: null, logo: logoDi('x'), frame: 'card', frameColor: '#000000', frameText: 'SEGUICI' },
+    design: { pattern: 'square', eyeStyle: 'square-dot', foreground: '#000000', gradient: null, eyeColor: null, logo: logoDi('x'), frame: 'card', frameColor: '#000000', frameGradient: null, frameText: 'SEGUICI' },
   },
   {
     id: 'pinterest',
     label: 'Pinterest',
-    design: { pattern: 'dots', eyeStyle: 'circle-square', foreground: '#BD081C', gradient: null, eyeColor: null, logo: logoDi('pinterest'), frame: 'card', frameColor: '#BD081C', frameText: 'SEGUICI' },
+    design: { pattern: 'dots', eyeStyle: 'circle-square', foreground: '#BD081C', gradient: null, eyeColor: null, logo: logoDi('pinterest'), frame: 'card', frameColor: '#BD081C', frameGradient: null, frameText: 'SEGUICI' },
   },
   {
     id: 'discord',
     label: 'Discord',
-    design: { pattern: 'floral', eyeStyle: 'leaf', foreground: '#5865F2', gradient: null, eyeColor: null, logo: logoDi('discord'), frame: 'card', frameColor: '#5865F2', frameText: 'ENTRA' },
+    design: { pattern: 'floral', eyeStyle: 'leaf', foreground: '#5865F2', gradient: null, eyeColor: null, logo: logoDi('discord'), frame: 'card', frameColor: '#5865F2', frameGradient: null, frameText: 'ENTRA' },
   },
   {
     id: 'twitch',
     label: 'Twitch',
-    design: { pattern: 'bars', eyeStyle: 'rounded-lg', foreground: '#9146FF', gradient: null, eyeColor: null, logo: logoDi('twitch'), frame: 'card', frameColor: '#9146FF', frameText: 'LIVE' },
+    design: { pattern: 'bars', eyeStyle: 'rounded-lg', foreground: '#9146FF', gradient: null, eyeColor: null, logo: logoDi('twitch'), frame: 'card', frameColor: '#9146FF', frameGradient: null, frameText: 'LIVE' },
   },
   {
     id: 'reddit',
     label: 'Reddit',
-    design: { pattern: 'diamond', eyeStyle: 'star', foreground: '#FF4500', gradient: null, eyeColor: '#111111', logo: logoDi('reddit'), frame: 'card', frameColor: '#FF4500', frameText: 'SEGUICI' },
+    design: { pattern: 'diamond', eyeStyle: 'star', foreground: '#FF4500', gradient: null, eyeColor: '#111111', logo: logoDi('reddit'), frame: 'card', frameColor: '#FF4500', frameGradient: null, frameText: 'SEGUICI' },
   },
   {
     id: 'email',
     label: 'Email',
-    design: { pattern: 'square', eyeStyle: 'rounded', foreground: '#EA4335', gradient: null, eyeColor: null, logo: logoDi('gmail'), frame: 'card', frameColor: '#EA4335', frameText: 'SCRIVICI' },
+    design: { pattern: 'square', eyeStyle: 'rounded', foreground: '#EA4335', gradient: null, eyeColor: null, logo: logoDi('gmail'), frame: 'card', frameColor: '#EA4335', frameGradient: null, frameText: 'SCRIVICI' },
   },
   {
     id: 'mappa',
     label: 'Mappa',
-    design: { pattern: 'classy', eyeStyle: 'drop', foreground: '#1A73E8', gradient: null, eyeColor: '#EA4335', logo: logoDi('googlemaps'), frame: 'card', frameColor: '#1A73E8', frameText: 'TROVACI' },
+    design: { pattern: 'classy', eyeStyle: 'drop', foreground: '#1A73E8', gradient: null, eyeColor: '#EA4335', logo: logoDi('googlemaps'), frame: 'card', frameColor: '#1A73E8', frameGradient: null, frameText: 'TROVACI' },
   },
   {
     id: 'app-store',
     label: 'App Store',
-    design: { pattern: 'maze', eyeStyle: 'rounded', foreground: '#0D96F6', gradient: null, eyeColor: null, logo: logoDi('appstore'), frame: 'card', frameColor: '#0D96F6', frameText: 'SCARICA' },
+    design: { pattern: 'maze', eyeStyle: 'rounded', foreground: '#0D96F6', gradient: null, eyeColor: null, logo: logoDi('appstore'), frame: 'card', frameColor: '#0D96F6', frameGradient: null, frameText: 'SCARICA' },
   },
   {
     id: 'google-play',
     label: 'Google Play',
-    design: { pattern: 'pixel', eyeStyle: 'rounded-lg', foreground: '#01875F', gradient: null, eyeColor: null, logo: logoDi('googleplay'), frame: 'card', frameColor: '#01875F', frameText: 'SCARICA' },
+    design: { pattern: 'pixel', eyeStyle: 'rounded-lg', foreground: '#01875F', gradient: null, eyeColor: null, logo: logoDi('googleplay'), frame: 'card', frameColor: '#01875F', frameGradient: null, frameText: 'SCARICA' },
   },
   {
     id: 'paypal',
     label: 'PayPal',
-    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#003087', gradient: '#009CDE', gradientDirection: 'linear', eyeColor: null, logo: logoDi('paypal'), frame: 'card', frameColor: '#003087', frameText: 'PAGA' },
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#003087', gradient: '#009CDE', gradientDirection: 'linear', eyeColor: null, logo: logoDi('paypal'), frame: 'card', frameColor: '#003087', frameGradient: null, frameText: 'PAGA' },
   },
   {
     id: 'yelp',
     label: 'Recensioni',
-    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#FF1A1A', gradient: null, eyeColor: null, logo: logoDi('yelp'), frame: 'card', frameColor: '#FF1A1A', frameText: 'RECENSISCI' },
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#FF1A1A', gradient: null, eyeColor: null, logo: logoDi('yelp'), frame: 'card', frameColor: '#FF1A1A', frameGradient: null, frameText: 'RECENSISCI' },
   },
   {
     id: 'notte',
     label: 'Notte',
-    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#0C1B29', gradient: null, eyeColor: '#3D5DF9', logo: null, frame: 'card', frameColor: '#3D5DF9', frameText: 'SCANSIONA' },
+    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#0C1B29', gradient: null, eyeColor: '#3D5DF9', logo: null, frame: 'card', frameColor: '#3D5DF9', frameGradient: null, frameText: 'SCANSIONA' },
   },
   {
     id: 'tramonto',
     label: 'Tramonto',
-    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#FD292C', gradient: '#FDB312', gradientDirection: 'linear', eyeColor: null, logo: null, frame: 'card', frameColor: '#FD292C', frameText: 'SCANSIONA' },
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#FD292C', gradient: '#FDB312', gradientDirection: 'linear', eyeColor: null, logo: null, frame: 'card', frameColor: '#FD292C', frameGradient: null, frameText: 'SCANSIONA' },
   },
   {
     id: 'foresta',
     label: 'Foresta',
-    design: { pattern: 'floral', eyeStyle: 'leaf', foreground: '#15803D', gradient: null, eyeColor: null, logo: null, frame: 'outline-bottom', frameColor: '#15803D', frameText: 'SCANSIONA' },
+    design: { pattern: 'floral', eyeStyle: 'leaf', foreground: '#15803D', gradient: null, eyeColor: null, logo: null, frame: 'outline-bottom', frameColor: '#15803D', frameGradient: null, frameText: 'SCANSIONA' },
   },
   {
     id: 'solare',
     label: 'Solare',
-    design: { pattern: 'bars', eyeStyle: 'rounded-lg', foreground: '#0C1B29', gradient: null, eyeColor: '#FDB312', logo: null, frame: 'card', frameColor: '#FDB312', frameText: 'SCANSIONA' },
+    design: { pattern: 'bars', eyeStyle: 'rounded-lg', foreground: '#0C1B29', gradient: null, eyeColor: '#FDB312', logo: null, frame: 'card', frameColor: '#FDB312', frameGradient: null, frameText: 'SCANSIONA' },
   },
   {
     id: 'neon',
     label: 'Neon',
-    design: { pattern: 'stars', eyeStyle: 'dotted', foreground: '#7C3AED', gradient: '#E1306C', gradientDirection: 'radial', eyeColor: null, logo: null, frame: 'card', frameColor: '#7C3AED', frameText: 'SCANSIONA' },
+    design: { pattern: 'stars', eyeStyle: 'dotted', foreground: '#7C3AED', gradient: '#E1306C', gradientDirection: 'radial', eyeColor: null, logo: null, frame: 'card', frameColor: '#7C3AED', frameGradient: null, frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'stile-aurora',
+    label: 'Aurora',
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#3439CE', gradient: null, eyeColor: null, logo: null, frame: 'card', frameColor: '#3121DB', frameGradient: '#2368FF', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'stile-noir-gold',
+    label: 'Noir Gold',
+    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#151515', gradient: null, eyeColor: null, logo: null, frame: 'card', frameColor: '#111111', frameGradient: '#C99B35', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'stile-insta-pop',
+    label: 'Insta Pop',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#BB18BD', gradient: null, eyeColor: null, logo: logoDi('instagram'), frame: 'card', frameColor: '#E62D9B', frameGradient: '#FF9C37', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'stile-linkedin-clean',
+    label: 'LinkedIn Clean',
+    design: { pattern: 'square', eyeStyle: 'rounded', foreground: '#0864C0', gradient: null, eyeColor: null, logo: null, frame: 'card', frameColor: '#E9F3FF', frameGradient: '#0968C9', frameText: 'CONNETTITI' },
+  },
+  {
+    id: 'stile-whatsapp-wave',
+    label: 'WhatsApp Wave',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#078B4B', gradient: null, eyeColor: null, logo: logoDi('whatsapp'), frame: 'card', frameColor: '#15C968', frameGradient: '#006D49', frameText: 'SCRIVICI' },
+  },
+  {
+    id: 'stile-youtube-red',
+    label: 'YouTube Red',
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#E00019', gradient: null, eyeColor: null, logo: logoDi('youtube'), frame: 'card', frameColor: '#EE101E', frameGradient: '#AD0017', frameText: 'GUARDA' },
+  },
+  {
+    id: 'stile-instagram-sunset',
+    label: 'Sunset',
+    design: { pattern: 'dots', eyeStyle: 'circle-square', foreground: '#CE27AE', gradient: null, eyeColor: null, logo: logoDi('instagram'), frame: 'card', frameColor: '#FF793C', frameGradient: '#A300EB', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'stile-emerald-chat',
+    label: 'Emerald',
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#008849', gradient: null, eyeColor: null, logo: logoDi('whatsapp'), frame: 'card', frameColor: '#09BA66', frameGradient: '#004B38', frameText: 'SCRIVICI' },
+  },
+  {
+    id: 'stile-tiktok-neon',
+    label: 'Neon Night',
+    design: { pattern: 'square', eyeStyle: 'rounded-lg-square', foreground: '#141414', gradient: null, eyeColor: null, logo: logoDi('tiktok'), frame: 'card', frameColor: '#10121E', frameGradient: '#F72275', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'stile-ocean-web',
+    label: 'Ocean',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#005DC3', gradient: null, eyeColor: null, logo: null, frame: 'card', frameColor: '#003EAE', frameGradient: '#19B4FA', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'stile-red-play',
+    label: 'Red Play',
+    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#DF0711', gradient: null, eyeColor: null, logo: logoDi('youtube'), frame: 'card', frameColor: '#DC0012', frameGradient: '#FF4935', frameText: 'GUARDA' },
+  },
+  {
+    id: 'stile-violet-map',
+    label: 'Violet Maps',
+    design: { pattern: 'rounded', eyeStyle: 'drop', foreground: '#6520CB', gradient: null, eyeColor: null, logo: logoDi('googlemaps'), frame: 'card', frameColor: '#5420BF', frameGradient: '#C84DFF', frameText: 'TROVACI' },
+  },
+  {
+    id: 'stile-luxury',
+    label: 'Luxury',
+    design: { pattern: 'classy', eyeStyle: 'rounded-dot', foreground: '#161616', gradient: null, eyeColor: null, logo: null, frame: 'card', frameColor: '#151515', frameGradient: '#C5A15A', frameText: 'SCANSIONA' },
+  },
+  {
+    id: 'stile-pastel-social',
+    label: 'Pastel Social',
+    design: { pattern: 'dots', eyeStyle: 'circle', foreground: '#6331DD', gradient: null, eyeColor: null, logo: logoDi('instagram'), frame: 'card', frameColor: '#F0EDFF', frameGradient: '#FF87B3', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'stile-eco-green',
+    label: 'Eco Green',
+    design: { pattern: 'floral', eyeStyle: 'leaf', foreground: '#118447', gradient: null, eyeColor: null, logo: logoDi('whatsapp'), frame: 'card', frameColor: '#EAFFED', frameGradient: '#57D45D', frameText: 'SCRIVICI' },
+  },
+  {
+    id: 'stile-cyber',
+    label: 'Cyber',
+    design: { pattern: 'square', eyeStyle: 'rounded-lg-square', foreground: '#111820', gradient: null, eyeColor: null, logo: logoDi('tiktok'), frame: 'card', frameColor: '#071427', frameGradient: '#04D9EE', frameText: 'SEGUICI' },
+  },
+  {
+    id: 'stile-corporate',
+    label: 'Corporate',
+    design: { pattern: 'square', eyeStyle: 'rounded', foreground: '#075D9F', gradient: null, eyeColor: null, logo: null, frame: 'card', frameColor: '#EAF5FF', frameGradient: '#1688DD', frameText: 'CONNETTITI' },
+  },
+  {
+    id: 'stile-orange-video',
+    label: 'Orange Video',
+    design: { pattern: 'rounded', eyeStyle: 'rounded-lg', foreground: '#F01C25', gradient: null, eyeColor: null, logo: logoDi('youtube'), frame: 'card', frameColor: '#FF7D23', frameGradient: '#E9002D', frameText: 'GUARDA' },
   },
 ];
 
@@ -203,6 +293,7 @@ const NESSUN_MODELLO: Partial<QrDesign> = {
   eyeColor: null,
   logo: null,
   frame: 'none',
+  frameGradient: null,
 };
 
 /** Ordine ed etichette dei tab come nel mockup "Personalizza". */
