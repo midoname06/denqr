@@ -82,6 +82,8 @@ export interface MenuRenderOptions {
   firmaHref?: string;
   /** Nell'anteprima del builder i link esterni non devono navigare. */
   anteprima?: boolean;
+  /** Lingua del paese di chi apre la pagina (dall'IP): ha la precedenza su quella del browser. */
+  linguaIp?: string;
 }
 
 export interface MenuRendered {
@@ -111,6 +113,30 @@ export const MENU_LANGUAGE_LABEL: Record<string, string> = {
   it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', pt: 'Português',
   nl: 'Nederlands', ru: 'Русский', ar: 'العربية', zh: '中文', ja: '日本語',
 };
+
+/**
+ * Lingua principale di un paese (ISO 3166 → ISO 639-1), tra quelle che il menu
+ * sa mostrare. I paesi con più lingue ufficiali (Svizzera, Belgio, Canada…)
+ * mancano apposta: lì decide la lingua del browser.
+ */
+const MENU_LINGUA_PER_PAESE: Record<string, string> = {
+  IT: 'it', SM: 'it', VA: 'it',
+  GB: 'en', US: 'en', IE: 'en', AU: 'en', NZ: 'en', ZA: 'en', IN: 'en', SG: 'en', MT: 'en',
+  FR: 'fr', MC: 'fr', SN: 'fr', CI: 'fr',
+  DE: 'de', AT: 'de', LI: 'de',
+  ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es', UY: 'es', DO: 'es', CU: 'es',
+  PT: 'pt', BR: 'pt', AO: 'pt', MZ: 'pt',
+  NL: 'nl', SR: 'nl',
+  RU: 'ru', BY: 'ru', KZ: 'ru',
+  SA: 'ar', AE: 'ar', EG: 'ar', MA: 'ar', DZ: 'ar', TN: 'ar', JO: 'ar', LB: 'ar', KW: 'ar', QA: 'ar', OM: 'ar', BH: 'ar', IQ: 'ar',
+  CN: 'zh', TW: 'zh', HK: 'zh',
+  JP: 'ja',
+};
+
+/** Lingua del menu per il paese `cc` (es. "FR" → "fr"), o `undefined` se non c'è una scelta netta. */
+export function linguaDelPaese(cc: string | null | undefined): string | undefined {
+  return cc ? MENU_LINGUA_PER_PAESE[cc.toUpperCase()] : undefined;
+}
 
 export const MENU_CURRENCIES: { code: string; symbol: string; label: string }[] = [
   { code: 'EUR', symbol: '€', label: 'Euro (€)' },
@@ -462,7 +488,7 @@ var lb=e.target.closest('.m-lang button');if(lb){lingua(lb.getAttribute('data-la
 var src=document.getElementById('m-i18n');var I18N=null;try{I18N=src?JSON.parse(src.textContent):null;}catch(err){}
 function lingua(l){if(!I18N||!I18N[l])return;var base=I18N[Object.keys(I18N)[0]];var t=I18N[l];root.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.textContent=t[k]||base[k]||'';});root.querySelectorAll('.m-lang button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-lang')===l?'true':'false');});try{localStorage.setItem('denqr-menu-lang',l);}catch(err){}
 root.setAttribute('dir',l==='ar'?'rtl':'ltr');}
-if(I18N&&!${opts.anteprima ? 'true' : 'false'}){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
+if(I18N&&!${opts.anteprima ? 'true' : 'false'}){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var ip=${JSON.stringify(/^[a-z]{2}$/.test(opts.linguaIp ?? '') ? opts.linguaIp : '')};var scelta=(pref&&I18N[pref])?pref:(ip&&I18N[ip])?ip:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
 
   const background = sfondoImg
     ? `${bgColor} url("${esc(sfondoImg)}") center / cover no-repeat fixed`
@@ -733,7 +759,7 @@ if(e.target.closest('[data-top]')){if(aperto){indietro();}else window.scrollTo({
 if(e.target.closest('[data-lang-next]')&&lingueOrd.length>1){var i=lingueOrd.indexOf(attuale);lingua(lingueOrd[(i+1)%lingueOrd.length]);}});
 var src=document.getElementById('m-i18n');var I18N=null;try{I18N=src?JSON.parse(src.textContent):null;}catch(err){}
 function lingua(l){if(!I18N||!I18N[l])return;attuale=l;var base=I18N[Object.keys(I18N)[0]];var t=I18N[l];root.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');el.textContent=t[k]||base[k]||'';});root.querySelectorAll('.pm-lang span').forEach(function(s){s.textContent=l.toUpperCase();});try{localStorage.setItem('denqr-menu-lang',l);}catch(err){}root.setAttribute('dir',l==='ar'?'rtl':'ltr');}
-if(I18N&&!${opts.anteprima ? 'true' : 'false'}){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var scelta=(pref&&I18N[pref])?pref:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
+if(I18N&&!${opts.anteprima ? 'true' : 'false'}){var pref=null;try{pref=localStorage.getItem('denqr-menu-lang');}catch(err){}var nav=(navigator.language||'').slice(0,2).toLowerCase();var ip=${JSON.stringify(/^[a-z]{2}$/.test(opts.linguaIp ?? '') ? opts.linguaIp : '')};var scelta=(pref&&I18N[pref])?pref:(ip&&I18N[ip])?ip:(I18N[nav]?nav:null);if(scelta&&scelta!==Object.keys(I18N)[0])lingua(scelta);}})();`;
 
   return {
     title: d.venue,

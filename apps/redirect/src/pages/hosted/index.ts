@@ -60,7 +60,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
     case 'menu':
       /* Prima versione del tipo: solo un PDF caricato → pagina del file. */
       if (!(d.sections?.length > 0) && d.fileId) return { html: filePage({ ...d, kind: 'pdf', title: d.venue } as any) };
-      return { html: menuPage(d as any) };
+      return { html: menuPage(d as any, ctx.paese) };
 
     case 'file':
     case 'pdf':

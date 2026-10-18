@@ -1,4 +1,4 @@
-import { renderMenuPage, type MenuPageData } from '@qrv/core';
+import { linguaDelPaese, renderMenuPage, type MenuPageData } from '@qrv/core';
 import { config } from '../../config.js';
 import { hostedShell, immagine } from './shared.js';
 
@@ -7,8 +7,10 @@ import { hostedShell, immagine } from './shared.js';
  * (`renderMenuPage`), condiviso con l'anteprima del builder. Qui si aggiunge
  * solo il guscio comune delle pagine ospitate.
  */
-export function menuPage(d: MenuPageData): string {
-  const r = renderMenuPage(d, { imageUrl: immagine, firmaHref: config.APP_URL });
+export function menuPage(d: MenuPageData, paese?: string | null): string {
+  /* La lingua parte da quella del paese di chi guarda (IP); se manca la traduzione
+     o il paese è plurilingue, decide il browser. */
+  const r = renderMenuPage(d, { imageUrl: immagine, firmaHref: config.APP_URL, linguaIp: linguaDelPaese(paese) });
   return hostedShell({
     title: r.title,
     description: r.description,
