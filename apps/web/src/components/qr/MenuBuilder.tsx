@@ -383,7 +383,7 @@ export function MenuBuilder({
         )}
 
         {passo === 0 && (
-          <div className="grid gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+          <div className="grid gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
             {/* ------------------------------ editor a schede ------------------------------ */}
             <div className="min-w-0">
               <div role="tablist" aria-label="Sezioni del menu" className="inline-flex flex-wrap rounded-pill border border-line bg-canvas-soft p-1">
@@ -679,7 +679,7 @@ export function MenuBuilder({
 
             {/* ------------------------------ anteprima del telefono ------------------------------ */}
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <MenuPreview dati={dati} />
+              <MenuPreview dati={dati} larghezza={370} altezza={650} />
               <p className="mt-3 text-center text-label text-ink-subtle">Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.</p>
             </div>
 

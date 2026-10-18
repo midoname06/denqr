@@ -13,10 +13,13 @@ export function MenuPreview({
   dati,
   className,
   altezza = 560,
+  larghezza = 300,
 }: {
   dati: MenuPageData;
   className?: string;
   altezza?: number;
+  /** Larghezza massima del telefono, cornice compresa. */
+  larghezza?: number;
 }) {
   const srcDoc = useMemo(() => {
     const r = renderMenuPage(dati, { imageUrl: (v) => v, anteprima: true, firmaHref: 'https://denqr.com' });
@@ -29,7 +32,7 @@ export function MenuPreview({
   }, [dati]);
 
   return (
-    <div className={cn('mx-auto w-full max-w-[300px]', className)}>
+    <div className={cn('mx-auto w-full', className)} style={{ maxWidth: larghezza }}>
       <div className="rounded-[38px] bg-navy-900 p-2.5 shadow-pop">
         <div className="relative overflow-hidden rounded-[28px] bg-white" style={{ height: altezza }}>
           <span aria-hidden className="absolute top-2.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-pill bg-navy-900" />
