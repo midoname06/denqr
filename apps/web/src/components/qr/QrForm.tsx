@@ -9,12 +9,13 @@ import { CampoTelefono } from './CampoTelefono';
 import { RadioCards } from '@/components/ui/RadioCard';
 import { Toggle } from '@/components/ui/Toggle';
 import { FileDrop } from '@/components/ui/FileDrop';
-import { Button } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
 import { MapPicker } from './MapPicker';
 import { FileUploadCard } from './FileUploadCard';
 import { SmartUrlField, type SmartRuleDraft, type SmartTipo } from './SmartUrlField';
 import { CARD_TEMPLATES, CardHeader, DEFAULT_CARD_COLOR } from './VCardTemplates';
 import type { CardTemplate } from './VCardTemplates';
+import { LogoTessera } from '@/components/site/Logo';
 import { cn } from '@/utils/cn';
 
 export interface LinkItem {
@@ -382,6 +383,31 @@ function QrField({
             compact={!field.required}
             title={field.required ? 'Trascina qui il tuo file' : 'Carica un file'}
           />
+        </div>
+      );
+
+    case 'promo-denqr-form':
+      return (
+        <div className="overflow-hidden rounded-[22px] border border-line bg-canvas">
+          <div className="grid items-center gap-0 sm:grid-cols-[1.1fr_1fr]">
+            <div className="p-5 sm:p-6">
+              <span className="inline-flex items-center gap-2">
+                <LogoTessera size={28} />
+                <span className="text-[20px] leading-none font-black tracking-[-0.035em] text-green-900">
+                  Den<span className="text-[#2f7a0d]">Qr</span> <span className="text-ink">Form</span>
+                </span>
+              </span>
+              <p className="mt-3 text-body-lg font-semibold text-ink">Non hai ancora un modulo? Crealo con DenQr Form.</p>
+              <p className="mt-1.5 text-body text-ink-muted">
+                Campi personalizzabili, quiz con punteggio e le risposte via email. Ogni modulo ha il suo QR Code dinamico.
+              </p>
+              <ButtonLink to="/denqr-form" variant="primary" size="md" className="mt-4" uppercase={false}>
+                Scopri DenQr Form
+              </ButtonLink>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- immagine statica del banner */}
+            <img src="/denqr-form/banner-google-form.webp" alt="" aria-hidden loading="lazy" className="hidden h-full min-h-[200px] w-full object-cover sm:block" />
+          </div>
         </div>
       );
 

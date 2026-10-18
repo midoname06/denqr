@@ -57,7 +57,9 @@ export type FieldKind =
   | 'file-upload-card'
   | 'hidden'
   | 'datetime'
-  | 'smart-url';
+  | 'smart-url'
+  /** Banner che porta a DenQr Form: non ha un valore da salvare. */
+  | 'promo-denqr-form';
 
 export interface QrFieldSchema {
   name: string;
@@ -937,6 +939,7 @@ export const QR_TYPES: QrTypeDefinition[] = [
         required: true,
       },
       DYNAMIC_CHOICE,
+      { name: 'promoDenqrForm', label: 'DenQr Form', kind: 'promo-denqr-form' },
     ],
   },
   {
