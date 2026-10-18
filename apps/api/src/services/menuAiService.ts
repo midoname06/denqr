@@ -85,6 +85,8 @@ export const LINGUE_MENU: Record<string, string> = {
 
 const testiDaTradurre = z.object({
   description: z.string().max(300).optional().default(''),
+  heroTitle: z.string().max(60).optional().default(''),
+  heroSubtitle: z.string().max(80).optional().default(''),
   sections: z.record(z.object({ name: z.string().max(80), note: z.string().max(160).optional().default('') })),
   items: z.record(z.object({ name: z.string().max(120), description: z.string().max(240).optional().default('') })),
 });
@@ -92,6 +94,8 @@ export type TestiMenu = z.infer<typeof testiDaTradurre>;
 
 const traduzione = z.object({
   description: z.string().max(300).optional().default(''),
+  heroTitle: z.string().max(60).optional().default(''),
+  heroSubtitle: z.string().max(80).optional().default(''),
   sections: z.record(z.object({ name: z.string().max(80).optional().default(''), note: z.string().max(160).optional().default('') })).optional().default({}),
   items: z.record(z.object({ name: z.string().max(120).optional().default(''), description: z.string().max(240).optional().default('') })).optional().default({}),
 });
@@ -111,7 +115,7 @@ export async function traduciMenu(testi: unknown, lingue: string[]): Promise<Rec
     lingue.map(async (lingua) => {
       const nome = LINGUE_MENU[lingua] ?? lingua;
       const testo = await chiediClaude({
-        system: `Traduci i testi di un menu di ristorante in ${nome} (codice "${lingua}"). Ricevi un JSON con "description", "sections" e "items" indicizzati per id. Rispondi SOLO con un JSON della stessa identica forma e con le stesse chiavi, con i testi tradotti. I nomi propri di piatti tradizionali (es. "Tiramisù", "Paella", "Tajine") restano com'erano. Non aggiungere testo dove non c'era: le stringhe vuote restano vuote. Nessun testo fuori dal JSON.`,
+        system: `Traduci i testi di un menu di ristorante in ${nome} (codice "${lingua}"). Ricevi un JSON con "description", "heroTitle" e "heroSubtitle" (titolo e riga sotto il titolo della copertina), più "sections" e "items" indicizzati per id. Rispondi SOLO con un JSON della stessa identica forma e con le stesse chiavi, con i testi tradotti. I nomi propri di piatti tradizionali (es. "Tiramisù", "Paella", "Tajine") restano com'erano. Non aggiungere testo dove non c'era: le stringhe vuote restano vuote. Nessun testo fuori dal JSON.`,
         content: [{ type: 'text', text: JSON.stringify(input) }],
         maxTokens: 8000,
       });

@@ -30,6 +30,9 @@ export interface MenuSectionData {
 
 export interface MenuTranslation {
   description?: string;
+  /** Titolo e riga della copertina (stili pro). */
+  heroTitle?: string;
+  heroSubtitle?: string;
   sections?: Record<string, { name?: string; note?: string }>;
   items?: Record<string, { name?: string; description?: string }>;
 }
@@ -550,9 +553,9 @@ const BARRA = {
 /** "€ 7,00" → "€ 7": nei menu eleganti i centesimi a zero si omettono. */
 const prezzoBreve = (p: string) => p.replace(/,00$/, '');
 
-function datiTraduzioni(d: MenuPageData, sezioni: MenuSectionData[], kSez: (s: MenuSectionData, i: number) => string, kPiatto: (it: MenuItemData, sk: string, j: number) => string) {
+function datiTraduzioni(d: MenuPageData, sezioni: MenuSectionData[], kSez: (s: MenuSectionData, i: number) => string, kPiatto: (it: MenuItemData, sk: string, j: number) => string, hero: { titolo: string; sottotitolo: string }) {
   const lingue = Object.keys(d.translations ?? {}).filter((l) => l !== (d.language ?? 'it'));
-  const originale: Record<string, string> = { description: d.description ?? '' };
+  const originale: Record<string, string> = { description: d.description ?? '', heroTitle: hero.titolo, heroSubtitle: hero.sottotitolo };
   sezioni.forEach((sz, i) => {
     const sk = kSez(sz, i);
     originale[`s:${sk}:name`] = sz.name;
@@ -568,6 +571,8 @@ function datiTraduzioni(d: MenuPageData, sezioni: MenuSectionData[], kSez: (s: M
     const t = d.translations![l]!;
     const mappa: Record<string, string> = {};
     if (t.description) mappa.description = t.description;
+    if (t.heroTitle) mappa.heroTitle = t.heroTitle;
+    if (t.heroSubtitle) mappa.heroSubtitle = t.heroSubtitle;
     for (const [sk, v] of Object.entries(t.sections ?? {})) {
       if (v.name) mappa[`s:${sk}:name`] = v.name;
       if (v.note) mappa[`s:${sk}:note`] = v.note;
@@ -600,7 +605,9 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
   const kSez = (s: MenuSectionData, i: number) => s.id || `s${i}`;
   const kPiatto = (it: MenuItemData, sk: string, j: number) => it.id || `${sk}-${j}`;
   const prezzo = (p?: string) => prezzoBreve(formattaPrezzo(p, d.currency, d.currencyStyle));
-  const { lingue, json } = datiTraduzioni(d, sezioni, kSez, kPiatto);
+  const titolo = d.heroTitle?.trim() || P.titoloDefault;
+  const sottotitolo = d.heroSubtitle?.trim() ?? '';
+  const { lingue, json } = datiTraduzioni(d, sezioni, kSez, kPiatto, { titolo, sottotitolo });
   const linguaBase = d.language ?? 'it';
   const nofollow = opts.anteprima ? 'tabindex="-1" onclick="return false"' : 'target="_blank" rel="noopener"';
 
@@ -612,8 +619,7 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
     : '';
   const top = `<header class="pm-top">${marchio}<div class="pm-id"><b>${esc(d.venue)}</b>${d.description ? `<small data-t="description">${esc(d.description)}</small>` : ''}</div>${linguaBtn}</header>`;
 
-  const titolo = d.heroTitle?.trim() || P.titoloDefault;
-  const copertina = `<section class="pm-hero${banner ? '' : ' vuota'}"${banner ? ` style="background-image:url('${esc(banner)}')"` : ''}><div class="pm-hero-t"><h1>${esc(titolo)}</h1>${d.heroSubtitle?.trim() ? `<p>${esc(d.heroSubtitle)}</p>` : ''}</div></section>`;
+  const copertina = `<section class="pm-hero${banner ? '' : ' vuota'}"${banner ? ` style="background-image:url('${esc(banner)}')"` : ''}><div class="pm-hero-t"><h1 data-t="heroTitle">${esc(titolo)}</h1>${sottotitolo ? `<p data-t="heroSubtitle">${esc(sottotitolo)}</p>` : ''}</div></section>`;
 
   const chips = sezioni
     .map((s, i) => `<button type="button" class="chip" role="tab" aria-selected="${i === 0}" data-tab="${idSicuro(s.id, i)}" data-t="s:${esc(kSez(s, i))}:name">${esc(s.name)}</button>`)
@@ -788,7 +794,8 @@ export function menuInLingua(d: MenuPageData, lingua: string | undefined): MenuP
   const sk = (s: MenuSectionData, i: number) => s.id || `s${i}`;
   const ik = (it: MenuItemData, s: string, j: number) => it.id || `${s}-${j}`;
 
-  const originale: MenuTranslation = { description: d.description ?? '', sections: {}, items: {} };
+  const titoloBase = d.heroTitle?.trim() || (d.style ? MENU_STYLE_INFO[d.style as MenuStyle]?.titoloDefault : '') || '';
+  const originale: MenuTranslation = { description: d.description ?? '', heroTitle: titoloBase, heroSubtitle: d.heroSubtitle ?? '', sections: {}, items: {} };
   const sezioni = d.sections.map((s, i) => {
     const k = sk(s, i);
     originale.sections![k] = { name: s.name, note: s.note ?? '' };
@@ -809,6 +816,8 @@ export function menuInLingua(d: MenuPageData, lingua: string | undefined): MenuP
     ...d,
     language: lingua,
     description: t.description || d.description,
+    heroTitle: t.heroTitle || d.heroTitle,
+    heroSubtitle: t.heroSubtitle || d.heroSubtitle,
     sections: sezioni,
     translations: { ...altre, [base]: originale },
   };

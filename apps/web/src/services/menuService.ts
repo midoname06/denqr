@@ -38,6 +38,8 @@ export async function scansionaMenu(file: File): Promise<MenuLetto> {
 
 export interface TestiMenu {
   description: string;
+  heroTitle?: string;
+  heroSubtitle?: string;
   sections: Record<string, { name: string; note: string }>;
   items: Record<string, { name: string; description: string }>;
 }

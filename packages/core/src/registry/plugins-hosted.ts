@@ -284,6 +284,8 @@ export const menuPlugin: AnyQrTypePlugin = {
           z.string().regex(/^[a-z]{2}$/),
           z.object({
             description: z.string().trim().max(300).optional().default(''),
+            heroTitle: z.string().trim().max(60).optional().default(''),
+            heroSubtitle: z.string().trim().max(80).optional().default(''),
             sections: z.record(z.object({ name: z.string().trim().max(80).optional().default(''), note: z.string().trim().max(160).optional().default('') })).optional().default({}),
             items: z.record(z.object({ name: z.string().trim().max(120).optional().default(''), description: z.string().trim().max(240).optional().default('') })).optional().default({}),
           }),

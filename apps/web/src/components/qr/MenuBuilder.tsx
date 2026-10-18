@@ -253,6 +253,8 @@ export function MenuBuilder({
     try {
       const testi = {
         description: testo('description'),
+        heroTitle: stile ? testo('heroTitle') || MENU_STYLE_INFO[stile].titoloDefault : '',
+        heroSubtitle: stile ? testo('heroSubtitle') : '',
         sections: Object.fromEntries(sezioni.map((sz, i) => [sz.id || `s${i}`, { name: sz.name, note: sz.note ?? '' }])),
         items: Object.fromEntries(sezioni.flatMap((sz, i) => sz.items.map((it, j) => [it.id || `${sz.id || `s${i}`}-${j}`, { name: it.name, description: it.description ?? '' }]))),
       };
