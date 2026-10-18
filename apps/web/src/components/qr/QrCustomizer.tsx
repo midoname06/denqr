@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Check,
@@ -22,7 +22,7 @@ import { BRAND_LOGOS } from '@/mock/brandLogos';
 import { QrPreview } from './QrPreview';
 import { cn } from '@/utils/cn';
 import { frameBox, renderEyeSvg } from '@qrv/core';
-import { TabsPersonalizza, type VarianteTab } from './TabsPersonalizza';
+import { TabsPersonalizza } from './TabsPersonalizza';
 import { buildMatrix } from '@/services/qrService';
 
 /** Payload fisso per le anteprime delle opzioni: conta solo la forma, non il contenuto. */
@@ -557,49 +557,9 @@ export function QrCustomizer({
 }) {
   const [open, setOpen] = useState<PanelId | null>(null);
   const [active, setActive] = useState<PanelId>('pattern');
-  /* Quattro versioni della barra dei tab da confrontare: si provano aprendo
-     la pagina con `?tabs=a`; `x` è quella attuale. Senza il parametro non
-     cambia nulla per nessuno. */
-  const [variante, setVariante] = useState<VarianteTab | 'x'>('x');
-  const [confronto, setConfronto] = useState(false);
-  useEffect(() => {
-    try {
-      const q = new URLSearchParams(window.location.search).get('tabs');
-      if (q === null) return;
-      setConfronto(true);
-      const salvata = window.localStorage.getItem('denqr-tabs');
-      const v = (q || salvata || 'a') as string;
-      setVariante(['a', 'b', 'c', 'd', 'x'].includes(v) ? (v as VarianteTab | 'x') : 'a');
-    } catch {
-      /* storage non disponibile: resta la versione attuale */
-    }
-  }, []);
-  const scegliVariante = (v: VarianteTab | 'x') => {
-    setVariante(v);
-    try {
-      window.localStorage.setItem('denqr-tabs', v);
-    } catch {
-      /* ignorato */
-    }
-  };
-
   if (layout === 'tabs') {
     const rigaAttiva = ROWS.find((r) => r.id === active);
-    /* Voci della barra con il riepilogo di ciò che è scelto (lo usa la variante laterale). */
-    const riepilogo: Record<string, ReactNode> = {
-      pattern: PATTERNS.find((x) => x.id === design.pattern)?.label ?? '—',
-      eyes: EYES.find((x) => x.id === design.eyeStyle)?.label ?? '—',
-      logo: design.logo ? 'Aggiunto' : 'Nessuno',
-      colors: (
-        <>
-          <span className="size-3.5 rounded-pill ring-1 ring-black/20" style={{ background: design.foreground }} />
-          <span className="uppercase tabular-nums">{design.foreground}</span>
-        </>
-      ),
-      frame: FRAMES.find((x) => x.id === design.frame)?.label ?? 'Nessuna',
-      templates: 'Pronti da applicare',
-    };
-    const vociTab = ROWS.map((r) => ({ id: r.id, label: r.label, icon: r.icon, riepilogo: riepilogo[r.id] }));
+    const vociTab = ROWS.map((r) => ({ id: r.id, label: r.label, icon: r.icon }));
     return (
       <div className={className}>
         {/* Intestazione del passo: icona oro, titolo grande e, come
@@ -625,94 +585,13 @@ export function QrCustomizer({
           </div>
         </header>
 
-        {confronto && (
-          <div className="mt-5 flex flex-wrap items-center gap-2 rounded-[14px] border border-dashed border-line-strong bg-canvas-soft px-3 py-2 text-label text-ink-muted">
-            <span className="font-semibold text-ink">Stile dei tab:</span>
-            {(['x', 'a', 'b', 'c', 'd'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={variante === v}
-                onClick={() => scegliVariante(v)}
-                className={cn(
-                  'rounded-pill px-3 py-1 font-semibold transition-colors',
-                  variante === v ? 'bg-ink text-white' : 'bg-surface text-ink ring-1 ring-line hover:ring-ink/40',
-                )}
-              >
-                {v === 'x' ? 'Attuale' : v.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="mt-6">
+          <TabsPersonalizza voci={vociTab} attivo={active} onScegli={(id) => setActive(id as PanelId)} />
+        </div>
 
-        {variante === 'x' ? (
-          <>
-        {/* Barra dei tab su base grigia: il tab attivo si stacca con lo
-                sfondo bianco e una sottolineatura oro; l'icona si colora solo da
-                attiva, così le sei categorie non "sparano" colore tutte insieme. */}
-            <div
-              role="tablist"
-              aria-label="Sezioni di personalizzazione"
-              className="no-scrollbar mt-6 flex items-center gap-1 overflow-x-auto rounded-card bg-canvas p-1.5"
-            >
-              {ROWS.map((row) => {
-                const isActive = row.id === active;
-                return (
-                  <button
-                    key={row.id}
-                    role="tab"
-                    type="button"
-                    aria-selected={isActive}
-                    onClick={() => setActive(row.id)}
-                    className={cn(
-                      'relative flex shrink-0 items-center gap-2 rounded-[12px] py-2 pr-4 pl-3 text-body font-semibold whitespace-nowrap transition-colors duration-150',
-                      isActive ? 'bg-white text-ink shadow-card' : 'text-ink-muted hover:text-ink',
-                    )}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note */}
-                    <img
-                      src={`/home/personalizza/${row.id}.webp`}
-                      width={64}
-                      height={64}
-                      alt=""
-                      aria-hidden
-                      decoding="async"
-                      className={cn(
-                        'size-7 object-contain transition-all duration-150',
-                        isActive ? 'scale-110' : 'opacity-70 grayscale-[0.4]',
-                      )}
-                    />
-                    {row.label}
-                    {isActive && (
-                      <span
-                        className="absolute inset-x-3 bottom-0 h-0.5 rounded-pill bg-yellow-500"
-                        aria-hidden
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-          </>
-        ) : variante === 'd' ? (
-          <div className="mt-6 lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-8">
-            <TabsPersonalizza variante="d" voci={vociTab} attivo={active} onScegli={(id) => setActive(id as PanelId)} />
-            <div className="mt-6 lg:mt-0">
-              <Panel id={active} design={design} onChange={onChange} />
-            </div>
-          </div>
-        ) : (
-          <div className="mt-6">
-            <TabsPersonalizza variante={variante} voci={vociTab} attivo={active} onScegli={(id) => setActive(id as PanelId)} />
-          </div>
-        )}
-
-        {variante !== 'd' && (
-          <div className="mt-6">
-            <Panel id={active} design={design} onChange={onChange} />
-          </div>
-        )}
+        <div className="mt-6">
+          <Panel id={active} design={design} onChange={onChange} />
+        </div>
       </div>
     );
   }
