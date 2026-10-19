@@ -438,7 +438,8 @@ body {
     margin-block: -11px;
   }
   button[aria-label^='Sposta '],
-  button[aria-label^='Rimuovi'] {
+  button[aria-label^='Rimuovi'],
+  button[aria-label^='Rinomina'] {
     display: inline-flex;
     align-items: center;
     justify-content: center;

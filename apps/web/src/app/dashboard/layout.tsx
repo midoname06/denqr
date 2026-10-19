@@ -149,8 +149,9 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex h-16 max-w-[1800px] items-center gap-4 px-4 md:px-8">
             <Logo size="sm" tone="light" />
             <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
-            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-              I miei moduli
+            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" className="shrink-0 whitespace-nowrap" iconLeft={<ArrowLeft size={14} />}>
+              <span className="sm:hidden">Moduli</span>
+              <span className="hidden sm:inline">I miei moduli</span>
             </ButtonLink>
             <div className="ml-auto flex items-center gap-2.5">
               <span className="hidden text-right sm:block">

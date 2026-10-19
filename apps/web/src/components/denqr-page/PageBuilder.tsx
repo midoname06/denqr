@@ -590,6 +590,9 @@ export function PageBuilder({
         </aside>
       </div>
 
+      {/* Spazio sotto l'editor: il pulsante flottante non deve coprire "Salva". */}
+      <div aria-hidden className="h-16 lg:hidden" />
+
       {/* Telefono: l'anteprima si apre da un pulsante fisso in basso. */}
       <button
         type="button"

@@ -453,9 +453,9 @@ export function FormBuilder({
                     role="tab"
                     aria-selected={scheda === id}
                     onClick={() => setScheda(id)}
-                    className={cn('min-h-10 rounded-pill px-2 text-body font-semibold transition-colors', scheda === id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}
+                    className={cn('min-h-10 rounded-pill px-1.5 text-body font-semibold whitespace-nowrap transition-colors', scheda === id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}
                   >
-                    {nome}
+                    {id === 'invio' ? (<><span className="sm:hidden">Invio</span><span className="hidden sm:inline">{nome}</span></>) : nome}
                   </button>
                 ))}
               </div>

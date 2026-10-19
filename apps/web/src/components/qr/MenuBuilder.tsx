@@ -379,10 +379,10 @@ export function MenuBuilder({
           <Stepper steps={PASSI} current={passo} onStepClick={modifica ? undefined : setPasso} />
           {passo === 0 && (
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Eye size={14} />} onClick={() => setAnteprimaAperta(true)}>
+              <Button variant="outline" size="sm" rounded="input" uppercase={false} className="whitespace-nowrap" iconLeft={<Eye size={14} />} onClick={() => setAnteprimaAperta(true)}>
                 Anteprima
               </Button>
-              <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<LayoutTemplate size={14} />} onClick={() => setModelli(true)}>
+              <Button variant="outline" size="sm" rounded="input" uppercase={false} className="whitespace-nowrap" iconLeft={<LayoutTemplate size={14} />} onClick={() => setModelli(true)}>
                 Menu pronti
               </Button>
             </div>
@@ -402,11 +402,11 @@ export function MenuBuilder({
           <div className="grid grid-cols-1 gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-10">
             {/* ------------------------------ editor a schede ------------------------------ */}
             <div className="min-w-0 lg:min-h-[720px]">
-              <div role="tablist" aria-label="Sezioni del menu" className="inline-flex flex-wrap rounded-pill border border-line bg-canvas-soft p-1">
+              <div role="tablist" aria-label="Sezioni del menu" className="grid w-full grid-cols-3 gap-1 rounded-pill border border-line bg-canvas-soft p-1 sm:inline-flex sm:w-auto">
                 {([
                   { id: 'menu', label: 'Piatti', n: sezioni.reduce((a, x) => a + x.items.length, 0) },
                   { id: 'aspetto', label: 'Aspetto', n: 0 },
-                  { id: 'info', label: 'Contatti e lingue', n: 0 },
+                  { id: 'info', label: 'Contatti e lingue', corto: 'Contatti', n: 0 },
                 ] as const).map((t) => (
                   <button
                     key={t.id}
@@ -415,11 +415,11 @@ export function MenuBuilder({
                     aria-selected={scheda === t.id}
                     onClick={() => setScheda(t.id)}
                     className={cn(
-                      'flex min-h-10 items-center gap-2 rounded-pill px-4 text-body font-semibold transition-colors sm:px-5',
+                      'flex min-h-10 items-center justify-center gap-1.5 rounded-pill px-2 text-body font-semibold whitespace-nowrap transition-colors sm:gap-2 sm:px-5',
                       scheda === t.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface',
                     )}
                   >
-                    {t.label}
+                    {'corto' in t ? (<><span className="sm:hidden">{t.corto}</span><span className="hidden sm:inline">{t.label}</span></>) : t.label}
                     {t.n > 0 && (
                       <span className={cn('min-w-5 rounded-pill px-1.5 text-center text-label font-bold', scheda === t.id ? 'bg-yellow-500 text-ink' : 'bg-surface text-ink')}>{t.n}</span>
                     )}
@@ -788,6 +788,9 @@ export function MenuBuilder({
           </div>
         )}
       </Card>
+
+      {/* Spazio sotto l'editor: il pulsante flottante dell'anteprima non deve coprire "Salva". */}
+      {passo === 0 && <div aria-hidden className="h-16 lg:hidden" />}
 
       {/* Anteprima in finestra: su telefono è l'unico modo di vedere il menu mentre lo scrivi. */}
       {passo === 0 && !anteprimaAperta && (

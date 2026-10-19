@@ -14,7 +14,10 @@ export interface Column<T> {
 
 /**
  * Table — tabella del DS: header maiuscolo 11px, righe 1px #EDEEF0,
- * hover riga su `--color-canvas`. Scroll orizzontale su mobile.
+ * hover riga su `--color-canvas`. Sotto `md` ogni riga diventa una card:
+ * prima colonna come titolo, le altre come coppie etichetta/valore, le
+ * colonne senza etichetta (azioni) in fondo a destra. Niente scorrimento
+ * di lato su telefono.
  */
 export function Table<T extends { id: string }>({
   columns,
@@ -52,7 +55,26 @@ export function Table<T extends { id: string }>({
        intestazioni prendono come riferimento la pagina invece di questo
        contenitore, escono dallo scorrimento e allargano tutto il documento
        su mobile (Fatturazione arrivava a 717px su 375). */
-    <div className={cn('relative w-full overflow-x-auto', className)}>
+    <>
+    <ul className={cn('divide-y divide-line md:hidden', className)}>
+      {rows.map((row) => (
+        <li key={row.id} className="px-5 py-4">
+          {columns.map((c, i) =>
+            typeof c.header !== 'string' ? (
+              <div key={c.key} className="mt-2 flex flex-wrap justify-end gap-2">{c.render(row)}</div>
+            ) : i === 0 ? (
+              <div key={c.key} className="min-w-0 text-body-lg font-semibold break-words text-ink">{c.render(row)}</div>
+            ) : (
+              <div key={c.key} className="mt-1.5 flex items-center justify-between gap-4 text-body">
+                <span className="shrink-0 text-label text-ink-muted">{c.header}</span>
+                <span className="min-w-0 text-right break-words text-ink">{c.render(row)}</span>
+              </div>
+            ),
+          )}
+        </li>
+      ))}
+    </ul>
+    <div className={cn('relative hidden w-full overflow-x-auto md:block', className)}>
       <table className="w-full min-w-[720px] border-collapse text-left">
         <thead>
           <tr className="border-b border-line">
@@ -95,5 +117,6 @@ export function Table<T extends { id: string }>({
         </tbody>
       </table>
     </div>
+    </>
   );
 }

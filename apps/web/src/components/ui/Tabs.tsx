@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
 
 export interface TabItem {
@@ -29,8 +30,9 @@ export function Tabs({
   className?: string;
 }) {
   return (
-    <div
+    <ScorriOrizzontale
       role="tablist"
+      wrapperClassName="max-w-full"
       className={cn(
         'no-scrollbar flex gap-2 overflow-x-auto',
         variant === 'underline' && 'gap-6 border-b border-line',
@@ -80,6 +82,6 @@ export function Tabs({
           </button>
         );
       })}
-    </div>
+    </ScorriOrizzontale>
   );
 }

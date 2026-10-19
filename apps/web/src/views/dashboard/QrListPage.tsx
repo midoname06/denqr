@@ -22,6 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
+import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Input, Select } from '@/components/ui/Field';
@@ -434,7 +435,7 @@ export function QrListPage() {
                 return (
                   <li key={row.id}>
                     <Card padding="none" className={cn('overflow-hidden', inPausa && 'opacity-80')}>
-                      <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-stretch md:p-5">
+                      <div className="flex gap-3 p-4 sm:items-stretch sm:gap-4 md:p-5">
                         <div className="hidden self-start pt-1 sm:block">
                           <input
                             type="checkbox"
@@ -554,7 +555,7 @@ export function QrListPage() {
                       </div>
 
                       {/* azioni, tutte in chiaro */}
-                      <div className="flex flex-wrap items-center gap-2 border-t border-line bg-canvas px-4 py-3 md:px-5">
+                      <ScorriOrizzontale fade="from-canvas" className="no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-line bg-canvas px-4 py-3 sm:flex-wrap sm:overflow-visible md:px-5 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
                         <Button
                           variant="dark"
                           size="sm"
@@ -693,7 +694,7 @@ export function QrListPage() {
                             Elimina
                           </button>
                         </div>
-                      </div>
+                      </ScorriOrizzontale>
                     </Card>
                   </li>
                 );

@@ -300,7 +300,68 @@ export function ModuliListaPage() {
             />
           )
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Telefono: una card per modulo, con le azioni sempre a vista (la tabella qui sotto sfora lo schermo). */}
+          <ul className="divide-y divide-line md:hidden">
+            {visibili.map((r) => {
+              const p = (r.payload ?? {}) as Partial<DenqrFormData>;
+              const c = conti.get(r.id);
+              const cart = nomeCartellaDi(r.folderId);
+              return (
+                <li key={r.id} className={cn('p-4', scelti.has(r.id) && 'bg-yellow-100/60')}>
+                  <div className="flex items-start gap-3">
+                    <input type="checkbox" checked={scelti.has(r.id)} onChange={() => scegli(r.id)} aria-label={`Seleziona ${p.title || r.name}`} className="mt-1 size-5 shrink-0 cursor-pointer accent-[#163300]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-body font-semibold break-words text-ink">{p.title || r.name}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {stato === 'archiviati' ? (
+                          <Badge tone="neutral">Archiviato</Badge>
+                        ) : (
+                          <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
+                            {r.status === 'active' ? 'Online' : r.status === 'paused' ? 'In pausa' : r.status}
+                          </Badge>
+                        )}
+                        {cart && (
+                          <span className="inline-flex items-center gap-1 rounded-pill bg-canvas-soft px-2 py-0.5 text-label font-semibold text-ink-muted">
+                            <FolderOpen size={12} aria-hidden /> {cart}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1.5 text-label text-ink-muted">Creato il {formatDate(r.createdAt)} · modificato il {formatDate(r.updatedAt)}</p>
+                    </div>
+                    <QrPreview matrix={buildQrPreview(r)?.matrix} payload={r.id} design={r.design} size={56} showBrackets={false} />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-2 pl-8">
+                    <div className="rounded-input bg-canvas-soft px-3 py-2">
+                      <dt className="text-label text-ink-muted">Risposte</dt>
+                      <dd className="font-display-wise text-[24px] leading-none tabular-nums text-ink">{formatNumber(c?.totale ?? 0)}</dd>
+                    </div>
+                    <div className="rounded-input bg-canvas-soft px-3 py-2">
+                      <dt className="text-label text-ink-muted">Scansioni</dt>
+                      <dd className="font-display-wise text-[24px] leading-none tabular-nums text-ink">{formatNumber(r.scans)}</dd>
+                    </div>
+                  </dl>
+                  <div className="mt-3 flex flex-wrap gap-2 pl-8">
+                    {stato === 'correnti' && (
+                      <ButtonLink to={`/dashboard/moduli/${r.id}`} variant="dark" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={13} />}>
+                        Modifica
+                      </ButtonLink>
+                    )}
+                    <ButtonLink to={`/dashboard/moduli/${r.id}?scheda=risposte`} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Inbox size={13} />}>
+                      Risposte{c?.nonLette ? ` · ${c.nonLette} nuove` : ''}
+                    </ButtonLink>
+                    {r.shortUrl && stato === 'correnti' && (
+                      <a href={r.shortUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1 rounded-input border border-line px-3 text-label font-semibold text-ink-deep hover:bg-yellow-100">
+                        <ExternalLink size={13} aria-hidden /> Apri
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="border-b border-line text-label text-ink-muted">
@@ -373,8 +434,9 @@ export function ModuliListaPage() {
                 })}
               </tbody>
             </table>
-            {visibili.length === 0 && <p className="p-6 text-center text-body text-ink-muted">Nessun modulo corrisponde a “{cerca}”.</p>}
           </div>
+          {visibili.length === 0 && <p className="p-6 text-center text-body text-ink-muted">Nessun modulo corrisponde a “{cerca}”.</p>}
+          </>
         )}
       </Card>
 
