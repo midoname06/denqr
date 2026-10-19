@@ -52,11 +52,21 @@ const COLUMNS = [
 
 /* Profili ufficiali: il footer mostra solo quelli con un indirizzo vero
    (niente link che portano a `#`). */
-const SOCIALS: { label: string; Icon: typeof Facebook; href: string }[] = [
+/** Logo di X: lucide non lo ha, quindi il disegno ufficiale in SVG. */
+function IconaX({ size = 15 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+const SOCIALS: { label: string; Icon: typeof Facebook | typeof IconaX; href: string }[] = [
   { label: 'Facebook', Icon: Facebook, href: 'https://www.facebook.com/profile.php?id=61595676565463' },
   { label: 'Instagram', Icon: Instagram, href: 'https://www.instagram.com/denqr_official/' },
   { label: 'LinkedIn', Icon: Linkedin, href: 'https://www.linkedin.com/company/denqr/' },
   { label: 'YouTube', Icon: Youtube, href: 'https://www.youtube.com/@denqr_official' },
+  { label: 'X', Icon: IconaX, href: 'https://x.com/denqr_official' },
 ];
 
 /** Footer navy dei mockup: brand + 4 colonne link + newsletter + copyright. */

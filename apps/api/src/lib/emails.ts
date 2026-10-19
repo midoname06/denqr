@@ -46,6 +46,7 @@ const SOCIAL: { nome: string; url: string; icona: string }[] = [
   { nome: 'Instagram', url: 'https://www.instagram.com/denqr_official/', icona: 'social-instagram.png' },
   { nome: 'LinkedIn', url: 'https://www.linkedin.com/company/denqr/', icona: 'social-linkedin.png' },
   { nome: 'YouTube', url: 'https://www.youtube.com/@denqr_official', icona: 'social-youtube.png' },
+  { nome: 'X', url: 'https://x.com/denqr_official', icona: 'social-x.png' },
 ];
 
 /**
