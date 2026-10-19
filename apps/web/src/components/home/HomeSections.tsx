@@ -13,6 +13,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { TipoCard } from '@/components/site/TipoCard';
 import { IconaTipo } from '@/components/site/IconaTipo';
 import { ButtonLink } from '@/components/ui/Button';
@@ -79,14 +80,7 @@ export function QrTypeMenu() {
   return (
     <div className="container-site relative z-10 -mt-6 lg:-mt-10">
       <Card padding="sm" radius="panel" className="relative shadow-raised">
-        <div className="relative">
-          {/* Sfumatura sul bordo destro: segnala che ci sono altre voci fuori
-              schermo (su mobile la riga scorre). Innocua quando non scorre. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 rounded-r-input bg-gradient-to-l from-surface to-transparent"
-          />
-          <ul className="no-scrollbar flex gap-1.5 overflow-x-auto">
+        <ScorriOrizzontale as="ul" indicatore className="no-scrollbar flex gap-1.5 overflow-x-auto">
             {voci.map(({ tipo, label }) => (
               <li key={tipo.id} className="min-w-[104px] flex-1">
                 <Link href={`/genera/${tipo.slug}`} className={voce}>
@@ -122,8 +116,7 @@ export function QrTypeMenu() {
                 </span>
               </button>
             </li>
-          </ul>
-        </div>
+        </ScorriOrizzontale>
 
         {/* Pannello con gli altri tipi: si apre sotto la riga, nella stessa card. */}
         <div

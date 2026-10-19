@@ -1,6 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
+import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
 
 export interface Step {
@@ -27,7 +28,8 @@ export function Stepper({
   className?: string;
 }) {
   return (
-    <ol
+    <ScorriOrizzontale
+      as="ol"
       className={cn(
         'no-scrollbar flex items-center gap-4 overflow-x-auto md:gap-0',
         className,
@@ -92,6 +94,6 @@ export function Stepper({
           </li>
         );
       })}
-    </ol>
+    </ScorriOrizzontale>
   );
 }

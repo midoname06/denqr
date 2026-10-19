@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
 
 /**
@@ -24,16 +25,21 @@ interface Props {
 }
 
 export function TabsPersonalizza({ voci, attivo, onScegli }: Props) {
-  const barra = useRef<HTMLDivElement>(null);
+  const barra = useRef<HTMLElement | null>(null);
   const [indicatore, setIndicatore] = useState<{ left: number; width: number } | null>(null);
 
   /* La linea si sposta sotto il tab attivo, misurandone la posizione. */
   useLayoutEffect(() => {
     const el = barra.current?.querySelector<HTMLElement>('[aria-selected=true]');
     if (el) setIndicatore({ left: el.offsetLeft, width: el.offsetWidth });
+    /* Su telefono la barra scorre: il tab scelto si porta al centro. */
+    const barraEl = barra.current;
+    if (el && barraEl && barraEl.scrollWidth > barraEl.clientWidth) {
+      barraEl.scrollTo({ left: el.offsetLeft - (barraEl.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+    }
   }, [attivo, voci.length]);
 
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onKey = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
     const i = voci.findIndex((v) => v.id === attivo);
@@ -43,8 +49,8 @@ export function TabsPersonalizza({ voci, attivo, onScegli }: Props) {
   };
 
   return (
-    <div
-      ref={barra}
+    <ScorriOrizzontale
+      innerRef={barra}
       role="tablist"
       aria-label="Sezioni di personalizzazione"
       onKeyDown={onKey}
@@ -83,6 +89,6 @@ export function TabsPersonalizza({ voci, attivo, onScegli }: Props) {
         className="pointer-events-none absolute bottom-0 h-[3px] rounded-t-pill bg-ink transition-[left,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={indicatore ? { left: indicatore.left + 14, width: Math.max(0, indicatore.width - 28) } : { opacity: 0 }}
       />
-    </div>
+    </ScorriOrizzontale>
   );
 }
