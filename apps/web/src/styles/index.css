@@ -432,14 +432,14 @@ body {
    dei pulsantini "Sposta su/giù" e "Rimuovi" arriva a ~36-44px senza cambiare
    l'aspetto (il padding è compensato dal margine negativo). */
 @media (pointer: coarse) {
-  nav[aria-label='Percorso'] a {
+  nav[aria-label=Percorso] a {
     display: inline-block;
     padding-block: 11px;
     margin-block: -11px;
   }
-  button[aria-label^='Sposta '],
-  button[aria-label^='Rimuovi'],
-  button[aria-label^='Rinomina'] {
+  button[aria-label^=Sposta],
+  button[aria-label^=Rimuovi],
+  button[aria-label^=Rinomina] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
