@@ -65,7 +65,15 @@ export function FeatureBento({ features }: { features: Feature[] }) {
             as="li"
             key={f.title}
             delay={i * 70}
-            className={cn('min-h-0', grande ? 'col-span-2' : features.length === 3 && 'col-span-2', aree[i])}
+            className={cn(
+              'min-h-0',
+              grande ? 'col-span-2' : features.length === 3 && 'col-span-2',
+              // Su telefono (2 colonne) l'ultimo riquadro dispari occupa tutta la riga: con 6 è
+              // la riga larga, con 4 evita il buco accanto; da `lg` tornano le misure di AREE.
+              larga && 'col-span-2',
+              features.length === 4 && i === 3 && 'col-span-2 lg:col-span-1',
+              aree[i],
+            )}
           >
             <div
               className={cn(
