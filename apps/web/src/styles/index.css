@@ -427,3 +427,22 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* Tocchi piccoli su schermi touch: l'area toccabile dei link dei breadcrumb e
+   dei pulsantini "Sposta su/giù" e "Rimuovi" arriva a ~36-44px senza cambiare
+   l'aspetto (il padding è compensato dal margine negativo). */
+@media (pointer: coarse) {
+  nav[aria-label='Percorso'] a {
+    display: inline-block;
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+  button[aria-label^='Sposta '],
+  button[aria-label^='Rimuovi'] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+  }
+}

@@ -6,6 +6,7 @@ import { NavLink } from './NavLink';
 import { ArrowRight, Minus, Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { ButtonLink } from '@/components/ui/Button';
 import { TipoCard } from '@/components/site/TipoCard';
 import { IconaTipo } from '@/components/site/IconaTipo';
@@ -403,17 +404,9 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
     // l'utente mentre legge il resto della pagina.
     <div className="container-site relative z-10 -mt-8">
       <Card padding="sm" className="relative overflow-hidden">
-        {/* Sfumatura sul bordo destro invece di un "Altro" sticky: da chiuso
-            quello restava incollato al bordo e finiva sopra l'ultimo tipo
-            visibile, tipo attivo compreso, quando la riga non ci stava tutta
-            su schermi stretti. Stesso indizio di scroll di `QrTypeMenu`. */}
-        {!aperto && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-1.5 right-1.5 z-10 w-10 rounded-r-input bg-gradient-to-l from-surface to-transparent"
-          />
-        )}
-        <ul
+        <ScorriOrizzontale
+          as="ul"
+          indicatore={!aperto}
           className={cn(
             'gap-1.5',
             aperto
@@ -471,7 +464,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
               </span>
             </button>
           </li>
-        </ul>
+        </ScorriOrizzontale>
       </Card>
     </div>
   );

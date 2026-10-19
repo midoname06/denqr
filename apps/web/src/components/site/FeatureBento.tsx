@@ -77,7 +77,7 @@ export function FeatureBento({ features }: { features: Feature[] }) {
           >
             <div
               className={cn(
-                'group relative flex h-full overflow-hidden rounded-[28px] p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6',
+                'group relative flex h-full overflow-hidden rounded-[28px] p-4 transition-transform duration-300 hover:-translate-y-1 sm:p-6',
                 t.card,
                 grande ? 'flex-col justify-between gap-8 lg:p-8' : larga ? 'flex-row items-center gap-5' : 'flex-col gap-4',
               )}
@@ -98,10 +98,10 @@ export function FeatureBento({ features }: { features: Feature[] }) {
                 <Icona size={grande ? 30 : 21} strokeWidth={2.1} aria-hidden />
               </span>
               <div className="relative min-w-0">
-                <h3 className={cn('font-bold', t.titolo, grande ? 'text-display-card lg:max-w-[16ch]' : 'text-body-lg leading-snug')}>
+                <h3 className={cn('font-bold', t.titolo, grande ? 'text-display-card lg:max-w-[16ch]' : 'text-body-lg leading-snug [hyphens:auto] break-words')}>
                   {f.title}
                 </h3>
-                <p className={cn('mt-2 leading-relaxed', t.testo, grande ? 'max-w-[34ch] text-body-lg' : 'text-label')}>
+                <p className={cn('mt-2 leading-relaxed break-words', t.testo, grande ? 'max-w-[34ch] text-body-lg' : 'text-label')}>
                   {f.description}
                 </p>
               </div>

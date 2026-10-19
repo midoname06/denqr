@@ -32,6 +32,7 @@ import { changeQrDestination, controllaSlugPagina, impostaSlugPagina } from '@/s
 import { downloadQr, type DownloadFormat, type GeneratedQr } from '@/services/qrService';
 import type { QrDesign } from '@/types/qr';
 import { friendlyError } from '@/lib/api';
+import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
 import { PagePreview } from './PagePreview';
 
@@ -366,7 +367,7 @@ export function PageBuilder({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
         {/* ------------------------------------------------ editor -- */}
         <div className="min-w-0 space-y-4">
-          <nav aria-label="Sezioni dell'editor" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          <ScorriOrizzontale as="nav" aria-label="Sezioni dell'editor" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {SEZIONI.map((s, i) => (
               <button
                 key={s.id}
@@ -384,7 +385,7 @@ export function PageBuilder({
                 {s.label}
               </button>
             ))}
-          </nav>
+          </ScorriOrizzontale>
 
           <Card padding="none" className="p-5 md:p-7">
             {sezione === 'modello' && (
