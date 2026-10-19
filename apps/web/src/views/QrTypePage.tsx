@@ -403,6 +403,7 @@ export function QrTypePage({ slug }: { slug: string }) {
           photoH={hero.h}
           photoAlt={hero.alt}
           cards={hero.cards}
+          qr={{ payload: `https://denqr.com/genera/${type.slug}`, label: 'Inquadralo con il telefono' }}
         />
       )}
 

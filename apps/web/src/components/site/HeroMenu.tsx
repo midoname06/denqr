@@ -67,7 +67,7 @@ export function HeroMenu({
   }, []);
 
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(115deg,#f7fcf2_0%,#edf8e3_55%,#e3f4d3_100%)]">
+    <section className="relative flex items-center overflow-hidden bg-[linear-gradient(115deg,#f7fcf2_0%,#edf8e3_55%,#e3f4d3_100%)] lg:min-h-[566px]">
       {/* Macchie morbide e foglie vere, sfocate, sullo sfondo. */}
       <span aria-hidden className="pointer-events-none absolute -top-40 left-[38%] size-[520px] rounded-pill bg-[#d9f0c3]/60 blur-3xl" />
       <span aria-hidden className="pointer-events-none absolute -right-24 bottom-0 size-[420px] rounded-pill bg-[#cdeea9]/60 blur-3xl" />
@@ -78,7 +78,7 @@ export function HeroMenu({
         className="pointer-events-none absolute -right-8 -bottom-10 hidden w-44 rotate-[14deg] opacity-95 blur-[2.5px] lg:block" />
       {/* eslint-enable @next/next/no-img-element */}
 
-      <div className="container-site relative grid grid-cols-1 items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.86fr_1.14fr] lg:gap-8 lg:pt-8 lg:pb-12">
+      <div className="container-site relative grid w-full grid-cols-1 items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.86fr_1.14fr] lg:gap-8 lg:py-10">
         <Reveal>
           {breadcrumb && (
             <nav aria-label="Percorso" className="mb-5">
@@ -106,16 +106,16 @@ export function HeroMenu({
             <path d="M4 9C60 2 150 12 296 4" stroke="currentColor" strokeWidth="9" strokeLinecap="round" fill="none" />
           </svg>
 
-          <p className="mt-5 max-w-xl text-[17px] leading-[1.55] text-ink-muted lg:text-[19px]">{lead}</p>
+          <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-ink-muted lg:text-[18px]">{lead}</p>
 
-          <div className="mt-8">
+          <div className="mt-6">
             <ButtonLink to={ctaPrimary.to} variant="primary" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
               {ctaPrimary.label}
             </ButtonLink>
           </div>
 
           {trust && trust.length > 0 && (
-            <ul className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5">
+            <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5">
               {trust.map((t) => (
                 <li key={t} className="flex items-center gap-2 text-body text-ink-muted">
                   <span className="flex size-[18px] items-center justify-center rounded-pill bg-green-100 text-green-600" aria-hidden>
@@ -130,7 +130,7 @@ export function HeroMenu({
 
         <Reveal delay={120} className="w-full">
           {/* Palco: da `lg` ha proporzioni fisse e tutto dentro è in unità `cqw`. */}
-          <div ref={palco} className="relative mx-auto w-full max-w-[420px] lg:aspect-[10/7.4] lg:max-w-none lg:[container-type:inline-size]">
+          <div ref={palco} className="relative mx-auto w-full max-w-[420px] lg:aspect-[10/7] lg:max-w-none lg:[container-type:inline-size]">
             {/* Foto dello chef, nel riquadro tondo. */}
             <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[44px] bg-[#cfeeb0] shadow-raised ring-1 ring-white/70 lg:absolute lg:top-[1.5cqw] lg:left-[15cqw] lg:w-[50cqw] lg:rounded-[4.2cqw]">
               {/* eslint-disable-next-line @next/next/no-img-element -- foto statica, dimensioni note */}
