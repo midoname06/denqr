@@ -44,7 +44,7 @@ interface LayoutOptions {
 const SOCIAL: { nome: string; url: string; icona: string }[] = [
   { nome: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61595676565463', icona: 'social-facebook.png' },
   { nome: 'Instagram', url: 'https://www.instagram.com/denqr_official/', icona: 'social-instagram.png' },
-  { nome: 'LinkedIn', url: 'https://www.linkedin.com/company/144013603/', icona: 'social-linkedin.png' },
+  { nome: 'LinkedIn', url: 'https://www.linkedin.com/company/denqr/', icona: 'social-linkedin.png' },
 ];
 
 /**

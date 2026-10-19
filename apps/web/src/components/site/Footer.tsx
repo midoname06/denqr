@@ -55,7 +55,7 @@ const COLUMNS = [
 const SOCIALS: { label: string; Icon: typeof Facebook; href: string }[] = [
   { label: 'Facebook', Icon: Facebook, href: 'https://www.facebook.com/profile.php?id=61595676565463' },
   { label: 'Instagram', Icon: Instagram, href: 'https://www.instagram.com/denqr_official/' },
-  { label: 'LinkedIn', Icon: Linkedin, href: 'https://www.linkedin.com/company/144013603/' },
+  { label: 'LinkedIn', Icon: Linkedin, href: 'https://www.linkedin.com/company/denqr/' },
 ];
 
 /** Footer navy dei mockup: brand + 4 colonne link + newsletter + copyright. */
