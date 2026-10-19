@@ -192,7 +192,7 @@ export function FormBuilder({
   const [design, setDesign] = useState<QrDesign>(qrSalvato?.design ?? DEFAULT_DESIGN);
   const [trascinato, setTrascinato] = useState<string | null>(null);
   const [sopra, setSopra] = useState<string | null>(null);
-  const titoloRef = useRef<HTMLInputElement>(null);
+  const titoloRef = useRef<HTMLTextAreaElement>(null);
 
   /* Bozza nel browser: solo per i moduli nuovi, mai sopra uno già pubblicato. */
   useEffect(() => {
@@ -1009,7 +1009,7 @@ function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof Den
 
 /* ------------------------------------------------------ modulo al centro -- */
 
-function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; titoloRef: React.RefObject<HTMLInputElement | null> }) {
+function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; titoloRef: React.RefObject<HTMLTextAreaElement | null> }) {
   const tipo = dati.headerType ?? 'pieno';
   const colore = dati.headerColor || dati.accent || '#163300';
   const conImmagine = tipo === 'immagine' && dati.headerImage;
@@ -1022,6 +1022,16 @@ function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends 
   const sinistra = dati.headerAlign === 'sinistra';
   const px = dati.headerSize === 'piccolo' ? 22 : dati.headerSize === 'grande' ? 36 : 28;
   const segnaposto = testo === '#FFFFFF' ? 'placeholder:text-white/55' : 'placeholder:text-ink/45';
+  /* Titolo e descrizione crescono con il testo: su telefono il titolo va a
+     capo invece di scorrere di lato dentro un campo di una riga. */
+  const descrizioneRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    for (const el of [titoloRef.current, descrizioneRef.current]) {
+      if (!el) continue;
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    }
+  }, [dati.title, dati.description, px, titoloRef]);
   return (
     <header className={cn('group/testa px-5 pt-7 pb-6 sm:px-8', sinistra ? 'text-left' : 'text-center')} style={{ background: sfondo, color: testo }}>
       {dati.logo && (
@@ -1030,25 +1040,28 @@ function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends 
       )}
       <p className="pointer-events-none mb-1 text-[12px] font-semibold tracking-wide uppercase opacity-0 transition-opacity group-hover/testa:opacity-70 group-focus-within/testa:opacity-70">Clicca per scrivere il titolo e la descrizione</p>
       <label className="sr-only" htmlFor="modulo-titolo">Titolo del modulo</label>
-      <input
+      <textarea
         id="modulo-titolo"
         ref={titoloRef}
         value={dati.title}
-        onChange={(e) => set('title', e.target.value)}
+        onChange={(e) => set('title', e.target.value.replace(/\n/g, ' '))}
+        onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
         placeholder="Titolo del modulo"
         maxLength={120}
-        className={cn('w-full rounded-input bg-transparent px-2 py-1 leading-tight font-extrabold tracking-[-0.02em] outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
+        rows={1}
+        className={cn('block w-full resize-none overflow-hidden rounded-input bg-transparent px-2 py-1 leading-tight font-extrabold tracking-[-0.02em] outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
         style={{ color: testo, fontSize: px }}
       />
       <label className="sr-only" htmlFor="modulo-descrizione">Descrizione</label>
       <textarea
         id="modulo-descrizione"
+        ref={descrizioneRef}
         value={dati.description ?? ''}
         onChange={(e) => set('description', e.target.value)}
         placeholder="Descrizione (facoltativa): due righe su cosa chiedi e perché"
         rows={2}
         maxLength={1000}
-        className={cn('mt-1 w-full resize-none rounded-input bg-transparent px-2 py-1 text-body-lg opacity-90 outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
+        className={cn('mt-1 block w-full resize-none overflow-hidden rounded-input bg-transparent px-2 py-1 text-body-lg opacity-90 outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
         style={{ color: testo }}
       />
     </header>

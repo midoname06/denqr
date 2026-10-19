@@ -521,12 +521,12 @@ export function QrListPage() {
                             {row.shortUrl && (
                               <div className="flex items-center gap-1.5">
                                 <Link2 size={13} className="shrink-0 text-ink-subtle" aria-hidden />
-                                <dd className="truncate font-medium text-ink">{row.shortUrl}</dd>
+                                <dd className="min-w-0 truncate font-medium text-ink">{row.shortUrl.replace(/^https?:\/\//, '')}</dd>
                                 <button
                                   type="button"
                                   onClick={() => void copiaLink(row)}
                                   className={cn(
-                                    'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-label font-semibold transition-colors',
+                                    'inline-flex shrink-0 items-center gap-1 rounded-pill px-2 py-0.5 text-label font-semibold transition-colors',
                                     copied === row.id
                                       ? 'bg-green-100 text-green-500'
                                       : 'bg-canvas text-ink-muted hover:bg-indigo-100 hover:text-indigo-500',
@@ -539,10 +539,14 @@ export function QrListPage() {
                             )}
                             <p className="text-label text-ink-subtle">Creato il {formatDate(row.createdAt)}</p>
                           </dl>
+                          <p className="mt-2 text-label text-ink-muted sm:hidden">
+                            <span className="text-body-lg font-extrabold tabular-nums text-ink">{formatNumber(row.scans)}</span>{' '}
+                            scansioni{row.mode === 'static' ? ' (statico)' : ''}
+                          </p>
                         </div>
 
-                        {/* scansioni */}
-                        <div className="flex shrink-0 items-center gap-6 sm:flex-col sm:items-end sm:justify-between">
+                        {/* scansioni: da `sm` in colonna a destra; su telefono stanno sotto la data, per lasciare spazio ai dati */}
+                        <div className="hidden shrink-0 items-center gap-6 sm:flex sm:flex-col sm:items-end sm:justify-between">
                           <div className="text-left sm:text-right">
                             <p className="text-[24px] leading-none font-extrabold tracking-[-0.02em] text-ink">
                               {formatNumber(row.scans)}
