@@ -34,7 +34,11 @@ LIME_PALE = "#e2f6d5"
 # Social del footer: per aggiungerne uno, un PNG tondo 72x72 in
 # apps/web/public/email/ e qui ("Instagram", "https://instagram.com/…", "social-instagram.png").
 # Vuoto = la riga delle icone non compare.
-SOCIAL: list[tuple[str, str, str]] = []
+SOCIAL: list[tuple[str, str, str]] = [
+    ("Facebook", "https://www.facebook.com/profile.php?id=61595676565463", "social-facebook.png"),
+    ("Instagram", "https://www.instagram.com/denqr_official/", "social-instagram.png"),
+    ("LinkedIn", "https://www.linkedin.com/company/144013603/", "social-linkedin.png"),
+]
 # Archivo 900 compresso (come sul sito). Dove il client non carica il font
 # (Gmail, Outlook) resta Arial Narrow in grassetto, anch'esso stretto.
 DISPLAY = "'Archivo','Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif"

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { apriPreferenzeCookie } from '@/lib/consenso';
-import { ArrowRight, Facebook, Instagram, Twitter, Youtube } from 'lucide-react';
+import { ArrowRight, Facebook, Instagram, Linkedin } from 'lucide-react';
 import { Logo } from './Logo';
 import { subscribeNewsletter } from '@/services/publicService';
 import { friendlyError } from '@/lib/api';
@@ -50,20 +50,13 @@ const COLUMNS = [
   },
 ];
 
-/* Gli indirizzi dei profili ufficiali non esistono ancora: `href: null`.
-   Il footer mostra solo quelli con un indirizzo vero (niente link che
-   portano a `#`); finché non ce n'è nessuno la riga sparisce da sola.
-   Per accenderli basta scrivere qui l'URL, ad es. 'https://instagram.com/…'. */
-const SOCIALS: { label: string; Icon: typeof Twitter; href: string | null }[] = [
-  { label: 'Twitter', Icon: Twitter, href: null },
-  { label: 'Facebook', Icon: Facebook, href: null },
-  { label: 'Instagram', Icon: Instagram, href: null },
-  { label: 'YouTube', Icon: Youtube, href: null },
+/* Profili ufficiali: il footer mostra solo quelli con un indirizzo vero
+   (niente link che portano a `#`). */
+const SOCIALS: { label: string; Icon: typeof Facebook; href: string }[] = [
+  { label: 'Facebook', Icon: Facebook, href: 'https://www.facebook.com/profile.php?id=61595676565463' },
+  { label: 'Instagram', Icon: Instagram, href: 'https://www.instagram.com/denqr_official/' },
+  { label: 'LinkedIn', Icon: Linkedin, href: 'https://www.linkedin.com/company/144013603/' },
 ];
-
-const SOCIALS_ATTIVI = SOCIALS.slice(0, 3).filter(
-  (x): x is typeof x & { href: string } => Boolean(x.href),
-);
 
 /** Footer navy dei mockup: brand + 4 colonne link + newsletter + copyright. */
 export function Footer() {
@@ -100,9 +93,9 @@ export function Footer() {
               La soluzione completa per creare, personalizzare e monitorare i
               tuoi QR Code.
             </p>
-            {SOCIALS_ATTIVI.length > 0 && (
+            {SOCIALS.length > 0 && (
               <ul className="mt-6 flex gap-3">
-                {SOCIALS_ATTIVI.map(({ label, Icon, href }) => (
+                {SOCIALS.map(({ label, Icon, href }) => (
                   <li key={label}>
                     <a
                       href={href}

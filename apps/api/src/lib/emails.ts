@@ -41,7 +41,11 @@ interface LayoutOptions {
  * `{ nome: 'Instagram', url: 'https://instagram.com/…', icona: 'social-instagram.png' }`.
  * Vuoto = la riga delle icone non compare.
  */
-const SOCIAL: { nome: string; url: string; icona: string }[] = [];
+const SOCIAL: { nome: string; url: string; icona: string }[] = [
+  { nome: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61595676565463', icona: 'social-facebook.png' },
+  { nome: 'Instagram', url: 'https://www.instagram.com/denqr_official/', icona: 'social-instagram.png' },
+  { nome: 'LinkedIn', url: 'https://www.linkedin.com/company/144013603/', icona: 'social-linkedin.png' },
+];
 
 /**
  * Footer delle email: fascia verde scuro a tutta larghezza (logo, domanda,
