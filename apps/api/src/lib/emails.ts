@@ -35,6 +35,54 @@ interface LayoutOptions {
   hero?: string;
 }
 
+/**
+ * Social da mostrare nel footer. Per aggiungerne uno: un PNG tondo 72x72
+ * (cerchio bianco con l'icona scura) in apps/web/public/email/, poi qui
+ * `{ nome: 'Instagram', url: 'https://instagram.com/…', icona: 'social-instagram.png' }`.
+ * Vuoto = la riga delle icone non compare.
+ */
+const SOCIAL: { nome: string; url: string; icona: string }[] = [];
+
+/**
+ * Footer delle email: fascia verde scuro a tutta larghezza (logo, domanda,
+ * copyright, social) e sotto, su bianco, la nota legale con i link. Sta in
+ * due parti perché i link nella parte scura non sempre mantengono il colore
+ * nei client; la parte legale, su fondo chiaro, è sicura ovunque.
+ */
+function footer(): string {
+  const anno = new Date().getFullYear();
+  const social = SOCIAL.length
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" align="right"><tr>${SOCIAL.map(
+        (x) =>
+          `<td style="padding-left:12px"><a href="${x.url}" style="text-decoration:none"><img src="${ASSET(x.icona)}" width="36" height="36" alt="${x.nome}" style="display:block;border:0"></a></td>`,
+      ).join('')}</tr></table>`
+    : '';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${BRAND.inkDeep}" style="background:${BRAND.inkDeep}">
+    <tr><td align="center" style="padding:44px 20px 40px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+        <tr>
+          <td valign="middle"><a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-footer.png')}" width="135" height="40" alt="DenQr" style="display:block;border:0"></a></td>
+          <td valign="middle" align="right" style="font-family:${TEXT};font-size:15px;line-height:22px;font-weight:600;color:#ffffff">Hai una domanda?<br><a href="mailto:supporto@denqr.com" style="color:${BRAND.lime};text-decoration:underline">Scrivici</a></td>
+        </tr>
+        <tr>
+          <td valign="bottom" style="padding-top:36px;font-family:${TEXT};font-size:13px;line-height:21px;color:#C9D1C2">&copy; ${anno} DenQr.<br>Il generatore di QR Code italiano.</td>
+          <td valign="bottom" align="right" style="padding-top:36px">${social}</td>
+        </tr>
+      </table>
+    </td></tr>
+  </table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
+    <tr><td align="center" style="padding:26px 20px 36px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
+        <tr><td style="font-family:${TEXT};font-size:12px;line-height:19px;color:${BRAND.muted}">
+          Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.
+          <br><a href="${config.APP_URL}/risorse" style="color:${BRAND.ink};text-decoration:underline">Centro assistenza</a> &nbsp;&middot;&nbsp; <a href="${config.APP_URL}/privacy" style="color:${BRAND.ink};text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="${config.APP_URL}/contatti" style="color:${BRAND.ink};text-decoration:underline">Contatti</a>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>`;
+}
+
 function layout({ title, body, cta, hero }: LayoutOptions): string {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
@@ -67,14 +115,10 @@ function layout({ title, body, cta, hero }: LayoutOptions): string {
             }
           </td></tr></table>
         </td></tr>
-        <tr><td style="padding-top:36px">
-          <div style="height:1px;line-height:1px;font-size:0;background:${BRAND.line}">&nbsp;</div>
-          <p style="margin:24px 0 0;font-size:13px;line-height:20px;color:${BRAND.muted}">Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.</p>
-          <p style="margin:8px 0 0;font-size:13px;line-height:20px;color:${BRAND.muted}">&copy; ${new Date().getFullYear()} DenQr &middot; <a href="${config.APP_URL}" style="color:${BRAND.ink};font-weight:600;text-decoration:none">denqr.com</a></p>
-        </td></tr>
       </table>
     </td></tr>
   </table>
+  ${footer()}
 </body></html>`;
 }
 

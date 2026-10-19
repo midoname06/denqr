@@ -31,6 +31,10 @@ MUTED = "#6b6e69"
 LINE = "#ebece8"
 LIME = "#9fe870"
 LIME_PALE = "#e2f6d5"
+# Social del footer: per aggiungerne uno, un PNG tondo 72x72 in
+# apps/web/public/email/ e qui ("Instagram", "https://instagram.com/…", "social-instagram.png").
+# Vuoto = la riga delle icone non compare.
+SOCIAL: list[tuple[str, str, str]] = []
 # Archivo 900 compresso (come sul sito). Dove il client non carica il font
 # (Gmail, Outlook) resta Arial Narrow in grassetto, anch'esso stretto.
 DISPLAY = "'Archivo','Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif"
@@ -120,7 +124,7 @@ TEMPLATES = [
         "hero_alt": "Un QR Code su una base verde con due frecce che si rincorrono",
         "title": "Lo sapevi che puoi creare anche QR Code dinamici?",
         "intro": [
-            "Una settimana fa hai creato il tuo primo QR Code statico, {{{NOME}}}. Funziona benissimo, ma c'è una cosa che non può fare: cambiare. Quello che c'è dentro resta uguale per sempre.",
+            "Una settimana fa hai creato il tuo primo QR Code statico. Funziona benissimo, ma c'è una cosa che non può fare: cambiare. Quello che c'è dentro resta uguale per sempre.",
             "Il QR dinamico invece è un QR che puoi guidare anche dopo averlo stampato:",
         ],
         "items": [
@@ -173,6 +177,48 @@ def item(title: str, text: str) -> str:
                   <strong style="color:{INK};font-weight:600;">{title}</strong>: {text}
                 </td>
               </tr>"""
+
+
+def footer_html(nota: str) -> str:
+    """Fascia verde scuro (logo, domanda, copyright, social) e, su bianco, la nota legale.
+
+    Le due parti sono separate perché l'editor di Resend impone ai link il
+    colore del suo tema: sulla fascia scura sarebbe illeggibile, quindi lì
+    non ci sono link; l'unico link (annulla l'iscrizione) sta sul bianco.
+    """
+    social = ""
+    if SOCIAL:
+        celle = "".join(
+            f'<td style="padding-left:12px;"><a href="{url}" style="text-decoration:none;">'
+            f'<img src="{ASSET}/{icona}" width="36" height="36" alt="{nome}" style="display:block;border:0;" /></a></td>'
+            for nome, url, icona in SOCIAL
+        )
+        social = f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right"><tr>{celle}</tr></table>'
+    return f"""<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{INK_DEEP}" style="background:{INK_DEEP};">
+    <tr>
+      <td align="center" style="padding:44px 20px 40px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+          <tr>
+            <td valign="middle"><img src="{ASSET}/logo-footer.png" width="135" height="40" alt="DenQr" style="display:block;border:0;" /></td>
+            <td valign="middle" align="right" style="font-family:{TEXT};font-size:15px;line-height:22px;font-weight:600;color:#ffffff;">Hai una domanda?<br /><span style="color:{LIME};">supporto@denqr.com</span></td>
+          </tr>
+          <tr>
+            <td valign="bottom" style="padding-top:36px;font-family:{TEXT};font-size:13px;line-height:21px;color:#c9d1c2;">&copy; 2026 DenQr.<br />Il generatore di QR Code italiano.</td>
+            <td valign="bottom" align="right" style="padding-top:36px;">{social}</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;">
+    <tr>
+      <td align="center" style="padding:26px 20px 36px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+          <tr><td style="font-family:{TEXT};font-size:12px;line-height:19px;color:{MUTED};">{nota}</td></tr>
+        </table>
+      </td>
+    </tr>
+  </table>"""
 
 
 def build(t: dict) -> str:
@@ -235,19 +281,11 @@ def build(t: dict) -> str:
             </td>
           </tr>
 
-          <!-- footer -->
-          <tr>
-            <td style="padding-top:36px;font-family:{TEXT};font-size:13px;line-height:20px;color:{MUTED};">
-              <div style="height:1px;line-height:1px;font-size:0;background:{LINE};">&nbsp;</div>
-              <p style="margin:24px 0 0;">{footer}</p>
-              <p style="margin:8px 0 0;">&copy; 2026 DenQr &middot; <span style="color:{INK};font-weight:600;">denqr.com</span></p>
-            </td>
-          </tr>
-
         </table>
       </td>
     </tr>
   </table>
+  {footer_html(footer)}
 </body>
 </html>
 """
