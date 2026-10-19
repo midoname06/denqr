@@ -1,87 +1,123 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
-  Headphones,
-  Lightbulb,
+  Briefcase,
+  Check,
+  CircleHelp,
+  Lock,
   Mail,
-  MessageCircle,
-  Send,
-  ShieldCheck,
-  Zap,
+  MessageSquareText,
+  Receipt,
+  Sparkles,
+  Wrench,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { CtaBand } from '@/components/site/Sections';
-import { Input, Textarea } from '@/components/ui/Field';
-import { Button, ButtonLink } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
 import { Accordion } from '@/components/ui/Accordion';
-import { QrPreview } from '@/components/qr/QrPreview';
-import { DEFAULT_DESIGN } from '@/types/qr';
 import { HOME_FAQ } from '@/mock/pageContent';
 import { sendContactMessage } from '@/services/publicService';
 import { friendlyError } from '@/lib/api';
+import { cn } from '@/utils/cn';
 
 /*
-  HIGGSFIELD_IMAGE: support-agent  →  /public/contatti/support-agent.webp
-  prompt:
-    Premium commercial SaaS advertising photography. A friendly, confident
-    professional female customer support agent, late twenties, wearing a
-    modern lightweight wireless headset with a slim boom microphone near her
-    mouth, warm genuine smile, looking slightly off to the side as if
-    mid-conversation, one hand gently touching the headset ear cup. Wearing a
-    simple cream knit sweater. Clean bright white studio background. Natural
-    soft studio lighting, shallow depth of field, sharp focus on her face,
-    realistic skin texture, waist-up crop, three-quarter turn.
-    Photorealistic, extremely detailed, premium corporate photography, crisp
-    edges. No text, no letters, no words, no logos, no watermark, no props,
-    no phone, no laptop, no QR code, no distorted hands.  [4:5]
-  post-produzione: sfondo rimosso (PNG con alpha), ritagliato al soggetto, webp.
+  Foto: /public/contatti/support-agent.webp, ritratto Higgsfield dell'operatrice
+  del supporto con le cuffie, sfondo già rimosso (PNG con alpha → webp).
 */
-
-const TRUST_BULLETS = [
-  { icon: Zap, label: 'Risposta rapida', hint: 'Entro 24 ore lavorative' },
-  { icon: ShieldCheck, label: 'Sicurezza garantita', hint: 'I tuoi dati sono protetti' },
-  { icon: Headphones, label: 'Supporto dedicato', hint: 'Un team pronto ad aiutarti' },
-];
-
-/**
- * Modi reali per raggiungerci: gli stessi contatti già mostrati prima
- * (telefono, email, orari — vedi il commento sulla posta in fondo al file),
- * più un link al Centro Assistenza (`/risorse`, guide/casi d'uso/FAQ) al
- * posto dell'indirizzo postale: qui serve un'azione, non una via.
- */
-/* Un solo colore per le icone: il verde scuro del design system. Prima ogni
-   canale aveva il suo (blu, verde, giallo, viola): quattro accenti in una card. */
-const TILE = '#163300';
 
 /* Il telefono è stato tolto: il numero (+39 0123 456 789) era un segnaposto
    finto. Si rimette qui quando c'è un numero vero. */
-const RICHIESTE = ['Supporto tecnico', 'Informazioni commerciali', 'Progetto su misura', 'Fatturazione', 'Altro'];
+const RICHIESTE: { valore: string; icona: LucideIcon }[] = [
+  { valore: 'Supporto tecnico', icona: Wrench },
+  { valore: 'Informazioni commerciali', icona: Briefcase },
+  { valore: 'Progetto su misura', icona: Sparkles },
+  { valore: 'Fatturazione', icona: Receipt },
+  { valore: 'Altro', icona: MessageSquareText },
+];
 /* `/contatti?richiesta=progetto` (dal portfolio) apre il modulo con la voce già scelta. */
 const DA_LINK: Record<string, string> = { progetto: 'Progetto su misura' };
 
-const CANALI = [
-  {
-    icon: Mail,
-    color: TILE,
-    label: 'Email',
-    value: 'supporto@denqr.com',
-    note: 'Ti rispondiamo entro 24 ore',
-    href: 'mailto:supporto@denqr.com',
-  },
-  {
-    icon: BookOpen,
-    color: TILE,
-    label: 'Centro assistenza',
-    value: 'Guide, casi d’uso e FAQ',
-    note: 'Trova subito una risposta',
-    href: '/risorse',
-  },
+/** Cosa succede dopo l'invio: tre passi, in ordine, quindi la sequenza è informazione. */
+const DOPO = [
+  { titolo: 'Ci scrivi', testo: 'Dal modulo o per email.' },
+  { titolo: 'Leggiamo in giornata', testo: 'Una persona vera, non un bot.' },
+  { titolo: 'Ti rispondiamo', testo: 'Entro 24 ore lavorative.' },
 ];
+
+const CANALI = [
+  { icona: Mail, label: 'Email', valore: 'supporto@denqr.com', href: 'mailto:supporto@denqr.com' },
+  { icona: BookOpen, label: 'Centro assistenza', valore: 'Guide, casi d’uso e FAQ', href: '/risorse' },
+];
+
+/* ------------------------------------------------------------- campi -- */
+
+/**
+ * Campo del modulo con l'etichetta dentro il riquadro, in alto: il riquadro
+ * è sabbia a riposo, diventa bianco con il bordo scuro e l'alone lime quando
+ * ci scrivi. 56px di altezza, testo a 16px (iPhone non ingrandisce).
+ */
+function Campo({ label, id, className, ...rest }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const auto = useId();
+  const cid = id ?? auto;
+  return (
+    <div
+      className={cn(
+        'group relative rounded-[16px] border border-transparent bg-canvas-soft transition-[background-color,border-color,box-shadow] duration-200',
+        'hover:border-line-strong focus-within:border-ink focus-within:bg-surface focus-within:shadow-[0_0_0_4px_rgba(159,232,112,0.45)]',
+        className,
+      )}
+    >
+      <label htmlFor={cid} className="pointer-events-none absolute top-2.5 left-4 text-label font-semibold text-ink-muted transition-colors group-focus-within:text-ink">
+        {label}
+        {rest.required && <span className="ml-0.5 text-red-500" aria-hidden>*</span>}
+      </label>
+      <input
+        id={cid}
+        {...rest}
+        className="h-[60px] w-full rounded-[16px] bg-transparent px-4 pt-6 pb-2 text-[16px] text-ink outline-none placeholder:text-ink-subtle"
+      />
+    </div>
+  );
+}
+
+function Area({ label, id, ...rest }: { label: string } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const auto = useId();
+  const cid = id ?? auto;
+  const [n, setN] = useState(0);
+  return (
+    <div
+      className={cn(
+        'group relative rounded-[16px] border border-transparent bg-canvas-soft transition-[background-color,border-color,box-shadow] duration-200',
+        'hover:border-line-strong focus-within:border-ink focus-within:bg-surface focus-within:shadow-[0_0_0_4px_rgba(159,232,112,0.45)]',
+      )}
+    >
+      <label htmlFor={cid} className="pointer-events-none absolute top-2.5 left-4 text-label font-semibold text-ink-muted transition-colors group-focus-within:text-ink">
+        {label}
+        {rest.required && <span className="ml-0.5 text-red-500" aria-hidden>*</span>}
+      </label>
+      <textarea
+        id={cid}
+        {...rest}
+        onChange={(e) => {
+          setN(e.target.value.length);
+          rest.onChange?.(e);
+        }}
+        className="block min-h-[168px] w-full resize-y rounded-[16px] bg-transparent px-4 pt-8 pb-8 text-[16px] leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
+      />
+      <span className="pointer-events-none absolute right-4 bottom-2.5 text-caption text-ink-subtle tabular-nums" aria-hidden>
+        {n > 0 ? `${n} caratteri` : ''}
+      </span>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- pagina -- */
 
 /** Pagina Contatti. */
 export function ContattiPage() {
@@ -89,6 +125,7 @@ export function ContattiPage() {
   const [invio, setInvio] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
   const [scelta, setScelta] = useState<string | null>(null);
+  const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
     const r = new URLSearchParams(window.location.search).get('richiesta');
@@ -121,267 +158,170 @@ export function ContattiPage() {
 
   return (
     <>
-      {/* --------------------------------- hero --------------------------------- */}
-      <section className="relative overflow-hidden bg-canvas-soft">
+      {/* Un solo blocco sopra la piega: a sinistra chi risponde e come, a
+          destra il modulo. Su telefono il titolo resta in alto, poi il
+          modulo, poi i canali. */}
+      <section id="modulo" className="scroll-mt-24 bg-canvas-soft pt-6 pb-12 lg:pt-10 lg:pb-16">
+        <div className="container-site grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-5">
+          {/* --------------------------- pannello scuro --------------------------- */}
+          <div className="relative flex flex-col overflow-hidden rounded-[32px] bg-ink-deep p-7 text-white sm:p-9 lg:min-h-[640px] lg:p-11">
+            <span aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-pill bg-yellow-500/25 blur-3xl" />
 
-        <div className="container-site relative grid grid-cols-1 items-center gap-10 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-16">
-          <div>
-            <Badge tone="yellow" uppercase>
-              Contattaci
-            </Badge>
-
-            <h1 className="mt-5 text-display-page text-ink">
-              Siamo qui per <span className="text-yellow-600">aiutarti</span>
+            <h1 className="relative text-display-page text-white">
+              Siamo qui per <span className="text-yellow-500">aiutarti</span>
             </h1>
-
-            <p className="mt-4 max-w-lg text-body-lg leading-relaxed text-ink-muted">
-              Hai domande, suggerimenti o bisogno di supporto? Il nostro team è pronto ad
-              aiutarti.
+            <p className="relative mt-4 max-w-[34ch] text-body-lg leading-relaxed text-white/75">
+              Hai domande, suggerimenti o bisogno di supporto? Scrivici: ti risponde una persona del team.
             </p>
 
-            <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-4">
-              {TRUST_BULLETS.map((b) => (
-                <li key={b.label} className="flex items-start gap-2.5">
-                  <span
-                    className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600"
-                    aria-hidden
-                  >
-                    <b.icon size={16} strokeWidth={2} />
+            {/* Cosa succede dopo l'invio. */}
+            <ol className="relative mt-8 space-y-4">
+              {DOPO.map((d, i) => (
+                <li key={d.titolo} className="flex items-start gap-3.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-white/10 text-label font-bold text-yellow-500 ring-1 ring-white/15">
+                    {i + 1}
                   </span>
-                  <span>
-                    <span className="block text-body font-bold text-ink">{b.label}</span>
-                    <span className="block text-label text-ink-muted">{b.hint}</span>
+                  <span className="pt-0.5">
+                    <span className="block text-body font-semibold">{d.titolo}</span>
+                    <span className="block text-label text-white/60">{d.testo}</span>
                   </span>
                 </li>
               ))}
+            </ol>
+
+            {/* Canali: su telefono vanno dopo il modulo (vedi sotto). */}
+            <ul className="relative mt-auto hidden space-y-2 pt-10 lg:block lg:max-w-[66%]">
+              {CANALI.map((c) => (
+                <Canale key={c.label} {...c} />
+              ))}
             </ul>
-          </div>
 
-          <div className="relative mx-auto w-full max-w-[320px] lg:mx-0 lg:ml-auto">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -top-5 -left-4 z-10 hidden max-w-[170px] items-start gap-2 rounded-card border border-line bg-surface/95 px-3 py-2.5 shadow-raised backdrop-blur-sm sm:flex"
-            >
-              <MessageCircle size={15} className="mt-0.5 shrink-0 text-indigo-500" strokeWidth={2.2} />
-              <span className="text-label leading-snug font-semibold text-ink">
-                Parliamo della tua idea?
-              </span>
-            </span>
-
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -right-3 bottom-[18%] z-10 hidden -rotate-3 flex-col items-end gap-1 sm:flex"
-            >
-              <span className="font-caveat text-[22px] leading-none text-indigo-500">
-                Qui, per ascoltarti
-              </span>
-              <Send size={16} className="mt-1 text-indigo-500" strokeWidth={2.2} />
-            </span>
-
-            {/* eslint-disable-next-line @next/next/no-img-element -- ritratto statico */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- ritaglio statico, dimensioni note */}
             <img
               src="/contatti/support-agent.webp"
               width={900}
               height={1243}
-              alt="Un'operatrice del supporto DenQr con cuffie, pronta ad aiutarti"
+              alt="Un’operatrice del supporto DenQr con le cuffie"
               fetchPriority="high"
               decoding="async"
-              className="relative block w-full"
+              className="pointer-events-none absolute -right-8 bottom-0 hidden w-[40%] max-w-[270px] drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)] lg:block"
             />
           </div>
-        </div>
-      </section>
 
-      {/* ----------------------------- form + canali ----------------------------- */}
-      {/* Un pannello solo, diviso in due: a sinistra chi risponde e come
-          raggiungerci (fascia verde scuro con la foto), a destra il modulo.
-          Prima erano due schede bianche affiancate, senza un punto focale. */}
-      <section id="modulo" className="scroll-mt-24 py-6 lg:py-10">
-        <div className="container-site">
-          <div className="grid grid-cols-1 overflow-hidden rounded-panel border border-line bg-surface shadow-card lg:grid-cols-[0.85fr_1.15fr]">
-            <div className="flex flex-col bg-ink-deep text-white">
-              {/* eslint-disable-next-line @next/next/no-img-element -- foto statica, dimensioni note */}
-              <img
-                src="/contatti/supporto-scrivania.webp"
-                width={1200}
-                height={900}
-                alt="Una persona del supporto DenQr alla scrivania con le cuffie"
-                loading="lazy"
-                decoding="async"
-                className="aspect-[4/3] w-full object-cover"
-              />
-              <div className="flex flex-1 flex-col p-6 md:p-8">
-                <h2 className="text-[17px] font-bold">Altri modi per raggiungerci</h2>
-                <p className="mt-1 text-body text-white/75">Rispondiamo entro 24 ore lavorative.</p>
-                <ul className="mt-5 space-y-1">
-                  {CANALI.map((c) => {
-                    const riga = (
-                      <span className="flex items-center gap-3.5 rounded-[16px] p-2.5 transition-colors hover:bg-white/[0.06]">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink" aria-hidden>
-                          <c.icon size={19} strokeWidth={2.2} />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-label font-semibold text-white/70">{c.label}</span>
-                          <span className="block truncate text-body-lg font-semibold">{c.value}</span>
-                          <span className="block text-label text-white/60">{c.note}</span>
-                        </span>
-                      </span>
-                    );
-                    return (
-                      <li key={c.label}>
-                        {c.href ? (
-                          c.href.startsWith('/') ? <Link href={c.href}>{riga}</Link> : <a href={c.href}>{riga}</a>
-                        ) : (
-                          riga
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+          {/* ------------------------------- modulo ------------------------------- */}
+          <div className="rounded-[32px] bg-surface p-6 shadow-[0_24px_60px_-36px_rgba(14,15,12,0.35)] ring-1 ring-line sm:p-9 lg:p-11">
+            {sent ? (
+              <div className="flex h-full min-h-[480px] flex-col items-center justify-center text-center">
+                <span className="flex size-16 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep">
+                  <Check size={30} strokeWidth={2.6} aria-hidden />
+                </span>
+                <h2 className="mt-6 text-display-card text-ink">Messaggio inviato</h2>
+                <p className="mt-2 max-w-[36ch] text-body-lg leading-relaxed text-ink-muted">
+                  Grazie! Ti rispondiamo entro 24 ore lavorative all’indirizzo che ci hai lasciato.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSent(false);
+                    setFormKey((k) => k + 1);
+                  }}
+                  className="mt-8 rounded-pill px-5 py-2.5 text-body font-semibold text-ink ring-1 ring-line transition-colors hover:bg-canvas"
+                >
+                  Scrivi un altro messaggio
+                </button>
               </div>
-            </div>
+            ) : (
+              <>
+                <h2 className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">Scrivici un messaggio</h2>
+                <p className="mt-1.5 text-body text-ink-muted">Bastano un minuto e tre campi.</p>
 
-            {/* Su telefono il modulo viene prima: è l'azione principale. */}
-            <div className="order-first p-6 md:p-10 lg:order-last">
-              <h2 className="text-[17px] font-bold text-ink">Inviaci un messaggio</h2>
-              <p className="mt-1 text-body text-ink-muted">Compila il modulo e ti ricontatteremo al più presto.</p>
-
-              <form className="mt-6 grid gap-5" onSubmit={invia}>
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <Input name="nome" label="Nome e cognome" required placeholder="Il tuo nome" autoComplete="name" />
-                  <Input name="email" label="Email" type="email" required placeholder="nome@esempio.it" autoComplete="email" />
-                </div>
-
-                <fieldset>
-                  <legend className="mb-2 text-body font-semibold text-ink">
-                    Di cosa si tratta?<span className="ml-0.5 text-red-500" aria-hidden>*</span>
-                  </legend>
-                  {/* `key`: la voce scelta dal link arriva dopo il montaggio, così i radio ripartono con quella. */}
-                  <div key={scelta ?? ''} className="flex flex-wrap gap-2">
-                    {RICHIESTE.map((r, i) => (
-                      <label
-                        key={r}
-                        className="flex min-h-11 cursor-pointer items-center rounded-pill border border-ink/20 bg-surface px-4 text-body font-semibold text-ink transition-colors hover:border-ink has-checked:border-ink has-checked:bg-ink has-checked:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-yellow-500 has-[:focus-visible]:ring-offset-2"
-                      >
-                        <input type="radio" name="oggetto" value={r} required={i === 0} defaultChecked={r === scelta} className="sr-only" />
-                        {r}
-                      </label>
-                    ))}
+                <form key={formKey} className="mt-7 grid gap-4" onSubmit={invia}>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <Campo name="nome" label="Nome e cognome" required placeholder="Mario Rossi" autoComplete="name" />
+                    <Campo name="email" label="Email" type="email" required placeholder="nome@esempio.it" autoComplete="email" inputMode="email" />
                   </div>
-                </fieldset>
 
-                <Textarea name="messaggio" label="Messaggio" required rows={6} placeholder="Raccontaci come possiamo aiutarti…" />
+                  <fieldset className="mt-2">
+                    <legend className="mb-2.5 text-body font-semibold text-ink">
+                      Di cosa si tratta?<span className="ml-0.5 text-red-500" aria-hidden>*</span>
+                    </legend>
+                    {/* `key`: la voce scelta dal link arriva dopo il montaggio, così i radio ripartono con quella. */}
+                    <div key={scelta ?? ''} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {RICHIESTE.map(({ valore, icona: Icona }, i) => (
+                        <label
+                          key={valore}
+                          className={cn(
+                            'group flex min-h-[52px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[14px] px-3 py-2 text-[14px] leading-tight font-semibold break-words text-ink sm:text-body ring-1 ring-line transition-[background-color,box-shadow,color] duration-150',
+                            'hover:ring-ink/40 has-checked:bg-ink has-checked:text-white has-checked:ring-ink',
+                            'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-yellow-500',
+                          )}
+                        >
+                          <input type="radio" name="oggetto" value={valore} required={i === 0} defaultChecked={valore === scelta} className="sr-only" />
+                          <span className="hidden size-8 shrink-0 items-center justify-center rounded-[10px] bg-canvas text-ink transition-colors group-has-checked:bg-yellow-500 group-has-checked:text-ink-deep min-[400px]:flex">
+                            <Icona size={16} strokeWidth={2.1} aria-hidden />
+                          </span>
+                          {valore}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
 
-                {/* Trappola per i bot: invisibile e fuori dal giro dei Tab, una
-                    persona non la compila mai. Se arriva piena, scartiamo. */}
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
+                  <div className="mt-2">
+                    <Area name="messaggio" label="Messaggio" required rows={6} placeholder="Raccontaci come possiamo aiutarti…" />
+                  </div>
 
-                {sent && (
-                  <Alert tone="success" title="Messaggio inviato">
-                    Grazie! Il nostro team ti risponderà entro 24 ore lavorative.
-                  </Alert>
-                )}
-                {errore && (
-                  <Alert tone="error" title="Invio non riuscito">
-                    {errore}
-                  </Alert>
-                )}
+                  {/* Trappola per i bot: invisibile e fuori dal giro dei Tab, una
+                      persona non la compila mai. Se arriva piena, scartiamo. */}
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Button
+                  {errore && (
+                    <Alert tone="error" title="Invio non riuscito">
+                      {errore}
+                    </Alert>
+                  )}
+
+                  <button
                     type="submit"
-                    variant="primary"
-                    size="lg"
                     disabled={invio}
-                    className="w-full sm:w-auto"
-                    iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
+                    className="group mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-yellow-500 text-body-lg font-bold text-ink-deep transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.99] disabled:cursor-progress disabled:opacity-70"
                   >
                     {invio ? 'Invio in corso…' : 'Invia messaggio'}
-                  </Button>
-                  <p className="text-label text-ink-muted">Usiamo i tuoi dati solo per risponderti.</p>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --------------------------- serve supporto tecnico --------------------------- */}
-      <section className="py-10 lg:py-14">
-        <div className="container-site">
-          <div className="relative overflow-hidden rounded-panel border border-line bg-yellow-100 px-6 py-7 lg:px-10 lg:py-9">
-            <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-4">
-                <span
-                  className="flex size-12 shrink-0 items-center justify-center rounded-card bg-surface text-indigo-500 shadow-card"
-                  aria-hidden
-                >
-                  <Lightbulb size={22} strokeWidth={1.9} />
-                </span>
-                <div className="max-w-md">
-                  <h2 className="text-[17px] font-extrabold text-ink">
-                    Hai bisogno di supporto tecnico?
-                  </h2>
-                  <p className="mt-1.5 text-body leading-relaxed text-ink-muted">
-                    Visita il nostro Centro Assistenza per guide, casi d’uso e risposte ai
-                    dubbi più comuni.
+                    {!invio && <ArrowRight size={18} strokeWidth={2.5} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />}
+                  </button>
+                  <p className="flex items-center justify-center gap-1.5 text-label text-ink-muted">
+                    <Lock size={13} aria-hidden /> Usiamo i tuoi dati solo per risponderti.
                   </p>
-                </div>
-              </div>
-              <ButtonLink
-                to="/risorse"
-                variant="dark"
-                size="md"
-                className="shrink-0"
-                iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
-              >
-                Vai al Centro Assistenza
-              </ButtonLink>
-            </div>
-
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -right-6 -bottom-8 hidden rotate-[8deg] rounded-panel bg-white p-3 shadow-pop lg:block"
-            >
-              <QrPreview
-                payload="https://denqr.com/risorse"
-                design={{ ...DEFAULT_DESIGN, frame: 'none' }}
-                size={80}
-                showBrackets={false}
-                className="[&>div]:!w-full"
-              />
-            </div>
+                </form>
+              </>
+            )}
           </div>
+
+          {/* Canali su telefono e tablet: dopo il modulo. */}
+          <ul className="space-y-2 rounded-[28px] bg-ink-deep p-4 lg:hidden">
+            {CANALI.map((c) => (
+              <Canale key={c.label} {...c} />
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* ------------------------------------ FAQ ------------------------------------ */}
-      <section className="bg-canvas py-14 lg:py-18">
-        <div className="container-site">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <Badge tone="yellow" uppercase>
-                FAQ
-              </Badge>
-              <h2 className="mt-3 text-display-section text-ink">
-                Domande frequenti
-              </h2>
-              <p className="mt-2 max-w-md text-body text-ink-muted">
-                Trova subito le risposte alle domande più comuni.
-              </p>
-            </div>
-            <Link
-              href="/risorse#faq"
-              className="flex items-center gap-1.5 text-body font-bold text-indigo-500 hover:underline"
-            >
+      <section className="py-14 lg:py-20">
+        <div className="container-site grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-14">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <span className="flex size-12 items-center justify-center rounded-[14px] bg-yellow-100 text-ink-deep" aria-hidden>
+              <CircleHelp size={22} strokeWidth={2} />
+            </span>
+            <h2 className="mt-5 text-display-section text-ink">Domande frequenti</h2>
+            <p className="mt-3 max-w-[36ch] text-body-lg leading-relaxed text-ink-muted">
+              Forse la risposta c’è già. Se non la trovi, il modulo qui sopra arriva a una persona del team.
+            </p>
+            <Link href="/risorse#faq" className="mt-6 inline-flex items-center gap-1.5 text-body font-bold text-ink underline decoration-yellow-500 decoration-2 underline-offset-4 hover:decoration-ink">
               Vedi tutte le FAQ
-              <ArrowRight size={14} strokeWidth={2.5} />
+              <ArrowRight size={15} strokeWidth={2.5} aria-hidden />
             </Link>
           </div>
-
-          <div className="mt-8">
-            <Accordion items={HOME_FAQ.slice(0, 3)} columns={1} />
-          </div>
+          <Accordion items={HOME_FAQ.slice(0, 5)} defaultOpen={0} />
         </div>
       </section>
 
@@ -392,4 +332,21 @@ export function ContattiPage() {
       />
     </>
   );
+}
+
+/** Riga di un canale di contatto, sul fondo verde scuro. */
+function Canale({ icona: Icona, label, valore, href }: (typeof CANALI)[number]) {
+  const contenuto = (
+    <span className="group flex items-center gap-3.5 rounded-[18px] bg-white/[0.06] p-3 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1]">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
+        <Icona size={19} strokeWidth={2.2} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-label text-white/60">{label}</span>
+        <span className="block text-body font-semibold break-words text-white">{valore}</span>
+      </span>
+      <ArrowUpRight size={18} className="shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" aria-hidden />
+    </span>
+  );
+  return <li>{href.startsWith('/') ? <Link href={href}>{contenuto}</Link> : <a href={href}>{contenuto}</a>}</li>;
 }
