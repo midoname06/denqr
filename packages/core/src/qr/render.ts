@@ -110,8 +110,10 @@ export function renderSvg(
   // ---------------------------------------------------------- logo --
   if (design.logo && logoHole) {
     const pad = 0.6;
-    const x = quiet + logoHole.from - pad;
-    const y = quiet + logoHole.from - pad;
+    // Stesso spostamento dei moduli (spazio della cornice + zona di silenzio):
+    // senza `box.left/top` con una cornice il logo finiva fuori centro.
+    const x = box.left + quiet + logoHole.from - pad;
+    const y = box.top + quiet + logoHole.from - pad;
     const side = logoHole.to - logoHole.from + 1 + pad * 2;
     parts.push(
       `<rect x="${round(x)}" y="${round(y)}" width="${round(side)}" height="${round(side)}" rx="${round(side * 0.16)}" fill="${design.background === 'transparent' ? '#FFFFFF' : design.background}"/>`,
@@ -736,8 +738,11 @@ function scanBrackets(total: number, color: string): string {
 }
 
 function logoBounds(n: number, ratio: number): { from: number; to: number } {
-  const span = Math.max(3, Math.round(n * ratio));
-  const from = Math.floor((n - span) / 2);
+  let span = Math.max(3, Math.round(n * ratio));
+  // Stessa parità del lato: così lo spazio a sinistra e a destra è identico
+  // e il logo sta davvero al centro (con differenza dispari slittava di mezzo modulo).
+  if ((n - span) % 2 !== 0) span += 1;
+  const from = (n - span) / 2;
   return { from, to: from + span - 1 };
 }
 
