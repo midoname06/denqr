@@ -38,6 +38,7 @@ SOCIAL: list[tuple[str, str, str]] = [
     ("Facebook", "https://www.facebook.com/profile.php?id=61595676565463", "social-facebook.png"),
     ("Instagram", "https://www.instagram.com/denqr_official/", "social-instagram.png"),
     ("LinkedIn", "https://www.linkedin.com/company/denqr/", "social-linkedin.png"),
+    ("YouTube", "https://www.youtube.com/@denqr_official", "social-youtube.png"),
 ]
 # Archivo 900 compresso (come sul sito). Dove il client non carica il font
 # (Gmail, Outlook) resta Arial Narrow in grassetto, anch'esso stretto.
