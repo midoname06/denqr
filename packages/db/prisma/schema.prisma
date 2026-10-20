@@ -42,6 +42,12 @@ model User {
   totpSecret      String?
   totpEnabledAt   DateTime?
   recoveryCodes   String[]  @default([])
+  /// Impostazioni → Notifiche: email quando un QR fa molte più scansioni del solito.
+  notificaPicchi  Boolean   @default(true)
+  /// Impostazioni → Notifiche: riepilogo del lunedì mattina. Spento di base.
+  notificaReport  Boolean   @default(false)
+  /// Ultimo report settimanale inviato (una volta a settimana).
+  reportInviatoIl DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -360,6 +366,8 @@ model QrCode {
   /// Limite di scansioni oltre il quale il QR si disattiva.
   maxScans        Int?
 
+  /// Giorno dell'ultimo avviso "picco di scansioni" per questo QR (uno al giorno).
+  avvisoPiccoIl DateTime? @db.Date
   scanCount   Int @default(0)
   uniqueCount Int @default(0)
 

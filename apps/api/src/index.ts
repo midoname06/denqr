@@ -14,6 +14,7 @@ import { gestisciRegali } from './services/regaloService.js';
 import { gestisciScadenzaFile } from './services/scadenzaFileService.js';
 import { avvisaPianiInScadenza } from './services/scadenzaPianoService.js';
 import { notificaRisposteModuli } from './services/notificaModuliService.js';
+import { avvisaPicchiScansioni, inviaReportSettimanali } from './services/notificheService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
 
@@ -80,6 +81,12 @@ setInterval(() => void gestisciRegali(app.log), 60 * 60 * 1000).unref();
 // Abbonamenti a pagamento che finiscono entro 7 giorni: un avviso per periodo. Ogni ora.
 setTimeout(() => void avvisaPianiInScadenza(app.log), 10 * 60 * 1000).unref();
 setInterval(() => void avvisaPianiInScadenza(app.log), 60 * 60 * 1000).unref();
+
+// Impostazioni → Notifiche: picchi di scansioni e report del lunedì. Ogni ora.
+setTimeout(() => void avvisaPicchiScansioni(app.log), 12 * 60 * 1000).unref();
+setInterval(() => void avvisaPicchiScansioni(app.log), 60 * 60 * 1000).unref();
+setTimeout(() => void inviaReportSettimanali(app.log), 14 * 60 * 1000).unref();
+setInterval(() => void inviaReportSettimanali(app.log), 60 * 60 * 1000).unref();
 
 // DenQr Form: email a ogni risposta, ogni minuto.
 setInterval(() => void notificaRisposteModuli(app.log), 60 * 1000).unref();

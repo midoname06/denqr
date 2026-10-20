@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { LINGUE } from '../lib/lingua.js';
 import { prisma } from '@qrv/db';
 import { authenticate, ctx, requireRole } from '../lib/context.js';
+import { sincronizzaContatto, sincronizzaInBackground } from '../adapters/audience.js';
 import { CATEGORIE, creaTicket, dettaglioTicket, rispondiTicket } from '../services/supportoService.js';
 
 export async function meRoutes(app: FastifyInstance): Promise<void> {
@@ -74,6 +75,58 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
       user: { id: user.id, name: user.name, locale: user.locale },
       organization: org ? { id: org.id, name: org.name } : undefined,
     };
+  });
+
+  /* --------------------------------------------------------- notifiche -- */
+
+  /**
+   * Impostazioni → Notifiche. `picchi` e `report` stanno sull'utente;
+   * `novita` è l'iscrizione alla newsletter (stessa lista del footer e del
+   * link "annulla l'iscrizione" nelle email), così le tre strade restano
+   * coerenti.
+   */
+  app.get('/notifiche', async (request) => {
+    const context = ctx(request);
+    const [utente, iscritto] = await Promise.all([
+      prisma.user.findUnique({ where: { id: context.userId }, select: { notificaPicchi: true, notificaReport: true } }),
+      prisma.newsletterSubscriber.findUnique({ where: { email: context.email }, select: { unsubscribedAt: true } }),
+    ]);
+    return {
+      picchi: utente?.notificaPicchi ?? true,
+      report: utente?.notificaReport ?? false,
+      novita: Boolean(iscritto && !iscritto.unsubscribedAt),
+    };
+  });
+
+  app.patch('/notifiche', async (request) => {
+    const context = ctx(request);
+    const input = z
+      .object({ picchi: z.boolean().optional(), report: z.boolean().optional(), novita: z.boolean().optional() })
+      .parse(request.body);
+
+    const utente = await prisma.user.update({
+      where: { id: context.userId },
+      data: { notificaPicchi: input.picchi, notificaReport: input.report },
+      select: { notificaPicchi: true, notificaReport: true },
+    });
+
+    let novita: boolean;
+    if (input.novita !== undefined) {
+      const iscritto = await prisma.newsletterSubscriber.upsert({
+        where: { email: context.email },
+        create: { email: context.email, source: 'impostazioni', unsubscribedAt: input.novita ? null : new Date() },
+        update: { unsubscribedAt: input.novita ? null : new Date() },
+      });
+      sincronizzaInBackground(
+        sincronizzaContatto({ email: iscritto.email, nome: context.name, disiscritto: !input.novita }),
+      );
+      novita = input.novita;
+    } else {
+      const iscritto = await prisma.newsletterSubscriber.findUnique({ where: { email: context.email } });
+      novita = Boolean(iscritto && !iscritto.unsubscribedAt);
+    }
+
+    return { picchi: utente.notificaPicchi, report: utente.notificaReport, novita };
   });
 
   /* ---------------------------------------------------------- supporto -- */

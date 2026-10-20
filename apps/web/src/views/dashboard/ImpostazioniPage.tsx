@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Input, Select } from '@/components/ui/Field';
@@ -11,7 +11,7 @@ import { Alert } from '@/components/ui/Alert';
 import { SicurezzaTab } from '@/components/dashboard/SicurezzaTab';
 import { useLingua, useT } from '@/i18n/Traduzioni';
 import { LINGUE, NOMI_LINGUE } from '@/i18n/lingue';
-import { aggiornaLingua, aggiornaProfilo } from '@/services/meService';
+import { aggiornaLingua, aggiornaNotifiche, aggiornaProfilo, leggiNotifiche, type PreferenzeNotifiche } from '@/services/meService';
 import { annunciaProfiloAggiornato, useSession } from '@/hooks/useSession';
 import { friendlyError } from '@/lib/api';
 
@@ -19,11 +19,6 @@ import { friendlyError } from '@/lib/api';
 export function ImpostazioniPage() {
   const tr = useT();
   const [tab, setTab] = useState('profilo');
-  const [notifications, setNotifications] = useState({
-    scans: true,
-    weekly: true,
-    product: false,
-  });
 
   return (
     <>
@@ -47,31 +42,7 @@ export function ImpostazioniPage() {
 
       {tab === 'profilo' && <LinguaAccountCard />}
 
-      {tab === 'notifiche' && (
-        <Card padding="lg" className="max-w-3xl">
-          <CardHeader title={tr("Preferenze di notifica")} />
-          <div className="space-y-5">
-            <Toggle
-              label={tr("Picchi di scansioni")}
-              description={tr("Ricevi un avviso quando un QR Code supera la sua media giornaliera.")}
-              checked={notifications.scans}
-              onChange={(v) => setNotifications((n) => ({ ...n, scans: v }))}
-            />
-            <Toggle
-              label={tr("Report settimanale")}
-              description={tr("Un riepilogo delle performance ogni lunedì mattina.")}
-              checked={notifications.weekly}
-              onChange={(v) => setNotifications((n) => ({ ...n, weekly: v }))}
-            />
-            <Toggle
-              label={tr("Novità di prodotto")}
-              description={tr("Aggiornamenti su nuove funzionalità e tipi di QR Code.")}
-              checked={notifications.product}
-              onChange={(v) => setNotifications((n) => ({ ...n, product: v }))}
-            />
-          </div>
-        </Card>
-      )}
+      {tab === 'notifiche' && <NotificheCard />}
 
       {tab === 'sicurezza' && <SicurezzaTab />}
     </>
@@ -193,6 +164,81 @@ function ProfiloForm({ me }: { me: NonNullable<ReturnType<typeof useSession>['me
           </Button>
         </div>
       </form>
+    </Card>
+  );
+}
+
+/**
+ * Notifiche via email. Ogni interruttore si salva subito; se il salvataggio
+ * non riesce torna com'era e compare l'errore.
+ */
+function NotificheCard() {
+  const tr = useT();
+  const [pref, setPref] = useState<PreferenzeNotifiche | null>(null);
+  const [inCorso, setInCorso] = useState<keyof PreferenzeNotifiche | null>(null);
+  const [errore, setErrore] = useState('');
+
+  useEffect(() => {
+    let attivo = true;
+    leggiNotifiche()
+      .then((p) => attivo && setPref(p))
+      .catch((err) => attivo && setErrore(friendlyError(err, 'Impossibile caricare le preferenze. Riprova tra poco.')));
+    return () => {
+      attivo = false;
+    };
+  }, []);
+
+  const cambia = async (chiave: keyof PreferenzeNotifiche, valore: boolean) => {
+    if (!pref) return;
+    const prima = pref;
+    setPref({ ...pref, [chiave]: valore });
+    setInCorso(chiave);
+    setErrore('');
+    try {
+      setPref(await aggiornaNotifiche({ [chiave]: valore }));
+    } catch (err) {
+      setPref(prima);
+      setErrore(friendlyError(err, 'Salvataggio non riuscito. Riprova tra poco.'));
+    } finally {
+      setInCorso(null);
+    }
+  };
+
+  return (
+    <Card padding="lg" className="max-w-3xl">
+      <CardHeader title={tr("Preferenze di notifica")} subtitle={tr("Le email arrivano all’indirizzo del tuo account.")} />
+      {!pref && !errore ? (
+        <div className="h-40 animate-pulse rounded-input bg-canvas" aria-hidden />
+      ) : pref ? (
+        <div className="space-y-5">
+          <Toggle
+            label={tr("Picchi di scansioni")}
+            description={tr("Un’email quando un QR Code fa almeno il triplo delle scansioni di un giorno normale. Arriva a proprietario e amministratori.")}
+            checked={pref.picchi}
+            disabled={inCorso === 'picchi'}
+            onChange={(v) => void cambia('picchi', v)}
+          />
+          <Toggle
+            label={tr("Report settimanale")}
+            description={tr("Un riepilogo delle scansioni ogni lunedì mattina.")}
+            checked={pref.report}
+            disabled={inCorso === 'report'}
+            onChange={(v) => void cambia('report', v)}
+          />
+          <Toggle
+            label={tr("Novità di prodotto")}
+            description={tr("Nuove funzionalità, consigli e offerte. È la stessa iscrizione del link in fondo alle nostre email.")}
+            checked={pref.novita}
+            disabled={inCorso === 'novita'}
+            onChange={(v) => void cambia('novita', v)}
+          />
+        </div>
+      ) : null}
+      {errore && (
+        <Alert tone="error" className="mt-4">
+          {tr(errore)}
+        </Alert>
+      )}
     </Card>
   );
 }

@@ -111,6 +111,21 @@ export function aggiornaProfilo(input: { name?: string; organizzazione?: string 
   return api('/api/v1/me', { method: 'PATCH', body: input });
 }
 
+/** Impostazioni → Notifiche. `novita` è l'iscrizione alla newsletter. */
+export interface PreferenzeNotifiche {
+  picchi: boolean;
+  report: boolean;
+  novita: boolean;
+}
+
+export function leggiNotifiche(): Promise<PreferenzeNotifiche> {
+  return api('/api/v1/me/notifiche');
+}
+
+export function aggiornaNotifiche(input: Partial<PreferenzeNotifiche>): Promise<PreferenzeNotifiche> {
+  return api('/api/v1/me/notifiche', { method: 'PATCH', body: input });
+}
+
 export function listMyTickets(): Promise<{ tickets: MeTicketRow[] }> {
   return api('/api/v1/me/tickets');
 }

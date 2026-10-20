@@ -185,6 +185,14 @@ async function perDestinatario(to: string): Promise<{ l: Lingua; t: Tr }> {
   return { l, t: traduttoreEmail(l) };
 }
 
+/** Una organizzazione nel report settimanale. */
+export interface RigaReport {
+  organizzazione: string;
+  scansioni: number;
+  settimanaPrima: number;
+  migliori: { nome: string; scansioni: number }[];
+}
+
 export const emails = {
   async verifyEmail(to: string, name: string, token: string) {
     const { l, t } = await perDestinatario(to);
@@ -563,17 +571,73 @@ export const emails = {
     });
   },
 
-  async scanAlert(to: string, qrName: string, scans: number) {
+  /** Impostazioni → Notifiche → "Picchi di scansioni" (notificheService). */
+  async scanSpike(to: string, d: { qrId: string; nomeQr: string; oggi: number; media: number }) {
     const { l, t } = await perDestinatario(to);
+    const url = `${config.APP_URL}/dashboard/analytics?qr=${encodeURIComponent(d.qrId)}`;
+    const confronto =
+      d.media > 0
+        ? t('Di solito ne fa circa <b>{media}</b> al giorno.', { media: d.media })
+        : t('Nei giorni scorsi non aveva quasi scansioni.');
     await send({
       to,
-      subject: t('"{nome}" ha superato {n} scansioni', { nome: qrName, n: scans }),
-      text: t('Il QR Code "{nome}" ha raggiunto {n} scansioni.', { nome: qrName, n: scans }),
+      subject: t('"{nome}" sta andando forte oggi', { nome: d.nomeQr }),
+      text: t('Il QR Code "{nome}" ha già {n} scansioni oggi.', { nome: d.nomeQr, n: d.oggi }),
       html: layout({
         lingua: l,
-        title: t('Nuova soglia raggiunta'),
-        body: p(t('Il QR Code <b>{nome}</b> ha raggiunto <b>{n}</b> scansioni.', { nome: esc(qrName), n: scans })),
-        cta: { label: t('Vedi le statistiche'), url: `${config.APP_URL}/dashboard/analytics` },
+        title: t('Picco di scansioni'),
+        body: p(
+          t('Il QR Code <b>{nome}</b> ha già <b>{n}</b> scansioni oggi.', { nome: esc(d.nomeQr), n: d.oggi }) + ' ' + confronto,
+          `<span style="font-size:13px;color:${BRAND.muted}">${t('Puoi disattivare questi avvisi in Impostazioni → Notifiche.')}</span>`,
+        ),
+        cta: { label: t('Vedi le statistiche'), url },
+      }),
+    });
+  },
+
+  /** Impostazioni → Notifiche → "Report settimanale" (notificheService). */
+  async weeklyReport(to: string, d: { nome: string; sezioni: RigaReport[]; dal: Date; al: Date }) {
+    const { l, t } = await perDestinatario(to);
+    const numero = (n: number) => n.toLocaleString(LOCALE_DATE[l]);
+    const variazione = (ora: number, prima: number) => {
+      if (!prima) return ora ? t('prima settimana con scansioni') : '';
+      const pct = Math.round(((ora - prima) / prima) * 100);
+      if (pct === 0) return t('come la settimana prima');
+      return t(pct > 0 ? '+{n}% rispetto alla settimana prima' : '{n}% rispetto alla settimana prima', { n: pct });
+    };
+    const blocchi = d.sezioni
+      .map((s) => {
+        const righe = s.migliori
+          .map(
+            (m) =>
+              `<tr><td style="padding:8px 0;border-top:1px solid ${BRAND.line};font-size:15px;color:${BRAND.ink}">${esc(m.nome)}</td><td align="right" style="padding:8px 0;border-top:1px solid ${BRAND.line};font-size:15px;font-weight:600;color:${BRAND.ink}">${numero(m.scansioni)}</td></tr>`,
+          )
+          .join('');
+        return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0;background:${BRAND.sage};border-radius:16px"><tr><td style="padding:20px 22px">
+          ${d.sezioni.length > 1 ? `<p style="margin:0 0 6px;font-size:13px;font-weight:600;color:${BRAND.muted}">${esc(s.organizzazione)}</p>` : ''}
+          <p style="margin:0;font-family:${DISPLAY};font-size:34px;line-height:36px;font-weight:900;font-stretch:66%;color:${BRAND.ink}">${numero(s.scansioni)}</p>
+          <p style="margin:2px 0 0;font-size:14px;color:${BRAND.body}">${t('scansioni in 7 giorni')}${variazione(s.scansioni, s.settimanaPrima) ? ` · ${variazione(s.scansioni, s.settimanaPrima)}` : ''}</p>
+          ${righe ? `<p style="margin:16px 0 4px;font-size:13px;font-weight:600;color:${BRAND.muted}">${t('I più scansionati')}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${righe}</table>` : ''}
+        </td></tr></table>`;
+      })
+      .join('');
+    const totale = d.sezioni.reduce((n, s) => n + s.scansioni, 0);
+    await send({
+      to,
+      subject: t('La tua settimana su DenQr: {n} scansioni', { n: numero(totale) }),
+      text: t('Dal {dal} al {al} i tuoi QR Code hanno avuto {n} scansioni.', {
+        dal: dataLunga(d.dal, l),
+        al: dataLunga(d.al, l),
+        n: numero(totale),
+      }),
+      html: layout({
+        lingua: l,
+        title: t('La tua settimana'),
+        body:
+          p(t('Ciao {nome}, ecco come sono andati i tuoi QR Code dal {dal} al {al}.', { nome: esc(d.nome.split(' ')[0] || d.nome), dal: dataLunga(d.dal, l), al: dataLunga(d.al, l) })) +
+          blocchi +
+          `<p style="margin:20px 0 0;font-size:13px;color:${BRAND.muted}">${t('Puoi disattivare il report in Impostazioni → Notifiche.')}</p>`,
+        cta: { label: t('Apri le statistiche'), url: `${config.APP_URL}/dashboard/analytics` },
       }),
     });
   },
