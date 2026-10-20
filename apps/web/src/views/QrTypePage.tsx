@@ -47,8 +47,10 @@ import { MenuBuilder } from '@/components/qr/MenuBuilder';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { SLUG_ALIASES, getQrType } from '@/mock/qrTypes';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
-import { getPageContent } from '@/mock/pageContent';
+import { getPageContent, sottotitoloHero } from '@/mock/pageContent';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D } from '@/mock/analytics';
+import { useLingua, useT } from '@/i18n/Traduzioni';
+import { percorsoInLingua } from '@/i18n/lingue';
 
 /**
  * Foto dell'hero per categoria (`mock/qrTypes.ts`): una per `base`, `social`,
@@ -346,8 +348,10 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
  * comunque, perché il render iniziale avviene comunque lato server.
  */
 export function QrTypePage({ slug }: { slug: string }) {
+  const tr = useT();
+  const lingua = useLingua();
   // Vecchi slug (es. "immagine", "pdf") → tipo più generico ("file").
-  if (SLUG_ALIASES[slug]) redirect(`/genera/${SLUG_ALIASES[slug]}`);
+  if (SLUG_ALIASES[slug]) redirect(percorsoInLingua(`/genera/${SLUG_ALIASES[slug]}`, lingua));
 
   const type = getQrType(slug);
   const content = getPageContent(slug);
@@ -366,38 +370,38 @@ export function QrTypePage({ slug }: { slug: string }) {
            vero e card, tutto in HTML (niente testo dentro le immagini). */
         <HeroMenu
           breadcrumb={[
-            { label: 'Home', to: '/' },
-            { label: `QR ${type.name}` },
+            { label: tr('Home'), to: '/' },
+            { label: `QR ${tr(type.name)}` },
           ]}
-          title={content.heroTitle}
-          titleAccent={content.heroAccent}
-          lead={content.heroSubtitle}
-          ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
+          title={tr(content.heroTitle)}
+          titleAccent={tr(content.heroAccent)}
+          lead={sottotitoloHero(content, tr)}
+          ctaPrimary={{ label: tr("Crea il tuo QR {v}", { v: tr(type.name) }), to: '#builder' }}
           trust={['Attivazione rapida', 'Nessun costo nascosto', 'Sempre aggiornato']}
         />
       ) : type.id === 'wifi' ? (
         /* Stessa altezza delle altre hero: foto, QR WiFi vero in una card di vetro e tre card. */
         <HeroWifi
           breadcrumb={[
-            { label: 'Home', to: '/' },
-            { label: `QR ${type.name}` },
+            { label: tr('Home'), to: '/' },
+            { label: `QR ${tr(type.name)}` },
           ]}
-          title={content.heroTitle}
-          titleAccent={content.heroAccent}
-          lead={content.heroSubtitle}
-          ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
+          title={tr(content.heroTitle)}
+          titleAccent={tr(content.heroAccent)}
+          lead={sottotitoloHero(content, tr)}
+          ctaPrimary={{ label: tr("Crea il tuo QR {v}", { v: tr(type.name) }), to: '#builder' }}
         />
       ) : (
         <PageHero
           breadcrumb={[
-            { label: 'Home', to: '/' },
-            { label: `QR ${type.name}` },
+            { label: tr('Home'), to: '/' },
+            { label: `QR ${tr(type.name)}` },
           ]}
-          badge={`QR ${type.name}`}
-          title={content.heroTitle}
-          titleAccent={content.heroAccent}
-          lead={content.heroSubtitle}
-          ctaPrimary={{ label: `Crea il tuo QR ${type.name}`, to: '#builder' }}
+          badge={`QR ${tr(type.name)}`}
+          title={tr(content.heroTitle)}
+          titleAccent={tr(content.heroAccent)}
+          lead={sottotitoloHero(content, tr)}
+          ctaPrimary={{ label: tr("Crea il tuo QR {v}", { v: tr(type.name) }), to: '#builder' }}
           photoSrc={hero.src}
           photoW={hero.w}
           photoH={hero.h}
@@ -428,7 +432,7 @@ export function QrTypePage({ slug }: { slug: string }) {
           ) : (
             <QrBuilder
               type={type}
-              formTitle={content.formTitle}
+              formTitle={content.descrizioneTipo ? tr('Genera il tuo QR {tipo}', { tipo: tr(type.name) }) : content.formTitle}
               formSubtitle={content.formSubtitle}
               previewCaption={content.previewCaption}
               customizerTitle="Personalizza il tuo QR Code"
@@ -437,18 +441,18 @@ export function QrTypePage({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <Section title={content.featuresTitle} tone="canvas">
+      <Section title={tr(content.featuresTitle)} tone="canvas">
         <FeatureBento features={content.features} />
       </Section>
 
       {content.steps && (
-        <Section title={content.stepsTitle ?? 'Come funziona?'}>
+        <Section title={tr(content.stepsTitle) ?? tr("Come funziona?")}>
           <StepsRow steps={content.steps} />
         </Section>
       )}
 
       {content.useCases && (
-        <Section title={content.useCasesTitle ?? 'Dove puoi usarlo'} tone="canvas">
+        <Section title={tr(content.useCasesTitle) ?? tr("Dove puoi usarlo")} tone="canvas">
           <UseCaseGrid items={content.useCases} columns={4} />
         </Section>
       )}
@@ -458,14 +462,14 @@ export function QrTypePage({ slug }: { slug: string }) {
           <AnalyticsBand
             title={
               <>
-                {content.analyticsTitle}
+                {tr(content.analyticsTitle)}
                 {content.analyticsAccent && (
-                  <span className="text-yellow-600">{content.analyticsAccent}</span>
+                  <span className="text-yellow-600">{tr(content.analyticsAccent)}</span>
                 )}
               </>
             }
-            description={content.analyticsDescription}
-            ctaLabel="Scopri i vantaggi"
+            description={tr(content.analyticsDescription)}
+            ctaLabel={tr("Scopri i vantaggi")}
             series={SCANS_30D}
             devices={DEVICES}
             totals={DASHBOARD_TOTALS}
@@ -474,9 +478,9 @@ export function QrTypePage({ slug }: { slug: string }) {
       )}
 
       <CtaBand
-        title={content.ctaTitle}
-        accent={content.ctaAccent}
-        description={content.ctaDescription}
+        title={tr(content.ctaTitle)}
+        accent={tr(content.ctaAccent)}
+        description={tr(content.ctaDescription)}
         cta={{ label: content.ctaLabel, to: '#builder' }}
         visual={
           <div className="rounded-panel bg-white p-4">

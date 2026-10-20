@@ -26,6 +26,7 @@ import { uploadImmagine } from '@/services/filesService';
 import { friendlyError } from '@/lib/api';
 import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 const FORMATI: DownloadFormat[] = ['png', 'svg', 'pdf'];
 
@@ -44,6 +45,7 @@ const TEMI: { id: AspettoPagina['theme']; label: string }[] = [
  * destra la personalizzazione. È l'impianto a tre colonne del riferimento.
  */
 export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
+  const tr = useT();
   const builder = useQrBuilder(type);
   const { status: sessionStatus } = useSession({ redirect: false });
   const isGuest = sessionStatus === 'unauthenticated';
@@ -72,7 +74,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
   /* Titolo di partenza: il campo è obbligatorio ma quasi nessuno lo cerca
      prima di generare. Si cambia nella scheda Aspetto. */
   useEffect(() => {
-    if (!testo('title') && !testo('heading')) set('title', 'I miei link');
+    if (!testo('title') && !testo('heading')) set('title', tr('I miei link'));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo all'avvio
   }, []);
 
@@ -165,7 +167,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
           <div className="grid grid-cols-1 gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
             {/* --------------------------- editor a schede --------------------------- */}
             <div className="min-w-0">
-              <div role="tablist" aria-label="Sezioni della pagina" className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
+              <div role="tablist" aria-label={tr("Sezioni della pagina")} className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
                 {([
                   { id: 'link', label: 'Link', n: links.length },
                   { id: 'aspetto', label: 'Aspetto', n: 0 },
@@ -181,7 +183,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                       scheda === t.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface',
                     )}
                   >
-                    {t.label}
+                    {tr(t.label)}
                     {t.n > 0 && (
                       <span className={cn('min-w-5 rounded-pill px-1.5 text-center text-label font-bold', scheda === t.id ? 'bg-yellow-500 text-ink' : 'bg-surface text-ink')}>{t.n}</span>
                     )}
@@ -191,15 +193,15 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
 
               {scheda === 'link' && (
                 <div className="mt-6">
-                  <h2 className="text-body-lg font-bold text-ink">Aggiungi un link</h2>
-                  <p className="mt-1 text-body text-ink-muted">Scegli dove vuoi portare chi scansiona il codice.</p>
+                  <h2 className="text-body-lg font-bold text-ink">{tr("Aggiungi un link")}</h2>
+                  <p className="mt-1 text-body text-ink-muted">{tr("Scegli dove vuoi portare chi scansiona il codice.")}</p>
                   <ul className="mt-4 grid grid-cols-6 gap-2 sm:grid-cols-8 xl:grid-cols-11">
                     {RETI.map((r) => (
                       <li key={r.id}>
                         <button
                           type="button"
-                          title={r.label}
-                          aria-label={`Aggiungi ${r.label}`}
+                          title={tr(r.label)}
+                          aria-label={tr("Aggiungi {v}", { v: tr(r.label) })}
                           onClick={() => aggiungiRete(r.id)}
                           className="flex aspect-square w-full items-center justify-center rounded-[14px] border border-line bg-surface transition-all hover:-translate-y-0.5 hover:border-ink hover:shadow-card"
                         >
@@ -210,10 +212,10 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                   </ul>
 
                   <div className="mt-8 border-t border-line pt-6">
-                    <h2 className="text-body-lg font-bold text-ink">I tuoi link</h2>
+                    <h2 className="text-body-lg font-bold text-ink">{tr("I tuoi link")}</h2>
                     {links.length === 0 ? (
                       <p className="mt-3 rounded-[18px] border border-dashed border-ink/25 p-6 text-center text-body text-ink-muted">
-                        Nessun link ancora. Scegli una rete qui sopra: comparirà subito nell’anteprima.
+                        {tr("Nessun link ancora. Scegli una rete qui sopra: comparirà subito nell’anteprima.")}
                       </p>
                     ) : (
                       <ul className="mt-3 space-y-3">
@@ -225,38 +227,38 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                                 <span className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-canvas-soft">
                                   <BadgeRete id={l.network ?? ''} size={22} />
                                 </span>
-                                <span className="min-w-0 flex-1 truncate text-body font-semibold text-ink">{rete?.label ?? 'Link'}</span>
+                                <span className="min-w-0 flex-1 truncate text-body font-semibold text-ink">{tr(rete?.label) ?? tr("Link")}</span>
                                 <label
                                   className="size-8 shrink-0 cursor-pointer rounded-pill border border-ink/20"
                                   style={{ background: l.color || rete?.colore }}
-                                  title="Colore del pulsante"
+                                  title={tr("Colore del pulsante")}
                                 >
-                                  <span className="sr-only">Colore del pulsante</span>
+                                  <span className="sr-only">{tr("Colore del pulsante")}</span>
                                   <input type="color" className="sr-only" value={l.color || rete?.colore || '#0C1B29'} onChange={(e) => aggiornaLink(l.id, { color: e.target.value })} />
                                 </label>
                                 <div className="flex shrink-0">
-                                  <IconaAzione etichetta="Sposta su" disabled={i === 0} onClick={() => spostaLink(l.id, -1)}><ChevronUp size={17} /></IconaAzione>
-                                  <IconaAzione etichetta="Sposta giù" disabled={i === links.length - 1} onClick={() => spostaLink(l.id, 1)}><ChevronDown size={17} /></IconaAzione>
-                                  <IconaAzione etichetta="Rimuovi" onClick={() => setLinks(links.filter((x) => x.id !== l.id))} pericolo><Trash2 size={16} /></IconaAzione>
+                                  <IconaAzione etichetta={tr("Sposta su")} disabled={i === 0} onClick={() => spostaLink(l.id, -1)}><ChevronUp size={17} /></IconaAzione>
+                                  <IconaAzione etichetta={tr("Sposta giù")} disabled={i === links.length - 1} onClick={() => spostaLink(l.id, 1)}><ChevronDown size={17} /></IconaAzione>
+                                  <IconaAzione etichetta={tr("Rimuovi")} onClick={() => setLinks(links.filter((x) => x.id !== l.id))} pericolo><Trash2 size={16} /></IconaAzione>
                                 </div>
                               </div>
                               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                <Input label="Testo del pulsante" value={l.label} onChange={(e) => aggiornaLink(l.id, { label: e.target.value })} maxLength={60} />
+                                <Input label={tr("Testo del pulsante")} value={l.label} onChange={(e) => aggiornaLink(l.id, { label: e.target.value })} maxLength={60} />
                                 {l.network === 'whatsapp' && /^$|^https:\/\/wa\.me\/\d+$/.test(l.url.trim()) ? (
                                   /* WhatsApp: si scrive il numero con la bandiera e il link wa.me si costruisce da solo. */
                                   <CampoTelefono
-                                    label="Numero WhatsApp"
+                                    label={tr("Numero WhatsApp")}
                                     placeholder="333 123 4567"
                                     value={l.url ? `+${l.url.trim().replace(/\D/g, '')}` : ''}
                                     onChange={(v) => aggiornaLink(l.id, { url: v.replace(/\D/g, '') ? `https://wa.me/${v.replace(/\D/g, '')}` : '' })}
                                   />
                                 ) : (
                                   <Input
-                                    label="Indirizzo"
+                                    label={tr("Indirizzo")}
                                     type="url"
                                     value={l.url}
                                     onChange={(e) => aggiornaLink(l.id, { url: e.target.value })}
-                                    placeholder={rete?.placeholder ?? 'https://…'}
+                                    placeholder={tr(rete?.placeholder) ?? tr("https://…")}
                                   />
                                 )}
                               </div>
@@ -271,8 +273,8 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
 
               {scheda === 'aspetto' && (
                 <div className="mt-6 space-y-8">
-                  <Sezione titolo="Modelli">
-                    <p className="mb-3 text-label text-ink-muted">Applica sfondo, colori e stile dei pulsanti in un colpo. I tuoi link e il titolo restano uguali.</p>
+                  <Sezione titolo={tr("Modelli")}>
+                    <p className="mb-3 text-label text-ink-muted">{tr("Applica sfondo, colori e stile dei pulsanti in un colpo. I tuoi link e il titolo restano uguali.")}</p>
                     <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
                       {MODELLI_LINK.map((m) => (
                         <li key={m.id}>
@@ -280,20 +282,20 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                             type="button"
                             onClick={() => applicaModello(m)}
                             aria-pressed={modelloAttivo === m.id}
-                            aria-label={`Modello ${m.nome}`}
+                            aria-label={tr("Modello {v}", { v: tr(m.nome) })}
                             className={cn(
                               'group block w-full text-center',
                             )}
                           >
                             <MiniModello m={m} attivo={modelloAttivo === m.id} />
-                            <span className="mt-1.5 block text-label font-semibold text-ink">{m.nome}</span>
+                            <span className="mt-1.5 block text-label font-semibold text-ink">{tr(m.nome)}</span>
                           </button>
                         </li>
                       ))}
                     </ul>
                   </Sezione>
 
-                  <Sezione titolo="Profilo">
+                  <Sezione titolo={tr("Profilo")}>
                     <div className="flex items-center gap-4">
                       {aspetto.logo ? (
                         // eslint-disable-next-line @next/next/no-img-element -- immagine caricata
@@ -308,29 +310,29 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                           'flex h-10 cursor-pointer items-center rounded-pill border border-ink bg-surface px-4 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft',
                           caricando && 'pointer-events-none opacity-60',
                         )}>
-                          {caricando ? 'Caricamento…' : aspetto.logo ? 'Cambia foto' : 'Carica una foto'}
+                          {caricando ? tr("Caricamento…") : aspetto.logo ? tr("Cambia foto") : tr("Carica una foto")}
                           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
                             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void carica(f, 'logo'); }} />
                         </label>
                         {aspetto.logo && (
                           <button type="button" onClick={() => set('logo', '')} className="h-10 rounded-pill px-3 text-body font-semibold text-ink-muted hover:text-red-500">
-                            Rimuovi
+                            {tr("Rimuovi")}
                           </button>
                         )}
                       </div>
                     </div>
-                    <p className="mt-2 text-label text-ink-muted">Quadrata, almeno 300×300 px.</p>
-                    {erroreFoto && <p className="mt-2 text-label text-red-500">{erroreFoto}</p>}
+                    <p className="mt-2 text-label text-ink-muted">{tr("Quadrata, almeno 300×300 px.")}</p>
+                    {erroreFoto && <p className="mt-2 text-label text-red-500">{tr(erroreFoto)}</p>}
                     <div className="mt-4">
-                      <Toggle checked={!aspetto.noLogo} onChange={(v) => set('noLogo', !v)} label="Mostra la foto sulla pagina" />
+                      <Toggle checked={!aspetto.noLogo} onChange={(v) => set('noLogo', !v)} label={tr("Mostra la foto sulla pagina")} />
                     </div>
                     <div className="mt-5 grid gap-4">
-                      <Input label="Titolo" required value={aspetto.heading} onChange={(e) => { set('title', e.target.value); set('heading', ''); }} maxLength={80} placeholder="Il nome della tua attività" />
-                      <Input label="Descrizione" value={aspetto.description} onChange={(e) => set('description', e.target.value)} maxLength={200} placeholder="Una riga per raccontarti" />
+                      <Input label={tr("Titolo")} required value={aspetto.heading} onChange={(e) => { set('title', e.target.value); set('heading', ''); }} maxLength={80} placeholder={tr("Il nome della tua attività")} />
+                      <Input label={tr("Descrizione")} value={aspetto.description} onChange={(e) => set('description', e.target.value)} maxLength={200} placeholder={tr("Una riga per raccontarti")} />
                     </div>
                   </Sezione>
 
-                  <Sezione titolo="Sfondo">
+                  <Sezione titolo={tr("Sfondo")}>
                     <Segmento
                       valore={aspetto.bgType}
                       opzioni={[{ id: 'solid', label: 'Colore' }, { id: 'gradient', label: 'Gradiente' }, { id: 'image', label: 'Immagine' }]}
@@ -341,21 +343,21 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                         <Campioni valore={aspetto.bgColor} onChange={(v) => set('bgColor', v)} />
                         {aspetto.bgType === 'gradient' && (
                           <>
-                            <p className="text-label font-semibold text-ink-muted">Sfuma verso</p>
+                            <p className="text-label font-semibold text-ink-muted">{tr("Sfuma verso")}</p>
                             <Campioni valore={aspetto.bgColor2} onChange={(v) => set('bgColor2', v)} />
                           </>
                         )}
                       </div>
                     ) : (
                       <label className={cn('mt-4 flex h-12 cursor-pointer items-center justify-center rounded-[14px] border border-dashed border-ink/30 text-body font-semibold text-ink-muted transition-colors hover:border-ink hover:text-ink', caricando && 'pointer-events-none opacity-60')}>
-                        {aspetto.bgImage ? 'Cambia immagine di sfondo' : 'Carica un’immagine di sfondo'}
+                        {aspetto.bgImage ? tr("Cambia immagine di sfondo") : tr("Carica un’immagine di sfondo")}
                         <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
                           onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void carica(f, 'bgImage'); }} />
                       </label>
                     )}
                   </Sezione>
 
-                  <Sezione titolo="Stile dei pulsanti">
+                  <Sezione titolo={tr("Stile dei pulsanti")}>
                     <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                       {TEMI.map((t) => (
                         <li key={t.id}>
@@ -369,7 +371,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
                             )}
                           >
                             <MiniTema id={t.id} />
-                            <span className="text-label font-semibold text-ink">{t.label}</span>
+                            <span className="text-label font-semibold text-ink">{tr(t.label)}</span>
                           </button>
                         </li>
                       ))}
@@ -378,23 +380,23 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
 
                   <details className="group rounded-[18px] border border-line">
                     <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-body font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                      Altre opzioni
+                      {tr("Altre opzioni")}
                       <ChevronDown size={18} className="text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
                     </summary>
                     <div className="space-y-6 border-t border-line p-4">
                       <div>
-                        <p className="mb-2 text-body font-semibold text-ink">Colore dei testi</p>
+                        <p className="mb-2 text-body font-semibold text-ink">{tr("Colore dei testi")}</p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          <Colore etichetta="Titolo" valore={aspetto.headingColor || '#FFFFFF'} onChange={(v) => set('headingColor', v)} />
-                          <Colore etichetta="Descrizione" valore={aspetto.descriptionColor || '#FFFFFF'} onChange={(v) => set('descriptionColor', v)} />
+                          <Colore etichetta={tr("Titolo")} valore={aspetto.headingColor || '#FFFFFF'} onChange={(v) => set('headingColor', v)} />
+                          <Colore etichetta={tr("Descrizione")} valore={aspetto.descriptionColor || '#FFFFFF'} onChange={(v) => set('descriptionColor', v)} />
                         </div>
                       </div>
                       <div>
-                        <p className="mb-2 text-body font-semibold text-ink">Aggiunte alla pagina</p>
+                        <p className="mb-2 text-body font-semibold text-ink">{tr("Aggiunte alla pagina")}</p>
                         <div className="flex flex-wrap gap-2">
-                          <Pillola icona={<Video size={15} />} onClick={() => setWidget('video')} attivo={Boolean(aspetto.videoUrl)}>Video</Pillola>
-                          <Pillola icona={<Clock size={15} />} onClick={() => setWidget('orari')} attivo={aspetto.hoursEnabled ?? false}>Orari di apertura</Pillola>
-                          <Pillola icona={<Tags size={15} />} onClick={() => setWidget('meta')} attivo={Boolean(testo('metaTitle'))}>Titolo per le chat</Pillola>
+                          <Pillola icona={<Video size={15} />} onClick={() => setWidget('video')} attivo={Boolean(aspetto.videoUrl)}>{tr("Video")}</Pillola>
+                          <Pillola icona={<Clock size={15} />} onClick={() => setWidget('orari')} attivo={aspetto.hoursEnabled ?? false}>{tr("Orari di apertura")}</Pillola>
+                          <Pillola icona={<Tags size={15} />} onClick={() => setWidget('meta')} attivo={Boolean(testo('metaTitle'))}>{tr("Titolo per le chat")}</Pillola>
                         </div>
                       </div>
                     </div>
@@ -406,7 +408,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
             {/* ------------------------ anteprima del telefono ------------------------ */}
             <div className="lg:sticky lg:top-24 lg:self-start">
               <LinkPagePreview aspetto={aspetto} links={links} />
-              <p className="mt-3 text-center text-label text-ink-muted">Così si apre scansionando il codice.</p>
+              <p className="mt-3 text-center text-label text-ink-muted">{tr("Così si apre scansionando il codice.")}</p>
             </div>
           </div>
         )}
@@ -416,33 +418,33 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
             <div className="p-5 md:p-6">
               {passo === 1 && (
                 <>
-                  <h2 className="text-[17px] font-bold text-ink">Personalizza il tuo QR Code</h2>
+                  <h2 className="text-[17px] font-bold text-ink">{tr("Personalizza il tuo QR Code")}</h2>
                   <div className="mt-6">
                     <QrCustomizer design={builder.design} onChange={builder.updateDesign} layout="tabs" title={null} />
                   </div>
-                  <Navigazione indietro={() => setPasso(0)} avanti={() => setPasso(2)} etichetta="Vai al download" />
+                  <Navigazione indietro={() => setPasso(0)} avanti={() => setPasso(2)} etichetta={tr("Vai al download")} />
                 </>
               )}
               {passo === 2 && (
                 <>
-                  <h2 className="text-[17px] font-bold text-ink">Scarica il tuo QR Code</h2>
+                  <h2 className="text-[17px] font-bold text-ink">{tr("Scarica il tuo QR Code")}</h2>
                   <fieldset className="mt-5 flex flex-wrap items-center gap-4">
-                    <legend className="sr-only">Formato</legend>
+                    <legend className="sr-only">{tr("Formato")}</legend>
                     {FORMATI.map((f) => (
                       <label key={f} className="flex cursor-pointer items-center gap-1.5 text-label font-semibold text-ink uppercase">
                         <input type="radio" name={`${uid}-fmt`} checked={formato === f}
                           onChange={() => setFormato(f)} className="size-4 accent-indigo-500" />
-                        {f}
+                        {tr(f)}
                       </label>
                     ))}
                   </fieldset>
                   <Button variant="dark" size="md" rounded="input" className="mt-5"
                     loading={builder.downloading === formato}
                     iconLeft={<Download size={15} />} onClick={() => (isGuest ? setScaricaUpsellOpen(true) : void builder.download(formato, 1024, true))}>
-                    Scarica QR Code
+                    {tr("Scarica QR Code")}
                   </Button>
                   <p role="status" className="mt-2 min-h-4 text-label text-green-500">
-                    {builder.lastDownload && `File pronto: ${builder.lastDownload}`}
+                    {builder.lastDownload && tr('File pronto: {file}', { file: builder.lastDownload })}
                   </p>
                   <Navigazione indietro={() => setPasso(1)} />
                 </>
@@ -450,7 +452,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
             </div>
             <div className="border-t border-line p-5 lg:border-t-0 md:p-6">
               <div className="lg:sticky lg:top-24">
-                <h2 className="text-center text-body-lg font-bold tracking-[0.02em] text-ink uppercase">Anteprima</h2>
+                <h2 className="text-center text-body-lg font-bold tracking-[0.02em] text-ink uppercase">{tr("Anteprima")}</h2>
                 <div className="mt-6 flex justify-center">
                   <QrPreview payload={builder.result?.content ?? builder.livePayload}
                     design={builder.design} size={200} loading={builder.status === 'loading'} />
@@ -468,16 +470,16 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="primary" size="md" loading={builder.status === 'loading'}
                 onClick={() => void generaEAvanza()} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>
-                Genera un QR Code dinamico
+                {tr("Genera un QR Code dinamico")}
               </Button>
               {builder.status === 'success' ? (
                 <span className="flex items-center gap-1.5 text-label font-semibold text-green-500">
-                  <Check size={15} strokeWidth={3} /> QR Code generato
+                  <Check size={15} strokeWidth={3} />{' '}{tr("QR Code generato")}
                 </span>
               ) : (
                 <p className="flex items-start gap-1.5 text-label leading-snug text-ink-muted">
                   <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
-                  Per la pagina-link usiamo solo QR dinamici: così puoi cambiare i link dopo la stampa.
+                  {tr("Per la pagina-link usiamo solo QR dinamici: così puoi cambiare i link dopo la stampa.")}
                 </p>
               )}
             </div>
@@ -486,37 +488,37 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
       </Card>
 
       {/* ------------------------------- widget ------------------------------ */}
-      <Modal open={widget === 'video'} onClose={() => setWidget(null)} title="Incorpora un video" size="sm"
-        footer={<Button variant="primary" size="md" onClick={() => setWidget(null)}>Salva</Button>}>
-        <Input label="Indirizzo del video" type="url" placeholder="https://youtube.com/watch?v=…"
+      <Modal open={widget === 'video'} onClose={() => setWidget(null)} title={tr("Incorpora un video")} size="sm"
+        footer={<Button variant="primary" size="md" onClick={() => setWidget(null)}>{tr("Salva")}</Button>}>
+        <Input label={tr("Indirizzo del video")} type="url" placeholder={tr("https://youtube.com/watch?v=…")}
           value={testo('videoUrl')} onChange={(e) => set('videoUrl', e.target.value)} />
         <button type="button" onClick={() => set('videoUrl', '')}
           className="mt-3 flex items-center gap-1.5 text-label font-semibold text-red-500">
-          <Trash2 size={14} aria-hidden /> Elimina video
+          <Trash2 size={14} aria-hidden />{' '}{tr("Elimina video")}
         </button>
       </Modal>
 
-      <Modal open={widget === 'meta'} onClose={() => setWidget(null)} title="Tag meta personalizzati" size="sm"
-        footer={<Button variant="primary" size="md" onClick={() => setWidget(null)}>Salva</Button>}>
+      <Modal open={widget === 'meta'} onClose={() => setWidget(null)} title={tr("Tag meta personalizzati")} size="sm"
+        footer={<Button variant="primary" size="md" onClick={() => setWidget(null)}>{tr("Salva")}</Button>}>
         <div className="space-y-4">
-          <Input label="Titolo" value={testo('metaTitle')} onChange={(e) => set('metaTitle', e.target.value)} />
-          <Input label="Descrizione" value={testo('metaDescription')} onChange={(e) => set('metaDescription', e.target.value)} />
+          <Input label={tr("Titolo")} value={testo('metaTitle')} onChange={(e) => set('metaTitle', e.target.value)} />
+          <Input label={tr("Descrizione")} value={testo('metaDescription')} onChange={(e) => set('metaDescription', e.target.value)} />
           <p className="text-label text-ink-subtle">
-            Sono il titolo e la descrizione che compaiono condividendo il link.
+            {tr("Sono il titolo e la descrizione che compaiono condividendo il link.")}
           </p>
         </div>
       </Modal>
 
-      <Modal open={widget === 'orari'} onClose={() => setWidget(null)} title="Orari del negozio" size="sm"
-        footer={<Button variant="primary" size="md" onClick={() => setWidget(null)}>Salva</Button>}>
+      <Modal open={widget === 'orari'} onClose={() => setWidget(null)} title={tr("Orari del negozio")} size="sm"
+        footer={<Button variant="primary" size="md" onClick={() => setWidget(null)}>{tr("Salva")}</Button>}>
         <label className="flex cursor-pointer items-center gap-2 text-body text-ink">
           <input type="checkbox" className="size-4 accent-indigo-500"
             checked={aspetto.hoursEnabled ?? false} onChange={(e) => set('hoursEnabled', e.target.checked)} />
-          Mostra gli orari sulla pagina
+          {tr("Mostra gli orari sulla pagina")}
         </label>
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Input label="Aperto da" type="time" value={testo('hoursFrom')} onChange={(e) => set('hoursFrom', e.target.value)} />
-          <Input label="Aperto fino a" type="time" value={testo('hoursTo')} onChange={(e) => set('hoursTo', e.target.value)} />
+          <Input label={tr("Aperto da")} type="time" value={testo('hoursFrom')} onChange={(e) => set('hoursFrom', e.target.value)} />
+          <Input label={tr("Aperto fino a")} type="time" value={testo('hoursTo')} onChange={(e) => set('hoursTo', e.target.value)} />
         </div>
       </Modal>
       <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
@@ -527,21 +529,23 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
 /* ------------------------------------------------------------- pezzi -- */
 
 function Sezione({ titolo, children }: { titolo: string; children: React.ReactNode }) {
+  const tr = useT();
   return (
     <section>
-      <h2 className="mb-3 text-body-lg font-bold text-ink">{titolo}</h2>
+      <h2 className="mb-3 text-body-lg font-bold text-ink">{tr(titolo)}</h2>
       {children}
     </section>
   );
 }
 
 function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id: string; label: string }[]; onChange: (v: string) => void }) {
+  const tr = useT();
   return (
     <div role="radiogroup" className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
       {opzioni.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={valore === o.id} onClick={() => onChange(o.id)}
           className={cn('min-h-9 rounded-pill px-4 text-body font-semibold transition-colors', valore === o.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}>
-          {o.label}
+          {tr(o.label)}
         </button>
       ))}
     </div>
@@ -551,8 +555,9 @@ function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id
 function IconaAzione({ etichetta, onClick, disabled, pericolo, children }: {
   etichetta: string; onClick: () => void; disabled?: boolean; pericolo?: boolean; children: React.ReactNode;
 }) {
+  const tr = useT();
   return (
-    <button type="button" aria-label={etichetta} title={etichetta} onClick={onClick} disabled={disabled}
+    <button type="button" aria-label={tr(etichetta)} title={tr(etichetta)} onClick={onClick} disabled={disabled}
       className={cn('flex size-9 items-center justify-center rounded-pill text-ink-muted transition-colors hover:bg-canvas-soft disabled:pointer-events-none disabled:opacity-30', pericolo ? 'hover:text-red-500' : 'hover:text-ink')}>
       {children}
     </button>
@@ -563,10 +568,11 @@ const SFONDI = ['#0C1B29', '#0E0F0C', '#163300', '#9FE870', '#E8EBE6', '#FFFFFF'
 
 /** Colori pronti più il selettore libero: la scelta comune è un clic. */
 function Campioni({ valore, onChange }: { valore: string; onChange: (v: string) => void }) {
+  const tr = useT();
   return (
     <div className="flex flex-wrap items-center gap-2">
       {SFONDI.map((c) => (
-        <button key={c} type="button" onClick={() => onChange(c)} aria-label={`Colore ${c}`} aria-pressed={valore.toUpperCase() === c}
+        <button key={c} type="button" onClick={() => onChange(c)} aria-label={tr("Colore {v}", { v: c })} aria-pressed={valore.toUpperCase() === c}
           className={cn('size-9 rounded-pill border transition-transform hover:scale-105', valore.toUpperCase() === c ? 'border-ink ring-2 ring-yellow-500 ring-offset-2' : 'border-ink/20')}
           style={{ background: c }} />
       ))}
@@ -576,15 +582,16 @@ function Campioni({ valore, onChange }: { valore: string; onChange: (v: string) 
 }
 
 function Colore({ valore, onChange, etichetta, compatto }: { valore: string; onChange: (v: string) => void; etichetta?: string; compatto?: boolean }) {
+  const tr = useT();
   return (
     <div className={cn('flex items-center gap-2.5 rounded-input border border-ink bg-surface px-2.5', compatto ? 'h-9' : 'h-11')}>
       <label className="size-6 shrink-0 cursor-pointer rounded-pill border border-ink/20" style={{ background: valore }}>
-        <span className="sr-only">{etichetta ? `Colore ${etichetta}` : 'Scegli un colore'}</span>
+        <span className="sr-only">{etichetta ? tr("Colore {v}", { v: tr(etichetta) }) : tr("Scegli un colore")}</span>
         <input type="color" value={valore} onChange={(e) => onChange(e.target.value.toUpperCase())} className="sr-only" />
       </label>
-      {etichetta && <span className="text-body text-ink-muted">{etichetta}</span>}
+      {etichetta && <span className="text-body text-ink-muted">{tr(etichetta)}</span>}
       <input type="text" value={valore} onChange={(e) => onChange(e.target.value)} spellCheck={false} maxLength={7}
-        aria-label={etichetta ? `${etichetta}, esadecimale` : 'Colore in esadecimale'}
+        aria-label={etichetta ? tr("{v}, esadecimale", { v: tr(etichetta) }) : tr("Colore in esadecimale")}
         className={cn('min-w-0 border-0 bg-transparent font-mono text-label font-semibold text-ink uppercase outline-none', compatto ? 'w-[70px]' : 'w-full')} />
     </div>
   );
@@ -613,11 +620,12 @@ function BadgeRete({ id, size = 20 }: { id: string; size?: number }) {
 }
 
 function Pillola({ icona, children, onClick, attivo }: { icona: React.ReactNode; children: React.ReactNode; onClick: () => void; attivo: boolean }) {
+  const tr = useT();
   return (
     <button type="button" onClick={onClick} aria-pressed={attivo}
       className={cn('flex min-h-10 items-center gap-2 rounded-pill border px-4 text-body font-semibold transition-colors',
         attivo ? 'border-ink bg-ink text-white' : 'border-ink/20 bg-surface text-ink hover:border-ink')}>
-      {icona}{children}
+      {tr(icona)}{children}
     </button>
   );
 }
@@ -644,13 +652,14 @@ function MiniTema({ id }: { id: AspettoPagina['theme'] }) {
 }
 
 function Navigazione({ indietro, avanti, etichetta = 'Avanti' }: { indietro: () => void; avanti?: () => void; etichetta?: string }) {
+  const tr = useT();
   return (
     <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-5">
       <Button variant="outline" size="md" rounded="input" uppercase={false} onClick={indietro}
-        iconLeft={<ArrowLeft size={15} strokeWidth={2.5} />}>Indietro</Button>
+        iconLeft={<ArrowLeft size={15} strokeWidth={2.5} />}>{tr("Indietro")}</Button>
       {avanti && (
         <Button variant="primary" size="md" onClick={avanti} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>
-          {etichetta}
+          {tr(etichetta)}
         </Button>
       )}
     </div>

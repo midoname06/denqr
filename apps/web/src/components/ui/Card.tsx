@@ -2,6 +2,7 @@
 
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Card — superficie bianca con bordo #EDEEF0 e raggio 12px.
@@ -63,17 +64,18 @@ export function CardHeader({
   action?: ReactNode;
   className?: string;
 }) {
+  const tr = useT();
   return (
     <div className={cn('mb-5 flex items-start justify-between gap-4', className)}>
       <div>
         <h3 className="text-body leading-tight font-bold tracking-[0.03em] text-ink uppercase">
-          {title}
+          {tr(title)}
         </h3>
         {subtitle && (
-          <p className="mt-1 text-body text-ink-muted">{subtitle}</p>
+          <p className="mt-1 text-body text-ink-muted">{tr(subtitle)}</p>
         )}
       </div>
-      {action}
+      {tr(action)}
     </div>
   );
 }

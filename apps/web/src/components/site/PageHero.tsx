@@ -10,6 +10,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface PageHeroCard {
   icon: LucideIcon;
@@ -62,6 +63,7 @@ export function PageHero({
   /** QR vero mostrato in una card di vetro accanto alla foto. */
   qr?: { payload: string; label: string };
 }) {
+  const tr = useT();
   /* Il QR è un componente a misura fissa: si scala in base al palco. */
   const palco = useRef<HTMLDivElement>(null);
   const [scala, setScala] = useState(0.8);
@@ -91,17 +93,17 @@ export function PageHero({
       <div className="container-site relative grid w-full grid-cols-1 items-center gap-10 pt-8 pb-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-8 lg:py-10">
         <Reveal>
           {breadcrumb && (
-            <nav aria-label="Percorso" className="mb-5">
+            <nav aria-label={tr("Percorso")} className="mb-5">
               <ol className="flex flex-wrap items-center gap-1.5 text-label text-ink-muted">
                 {breadcrumb.map((crumb, i) => (
                   <li key={crumb.label} className="flex items-center gap-1.5">
                     {i > 0 && <ChevronRight size={13} aria-hidden />}
                     {crumb.to ? (
                       <Link href={crumb.to} className="transition-colors hover:text-ink">
-                        {crumb.label}
+                        {tr(crumb.label)}
                       </Link>
                     ) : (
-                      <span className="text-ink">{crumb.label}</span>
+                      <span className="text-ink">{tr(crumb.label)}</span>
                     )}
                   </li>
                 ))}
@@ -112,24 +114,24 @@ export function PageHero({
           {/* Niente badge sopra il titolo (stile Wise): ripeteva il breadcrumb.
               La prop `badge` resta per compatibilità ma non si disegna. */}
           <h1 className="text-display-page text-ink">
-            {title}
+            {tr(title)}
             {titleAccent && (
-              <span className={cn('block text-yellow-600', accentoLungo && 'mt-1 text-[0.6em] leading-[1.02]')}>{titleAccent}</span>
+              <span className={cn('block text-yellow-600', accentoLungo && 'mt-1 text-[0.6em] leading-[1.02]')}>{tr(titleAccent)}</span>
             )}
           </h1>
           <svg viewBox="0 0 300 14" aria-hidden className="mt-1 h-3 w-48 text-yellow-500/70">
             <path d="M4 9C60 2 150 12 296 4" stroke="currentColor" strokeWidth="9" strokeLinecap="round" fill="none" />
           </svg>
 
-          <p className="mt-4 max-w-xl text-[17px] leading-[1.55] text-ink-muted lg:text-[18px]">{lead}</p>
+          <p className="mt-4 max-w-xl text-[17px] leading-[1.55] text-ink-muted lg:text-[18px]">{tr(lead)}</p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink to={ctaPrimary.to} variant="primary" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-              {ctaPrimary.label}
+              {tr(ctaPrimary.label)}
             </ButtonLink>
             {ctaSecondary && (
               <ButtonLink to={ctaSecondary.to} variant="outline" size="lg">
-                {ctaSecondary.label}
+                {tr(ctaSecondary.label)}
               </ButtonLink>
             )}
           </div>
@@ -141,7 +143,7 @@ export function PageHero({
                   <span className="flex size-[18px] items-center justify-center rounded-pill bg-green-100 text-green-600" aria-hidden>
                     <Check size={11} strokeWidth={3} />
                   </span>
-                  {t}
+                  {tr(t)}
                 </li>
               ))}
             </ul>
@@ -163,7 +165,7 @@ export function PageHero({
                 src={photoSrc}
                 width={photoW}
                 height={photoH}
-                alt={photoAlt}
+                alt={tr(photoAlt)}
                 fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 block size-full object-cover object-top"
@@ -176,7 +178,7 @@ export function PageHero({
                 aria-hidden
                 className="pointer-events-none absolute hidden -rotate-[6deg] rounded-[3cqw] bg-white/75 shadow-raised ring-1 ring-white/90 backdrop-blur-xl lg:top-[18cqw] lg:left-[2cqw] lg:block lg:w-[27cqw] lg:p-[2.1cqw]"
               >
-                <p className="mb-[1.3cqw] text-center text-[clamp(9px,1.45cqw,13px)] leading-tight font-semibold text-ink-muted">{qr.label}</p>
+                <p className="mb-[1.3cqw] text-center text-[clamp(9px,1.45cqw,13px)] leading-tight font-semibold text-ink-muted">{tr(qr.label)}</p>
                 <div className="overflow-hidden rounded-[1.8cqw] bg-white" style={{ height: `${QR_CQW}cqw` }}>
                   <div className="origin-top-left" style={{ width: QR_BASE, height: QR_BASE, transform: `scale(${scala})` }}>
                     <QrPreview
@@ -207,7 +209,7 @@ export function PageHero({
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-green-100 text-green-600 lg:size-[4.2cqw]" aria-hidden>
                   <card.icon className="size-4 lg:size-[55%]" strokeWidth={2.2} />
                 </span>
-                <span className="text-label leading-tight font-semibold text-ink lg:text-[clamp(10px,1.8cqw,15px)]">{card.label}</span>
+                <span className="text-label leading-tight font-semibold text-ink lg:text-[clamp(10px,1.8cqw,15px)]">{tr(card.label)}</span>
               </span>
             ))}
           </div>

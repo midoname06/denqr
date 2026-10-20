@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Check, ChevronRight, Pause, Play, Sparkles, Wifi } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Hero della pagina "Genera QR Code": una foto animata (Higgsfield, da foto a
@@ -64,6 +65,7 @@ function vaiAiTipi(e: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 export function GeneraFotoAnimata() {
+  const tr = useT();
   const video = useRef<HTMLVideoElement>(null);
   const [inPausa, setInPausa] = useState(false);
   const [menoMovimento, setMenoMovimento] = useState(false);
@@ -90,26 +92,26 @@ export function GeneraFotoAnimata() {
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
         <div>
           <p className="inline-flex items-center gap-2 rounded-pill bg-yellow-100 px-3.5 py-1.5 text-label font-semibold text-ink-deep">
-            <span className="size-1.5 rounded-pill bg-ink-deep" aria-hidden /> Genera QR Code
+            <span className="size-1.5 rounded-pill bg-ink-deep" aria-hidden />{' '}{tr("Genera QR Code")}
           </p>
           <h1 id="genera-titolo" className="mt-4 font-display-wise text-[44px] leading-[0.92] text-ink uppercase sm:text-[60px] lg:text-[68px]">
-            Crea il tuo QR Code <span className="text-ink-deep">in tre passi</span>
+            {tr("Crea il tuo QR Code")}{' '}<span className="text-ink-deep">{tr("in tre passi")}</span>
           </h1>
-          <p className="mt-4 max-w-xl text-body-lg text-ink-muted">Dura meno di un minuto. Dinamico, tracciabile e sempre aggiornabile.</p>
+          <p className="mt-4 max-w-xl text-body-lg text-ink-muted">{tr("Dura meno di un minuto. Dinamico, tracciabile e sempre aggiornabile.")}</p>
 
-          <ul className="mt-6 flex flex-wrap gap-2.5" aria-label="Vantaggi">
+          <ul className="mt-6 flex flex-wrap gap-2.5" aria-label={tr("Vantaggi")}>
             {['Dinamico: lo cambi quando vuoi', 'Tracciabile: vedi le scansioni', 'Colori e logo tuoi'].map((t) => (
               <li key={t} className="inline-flex items-center gap-2 rounded-pill bg-surface px-4 py-2 text-body font-semibold text-ink ring-1 ring-line">
-                <Check size={15} strokeWidth={3} className="text-ink-deep" aria-hidden /> {t}
+                <Check size={15} strokeWidth={3} className="text-ink-deep" aria-hidden /> {tr(t)}
               </li>
             ))}
           </ul>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <ButtonLink to="#tipi" variant="primary" size="lg" iconRight={<ArrowRight size={18} strokeWidth={2.6} />}>
-              Inizia ora
+              {tr("Inizia ora")}
             </ButtonLink>
-            <p className="text-body text-ink-muted">Scegli il tipo qui sotto.</p>
+            <p className="text-body text-ink-muted">{tr("Scegli il tipo qui sotto.")}</p>
           </div>
         </div>
 
@@ -124,7 +126,7 @@ export function GeneraFotoAnimata() {
               loop
               playsInline
               preload="auto"
-              aria-label="Una ragazza inquadra un QR Code con lo smartphone"
+              aria-label={tr("Una ragazza inquadra un QR Code con lo smartphone")}
             >
               <source src="/genera/persona-qr.mp4" type="video/mp4" />
             </video>
@@ -133,11 +135,11 @@ export function GeneraFotoAnimata() {
             {/* Etichette sopra la foto (testo vero, tradotto col resto del sito: mai dentro l'immagine). */}
             <div className="absolute top-[7%] left-[4%] flex items-center gap-2.5 rounded-pill bg-white px-4 py-2.5 text-body font-semibold text-ink shadow-[0_14px_36px_-16px_rgba(14,15,12,0.5)]">
               <span className="flex size-8 items-center justify-center rounded-pill bg-yellow-500 text-ink"><Wifi size={16} strokeWidth={2.4} aria-hidden /></span>
-              Inquadra e sei connesso
+              {tr("Inquadra e sei connesso")}
             </div>
             <div className="absolute right-[4%] bottom-[8%] flex items-center gap-2.5 rounded-pill bg-white px-4 py-2.5 text-body font-semibold text-ink shadow-[0_14px_36px_-16px_rgba(14,15,12,0.5)]">
               <span className="flex size-8 items-center justify-center rounded-pill bg-ink text-yellow-500"><Sparkles size={16} strokeWidth={2.4} aria-hidden /></span>
-              Modificabile anche dopo la stampa
+              {tr("Modificabile anche dopo la stampa")}
             </div>
           </div>
 
@@ -146,16 +148,16 @@ export function GeneraFotoAnimata() {
               type="button"
               onClick={alterna}
               className={cn('inline-flex min-h-10 items-center gap-2 rounded-pill px-3.5 text-body font-semibold text-ink-muted transition-colors hover:bg-surface hover:text-ink')}
-              aria-label={inPausa ? 'Riprendi il video' : 'Metti in pausa il video'}
+              aria-label={inPausa ? tr("Riprendi il video") : tr("Metti in pausa il video")}
             >
               {inPausa ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
-              {inPausa ? 'Riprendi' : 'Pausa'}
+              {inPausa ? tr("Riprendi") : tr("Pausa")}
             </button>
           </div>
         </div>
       </div>
       {/* ---------------------------------------------- i tre passi -- */}
-      <ol aria-label="I tre passi" className="relative mt-12 grid grid-cols-1 gap-4 lg:mt-16 lg:grid-cols-3 lg:gap-5">
+      <ol aria-label={tr("I tre passi")} className="relative mt-12 grid grid-cols-1 gap-4 lg:mt-16 lg:grid-cols-3 lg:gap-5">
         {PASSI.map((p, i) => (
           <li key={p.titolo} className="relative">
             {/* Un clic su una card porta giù, all'elenco dei tipi da scegliere. */}
@@ -176,8 +178,8 @@ export function GeneraFotoAnimata() {
               <span className="flex size-12 items-center justify-center rounded-pill text-[20px] font-extrabold" style={{ backgroundColor: p.chip, color: p.chipTesto }}>
                 {p.n}
               </span>
-              <h2 className="mt-5 max-w-[14ch] font-display-wise text-[34px] leading-[0.95] uppercase sm:text-[38px]">{p.titolo}</h2>
-              <p className="mt-3 max-w-[30ch] text-body-lg leading-snug" style={{ color: p.secondario }}>{p.testo}</p>
+              <h2 className="mt-5 max-w-[14ch] font-display-wise text-[34px] leading-[0.95] uppercase sm:text-[38px]">{tr(p.titolo)}</h2>
+              <p className="mt-3 max-w-[30ch] text-body-lg leading-snug" style={{ color: p.secondario }}>{tr(p.testo)}</p>
               <div className="mt-auto flex justify-end pt-3">
                 {/* eslint-disable-next-line @next/next/no-img-element -- icona 3D decorativa, dimensioni note */}
                 <img

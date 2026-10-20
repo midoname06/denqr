@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/Field';
 import { Alert } from '@/components/ui/Alert';
 import { friendlyError } from '@/lib/api';
 import { cercaFotoStock, segnalaFotoStock, type FotoStock } from '@/services/menuService';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Foto stock per i piatti e le sezioni del menu (Unsplash, via API nostra).
@@ -25,6 +26,7 @@ export function StockFotoModal({
   onClose: () => void;
   onScegli: (url: string) => void;
 }) {
+  const tr = useT();
   const [q, setQ] = useState(ricercaIniziale);
   const [foto, setFoto] = useState<FotoStock[]>([]);
   const [busy, setBusy] = useState(false);
@@ -54,7 +56,7 @@ export function StockFotoModal({
   }, [open, ricercaIniziale]);
 
   return (
-    <Modal open={open} onClose={onClose} size="lg" title="Foto stock" description="Foto gratuite da Unsplash. Cerca il piatto in italiano o in inglese.">
+    <Modal open={open} onClose={onClose} size="lg" title={tr("Foto stock")} description={tr("Foto gratuite da Unsplash. Cerca il piatto in italiano o in inglese.")}>
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -62,12 +64,12 @@ export function StockFotoModal({
           void cerca(q);
         }}
       >
-        <Input containerClassName="flex-1" label="Cerca" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Es. pizza margherita" autoFocus />
+        <Input containerClassName="flex-1" label={tr("Cerca")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Es. pizza margherita")} autoFocus />
         <Button type="submit" variant="primary" size="md" className="self-end" loading={busy} iconLeft={<Search size={14} />}>
-          Cerca
+          {tr("Cerca")}
         </Button>
       </form>
-      {errore && <Alert tone="error" className="mt-3">{errore}</Alert>}
+      {errore && <Alert tone="error" className="mt-3">{tr(errore)}</Alert>}
       <div className="mt-4 grid max-h-[50vh] grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
         {foto.map((f) => (
           <button
@@ -89,15 +91,15 @@ export function StockFotoModal({
           </button>
         ))}
         {!busy && foto.length === 0 && !errore && (
-          <p className="col-span-full py-6 text-center text-label text-ink-muted">Nessuna foto ancora: cerca un piatto.</p>
+          <p className="col-span-full py-6 text-center text-label text-ink-muted">{tr("Nessuna foto ancora: cerca un piatto.")}</p>
         )}
       </div>
       <p className="mt-3 text-label text-ink-subtle">
-        Foto di{' '}
+        {tr("Foto di")}{' '}
         <a href="https://unsplash.com/?utm_source=denqr&utm_medium=referral" target="_blank" rel="noopener noreferrer" className="underline">
-          Unsplash
+          {tr("Unsplash")}
         </a>
-        , licenza gratuita anche per uso commerciale.
+        {tr(", licenza gratuita anche per uso commerciale.")}
       </p>
     </Modal>
   );

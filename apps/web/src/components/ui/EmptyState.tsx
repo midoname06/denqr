@@ -3,6 +3,7 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** EmptyState — stato vuoto per liste, tabelle e cartelle della dashboard. */
 export function EmptyState({
@@ -18,6 +19,7 @@ export function EmptyState({
   action?: ReactNode;
   className?: string;
 }) {
+  const tr = useT();
   return (
     <div
       className={cn(
@@ -31,13 +33,13 @@ export function EmptyState({
       >
         <Icon size={24} className="text-ink-subtle" strokeWidth={1.7} />
       </span>
-      <h3 className="text-body-lg font-bold text-ink">{title}</h3>
+      <h3 className="text-body-lg font-bold text-ink">{tr(title)}</h3>
       {description && (
         <p className="mt-1.5 max-w-sm text-body leading-relaxed text-ink-muted">
-          {description}
+          {tr(description)}
         </p>
       )}
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-5">{tr(action)}</div>}
     </div>
   );
 }

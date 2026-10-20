@@ -24,6 +24,7 @@ import type { CardTemplate } from './VCardTemplates';
 import { VCardPreview } from './VCardPreview';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Una voce dell'array `social` dello schema vCard. */
 interface Social {
@@ -113,6 +114,7 @@ function BadgeRete({ id, spento }: { id: string; spento: boolean }) {
  * del modello viene prima dei dati, non dopo.
  */
 export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
+  const tr = useT();
   const builder = useQrBuilder(type);
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const dato = (nome: string) => {
@@ -236,9 +238,9 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
           <div className="p-5 md:p-6">
             {passo === 0 && (
               <>
-                <h2 className="text-[17px] font-bold text-ink">Scegli un modello</h2>
+                <h2 className="text-[17px] font-bold text-ink">{tr("Scegli un modello")}</h2>
                 <p className="mt-1.5 text-body text-ink-muted">
-                  È l’aspetto della pagina-biglietto che si apre scansionando il codice.
+                  {tr("È l’aspetto della pagina-biglietto che si apre scansionando il codice.")}
                 </p>
         <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {CARD_TEMPLATES.map((t, i) => {
@@ -264,7 +266,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                         il riquadro: senza, testi e righe restano a grandezza
                         piena e nella miniatura vengono tagliati a metà. */}
                     <VCardPreview
-                      data={{ ...ESEMPIO, cardTemplate: t.id, cardColor: colore, cardGradient: gradiente }}
+                      data={{ ...Object.fromEntries(Object.entries(ESEMPIO).map(([k, v]) => [k, tr(v)])), cardTemplate: t.id, cardColor: colore, cardGradient: gradiente }}
                       photo={RITRATTI[i]}
                       scala={0.92}
                       className="[&>div]:rounded-none [&>div]:border-0 [&>div]:shadow-none"
@@ -285,7 +287,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                     >
                       {scelto && <Check size={10} strokeWidth={3.5} />}
                     </span>
-                    {t.label}
+                    {tr(t.label)}
                   </span>
                 </button>
               </li>
@@ -300,7 +302,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                     onClick={() => setPasso(1)}
                     iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
                   >
-                    Inserisci i dati
+                    {tr("Inserisci i dati")}
                   </Button>
                 </div>
               </>
@@ -309,7 +311,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
             {passo === 1 && (
               <>
                 <h2 className="text-[17px] font-bold text-ink">
-                  Completa l’inserimento dei dati del vCard
+                  {tr("Completa l’inserimento dei dati del vCard")}
                 </h2>
             {/* Impaginazione compatta, come i generatori più usati: sezioni
                 affiancate a due a due e campi senza etichetta sopra (il nome
@@ -318,25 +320,25 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 l'anteprima a destra resta sempre in vista. */}
             <div className="mt-6 space-y-6">
               <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2">
-                <Sezione titolo="Il tuo nome">
+                <Sezione titolo={tr("Il tuo nome")}>
                   <Campo nome="Nome *" required {...campo('firstName')} />
                   <Campo nome="Cognome *" required {...campo('lastName')} />
                   <Campo nome="Sito web (https://)" type="url" largo controllo="url" errore={builder.status === 'error' ? builder.erroriFormato.website : undefined} {...campo('website')} />
                 </Sezione>
 
-                <Sezione titolo="Organizzazione">
+                <Sezione titolo={tr("Organizzazione")}>
                   <Campo nome="Nome dell’azienda" largo {...campo('company')} />
                   <Campo nome="Posizione" largo {...campo('role')} />
                 </Sezione>
 
-                <Sezione titolo="Contatti">
-                  <CampoTel etichetta="Cellulare" placeholder="333 123 4567" largo valore={dato('mobile')} onChange={(v) => builder.setField('mobile', v)} />
-                  <CampoTel etichetta="Telefono lavoro" placeholder="02 1234 5678" largo valore={dato('phone')} onChange={(v) => builder.setField('phone', v)} />
-                  <CampoTel etichetta="Fax" placeholder="02 1234 5679" largo valore={dato('fax')} onChange={(v) => builder.setField('fax', v)} />
+                <Sezione titolo={tr("Contatti")}>
+                  <CampoTel etichetta={tr("Cellulare")} placeholder="333 123 4567" largo valore={dato('mobile')} onChange={(v) => builder.setField('mobile', v)} />
+                  <CampoTel etichetta={tr("Telefono lavoro")} placeholder="02 1234 5678" largo valore={dato('phone')} onChange={(v) => builder.setField('phone', v)} />
+                  <CampoTel etichetta={tr("Fax")} placeholder="02 1234 5679" largo valore={dato('fax')} onChange={(v) => builder.setField('fax', v)} />
                   <Campo nome="Email (nome@esempio.it)" type="email" largo controllo="email" errore={builder.status === 'error' ? builder.erroriFormato.email : undefined} {...campo('email')} />
                 </Sezione>
 
-                <Sezione titolo="Indirizzo">
+                <Sezione titolo={tr("Indirizzo")}>
                   <Campo nome="Paese" {...campo('country')} />
                   <Campo nome="Provincia" {...campo('state')} />
                   <Campo nome="Via e numero civico" largo {...campo('address')} />
@@ -346,12 +348,12 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
               </div>
 
               <div>
-                <IntestazioneSezione titolo="Descrizione personale" />
+                <IntestazioneSezione titolo={tr("Descrizione personale")} />
                 <Textarea
                   rows={3}
                   maxLength={600}
-                  aria-label="Descrizione personale"
-                  placeholder="Due righe su di te o sul tuo ruolo."
+                  aria-label={tr("Descrizione personale")}
+                  placeholder={tr("Due righe su di te o sul tuo ruolo.")}
                   counter={`${dato('note').length}/600`}
                   {...campo('note')}
                 />
@@ -360,7 +362,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 {/* Foto: il riquadro c'è, il caricamento no. Vedi la nota. */}
                 <div>
-                  <IntestazioneSezione titolo="Foto principale" />
+                  <IntestazioneSezione titolo={tr("Foto principale")} />
                   {dato('photo') ? (
                     <div className="flex items-center gap-3 rounded-[10px] border border-ink bg-white p-3">
                       {/* eslint-disable-next-line @next/next/no-img-element -- immagine caricata dall'utente */}
@@ -371,14 +373,14 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                         className="size-14 shrink-0 rounded-pill object-cover"
                       />
                       <div className="min-w-0">
-                        <p className="text-label font-semibold text-ink">Foto caricata</p>
+                        <p className="text-label font-semibold text-ink">{tr("Foto caricata")}</p>
                         <button
                           type="button"
                           onClick={() => builder.setField('photo', '')}
                           className="mt-0.5 flex items-center gap-1.5 text-label font-semibold text-ink-muted transition-colors hover:text-ink"
                         >
                           <Trash2 size={13} aria-hidden />
-                          Rimuovi
+                          {tr("Rimuovi")}
                         </button>
                       </div>
                     </div>
@@ -401,10 +403,10 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                       </span>
                       <span className="text-label leading-snug text-ink-muted">
                         {caricando
-                          ? 'Caricamento…'
+                          ? tr("Caricamento…")
                           : puoCaricare
-                            ? 'Scegli un’immagine — PNG, JPG o WebP.'
-                            : 'Carica la tua foto — incluso dal piano Starter.'}
+                            ? tr("Scegli un’immagine — PNG, JPG o WebP.")
+                            : tr("Carica la tua foto — incluso dal piano Starter.")}
                       </span>
                       <input
                         type="file"
@@ -421,20 +423,20 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                     </label>
                   )}
                   {erroreFoto && (
-                    <p className="mt-2 text-label text-red-500">{erroreFoto}</p>
+                    <p className="mt-2 text-label text-red-500">{tr(erroreFoto)}</p>
                   )}
                 </div>
 
                 <div>
-                  <IntestazioneSezione titolo="Sfondo della card" />
+                  <IntestazioneSezione titolo={tr("Sfondo della card")} />
                   <div className="flex flex-wrap items-center gap-5">
                     <RigaRadio
-                      label="Colore pieno"
+                      label={tr("Colore pieno")}
                       checked={!gradiente}
                       onSelect={() => builder.setField('cardGradient', '')}
                     />
                     <RigaRadio
-                      label="Gradiente"
+                      label={tr("Gradiente")}
                       checked={Boolean(gradiente)}
                       onSelect={() => builder.setField('cardGradient', gradiente || DEFAULT_CARD_GRADIENT)}
                     />
@@ -456,7 +458,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
 
               <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-[minmax(0,1fr)_220px]">
                 <div>
-                  <IntestazioneSezione titolo="Collegamenti ai social" />
+                  <IntestazioneSezione titolo={tr("Collegamenti ai social")} />
                   <ul className="flex flex-wrap gap-2.5">
                     {RETI.map((r) => {
                       const attiva = reti.includes(r.id);
@@ -466,7 +468,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                             type="button"
                             onClick={() => commutaRete(r.id)}
                             aria-pressed={attiva}
-                            title={r.label}
+                            title={tr(r.label)}
                             className="group block rounded-[7px] outline-offset-2"
                           >
                             <BadgeRete id={r.id} spento={!attiva} />
@@ -480,9 +482,9 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                       {RETI.filter((r) => reti.includes(r.id)).map((r) => (
                         <Input
                           key={r.id}
-                          label={r.label}
+                          label={tr(r.label)}
                           type="url"
-                          placeholder={r.placeholder}
+                          placeholder={tr(r.placeholder)}
                           value={urlDi(r.id)}
                           onChange={(e) => scriviUrl(r.id, e.target.value)}
                         />
@@ -491,7 +493,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   )}
                 </div>
               <div>
-                  <IntestazioneSezione titolo="Famiglia di caratteri" />
+                  <IntestazioneSezione titolo={tr("Famiglia di caratteri")} />
                   <Select
                     options={[
                       { value: 'Inter', label: 'Inter' },
@@ -519,18 +521,17 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                 onClick={() => void generaEAvanza()}
                 iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
               >
-                Genera un QR Code dinamico
+                {tr("Genera un QR Code dinamico")}
               </Button>
               {builder.status === 'success' ? (
                 <span className="flex items-center gap-1.5 text-label font-semibold text-green-500">
                   <Check size={15} strokeWidth={3} />
-                  QR Code generato
+                  {tr("QR Code generato")}
                 </span>
               ) : (
                 <p className="flex items-start gap-1.5 text-label leading-snug text-ink-muted">
                   <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
-                  Per la vCard usiamo solo QR dinamici: i dati sono troppi per
-                  starci dentro al codice, e così restano modificabili.
+                  {tr("Per la vCard usiamo solo QR dinamici: i dati sono troppi per starci dentro al codice, e così restano modificabili.")}
                 </p>
               )}
             </div>
@@ -541,7 +542,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
 
             {passo === 2 && (
               <>
-                <h2 className="text-[17px] font-bold text-ink">Personalizza il tuo QR Code</h2>
+                <h2 className="text-[17px] font-bold text-ink">{tr("Personalizza il tuo QR Code")}</h2>
                 <div className="mt-6">
                   <QrCustomizer
                     design={builder.design}
@@ -560,20 +561,20 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
 
             {passo === 3 && (
               <>
-                <h2 className="text-[17px] font-bold text-ink">Scarica il tuo QR Code</h2>
+                <h2 className="text-[17px] font-bold text-ink">{tr("Scarica il tuo QR Code")}</h2>
                 <p className="mt-1.5 text-body text-ink-muted">
-                  Scegli il formato: l’anteprima qui accanto è già il file che ottieni.
+                  {tr("Scegli il formato: l’anteprima qui accanto è già il file che ottieni.")}
                 </p>
 
                 {builder.result?.shortUrl && (
                   <p className="mt-5 rounded-input bg-canvas px-3.5 py-2.5 text-label text-ink-muted">
-                    Link breve:{' '}
+                    {tr("Link breve:")}{' '}
                     <span className="font-semibold text-ink">{builder.result.shortUrl}</span>
                   </p>
                 )}
 
                 <fieldset className="mt-5 flex flex-wrap items-center gap-4">
-                  <legend className="sr-only">Formato del file</legend>
+                  <legend className="sr-only">{tr("Formato del file")}</legend>
                   {FORMATI.map((f) => (
                     <label
                       key={f}
@@ -587,7 +588,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                         onChange={() => setFormato(f)}
                         className="size-4 accent-indigo-500"
                       />
-                      {f}
+                      {tr(f)}
                     </label>
                   ))}
                 </fieldset>
@@ -601,11 +602,11 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                   iconLeft={<Download size={15} />}
                   onClick={() => (sessionStatus === 'unauthenticated' ? setScaricaUpsellOpen(true) : void builder.download(formato, 1024, true))}
                 >
-                  Scarica QR Code
+                  {tr("Scarica QR Code")}
                 </Button>
 
                 <p role="status" className="mt-2 min-h-4 text-label text-green-500">
-                  {builder.lastDownload && `File pronto: ${builder.lastDownload}`}
+                  {builder.lastDownload && tr('File pronto: {file}', { file: builder.lastDownload })}
                 </p>
 
                 <NavigazionePassi indietro={() => setPasso(2)} />
@@ -617,12 +618,12 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
           <div className="border-t border-line p-5 lg:border-t-0 md:p-6">
             <div className="mx-auto w-full max-w-[264px] lg:sticky lg:top-24">
               <h2 className="text-center text-body-lg font-bold tracking-[0.02em] text-ink uppercase">
-                Anteprima
+                {tr("Anteprima")}
               </h2>
               <p className="mt-1.5 text-center text-label text-ink-muted">
                 {passo <= 1
-                  ? 'La pagina che si apre scansionando il codice.'
-                  : 'Il codice da stampare o condividere.'}
+                  ? tr("La pagina che si apre scansionando il codice.")
+                  : tr("Il codice da stampare o condividere.")}
               </p>
               {passo <= 1 ? (
                 <VCardPreview
@@ -644,8 +645,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
               {passo > 1 && (
                 <p className="mt-4 flex items-start gap-2 text-label leading-snug text-ink-subtle">
                   <Info size={13} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
-                  L’anteprima usa lo stesso renderer del file scaricato: quello
-                  che vedi è esattamente quello che ottieni.
+                  {tr("L’anteprima usa lo stesso renderer del file scaricato: quello che vedi è esattamente quello che ottieni.")}
                 </p>
               )}
             </div>
@@ -662,13 +662,15 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
 /* -------------------------------------------------------------- pezzi -- */
 
 function IntestazioneSezione({ titolo }: { titolo: string }) {
-  return <p className="mb-3 text-body font-bold text-ink">{titolo}</p>;
+  const tr = useT();
+  return <p className="mb-3 text-body font-bold text-ink">{tr(titolo)}</p>;
 }
 
 function Sezione({ titolo, children }: { titolo: string; children: React.ReactNode }) {
+  const tr = useT();
   return (
     <div>
-      <IntestazioneSezione titolo={titolo} />
+      <IntestazioneSezione titolo={tr(titolo)} />
       <div className="grid grid-cols-2 gap-3">{children}</div>
     </div>
   );
@@ -692,13 +694,14 @@ function Campo({
   /** Errore già deciso dal builder (dopo un "Genera" fallito). */
   errore?: string;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const tr = useT();
   // Il formato si segnala uscendo dal campo, non a ogni tasto.
   const [toccato, setToccato] = useState(false);
   const mostrato = errore ?? (controllo && toccato ? erroreFormato(controllo, rest.value) : undefined);
   return (
     <Input
       aria-label={nome.replace(' *', '')}
-      placeholder={nome}
+      placeholder={tr(nome)}
       containerClassName={largo ? 'col-span-2' : undefined}
       error={mostrato}
       onBlur={() => setToccato(true)}
@@ -709,9 +712,10 @@ function Campo({
 
 /** Numero con bandiera e prefisso (stesso campo di WhatsApp e SMS). */
 function CampoTel({ etichetta, placeholder, valore, onChange, largo }: { etichetta: string; placeholder: string; valore: string; onChange: (v: string) => void; largo?: boolean }) {
+  const tr = useT();
   return (
     <div className={largo ? 'col-span-2' : undefined}>
-      <CampoTelefono label={etichetta} value={valore} onChange={onChange} placeholder={placeholder} />
+      <CampoTelefono label={tr(etichetta)} value={valore} onChange={onChange} placeholder={tr(placeholder)} />
     </div>
   );
 }
@@ -725,6 +729,7 @@ function RigaRadio({
   checked: boolean;
   onSelect: () => void;
 }) {
+  const tr = useT();
   return (
     <label className="flex cursor-pointer items-center gap-2">
       <input
@@ -733,12 +738,13 @@ function RigaRadio({
         checked={checked}
         onChange={onSelect}
       />
-      <span className="text-body text-ink">{label}</span>
+      <span className="text-body text-ink">{tr(label)}</span>
     </label>
   );
 }
 
 function CampoColore({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const tr = useT();
   return (
     <div className="flex h-11 items-center gap-2.5 rounded-[10px] border border-ink bg-white px-2.5 focus-within:ring-[3px] focus-within:ring-yellow-500/60">
       <label
@@ -756,7 +762,7 @@ function CampoColore({ value, onChange }: { value: string; onChange: (v: string)
         type="text"
         value={value}
         spellCheck={false}
-        aria-label="Colore in esadecimale"
+        aria-label={tr("Colore in esadecimale")}
         onChange={(e) => onChange(e.target.value)}
         className="w-full min-w-0 border-0 bg-transparent text-body font-medium text-ink outline-none"
       />
@@ -774,6 +780,7 @@ function NavigazionePassi({
   avanti?: () => void;
   etichettaAvanti?: string;
 }) {
+  const tr = useT();
   return (
     <div className="mt-7 flex w-full flex-wrap items-center gap-3 border-t border-line pt-5">
       <Button
@@ -784,7 +791,7 @@ function NavigazionePassi({
         onClick={indietro}
         iconLeft={<ArrowLeft size={15} strokeWidth={2.5} />}
       >
-        Indietro
+        {tr("Indietro")}
       </Button>
       {avanti && (
         <Button
@@ -793,7 +800,7 @@ function NavigazionePassi({
           onClick={avanti}
           iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
         >
-          {etichettaAvanti}
+          {tr(etichettaAvanti)}
         </Button>
       )}
     </div>

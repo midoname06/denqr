@@ -5,6 +5,7 @@ import { BRAND_LOGOS } from '@/mock/brandLogos';
 import { cn } from '@/utils/cn';
 import { CARD_INK, CARD_MUTED, CardHeader, DEFAULT_CARD_COLOR } from './VCardTemplates';
 import type { CardTemplate } from './VCardTemplates';
+import { useT } from '@/i18n/Traduzioni';
 
 const LOGHI = new Map(BRAND_LOGOS.map((b) => [b.id, b]));
 
@@ -33,6 +34,7 @@ export function VCardPreview({
   scala?: number;
   className?: string;
 }) {
+  const tr = useT();
   const str = (key: string) => {
     const v = data[key];
     return typeof v === 'string' ? v.trim() : '';
@@ -115,7 +117,7 @@ export function VCardPreview({
                 </span>
                 <span className="min-w-0">
                   <span className="block" style={{ fontSize: px(7), color: CARD_MUTED, lineHeight: 1.3 }}>
-                    {label}
+                    {tr(label)}
                   </span>
                   <span
                     className="block truncate font-semibold"
@@ -163,7 +165,7 @@ export function VCardPreview({
 
         {isEmpty && (
           <p className="text-center" style={{ fontSize: px(9), color: CARD_MUTED }}>
-            Compila i campi per vedere qui la tua vCard.
+            {tr("Compila i campi per vedere qui la tua vCard.")}
           </p>
         )}
       </div>

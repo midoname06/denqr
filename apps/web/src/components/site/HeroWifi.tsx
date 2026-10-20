@@ -10,6 +10,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Hero della pagina QR WiFi, alla stessa altezza delle altre pagine dei tipi.
@@ -48,6 +49,7 @@ export function HeroWifi({
   lead: string;
   ctaPrimary: { label: string; to: string };
 }) {
+  const tr = useT();
   /* Il QR è un componente a misura fissa: si scala in base al palco. */
   const palco = useRef<HTMLDivElement>(null);
   const [scala, setScala] = useState(0.8);
@@ -72,15 +74,15 @@ export function HeroWifi({
       <div className="container-site relative grid grid-cols-1 w-full items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:pt-8 lg:pb-11">
         <Reveal>
           {breadcrumb && (
-            <nav aria-label="Percorso" className="mb-5">
+            <nav aria-label={tr("Percorso")} className="mb-5">
               <ol className="flex flex-wrap items-center gap-1.5 text-label text-ink-muted">
                 {breadcrumb.map((crumb, i) => (
                   <li key={crumb.label} className="flex items-center gap-1.5">
                     {i > 0 && <ChevronRight size={13} aria-hidden />}
                     {crumb.to ? (
-                      <Link href={crumb.to} className="transition-colors hover:text-ink">{crumb.label}</Link>
+                      <Link href={crumb.to} className="transition-colors hover:text-ink">{tr(crumb.label)}</Link>
                     ) : (
-                      <span className="text-ink">{crumb.label}</span>
+                      <span className="text-ink">{tr(crumb.label)}</span>
                     )}
                   </li>
                 ))}
@@ -89,18 +91,18 @@ export function HeroWifi({
           )}
 
           <h1 className="text-display-page text-ink">
-            {title}
-            {titleAccent && <span className="block text-yellow-600">{titleAccent}</span>}
+            {tr(title)}
+            {titleAccent && <span className="block text-yellow-600">{tr(titleAccent)}</span>}
           </h1>
           <svg viewBox="0 0 300 14" aria-hidden className="-mt-1 mb-1 h-3 w-56 text-yellow-500/70">
             <path d="M4 9C60 2 150 12 296 4" stroke="currentColor" strokeWidth="9" strokeLinecap="round" fill="none" />
           </svg>
 
-          <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-ink-muted lg:text-[18px]">{lead}</p>
+          <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-ink-muted lg:text-[18px]">{tr(lead)}</p>
 
           <div className="mt-6">
             <ButtonLink to={ctaPrimary.to} variant="primary" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-              {ctaPrimary.label}
+              {tr(ctaPrimary.label)}
             </ButtonLink>
           </div>
 
@@ -110,7 +112,7 @@ export function HeroWifi({
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-green-100 text-green-600" aria-hidden>
                   <Icona size={16} strokeWidth={2.2} />
                 </span>
-                {label}
+                {tr(label)}
               </li>
             ))}
           </ul>
@@ -125,7 +127,7 @@ export function HeroWifi({
                 src="/page-hero/wifi-ospite.webp"
                 width={900}
                 height={1200}
-                alt="Un ragazzo sorridente mostra lo smartphone e il router WiFi"
+                alt={tr("Un ragazzo sorridente mostra lo smartphone e il router WiFi")}
                 fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 block size-full object-cover object-[50%_25%]"
@@ -137,7 +139,7 @@ export function HeroWifi({
               aria-hidden
               className="pointer-events-none absolute hidden -rotate-[6deg] rounded-[3cqw] bg-white/75 shadow-raised ring-1 ring-white/90 backdrop-blur-xl lg:block lg:top-[16cqw] lg:left-[2cqw] lg:w-[28cqw] lg:p-[2.2cqw]"
             >
-              <p className="mb-[1.4cqw] text-center text-[clamp(9px,1.5cqw,13px)] leading-tight font-semibold text-ink-muted">Scansiona per connetterti</p>
+              <p className="mb-[1.4cqw] text-center text-[clamp(9px,1.5cqw,13px)] leading-tight font-semibold text-ink-muted">{tr("Scansiona per connetterti")}</p>
               <div className="overflow-hidden rounded-[1.8cqw] bg-white" style={{ height: `${QR_CQW}cqw` }}>
                 <div className="origin-top-left" style={{ width: QR_BASE, height: QR_BASE, transform: `scale(${scala})` }}>
                   <QrPreview
@@ -163,7 +165,7 @@ export function HeroWifi({
                 <span className="flex size-[4.2cqw] shrink-0 items-center justify-center rounded-pill bg-green-100 text-green-600" aria-hidden>
                   <card.icon className="size-[55%]" strokeWidth={2.2} />
                 </span>
-                <span className="text-[clamp(10px,1.8cqw,15px)] leading-tight font-semibold text-ink">{card.label}</span>
+                <span className="text-[clamp(10px,1.8cqw,15px)] leading-tight font-semibold text-ink">{tr(card.label)}</span>
               </span>
             ))}
           </div>

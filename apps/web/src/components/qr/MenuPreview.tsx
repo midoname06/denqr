@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { renderMenuPage, type MenuPageData } from '@qrv/core';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Anteprima del menu digitale dentro un telefono: è la stessa funzione che
@@ -21,6 +22,7 @@ export function MenuPreview({
   /** Larghezza massima del telefono, cornice compresa. */
   larghezza?: number;
 }) {
+  const tr = useT();
   const srcDoc = useMemo(() => {
     const r = renderMenuPage(dati, { imageUrl: (v) => v, anteprima: true, firmaHref: 'https://denqr.com' });
     return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
@@ -42,7 +44,7 @@ export function MenuPreview({
         <div className="relative overflow-hidden rounded-[28px] bg-white" style={{ height: altezza }}>
           <span aria-hidden className="absolute top-2.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-pill bg-navy-900" />
           <iframe
-            title="Anteprima del menu"
+            title={tr("Anteprima del menu")}
             srcDoc={srcDoc}
             sandbox="allow-scripts"
             className="block h-full w-full border-0"

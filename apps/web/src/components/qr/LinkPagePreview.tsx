@@ -3,6 +3,7 @@
 import { Link2, Linkedin } from 'lucide-react';
 import { RETE_DI } from './linkNetworks';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface VoceLink {
   id: string;
@@ -67,6 +68,7 @@ export function LinkPagePreview({
   links: VoceLink[];
   className?: string;
 }) {
+  const tr = useT();
   const sfondo =
     aspetto.bgType === 'image' && aspetto.bgImage
       ? { backgroundImage: `url(${aspetto.bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }
@@ -105,13 +107,13 @@ export function LinkPagePreview({
               className="mt-3 text-center text-body font-bold"
               style={{ color: aspetto.headingColor || '#FFFFFF' }}
             >
-              {aspetto.heading || 'La tua intestazione'}
+              {aspetto.heading || tr("La tua intestazione")}
             </p>
             <p
               className="mt-1 text-center text-label leading-snug"
               style={{ color: aspetto.descriptionColor || 'rgba(255,255,255,.85)' }}
             >
-              {aspetto.description || 'Una riga per raccontarti.'}
+              {aspetto.description || tr("Una riga per raccontarti.")}
             </p>
 
             {aspetto.hoursEnabled && (aspetto.hoursFrom || aspetto.hoursTo) && (
@@ -122,14 +124,14 @@ export function LinkPagePreview({
 
             {aspetto.videoUrl && (
               <div className="mt-3 flex h-20 items-center justify-center rounded-input bg-black/70 text-caption font-semibold text-white/80">
-                Video incorporato
+                {tr("Video incorporato")}
               </div>
             )}
 
             <ul className={cn('mt-4', griglia ? 'grid grid-cols-2 gap-2' : 'space-y-2')}>
               {links.length === 0 && (
                 <li className="rounded-input bg-white/85 px-3 py-2.5 text-center text-caption text-ink-muted">
-                  Aggiungi un link per vederlo qui.
+                  {tr("Aggiungi un link per vederlo qui.")}
                 </li>
               )}
               {links.map((l) => {
@@ -150,7 +152,7 @@ export function LinkPagePreview({
                     }
                   >
                     <Badge network={l.network} size={griglia ? 20 : 16} />
-                    <span className="truncate text-label font-bold">{l.label || 'Link'}</span>
+                    <span className="truncate text-label font-bold">{l.label || tr("Link")}</span>
                   </li>
                 );
               })}

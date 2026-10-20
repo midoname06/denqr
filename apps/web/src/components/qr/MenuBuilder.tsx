@@ -35,6 +35,7 @@ import { changeQrDestination } from '@/services/qrCodesService';
 import { friendlyError } from '@/lib/api';
 import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 const FORMATI: DownloadFormat[] = ['png', 'svg', 'pdf'];
 
@@ -77,6 +78,7 @@ export function MenuBuilder({
   datiSalvati?: Partial<MenuPageData>;
   onSalvato?: () => void;
 }) {
+  const tr = useT();
   const builder = useQrBuilder(type);
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const isGuest = sessionStatus === 'unauthenticated';
@@ -144,7 +146,7 @@ export function MenuBuilder({
       layout: (testo('layout') || 'tab-foto-sinistra') as MenuLayout,
       showItemPhotos: bool('showItemPhotos', true),
       showSectionPhotos: bool('showSectionPhotos', true),
-      sections: sezioni.length > 0 ? sezioni : [{ id: 'esempio', name: 'Prima sezione', items: [{ id: 'e1', name: 'Il primo piatto', price: '9.5', description: 'Aggiungi sezioni e piatti dal pannello a sinistra' }] }],
+      sections: sezioni.length > 0 ? sezioni : [{ id: 'esempio', name: tr('Prima sezione'), items: [{ id: 'e1', name: tr('Il primo piatto'), price: '9.5', description: tr('Aggiungi sezioni e piatti dal pannello a sinistra') }] }],
       language: testo('language') || 'it',
       translations: (builder.data.translations as Record<string, MenuTranslation> | undefined) ?? {},
       bgType: (testo('bgType') || 'color') as 'color' | 'image',
@@ -358,16 +360,15 @@ export function MenuBuilder({
         <span className="mx-auto flex size-14 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">
           <UtensilsCrossed size={26} />
         </span>
-        <h2 className="mt-4 text-display-card text-ink">Il menu digitale è per gli account DenQr</h2>
+        <h2 className="mt-4 text-display-card text-ink">{tr("Il menu digitale è per gli account DenQr")}</h2>
         <p className="mx-auto mt-2 max-w-[44ch] text-body leading-relaxed text-ink-muted">
-          Sezioni, piatti, prezzi e foto in una pagina che si apre inquadrando il QR, con 6 stili e modifiche illimitate senza ristampare.
-          Accedi o crea un account: il menu è incluso nei piani a pagamento.
+          {tr("Sezioni, piatti, prezzi e foto in una pagina che si apre inquadrando il QR, con 6 stili e modifiche illimitate senza ristampare. Accedi o crea un account: il menu è incluso nei piani a pagamento.")}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <ButtonLink to={conRitorno('/registrati', '/genera/menu')} variant="primary" size="lg">Crea un account</ButtonLink>
-          <ButtonLink to={conRitorno('/login', '/genera/menu')} variant="outline" size="lg">Accedi</ButtonLink>
+          <ButtonLink to={conRitorno('/registrati', '/genera/menu')} variant="primary" size="lg">{tr("Crea un account")}</ButtonLink>
+          <ButtonLink to={conRitorno('/login', '/genera/menu')} variant="outline" size="lg">{tr("Accedi")}</ButtonLink>
         </div>
-        <p className="mt-4 text-label text-ink-subtle"><Lock size={12} className="mr-1 inline" aria-hidden />Disponibile dal piano Starter in su. <a href="/prezzi" className="font-semibold text-indigo-500 hover:underline">Vedi i piani</a></p>
+        <p className="mt-4 text-label text-ink-subtle"><Lock size={12} className="mr-1 inline" aria-hidden />{tr("Disponibile dal piano Starter in su.")}{' '}<a href="/prezzi" className="font-semibold text-indigo-500 hover:underline">{tr("Vedi i piani")}</a></p>
       </Card>
     );
   }
@@ -380,10 +381,10 @@ export function MenuBuilder({
           {passo === 0 && (
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" rounded="input" uppercase={false} className="whitespace-nowrap" iconLeft={<Eye size={14} />} onClick={() => setAnteprimaAperta(true)}>
-                Anteprima
+                {tr("Anteprima")}
               </Button>
               <Button variant="outline" size="sm" rounded="input" uppercase={false} className="whitespace-nowrap" iconLeft={<LayoutTemplate size={14} />} onClick={() => setModelli(true)}>
-                Menu pronti
+                {tr("Menu pronti")}
               </Button>
             </div>
           )}
@@ -392,8 +393,8 @@ export function MenuBuilder({
         {passo === 0 && !pianoConMenu && !modifica && sessionStatus === 'authenticated' && (
           <div className="border-b border-line px-5 py-3 md:px-6">
             <Alert tone="info">
-              Il menu digitale è incluso nei piani a pagamento: puoi prepararlo qui e vederlo in anteprima, per generare il QR{' '}
-              <a href="/prezzi" className="font-semibold underline">passa a un piano</a>.
+              {tr("Il menu digitale è incluso nei piani a pagamento: puoi prepararlo qui e vederlo in anteprima, per generare il QR")}{' '}
+              <a href="/prezzi" className="font-semibold underline">{tr("passa a un piano")}</a>.
             </Alert>
           </div>
         )}
@@ -402,7 +403,7 @@ export function MenuBuilder({
           <div className="grid grid-cols-1 gap-6 p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_350px] lg:gap-10">
             {/* ------------------------------ editor a schede ------------------------------ */}
             <div className="min-w-0 lg:min-h-[720px]">
-              <div role="tablist" aria-label="Sezioni del menu" className="grid w-full grid-cols-3 gap-1 rounded-pill border border-line bg-canvas-soft p-1 sm:inline-flex sm:w-auto">
+              <div role="tablist" aria-label={tr("Sezioni del menu")} className="grid w-full grid-cols-3 gap-1 rounded-pill border border-line bg-canvas-soft p-1 sm:inline-flex sm:w-auto">
                 {([
                   { id: 'menu', label: 'Piatti', n: sezioni.reduce((a, x) => a + x.items.length, 0) },
                   { id: 'aspetto', label: 'Aspetto', n: 0 },
@@ -419,7 +420,7 @@ export function MenuBuilder({
                       scheda === t.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface',
                     )}
                   >
-                    {'corto' in t ? (<><span className="sm:hidden">{t.corto}</span><span className="hidden sm:inline">{t.label}</span></>) : t.label}
+                    {'corto' in t ? (<><span className="sm:hidden">{tr(t.corto)}</span><span className="hidden sm:inline">{tr(t.label)}</span></>) : tr(t.label)}
                     {t.n > 0 && (
                       <span className={cn('min-w-5 rounded-pill px-1.5 text-center text-label font-bold', scheda === t.id ? 'bg-yellow-500 text-ink' : 'bg-surface text-ink')}>{t.n}</span>
                     )}
@@ -429,25 +430,25 @@ export function MenuBuilder({
 
               {scheda === 'menu' && (
                 <div className="mt-6 space-y-8">
-                  <Riquadro titolo="Il tuo locale">
-                    <Campo etichetta="Nome del locale" valore={testo('venue')} onChange={(v) => set('venue', v)} placeholder="Es. Pizzeria Vesuvio" />
-                    <Campo etichetta="Sottotitolo (facoltativo)" valore={testo('description')} onChange={(v) => set('description', v)} placeholder="Es. Forno a legna dal 1985" />
+                  <Riquadro titolo={tr("Il tuo locale")}>
+                    <Campo etichetta={tr("Nome del locale")} valore={testo('venue')} onChange={(v) => set('venue', v)} placeholder={tr("Es. Pizzeria Vesuvio")} />
+                    <Campo etichetta={tr("Sottotitolo (facoltativo)")} valore={testo('description')} onChange={(v) => set('description', v)} placeholder={tr("Es. Forno a legna dal 1985")} />
                     {stile && (
                       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <Input label="Titolo della copertina" value={testo('heroTitle')} onChange={(e) => set('heroTitle', e.target.value)} placeholder={MENU_STYLE_INFO[stile].titoloDefault} maxLength={60} />
-                        <Input label="Riga sotto il titolo" value={testo('heroSubtitle')} onChange={(e) => set('heroSubtitle', e.target.value)} placeholder="Es. Tradizione italiana" maxLength={80} />
+                        <Input label={tr("Titolo della copertina")} value={testo('heroTitle')} onChange={(e) => set('heroTitle', e.target.value)} placeholder={MENU_STYLE_INFO[stile].titoloDefault} maxLength={60} />
+                        <Input label={tr("Riga sotto il titolo")} value={testo('heroSubtitle')} onChange={(e) => set('heroSubtitle', e.target.value)} placeholder={tr("Es. Tradizione italiana")} maxLength={80} />
                       </div>
                     )}
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <Immagine
-                        etichetta="Logo"
+                        etichetta={tr("Logo")}
                         url={testo('logo')}
                         caricando={caricando === 'logo'}
                         onFile={(f) => void carica(f, 'logo', (u) => set('logo', u))}
                         onRimuovi={() => set('logo', '')}
                       />
                       <Immagine
-                        etichetta={stile ? "Foto di copertina" : "Banner in alto"}
+                        etichetta={stile ? tr("Foto di copertina") : tr("Banner in alto")}
                         url={testo('banner')}
                         largo
                         caricando={caricando === 'banner'}
@@ -455,17 +456,17 @@ export function MenuBuilder({
                         onRimuovi={() => set('banner', '')}
                       />
                     </div>
-                    {erroreFoto && <p className="mt-2 text-label text-red-500">{erroreFoto}</p>}
+                    {erroreFoto && <p className="mt-2 text-label text-red-500">{tr(erroreFoto)}</p>}
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <label className="block text-label font-semibold text-ink">
-                        Valuta
+                        {tr("Valuta")}
                         <select value={testo('currency') || 'EUR'} onChange={(e) => set('currency', e.target.value)}
                           className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-label font-normal outline-none focus:border-indigo-500">
-                          {MENU_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+                          {MENU_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{tr(c.label)}</option>)}
                         </select>
                       </label>
                       <div>
-                        <p className="text-label font-semibold text-ink">Prezzi mostrati come</p>
+                        <p className="text-label font-semibold text-ink">{tr("Prezzi mostrati come")}</p>
                         <Segmento
                           valore={testo('currencyStyle') || 'symbol'}
                           opzioni={[{ id: 'symbol', label: '€ 9,50' }, { id: 'code', label: 'EUR 9,50' }]}
@@ -474,23 +475,23 @@ export function MenuBuilder({
                       </div>
                     </div>
                   </Riquadro>
-                  <Riquadro titolo="Sezioni e piatti">
+                  <Riquadro titolo={tr("Sezioni e piatti")}>
                     {strumenti?.ai && (
                       <div className="mb-3 rounded-input border border-dashed border-indigo-500/40 bg-indigo-100/30 p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2 text-label font-semibold text-ink">
                             <ScanLine size={15} className="text-indigo-500" aria-hidden />
-                            Hai già il menu su carta?
+                            {tr("Hai già il menu su carta?")}
                           </div>
                           <label className={cn('flex h-8 cursor-pointer items-center gap-1.5 rounded-pill bg-indigo-500 px-3 text-label font-bold text-white transition-colors hover:bg-indigo-600', scansione === 'loading' && 'pointer-events-none opacity-60')}>
                             <Sparkles size={13} aria-hidden />
-                            {scansione === 'loading' ? 'Leggo il menu…' : 'Importa da foto o PDF'}
+                            {scansione === 'loading' ? tr("Leggo il menu…") : tr("Importa da foto o PDF")}
                             <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only"
                               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void importaDaFile(f); }} />
                           </label>
                         </div>
-                        <p className="mt-1.5 text-label text-ink-muted">Fotografa il menu o carica il PDF: sezioni, piatti, prezzi e descrizioni vengono compilati da soli. Poi li correggi qui.</p>
-                        {erroreScan && <p className="mt-1.5 text-label text-red-500">{erroreScan}</p>}
+                        <p className="mt-1.5 text-label text-ink-muted">{tr("Fotografa il menu o carica il PDF: sezioni, piatti, prezzi e descrizioni vengono compilati da soli. Poi li correggi qui.")}</p>
+                        {erroreScan && <p className="mt-1.5 text-label text-red-500">{tr(erroreScan)}</p>}
                       </div>
                     )}
                     <ElencoSezioni
@@ -504,7 +505,7 @@ export function MenuBuilder({
                       onSpostaPiatto={(sid, j, v) => { const sz = sezioni.find((x) => x.id === sid); if (sz) aggiornaSezione(sid, { items: sposta(sz.items, j, v) }); }}
                     />
                     <Button variant="outline" size="md" rounded="input" uppercase={false} className="mt-3 w-full" iconLeft={<Plus size={16} />} onClick={aggiungiSezione}>
-                      Aggiungi sezione
+                      {tr("Aggiungi sezione")}
                     </Button>
                   </Riquadro>
                 </div>
@@ -512,7 +513,7 @@ export function MenuBuilder({
 
               {scheda === 'aspetto' && (
                 <div className="mt-6 space-y-8">
-                  <Riquadro titolo="Stile">
+                  <Riquadro titolo={tr("Stile")}>
                     <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                       {MENU_STYLES.map((st) => {
                         const info = MENU_STYLE_INFO[st];
@@ -524,7 +525,7 @@ export function MenuBuilder({
                                 on ? 'border-ink ring-2 ring-yellow-500 ring-offset-1' : 'border-line hover:border-ink')}
                               style={{ background: info.bg }}>
                               <span className="flex gap-1">{info.pallini.map((c) => <span key={c} className="size-4 rounded-pill ring-1 ring-black/15" style={{ background: c }} />)}</span>
-                              <span className="font-serif text-[17px] leading-tight font-semibold" style={{ color: info.ink, fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{info.nome}</span>
+                              <span className="font-serif text-[17px] leading-tight font-semibold" style={{ color: info.ink, fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{tr(info.nome)}</span>
                             </button>
                           </li>
                         );
@@ -533,24 +534,24 @@ export function MenuBuilder({
                         <button type="button" aria-pressed={!stile} onClick={() => set('style', '')}
                           className={cn('flex h-full w-full flex-col items-start justify-center gap-1 rounded-[16px] border bg-surface p-3 text-left transition-all',
                             !stile ? 'border-ink ring-2 ring-yellow-500 ring-offset-1' : 'border-line hover:border-ink')}>
-                          <span className="text-label font-bold text-ink">Personalizzato</span>
-                          <span className="text-caption text-ink-muted">Scegli tu disposizione, colori e caratteri</span>
+                          <span className="text-label font-bold text-ink">{tr("Personalizzato")}</span>
+                          <span className="text-caption text-ink-muted">{tr("Scegli tu disposizione, colori e caratteri")}</span>
                         </button>
                       </li>
                     </ul>
                     {stile && (
                       <div className="mt-4 space-y-3">
                         <div className="max-w-sm">
-                          <ColoreEtichetta etichetta="Colore principale (tab e prezzi)" valore={dati.accentColor || MENU_STYLE_INFO[stile].accent} onChange={(v) => set('accentColor', v)} />
+                          <ColoreEtichetta etichetta={tr("Colore principale (tab e prezzi)")} valore={dati.accentColor || MENU_STYLE_INFO[stile].accent} onChange={(v) => set('accentColor', v)} />
                         </div>
-                        <Toggle tone="indigo" checked={dati.showItemPhotos ?? true} onChange={(v) => set('showItemPhotos', v)} label="Foto dei piatti" />
-                        <Toggle tone="indigo" checked={dati.showLogo ?? true} onChange={(v) => set('showLogo', v)} label="Mostra il logo" />
-                        <p className="text-label text-ink-muted">La barra in basso mostra da sola Chiama, Mappa e Lingua quando li compili in “Contatti e lingue”.</p>
+                        <Toggle tone="indigo" checked={dati.showItemPhotos ?? true} onChange={(v) => set('showItemPhotos', v)} label={tr("Foto dei piatti")} />
+                        <Toggle tone="indigo" checked={dati.showLogo ?? true} onChange={(v) => set('showLogo', v)} label={tr("Mostra il logo")} />
+                        <p className="text-label text-ink-muted">{tr("La barra in basso mostra da sola Chiama, Mappa e Lingua quando li compili in “Contatti e lingue”.")}</p>
                       </div>
                     )}
                   </Riquadro>
                   {!stile && (<>
-                  <Riquadro titolo="Disposizione">
+                  <Riquadro titolo={tr("Disposizione")}>
                     <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                       {MENU_LAYOUTS.map((l) => (
                         <li key={l}>
@@ -558,31 +559,31 @@ export function MenuBuilder({
                             className={cn('flex h-full w-full flex-col items-start gap-1 rounded-[16px] border bg-surface p-3 text-left transition-all',
                               dati.layout === l ? 'border-ink ring-2 ring-yellow-500 ring-offset-1' : 'border-line hover:border-ink')}>
                             <MiniLayout id={l} />
-                            <span className="text-label font-bold text-ink">{LAYOUT_LABEL[l].nome}</span>
-                            <span className="text-caption text-ink-muted">{LAYOUT_LABEL[l].nota}</span>
+                            <span className="text-label font-bold text-ink">{tr(LAYOUT_LABEL[l].nome)}</span>
+                            <span className="text-caption text-ink-muted">{tr(LAYOUT_LABEL[l].nota)}</span>
                           </button>
                         </li>
                       ))}
                     </ul>
                     {layoutConFoto && (
                       <div className="mt-3 space-y-2">
-                        <Toggle tone="indigo" checked={dati.showItemPhotos ?? true} onChange={(v) => set('showItemPhotos', v)} label="Foto dei piatti" />
-                        <Toggle tone="indigo" checked={dati.showSectionPhotos ?? true} onChange={(v) => set('showSectionPhotos', v)} label="Foto delle sezioni" />
+                        <Toggle tone="indigo" checked={dati.showItemPhotos ?? true} onChange={(v) => set('showItemPhotos', v)} label={tr("Foto dei piatti")} />
+                        <Toggle tone="indigo" checked={dati.showSectionPhotos ?? true} onChange={(v) => set('showSectionPhotos', v)} label={tr("Foto delle sezioni")} />
                       </div>
                     )}
                   </Riquadro>
-                  <Riquadro titolo="Colori e caratteri">
-                    <p className="text-label font-semibold text-ink">Sfondo</p>
+                  <Riquadro titolo={tr("Colori e caratteri")}>
+                    <p className="text-label font-semibold text-ink">{tr("Sfondo")}</p>
                     <Segmento valore={dati.bgType ?? 'color'} opzioni={[{ id: 'color', label: 'Colore' }, { id: 'image', label: 'Immagine' }]} onChange={(v) => set('bgType', v)} />
                     {dati.bgType === 'image' ? (
                       <div className="mt-2">
-                        <Immagine etichetta="Immagine di sfondo" url={testo('bgImage')} largo caricando={caricando === 'bg'}
+                        <Immagine etichetta={tr("Immagine di sfondo")} url={testo('bgImage')} largo caricando={caricando === 'bg'}
                           onFile={(f) => void carica(f, 'bg', (u) => set('bgImage', u))} onRimuovi={() => set('bgImage', '')} />
                       </div>
                     ) : (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {SFONDI.map((c) => (
-                          <button key={c} type="button" title={c} aria-label={`Sfondo ${c}`} onClick={() => set('bgColor', c)}
+                          <button key={c} type="button" title={c} aria-label={tr("Sfondo {v}", { v: c })} onClick={() => set('bgColor', c)}
                             className={cn('size-7 rounded-pill border-2 transition-transform hover:scale-110', dati.bgColor?.toUpperCase() === c ? 'border-indigo-500' : 'border-line-strong')}
                             style={{ background: c }} />
                         ))}
@@ -591,39 +592,39 @@ export function MenuBuilder({
                     )}
 
                     <div className="mt-4 max-w-sm">
-                      <ColoreEtichetta etichetta="Colore principale (titoli e prezzi)" valore={dati.accentColor || '#D62828'} onChange={(v) => set('accentColor', v)} />
+                      <ColoreEtichetta etichetta={tr("Colore principale (titoli e prezzi)")} valore={dati.accentColor || '#D62828'} onChange={(v) => set('accentColor', v)} />
                     </div>
-                    <p className="mt-4 text-label font-semibold text-ink">Carattere</p>
+                    <p className="mt-4 text-label font-semibold text-ink">{tr("Carattere")}</p>
                     <Segmento valore={dati.font ?? 'morbido'} opzioni={MENU_FONTS.map((f) => ({ id: f, label: FONT_LABEL[f] }))} onChange={(v) => set('font', v)} />
                     <details className="group mt-6 rounded-[18px] border border-line">
                       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-body font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                        Altre opzioni
+                        {tr("Altre opzioni")}
                         <ChevronDown size={18} className="text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
                       </summary>
                       <div className="border-t border-line p-4">
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                            <ColoreEtichetta etichetta="Tab attivo" valore={dati.pillColor || dati.accentColor || '#D62828'} onChange={(v) => set('pillColor', v)} />
-                      <ColoreEtichetta etichetta="Nome del locale" valore={dati.nameColor || '#1C1917'} onChange={(v) => set('nameColor', v)} />
-                      <ColoreEtichetta etichetta="Testo dei piatti" valore={dati.textColor || '#1C1917'} onChange={(v) => set('textColor', v)} />
+                                            <ColoreEtichetta etichetta={tr("Tab attivo")} valore={dati.pillColor || dati.accentColor || '#D62828'} onChange={(v) => set('pillColor', v)} />
+                      <ColoreEtichetta etichetta={tr("Nome del locale")} valore={dati.nameColor || '#1C1917'} onChange={(v) => set('nameColor', v)} />
+                      <ColoreEtichetta etichetta={tr("Testo dei piatti")} valore={dati.textColor || '#1C1917'} onChange={(v) => set('textColor', v)} />
                     </div>
                     <button type="button" onClick={() => { set('nameColor', ''); set('textColor', ''); set('pillColor', ''); }}
                       className="mt-1.5 text-label font-semibold text-ink-muted hover:text-ink">
-                      Colori del testo automatici
+                      {tr("Colori del testo automatici")}
                     </button>
 
-                    <p className="mt-3 text-label font-semibold text-ink">Dimensione testo</p>
+                    <p className="mt-3 text-label font-semibold text-ink">{tr("Dimensione testo")}</p>
                     <Segmento valore={dati.textSize ?? 'm'} opzioni={[{ id: 's', label: 'Piccolo' }, { id: 'm', label: 'Medio' }, { id: 'l', label: 'Grande' }]} onChange={(v) => set('textSize', v)} />
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <p className="text-label font-semibold text-ink">Forma del logo</p>
+                        <p className="text-label font-semibold text-ink">{tr("Forma del logo")}</p>
                         <Segmento valore={dati.logoShape ?? 'cerchio'} opzioni={MENU_SHAPES.map((s) => ({ id: s, label: SHAPE_LABEL[s] }))} onChange={(v) => set('logoShape', v)} />
                       </div>
                       <div>
-                        <p className="text-label font-semibold text-ink">Forma delle foto</p>
+                        <p className="text-label font-semibold text-ink">{tr("Forma delle foto")}</p>
                         <Segmento valore={dati.photoShape ?? 'arrotondato'} opzioni={MENU_SHAPES.map((s) => ({ id: s, label: SHAPE_LABEL[s] }))} onChange={(v) => set('photoShape', v)} />
                       </div>
                     </div>
-                    <Toggle tone="indigo" className="mt-3" checked={dati.showLogo ?? true} onChange={(v) => set('showLogo', v)} label="Mostra il logo" />
+                    <Toggle tone="indigo" className="mt-3" checked={dati.showLogo ?? true} onChange={(v) => set('showLogo', v)} label={tr("Mostra il logo")} />
                                         </div>
                     </details>
 </Riquadro>
@@ -633,22 +634,22 @@ export function MenuBuilder({
 
               {scheda === 'info' && (
                 <div className="mt-6 space-y-8">
-                  <Riquadro titolo="Contatti e social">
-                    <p className="mb-2 text-label text-ink-muted">Compaiono come icone in alto a destra. Solo quelli compilati.</p>
-                    <div className="mt-4 first:mt-0"><CampoTelefono label="Telefono" value={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 02 1234 5678" /></div>
-                    <div className="mt-4"><CampoTelefono label="WhatsApp" value={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 333 123 4567" /></div>
-                    <Campo etichetta="Posizione (link Google Maps)" valore={testo('maps')} onChange={(v) => set('maps', v)} placeholder="https://maps.app.goo.gl/…" tipo="url" />
-                    <Campo etichetta="Sito web" valore={testo('website')} onChange={(v) => set('website', v)} placeholder="https://…" tipo="url" />
-                    <Campo etichetta="Instagram" valore={testo('instagram')} onChange={(v) => set('instagram', v)} placeholder="@nomelocale" />
-                    <Campo etichetta="Facebook" valore={testo('facebook')} onChange={(v) => set('facebook', v)} placeholder="nomepagina o link" />
-                    <Campo etichetta="TikTok" valore={testo('tiktok')} onChange={(v) => set('tiktok', v)} placeholder="@nomelocale" />
+                  <Riquadro titolo={tr("Contatti e social")}>
+                    <p className="mb-2 text-label text-ink-muted">{tr("Compaiono come icone in alto a destra. Solo quelli compilati.")}</p>
+                    <div className="mt-4 first:mt-0"><CampoTelefono label={tr("Telefono")} value={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 02 1234 5678" /></div>
+                    <div className="mt-4"><CampoTelefono label={tr("WhatsApp")} value={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 333 123 4567" /></div>
+                    <Campo etichetta={tr("Posizione (link Google Maps)")} valore={testo('maps')} onChange={(v) => set('maps', v)} placeholder={tr("https://maps.app.goo.gl/…")} tipo="url" />
+                    <Campo etichetta={tr("Sito web")} valore={testo('website')} onChange={(v) => set('website', v)} placeholder={tr("https://…")} tipo="url" />
+                    <Campo etichetta={tr("Instagram")} valore={testo('instagram')} onChange={(v) => set('instagram', v)} placeholder={tr("@nomelocale")} />
+                    <Campo etichetta={tr("Facebook")} valore={testo('facebook')} onChange={(v) => set('facebook', v)} placeholder={tr("nomepagina o link")} />
+                    <Campo etichetta={tr("TikTok")} valore={testo('tiktok')} onChange={(v) => set('tiktok', v)} placeholder={tr("@nomelocale")} />
                   </Riquadro>
-                  <Riquadro titolo="Lingue">
+                  <Riquadro titolo={tr("Lingue")}>
                     <label className="block text-label font-semibold text-ink">
-                      Lingua del menu
+                      {tr("Lingua del menu")}
                       <select value={linguaMenu} onChange={(e) => { set('language', e.target.value); setLinguaAnteprima(''); }}
                         className="mt-1 h-10 w-full rounded-input border border-line-strong bg-white px-2.5 text-label font-normal outline-none focus:border-indigo-500">
-                        {Object.entries(MENU_LANGUAGE_LABEL).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+                        {Object.entries(MENU_LANGUAGE_LABEL).map(([c, n]) => <option key={c} value={c}>{tr(n)}</option>)}
                       </select>
                     </label>
                     {Object.keys(traduzioni).length > 0 && (
@@ -656,15 +657,15 @@ export function MenuBuilder({
                         {Object.keys(traduzioni).map((l) => (
                           <li key={l} className="flex items-center gap-1 rounded-pill border border-green-500/40 bg-green-50 px-2.5 py-1 text-label font-semibold text-green-700">
                             <Check size={12} aria-hidden />
-                            {MENU_LANGUAGE_LABEL[l] ?? l}
-                            <button type="button" aria-label={`Rimuovi ${MENU_LANGUAGE_LABEL[l] ?? l}`} onClick={() => rimuoviLingua(l)} className="ml-0.5 rounded p-0.5 text-green-700/70 hover:text-red-500"><X size={11} /></button>
+                            {MENU_LANGUAGE_LABEL[l] ?? tr(l)}
+                            <button type="button" aria-label={tr("Rimuovi {v}", { v: tr(MENU_LANGUAGE_LABEL[l] ?? l) })} onClick={() => rimuoviLingua(l)} className="ml-0.5 rounded p-0.5 text-green-700/70 hover:text-red-500"><X size={11} /></button>
                           </li>
                         ))}
                       </ul>
                     )}
                     {strumenti?.ai ? (
                       <div className="mt-3">
-                        <p className="text-label font-semibold text-ink">Traduci con l’AI in</p>
+                        <p className="text-label font-semibold text-ink">{tr("Traduci con l’AI in")}</p>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
                           {Object.entries(MENU_LANGUAGE_LABEL).filter(([c]) => c !== linguaMenu).map(([c, n]) => {
                             const on = lingueScelte.includes(c);
@@ -673,20 +674,20 @@ export function MenuBuilder({
                                 onClick={() => setLingueScelte(on ? lingueScelte.filter((x) => x !== c) : [...lingueScelte, c].slice(-6))}
                                 className={cn('rounded-pill border px-2.5 py-1 text-label font-semibold transition-colors',
                                   on ? 'border-indigo-500 bg-indigo-100/60 text-indigo-500' : 'border-line bg-white text-ink-muted hover:text-ink')}>
-                                {n}{c in traduzioni ? ' ↻' : ''}
+                                {tr(n)}{c in traduzioni ? ' ↻' : ''}
                               </button>
                             );
                           })}
                         </div>
                         <Button variant="primary" size="sm" rounded="input" uppercase={false} className="mt-2.5" iconLeft={<Languages size={14} />}
                           loading={traduzione === 'loading'} disabled={lingueScelte.length === 0 || sezioni.length === 0} onClick={() => void traduci(lingueScelte)}>
-                          {traduzione === 'loading' ? 'Traduco…' : `Traduci${lingueScelte.length > 0 ? ` (${lingueScelte.length})` : ''}`}
+                          {traduzione === 'loading' ? tr("Traduco…") : `${tr("Traduci")}${lingueScelte.length > 0 ? ` (${lingueScelte.length})` : ''}`}
                         </Button>
-                        <p className="mt-1.5 text-label text-ink-muted">Chi scansiona vede un selettore in alto e il menu si apre già nella lingua del suo telefono. Dopo aver cambiato i piatti, ritraduci (↻).</p>
-                        {erroreTraduzione && <p className="mt-1.5 text-label text-red-500">{erroreTraduzione}</p>}
+                        <p className="mt-1.5 text-label text-ink-muted">{tr("Chi scansiona vede un selettore in alto e il menu si apre già nella lingua del suo telefono. Dopo aver cambiato i piatti, ritraduci (↻).")}</p>
+                        {erroreTraduzione && <p className="mt-1.5 text-label text-red-500">{tr(erroreTraduzione)}</p>}
                       </div>
                     ) : (
-                      <p className="mt-2 text-label text-ink-muted">La traduzione automatica non è attiva su questo server.</p>
+                      <p className="mt-2 text-label text-ink-muted">{tr("La traduzione automatica non è attiva su questo server.")}</p>
                     )}
                   </Riquadro>
                 </div>
@@ -697,7 +698,7 @@ export function MenuBuilder({
             <div className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
               <MenuPreview dati={datiAnteprima} larghezza={340} altezza={600} />
               <SelettoreLingua base={linguaMenu} lingue={Object.keys(traduzioni)} valore={linguaAnteprima || linguaMenu} onScegli={(l) => setLinguaAnteprima(l === linguaMenu ? '' : l)} />
-              <p className="mt-3 text-center text-label text-ink-subtle">Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.</p>
+              <p className="mt-3 text-center text-label text-ink-subtle">{tr("Il menu che si apre inquadrando il codice. Tocca i tab e le copertine.")}</p>
             </div>
 
           </div>
@@ -708,37 +709,37 @@ export function MenuBuilder({
             <div className="p-5 md:p-6">
               {passo === 1 && (
                 <>
-                  <h2 className="text-[17px] font-bold text-ink">Personalizza il tuo QR Code</h2>
+                  <h2 className="text-[17px] font-bold text-ink">{tr("Personalizza il tuo QR Code")}</h2>
                   <div className="mt-6">
                     <QrCustomizer design={builder.design} onChange={builder.updateDesign} layout="tabs" title={null} />
                   </div>
-                  <Navigazione indietro={() => setPasso(0)} avanti={() => setPasso(2)} etichetta="Vai al download" />
+                  <Navigazione indietro={() => setPasso(0)} avanti={() => setPasso(2)} etichetta={tr("Vai al download")} />
                 </>
               )}
               {passo === 2 && (
                 <>
-                  <h2 className="text-[17px] font-bold text-ink">Scarica il tuo QR Code</h2>
+                  <h2 className="text-[17px] font-bold text-ink">{tr("Scarica il tuo QR Code")}</h2>
                   {builder.result?.shortUrl && (
                     <p className="mt-4 rounded-input bg-canvas px-3.5 py-2.5 text-label text-ink-muted">
-                      Link del menu: <span className="font-semibold text-ink">{builder.result.shortUrl}</span>
+                      {tr("Link del menu:")}{' '}<span className="font-semibold text-ink">{builder.result.shortUrl}</span>
                     </p>
                   )}
                   <fieldset className="mt-5 flex flex-wrap items-center gap-4">
-                    <legend className="sr-only">Formato</legend>
+                    <legend className="sr-only">{tr("Formato")}</legend>
                     {FORMATI.map((f) => (
                       <label key={f} className="flex cursor-pointer items-center gap-1.5 text-label font-semibold text-ink uppercase">
                         <input type="radio" name={`${uid}-fmt`} checked={formato === f} onChange={() => setFormato(f)} className="size-4 accent-indigo-500" />
-                        {f}
+                        {tr(f)}
                       </label>
                     ))}
                   </fieldset>
                   <Button variant="dark" size="md" rounded="input" className="mt-5" loading={builder.downloading === formato} iconLeft={<Download size={15} />}
                     onClick={() => (isGuest ? setScaricaUpsellOpen(true) : void builder.download(formato, 1024, true))}>
-                    Scarica QR Code
+                    {tr("Scarica QR Code")}
                   </Button>
-                  <p role="status" className="mt-2 min-h-4 text-label text-green-500">{builder.lastDownload && `File pronto: ${builder.lastDownload}`}</p>
+                  <p role="status" className="mt-2 min-h-4 text-label text-green-500">{builder.lastDownload && tr('File pronto: {file}', { file: builder.lastDownload })}</p>
                   <p className="mt-4 text-label text-ink-muted">
-                    Il menu lo cambi quando vuoi dalla dashboard: il QR stampato resta valido.
+                    {tr("Il menu lo cambi quando vuoi dalla dashboard: il QR stampato resta valido.")}
                   </p>
                   <Navigazione indietro={() => setPasso(1)} />
                 </>
@@ -746,7 +747,7 @@ export function MenuBuilder({
             </div>
             <div className="border-t border-line p-5 lg:border-t-0 md:p-6">
               <div className="lg:sticky lg:top-24">
-                <h2 className="text-center text-body-lg font-bold tracking-[0.02em] text-ink uppercase">Anteprima</h2>
+                <h2 className="text-center text-body-lg font-bold tracking-[0.02em] text-ink uppercase">{tr("Anteprima")}</h2>
                 <div className="mt-6 flex justify-center">
                   <QrPreview payload={builder.result?.content ?? builder.livePayload} design={builder.design} size={200} loading={builder.status === 'loading'} />
                 </div>
@@ -758,28 +759,28 @@ export function MenuBuilder({
         {passo === 0 && (
           <div className="border-t border-line px-5 py-4 md:px-6">
             {builder.status === 'error' && builder.error && <Alert tone="error" className="mb-4">{builder.error}</Alert>}
-            {erroreSalva && <Alert tone="error" className="mb-4">{erroreSalva}</Alert>}
+            {erroreSalva && <Alert tone="error" className="mb-4">{tr(erroreSalva)}</Alert>}
             <div className="flex flex-wrap items-center gap-3">
               {modifica ? (
                 <>
                   <Button variant="primary" size="md" loading={salvataggio === 'loading'} onClick={() => void salvaModifiche()} iconRight={<Check size={15} strokeWidth={2.5} />}>
-                    Salva le modifiche
+                    {tr("Salva le modifiche")}
                   </Button>
                   {salvataggio === 'ok' && (
-                    <span className="flex items-center gap-1.5 text-label font-semibold text-green-500"><Check size={15} strokeWidth={3} /> Menu aggiornato: chi scansiona vede già la nuova versione</span>
+                    <span className="flex items-center gap-1.5 text-label font-semibold text-green-500"><Check size={15} strokeWidth={3} />{' '}{tr("Menu aggiornato: chi scansiona vede già la nuova versione")}</span>
                   )}
                 </>
               ) : (
                 <>
                   <Button variant="primary" size="md" loading={builder.status === 'loading'} onClick={() => void generaEAvanza()} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>
-                    Genera il QR del menu
+                    {tr("Genera il QR del menu")}
                   </Button>
                   {builder.status === 'success' ? (
-                    <span className="flex items-center gap-1.5 text-label font-semibold text-green-500"><Check size={15} strokeWidth={3} /> QR Code generato</span>
+                    <span className="flex items-center gap-1.5 text-label font-semibold text-green-500"><Check size={15} strokeWidth={3} />{' '}{tr("QR Code generato")}</span>
                   ) : (
                     <p className="flex items-start gap-1.5 text-label leading-snug text-ink-muted">
                       <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
-                      Il menu è un QR dinamico: cambi prezzi e piatti quando vuoi, senza ristampare il codice.
+                      {tr("Il menu è un QR dinamico: cambi prezzi e piatti quando vuoi, senza ristampare il codice.")}
                     </p>
                   )}
                 </>
@@ -799,25 +800,25 @@ export function MenuBuilder({
           onClick={() => setAnteprimaAperta(true)}
           className="fixed right-4 bottom-24 z-30 flex h-12 items-center gap-2 rounded-pill bg-ink px-5 text-body font-semibold text-white shadow-pop transition-transform active:scale-95 lg:hidden"
         >
-          <Eye size={17} aria-hidden /> Anteprima
+          <Eye size={17} aria-hidden />{' '}{tr("Anteprima")}
         </button>
       )}
-      <Modal open={anteprimaAperta} onClose={() => setAnteprimaAperta(false)} title="Anteprima del menu" description="Come lo vede chi inquadra il codice. Tocca i tab e i piatti per provarlo." size="sm">
+      <Modal open={anteprimaAperta} onClose={() => setAnteprimaAperta(false)} title={tr("Anteprima del menu")} description={tr("Come lo vede chi inquadra il codice. Tocca i tab e i piatti per provarlo.")} size="sm">
         <div className="flex justify-center pb-2">
           <MenuPreview dati={datiAnteprima} larghezza={340} altezza={620} />
         </div>
         <SelettoreLingua base={linguaMenu} lingue={Object.keys(traduzioni)} valore={linguaAnteprima || linguaMenu} onScegli={(l) => setLinguaAnteprima(l === linguaMenu ? '' : l)} />
       </Modal>
 
-      <Modal open={modelli} onClose={() => setModelli(false)} title="Menu pronti" description="Scegli un modello: contenuti, foto e stile si applicano subito e poi cambi quello che vuoi. Sostituisce il menu attuale." size="lg">
+      <Modal open={modelli} onClose={() => setModelli(false)} title={tr("Menu pronti")} description={tr("Scegli un modello: contenuti, foto e stile si applicano subito e poi cambi quello che vuoi. Sostituisce il menu attuale.")} size="lg">
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {MENU_MODELLI_PRO.map((m) => {
             const info = MENU_STYLE_INFO[m.id];
             return (
               <li key={m.id}>
-                <button type="button" onClick={() => applicaPro(m.id)} className="group block w-full text-center" aria-label={`Usa il modello ${m.nome}`}>
+                <button type="button" onClick={() => applicaPro(m.id)} className="group block w-full text-center" aria-label={tr("Usa il modello {v}", { v: tr(m.nome) })}>
                   <MiniMenu dati={m.dati} />
-                  <span className="mt-2.5 block text-[17px] leading-tight font-semibold text-ink" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{m.nome}</span>
+                  <span className="mt-2.5 block text-[17px] leading-tight font-semibold text-ink" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{tr(m.nome)}</span>
                   <span className="mt-1.5 flex justify-center gap-1.5" aria-hidden>
                     {info.pallini.map((c) => <span key={c} className="size-3.5 rounded-pill ring-1 ring-black/15" style={{ background: c }} />)}
                   </span>
@@ -828,16 +829,16 @@ export function MenuBuilder({
         </ul>
         <details className="group mt-6 rounded-[18px] border border-line">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-body font-semibold text-ink [&::-webkit-details-marker]:hidden">
-            Altri modelli per tipo di locale
+            {tr("Altri modelli per tipo di locale")}
             <ChevronDown size={18} className="text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
           </summary>
           <ul className="grid grid-cols-2 gap-x-3 gap-y-6 border-t border-line p-4 sm:grid-cols-3">
             {MENU_TEMPLATES.map((t) => (
               <li key={t.id}>
-                <button type="button" onClick={() => applicaModello(t.id)} className="group block w-full text-center" aria-label={`Usa il modello ${t.nome}`}>
+                <button type="button" onClick={() => applicaModello(t.id)} className="group block w-full text-center" aria-label={tr("Usa il modello {v}", { v: tr(t.nome) })}>
                   <MiniMenu dati={t.dati} />
-                  <span className="mt-2.5 block text-body font-bold text-ink">{t.nome}</span>
-                  <span className="mt-0.5 block text-label text-ink-muted">{t.descrizione}</span>
+                  <span className="mt-2.5 block text-body font-bold text-ink">{tr(t.nome)}</span>
+                  <span className="mt-0.5 block text-label text-ink-muted">{tr(t.descrizione)}</span>
                 </button>
               </li>
             ))}
@@ -879,28 +880,31 @@ export function MenuBuilder({
 
 /** Una sezione dell'editor: titolo e contenuto, senza riquadri annidati. */
 function Riquadro({ titolo, children }: { titolo: string; children: React.ReactNode }) {
+  const tr = useT();
   return (
     <section>
-      <h2 className="mb-3 text-body-lg font-bold text-ink">{titolo}</h2>
+      <h2 className="mb-3 text-body-lg font-bold text-ink">{tr(titolo)}</h2>
       {children}
     </section>
   );
 }
 
 function Campo({ etichetta, valore, onChange, placeholder, tipo = 'text' }: { etichetta: string; valore: string; onChange: (v: string) => void; placeholder?: string; tipo?: string }) {
+  const tr = useT();
   return (
-    <Input containerClassName="mt-4 first:mt-0" label={etichetta} type={tipo} value={valore} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+    <Input containerClassName="mt-4 first:mt-0" label={tr(etichetta)} type={tipo} value={valore} onChange={(e) => onChange(e.target.value)} placeholder={tr(placeholder)} />
   );
 }
 
 function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id: string; label: string }[]; onChange: (v: string) => void }) {
+  const tr = useT();
   return (
     <div className="mt-1.5 flex flex-wrap gap-1">
       {opzioni.map((o) => (
         <button key={o.id} type="button" aria-pressed={valore === o.id} onClick={() => onChange(o.id)}
           className={cn('rounded-pill border px-2.5 py-1 text-label font-semibold transition-colors',
             valore === o.id ? 'border-navy-900 bg-navy-900 text-white' : 'border-line bg-white text-ink-muted hover:text-ink')}>
-          {o.label}
+          {tr(o.label)}
         </button>
       ))}
     </div>
@@ -908,9 +912,10 @@ function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id
 }
 
 function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { etichetta: string; url: string; largo?: boolean; caricando: boolean; onFile: (f: File) => void; onRimuovi: () => void }) {
+  const tr = useT();
   return (
     <div>
-      <p className="text-label font-semibold text-ink">{etichetta}</p>
+      <p className="text-label font-semibold text-ink">{tr(etichetta)}</p>
       <div className="mt-1 flex items-center gap-2">
         {url ? (
           // eslint-disable-next-line @next/next/no-img-element -- immagine caricata
@@ -921,12 +926,12 @@ function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { eti
           </span>
         )}
         <label className={cn('flex h-10 cursor-pointer items-center justify-center rounded-pill border border-ink bg-surface px-4 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft', caricando && 'pointer-events-none opacity-60')}>
-          {caricando ? 'Carico…' : url ? 'Cambia' : 'Carica'}
+          {caricando ? tr("Carico…") : url ? tr("Cambia") : tr("Carica")}
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
         </label>
         {url && (
-          <button type="button" onClick={onRimuovi} aria-label={`Rimuovi ${etichetta}`} className="rounded p-1 text-ink-muted hover:text-red-500"><Trash2 size={14} /></button>
+          <button type="button" onClick={onRimuovi} aria-label={tr("Rimuovi {v}", { v: tr(etichetta) })} className="rounded p-1 text-ink-muted hover:text-red-500"><Trash2 size={14} /></button>
         )}
       </div>
     </div>
@@ -934,9 +939,10 @@ function Immagine({ etichetta, url, largo, caricando, onFile, onRimuovi }: { eti
 }
 
 function Colore({ valore, onChange, compatto }: { valore: string; onChange: (v: string) => void; compatto?: boolean }) {
+  const tr = useT();
   if (compatto) {
     return (
-      <label className="flex size-7 cursor-pointer items-center justify-center rounded-pill border-2 border-dashed border-line-strong text-body font-bold text-ink-muted" title="Colore personalizzato">
+      <label className="flex size-7 cursor-pointer items-center justify-center rounded-pill border-2 border-dashed border-line-strong text-body font-bold text-ink-muted" title={tr("Colore personalizzato")}>
         +<input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
       </label>
     );
@@ -946,17 +952,18 @@ function Colore({ valore, onChange, compatto }: { valore: string; onChange: (v: 
       <label className="size-6 shrink-0 cursor-pointer rounded-[4px] border border-line-strong" style={{ background: valore }}>
         <input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
       </label>
-      <input type="text" value={valore} onChange={(e) => onChange(e.target.value)} spellCheck={false} aria-label="Colore in esadecimale"
+      <input type="text" value={valore} onChange={(e) => onChange(e.target.value)} spellCheck={false} aria-label={tr("Colore in esadecimale")}
         className="w-full min-w-0 border-0 bg-transparent text-label font-medium text-ink outline-none" />
     </div>
   );
 }
 
 function ColoreEtichetta({ etichetta, valore, onChange }: { etichetta: string; valore: string; onChange: (v: string) => void }) {
+  const tr = useT();
   return (
     <label className="flex cursor-pointer items-center gap-2 rounded-input border border-line bg-white px-2.5 py-2">
       <span className="size-6 shrink-0 rounded-[4px] border border-line-strong" style={{ background: valore }} />
-      <span className="text-label font-semibold text-ink">{etichetta}</span>
+      <span className="text-label font-semibold text-ink">{tr(etichetta)}</span>
       <input type="color" value={valore} onChange={(e) => onChange(e.target.value)} className="sr-only" />
     </label>
   );
@@ -984,11 +991,12 @@ function MiniLayout({ id }: { id: MenuLayout }) {
 }
 
 function Navigazione({ indietro, avanti, etichetta = 'Avanti' }: { indietro: () => void; avanti?: () => void; etichetta?: string }) {
+  const tr = useT();
   return (
     <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-      <Button variant="outline" size="md" rounded="input" uppercase={false} onClick={indietro} iconLeft={<ArrowLeft size={15} strokeWidth={2.5} />}>Indietro</Button>
+      <Button variant="outline" size="md" rounded="input" uppercase={false} onClick={indietro} iconLeft={<ArrowLeft size={15} strokeWidth={2.5} />}>{tr("Indietro")}</Button>
       {avanti && (
-        <Button variant="primary" size="md" onClick={avanti} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>{etichetta}</Button>
+        <Button variant="primary" size="md" onClick={avanti} iconRight={<ArrowRight size={15} strokeWidth={2.5} />}>{tr(etichetta)}</Button>
       )}
     </div>
   );
@@ -1013,12 +1021,13 @@ function ElencoSezioni({
   onSposta: (i: number, verso: -1 | 1) => void;
   onSpostaPiatto: (sid: string, j: number, verso: -1 | 1) => void;
 }) {
+  const tr = useT();
   if (sezioni.length === 0) {
     return (
       <div className="rounded-[18px] border border-dashed border-line-strong bg-canvas-soft px-5 py-8 text-center">
         <UtensilsCrossed size={22} className="mx-auto text-ink-subtle" aria-hidden />
         <p className="mx-auto mt-2 max-w-[40ch] text-body text-ink-muted">
-          Crea la prima sezione (es. Antipasti, Pizze, Bibite) e aggiungi i piatti. Oppure parti da un menu pronto.
+          {tr("Crea la prima sezione (es. Antipasti, Pizze, Bibite) e aggiungi i piatti. Oppure parti da un menu pronto.")}
         </p>
       </div>
     );
@@ -1030,15 +1039,15 @@ function ElencoSezioni({
           <div className="flex items-center gap-3 border-b border-line bg-canvas-soft/60 px-4 py-3">
             <button type="button" onClick={() => onModificaSezione(s.id!)} className="group flex min-w-0 flex-1 items-center gap-2 text-left">
               <span className="min-w-0">
-                <span className="block truncate text-body-lg font-bold text-ink">{s.name || 'Sezione senza nome'}</span>
+                <span className="block truncate text-body-lg font-bold text-ink">{s.name || tr("Sezione senza nome")}</span>
                 {s.note && <span className="block truncate text-label text-ink-muted">{s.note}</span>}
               </span>
               <Pencil size={14} className="shrink-0 text-ink-subtle transition-colors group-hover:text-ink" aria-hidden />
             </button>
-            <span className="shrink-0 text-label text-ink-subtle">{s.items.length} {s.items.length === 1 ? 'piatto' : 'piatti'}</span>
+            <span className="shrink-0 text-label text-ink-subtle">{s.items.length} {s.items.length === 1 ? tr("piatto") : tr("piatti")}</span>
             <span className="flex shrink-0">
-              <button type="button" aria-label="Sposta la sezione su" disabled={i === 0} onClick={() => onSposta(i, -1)} className="rounded p-1.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronUp size={16} /></button>
-              <button type="button" aria-label="Sposta la sezione giù" disabled={i === sezioni.length - 1} onClick={() => onSposta(i, 1)} className="rounded p-1.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronDown size={16} /></button>
+              <button type="button" aria-label={tr("Sposta la sezione su")} disabled={i === 0} onClick={() => onSposta(i, -1)} className="rounded p-1.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronUp size={16} /></button>
+              <button type="button" aria-label={tr("Sposta la sezione giù")} disabled={i === sezioni.length - 1} onClick={() => onSposta(i, 1)} className="rounded p-1.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronDown size={16} /></button>
             </span>
           </div>
           <ul>
@@ -1055,23 +1064,23 @@ function ElencoSezioni({
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className={cn('truncate text-body font-semibold', it.name ? 'text-ink' : 'text-ink-subtle')}>{it.name || 'Piatto senza nome'}</span>
-                      {it.soldOut && <span className="shrink-0 rounded-pill bg-red-100 px-2 py-0.5 text-caption font-bold text-red-600">Esaurito</span>}
+                      <span className={cn('truncate text-body font-semibold', it.name ? 'text-ink' : 'text-ink-subtle')}>{it.name || tr("Piatto senza nome")}</span>
+                      {it.soldOut && <span className="shrink-0 rounded-pill bg-red-100 px-2 py-0.5 text-caption font-bold text-red-600">{tr("Esaurito")}</span>}
                     </span>
                     {it.description && <span className="block truncate text-label text-ink-muted">{it.description}</span>}
                   </span>
                   <span className="shrink-0 text-body font-semibold text-ink tabular-nums">{prezzo(it.price) || '—'}</span>
                 </button>
                 <span className="flex shrink-0 flex-col pr-2 opacity-60 transition-opacity group-hover/riga:opacity-100">
-                  <button type="button" aria-label="Sposta su" disabled={j === 0} onClick={() => onSpostaPiatto(s.id!, j, -1)} className="rounded p-0.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronUp size={14} /></button>
-                  <button type="button" aria-label="Sposta giù" disabled={j === s.items.length - 1} onClick={() => onSpostaPiatto(s.id!, j, 1)} className="rounded p-0.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronDown size={14} /></button>
+                  <button type="button" aria-label={tr("Sposta su")} disabled={j === 0} onClick={() => onSpostaPiatto(s.id!, j, -1)} className="rounded p-0.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronUp size={14} /></button>
+                  <button type="button" aria-label={tr("Sposta giù")} disabled={j === s.items.length - 1} onClick={() => onSpostaPiatto(s.id!, j, 1)} className="rounded p-0.5 text-ink-muted hover:text-ink disabled:opacity-25"><ChevronDown size={14} /></button>
                 </span>
               </li>
             ))}
           </ul>
           <button type="button" onClick={() => onAggiungiPiatto(s.id!)}
             className="flex w-full items-center justify-center gap-1.5 border-t border-line px-4 py-3 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft">
-            <Plus size={16} strokeWidth={2.5} /> Aggiungi piatto
+            <Plus size={16} strokeWidth={2.5} />{' '}{tr("Aggiungi piatto")}
           </button>
         </li>
       ))}
@@ -1093,6 +1102,7 @@ function PiattoDialog({
   onFoto: (sid: string, iid: string, f: File) => void;
   onStock?: (sid: string, iid: string, ricerca: string) => void;
 }) {
+  const tr = useT();
   const it = aperto ? sezioni.find((s) => s.id === aperto.sid)?.items.find((x) => x.id === aperto.iid) : undefined;
   const nuovo = Boolean(it && !it.name && !it.price);
   const agg = (patch: Partial<MenuItemData>) => aperto && onAggiorna(aperto.sid, aperto.iid, patch);
@@ -1100,13 +1110,13 @@ function PiattoDialog({
     <Modal
       open={Boolean(it)}
       onClose={onClose}
-      title={nuovo ? 'Nuovo piatto' : 'Modifica piatto'}
+      title={nuovo ? tr("Nuovo piatto") : tr("Modifica piatto")}
       size="md"
       footer={
         <div className="flex w-full items-center justify-between gap-3">
           <Button variant="ghost" size="md" rounded="input" uppercase={false} className="text-red-500 hover:text-red-600" iconLeft={<Trash2 size={15} />}
-            onClick={() => aperto && onElimina(aperto.sid, aperto.iid)}>Elimina</Button>
-          <Button variant="primary" size="md" onClick={onClose} iconRight={<Check size={15} strokeWidth={2.5} />}>Fatto</Button>
+            onClick={() => aperto && onElimina(aperto.sid, aperto.iid)}>{tr("Elimina")}</Button>
+          <Button variant="primary" size="md" onClick={onClose} iconRight={<Check size={15} strokeWidth={2.5} />}>{tr("Fatto")}</Button>
         </div>
       }
     >
@@ -1121,26 +1131,26 @@ function PiattoDialog({
                     // eslint-disable-next-line @next/next/no-img-element -- foto caricata
                     <img src={it.photo} alt="" aria-hidden className="absolute inset-0 size-full object-cover" />
                   ) : (
-                    <><Upload size={18} aria-hidden />{caricando === `it-${it.id}` ? 'Carico…' : 'Aggiungi foto'}</>
+                    <><Upload size={18} aria-hidden />{caricando === `it-${it.id}` ? tr("Carico…") : tr("Aggiungi foto")}</>
                   )}
                   <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
                     onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFoto(aperto.sid, aperto.iid, f); }} />
                 </label>
                 <div className="mt-1.5 flex justify-center gap-3 text-label font-semibold">
-                  {it.photo && <button type="button" onClick={() => agg({ photo: '' })} className="text-ink-muted hover:text-red-500">Rimuovi</button>}
-                  {onStock && !it.photo && <button type="button" onClick={() => onStock(aperto.sid, aperto.iid, it.name)} className="flex items-center gap-1 text-ink-muted hover:text-ink"><Images size={13} /> Foto stock</button>}
+                  {it.photo && <button type="button" onClick={() => agg({ photo: '' })} className="text-ink-muted hover:text-red-500">{tr("Rimuovi")}</button>}
+                  {onStock && !it.photo && <button type="button" onClick={() => onStock(aperto.sid, aperto.iid, it.name)} className="flex items-center gap-1 text-ink-muted hover:text-ink"><Images size={13} />{' '}{tr("Foto stock")}</button>}
                 </div>
               </div>
             )}
             <div className="space-y-3">
-              <Input label="Nome del piatto" value={it.name} data-autofocus onChange={(e) => agg({ name: e.target.value })} placeholder="Es. Tagliatelle al ragù" maxLength={120} />
-              <Input label="Prezzo" inputMode="decimal" value={it.price ?? ''} onChange={(e) => agg({ price: e.target.value })} placeholder="9,50" maxLength={20}
-                iconLeft={<span className="text-body font-semibold text-ink-muted">{valuta}</span>} />
+              <Input label={tr("Nome del piatto")} value={it.name} data-autofocus onChange={(e) => agg({ name: e.target.value })} placeholder={tr("Es. Tagliatelle al ragù")} maxLength={120} />
+              <Input label={tr("Prezzo")} inputMode="decimal" value={it.price ?? ''} onChange={(e) => agg({ price: e.target.value })} placeholder="9,50" maxLength={20}
+                iconLeft={<span className="text-body font-semibold text-ink-muted">{tr(valuta)}</span>} />
             </div>
           </div>
-          <Textarea label="Descrizione (facoltativa)" rows={2} value={it.description ?? ''} onChange={(e) => agg({ description: e.target.value })} placeholder="Ingredienti o una riga che lo racconti" maxLength={240} />
+          <Textarea label={tr("Descrizione (facoltativa)")} rows={2} value={it.description ?? ''} onChange={(e) => agg({ description: e.target.value })} placeholder={tr("Ingredienti o una riga che lo racconti")} maxLength={240} />
           <div>
-            <p className="mb-1.5 text-body font-semibold text-ink">Etichette</p>
+            <p className="mb-1.5 text-body font-semibold text-ink">{tr("Etichette")}</p>
             <div className="flex flex-wrap gap-1.5">
               {MENU_TAGS.map((t) => {
                 const on = (it.tags ?? []).includes(t);
@@ -1155,7 +1165,7 @@ function PiattoDialog({
               })}
             </div>
           </div>
-          <Toggle tone="indigo" checked={Boolean(it.soldOut)} onChange={(v) => agg({ soldOut: v })} label="Esaurito oggi" />
+          <Toggle tone="indigo" checked={Boolean(it.soldOut)} onChange={(v) => agg({ soldOut: v })} label={tr("Esaurito oggi")} />
         </div>
       )}
     </Modal>
@@ -1173,29 +1183,30 @@ function SezioneDialog({
   onElimina: () => void;
   onFoto: (f: File) => void;
 }) {
+  const tr = useT();
   return (
     <Modal
       open={Boolean(sezione)}
       onClose={onClose}
-      title={sezione?.name ? 'Modifica sezione' : 'Nuova sezione'}
+      title={sezione?.name ? tr("Modifica sezione") : tr("Nuova sezione")}
       size="sm"
       footer={
         <div className="flex w-full items-center justify-between gap-3">
           <Button variant="ghost" size="md" rounded="input" uppercase={false} className="text-red-500 hover:text-red-600" iconLeft={<Trash2 size={15} />} onClick={onElimina}>
-            Elimina sezione
+            {tr("Elimina sezione")}
           </Button>
-          <Button variant="primary" size="md" onClick={onClose} iconRight={<Check size={15} strokeWidth={2.5} />}>Fatto</Button>
+          <Button variant="primary" size="md" onClick={onClose} iconRight={<Check size={15} strokeWidth={2.5} />}>{tr("Fatto")}</Button>
         </div>
       }
     >
       {sezione && (
         <div className="space-y-3">
-          <Input label="Nome della sezione" value={sezione.name} data-autofocus onChange={(e) => onAggiorna({ name: e.target.value })} placeholder="Es. Antipasti" maxLength={80} />
-          <Input label="Nota (facoltativa)" value={sezione.note ?? ''} onChange={(e) => onAggiorna({ note: e.target.value })} placeholder="Es. Tutte le pizze con farina di tipo 1" maxLength={160} />
+          <Input label={tr("Nome della sezione")} value={sezione.name} data-autofocus onChange={(e) => onAggiorna({ name: e.target.value })} placeholder={tr("Es. Antipasti")} maxLength={80} />
+          <Input label={tr("Nota (facoltativa)")} value={sezione.note ?? ''} onChange={(e) => onAggiorna({ note: e.target.value })} placeholder={tr("Es. Tutte le pizze con farina di tipo 1")} maxLength={160} />
           {conFoto && (
-            <Immagine etichetta="Foto della sezione" url={sezione.photo ?? ''} largo caricando={caricando === `sec-${sezione.id}`} onFile={onFoto} onRimuovi={() => onAggiorna({ photo: '' })} />
+            <Immagine etichetta={tr("Foto della sezione")} url={sezione.photo ?? ''} largo caricando={caricando === `sec-${sezione.id}`} onFile={onFoto} onRimuovi={() => onAggiorna({ photo: '' })} />
           )}
-          {sezione.items.length > 0 && <p className="text-label text-ink-muted">Eliminando la sezione si eliminano anche i suoi {sezione.items.length} piatti.</p>}
+          {sezione.items.length > 0 && <p className="text-label text-ink-muted">{tr("Eliminando la sezione si eliminano anche i suoi")}{' '}{sezione.items.length}{' '}{tr("piatti.")}</p>}
         </div>
       )}
     </Modal>
@@ -1215,9 +1226,10 @@ function MiniMenu({ dati }: { dati: MenuPageData }) {
 
 /** Lingue del menu: cambiano la lingua mostrata nell'anteprima (solo se ci sono traduzioni). */
 function SelettoreLingua({ base, lingue, valore, onScegli }: { base: string; lingue: string[]; valore: string; onScegli: (l: string) => void }) {
+  const tr = useT();
   if (lingue.length === 0) return null;
   return (
-    <div className="mt-3 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Lingua dell’anteprima">
+    <div className="mt-3 flex flex-wrap justify-center gap-1.5" role="group" aria-label={tr("Lingua dell’anteprima")}>
       {[base, ...lingue].map((l) => (
         <button
           key={l}

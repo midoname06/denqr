@@ -63,6 +63,8 @@ export interface ContentItem {
 }
 
 export interface QrPageContent {
+  /** Pagine senza testi propri: descrizione del tipo, per tradurre il sottotitolo a pezzi. */
+  descrizioneTipo?: string;
   eyebrow?: string;
   heroTitle: string;
   heroAccent?: string;
@@ -820,6 +822,7 @@ function buildDefault(type: QrTypeDefinition): QrPageContent {
     heroTitle: 'QR',
     heroAccent: type.name,
     heroSubtitle: `${type.description}. Crea, personalizza e monitora il tuo QR Code in pochi secondi.`,
+    descrizioneTipo: type.description,
     heroVisual: 'phone',
     showChipRow: type.inChipRow,
     builderColumns: 3,
@@ -929,3 +932,11 @@ export const RESOURCE_ITEMS: ContentItem[] = [
   { icon: MousePointerClick, color: PURPLE, title: 'API e integrazioni', description: 'Collega DenQr ai tuoi strumenti preferiti.' },
   { icon: UserPlus, color: SKY, title: 'Community', description: 'Confrontati con altri utenti e con il nostro team.' },
 ];
+
+/** Sottotitolo dell'hero tradotto: quello di default si traduce in due pezzi. */
+export function sottotitoloHero(content: QrPageContent, tr: (testo: string, variabili?: Record<string, string | number>) => string): string {
+  if (content.descrizioneTipo) {
+    return tr('{descrizione}. Crea, personalizza e monitora il tuo QR Code in pochi secondi.', { descrizione: tr(content.descrizioneTipo) });
+  }
+  return tr(content.heroSubtitle);
+}

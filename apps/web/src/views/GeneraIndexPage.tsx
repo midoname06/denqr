@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
 import { QR_CATEGORIES, QR_TYPES_VETRINA } from '@/mock/qrTypes';
+import { useT } from '@/i18n/Traduzioni';
 
 const ADVANTAGES = [
   {
@@ -32,6 +33,7 @@ const ADVANTAGES = [
 
 /** Pagina "Cosa vuoi creare?" — mockup s02. */
 export function GeneraIndexPage() {
+  const tr = useT();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
 
@@ -65,9 +67,9 @@ export function GeneraIndexPage() {
           className="scroll-mt-24 rounded-panel bg-canvas-soft px-5 py-10 sm:px-10 sm:py-12"
         >
           <div className="text-center">
-            <h2 className="text-h2 font-extrabold text-ink">Cosa vuoi creare?</h2>
+            <h2 className="text-h2 font-extrabold text-ink">{tr("Cosa vuoi creare?")}</h2>
             <p className="mt-3 text-body text-ink-muted">
-              Scegli un tipo di contenuto per il tuo QR Code.
+              {tr("Scegli un tipo di contenuto per il tuo QR Code.")}
             </p>
           </div>
 
@@ -75,8 +77,8 @@ export function GeneraIndexPage() {
             <Input
               containerClassName="w-full"
               className="h-14 rounded-pill bg-surface pl-12 text-body-lg"
-              placeholder="Cerca un tipo di QR Code…"
-              aria-label="Cerca un tipo di QR Code"
+              placeholder={tr("Cerca un tipo di QR Code…")}
+              aria-label={tr("Cerca un tipo di QR Code")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               iconLeft={<Search size={18} strokeWidth={2.4} />}
@@ -85,7 +87,7 @@ export function GeneraIndexPage() {
 
           <div
             role="tablist"
-            aria-label="Categoria"
+            aria-label={tr("Categoria")}
             className="mx-auto mt-5 flex max-w-3xl flex-wrap justify-center gap-2"
           >
             {categorie.map((c) => {
@@ -104,7 +106,7 @@ export function GeneraIndexPage() {
                       : 'border-ink/15 bg-surface text-ink hover:border-ink',
                   )}
                 >
-                  {c.label}
+                  {tr(c.label)}
                   <span
                     className={cn(
                       'min-w-6 rounded-pill px-1.5 py-0.5 text-center text-label font-bold',
@@ -126,8 +128,8 @@ export function GeneraIndexPage() {
             <Card>
               <EmptyState
                 icon={Search}
-                title="Nessun tipo trovato"
-                description="Prova con un altro termine di ricerca oppure cambia categoria."
+                title={tr("Nessun tipo trovato")}
+                description={tr("Prova con un altro termine di ricerca oppure cambia categoria.")}
               />
             </Card>
           )}
@@ -140,12 +142,11 @@ export function GeneraIndexPage() {
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_2fr] lg:items-center">
             <div>
               <h2 className="font-display-wise text-[40px] leading-[0.9] uppercase lg:text-[52px]">
-                Trasforma ogni scansione in un’
-                <span className="text-yellow-500">opportunità.</span>
+                {tr("Trasforma ogni scansione in un’")}
+                <span className="text-yellow-500">{tr("opportunità.")}</span>
               </h2>
               <p className="mt-3 text-body leading-relaxed text-white/70">
-                I nostri QR Code dinamici ti aiutano a crescere: monitora e fai
-                crescere il tuo business.
+                {tr("I nostri QR Code dinamici ti aiutano a crescere: monitora e fai crescere il tuo business.")}
               </p>
               <ButtonLink
                 to="/prezzi"
@@ -154,7 +155,7 @@ export function GeneraIndexPage() {
                 className="mt-6"
                 iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
               >
-                Scopri i vantaggi
+                {tr("Scopri i vantaggi")}
               </ButtonLink>
             </div>
 
@@ -162,9 +163,9 @@ export function GeneraIndexPage() {
               {ADVANTAGES.map(({ icon: Icon, title, description }) => (
                 <li key={title}>
                   <Icon size={22} className="text-yellow-500" strokeWidth={1.8} aria-hidden />
-                  <h3 className="mt-3 text-body font-bold">{title}</h3>
+                  <h3 className="mt-3 text-body font-bold">{tr(title)}</h3>
                   <p className="mt-1.5 text-label leading-relaxed text-white/70">
-                    {description}
+                    {tr(description)}
                   </p>
                 </li>
               ))}
@@ -174,8 +175,8 @@ export function GeneraIndexPage() {
       </Section>
 
       <CtaBand
-        title="Pronto a creare il tuo QR Code?"
-        description="Inizia subito e rendi ogni connessione più semplice e intelligente."
+        title={tr("Pronto a creare il tuo QR Code?")}
+        description={tr("Inizia subito e rendi ogni connessione più semplice e intelligente.")}
         cta={{ label: 'Crea il tuo QR Code', to: '/genera/sito-web' }}
         visual={
           <div className="rounded-panel bg-white p-4">

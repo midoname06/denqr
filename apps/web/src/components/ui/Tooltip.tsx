@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Tooltip — bolla navy, testo bianco 12px. Si apre su hover e su focus
@@ -19,6 +20,7 @@ export function Tooltip({
   children: ReactNode;
   className?: string;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState(false);
 
   return (
@@ -38,7 +40,7 @@ export function Tooltip({
             side === 'top' ? 'bottom-full mb-2' : 'top-full mt-2',
           )}
         >
-          {content}
+          {tr(content)}
         </span>
       )}
     </span>

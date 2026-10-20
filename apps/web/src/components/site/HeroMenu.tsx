@@ -10,6 +10,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { MenuPreview } from '@/components/qr/MenuPreview';
 import { MENU_MODELLI_PRO, conFotoAssolute } from '@/components/qr/menuModelliPro';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Hero della pagina QR Menu.
@@ -49,6 +50,7 @@ export function HeroMenu({
   ctaPrimary: { label: string; to: string };
   trust?: string[];
 }) {
+  const tr = useT();
   /* Le foto del menu nel telefono hanno bisogno di un indirizzo completo:
      l'origine si legge dopo il montaggio, così server e client coincidono. */
   const [origine, setOrigine] = useState('');
@@ -81,15 +83,15 @@ export function HeroMenu({
       <div className="container-site relative grid w-full grid-cols-1 items-center gap-10 pt-8 pb-12 lg:grid-cols-[0.86fr_1.14fr] lg:gap-8 lg:py-10">
         <Reveal>
           {breadcrumb && (
-            <nav aria-label="Percorso" className="mb-5">
+            <nav aria-label={tr("Percorso")} className="mb-5">
               <ol className="flex flex-wrap items-center gap-1.5 text-label text-ink-muted">
                 {breadcrumb.map((crumb, i) => (
                   <li key={crumb.label} className="flex items-center gap-1.5">
                     {i > 0 && <ChevronRight size={13} aria-hidden />}
                     {crumb.to ? (
-                      <Link href={crumb.to} className="transition-colors hover:text-ink">{crumb.label}</Link>
+                      <Link href={crumb.to} className="transition-colors hover:text-ink">{tr(crumb.label)}</Link>
                     ) : (
-                      <span className="text-ink">{crumb.label}</span>
+                      <span className="text-ink">{tr(crumb.label)}</span>
                     )}
                   </li>
                 ))}
@@ -98,19 +100,19 @@ export function HeroMenu({
           )}
 
           <h1 className="text-display-page text-ink">
-            {title}
-            {titleAccent && <span className="block text-yellow-600">{titleAccent}</span>}
+            {tr(title)}
+            {titleAccent && <span className="block text-yellow-600">{tr(titleAccent)}</span>}
           </h1>
           {/* Pennellata lime sotto il titolo, come nel riferimento. */}
           <svg viewBox="0 0 300 14" aria-hidden className="-mt-1 mb-1 h-3 w-56 text-yellow-500/70">
             <path d="M4 9C60 2 150 12 296 4" stroke="currentColor" strokeWidth="9" strokeLinecap="round" fill="none" />
           </svg>
 
-          <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-ink-muted lg:text-[18px]">{lead}</p>
+          <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-ink-muted lg:text-[18px]">{tr(lead)}</p>
 
           <div className="mt-6">
             <ButtonLink to={ctaPrimary.to} variant="primary" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-              {ctaPrimary.label}
+              {tr(ctaPrimary.label)}
             </ButtonLink>
           </div>
 
@@ -121,7 +123,7 @@ export function HeroMenu({
                   <span className="flex size-[18px] items-center justify-center rounded-pill bg-green-100 text-green-600" aria-hidden>
                     <Check size={11} strokeWidth={3} />
                   </span>
-                  {t}
+                  {tr(t)}
                 </li>
               ))}
             </ul>
@@ -138,7 +140,7 @@ export function HeroMenu({
                 src="/page-hero/chef-menu-ristorante.webp"
                 width={900}
                 height={1200}
-                alt="Uno chef sorridente porta un piatto di pasta fresca in sala"
+                alt={tr("Uno chef sorridente porta un piatto di pasta fresca in sala")}
                 fetchPriority="high"
                 decoding="async"
                 className="absolute inset-0 block size-full object-cover object-[50%_20%]"
@@ -172,7 +174,7 @@ export function HeroMenu({
                 <span className="flex size-[4.2cqw] shrink-0 items-center justify-center rounded-pill bg-green-100 text-green-600" aria-hidden>
                   <card.icon className="size-[55%]" strokeWidth={2.2} />
                 </span>
-                <span className="text-[clamp(11px,1.9cqw,15px)] leading-tight font-semibold text-ink">{card.label}</span>
+                <span className="text-[clamp(11px,1.9cqw,15px)] leading-tight font-semibold text-ink">{tr(card.label)}</span>
               </span>
             ))}
           </div>

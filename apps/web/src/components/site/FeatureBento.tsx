@@ -3,6 +3,7 @@
 import { Reveal } from '@/components/ui/Reveal';
 import { FeatureGrid, type Feature } from './Sections';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Vantaggi di un tipo di QR in forma di griglia "bento": il primo è un grande
@@ -44,6 +45,7 @@ function Mirino({ className }: { className?: string }) {
 }
 
 export function FeatureBento({ features }: { features: Feature[] }) {
+  const tr = useT();
   const aree = AREE[features.length];
   if (!aree) return <FeatureGrid features={features} columns={features.length === 4 ? 4 : 5} />;
 
@@ -99,10 +101,10 @@ export function FeatureBento({ features }: { features: Feature[] }) {
               </span>
               <div className="relative min-w-0">
                 <h3 className={cn('font-bold', t.titolo, grande ? 'text-display-card lg:max-w-[16ch]' : 'text-body-lg leading-snug [hyphens:auto] break-words')}>
-                  {f.title}
+                  {tr(f.title)}
                 </h3>
                 <p className={cn('mt-2 leading-relaxed break-words', t.testo, grande ? 'max-w-[34ch] text-body-lg' : 'text-label')}>
-                  {f.description}
+                  {tr(f.description)}
                 </p>
               </div>
             </div>

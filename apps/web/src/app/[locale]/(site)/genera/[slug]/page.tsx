@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { QrTypePage } from '@/views/QrTypePage';
 import { QR_TYPES_BY_SLUG, SLUG_ALIASES } from '@/mock/qrTypes';
-import { getPageContent } from '@/mock/pageContent';
+import { getPageContent, sottotitoloHero } from '@/mock/pageContent';
 import { descrizioneBreve, pagina } from '@/lib/seo';
 import { traduttore } from '@/i18n/server';
 import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return pagina({
     path: `/genera/${principale}`,
     title: t('Generatore QR Code {tipo} gratis', { tipo: t(tipo.name) }),
-    description: descrizioneBreve(contenuto?.heroSubtitle ? t(contenuto.heroSubtitle) : t('{descrizione}. Crea il tuo QR Code {tipo} gratis con DenQr.', { descrizione: t(tipo.description), tipo: t(tipo.name) })),
+    description: descrizioneBreve(contenuto?.heroSubtitle ? sottotitoloHero(contenuto, t) : t('{descrizione}. Crea il tuo QR Code {tipo} gratis con DenQr.', { descrizione: t(tipo.description), tipo: t(tipo.name) })),
     lingua,
   });
 }

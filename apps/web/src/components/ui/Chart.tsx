@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /* -------------------------------------------------------------------------
    Grafici SVG senza dipendenze, replicano quelli dei mockup:
@@ -29,6 +30,7 @@ export function LineChart({
   showArea?: boolean;
   className?: string;
 }) {
+  const tr = useT();
   const gradientId = useId();
   const W = 640;
   const H = height;
@@ -60,7 +62,7 @@ export function LineChart({
       viewBox={`0 0 ${W} ${H}`}
       className={cn('h-auto w-full', className)}
       role="img"
-      aria-label={`Andamento: da ${data[0]?.label} a ${data[data.length - 1]?.label}`}
+      aria-label={tr("Andamento: da {da} a {a}", { da: tr(data[0]?.label ?? ""), a: tr(data[data.length - 1]?.label ?? "") })}
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -114,7 +116,7 @@ export function LineChart({
             fontSize="10"
             fill={axis}
           >
-            {d.label}
+            {tr(d.label)}
           </text>
         ) : null,
       )}
@@ -141,6 +143,7 @@ export function DonutChart({
   title?: string;
   className?: string;
 }) {
+  const tr = useT();
   const total = slices.reduce((s, x) => s + x.value, 0) || 1;
   const r = 42;
   const c = 2 * Math.PI * r;
@@ -153,7 +156,7 @@ export function DonutChart({
         style={{ width: size, height: size }}
         className="shrink-0 -rotate-90"
         role="img"
-        aria-label={title ?? 'Ripartizione'}
+        aria-label={tr(title) ?? tr("Ripartizione")}
       >
         {slices.map((s) => {
           const len = (s.value / total) * c;
@@ -184,7 +187,7 @@ export function DonutChart({
               tone === 'dark' ? 'text-white' : 'text-ink',
             )}
           >
-            {title}
+            {tr(title)}
           </li>
         )}
         {slices.map((s) => (
@@ -195,7 +198,7 @@ export function DonutChart({
               aria-hidden
             />
             <span className={tone === 'dark' ? 'text-white/70' : 'text-ink-muted'}>
-              {s.label}
+              {tr(s.label)}
             </span>
             <span
               className={cn(
