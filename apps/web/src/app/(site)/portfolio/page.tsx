@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+import { pagina } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata = pagina({
+  path: '/portfolio',
   title: 'Portfolio: SaaS, app e siti web',
   description: 'Progettiamo e sviluppiamo SaaS, app e siti web su misura. Il nostro caso studio è DenQr.',
-};
+});
 
 export { PortfolioPage as default } from '@/views/PortfolioPage';

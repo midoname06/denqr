@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, Caveat, Inter } from 'next/font/google';
 import '@/styles/index.css';
+import { OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
 import { CookieBanner } from '@/components/site/CookieBanner';
 import { RegistraServiceWorker } from '@/components/pwa/RegistraServiceWorker';
@@ -20,6 +21,11 @@ const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'sw
 const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], display: 'swap', variable: '--font-archivo' });
 
 export const metadata: Metadata = {
+  /* Base per canonici e immagini social: i percorsi relativi delle pagine
+     diventano indirizzi completi su denqr.com. */
+  metadataBase: new URL(SITE_URL),
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'it_IT', images: [OG_IMAGE] },
+  twitter: { card: 'summary_large_image', images: [OG_IMAGE.url] },
   title: {
     default: 'DenQr — Generatore QR Code',
     template: '%s — DenQr',
