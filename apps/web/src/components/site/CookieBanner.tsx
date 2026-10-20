@@ -11,8 +11,9 @@ import { useT, useTraduzioniPresenti } from '@/i18n/Traduzioni';
 
 /**
  * Banner cookie: compare in basso a sinistra alla prima visita e resta
- * finché non si sceglie. Due categorie, i tecnici sempre attivi e le
- * statistiche spente finché non le si accende: nessuna scelta implicita.
+ * finché non si sceglie. Tre categorie: i tecnici sempre attivi, statistiche
+ * e marketing (Google Ads) spenti finché non li si accende: nessuna scelta
+ * implicita.
  */
 export function CookieBanner() {
   const tr = useT();
@@ -21,13 +22,18 @@ export function CookieBanner() {
   const [aperto, setAperto] = useState(false);
   const [dettagli, setDettagli] = useState(false);
   const [statistiche, setStatistiche] = useState(false);
+  const [marketing, setMarketing] = useState(false);
 
   useEffect(() => {
     const salvato = leggiConsenso();
     if (!salvato) setAperto(true);
-    else setStatistiche(salvato.statistiche);
+    else {
+      setStatistiche(salvato.statistiche);
+      setMarketing(salvato.marketing);
+    }
     const apri = () => {
       setStatistiche(leggiConsenso()?.statistiche ?? false);
+      setMarketing(leggiConsenso()?.marketing ?? false);
       setDettagli(true);
       setAperto(true);
     };
@@ -42,8 +48,8 @@ export function CookieBanner() {
   const dashboard = percorso.startsWith('/dashboard');
   if (!aperto || ((pubblica || dashboard) && !traduzioni)) return null;
 
-  const chiudi = (stat: boolean) => {
-    salvaConsenso(stat);
+  const chiudi = (scelte: { statistiche: boolean; marketing: boolean }) => {
+    salvaConsenso(scelte);
     setAperto(false);
     setDettagli(false);
   };
@@ -64,7 +70,7 @@ export function CookieBanner() {
             {tr("Cookie su DenQr")}
           </h2>
           <p id="cookie-testo" className="mt-1 text-body leading-relaxed text-ink-muted">
-            {tr("Usiamo cookie tecnici per tenerti connesso e far funzionare il sito. Le statistiche anonime sono spente finché non le attivi tu.")}{' '}
+            {tr("Usiamo cookie tecnici per tenerti connesso e far funzionare il sito. Statistiche e cookie pubblicitari restano spenti finché non li attivi tu.")}{' '}
             <Link href="/privacy#cookie" className="font-semibold text-indigo-500 underline-offset-2 hover:underline">
               {tr("Come li usiamo")}
             </Link>
@@ -93,14 +99,21 @@ export function CookieBanner() {
             </div>
             <Toggle tone="indigo" checked={statistiche} onChange={setStatistiche} />
           </div>
+          <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
+            <div>
+              <p className="text-body font-bold text-ink">{tr("Marketing")}</p>
+              <p className="text-label text-ink-muted">{tr("Google Ads: per sapere quali annunci portano nuovi iscritti e mostrarti i nostri annunci su Google.")}</p>
+            </div>
+            <Toggle tone="indigo" checked={marketing} onChange={setMarketing} />
+          </div>
         </div>
       )}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button variant="primary" size="sm" rounded="input" onClick={() => chiudi(dettagli ? statistiche : true)}>
+        <Button variant="primary" size="sm" rounded="input" onClick={() => chiudi(dettagli ? { statistiche, marketing } : { statistiche: true, marketing: true })}>
           {dettagli ? tr("Salva le preferenze") : tr("Accetta tutti")}
         </Button>
-        <Button variant="outline" size="sm" rounded="input" uppercase={false} onClick={() => chiudi(false)}>
+        <Button variant="outline" size="sm" rounded="input" uppercase={false} onClick={() => chiudi({ statistiche: false, marketing: false })}>
           {tr("Solo necessari")}
         </Button>
         {!dettagli && (

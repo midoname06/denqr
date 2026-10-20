@@ -1,5 +1,6 @@
 'use client';
 
+import { segnalaAcquistoRicordato } from '@/lib/googleAds';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Download } from 'lucide-react';
@@ -33,6 +34,10 @@ export function FatturazionePage() {
   const [billing, setBilling] = useState<BillingSnapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openingPortal, setOpeningPortal] = useState(false);
+
+  useEffect(() => {
+    if (pagatoOra) segnalaAcquistoRicordato();
+  }, [pagatoOra]);
 
   useEffect(() => {
     let active = true;

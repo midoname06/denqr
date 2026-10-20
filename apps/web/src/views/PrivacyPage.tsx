@@ -4,7 +4,7 @@ import { PreferenzeCookieLink } from '@/components/site/CookieBanner';
 /** Informativa privacy (GDPR, art. 13). */
 export function PrivacyPage() {
   return (
-    <LegalPage eyebrow="Informativa" title="Privacy Policy" updated="18 settembre 2026">
+    <LegalPage eyebrow="Informativa" title="Privacy Policy" updated="20 ottobre 2026">
       <p>
         Questa informativa descrive come <strong>DenQr</strong> (di seguito «noi») raccoglie e
         tratta i dati personali di chi visita il sito <a href="https://denqr.com">denqr.com</a>,
@@ -122,11 +122,23 @@ export function PrivacyPage() {
         visitata) che non lasciano mai il tuo dispositivo.
       </p>
       <p>
-        <strong>Statistiche.</strong> Oggi non usiamo alcuno strumento di analisi del traffico né
-        cookie di profilazione o pubblicitari. Se in futuro aggiungeremo statistiche anonime,
-        verranno attivate solo con il tuo consenso, dal banner o da{' '}
+        <strong>Statistiche.</strong> Oggi non usiamo alcuno strumento di analisi del traffico. Se
+        in futuro aggiungeremo statistiche anonime, verranno attivate solo con il tuo consenso.
+      </p>
+      <p>
+        <strong>Marketing (solo con il tuo consenso).</strong> Se attivi la categoria
+        “Marketing”, carichiamo il tag di Google Ads (Google Ireland Ltd.) per misurare quali
+        annunci portano nuove registrazioni e acquisti di un piano, e per mostrarti i nostri
+        annunci su Google. Google può salvare cookie pubblicitari (ad esempio <code>_gcl_au</code>)
+        e ricevere il tuo indirizzo IP e i dati del browser; per l’acquisto inviamo solo l’importo,
+        mai i dati della carta. Senza consenso il tag non viene caricato. Puoi cambiare scelta in
+        qualsiasi momento da{' '}
         <PreferenzeCookieLink />{' '}
-        nel piè di pagina.
+        nel piè di pagina. Informativa di Google:{' '}
+        <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">
+          policies.google.com/technologies/ads
+        </a>
+        .
       </p>
       <p>
         <strong>Servizi di terze parti caricati solo quando li usi.</strong> Google Maps nel

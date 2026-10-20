@@ -1,5 +1,6 @@
 'use client';
 
+import { segnalaConversione } from '@/lib/googleAds';
 import { useEffect, useState } from 'react';
 import Link from '@/components/i18n/Link';
 import { useSearchParams } from 'next/navigation';
@@ -260,7 +261,10 @@ export function RegistratiPage() {
               setError(null);
               const res = await register({ ...form, lingua });
               setLoading(false);
-              if (res.ok) router.push(dopo ?? '/dashboard');
+              if (res.ok) {
+                segnalaConversione('registrazione');
+                router.push(dopo ?? '/dashboard');
+              }
               else setError(res.message);
             }}
           >

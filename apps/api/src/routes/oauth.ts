@@ -164,6 +164,8 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     });
 
     let user = collegato?.user ?? null;
+    /** Account appena creato: il sito lo conta come conversione Google Ads. */
+    let nuovoAccount = false;
 
     if (!user) {
       const esistente = await prisma.user.findUnique({
@@ -198,6 +200,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
 
         // Stessa transazione della registrazione classica: mai un utente
         // senza organizzazione.
+        nuovoAccount = true;
         user = await prisma.$transaction(async (tx) => {
           const creato = await tx.user.create({
             data: {
@@ -290,7 +293,9 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     // Anche qui: alimenta il "Wait for Event" delle Automations di re-engagement.
     inviaEventoSenzaBloccare({ evento: 'login', email: user.email });
 
-    return reply.redirect(`${config.APP_URL}${next ?? (user.isAdmin ? '/admin' : '/dashboard')}`);
+    const destinazione = next ?? (user.isAdmin ? '/admin' : '/dashboard');
+    const segno = destinazione.includes('?') ? '&' : '?';
+    return reply.redirect(`${config.APP_URL}${destinazione}${nuovoAccount ? `${segno}nuovo_account=1` : ''}`);
   });
 }
 

@@ -1,23 +1,24 @@
 /**
  * Consenso cookie, salvato nel browser di chi visita (localStorage).
  *
- * Oggi il sito usa solo cookie tecnici (sessione, stato OAuth): per legge
- * basterebbe l'informativa. Il banner esiste comunque perché il visitatore
- * sappia cosa c'è e perché, se un giorno si aggiungono statistiche, il
- * consenso sia già chiesto nel modo giusto: qualunque script di analisi va
- * caricato **solo** se `leggiConsenso()?.statistiche` è vero.
+ * Tre categorie: tecnici (sempre), statistiche (oggi nessuno script) e
+ * marketing (Google Ads, `lib/googleAds.ts`). Ogni script di terze parti va
+ * caricato **solo** se la sua categoria è vera in `leggiConsenso()`.
  */
 
 export interface Consenso {
   necessari: true;
   statistiche: boolean;
+  /** Google Ads: misura delle conversioni e pubblico per gli annunci. */
+  marketing: boolean;
   /** ISO, quando è stata fatta la scelta. */
   data: string;
   /** Versione dell'informativa: se cambia, il banner ricompare. */
   versione: number;
 }
 
-export const VERSIONE_CONSENSO = 1;
+/* 2: aggiunta la categoria marketing (Google Ads), il banner ricompare a tutti. */
+export const VERSIONE_CONSENSO = 2;
 const CHIAVE = 'denqr-cookie';
 export const EVENTO_CONSENSO = 'denqr:consenso';
 
@@ -32,8 +33,8 @@ export function leggiConsenso(): Consenso | null {
   }
 }
 
-export function salvaConsenso(statistiche: boolean): Consenso {
-  const c: Consenso = { necessari: true, statistiche, data: new Date().toISOString(), versione: VERSIONE_CONSENSO };
+export function salvaConsenso(scelte: { statistiche: boolean; marketing: boolean }): Consenso {
+  const c: Consenso = { necessari: true, ...scelte, data: new Date().toISOString(), versione: VERSIONE_CONSENSO };
   try {
     window.localStorage.setItem(CHIAVE, JSON.stringify(c));
   } catch {

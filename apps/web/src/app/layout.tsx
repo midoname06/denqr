@@ -5,6 +5,7 @@ import { OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/seo';
 import { ManutenzioneGate } from '@/components/site/ManutenzioneGate';
 import { CookieBanner } from '@/components/site/CookieBanner';
 import { RegistraServiceWorker } from '@/components/pwa/RegistraServiceWorker';
+import { GoogleAds } from '@/components/analytics/GoogleAds';
 
 /* Font scaricato in fase di build e servito da noi: chi visita non fa
    nessuna richiesta a Google, quindi nessun trasferimento di IP a terzi. */
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ManutenzioneGate>{children}</ManutenzioneGate>
         <CookieBanner />
         <RegistraServiceWorker />
+        <GoogleAds />
       </body>
     </html>
   );

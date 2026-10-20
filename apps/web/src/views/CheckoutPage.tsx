@@ -1,5 +1,6 @@
 'use client';
 
+import { ricordaAcquisto } from '@/lib/googleAds';
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from '@/components/i18n/Link';
 import { useSearchParams } from 'next/navigation';
@@ -402,6 +403,8 @@ function FormPagamento({ plan, intent }: { plan: ApiPlan; intent: SubscriptionIn
       return;
     }
 
+    // Prima del pagamento: con il 3D Secure Stripe può ricaricare la pagina.
+    ricordaAcquisto({ valore: intent.amountDue / 100, valuta: intent.currency, id: intent.subscriptionId });
     const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: { return_url: `${window.location.origin}${SUCCESS_PATH}` },
