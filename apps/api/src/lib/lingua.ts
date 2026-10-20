@@ -1,0 +1,40 @@
+import { prisma } from '@qrv/db';
+import { config } from '../config.js';
+
+/**
+ * Lingue dell'account (campo `User.locale`): le stesse del sito pubblico.
+ * L'italiano è la lingua di partenza e il ripiego per ogni testo mancante.
+ */
+export const LINGUE = ['it', 'en', 'es', 'fr', 'de'] as const;
+export type Lingua = (typeof LINGUE)[number];
+
+export function eLingua(valore: unknown): valore is Lingua {
+  return typeof valore === 'string' && (LINGUE as readonly string[]).includes(valore);
+}
+
+/** Lingua dell'utente con quell'email; italiano se non è un utente (staff, contatti). */
+export async function linguaDi(email: string): Promise<Lingua> {
+  const utente = await prisma.user.findUnique({ where: { email }, select: { locale: true } }).catch(() => null);
+  return eLingua(utente?.locale) ? utente.locale : 'it';
+}
+
+/** Percorsi senza versioni per lingua: dashboard, admin, API, OAuth, pagine ospitate. */
+const SENZA_LINGUA = /^\/(dashboard|admin|api|oauth|invito|p\/|f\/)/;
+
+/**
+ * Link al sito nella lingua dell'utente: `/prezzi` in inglese → `/en/prezzi`.
+ * Le pagine non tradotte le riporta all'italiano il middleware del sito.
+ */
+export function urlSito(percorso: string, lingua: Lingua): string {
+  if (lingua === 'it' || SENZA_LINGUA.test(percorso)) return `${config.APP_URL}${percorso}`;
+  return `${config.APP_URL}/${lingua}${percorso === '/' ? '' : percorso}`;
+}
+
+/** Locale per date e numeri ("12 novembre 2026", "November 12, 2026"…). */
+export const LOCALE_DATE: Record<Lingua, string> = {
+  it: 'it-IT',
+  en: 'en-GB',
+  es: 'es-ES',
+  fr: 'fr-FR',
+  de: 'de-DE',
+};

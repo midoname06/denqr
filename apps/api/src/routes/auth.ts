@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { LINGUE } from '../lib/lingua.js';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { config } from '../config.js';
@@ -50,6 +51,8 @@ const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email('Indirizzo email non valido'),
   password: z.string().min(8),
   organizationName: z.string().trim().min(2).max(80).optional(),
+  /** Lingua del sito da cui ci si registra: email e dashboard in quella lingua. */
+  lingua: z.enum(LINGUE).optional(),
 });
 
 const loginSchema = z.object({
@@ -113,6 +116,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
           email: input.email,
           name: input.name,
           passwordHash: await hashPassword(input.password),
+          locale: input.lingua ?? 'it',
         },
       });
 

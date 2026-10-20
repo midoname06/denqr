@@ -66,12 +66,14 @@ export async function register(input: {
   lastName: string;
   email: string;
   password: string;
+  /** Lingua del sito da cui ci si registra: email e dashboard in quella lingua. */
+  lingua?: string;
 }): Promise<AuthResult> {
   const name = `${input.firstName} ${input.lastName}`.trim();
   try {
     const res = await api<{ user: AuthUser }>('/api/v1/auth/register', {
       method: 'POST',
-      body: { name, email: input.email, password: input.password },
+      body: { name, email: input.email, password: input.password, lingua: input.lingua },
     });
     return { ok: true, user: res.user };
   } catch (error) {

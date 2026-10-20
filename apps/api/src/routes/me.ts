@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { LINGUE } from '../lib/lingua.js';
 import { prisma } from '@qrv/db';
 import { authenticate, ctx } from '../lib/context.js';
 import { CATEGORIE, creaTicket, dettaglioTicket, rispondiTicket } from '../services/supportoService.js';
@@ -16,7 +17,7 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
         where: { userId: context.userId },
         include: { organization: { select: { id: true, name: true, slug: true } } },
       }),
-      prisma.user.findUnique({ where: { id: context.userId }, select: { totpEnabledAt: true, passwordHash: true } }),
+      prisma.user.findUnique({ where: { id: context.userId }, select: { totpEnabledAt: true, passwordHash: true, locale: true } }),
     ]);
 
     return {
@@ -29,6 +30,8 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
         staffRole: context.staffRole,
         totpEnabled: Boolean(utente?.totpEnabledAt),
         hasPassword: Boolean(utente?.passwordHash),
+        /** Lingua dell'account: email e dashboard. */
+        locale: utente?.locale ?? 'it',
       },
       organization: {
         id: context.orgId,
@@ -50,7 +53,7 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
     const input = z
       .object({
         name: z.string().trim().min(2).max(80).optional(),
-        locale: z.enum(['it', 'en']).optional(),
+        locale: z.enum(LINGUE).optional(),
       })
       .parse(request.body);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { API_URL } from '@/lib/api';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 /** Logo "G" ufficiale di Google, inline per non dipendere da asset esterni. */
 function GoogleG() {
@@ -23,7 +23,10 @@ function GoogleG() {
 export function GoogleButton({ label = 'Continua con Google', next }: { label?: string; next?: string | null }) {
   const tr = useT();
   // `next`: dove tornare dopo il giro su Google (l'API lo tiene in un cookie).
-  const href = `${API_URL}/api/v1/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+  /* La lingua del sito vale per gli account nuovi creati con Google. */
+  const lingua = useLingua();
+  const parametri = new URLSearchParams({ ...(next ? { next } : {}), ...(lingua !== 'it' ? { lingua } : {}) }).toString();
+  const href = `${API_URL}/api/v1/auth/google${parametri ? `?${parametri}` : ''}`;
   return (
     <a
       href={href}

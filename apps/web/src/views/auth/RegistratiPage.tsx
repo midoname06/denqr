@@ -26,7 +26,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { register } from '@/services/authService';
 import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 import { DEFAULT_DESIGN } from '@/types/qr';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 /*
   HIGGSFIELD_IMAGE: phone-point  →  /public/registrati/phone-point.webp
@@ -108,6 +108,7 @@ const PASSWORD_RULES: { label: string; test: (v: string) => boolean }[] = [
 /** Registrazione — l'autenticazione vera è in `authService` → `apps/api`. */
 export function RegistratiPage() {
   const tr = useT();
+  const lingua = useLingua();
   const router = useRouterLingua();
   const params = useSearchParams();
   // Dopo la registrazione si torna dove si era (es. il generatore), non in dashboard.
@@ -257,7 +258,7 @@ export function RegistratiPage() {
               }
               setLoading(true);
               setError(null);
-              const res = await register(form);
+              const res = await register({ ...form, lingua });
               setLoading(false);
               if (res.ok) router.push(dopo ?? '/dashboard');
               else setError(res.message);

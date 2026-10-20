@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { prisma } from '@qrv/db';
 import { config, isProduction } from '../config.js';
+import { eLingua } from '../lib/lingua.js';
 import { leggiImpostazioni } from '../lib/impostazioni.js';
 import {
   SESSION_COOKIE,
@@ -34,6 +35,8 @@ import { uniqueSlug } from './auth.js';
 
 const STATE_COOKIE = 'qrv_oauth_state';
 const NEXT_COOKIE = 'qrv_oauth_next';
+/** Lingua del sito da cui parte l'accesso con Google: vale per gli account nuovi. */
+const LINGUA_COOKIE = 'qrv_oauth_lingua';
 
 /** Solo percorsi interni: mai rimandare l'utente su un sito esterno. */
 function percorsoSicuro(valore: unknown): string | null {
@@ -77,6 +80,17 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
+    const lingua = (request.query as { lingua?: string }).lingua;
+    if (eLingua(lingua)) {
+      reply.setCookie(LINGUA_COOKIE, lingua, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isProduction,
+        path: '/api/v1/auth/google',
+        maxAge: 600,
+      });
+    }
+
     // Anti-CSRF: lo stato va in un cookie di 10 minuti e deve tornare
     // identico da Google, altrimenti qualcuno sta forzando il callback.
     const state = generateToken(24);
@@ -105,6 +119,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     const next = percorsoSicuro(request.cookies[NEXT_COOKIE]);
     reply.clearCookie(STATE_COOKIE, { path: '/api/v1/auth/google' });
     reply.clearCookie(NEXT_COOKIE, { path: '/api/v1/auth/google' });
+    reply.clearCookie(LINGUA_COOKIE, { path: '/api/v1/auth/google' });
 
     if (query.error) return tornaAlLogin(reply, 'google_rifiutato');
     if (!query.code || !query.state || !atteso || !safeEqual(query.state, atteso)) {
@@ -190,6 +205,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
               name: nome,
               passwordHash: null,
               avatarUrl: profilo.picture ?? null,
+              locale: eLingua(request.cookies[LINGUA_COOKIE]) ? request.cookies[LINGUA_COOKIE] : 'it',
               emailVerifiedAt: profilo.email_verified ? new Date() : null,
             },
           });

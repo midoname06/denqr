@@ -1,5 +1,7 @@
 import { config } from '../config.js';
 import { mailer, type MailMessage } from '../adapters/mail.js';
+import { LOCALE_DATE, linguaDi, urlSito, type Lingua } from './lingua.js';
+import { traduttoreEmail, type Tr } from './emailTesti.js';
 
 /**
  * Template delle email transazionali. HTML volutamente semplice e inline:
@@ -36,6 +38,8 @@ interface LayoutOptions {
   cta?: { label: string; url: string };
   /** Nome file dell'illustrazione da mostrare sopra il titolo, es. 'hero-benvenuto.png'. */
   hero?: string;
+  /** Lingua del destinatario: testi fissi del layout, footer e `<html lang>`. */
+  lingua?: Lingua;
 }
 
 /**
@@ -58,7 +62,7 @@ const SOCIAL: { nome: string; url: string; icona: string }[] = [
  * due parti perché i link nella parte scura non sempre mantengono il colore
  * nei client; la parte legale, su fondo chiaro, è sicura ovunque.
  */
-function footer(): string {
+function footer(t: Tr, l: Lingua): string {
   const anno = new Date().getFullYear();
   const social = SOCIAL.length
     ? `<table role="presentation" cellpadding="0" cellspacing="0" align="right"><tr>${SOCIAL.map(
@@ -71,10 +75,10 @@ function footer(): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
         <tr>
           <td valign="middle"><a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-footer.png')}" width="135" height="40" alt="DenQr" style="display:block;border:0"></a></td>
-          <td valign="middle" align="right" style="font-family:${TEXT};font-size:15px;line-height:22px;font-weight:600;color:#ffffff">Hai una domanda?<br><a href="mailto:supporto@denqr.com" style="color:${BRAND.lime};text-decoration:underline">Scrivici</a></td>
+          <td valign="middle" align="right" style="font-family:${TEXT};font-size:15px;line-height:22px;font-weight:600;color:#ffffff">${t('Hai una domanda?')}<br><a href="mailto:supporto@denqr.com" style="color:${BRAND.lime};text-decoration:underline">${t('Scrivici')}</a></td>
         </tr>
         <tr>
-          <td valign="bottom" style="padding-top:36px;font-family:${TEXT};font-size:13px;line-height:21px;color:#C9D1C2">&copy; ${anno} DenQr.<br>Il generatore di QR Code italiano.</td>
+          <td valign="bottom" style="padding-top:36px;font-family:${TEXT};font-size:13px;line-height:21px;color:#C9D1C2">&copy; ${anno} DenQr.<br>${t('Il generatore di QR Code italiano.')}</td>
           <td valign="bottom" align="right" style="padding-top:36px">${social}</td>
         </tr>
       </table>
@@ -84,16 +88,17 @@ function footer(): string {
     <tr><td align="center" style="padding:26px 20px 36px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
         <tr><td style="font-family:${TEXT};font-size:12px;line-height:19px;color:${BRAND.muted}">
-          Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.
-          <br><a href="${config.APP_URL}/risorse" style="color:${BRAND.ink};text-decoration:underline">Centro assistenza</a> &nbsp;&middot;&nbsp; <a href="${config.APP_URL}/privacy" style="color:${BRAND.ink};text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="${config.APP_URL}/contatti" style="color:${BRAND.ink};text-decoration:underline">Contatti</a>
+          ${t('Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.')}
+          <br><a href="${urlSito('/risorse', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Centro assistenza')}</a> &nbsp;&middot;&nbsp; <a href="${config.APP_URL}/privacy" style="color:${BRAND.ink};text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="${urlSito('/contatti', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Contatti')}</a>
         </td></tr>
       </table>
     </td></tr>
   </table>`;
 }
 
-function layout({ title, body, cta, hero }: LayoutOptions): string {
-  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+function layout({ title, body, cta, hero, lingua = 'it' }: LayoutOptions): string {
+  const t = traduttoreEmail(lingua);
+  return `<!doctype html><html lang="${lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>@media only screen and (max-width:480px){.titolo{font-size:30px !important;line-height:29px !important}}</style>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"></head>
@@ -120,7 +125,7 @@ function layout({ title, body, cta, hero }: LayoutOptions): string {
                 ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 0"><tr><td bgcolor="${BRAND.lime}" style="background:${BRAND.lime};border-radius:999px">
                      <a href="${cta.url}" style="display:inline-block;padding:15px 30px;font-family:${TEXT};font-size:16px;font-weight:600;line-height:20px;color:${BRAND.ink};text-decoration:none;border-radius:999px">${cta.label} &rarr;</a>
                    </td></tr></table>
-                   <p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted}">Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:<br><a href="${cta.url}" style="color:${BRAND.muted};word-break:break-all">${cta.url}</a></p>`
+                   <p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:${BRAND.muted}">${t('Se il pulsante non funziona, copia e incolla questo indirizzo nel browser:')}<br><a href="${cta.url}" style="color:${BRAND.muted};word-break:break-all">${cta.url}</a></p>`
                 : ''
             }
           </td></tr></table>
@@ -128,7 +133,7 @@ function layout({ title, body, cta, hero }: LayoutOptions): string {
       </table>
     </td></tr>
   </table>
-  ${footer()}
+  ${footer(t, lingua)}
 </body></html>`;
 }
 
@@ -156,126 +161,153 @@ function p(...paragraphs: string[]): string {
     .join('');
 }
 
-/** "12 novembre 2026". */
-function dataLunga(d: Date): string {
-  return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
+/** "12 novembre 2026", nella lingua del destinatario. */
+function dataLunga(d: Date, l: Lingua = 'it'): string {
+  return d.toLocaleDateString(LOCALE_DATE[l], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
 }
 
 /** Durata del regalo a parole: "30 giorni", "3 mesi", "1 anno". */
-export function durataRegalo(giorni: number): string {
-  if (giorni % 365 === 0) return giorni === 365 ? '1 anno' : `${giorni / 365} anni`;
-  if (giorni % 30 === 0) return giorni === 30 ? '1 mese' : `${giorni / 30} mesi`;
-  return giorni === 1 ? '1 giorno' : `${giorni} giorni`;
+export function durataRegalo(giorni: number, l: Lingua = 'it'): string {
+  const t = traduttoreEmail(l);
+  if (giorni % 365 === 0) return giorni === 365 ? t('1 anno') : t('{n} anni', { n: giorni / 365 });
+  if (giorni % 30 === 0) return giorni === 30 ? t('1 mese') : t('{n} mesi', { n: giorni / 30 });
+  return giorni === 1 ? t('1 giorno') : t('{n} giorni', { n: giorni });
+}
+
+/** "domani" / "tra 5 giorni". */
+function quandoTra(giorni: number, t: Tr): string {
+  return giorni <= 1 ? t('domani') : t('tra {n} giorni', { n: giorni });
+}
+
+/** Lingua del destinatario e il suo traduttore. */
+async function perDestinatario(to: string): Promise<{ l: Lingua; t: Tr }> {
+  const l = await linguaDi(to);
+  return { l, t: traduttoreEmail(l) };
 }
 
 export const emails = {
   async verifyEmail(to: string, name: string, token: string) {
-    const url = `${config.APP_URL}/verifica-email?token=${token}`;
+    const { l, t } = await perDestinatario(to);
+    const url = `${urlSito('/verifica-email', l)}?token=${token}`;
     await send({
       to,
-      subject: 'Conferma il tuo indirizzo email',
-      text: `Ciao ${name}, conferma il tuo indirizzo email: ${url}`,
+      subject: t('Conferma il tuo indirizzo email'),
+      text: t('Ciao {nome}, conferma il tuo indirizzo email: {url}', { nome: name, url }),
       html: layout({
-        title: `Ciao ${name}, benvenuto in DenQr`,
+        lingua: l,
+        title: t('Ciao {nome}, benvenuto in DenQr', { nome: esc(name) }),
         body: p(
-          'Manca solo un passaggio: conferma il tuo indirizzo email per attivare l’account e iniziare a creare QR Code dinamici e a vedere le statistiche.',
-          'Il link è valido per 24 ore.',
+          t('Manca solo un passaggio: conferma il tuo indirizzo email per attivare l’account e iniziare a creare QR Code dinamici e a vedere le statistiche.'),
+          t('Il link è valido per 24 ore.'),
         ),
-        cta: { label: 'Conferma email', url },
+        cta: { label: t('Conferma email'), url },
         hero: 'hero-benvenuto.png',
       }),
     });
   },
 
   async resetPassword(to: string, name: string, token: string) {
-    const url = `${config.APP_URL}/reimposta-password?token=${token}`;
+    const { l, t } = await perDestinatario(to);
+    const url = `${urlSito('/reimposta-password', l)}?token=${token}`;
     await send({
       to,
-      subject: 'Reimposta la tua password',
-      text: `Ciao ${name}, reimposta la password: ${url} (valido 1 ora)`,
+      subject: t('Reimposta la tua password'),
+      text: t('Ciao {nome}, reimposta la password: {url} (valido 1 ora)', { nome: name, url }),
       html: layout({
-        title: `Ciao ${name},`,
+        lingua: l,
+        title: t('Ciao {nome},', { nome: esc(name) }),
         body: p(
-          'Abbiamo ricevuto una richiesta di reimpostazione della password per il tuo account DenQr. Il link è valido per un’ora.',
-          'Se non sei stato tu, ignora pure questa email: la password resta invariata.',
+          t('Abbiamo ricevuto una richiesta di reimpostazione della password per il tuo account DenQr. Il link è valido per un’ora.'),
+          t('Se non sei stato tu, ignora pure questa email: la password resta invariata.'),
         ),
-        cta: { label: 'Reimposta password', url },
+        cta: { label: t('Reimposta password'), url },
       }),
     });
   },
 
   async welcome(to: string, name: string) {
+    const { l, t } = await perDestinatario(to);
+    const url = `${config.APP_URL}/dashboard`;
     await send({
       to,
-      subject: 'Benvenuto in DenQr',
-      text: `Ciao ${name}, il tuo account è attivo. Crea il tuo primo QR Code: ${config.APP_URL}/dashboard`,
+      subject: t('Benvenuto in DenQr'),
+      text: t('Ciao {nome}, il tuo account è attivo. Crea il tuo primo QR Code: {url}', { nome: name, url }),
       html: layout({
-        title: `Account attivo, ${name}!`,
+        lingua: l,
+        title: t('Account attivo, {nome}!', { nome: esc(name) }),
         body: p(
-          'Il tuo indirizzo è confermato. Da ora puoi creare QR Code statici illimitati e fino a 3 QR dinamici tracciabili con il piano Free.',
+          t('Il tuo indirizzo è confermato. Da ora puoi creare QR Code statici illimitati e fino a 3 QR dinamici tracciabili con il piano Free.'),
         ),
-        cta: { label: 'Vai alla dashboard', url: `${config.APP_URL}/dashboard` },
+        cta: { label: t('Vai alla dashboard'), url },
         hero: 'hero-benvenuto.png',
       }),
     });
   },
 
   async quotaAlmostReached(to: string, used: number, limit: number) {
+    const { l, t } = await perDestinatario(to);
     await send({
       to,
-      subject: 'Stai per esaurire i QR Code dinamici',
-      text: `Hai usato ${used} dei ${limit} QR dinamici del tuo piano.`,
+      subject: t('Stai per esaurire i QR Code dinamici'),
+      text: t('Hai usato {usati} dei {limite} QR dinamici del tuo piano.', { usati: used, limite: limit }),
       html: layout({
-        title: 'Quota quasi esaurita',
+        lingua: l,
+        title: t('Quota quasi esaurita'),
         body: p(
-          `Hai usato <b>${used}</b> dei <b>${limit}</b> QR Code dinamici inclusi nel tuo piano. Passa a un piano superiore per continuare a crearne.`,
+          t('Hai usato <b>{usati}</b> dei <b>{limite}</b> QR Code dinamici inclusi nel tuo piano. Passa a un piano superiore per continuare a crearne.', { usati: used, limite: limit }),
         ),
-        cta: { label: 'Vedi i piani', url: `${config.APP_URL}/prezzi` },
+        cta: { label: t('Vedi i piani'), url: urlSito('/prezzi', l) },
       }),
     });
   },
 
   async paymentSucceeded(to: string, planName: string, amount: string) {
+    const { l, t } = await perDestinatario(to);
     await send({
       to,
-      subject: `Pagamento ricevuto — piano ${planName}`,
-      text: `Abbiamo ricevuto il pagamento di ${amount} per il piano ${planName}.`,
+      subject: t('Pagamento ricevuto — piano {piano}', { piano: planName }),
+      text: t('Abbiamo ricevuto il pagamento di {importo} per il piano {piano}.', { importo: amount, piano: planName }),
       html: layout({
-        title: 'Pagamento ricevuto',
+        lingua: l,
+        title: t('Pagamento ricevuto'),
         body: p(
-          `Abbiamo registrato il pagamento di <b>${amount}</b> per il piano <b>${planName}</b>. Trovi la fattura nella sezione Fatturazione.`,
+          t('Abbiamo registrato il pagamento di <b>{importo}</b> per il piano <b>{piano}</b>. Trovi la fattura nella sezione Fatturazione.', { importo: amount, piano: planName }),
         ),
-        cta: { label: 'Vai alla fatturazione', url: `${config.APP_URL}/dashboard/fatturazione` },
+        cta: { label: t('Vai alla fatturazione'), url: `${config.APP_URL}/dashboard/fatturazione` },
       }),
     });
   },
 
   async paymentFailed(to: string, planName: string) {
+    const { l, t } = await perDestinatario(to);
     await send({
       to,
-      subject: 'Pagamento non riuscito',
-      text: `Il pagamento del piano ${planName} non è andato a buon fine.`,
+      subject: t('Pagamento non riuscito'),
+      text: t('Il pagamento del piano {piano} non è andato a buon fine.', { piano: planName }),
       html: layout({
-        title: 'Pagamento non riuscito',
+        lingua: l,
+        title: t('Pagamento non riuscito'),
         body: p(
-          `Non siamo riusciti ad addebitare il rinnovo del piano <b>${planName}</b>. Aggiorna il metodo di pagamento per evitare la sospensione dei QR dinamici.`,
+          t('Non siamo riusciti ad addebitare il rinnovo del piano <b>{piano}</b>. Aggiorna il metodo di pagamento per evitare la sospensione dei QR dinamici.', { piano: planName }),
         ),
-        cta: { label: 'Aggiorna pagamento', url: `${config.APP_URL}/dashboard/fatturazione` },
+        cta: { label: t('Aggiorna pagamento'), url: `${config.APP_URL}/dashboard/fatturazione` },
       }),
     });
   },
 
   async subscriptionExpired(to: string, planName: string) {
+    const { l, t } = await perDestinatario(to);
     await send({
       to,
-      subject: 'Abbonamento scaduto',
-      text: `Il piano ${planName} è scaduto. I dati restano al sicuro.`,
+      subject: t('Abbonamento scaduto'),
+      text: t('Il piano {piano} è scaduto. I dati restano al sicuro.', { piano: planName }),
       html: layout({
-        title: 'Abbonamento scaduto',
+        lingua: l,
+        title: t('Abbonamento scaduto'),
         body: p(
-          `Il piano <b>${planName}</b> è terminato. I QR Code dinamici oltre la quota gratuita sono stati sospesi, ma <b>nessun dato è stato cancellato</b>: riattivando l’abbonamento tornano subito attivi.`,
+          t('Il piano <b>{piano}</b> è terminato. I QR Code dinamici oltre la quota gratuita sono stati sospesi, ma <b>nessun dato è stato cancellato</b>: riattivando l’abbonamento tornano subito attivi.', { piano: planName }),
         ),
-        cta: { label: 'Riattiva il piano', url: `${config.APP_URL}/prezzi` },
+        cta: { label: t('Riattiva il piano'), url: urlSito('/prezzi', l) },
       }),
     });
   },
@@ -285,41 +317,54 @@ export const emails = {
    * data, l'account viene eliminato con tutto quello che contiene.
    */
   async freeAccountExpiring(to: string, input: { nome: string; giorni: number; scadenza: Date }) {
-    const data = input.scadenza.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-    const quando = input.giorni <= 1 ? 'domani' : `tra ${input.giorni} giorni`;
+    const { l, t } = await perDestinatario(to);
+    const data = dataLunga(input.scadenza, l);
+    const quando = quandoTra(input.giorni, t);
+    const url = urlSito('/prezzi', l);
     await send({
       to,
-      subject: `Il tuo account DenQr scade ${quando}`,
-      text: `Ciao ${input.nome}, il tuo account gratuito DenQr scade il ${data}. Se entro quella data non passi a un piano a pagamento, l'account viene eliminato definitivamente insieme a tutti i QR Code, le statistiche e i file caricati: i codici già stampati smetteranno di funzionare. Scegli un piano: ${config.APP_URL}/prezzi`,
+      subject: t('Il tuo account DenQr scade {quando}', { quando }),
+      text: t('Ciao {nome}, il tuo account gratuito DenQr scade il {data}. Se entro quella data non passi a un piano a pagamento, l’account viene eliminato definitivamente insieme a tutti i QR Code, le statistiche e i file caricati: i codici già stampati smetteranno di funzionare. Scegli un piano: {url}', { nome: input.nome, data, url }),
       html: layout({
-        title: `Il tuo account scade ${quando}`,
+        lingua: l,
+        title: t('Il tuo account scade {quando}', { quando }),
         body: p(
-          `Ciao ${esc(input.nome)}, il tuo account gratuito DenQr scade il <b>${data}</b>.`,
-          `Se entro quella data non passi a un piano a pagamento, l’account viene <b>eliminato definitivamente</b> insieme a tutti i QR Code, le statistiche e i file caricati. I codici già stampati smetteranno di funzionare.`,
-          `Per tenere tutto basta scegliere un piano: ci vuole un minuto e i tuoi dati restano esattamente dove sono.`,
+          t('Ciao {nome}, il tuo account gratuito DenQr scade il <b>{data}</b>.', { nome: esc(input.nome), data }),
+          t('Se entro quella data non passi a un piano a pagamento, l’account viene <b>eliminato definitivamente</b> insieme a tutti i QR Code, le statistiche e i file caricati. I codici già stampati smetteranno di funzionare.'),
+          t('Per tenere tutto basta scegliere un piano: ci vuole un minuto e i tuoi dati restano esattamente dove sono.'),
         ),
-        cta: { label: 'Scegli un piano', url: `${config.APP_URL}/prezzi` },
+        cta: { label: t('Scegli un piano'), url },
       }),
     });
   },
 
   /** Piano Free: i file caricati scadono, avviso qualche giorno prima. */
   async filesExpiring(to: string, input: { nome: string; quanti: number; scadenza: Date }) {
-    const data = input.scadenza.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
-    const cosa = input.quanti === 1 ? 'Il file che hai caricato' : `I ${input.quanti} file che hai caricato`;
-    const verbo = input.quanti === 1 ? 'verrà eliminato' : 'verranno eliminati';
+    const { l, t } = await perDestinatario(to);
+    const data = dataLunga(input.scadenza, l);
+    const uno = input.quanti === 1;
+    const url = urlSito('/prezzi', l);
+    const v = { nome: esc(input.nome), n: input.quanti, data };
     await send({
       to,
-      subject: input.quanti === 1 ? 'Il tuo file su DenQr sta per scadere' : 'I tuoi file su DenQr stanno per scadere',
-      text: `Ciao ${input.nome}, ${cosa.toLowerCase()} su DenQr ${verbo} il ${data}: sul piano Free i file restano online 30 giorni. Dopo quella data i QR Code che li aprono mostreranno "file non più disponibile". Per tenerli basta passare a Starter o Pro: ${config.APP_URL}/prezzi`,
+      subject: uno ? t('Il tuo file su DenQr sta per scadere') : t('I tuoi file su DenQr stanno per scadere'),
+      text:
+        (uno
+          ? t('Ciao {nome}, il file che hai caricato su DenQr verrà eliminato il {data}: sul piano Free i file restano online 30 giorni.', { ...v, nome: input.nome })
+          : t('Ciao {nome}, i {n} file che hai caricato su DenQr verranno eliminati il {data}: sul piano Free i file restano online 30 giorni.', { ...v, nome: input.nome })) +
+        ' ' +
+        t('Per tenerli basta passare a Starter o Pro: {url}', { url }),
       html: layout({
-        title: input.quanti === 1 ? 'Il tuo file sta per scadere' : 'I tuoi file stanno per scadere',
+        lingua: l,
+        title: uno ? t('Il tuo file sta per scadere') : t('I tuoi file stanno per scadere'),
         body: p(
-          `Ciao ${esc(input.nome)}, ${esc(cosa.toLowerCase())} su DenQr ${verbo} il <b>${data}</b>: sul piano Free i file restano online 30 giorni.`,
-          `Dopo quella data i QR Code che li aprono mostreranno “file non più disponibile”, e il file non si potrà recuperare.`,
-          `Per tenerli basta passare a Starter o Pro prima della scadenza: i file restano dove sono e i QR continuano a funzionare.`,
+          uno
+            ? t('Ciao {nome}, il file che hai caricato su DenQr verrà eliminato il <b>{data}</b>: sul piano Free i file restano online 30 giorni.', v)
+            : t('Ciao {nome}, i {n} file che hai caricato su DenQr verranno eliminati il <b>{data}</b>: sul piano Free i file restano online 30 giorni.', v),
+          t('Dopo quella data i QR Code che li aprono mostreranno “file non più disponibile”, e il file non si potrà recuperare.'),
+          t('Per tenerli basta passare a Starter o Pro prima della scadenza: i file restano dove sono e i QR continuano a funzionare.'),
         ),
-        cta: { label: 'Scegli un piano', url: `${config.APP_URL}/prezzi` },
+        cta: { label: t('Scegli un piano'), url },
       }),
     });
   },
@@ -327,45 +372,60 @@ export const emails = {
   /**
    * Campagna coupon: ai piani gratuiti, ogni tanto, un codice sconto per
    * passare a pagamento. Il link porta ai prezzi col codice già in tasca.
+   * `durata` arriva in italiano (" per 3 mesi", " per sempre", " sul primo
+   * pagamento") e qui si traduce.
    */
   async couponPromo(to: string, input: { nome: string; codice: string; sconto: string; durata: string }) {
-    const url = `${config.APP_URL}/prezzi?coupon=${encodeURIComponent(input.codice)}`;
+    const { l, t } = await perDestinatario(to);
+    const url = `${urlSito('/prezzi', l)}?coupon=${encodeURIComponent(input.codice)}`;
+    const mesi = / per (\d+) mesi/.exec(input.durata);
+    const durata = mesi
+      ? t(' per {n} mesi', { n: mesi[1] ?? '' })
+      : input.durata.trim() === 'per sempre'
+        ? t(' per sempre')
+        : input.durata.trim() === 'sul primo pagamento'
+          ? t(' sul primo pagamento')
+          : input.durata;
     await send({
       to,
-      subject: `${input.sconto} di sconto sul tuo piano DenQr`,
-      text: `Ciao ${input.nome}, con il codice ${input.codice} hai ${input.sconto} di sconto${input.durata} su qualsiasi piano a pagamento DenQr: QR dinamici modificabili dopo la stampa, statistiche, PDF, spazio in più. Scegli il piano e inserisci il codice nel checkout: ${url}`,
+      subject: t('{sconto} di sconto sul tuo piano DenQr', { sconto: input.sconto }),
+      text: t('Ciao {nome}, con il codice {codice} hai {sconto} di sconto{durata} su qualsiasi piano a pagamento DenQr: QR dinamici modificabili dopo la stampa, statistiche, PDF, spazio in più. Scegli il piano e inserisci il codice nel checkout: {url}', { nome: input.nome, codice: input.codice, sconto: input.sconto, durata, url }),
       html: layout({
-        title: `${input.sconto} di sconto per te`,
+        lingua: l,
+        title: t('{sconto} di sconto per te', { sconto: esc(input.sconto) }),
         body: p(
-          `Ciao ${esc(input.nome)}, stai usando DenQr con il piano gratuito. Se vuoi QR dinamici da modificare anche dopo la stampa, statistiche complete, PDF pronti da stampare e più spazio, questo è il momento giusto.`,
-          `Con il codice qui sotto hai <b>${esc(input.sconto)} di sconto${esc(input.durata)}</b> su qualsiasi piano a pagamento.`,
+          t('Ciao {nome}, stai usando DenQr con il piano gratuito. Se vuoi QR dinamici da modificare anche dopo la stampa, statistiche complete, PDF pronti da stampare e più spazio, questo è il momento giusto.', { nome: esc(input.nome) }),
+          t('Con il codice qui sotto hai <b>{sconto} di sconto{durata}</b> su qualsiasi piano a pagamento.', { sconto: esc(input.sconto), durata: esc(durata) }),
           `<span style="display:inline-block;margin-top:6px;padding:14px 26px;background:${BRAND.limePale};border:2px dashed ${BRAND.inkDeep};border-radius:16px;font-family:${DISPLAY};font-size:30px;font-weight:900;font-stretch:66%;letter-spacing:.06em;color:${BRAND.inkDeep}">${esc(input.codice)}</span>`,
-          `Scegli il piano e inserisci il codice nella pagina di pagamento: lo sconto compare subito nel totale.`,
+          t('Scegli il piano e inserisci il codice nella pagina di pagamento: lo sconto compare subito nel totale.'),
         ),
-        cta: { label: 'Scegli il piano con lo sconto', url },
+        cta: { label: t('Scegli il piano con lo sconto'), url },
         hero: 'hero-coupon.png',
       }),
     });
   },
 
   /**
-   * Piano regalato dallo staff. Parte col template pubblicato su Resend
-   * (`RESEND_TEMPLATE_PIANO_REGALATO`, modificabile da resend.com senza
-   * deploy) e, se Resend lo rifiuta, con l'HTML qui sotto: stesso testo,
-   * stessa grafica (scripts/email-templates/build.py genera quello di Resend).
+   * Piano regalato dallo staff. Parte col template pubblicato su Resend nella
+   * lingua dell'utente (`RESEND_TEMPLATE_PIANO_REGALATO`, con `-en`, `-es`…
+   * per le altre lingue, modificabile da resend.com senza deploy) e, se
+   * Resend lo rifiuta, con l'HTML qui sotto: stesso testo, stessa grafica
+   * (scripts/email-templates/build.py genera quelli di Resend).
    */
   async planGifted(
     to: string,
     input: { nome: string; piano: string; scadenza: Date; daChi: string; giorni: number },
   ) {
-    const data = dataLunga(input.scadenza);
-    const durata = durataRegalo(input.giorni);
+    const { l, t } = await perDestinatario(to);
+    const data = dataLunga(input.scadenza, l);
+    const durata = durataRegalo(input.giorni, l);
     const url = `${config.APP_URL}/dashboard`;
+    const v = { nome: esc(input.nome), piano: esc(input.piano), durata, data, daChi: esc(input.daChi) };
     await send({
       to,
-      subject: `Ti abbiamo regalato il piano ${input.piano} di DenQr`,
+      subject: t('Ti abbiamo regalato il piano {piano} di DenQr', { piano: input.piano }),
       template: {
-        id: config.RESEND_TEMPLATE_PIANO_REGALATO,
+        id: l === 'it' ? config.RESEND_TEMPLATE_PIANO_REGALATO : `${config.RESEND_TEMPLATE_PIANO_REGALATO}-${l}`,
         variables: {
           NOME: input.nome,
           PIANO: input.piano,
@@ -374,37 +434,41 @@ export const emails = {
           DA_CHI: input.daChi,
         },
       },
-      text: `Ciao ${input.nome}, ${input.daChi} del team DenQr ti ha regalato il piano ${input.piano} per ${durata}: è già attivo, senza carta di credito. Il regalo vale fino al ${data}. Dopo quella data, per continuare con il piano ${input.piano} basta scegliere un abbonamento; altrimenti il tuo account torna al piano gratuito e i tuoi QR Code restano dove sono. Vai alla dashboard: ${url}`,
+      text: t('Ciao {nome}, {daChi} del team DenQr ti ha regalato il piano {piano} per {durata}: è già attivo, senza carta di credito. Il regalo vale fino al {data}. Dopo quella data, per continuare con il piano {piano} basta scegliere un abbonamento; altrimenti il tuo account torna al piano gratuito e i tuoi QR Code restano dove sono. Vai alla dashboard: {url}', { ...v, nome: input.nome, piano: input.piano, daChi: input.daChi, url }),
       html: layout({
-        title: `Un regalo per te: il piano ${esc(input.piano)}`,
+        lingua: l,
+        title: t('Un regalo per te: il piano {piano}', v),
         hero: 'hero-regalo.png',
         body: p(
-          `Ciao ${esc(input.nome)}, <b>${esc(input.daChi)}</b> del team DenQr ti ha regalato il piano <b>${esc(input.piano)}</b> per <b>${durata}</b>. È già attivo sul tuo account, senza carta di credito.`,
-          `Il regalo vale fino al <b>${data}</b>. Nel frattempo hai tutto quello che il piano ${esc(input.piano)} include: QR dinamici, statistiche complete e più spazio.`,
-          `Dopo quella data, per continuare basta scegliere un abbonamento. Se non lo fai, l’account torna al piano gratuito: i tuoi QR Code restano dove sono.`,
+          t('Ciao {nome}, <b>{daChi}</b> del team DenQr ti ha regalato il piano <b>{piano}</b> per <b>{durata}</b>. È già attivo sul tuo account, senza carta di credito.', v),
+          t('Il regalo vale fino al <b>{data}</b>. Nel frattempo hai tutto quello che il piano {piano} include: QR dinamici, statistiche complete e più spazio.', v),
+          t('Dopo quella data, per continuare basta scegliere un abbonamento. Se non lo fai, l’account torna al piano gratuito: i tuoi QR Code restano dove sono.'),
         ),
-        cta: { label: 'Vai alla dashboard', url },
+        cta: { label: t('Vai alla dashboard'), url },
       }),
     });
   },
 
   /** Il regalo finisce tra pochi giorni: invito a scegliere un piano per non perderlo. */
   async giftEndingSoon(to: string, input: { nome: string; piano: string; scadenza: Date; giorni: number }) {
-    const data = dataLunga(input.scadenza);
-    const quando = input.giorni <= 1 ? 'domani' : `tra ${input.giorni} giorni`;
-    const url = `${config.APP_URL}/prezzi`;
+    const { l, t } = await perDestinatario(to);
+    const data = dataLunga(input.scadenza, l);
+    const quando = quandoTra(input.giorni, t);
+    const url = urlSito('/prezzi', l);
+    const v = { nome: esc(input.nome), piano: esc(input.piano), data, quando };
     await send({
       to,
-      subject: `Il tuo piano ${input.piano} in regalo finisce ${quando}`,
-      text: `Ciao ${input.nome}, il piano ${input.piano} che ti abbiamo regalato finisce il ${data}. Per continuare a usarlo scegli un abbonamento: ${url}. Altrimenti l'account torna al piano gratuito.`,
+      subject: t('Il tuo piano {piano} in regalo finisce {quando}', { piano: input.piano, quando }),
+      text: t('Ciao {nome}, il piano {piano} che ti abbiamo regalato finisce il {data}. Per continuare a usarlo scegli un abbonamento: {url}. Altrimenti l’account torna al piano gratuito.', { nome: input.nome, piano: input.piano, data, url }),
       html: layout({
-        title: `Il tuo regalo finisce ${quando}`,
+        lingua: l,
+        title: t('Il tuo regalo finisce {quando}', v),
         hero: 'hero-regalo.png',
         body: p(
-          `Ciao ${esc(input.nome)}, il piano <b>${esc(input.piano)}</b> che ti abbiamo regalato finisce il <b>${data}</b>.`,
-          `Per continuare a usarlo senza interruzioni scegli un abbonamento: ci vuole un minuto e tutto resta com’è. Se non lo fai, l’account torna al piano gratuito e le funzioni del piano ${esc(input.piano)} si fermano.`,
+          t('Ciao {nome}, il piano <b>{piano}</b> che ti abbiamo regalato finisce il <b>{data}</b>.', v),
+          t('Per continuare a usarlo senza interruzioni scegli un abbonamento: ci vuole un minuto e tutto resta com’è. Se non lo fai, l’account torna al piano gratuito e le funzioni del piano {piano} si fermano.', v),
         ),
-        cta: { label: 'Scegli il tuo piano', url },
+        cta: { label: t('Scegli il tuo piano'), url },
       }),
     });
   },
@@ -414,40 +478,46 @@ export const emails = {
    * settimana prima della fine del periodo, una sola volta (`scadenzaPianoService`).
    */
   async planExpiring(to: string, input: { nome: string; piano: string; scadenza: Date; giorni: number }) {
-    const data = dataLunga(input.scadenza);
-    const quando = input.giorni <= 1 ? 'domani' : `tra ${input.giorni} giorni`;
+    const { l, t } = await perDestinatario(to);
+    const data = dataLunga(input.scadenza, l);
+    const quando = quandoTra(input.giorni, t);
     const url = `${config.APP_URL}/dashboard/fatturazione`;
+    const v = { nome: esc(input.nome), piano: esc(input.piano), data, quando };
     await send({
       to,
-      subject: `Il tuo piano DenQr ${input.piano} sta per scadere`,
-      text: `Ciao ${input.nome}, il tuo piano ${input.piano} scade il ${data} (${quando}). Dopo quella data l'account torna al piano gratuito: i QR Code dinamici oltre la quota gratuita vengono sospesi, ma nessun dato viene cancellato. Per continuare senza interruzioni riattiva il piano: ${url}`,
+      subject: t('Il tuo piano DenQr {piano} sta per scadere', { piano: input.piano }),
+      text: t('Ciao {nome}, il tuo piano {piano} scade il {data} ({quando}). Dopo quella data l’account torna al piano gratuito: i QR Code dinamici oltre la quota gratuita vengono sospesi, ma nessun dato viene cancellato. Per continuare senza interruzioni riattiva il piano: {url}', { nome: input.nome, piano: input.piano, data, quando, url }),
       html: layout({
-        title: 'Il tuo piano sta per scadere',
+        lingua: l,
+        title: t('Il tuo piano sta per scadere'),
         hero: 'hero-scadenza.png',
         body: p(
-          `Ciao ${esc(input.nome)}, il tuo piano <b>${esc(input.piano)}</b> scade il <b>${data}</b> (${quando}).`,
-          `Dopo quella data l’account torna al piano gratuito: i QR Code dinamici oltre la quota gratuita vengono <b>sospesi</b>, e le funzioni del piano ${esc(input.piano)} si fermano. <b>Nessun dato viene cancellato</b>: riattivando il piano torna tutto subito attivo.`,
-          `Per continuare senza interruzioni basta riattivare l’abbonamento: ci vuole un minuto.`,
+          t('Ciao {nome}, il tuo piano <b>{piano}</b> scade il <b>{data}</b> ({quando}).', v),
+          t('Dopo quella data l’account torna al piano gratuito: i QR Code dinamici oltre la quota gratuita vengono <b>sospesi</b>, e le funzioni del piano {piano} si fermano. <b>Nessun dato viene cancellato</b>: riattivando il piano torna tutto subito attivo.', v),
+          t('Per continuare senza interruzioni basta riattivare l’abbonamento: ci vuole un minuto.'),
         ),
-        cta: { label: 'Riattiva il piano', url },
+        cta: { label: t('Riattiva il piano'), url },
       }),
     });
   },
 
   /** Il regalo è finito: l'account è tornato al Free. */
   async giftEnded(to: string, input: { nome: string; piano: string }) {
-    const url = `${config.APP_URL}/prezzi`;
+    const { l, t } = await perDestinatario(to);
+    const url = urlSito('/prezzi', l);
+    const v = { nome: esc(input.nome), piano: esc(input.piano) };
     await send({
       to,
-      subject: `Il regalo del piano ${input.piano} è terminato`,
-      text: `Ciao ${input.nome}, il periodo in regalo del piano ${input.piano} è terminato e il tuo account è tornato al piano gratuito. I tuoi QR Code e i tuoi dati sono al sicuro. Per riavere il piano ${input.piano} scegli un abbonamento: ${url}`,
+      subject: t('Il regalo del piano {piano} è terminato', { piano: input.piano }),
+      text: t('Ciao {nome}, il periodo in regalo del piano {piano} è terminato e il tuo account è tornato al piano gratuito. I tuoi QR Code e i tuoi dati sono al sicuro. Per riavere il piano {piano} scegli un abbonamento: {url}', { nome: input.nome, piano: input.piano, url }),
       html: layout({
-        title: 'Il tuo regalo è terminato',
+        lingua: l,
+        title: t('Il tuo regalo è terminato'),
         body: p(
-          `Ciao ${esc(input.nome)}, il periodo in regalo del piano <b>${esc(input.piano)}</b> è terminato e il tuo account è tornato al <b>piano gratuito</b>.`,
-          `I tuoi QR Code e i tuoi dati sono al sicuro. Per riavere tutte le funzioni del piano ${esc(input.piano)} basta scegliere un abbonamento.`,
+          t('Ciao {nome}, il periodo in regalo del piano <b>{piano}</b> è terminato e il tuo account è tornato al <b>piano gratuito</b>.', v),
+          t('I tuoi QR Code e i tuoi dati sono al sicuro. Per riavere tutte le funzioni del piano {piano} basta scegliere un abbonamento.', v),
         ),
-        cta: { label: `Continua con ${esc(input.piano)}`, url },
+        cta: { label: t('Continua con {piano}', v), url },
       }),
     });
   },
@@ -462,9 +532,10 @@ export const emails = {
     to: string,
     input: { modulo: string; url: string; totale: number; risposte: { quando: Date; punteggio?: string; righe: { domanda: string; risposta: string }[] }[] },
   ) {
+    const { l, t } = await perDestinatario(to);
     const blocco = (r: (typeof input.risposte)[number]) =>
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;background:${BRAND.sage};border-radius:16px"><tr><td style="padding:16px 18px">
-        ${r.punteggio ? `<p style="margin:0 0 10px;font-size:15px;font-weight:700;color:${BRAND.inkDeep}">Punteggio: ${esc(r.punteggio)}</p>` : ''}
+        ${r.punteggio ? `<p style="margin:0 0 10px;font-size:15px;font-weight:700;color:${BRAND.inkDeep}">${t('Punteggio: {v}', { v: esc(r.punteggio) })}</p>` : ''}
         ${r.righe
           .slice(0, 30)
           .map(
@@ -474,51 +545,60 @@ export const emails = {
           .join('')}
       </td></tr></table>`;
     const una = input.totale === 1;
-    const extra = input.totale > input.risposte.length ? p(`Ne vedi ${input.risposte.length} qui; le altre ${input.totale - input.risposte.length} sono nella dashboard.`) : '';
+    const extra =
+      input.totale > input.risposte.length
+        ? p(t('Ne vedi {n} qui; le altre {altre} sono nella dashboard.', { n: input.risposte.length, altre: input.totale - input.risposte.length }))
+        : '';
+    const titolo = una ? t('Nuova risposta') : t('{n} nuove risposte', { n: input.totale });
     await send({
       to,
-      subject: una ? `Nuova risposta a “${input.modulo}”` : `${input.totale} nuove risposte a “${input.modulo}”`,
-      text: `${una ? 'Nuova risposta' : `${input.totale} nuove risposte`} al modulo “${input.modulo}”. Aprile qui: ${input.url}`,
+      subject: una ? t('Nuova risposta a “{modulo}”', { modulo: input.modulo }) : t('{n} nuove risposte a “{modulo}”', { n: input.totale, modulo: input.modulo }),
+      text: t('{titolo} al modulo “{modulo}”. Aprile qui: {url}', { titolo, modulo: input.modulo, url: input.url }),
       html: layout({
-        title: una ? 'Nuova risposta' : `${input.totale} nuove risposte`,
-        body: p(`Qualcuno ha compilato il modulo <strong>${esc(input.modulo)}</strong>.`) + `<div style="margin:18px 0 0">${input.risposte.map(blocco).join('')}</div>` + extra,
-        cta: { label: 'Apri le risposte', url: input.url },
+        lingua: l,
+        title: titolo,
+        body: p(t('Qualcuno ha compilato il modulo <strong>{modulo}</strong>.', { modulo: esc(input.modulo) })) + `<div style="margin:18px 0 0">${input.risposte.map(blocco).join('')}</div>` + extra,
+        cta: { label: t('Apri le risposte'), url: input.url },
       }),
     });
   },
 
   async scanAlert(to: string, qrName: string, scans: number) {
+    const { l, t } = await perDestinatario(to);
     await send({
       to,
-      subject: `"${qrName}" ha superato ${scans} scansioni`,
-      text: `Il QR Code "${qrName}" ha raggiunto ${scans} scansioni.`,
+      subject: t('"{nome}" ha superato {n} scansioni', { nome: qrName, n: scans }),
+      text: t('Il QR Code "{nome}" ha raggiunto {n} scansioni.', { nome: qrName, n: scans }),
       html: layout({
-        title: 'Nuova soglia raggiunta',
-        body: p(`Il QR Code <b>${qrName}</b> ha raggiunto <b>${scans}</b> scansioni.`),
-        cta: { label: 'Vedi le statistiche', url: `${config.APP_URL}/dashboard/analytics` },
+        lingua: l,
+        title: t('Nuova soglia raggiunta'),
+        body: p(t('Il QR Code <b>{nome}</b> ha raggiunto <b>{n}</b> scansioni.', { nome: esc(qrName), n: scans })),
+        cta: { label: t('Vedi le statistiche'), url: `${config.APP_URL}/dashboard/analytics` },
       }),
     });
   },
 
   async teamInvitation(to: string, orgName: string, token: string) {
+    const { l, t } = await perDestinatario(to);
     const url = `${config.APP_URL}/invito?token=${token}`;
     await send({
       to,
-      subject: `Invito a collaborare su ${orgName}`,
-      text: `Sei stato invitato in ${orgName}: ${url}`,
+      subject: t('Invito a collaborare su {org}', { org: orgName }),
+      text: t('Sei stato invitato in {org}: {url}', { org: orgName, url }),
       html: layout({
-        title: 'Sei stato invitato',
-        body: p(`Ti hanno invitato a collaborare nell’area di lavoro <b>${orgName}</b> su DenQr.`),
-        cta: { label: 'Accetta invito', url },
+        lingua: l,
+        title: t('Sei stato invitato'),
+        body: p(t('Ti hanno invitato a collaborare nell’area di lavoro <b>{org}</b> su DenQr.', { org: esc(orgName) })),
+        cta: { label: t('Accetta invito'), url },
       }),
     });
   },
 
   /**
-   * Messaggio del modulo contatti, recapitato alla casella dello staff.
-   * Il mittente resta no-reply@denqr.com (l'unico dominio che sappiamo
-   * firmare con SPF/DKIM), ma `replyTo` punta a chi ha scritto: premendo
-   * "Rispondi" si risponde davvero al cliente.
+   * Messaggio del modulo contatti, recapitato alla casella dello staff (in
+   * italiano). Il mittente resta no-reply@denqr.com (l'unico dominio che
+   * sappiamo firmare con SPF/DKIM), ma `replyTo` punta a chi ha scritto:
+   * premendo "Rispondi" si risponde davvero al cliente.
    */
   async contactMessage(input: {
     nome: string;
@@ -566,39 +646,43 @@ export const emails = {
 
   /** Al cliente: conferma che la richiesta è arrivata, con il numero. */
   async ticketCreato(to: string, nome: string, numero: number, oggetto: string) {
+    const { l, t } = await perDestinatario(to);
     await send({
       to,
-      subject: `Richiesta #${numero} ricevuta: ${oggetto}`,
-      text: `Ciao ${nome}, abbiamo ricevuto la tua richiesta #${numero} "${oggetto}". Ti rispondiamo il prima possibile.`,
+      subject: t('Richiesta #{n} ricevuta: {oggetto}', { n: numero, oggetto }),
+      text: t('Ciao {nome}, abbiamo ricevuto la tua richiesta #{n} "{oggetto}". Ti rispondiamo il prima possibile.', { nome, n: numero, oggetto }),
       html: layout({
-        title: `Richiesta #${numero} ricevuta`,
+        lingua: l,
+        title: t('Richiesta #{n} ricevuta', { n: numero }),
         body:
-          `<p style="margin:0 0 12px">Ciao ${esc(nome)}, abbiamo ricevuto la tua richiesta:</p>` +
+          `<p style="margin:0 0 12px">${t('Ciao {nome}, abbiamo ricevuto la tua richiesta:', { nome: esc(nome) })}</p>` +
           `<p style="margin:0 0 16px;font-size:15px"><b>${esc(oggetto)}</b></p>` +
-          `<p style="margin:0">Ti rispondiamo il prima possibile. Se hai un account DenQr, trovi la conversazione nella sezione Supporto della dashboard.</p>`,
-        cta: { label: 'Vai al supporto', url: `${config.APP_URL}/dashboard/supporto` },
+          `<p style="margin:0">${t('Ti rispondiamo il prima possibile. Se hai un account DenQr, trovi la conversazione nella sezione Supporto della dashboard.')}</p>`,
+        cta: { label: t('Vai al supporto'), url: `${config.APP_URL}/dashboard/supporto` },
       }),
     });
   },
 
   /** Al cliente: risposta dello staff a un ticket. */
   async ticketRisposta(to: string, nome: string, numero: number, oggetto: string, testo: string, ticketId: string) {
+    const { l, t } = await perDestinatario(to);
+    const url = `${config.APP_URL}/dashboard/supporto/${ticketId}`;
     await send({
       to,
       replyTo: config.CONTACT_TO,
-      subject: `Re: richiesta #${numero}: ${oggetto}`,
-      text: `Ciao ${nome}, l'assistenza DenQr ha risposto alla tua richiesta #${numero}:\n\n${testo}\n\nRispondi da: ${config.APP_URL}/dashboard/supporto/${ticketId}`,
+      subject: t('Re: richiesta #{n}: {oggetto}', { n: numero, oggetto }),
+      text: t('Ciao {nome}, l’assistenza DenQr ha risposto alla tua richiesta #{n}:', { nome, n: numero }) + `\n\n${testo}\n\n` + t('Rispondi da: {url}', { url }),
       html: layout({
-        title: `Risposta alla richiesta #${numero}`,
+        lingua: l,
+        title: t('Risposta alla richiesta #{n}', { n: numero }),
         body:
-          `<p style="margin:0 0 12px">Ciao ${esc(nome)}, l'assistenza DenQr ha risposto a <b>${esc(oggetto)}</b>:</p>` +
+          `<p style="margin:0 0 12px">${t('Ciao {nome}, l’assistenza DenQr ha risposto a <b>{oggetto}</b>:', { nome: esc(nome), oggetto: esc(oggetto) })}</p>` +
           `<div style="border-left:3px solid #9FE870;padding:2px 0 2px 14px;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(testo)}</div>`,
-        cta: { label: 'Leggi e rispondi', url: `${config.APP_URL}/dashboard/supporto/${ticketId}` },
+        cta: { label: t('Leggi e rispondi'), url },
       }),
     });
   },
 
-  /** Allo staff: alert rosso dal monitoraggio. */
   /** Allo staff: è arrivato un ticket nuovo (Impostazioni → notifiche → ticketNuovo). */
   async ticketNuovoStaff(to: string, numero: number, oggetto: string, daChi: string, testo: string, ticketId: string) {
     await send({
@@ -615,6 +699,7 @@ export const emails = {
     });
   },
 
+  /** Allo staff: alert rosso dal monitoraggio. */
   async alertRosso(to: string, titolo: string, dettaglio: string) {
     await send({
       to,
