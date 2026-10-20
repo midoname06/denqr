@@ -34,6 +34,9 @@ export const metadata: Metadata = {
   description:
     'DenQr — La soluzione completa per creare, personalizzare e monitorare i tuoi QR Code.',
   applicationName: 'DenQr',
+  /* Bing Webmaster Tools: verifica della proprietà del sito. Non rimuoverlo,
+     altrimenti Bing perde la verifica. */
+  verification: { other: { 'msvalidate.01': 'DFD64517153EF86D87A1704CD742D967' } },
   /* iPhone: aggiunto alla schermata Home si apre a schermo intero, col nome
      breve sotto l'icona e la barra di stato chiara come la navbar. */
   appleWebApp: { capable: true, title: 'DenQr', statusBarStyle: 'default' },
