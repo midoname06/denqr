@@ -7,6 +7,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { PagePreview } from '@/components/denqr-page/PagePreview';
 import { DEFAULT_DESIGN } from '@/types/qr';
+import { useT } from '@/i18n/Traduzioni';
 
 const CREA = '/dashboard/pagine/nuova';
 
@@ -88,6 +89,7 @@ const MODELLI_VETRINA: { id: PageTemplate; dati: DenqrPageData }[] = [
 ];
 
 export function DenqrPageLanding() {
+  const tr = useT();
   return (
     <>
       {/* ------------------------------------------------------- hero -- */}
@@ -95,20 +97,20 @@ export function DenqrPageLanding() {
         <div className="container-site grid grid-cols-1 items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-12 lg:pb-14">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-label font-bold tracking-[0.08em] text-yellow-500">
-              <Smartphone size={14} aria-hidden /> DENQR PAGE
+              <Smartphone size={14} aria-hidden />{' '}{tr("DENQR PAGE")}
             </p>
             <h1 className="mt-6 text-display-hero text-ink">
-              Tutto ciò che vuoi condividere. <span className="text-ink-deep">In un solo QR.</span>
+              {tr("Tutto ciò che vuoi condividere.")}{' '}<span className="text-ink-deep">{tr("In un solo QR.")}</span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[18px] leading-[1.45] font-medium text-ink lg:text-[20px]">
-              Crea la tua pagina digitale con link, social, contatti, foto e WhatsApp. Personalizzala in pochi minuti e collegala al tuo QR.
+              {tr("Crea la tua pagina digitale con link, social, contatti, foto e WhatsApp. Personalizzala in pochi minuti e collegala al tuo QR.")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <ButtonLink to={CREA} variant="primary" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-                Crea la tua pagina
+                {tr("Crea la tua pagina")}
               </ButtonLink>
               <ButtonLink to="#esempi" variant="outline" size="lg">
-                Guarda un esempio
+                {tr("Guarda un esempio")}
               </ButtonLink>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5">
@@ -117,7 +119,7 @@ export function DenqrPageLanding() {
                   <span className="flex size-4.5 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
                     <Check size={11} strokeWidth={3} />
                   </span>
-                  {t}
+                  {tr(t)}
                 </li>
               ))}
             </ul>
@@ -133,7 +135,7 @@ export function DenqrPageLanding() {
                 <path d="M4 8c30 26 70 30 104 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="5 7" />
                 <path d="M100 16l10 9-13 4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <p className="mt-1 text-label font-semibold text-ink-muted">Inquadra</p>
+              <p className="mt-1 text-label font-semibold text-ink-muted">{tr("Inquadra")}</p>
             </div>
             <div className="w-full max-w-[330px] [mask-image:linear-gradient(to_bottom,#000_82%,transparent_100%)]">
               <PagePreview dati={ESEMPIO} altezza={480} />
@@ -145,16 +147,16 @@ export function DenqrPageLanding() {
       {/* -------------------------------------------------- percorso -- */}
       <section className="py-16 lg:py-24">
         <div className="container-site">
-          <h2 className="section-title">Dal modello al QR in sei passi</h2>
+          <h2 className="section-title">{tr("Dal modello al QR in sei passi")}</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-body-lg text-ink-muted">
-            Niente codice, niente grafico. Scegli, scrivi, pubblichi.
+            {tr("Niente codice, niente grafico. Scegli, scrivi, pubblichi.")}
           </p>
           <ol className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {PASSI.map((p, i) => (
               <li key={p.titolo} className="relative border-t-2 border-ink pt-5">
                 <span className="font-display-wise text-[44px] leading-none text-ink-deep">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="mt-3 text-[20px] leading-tight font-bold text-ink">{p.titolo}</h3>
-                <p className="mt-2 text-body text-ink-muted">{p.testo}</p>
+                <h3 className="mt-3 text-[20px] leading-tight font-bold text-ink">{tr(p.titolo)}</h3>
+                <p className="mt-2 text-body text-ink-muted">{tr(p.testo)}</p>
               </li>
             ))}
           </ol>
@@ -168,13 +170,13 @@ export function DenqrPageLanding() {
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
               <div>
                 <h2 className="font-display-wise text-[40px] leading-[0.92] uppercase lg:text-[56px]">
-                  Non solo un QR. <span className="text-yellow-500">Una pagina che lavora per te.</span>
+                  {tr("Non solo un QR.")}{' '}<span className="text-yellow-500">{tr("Una pagina che lavora per te.")}</span>
                 </h2>
                 <p className="mt-5 max-w-[42ch] text-body-lg text-white/80">
-                  Stampa il QR su biglietti, vetrine, menu e packaging. Quello che c'è dietro lo cambi tu, quando vuoi.
+                  {tr("Stampa il QR su biglietti, vetrine, menu e packaging. Quello che c'è dietro lo cambi tu, quando vuoi.")}
                 </p>
                 <ButtonLink to={CREA} variant="primary" size="lg" className="mt-8" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-                  Crea la tua pagina
+                  {tr("Crea la tua pagina")}
                 </ButtonLink>
               </div>
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -183,8 +185,8 @@ export function DenqrPageLanding() {
                     <span className="flex size-11 items-center justify-center rounded-pill bg-yellow-500 text-ink">
                       <Icona size={20} strokeWidth={2.3} aria-hidden />
                     </span>
-                    <h3 className="mt-4 text-body-lg font-bold">{titolo}</h3>
-                    <p className="mt-1.5 text-body leading-relaxed text-white/75">{testo}</p>
+                    <h3 className="mt-4 text-body-lg font-bold">{tr(titolo)}</h3>
+                    <p className="mt-1.5 text-body leading-relaxed text-white/75">{tr(testo)}</p>
                   </li>
                 ))}
               </ul>
@@ -196,9 +198,9 @@ export function DenqrPageLanding() {
       {/* --------------------------------------------------- esempi -- */}
       <section id="esempi" className="scroll-mt-24 bg-canvas-soft py-16 lg:py-24">
         <div className="container-site">
-          <h2 className="section-title">Un modello per ogni attività</h2>
+          <h2 className="section-title">{tr("Un modello per ogni attività")}</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-body-lg text-ink-muted">
-            Parti da uno stile e rendilo tuo: colori, font e pulsanti si cambiano in un clic.
+            {tr("Parti da uno stile e rendilo tuo: colori, font e pulsanti si cambiano in un clic.")}
           </p>
           <ul className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-6">
             {MODELLI_VETRINA.map(({ id, dati }) => (
@@ -207,18 +209,18 @@ export function DenqrPageLanding() {
                   <PagePreview dati={dati} altezza={500} />
                 </div>
                 <p className="mt-2 flex items-center gap-2 text-body-lg font-bold text-ink">
-                  <Palette size={16} aria-hidden className="text-ink-deep" /> {PAGE_TEMPLATE_PRESETS[id].nome}
+                  <Palette size={16} aria-hidden className="text-ink-deep" /> {tr(PAGE_TEMPLATE_PRESETS[id].nome)}
                 </p>
-                <p className="text-body text-ink-muted">{PAGE_TEMPLATE_PRESETS[id].nota}</p>
+                <p className="text-body text-ink-muted">{tr(PAGE_TEMPLATE_PRESETS[id].nota)}</p>
               </li>
             ))}
           </ul>
           <div className="mt-12 flex justify-center">
             <ButtonLink to={CREA} variant="dark" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-              Crea la tua pagina
+              {tr("Crea la tua pagina")}
             </ButtonLink>
           </div>
-          <p className="mt-4 text-center text-label text-ink-muted">Pubblicazione inclusa nei piani Starter e Pro.</p>
+          <p className="mt-4 text-center text-label text-ink-muted">{tr("Pubblicazione inclusa nei piani Starter e Pro.")}</p>
         </div>
       </section>
     </>

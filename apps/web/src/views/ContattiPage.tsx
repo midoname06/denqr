@@ -25,6 +25,7 @@ import { HOME_FAQ } from '@/mock/pageContent';
 import { sendContactMessage } from '@/services/publicService';
 import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /*
   Foto: /public/contatti/support-agent.webp, ritratto Higgsfield dell'operatrice
@@ -63,6 +64,7 @@ const CANALI = [
  * ci scrivi. 56px di altezza, testo a 16px (iPhone non ingrandisce).
  */
 function Campo({ label, id, className, ...rest }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const tr = useT();
   const auto = useId();
   const cid = id ?? auto;
   return (
@@ -74,7 +76,7 @@ function Campo({ label, id, className, ...rest }: { label: string } & InputHTMLA
       )}
     >
       <label htmlFor={cid} className="pointer-events-none absolute top-2.5 left-4 text-label font-semibold text-ink-muted transition-colors group-focus-within:text-ink">
-        {label}
+        {tr(label)}
         {rest.required && <span className="ml-0.5 text-red-500" aria-hidden>*</span>}
       </label>
       <input
@@ -87,6 +89,7 @@ function Campo({ label, id, className, ...rest }: { label: string } & InputHTMLA
 }
 
 function Area({ label, id, ...rest }: { label: string } & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const tr = useT();
   const auto = useId();
   const cid = id ?? auto;
   const [n, setN] = useState(0);
@@ -98,7 +101,7 @@ function Area({ label, id, ...rest }: { label: string } & TextareaHTMLAttributes
       )}
     >
       <label htmlFor={cid} className="pointer-events-none absolute top-2.5 left-4 text-label font-semibold text-ink-muted transition-colors group-focus-within:text-ink">
-        {label}
+        {tr(label)}
         {rest.required && <span className="ml-0.5 text-red-500" aria-hidden>*</span>}
       </label>
       <textarea
@@ -111,7 +114,7 @@ function Area({ label, id, ...rest }: { label: string } & TextareaHTMLAttributes
         className="block min-h-[168px] w-full resize-y rounded-[16px] bg-transparent px-4 pt-8 pb-8 text-[16px] leading-relaxed text-ink outline-none placeholder:text-ink-subtle"
       />
       <span className="pointer-events-none absolute right-4 bottom-2.5 text-caption text-ink-subtle tabular-nums" aria-hidden>
-        {n > 0 ? `${n} caratteri` : ''}
+        {n > 0 ? tr('{n} caratteri', { n }) : ''}
       </span>
     </div>
   );
@@ -121,6 +124,7 @@ function Area({ label, id, ...rest }: { label: string } & TextareaHTMLAttributes
 
 /** Pagina Contatti. */
 export function ContattiPage() {
+  const tr = useT();
   const [sent, setSent] = useState(false);
   const [invio, setInvio] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
@@ -168,10 +172,10 @@ export function ContattiPage() {
             <span aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-80 rounded-pill bg-yellow-500/25 blur-3xl" />
 
             <h1 className="relative text-display-page text-white">
-              Siamo qui per <span className="text-yellow-500">aiutarti</span>
+              {tr("Siamo qui per")}{' '}<span className="text-yellow-500">{tr("aiutarti")}</span>
             </h1>
             <p className="relative mt-4 max-w-[34ch] text-body-lg leading-relaxed text-white/75">
-              Hai domande, suggerimenti o bisogno di supporto? Scrivici: ti risponde una persona del team.
+              {tr("Hai domande, suggerimenti o bisogno di supporto? Scrivici: ti risponde una persona del team.")}
             </p>
 
             {/* Cosa succede dopo l'invio. */}
@@ -182,8 +186,8 @@ export function ContattiPage() {
                     {i + 1}
                   </span>
                   <span className="pt-0.5">
-                    <span className="block text-body font-semibold">{d.titolo}</span>
-                    <span className="block text-label text-white/60">{d.testo}</span>
+                    <span className="block text-body font-semibold">{tr(d.titolo)}</span>
+                    <span className="block text-label text-white/60">{tr(d.testo)}</span>
                   </span>
                 </li>
               ))}
@@ -201,7 +205,7 @@ export function ContattiPage() {
               src="/contatti/support-agent.webp"
               width={900}
               height={1243}
-              alt="Un’operatrice del supporto DenQr con le cuffie"
+              alt={tr("Un’operatrice del supporto DenQr con le cuffie")}
               fetchPriority="high"
               decoding="async"
               className="pointer-events-none absolute -right-8 bottom-0 hidden w-[40%] max-w-[270px] drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)] lg:block"
@@ -215,9 +219,9 @@ export function ContattiPage() {
                 <span className="flex size-16 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep">
                   <Check size={30} strokeWidth={2.6} aria-hidden />
                 </span>
-                <h2 className="mt-6 text-display-card text-ink">Messaggio inviato</h2>
+                <h2 className="mt-6 text-display-card text-ink">{tr("Messaggio inviato")}</h2>
                 <p className="mt-2 max-w-[36ch] text-body-lg leading-relaxed text-ink-muted">
-                  Grazie! Ti rispondiamo entro 24 ore lavorative all’indirizzo che ci hai lasciato.
+                  {tr("Grazie! Ti rispondiamo entro 24 ore lavorative all’indirizzo che ci hai lasciato.")}
                 </p>
                 <button
                   type="button"
@@ -227,23 +231,23 @@ export function ContattiPage() {
                   }}
                   className="mt-8 rounded-pill px-5 py-2.5 text-body font-semibold text-ink ring-1 ring-line transition-colors hover:bg-canvas"
                 >
-                  Scrivi un altro messaggio
+                  {tr("Scrivi un altro messaggio")}
                 </button>
               </div>
             ) : (
               <>
-                <h2 className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">Scrivici un messaggio</h2>
-                <p className="mt-1.5 text-body text-ink-muted">Bastano un minuto e tre campi.</p>
+                <h2 className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">{tr("Scrivici un messaggio")}</h2>
+                <p className="mt-1.5 text-body text-ink-muted">{tr("Bastano un minuto e tre campi.")}</p>
 
                 <form key={formKey} className="mt-7 grid gap-4" onSubmit={invia}>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Campo name="nome" label="Nome e cognome" required placeholder="Mario Rossi" autoComplete="name" />
-                    <Campo name="email" label="Email" type="email" required placeholder="nome@esempio.it" autoComplete="email" inputMode="email" />
+                    <Campo name="nome" label={tr("Nome e cognome")} required placeholder={tr("Mario Rossi")} autoComplete="name" />
+                    <Campo name="email" label={tr("Email")} type="email" required placeholder={tr("nome@esempio.it")} autoComplete="email" inputMode="email" />
                   </div>
 
                   <fieldset className="mt-2">
                     <legend className="mb-2.5 text-body font-semibold text-ink">
-                      Di cosa si tratta?<span className="ml-0.5 text-red-500" aria-hidden>*</span>
+                      {tr("Di cosa si tratta?")}<span className="ml-0.5 text-red-500" aria-hidden>*</span>
                     </legend>
                     {/* `key`: la voce scelta dal link arriva dopo il montaggio, così i radio ripartono con quella. */}
                     <div key={scelta ?? ''} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -260,14 +264,14 @@ export function ContattiPage() {
                           <span className="hidden size-8 shrink-0 items-center justify-center rounded-[10px] bg-canvas text-ink transition-colors group-has-checked:bg-yellow-500 group-has-checked:text-ink-deep min-[400px]:flex">
                             <Icona size={16} strokeWidth={2.1} aria-hidden />
                           </span>
-                          {valore}
+                          {tr(valore)}
                         </label>
                       ))}
                     </div>
                   </fieldset>
 
                   <div className="mt-2">
-                    <Area name="messaggio" label="Messaggio" required rows={6} placeholder="Raccontaci come possiamo aiutarti…" />
+                    <Area name="messaggio" label={tr("Messaggio")} required rows={6} placeholder={tr("Raccontaci come possiamo aiutarti…")} />
                   </div>
 
                   {/* Trappola per i bot: invisibile e fuori dal giro dei Tab, una
@@ -275,8 +279,8 @@ export function ContattiPage() {
                   <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
                   {errore && (
-                    <Alert tone="error" title="Invio non riuscito">
-                      {errore}
+                    <Alert tone="error" title={tr("Invio non riuscito")}>
+                      {tr(errore)}
                     </Alert>
                   )}
 
@@ -285,11 +289,11 @@ export function ContattiPage() {
                     disabled={invio}
                     className="group mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-yellow-500 text-body-lg font-bold text-ink-deep transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.99] disabled:cursor-progress disabled:opacity-70"
                   >
-                    {invio ? 'Invio in corso…' : 'Invia messaggio'}
+                    {invio ? tr("Invio in corso…") : tr("Invia messaggio")}
                     {!invio && <ArrowRight size={18} strokeWidth={2.5} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />}
                   </button>
                   <p className="flex items-center justify-center gap-1.5 text-label text-ink-muted">
-                    <Lock size={13} aria-hidden /> Usiamo i tuoi dati solo per risponderti.
+                    <Lock size={13} aria-hidden />{' '}{tr("Usiamo i tuoi dati solo per risponderti.")}
                   </p>
                 </form>
               </>
@@ -312,12 +316,12 @@ export function ContattiPage() {
             <span className="flex size-12 items-center justify-center rounded-[14px] bg-yellow-100 text-ink-deep" aria-hidden>
               <CircleHelp size={22} strokeWidth={2} />
             </span>
-            <h2 className="mt-5 text-display-section text-ink">Domande frequenti</h2>
+            <h2 className="mt-5 text-display-section text-ink">{tr("Domande frequenti")}</h2>
             <p className="mt-3 max-w-[36ch] text-body-lg leading-relaxed text-ink-muted">
-              Forse la risposta c’è già. Se non la trovi, il modulo qui sopra arriva a una persona del team.
+              {tr("Forse la risposta c’è già. Se non la trovi, il modulo qui sopra arriva a una persona del team.")}
             </p>
             <Link href="/risorse#faq" className="mt-6 inline-flex items-center gap-1.5 text-body font-bold text-ink underline decoration-yellow-500 decoration-2 underline-offset-4 hover:decoration-ink">
-              Vedi tutte le FAQ
+              {tr("Vedi tutte le FAQ")}
               <ArrowRight size={15} strokeWidth={2.5} aria-hidden />
             </Link>
           </div>
@@ -326,8 +330,8 @@ export function ContattiPage() {
       </section>
 
       <CtaBand
-        title="Pronto a iniziare?"
-        description="Crea, personalizza e traccia i tuoi QR Code in pochi secondi."
+        title={tr("Pronto a iniziare?")}
+        description={tr("Crea, personalizza e traccia i tuoi QR Code in pochi secondi.")}
         cta={{ label: 'Crea il tuo QR Code', to: '/genera' }}
       />
     </>
@@ -336,17 +340,18 @@ export function ContattiPage() {
 
 /** Riga di un canale di contatto, sul fondo verde scuro. */
 function Canale({ icona: Icona, label, valore, href }: (typeof CANALI)[number]) {
+  const tr = useT();
   const contenuto = (
     <span className="group flex items-center gap-3.5 rounded-[18px] bg-white/[0.06] p-3 ring-1 ring-white/10 transition-colors hover:bg-white/[0.1]">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
         <Icona size={19} strokeWidth={2.2} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-label text-white/60">{label}</span>
-        <span className="block text-body font-semibold break-words text-white">{valore}</span>
+        <span className="block text-label text-white/60">{tr(label)}</span>
+        <span className="block text-body font-semibold break-words text-white">{tr(valore)}</span>
       </span>
       <ArrowUpRight size={18} className="shrink-0 text-white/50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" aria-hidden />
     </span>
   );
-  return <li>{href.startsWith('/') ? <Link href={href}>{contenuto}</Link> : <a href={href}>{contenuto}</a>}</li>;
+  return <li>{href.startsWith('/') ? <Link href={href}>{tr(contenuto)}</Link> : <a href={href}>{tr(contenuto)}</a>}</li>;
 }

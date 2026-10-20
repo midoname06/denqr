@@ -6,6 +6,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Riquadro di una griglia "bento": quattro varianti, così la griglia non è
@@ -94,6 +95,7 @@ function Foto({ r, className }: { r: Riquadro; className?: string }) {
 }
 
 function Interno({ r }: { r: Riquadro }) {
+  const tr = useT();
   const Icona = r.icona;
 
   if (r.variante === 'foto') {
@@ -104,8 +106,8 @@ function Interno({ r }: { r: Riquadro }) {
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent" />
         {r.href && <Freccia chiara />}
         <div className="relative mt-auto p-6 text-white md:p-8">
-          <h3 className="font-display-wise text-[30px] leading-[0.95] uppercase md:text-[38px]">{r.titolo}</h3>
-          <p className="mt-3 max-w-[42ch] text-body-lg text-white/85">{r.testo}</p>
+          <h3 className="font-display-wise text-[30px] leading-[0.95] uppercase md:text-[38px]">{tr(r.titolo)}</h3>
+          <p className="mt-3 max-w-[42ch] text-body-lg text-white/85">{tr(r.testo)}</p>
         </div>
       </>
     );
@@ -120,8 +122,8 @@ function Interno({ r }: { r: Riquadro }) {
               <Icona size={20} strokeWidth={2.3} aria-hidden />
             </span>
           )}
-          <h3 className="mt-6 font-display-wise text-[28px] leading-[0.95] text-ink uppercase md:text-[32px]">{r.titolo}</h3>
-          <p className="mt-3 max-w-[36ch] text-body text-ink-muted">{r.testo}</p>
+          <h3 className="mt-6 font-display-wise text-[28px] leading-[0.95] text-ink uppercase md:text-[32px]">{tr(r.titolo)}</h3>
+          <p className="mt-3 max-w-[36ch] text-body text-ink-muted">{tr(r.testo)}</p>
         </div>
         <div className="relative h-56 shrink-0 overflow-hidden sm:h-auto sm:w-[46%]">
           <Foto r={r} className="absolute inset-0 size-full" />
@@ -145,8 +147,8 @@ function Interno({ r }: { r: Riquadro }) {
           <Icona size={26} strokeWidth={2.2} aria-hidden />
         </span>
       )}
-      <h3 className="mt-auto pt-8 font-display-wise text-[26px] leading-[0.95] uppercase md:text-[28px]">{r.titolo}</h3>
-      <p className={cn('mt-2.5 text-body', scuro ? 'text-white/80' : 'text-ink')}>{r.testo}</p>
+      <h3 className="mt-auto pt-8 font-display-wise text-[26px] leading-[0.95] uppercase md:text-[28px]">{tr(r.titolo)}</h3>
+      <p className={cn('mt-2.5 text-body', scuro ? 'text-white/80' : 'text-ink')}>{tr(r.testo)}</p>
     </div>
   );
 }

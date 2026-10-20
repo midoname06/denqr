@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, CloudOff, Minus, RefreshCw, Sparkles } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouterLingua } from '@/i18n/useRouterLingua';
 import { HeroPrezziB } from '@/components/prezzi/HeroPrezzi';
 import { CtaBand, Section } from '@/components/site/Sections';
 import { Accordion } from '@/components/ui/Accordion';
@@ -16,6 +16,7 @@ import { friendlyError } from '@/lib/api';
 import { PUNTI, euro } from '@/lib/piani';
 import { HOME_FAQ } from '@/mock/pageContent';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 type Intervallo = 'month' | 'year';
 
@@ -34,26 +35,27 @@ function spazio(bytes: number): string {
  * vere del piano: se un limite cambia in `plans.ts`, cambia anche qui.
  */
 type Cella = boolean | string;
-const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPlan) => Cella }[] = [
-  { etichetta: 'QR Code statici', valore: () => 'Illimitati' },
+type Tr = (testo: string, variabili?: Record<string, string | number>) => string;
+const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPlan, tr: Tr) => Cella }[] = [
+  { etichetta: 'QR Code statici', valore: (_f, _p, tr) => tr('Illimitati') },
   { etichetta: 'QR Code dinamici', valore: (f) => String(f.dynamic_qr_limit ?? '∞') },
   {
     etichetta: 'Scansioni per QR dinamico',
-    valore: (f) => (f.scans_per_dynamic_qr == null ? 'Illimitate' : `${f.scans_per_dynamic_qr}`),
+    valore: (f, _p, tr) => (f.scans_per_dynamic_qr == null ? tr('Illimitate') : `${f.scans_per_dynamic_qr}`),
   },
   { etichetta: 'Spazio per i file', valore: (f) => spazio(Number(f.storage_bytes)) },
-  { etichetta: 'File singolo (PDF, immagini, MP3)', valore: (f) => `fino a ${spazio(Number(f.file_upload_max_bytes))}` },
-  { etichetta: 'Conservazione dei file', valore: (f) => (typeof f.file_retention_days === 'number' ? `${f.file_retention_days} giorni` : 'Per sempre') },
+  { etichetta: 'File singolo (PDF, immagini, MP3)', valore: (f, _p, tr) => tr('fino a {v}', { v: spazio(Number(f.file_upload_max_bytes)) }) },
+  { etichetta: 'Conservazione dei file', valore: (f, _p, tr) => (typeof f.file_retention_days === 'number' ? tr('{n} giorni', { n: f.file_retention_days }) : tr('Per sempre')) },
   { etichetta: 'MP3 e audio', valore: () => true },
   { etichetta: 'Modifica destinazione', valore: () => true },
   { etichetta: 'Menu digitale per ristoranti', valore: (f) => f.menu === true },
   { etichetta: 'QR personalizzato (logo, colori, cornici)', valore: () => true },
   {
     etichetta: 'Statistiche scansioni',
-    valore: (f) =>
+    valore: (f, _p, tr) =>
       Number(f.analytics_retention_days) <= 30
-        ? 'Base · 30 giorni'
-        : `Avanzate · ${Number(f.analytics_retention_days) >= 365 ? '1 anno' : `${f.analytics_retention_days} giorni`}`,
+        ? tr('Base · 30 giorni')
+        : tr('Avanzate · {v}', { v: Number(f.analytics_retention_days) >= 365 ? tr('1 anno') : tr('{n} giorni', { n: Number(f.analytics_retention_days) }) }),
   },
   { etichetta: 'Scadenza programmata', valore: (f) => f.expiration === true },
   { etichetta: 'Password sul QR', valore: (f) => f.password_protection === true },
@@ -65,18 +67,19 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
   { etichetta: 'API', valore: (f) => f.api === true },
   {
     etichetta: 'Cartelle',
-    valore: (f) => (f.folders !== true ? false : f.folder_limit == null ? 'Illimitate' : String(f.folder_limit)),
+    valore: (f, _p, tr) => (f.folders !== true ? false : f.folder_limit == null ? tr('Illimitate') : String(f.folder_limit)),
   },
   {
     etichetta: 'Formati di download',
     valore: (f) => (f.download_formats as string[]).map((x) => x.toUpperCase()).join(', '),
   },
-  { etichetta: 'Supporto', valore: (_f, p) => (p.priceMonthly === 0 ? 'Standard' : 'Prioritario') },
+  { etichetta: 'Supporto', valore: (_f, p, tr) => (p.priceMonthly === 0 ? tr('Standard') : tr('Prioritario')) },
 ];
 
 /** Pagina Prezzi: piani reali dal database, checkout reale se autenticati. */
 export function PrezziPage() {
-  const router = useRouter();
+  const tr = useT();
+  const router = useRouterLingua();
   const { status, me } = useSession({ redirect: false });
   const [plans, setPlans] = useState<ApiPlan[] | null>(null);
   const [stripeConfigured, setStripeConfigured] = useState(false);
@@ -132,16 +135,16 @@ export function PrezziPage() {
       <Section>
         <div id="piani" className="mx-auto max-w-2xl scroll-mt-24 text-center">
           <h2 className="text-display-section text-ink">
-            Scegli il tuo piano
+            {tr("Scegli il tuo piano")}
           </h2>
           <p className="mt-3 text-body-lg text-ink-muted">
-            Tre piani, nessun costo nascosto. Con il pagamento annuale hai due mesi gratis.
+            {tr("Tre piani, nessun costo nascosto. Con il pagamento annuale hai due mesi gratis.")}
           </p>
 
           {/* --------------------------------------------- mensile / annuale -- */}
           <div
             role="radiogroup"
-            aria-label="Periodo di fatturazione"
+            aria-label={tr("Periodo di fatturazione")}
             className="mt-7 inline-flex rounded-pill border border-line-strong bg-surface p-1 shadow-card"
           >
             {(
@@ -163,7 +166,7 @@ export function PrezziPage() {
                     attivo ? 'bg-navy-900 text-white' : 'text-ink-muted hover:text-ink',
                   )}
                 >
-                  {o.label}
+                  {tr(o.label)}
                   {o.badge && (
                     <span
                       className={cn(
@@ -171,7 +174,7 @@ export function PrezziPage() {
                         attivo ? 'bg-yellow-500 text-navy-900' : 'bg-yellow-100 text-yellow-600',
                       )}
                     >
-                      {o.badge}
+                      {tr(o.badge)}
                     </span>
                   )}
                 </button>
@@ -182,7 +185,7 @@ export function PrezziPage() {
 
         {error && (
           <Alert tone="error" className="mx-auto mt-8 max-w-3xl">
-            {error}
+            {tr(error)}
           </Alert>
         )}
 
@@ -201,8 +204,8 @@ export function PrezziPage() {
           <Card className="mx-auto mt-10 max-w-xl">
             <EmptyState
               icon={CloudOff}
-              title="Non riusciamo a caricare i piani"
-              description="Può essere un problema di connessione o un momento di manutenzione. Riprova tra poco."
+              title={tr("Non riusciamo a caricare i piani")}
+              description={tr("Può essere un problema di connessione o un momento di manutenzione. Riprova tra poco.")}
               action={
                 <Button
                   variant="outline"
@@ -210,7 +213,7 @@ export function PrezziPage() {
                   onClick={caricaPiani}
                   iconLeft={<RefreshCw size={15} strokeWidth={2.2} />}
                 >
-                  Riprova
+                  {tr("Riprova")}
                 </Button>
               }
             />
@@ -237,7 +240,7 @@ export function PrezziPage() {
                       {consigliato && (
                         <p className="mb-4 inline-flex items-center gap-1.5 self-start rounded-pill bg-yellow-500 px-3 py-1 text-label font-semibold text-navy-900">
                           <Sparkles size={13} aria-hidden />
-                          Consigliato
+                          {tr("Consigliato")}
                         </p>
                       )}
                       <div className="flex flex-wrap items-center justify-center gap-3 text-center">
@@ -247,15 +250,15 @@ export function PrezziPage() {
                             consigliato ? 'text-yellow-500' : 'text-ink',
                           )}
                         >
-                          {plan.name}
+                          {tr(plan.name)}
                         </h3>
                         {attuale && (
                           <span className="rounded-pill bg-yellow-100 px-2.5 py-1 text-label font-semibold text-ink-deep">
-                            Il tuo piano
+                            {tr("Il tuo piano")}
                           </span>
                         )}
                       </div>
-                      <p className={cn('mt-2 min-h-10 text-body leading-relaxed', consigliato ? 'text-white/70' : 'text-ink-muted')}>{plan.description}</p>
+                      <p className={cn('mt-2 min-h-10 text-body leading-relaxed', consigliato ? 'text-white/70' : 'text-ink-muted')}>{tr(plan.description)}</p>
 
                       <p className="mt-5 flex items-baseline gap-1.5">
                         <span
@@ -266,19 +269,19 @@ export function PrezziPage() {
                         >
                           {gratis ? '€0' : `€${euro(alMese)}`}
                         </span>
-                        <span className={cn('text-body', consigliato ? 'text-white/70' : 'text-ink-muted')}>/mese</span>
+                        <span className={cn('text-body', consigliato ? 'text-white/70' : 'text-ink-muted')}>{tr("/mese")}</span>
                       </p>
                       <p className={cn('mt-2 min-h-4 text-label', consigliato ? 'text-white/60' : 'text-ink-subtle')}>
                         {gratis
-                          ? 'Per sempre, senza carta di credito'
+                          ? tr("Per sempre, senza carta di credito")
                           : intervallo === 'year'
-                            ? `€${euro(plan.priceYearly)} all’anno · risparmi €${euro(plan.priceMonthly * 12 - plan.priceYearly)}`
-                            : 'Fatturazione mensile, disdici quando vuoi'}
+                            ? tr('€{anno} all’anno · risparmi €{risparmio}', { anno: euro(plan.priceYearly), risparmio: euro(plan.priceMonthly * 12 - plan.priceYearly) })
+                            : tr("Fatturazione mensile, disdici quando vuoi")}
                       </p>
 
                       <div className={cn('my-6 h-px', consigliato ? 'bg-white/15' : 'bg-line-strong')} />
 
-                      <p className={cn('text-body font-semibold', consigliato ? 'text-white' : 'text-ink')}>Cosa include:</p>
+                      <p className={cn('text-body font-semibold', consigliato ? 'text-white' : 'text-ink')}>{tr("Cosa include:")}</p>
                       <ul className="mt-3 space-y-2.5">
                         {(PUNTI[plan.code] ?? []).map((punto, i) => {
                           const intro = i === 0 && punto.endsWith(':');
@@ -290,7 +293,7 @@ export function PrezziPage() {
                                 <Check size={15} strokeWidth={3} className={cn('mt-0.5 shrink-0', consigliato ? 'text-yellow-500' : 'text-ink-deep')} aria-hidden />
                               )}
                               <span className={cn('text-body leading-snug', intro ? (consigliato ? 'font-semibold text-white/70' : 'font-semibold text-ink-muted') : consigliato ? 'text-white' : 'text-ink')}>
-                                {punto}
+                                {tr(punto)}
                               </span>
                             </li>
                           );
@@ -300,7 +303,7 @@ export function PrezziPage() {
                       <div className="mt-auto pt-7">
                         {attuale ? (
                           <Button variant={consigliato ? 'onDark' : 'outline'} size="md" fullWidth disabled uppercase={false}>
-                            Piano attuale
+                            {tr("Piano attuale")}
                           </Button>
                         ) : (
                           <Button
@@ -312,7 +315,7 @@ export function PrezziPage() {
                             onClick={() => void handleSelect(plan)}
                             iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
                           >
-                            {gratis ? 'Inizia gratis' : `Scegli ${plan.name}`}
+                            {gratis ? tr("Inizia gratis") : tr('Scegli {piano}', { piano: plan.name })}
                           </Button>
                         )}
                       </div>
@@ -327,13 +330,13 @@ export function PrezziPage() {
 
       {/* ---------------------------------------------- tabella confronto -- */}
       {plans && plans.length > 0 && (
-        <Section title="Confronta i piani" tone="canvas">
+        <Section title={tr("Confronta i piani")} tone="canvas">
           <div className="mx-auto max-w-5xl overflow-x-auto rounded-panel border border-line bg-surface shadow-card">
             <table className="w-full min-w-[640px] border-collapse text-body">
               <thead>
                 <tr className="border-b border-line">
                   <th scope="col" className="px-5 py-4 text-left text-label font-semibold text-ink-subtle">
-                    Funzione
+                    {tr("Funzione")}
                   </th>
                   {plans.map((p) => (
                     <th
@@ -344,9 +347,9 @@ export function PrezziPage() {
                         p.code === CONSIGLIATO && 'bg-yellow-100/60',
                       )}
                     >
-                      {p.name}
+                      {tr(p.name)}
                       <span className="mt-0.5 block text-label font-semibold text-ink-muted">
-                        {p.priceMonthly === 0 ? 'Gratis' : `€${euro(p.priceMonthly)}/mese`}
+                        {p.priceMonthly === 0 ? tr("Gratis") : tr('€{prezzo}/mese', { prezzo: euro(p.priceMonthly) })}
                       </span>
                     </th>
                   ))}
@@ -356,10 +359,10 @@ export function PrezziPage() {
                 {RIGHE.map((riga) => (
                   <tr key={riga.etichetta} className="border-b border-line last:border-b-0">
                     <th scope="row" className="px-5 py-3.5 text-left font-medium text-ink">
-                      {riga.etichetta}
+                      {tr(riga.etichetta)}
                     </th>
                     {plans.map((p) => {
-                      const v = riga.valore(p.features, p);
+                      const v = riga.valore(p.features, p, tr);
                       return (
                         <td
                           key={p.id}
@@ -367,14 +370,14 @@ export function PrezziPage() {
                         >
                           {v === true ? (
                             <span className="inline-flex size-6 items-center justify-center rounded-pill bg-green-100 text-green-500">
-                              <Check size={14} strokeWidth={3} aria-label="Incluso" />
+                              <Check size={14} strokeWidth={3} aria-label={tr("Incluso")} />
                             </span>
                           ) : v === false ? (
                             <span className="inline-flex size-6 items-center justify-center rounded-pill bg-canvas text-ink-subtle">
-                              <Minus size={14} strokeWidth={3} aria-label="Non incluso" />
+                              <Minus size={14} strokeWidth={3} aria-label={tr("Non incluso")} />
                             </span>
                           ) : (
-                            <span className="font-semibold text-ink">{v}</span>
+                            <span className="font-semibold text-ink">{tr(v)}</span>
                           )}
                         </td>
                       );
@@ -387,14 +390,14 @@ export function PrezziPage() {
         </Section>
       )}
 
-      <Section title="Domande frequenti sui piani">
+      <Section title={tr("Domande frequenti sui piani")}>
         <Accordion items={HOME_FAQ} />
       </Section>
 
       <CtaBand
-        title="Hai bisogno di un piano"
-        accent="su misura?"
-        description="Per volumi elevati, più utenti o integrazioni dedicate parla con noi."
+        title={tr("Hai bisogno di un piano")}
+        accent={tr("su misura?")}
+        description={tr("Per volumi elevati, più utenti o integrazioni dedicate parla con noi.")}
         cta={{ label: 'Contattaci', to: '/contatti' }}
       />
     </>

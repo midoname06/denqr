@@ -43,11 +43,19 @@ export function eLingua(x: string | undefined | null): x is Lingua {
  *
  * Percorsi senza prefisso di lingua; `/genera/*` vale per tutti i tipi.
  */
+/* Privacy, termini e documentazione API restano solo in italiano: testi
+   legali e tecnici da far tradurre e rivedere a parte. */
+const TRADOTTE = [
+  '/', '/genera', '/genera/*', '/prezzi', '/contatti', '/chi-siamo', '/risorse', '/portfolio',
+  '/denqr-page', '/denqr-form', '/login', '/registrati', '/password-dimenticata', '/reimposta-password',
+  '/verifica-email', '/checkout',
+] as const;
+
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
-  en: ['/', '/genera', '/genera/*'],
-  es: ['/', '/genera', '/genera/*'],
-  fr: ['/', '/genera', '/genera/*'],
-  de: ['/', '/genera', '/genera/*'],
+  en: TRADOTTE,
+  es: TRADOTTE,
+  fr: TRADOTTE,
+  de: TRADOTTE,
 };
 
 export function paginaTradotta(percorso: string, lingua: Lingua): boolean {
@@ -68,6 +76,9 @@ const SENZA_LINGUA = /^\/(dashboard|admin|api|oauth|p\/|f\/)/;
 export function percorsoInLingua(percorso: string, lingua: Lingua): string {
   if (!percorso.startsWith('/') || percorso.startsWith('//') || SENZA_LINGUA.test(percorso)) return percorso;
   if (lingua === LINGUA_BASE) return percorso;
+  /* Già con la lingua davanti (es. una pagina di ritorno salvata): resta com'è. */
+  const primo = percorso.split(/[/?#]/)[1];
+  if (primo && eLingua(primo) && primo !== LINGUA_BASE) return percorso;
   if (percorso === '/') return `/${lingua}`;
   /* "/#builder" e "/?x=1": ancora o parametri della home. */
   if (percorso.startsWith('/#') || percorso.startsWith('/?')) return `/${lingua}${percorso.slice(1)}`;

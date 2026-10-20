@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from '@/components/i18n/Link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouterLingua } from '@/i18n/useRouterLingua';
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
@@ -14,6 +15,7 @@ import { GoogleButton } from '@/components/auth/GoogleButton';
 import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 import { useSession } from '@/hooks/useSession';
 import { login, loginTotp } from '@/services/authService';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Messaggi per gli errori con cui il callback Google rimanda qui (`?errore=`). */
 const ERRORI_GOOGLE: Record<string, string> = {
@@ -29,7 +31,8 @@ const ERRORI_GOOGLE: Record<string, string> = {
 
 /** Login — l'autenticazione vera è in `authService` → `apps/api`. */
 export function LoginPage() {
-  const router = useRouter();
+  const tr = useT();
+  const router = useRouterLingua();
   const params = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -63,7 +66,7 @@ export function LoginPage() {
   if (giaConnesso) {
     return (
       <Card padding="lg" className="text-center text-body text-ink-muted">
-        Sei già connesso, ti stiamo portando alla tua area…
+        {tr("Sei già connesso, ti stiamo portando alla tua area…")}
       </Card>
     );
   }
@@ -79,13 +82,13 @@ export function LoginPage() {
 
       <div className="lg:mt-7">
         <p className="text-label font-semibold text-ink-muted">
-          Accesso al tuo account
+          {tr("Accesso al tuo account")}
         </p>
         <h1 className="mt-1.5 text-display-card text-ink">
-          Bentornato
+          {tr("Bentornato")}
         </h1>
         <p className="mt-1.5 text-body leading-relaxed text-ink-muted">
-          Accedi per continuare a gestire i tuoi QR Code.
+          {tr("Accedi per continuare a gestire i tuoi QR Code.")}
         </p>
       </div>
 
@@ -107,22 +110,22 @@ export function LoginPage() {
           }}
         >
           <div className="rounded-input border border-line bg-canvas px-4 py-3 text-body text-ink-muted">
-            <p className="font-semibold text-ink">Verifica in due passaggi</p>
-            Inserisci il codice a 6 cifre dell’app di autenticazione, oppure uno dei codici di recupero.
+            <p className="font-semibold text-ink">{tr("Verifica in due passaggi")}</p>
+            {tr("Inserisci il codice a 6 cifre dell’app di autenticazione, oppure uno dei codici di recupero.")}
           </div>
           <Input
             required
             autoFocus
             inputMode="numeric"
             autoComplete="one-time-code"
-            placeholder="Codice"
-            aria-label="Codice di verifica"
+            placeholder={tr("Codice")}
+            aria-label={tr("Codice di verifica")}
             value={codice}
             onChange={(e) => setCodice(e.target.value)}
             iconLeft={<Lock size={17} />}
             className="h-12 text-center text-[18px] font-bold tracking-[0.3em] placeholder:text-body placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-muted"
           />
-          {error && <Alert tone="error">{error}</Alert>}
+          {error && <Alert tone="error">{tr(error)}</Alert>}
           <Button
             type="submit"
             variant="primary"
@@ -133,7 +136,7 @@ export function LoginPage() {
             className="mt-1 h-12 text-body-lg font-bold"
             iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
           >
-            Conferma
+            {tr("Conferma")}
           </Button>
           <button
             type="button"
@@ -144,7 +147,7 @@ export function LoginPage() {
             }}
             className="w-full text-center text-body font-semibold text-ink-muted hover:text-ink"
           >
-            Torna indietro
+            {tr("Torna indietro")}
           </button>
         </form>
       ) : (
@@ -165,8 +168,8 @@ export function LoginPage() {
           type="email"
           required
           autoComplete="email"
-          placeholder="Indirizzo email"
-          aria-label="Indirizzo email"
+          placeholder={tr("Indirizzo email")}
+          aria-label={tr("Indirizzo email")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           iconLeft={<Mail size={17} />}
@@ -176,8 +179,8 @@ export function LoginPage() {
           type={mostraPassword ? 'text' : 'password'}
           required
           autoComplete="current-password"
-          placeholder="Password"
-          aria-label="Password"
+          placeholder={tr("Password")}
+          aria-label={tr("Password")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           iconLeft={<Lock size={17} />}
@@ -185,7 +188,7 @@ export function LoginPage() {
             <button
               type="button"
               onClick={() => setMostraPassword((v) => !v)}
-              aria-label={mostraPassword ? 'Nascondi password' : 'Mostra password'}
+              aria-label={mostraPassword ? tr("Nascondi password") : tr("Mostra password")}
               aria-pressed={mostraPassword}
               className="flex size-8 items-center justify-center rounded-pill text-ink-muted transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:outline-none"
             >
@@ -196,16 +199,16 @@ export function LoginPage() {
         />
 
         <div className="flex items-center justify-between gap-4 pt-0.5">
-          <Checkbox checked={remember} onChange={setRemember} label="Ricordami" tone="yellow" />
+          <Checkbox checked={remember} onChange={setRemember} label={tr("Ricordami")} tone="yellow" />
           <Link
             href="/password-dimenticata"
             className="text-body font-semibold text-yellow-600 underline-offset-2 hover:underline"
           >
-            Password dimenticata?
+            {tr("Password dimenticata?")}
           </Link>
         </div>
 
-        {error && <Alert tone="error">{error}</Alert>}
+        {error && <Alert tone="error">{tr(error)}</Alert>}
 
         <Button
           type="submit"
@@ -217,7 +220,7 @@ export function LoginPage() {
           className="mt-1 h-12 text-body-lg font-bold"
           iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
         >
-          Accedi
+          {tr("Accedi")}
         </Button>
       </form>
       )}
@@ -226,7 +229,7 @@ export function LoginPage() {
       <>
       <div className="my-5 flex items-center gap-3">
         <span className="h-px flex-1 bg-line" aria-hidden />
-        <span className="text-label text-ink-muted">oppure</span>
+        <span className="text-label text-ink-muted">{tr("oppure")}</span>
         <span className="h-px flex-1 bg-line" aria-hidden />
       </div>
 
@@ -234,10 +237,10 @@ export function LoginPage() {
 
       {/* Iscrizione ben visibile sotto il modulo, su ogni larghezza. */}
       <div className="mt-6 rounded-[20px] bg-canvas-soft p-4 text-center">
-        <p className="text-body font-semibold text-ink">Non hai ancora un account?</p>
-        <p className="mt-0.5 text-label text-ink-muted">Iscriviti gratis: ci metti un minuto.</p>
+        <p className="text-body font-semibold text-ink">{tr("Non hai ancora un account?")}</p>
+        <p className="mt-0.5 text-label text-ink-muted">{tr("Iscriviti gratis: ci metti un minuto.")}</p>
         <ButtonLink to={conRitorno('/registrati', dopoLogin)} variant="outline" size="md" fullWidth className="mt-3" iconRight={<ArrowRight size={16} strokeWidth={2.5} aria-hidden />}>
-          Iscriviti
+          {tr("Iscriviti")}
         </ButtonLink>
       </div>
       </>

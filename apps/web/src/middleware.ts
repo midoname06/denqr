@@ -22,7 +22,12 @@ export function middleware(req: NextRequest) {
 
   const { lingua, resto } = dividiPercorso(pathname);
   if (lingua !== LINGUA_BASE) {
-    if (paginaTradotta(resto, lingua)) return NextResponse.next();
+    if (paginaTradotta(resto, lingua)) {
+      /* La lingua serve anche alla 404 globale, che non riceve i parametri. */
+      const headers = new Headers(req.headers);
+      headers.set('x-denqr-lingua', lingua);
+      return NextResponse.next({ request: { headers } });
+    }
     url.pathname = resto;
     return NextResponse.redirect(url, 307);
   }

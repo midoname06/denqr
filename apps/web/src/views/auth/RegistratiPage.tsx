@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from '@/components/i18n/Link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouterLingua } from '@/i18n/useRouterLingua';
 import {
   ArrowRight,
   BarChart3,
@@ -25,6 +26,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { register } from '@/services/authService';
 import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 import { DEFAULT_DESIGN } from '@/types/qr';
+import { useT } from '@/i18n/Traduzioni';
 
 /*
   HIGGSFIELD_IMAGE: phone-point  →  /public/registrati/phone-point.webp
@@ -105,7 +107,8 @@ const PASSWORD_RULES: { label: string; test: (v: string) => boolean }[] = [
 
 /** Registrazione — l'autenticazione vera è in `authService` → `apps/api`. */
 export function RegistratiPage() {
-  const router = useRouter();
+  const tr = useT();
+  const router = useRouterLingua();
   const params = useSearchParams();
   // Dopo la registrazione si torna dove si era (es. il generatore), non in dashboard.
   const nextParam = percorsoSicuro(params.get('next'));
@@ -135,16 +138,15 @@ export function RegistratiPage() {
         {/* ------------------------------ colonna sinistra ------------------------------ */}
         <div>
           <Badge tone="yellow" uppercase>
-            Crea il tuo account
+            {tr("Crea il tuo account")}
           </Badge>
 
           <h1 className="mt-5 text-display-page text-ink">
-            Inizia oggi <span className="text-yellow-600">con DenQr</span>
+            {tr("Inizia oggi")}{' '}<span className="text-yellow-600">{tr("con DenQr")}</span>
           </h1>
 
           <p className="mt-4 max-w-md text-body-lg leading-relaxed text-ink-muted">
-            Crea il tuo account gratuitamente e scopri un mondo di possibilità con i
-            QR Code.
+            {tr("Crea il tuo account gratuitamente e scopri un mondo di possibilità con i QR Code.")}
           </p>
 
           <ul className="mt-7 space-y-5">
@@ -157,9 +159,9 @@ export function RegistratiPage() {
                   <f.icon size={18} strokeWidth={1.9} />
                 </span>
                 <span>
-                  <span className="block text-body font-bold text-ink">{f.title}</span>
+                  <span className="block text-body font-bold text-ink">{tr(f.title)}</span>
                   <span className="block text-body leading-snug text-ink-muted">
-                    {f.description}
+                    {tr(f.description)}
                   </span>
                 </span>
               </li>
@@ -173,9 +175,9 @@ export function RegistratiPage() {
               className="pointer-events-none absolute -top-6 -left-2 z-10 hidden -rotate-6 flex-col gap-1 sm:flex"
             >
               <span className="font-caveat text-[22px] leading-none text-indigo-500">
-                Piccoli codici,
+                {tr("Piccoli codici,")}
                 <br />
-                grandi idee
+                {tr("grandi idee")}
               </span>
               <span className="mt-1.5 flex gap-1.5">
                 {[0, 1, 2].map((i) => (
@@ -189,7 +191,7 @@ export function RegistratiPage() {
                 src={PHONE_SRC}
                 width={PHONE_W}
                 height={PHONE_H}
-                alt="Una donna sorride indicando uno smartphone con un QR Code DenQr sullo schermo"
+                alt={tr("Una donna sorride indicando uno smartphone con un QR Code DenQr sullo schermo")}
                 loading="lazy"
                 decoding="async"
                 className="block w-full"
@@ -211,7 +213,7 @@ export function RegistratiPage() {
                 <div className="flex items-center gap-[3cqw] pt-[7cqw]">
                   <LogoTessera size={16} className="h-auto w-[11cqw]" />
                   <span className="text-[9cqw] leading-none font-black tracking-[-0.035em] text-white">
-                    Den<span style={{ color: LOGO_COLORI.tessera }}>Qr</span>
+                    {tr("Den")}<span style={{ color: LOGO_COLORI.tessera }}>{tr("Qr")}</span>
                   </span>
                 </div>
                 <div className="mt-[8cqw] w-[76%]">
@@ -230,18 +232,18 @@ export function RegistratiPage() {
 
         {/* ------------------------------ form di registrazione ------------------------------ */}
         <Card padding="lg" className="shadow-pop lg:max-w-[440px] lg:justify-self-end">
-          <h2 className="text-display-card text-ink">Crea il tuo account</h2>
+          <h2 className="text-display-card text-ink">{tr("Crea il tuo account")}</h2>
           <p className="mt-1.5 text-body text-ink-muted">
-            Unisciti a chi già usa DenQr per gestire i propri QR Code.
+            {tr("Unisciti a chi già usa DenQr per gestire i propri QR Code.")}
           </p>
 
           <div className="mt-6">
-            <GoogleButton label="Continua con Google" next={dopo} />
+            <GoogleButton label={tr("Continua con Google")} next={dopo} />
           </div>
 
           <div className="my-5 flex items-center gap-3">
             <span className="h-px flex-1 bg-line" aria-hidden />
-            <span className="text-label text-ink-muted">oppure</span>
+            <span className="text-label text-ink-muted">{tr("oppure")}</span>
             <span className="h-px flex-1 bg-line" aria-hidden />
           </div>
 
@@ -263,36 +265,36 @@ export function RegistratiPage() {
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
-                label="Nome"
+                label={tr("Nome")}
                 required
-                placeholder="Mario"
+                placeholder={tr("Mario")}
                 value={form.firstName}
                 onChange={(e) => set('firstName')(e.target.value)}
               />
               <Input
-                label="Cognome"
+                label={tr("Cognome")}
                 required
-                placeholder="Rossi"
+                placeholder={tr("Rossi")}
                 value={form.lastName}
                 onChange={(e) => set('lastName')(e.target.value)}
               />
             </div>
             <Input
-              label="Email"
+              label={tr("Email")}
               type="email"
               required
               autoComplete="email"
-              placeholder="nome@esempio.it"
+              placeholder={tr("nome@esempio.it")}
               value={form.email}
               onChange={(e) => set('email')(e.target.value)}
             />
             <div>
               <Input
-                label="Password"
+                label={tr("Password")}
                 type="password"
                 required
                 autoComplete="new-password"
-                placeholder="Crea una password"
+                placeholder={tr("Crea una password")}
                 value={form.password}
                 onFocus={() => setPasswordFocused(true)}
                 onChange={(e) => set('password')(e.target.value)}
@@ -320,7 +322,7 @@ export function RegistratiPage() {
                         >
                           {ok && <Check size={9} strokeWidth={3.5} />}
                         </span>
-                        {rule.label}
+                        {tr(rule.label)}
                       </li>
                     );
                   })}
@@ -333,20 +335,20 @@ export function RegistratiPage() {
               onChange={setAccepted}
               label={
                 <>
-                  Accetto i{' '}
+                  {tr("Accetto i")}{' '}
                   <Link href="/termini" className="font-semibold text-indigo-500 hover:underline">
-                    Termini di servizio
+                    {tr("Termini di servizio")}
                   </Link>{' '}
-                  e la{' '}
+                  {tr("e la")}{' '}
                   <Link href="/privacy" className="font-semibold text-indigo-500 hover:underline">
-                    Privacy Policy
+                    {tr("Privacy Policy")}
                   </Link>
                   .
                 </>
               }
             />
 
-            {error && <Alert tone="error">{error}</Alert>}
+            {error && <Alert tone="error">{tr(error)}</Alert>}
 
             <Button
               type="submit"
@@ -358,17 +360,17 @@ export function RegistratiPage() {
               className="text-body-lg font-bold"
               iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
             >
-              Crea account
+              {tr("Crea account")}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-body text-ink-muted">
-            Hai già un account?{' '}
+            {tr("Hai già un account?")}{' '}
             <Link
               href={conRitorno('/login', dopo)}
               className="font-bold text-indigo-500 hover:underline"
             >
-              Accedi
+              {tr("Accedi")}
             </Link>
           </p>
 
@@ -376,7 +378,7 @@ export function RegistratiPage() {
             {TRUST.map((t) => (
               <li key={t.label} className="flex flex-col items-center gap-1.5 text-center">
                 <t.icon size={16} className="text-ink-subtle" strokeWidth={1.9} aria-hidden />
-                <span className="text-caption leading-tight text-ink-muted">{t.label}</span>
+                <span className="text-caption leading-tight text-ink-muted">{tr(t.label)}</span>
               </li>
             ))}
           </ul>

@@ -1,4 +1,6 @@
 import { Suspense } from 'react';
+import { traduttore } from '@/i18n/server';
+import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
 import Link from '@/components/i18n/Link';
 import { BarChart3, QrCode, ShieldCheck } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
@@ -41,7 +43,9 @@ const PUNTI = [
  * l'alfa e ha il controluce lime: si appoggia sul fondo scuro senza bordi.
  * Niente testo dentro: il sito sarà multilingue.
  */
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default async function AuthLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await traduttore(eLingua(locale) ? locale : LINGUA_BASE);
   return (
     <div className="grid grid-cols-1 min-h-screen lg:grid-cols-2">
       <SegnaPassaggioAuth />
@@ -64,14 +68,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative flex h-full flex-col px-9 py-8 xl:px-12 xl:py-10">
           <header className="flex h-10 items-center gap-10">
             <Logo />
-            <nav aria-label="Sito" className="hidden items-center gap-7 xl:flex">
+            <nav aria-label={t("Sito")} className="hidden items-center gap-7 xl:flex">
               {NAV.map((l) => (
                 <Link
                   key={l.to}
                   href={l.to}
                   className="text-body font-medium text-white/75 transition-colors hover:text-white"
                 >
-                  {l.label}
+                  {t(l.label)}
                 </Link>
               ))}
             </nav>
@@ -79,8 +83,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           <div className="max-w-[540px] pt-12 xl:pt-16">
             <h2 className="text-display-section">
-              I tuoi QR Code,
-              <span className="block text-yellow-500">sempre sotto controllo.</span>
+              {t('I tuoi QR Code,')}
+              <span className="block text-yellow-500">{t('sempre sotto controllo.')}</span>
             </h2>
 
             <ul className="mt-9 space-y-5">
@@ -93,9 +97,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                     <Icon size={20} strokeWidth={2} />
                   </span>
                   <span className="pt-0.5">
-                    <span className="block text-body-lg font-bold">{title}</span>
+                    <span className="block text-body-lg font-bold">{t(title)}</span>
                     <span className="mt-0.5 block max-w-[260px] text-body leading-relaxed text-white/75">
-                      {text}
+                      {t(text)}
                     </span>
                   </span>
                 </li>

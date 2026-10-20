@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { renderDenqrPage, type DenqrPageData } from '@qrv/core';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Larghezza a cui si disegna la vista desktop prima di rimpicciolirla. */
 const LARGHEZZA_DESKTOP = 1100;
@@ -26,6 +27,7 @@ export function PagePreview({
   altezza?: number;
   className?: string;
 }) {
+  const tr = useT();
   /* Letta dopo il montaggio: sul server non c'è, e l'HTML deve coincidere. */
   const [origine, setOrigine] = useState('');
   useEffect(() => setOrigine(window.location.origin), []);
@@ -70,13 +72,13 @@ export function PagePreview({
             <span className="size-2.5 rounded-pill bg-line-strong" />
             <span className="size-2.5 rounded-pill bg-line-strong" />
             <span className="ml-2 h-5 flex-1 truncate rounded-pill bg-canvas-soft px-2.5 text-caption leading-5 text-ink-muted">
-              qr.denqr.com/…
+              {tr("qr.denqr.com/…")}
             </span>
           </div>
           <div ref={box} className="relative overflow-hidden" style={{ height: alt }}>
             <iframe
               key={origine}
-              title="Anteprima della pagina su computer"
+              title={tr("Anteprima della pagina su computer")}
               srcDoc={srcDoc}
               sandbox="allow-scripts"
               className="absolute top-0 left-0 block border-0"
@@ -101,7 +103,7 @@ export function PagePreview({
           {/* `key={origine}`: quando si conosce l'indirizzo del sito l'iframe viene
               ricreato col contenuto definitivo, invece di sostituire il contenuto
               di uno che sta ancora caricando (a volte restava bianco). */}
-          <iframe key={origine} title="Anteprima della pagina sul telefono" srcDoc={srcDoc} sandbox="allow-scripts" className="block h-full w-full border-0" />
+          <iframe key={origine} title={tr("Anteprima della pagina sul telefono")} srcDoc={srcDoc} sandbox="allow-scripts" className="block h-full w-full border-0" />
         </div>
       </div>
     </div>

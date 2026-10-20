@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { ButtonLink } from '@/components/ui/Button';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * 404 — la spina staccata: il link non porta più da nessuna parte.
@@ -9,6 +10,7 @@ import { ButtonLink } from '@/components/ui/Button';
  * testo sta in mezzo e su mobile le due metà si accostano al titolo.
  */
 export function NotFoundPage() {
+  const tr = useT();
   return (
     <section className="relative overflow-hidden bg-canvas">
       <div className="container-site relative py-16 md:py-24 lg:py-28">
@@ -27,18 +29,17 @@ export function NotFoundPage() {
               404
             </p>
             <h1 className="mt-3 text-display-section text-ink">
-              Pagina non trovata
+              {tr("Pagina non trovata")}
             </h1>
             <p className="mx-auto mt-4 max-w-md text-body leading-relaxed text-ink-muted">
-              Il link che hai seguito non porta più da nessuna parte: potrebbe essere scaduto, cambiato o scritto male.
-              Se era un QR Code dinamico, chi l’ha creato può aggiornarlo dalla dashboard senza ristamparlo.
+              {tr("Il link che hai seguito non porta più da nessuna parte: potrebbe essere scaduto, cambiato o scritto male. Se era un QR Code dinamico, chi l’ha creato può aggiornarlo dalla dashboard senza ristamparlo.")}
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <ButtonLink to="/" variant="primary" size="lg">
-                Torna alla home
+                {tr("Torna alla home")}
               </ButtonLink>
               <ButtonLink to="/genera" variant="outline" size="lg">
-                Crea un QR Code
+                {tr("Crea un QR Code")}
               </ButtonLink>
             </div>
           </div>

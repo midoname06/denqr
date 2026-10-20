@@ -1,4 +1,7 @@
+'use client';
+
 import { API_URL } from '@/lib/api';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Logo "G" ufficiale di Google, inline per non dipendere da asset esterni. */
 function GoogleG() {
@@ -18,6 +21,7 @@ function GoogleG() {
  * impostata via cookie.
  */
 export function GoogleButton({ label = 'Continua con Google', next }: { label?: string; next?: string | null }) {
+  const tr = useT();
   // `next`: dove tornare dopo il giro su Google (l'API lo tiene in un cookie).
   const href = `${API_URL}/api/v1/auth/google${next ? `?next=${encodeURIComponent(next)}` : ''}`;
   return (
@@ -26,7 +30,7 @@ export function GoogleButton({ label = 'Continua con Google', next }: { label?: 
       className="flex h-12 w-full items-center justify-center gap-3 rounded-input border border-line-strong bg-white text-body font-semibold text-ink transition-colors hover:border-ink-subtle hover:bg-canvas focus-visible:ring-2 focus-visible:ring-indigo-500/30 focus-visible:outline-none"
     >
       <GoogleG />
-      {label}
+      {tr(label)}
     </a>
   );
 }

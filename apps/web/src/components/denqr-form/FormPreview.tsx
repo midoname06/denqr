@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { renderDenqrForm, type DenqrFormData } from '@qrv/core';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 const LARGHEZZA_DESKTOP = 1100;
 
@@ -22,6 +23,7 @@ export function FormPreview({
   altezza?: number;
   className?: string;
 }) {
+  const tr = useT();
   /* Letta dopo il montaggio: sul server non c'è, e l'HTML deve coincidere. */
   const [origine, setOrigine] = useState('');
   useEffect(() => setOrigine(window.location.origin), []);
@@ -64,12 +66,12 @@ export function FormPreview({
             <span className="size-2.5 rounded-pill bg-line-strong" />
             <span className="size-2.5 rounded-pill bg-line-strong" />
             <span className="size-2.5 rounded-pill bg-line-strong" />
-            <span className="ml-2 h-5 flex-1 truncate rounded-pill bg-canvas-soft px-2.5 text-caption leading-5 text-ink-muted">qr.denqr.com/…</span>
+            <span className="ml-2 h-5 flex-1 truncate rounded-pill bg-canvas-soft px-2.5 text-caption leading-5 text-ink-muted">{tr("qr.denqr.com/…")}</span>
           </div>
           <div ref={box} className="relative overflow-hidden" style={{ height: alt }}>
             <iframe
               key={origine}
-              title="Anteprima del modulo su computer"
+              title={tr("Anteprima del modulo su computer")}
               srcDoc={srcDoc}
               sandbox="allow-scripts"
               className="absolute top-0 left-0 block border-0"
@@ -86,7 +88,7 @@ export function FormPreview({
       <div className="rounded-[42px] bg-ink p-2.5 shadow-[0_24px_60px_-20px_rgba(14,15,12,0.45)]">
         <div className="relative overflow-hidden rounded-[32px] bg-white" style={{ height: altezza }}>
           <span aria-hidden className="absolute top-2.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-pill bg-ink" />
-          <iframe key={origine} title="Anteprima del modulo sul telefono" srcDoc={srcDoc} sandbox="allow-scripts" className="block h-full w-full border-0" />
+          <iframe key={origine} title={tr("Anteprima del modulo sul telefono")} srcDoc={srcDoc} sandbox="allow-scripts" className="block h-full w-full border-0" />
         </div>
       </div>
     </div>

@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from '@/components/i18n/Link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouterLingua } from '@/i18n/useRouterLingua';
 import { ArrowLeft, Check, Lock, ShieldCheck, Tag, X } from 'lucide-react';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import type { Appearance, Stripe } from '@stripe/stripe-js';
@@ -21,6 +22,7 @@ import { friendlyError } from '@/lib/api';
 import { PER_CHI, PUNTI, euro } from '@/lib/piani';
 import { getStripe } from '@/lib/stripe';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 type Intervallo = 'month' | 'year';
 
@@ -72,7 +74,8 @@ export function CheckoutPage() {
 }
 
 function CheckoutInner() {
-  const router = useRouter();
+  const tr = useT();
+  const router = useRouterLingua();
   const params = useSearchParams();
   const { status, me } = useSession({ redirect: false });
 
@@ -167,17 +170,17 @@ function CheckoutInner() {
               className="inline-flex items-center gap-1.5 text-body font-semibold text-white/70 transition-colors hover:text-yellow-500"
             >
               <ArrowLeft size={14} aria-hidden />
-              Cambia piano
+              {tr("Cambia piano")}
             </Link>
           </div>
 
           {plan ? (
             <>
               <p className="mt-10 text-body font-semibold text-yellow-500">
-                Abbonamento
+                {tr("Abbonamento")}
               </p>
               <h1 className="mt-2 text-display-app">
-                DenQr {plan.name}
+                {tr("DenQr")}{' '}{tr(plan.name)}
               </h1>
               {PER_CHI[plan.code] && (
                 <p className="mt-3 max-w-md text-body-lg leading-relaxed text-white/70">
@@ -188,18 +191,18 @@ function CheckoutInner() {
               <div className="mt-8 flex items-end gap-2">
                 <span className="text-[48px] leading-none font-black">€{euro(prezzo)}</span>
                 <span className="pb-1.5 text-body-lg text-white/70">
-                  {intervallo === 'year' ? 'all’anno' : 'al mese'}
+                  {intervallo === 'year' ? tr("all’anno") : tr("al mese")}
                 </span>
               </div>
               {intervallo === 'year' && (
                 <p className="mt-2 text-body text-white/60">
-                  Equivale a €{euro(Math.round(plan.priceYearly / 12))} al mese · risparmi €{euro(risparmio)}
+                  {tr("Equivale a €")}{euro(Math.round(plan.priceYearly / 12))}{' '}{tr("al mese · risparmi €")}{euro(risparmio)}
                 </p>
               )}
 
               <div
                 role="radiogroup"
-                aria-label="Frequenza di pagamento"
+                aria-label={tr("Frequenza di pagamento")}
                 className="mt-6 inline-flex rounded-pill bg-navy-700 p-1"
               >
                 {(
@@ -219,8 +222,8 @@ function CheckoutInner() {
                       intervallo === val ? 'bg-yellow-500 text-navy-900' : 'text-white/70 hover:text-white',
                     )}
                   >
-                    {label}
-                    {val === 'year' && <span className="ml-1.5 text-label font-semibold">−2 mesi</span>}
+                    {tr(label)}
+                    {val === 'year' && <span className="ml-1.5 text-label font-semibold">{tr("−2 mesi")}</span>}
                   </button>
                 ))}
               </div>
@@ -237,15 +240,14 @@ function CheckoutInner() {
                           <Check size={12} strokeWidth={3} aria-hidden />
                         </span>
                       )}
-                      <span className={intro ? 'font-bold text-white/80' : 'text-white/90'}>{punto}</span>
+                      <span className={intro ? 'font-bold text-white/80' : 'text-white/90'}>{tr(punto)}</span>
                     </li>
                   );
                 })}
               </ul>
 
               <p className="mt-10 text-label leading-relaxed text-white/50">
-                Rinnovo automatico ogni {intervallo === 'year' ? 'anno' : 'mese'}. Disdici quando vuoi
-                dalla sezione Fatturazione: il piano resta attivo fino alla fine del periodo pagato.
+                {tr("Rinnovo automatico ogni")}{' '}{intervallo === 'year' ? tr("anno") : tr("mese")}{tr(". Disdici quando vuoi dalla sezione Fatturazione: il piano resta attivo fino alla fine del periodo pagato.")}
               </p>
             </>
           ) : (
@@ -261,20 +263,20 @@ function CheckoutInner() {
         {/* ------------------------------------------------ pagamento -- */}
         <section className="px-6 py-8 sm:px-10 lg:py-12">
           <div className="mx-auto max-w-md">
-            <h2 className="text-display-card text-ink">Dati di pagamento</h2>
+            <h2 className="text-display-card text-ink">{tr("Dati di pagamento")}</h2>
             <p className="mt-1 text-body text-ink-muted">
-              Il pagamento è gestito da Stripe: i dati della carta non passano mai dai nostri server.
+              {tr("Il pagamento è gestito da Stripe: i dati della carta non passano mai dai nostri server.")}
             </p>
 
             {error && (
               <Alert tone="error" className="mt-5">
-                {error}
+                {tr(error)}
               </Alert>
             )}
 
             {me && (
               <div className="mt-6">
-                <p className="text-label font-semibold text-ink">Account</p>
+                <p className="text-label font-semibold text-ink">{tr("Account")}</p>
                 <div className="mt-1.5 rounded-input border border-line bg-surface px-3.5 py-2.5 text-body text-ink-muted">
                   {me.user.email}
                 </div>
@@ -283,12 +285,12 @@ function CheckoutInner() {
 
             {!error && plan && (
               <div className="mt-5">
-                <p className="text-label font-semibold text-ink">Codice sconto</p>
+                <p className="text-label font-semibold text-ink">{tr("Codice sconto")}</p>
                 {intent?.sconto ? (
                   <div className="mt-1.5 flex items-center justify-between gap-3 rounded-input border border-green-500/40 bg-green-100 px-3.5 py-2.5 text-body">
                     <span className="flex items-center gap-2 font-semibold text-green-600">
                       <Tag size={15} aria-hidden />
-                      {intent.sconto.codice} · {intent.sconto.descrizione} di sconto
+                      {intent.sconto.codice} · {tr(intent.sconto.descrizione)}{' '}{tr("di sconto")}
                     </span>
                     <button
                       type="button"
@@ -297,7 +299,7 @@ function CheckoutInner() {
                         setBozzaCoupon('');
                       }}
                       className="rounded-pill p-1 text-green-600 hover:bg-green-500/15"
-                      aria-label="Togli il codice sconto"
+                      aria-label={tr("Togli il codice sconto")}
                     >
                       <X size={15} />
                     </button>
@@ -314,7 +316,7 @@ function CheckoutInner() {
                     <input
                       value={bozzaCoupon}
                       onChange={(e) => setBozzaCoupon(e.target.value.toUpperCase())}
-                      placeholder="Hai un codice?"
+                      placeholder={tr("Hai un codice?")}
                       spellCheck={false}
                       autoCapitalize="characters"
                       className="h-11 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3.5 text-body font-semibold tracking-[0.06em] text-ink uppercase outline-none placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-subtle placeholder:normal-case focus:border-navy-900"
@@ -327,22 +329,21 @@ function CheckoutInner() {
                       uppercase={false}
                       disabled={!bozzaCoupon.trim() || !intent}
                     >
-                      Applica
+                      {tr("Applica")}
                     </Button>
                   </form>
                 )}
-                {erroreCoupon && <p className="mt-1.5 text-label text-red-500">{erroreCoupon}</p>}
+                {erroreCoupon && <p className="mt-1.5 text-label text-red-500">{tr(erroreCoupon)}</p>}
               </div>
             )}
 
             {!error && plan && intent && intent.clientSecret === null && (
               <div className="mt-6">
                 <Alert tone="success">
-                  Nessun importo dovuto oggi: la differenza è coperta dal credito del piano attuale. Il
-                  piano {plan.name} si attiva tra pochi istanti.
+                  {tr("Nessun importo dovuto oggi: la differenza è coperta dal credito del piano attuale. Il piano")}{' '}{tr(plan.name)}{' '}{tr("si attiva tra pochi istanti.")}
                 </Alert>
                 <ButtonLink to="/dashboard/fatturazione" variant="primary" className="mt-4">
-                  Vai alla fatturazione
+                  {tr("Vai alla fatturazione")}
                 </ButtonLink>
               </div>
             )}
@@ -378,9 +379,10 @@ function CheckoutInner() {
 }
 
 function FormPagamento({ plan, intent }: { plan: ApiPlan; intent: SubscriptionIntent }) {
+  const tr = useT();
   const stripe = useStripe();
   const elements = useElements();
-  const router = useRouter();
+  const router = useRouterLingua();
   const [pronto, setPronto] = useState(false);
   const [invio, setInvio] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
@@ -435,13 +437,13 @@ function FormPagamento({ plan, intent }: { plan: ApiPlan; intent: SubscriptionIn
 
       {errore && (
         <Alert tone="error" className="mt-4">
-          {errore}
+          {tr(errore)}
         </Alert>
       )}
 
       <div className="mt-6 flex items-center justify-between border-t border-line pt-4 text-body">
-        <span className="font-semibold text-ink">Totale oggi</span>
-        <span className="text-[18px] font-extrabold text-ink">{importo}</span>
+        <span className="font-semibold text-ink">{tr("Totale oggi")}</span>
+        <span className="text-[18px] font-extrabold text-ink">{tr(importo)}</span>
       </div>
 
       <Button
@@ -453,19 +455,19 @@ function FormPagamento({ plan, intent }: { plan: ApiPlan; intent: SubscriptionIn
         disabled={!pronto || !stripe}
         iconLeft={<Lock size={15} aria-hidden />}
       >
-        Paga {importo} e attiva {plan.name}
+        {tr("Paga")}{' '}{tr(importo)}{' '}{tr("e attiva")}{' '}{tr(plan.name)}
       </Button>
 
       <p className="mt-3 flex items-center justify-center gap-1.5 text-label text-ink-subtle">
         <ShieldCheck size={13} aria-hidden />
-        Pagamento sicuro con crittografia SSL · Stripe
+        {tr("Pagamento sicuro con crittografia SSL · Stripe")}
       </p>
       <p className="mt-4 text-center text-label leading-relaxed text-ink-subtle">
-        Confermando accetti i{' '}
+        {tr("Confermando accetti i")}{' '}
         <Link href="/termini" className="underline hover:text-ink">
-          Termini di servizio
+          {tr("Termini di servizio")}
         </Link>{' '}
-        e autorizzi DenQr ad addebitare {importo} oggi e a ogni rinnovo, finché non disdici.
+        {tr("e autorizzi DenQr ad addebitare")}{' '}{tr(importo)}{' '}{tr("oggi e a ogni rinnovo, finché non disdici.")}
       </p>
     </form>
   );

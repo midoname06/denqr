@@ -7,6 +7,7 @@ import { CtaBand, Section } from '@/components/site/Sections';
 import { Bento, type Riquadro } from '@/components/site/Bento';
 import { Accordion } from '@/components/ui/Accordion';
 import { HOME_FAQ } from '@/mock/pageContent';
+import { useT } from '@/i18n/Traduzioni';
 
 /* Solo risorse che esistono davvero, ognuna un link: prima c'erano anche
    Blog, Community e Guide, che non portavano da nessuna parte. */
@@ -48,14 +49,15 @@ const RISORSE: Riquadro[] = [
 
 /** Pagina Risorse — guide, casi d'uso e FAQ complete, con i blocchi del DS. */
 export function RisorsePage() {
+  const tr = useT();
   return (
     <>
       <PageHero
         breadcrumb={[{ label: 'Home', to: '/' }, { label: 'Risorse' }]}
-        badge="Risorse"
-        title="Guide, casi d’uso"
-        titleAccent="e domande frequenti"
-        lead="Tutto quello che serve per creare QR Code che funzionano davvero, dalla stampa alla misurazione."
+        badge={tr("Risorse")}
+        title={tr("Guide, casi d’uso")}
+        titleAccent={tr("e domande frequenti")}
+        lead={tr("Tutto quello che serve per creare QR Code che funzionano davvero, dalla stampa alla misurazione.")}
         ctaPrimary={{ label: 'Vai alle FAQ', to: '#faq' }}
         photoSrc="/page-hero/foto-risorse.jpg"
         photoW={960}
@@ -67,7 +69,7 @@ export function RisorsePage() {
         ]}
       />
 
-      <Section title="Esplora le risorse">
+      <Section title={tr("Esplora le risorse")}>
         <Bento riquadri={RISORSE} />
       </Section>
 
@@ -76,12 +78,12 @@ export function RisorsePage() {
       <section id="faq" className="scroll-mt-24 bg-canvas py-16 lg:py-24">
         <div className="container-site grid grid-cols-1 gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start">
-            <h2 className="text-display-section text-ink">Domande frequenti</h2>
+            <h2 className="text-display-section text-ink">{tr("Domande frequenti")}</h2>
             <p className="mt-4 max-w-[36ch] text-body-lg text-ink-muted">
-              Le risposte rapide sulle cose che ci chiedono più spesso: QR dinamici, statistiche, formati e piani.
+              {tr("Le risposte rapide sulle cose che ci chiedono più spesso: QR dinamici, statistiche, formati e piani.")}
             </p>
             <ButtonLink to="/contatti" variant="outline" size="md" className="mt-7" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-              Fai una domanda
+              {tr("Fai una domanda")}
             </ButtonLink>
           </div>
           <Accordion items={HOME_FAQ} defaultOpen={0} className="lg:-mt-2" />
@@ -89,9 +91,9 @@ export function RisorsePage() {
       </section>
 
       <CtaBand
-        title="Non trovi quello"
-        accent="che cerchi?"
-        description="Il nostro team di supporto risponde entro 24 ore lavorative."
+        title={tr("Non trovi quello")}
+        accent={tr("che cerchi?")}
+        description={tr("Il nostro team di supporto risponde entro 24 ore lavorative.")}
         cta={{ label: 'Contatta il supporto', to: '/contatti' }}
       />
     </>

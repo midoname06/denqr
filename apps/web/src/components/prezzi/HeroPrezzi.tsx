@@ -5,6 +5,7 @@ import { ArrowRight, ChevronRight, CreditCard, Lock, RefreshCw } from 'lucide-re
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /*
   Hero della pagina Prezzi (foto Higgsfield in public/prezzi/). Testi solo con fatti veri: il Free ha i QR statici senza
@@ -19,11 +20,12 @@ const GARANZIE = [
 ];
 
 function Briciole({ chiaro }: { chiaro?: boolean }) {
+  const tr = useT();
   return (
-    <nav aria-label="Percorso" className={cn('flex items-center gap-1.5 text-label', chiaro ? 'text-white/60' : 'text-ink-muted')}>
-      <Link href="/" className={cn('transition-colors', chiaro ? 'hover:text-white' : 'hover:text-ink')}>Home</Link>
+    <nav aria-label={tr("Percorso")} className={cn('flex items-center gap-1.5 text-label', chiaro ? 'text-white/60' : 'text-ink-muted')}>
+      <Link href="/" className={cn('transition-colors', chiaro ? 'hover:text-white' : 'hover:text-ink')}>{tr("Home")}</Link>
       <ChevronRight size={13} aria-hidden />
-      <span className={chiaro ? 'text-white' : 'text-ink'} aria-current="page">Prezzi</span>
+      <span className={chiaro ? 'text-white' : 'text-ink'} aria-current="page">{tr("Prezzi")}</span>
     </nav>
   );
 }
@@ -31,30 +33,31 @@ function Briciole({ chiaro }: { chiaro?: boolean }) {
 /* ------------------------------------------------------------------ B ---- */
 /** Hero della pagina Prezzi: foto in un pannello con un blocco lime sfalsato dietro e la scheda dei tre piani. */
 export function HeroPrezziB() {
+  const tr = useT();
   return (
     <section className="overflow-hidden bg-canvas-soft">
       <div className="container-site grid grid-cols-1 items-center gap-12 py-12 lg:grid-cols-[1fr_1fr] lg:gap-10 lg:py-12">
         <Reveal>
           <Briciole />
           <h1 className="mt-6 text-display-hero text-ink">
-            Un prezzo chiaro <span className="text-ink-deep">per ogni attività.</span>
+            {tr("Un prezzo chiaro")}{' '}<span className="text-ink-deep">{tr("per ogni attività.")}</span>
           </h1>
           <p className="mt-6 max-w-[34rem] text-[18px] leading-[1.5] text-ink lg:text-[20px]">
-            Parti gratis con i QR statici senza limiti. Quando ti servono QR dinamici e statistiche, scegli il piano che fa per te.
+            {tr("Parti gratis con i QR statici senza limiti. Quando ti servono QR dinamici e statistiche, scegli il piano che fa per te.")}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink to="/registrati" variant="primary" size="lg" iconRight={<ArrowRight size={16} strokeWidth={2.5} />}>
-              Inizia gratis
+              {tr("Inizia gratis")}
             </ButtonLink>
             <ButtonLink to="#piani" variant="outline" size="lg">
-              Confronta i piani
+              {tr("Confronta i piani")}
             </ButtonLink>
           </div>
           <ul className="mt-8 flex flex-wrap gap-2">
             {GARANZIE.map(({ icona: Icona, testo }) => (
               <li key={testo} className="flex items-center gap-2 rounded-pill bg-surface px-3.5 py-2 text-label font-semibold text-ink ring-1 ring-line">
                 <Icona size={14} strokeWidth={2.4} className="text-ink-deep" aria-hidden />
-                {testo}
+                {tr(testo)}
               </li>
             ))}
           </ul>
@@ -68,7 +71,7 @@ export function HeroPrezziB() {
               src="/prezzi/hero-vb.webp"
               width={960}
               height={1280}
-              alt="La titolare di un bar sorride dietro il bancone, accanto a un QR Code"
+              alt={tr("La titolare di un bar sorride dietro il bancone, accanto a un QR Code")}
               fetchPriority="high"
               className="block aspect-[4/5] w-full object-cover"
             />
@@ -84,10 +87,10 @@ export function HeroPrezziB() {
                 className={cn('flex items-center justify-between rounded-[14px] px-3 py-2.5', p.evidenza && 'bg-yellow-100')}
               >
                 <span>
-                  <span className="block text-body font-semibold text-ink">{p.nome}</span>
-                  <span className="block text-label text-ink-muted">{p.nota}</span>
+                  <span className="block text-body font-semibold text-ink">{tr(p.nome)}</span>
+                  <span className="block text-label text-ink-muted">{tr(p.nota)}</span>
                 </span>
-                {p.evidenza && <span className="rounded-pill bg-ink px-2 py-0.5 text-caption font-semibold text-yellow-500">Consigliato</span>}
+                {p.evidenza && <span className="rounded-pill bg-ink px-2 py-0.5 text-caption font-semibold text-yellow-500">{tr("Consigliato")}</span>}
               </li>
             ))}
           </ul>

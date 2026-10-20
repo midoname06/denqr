@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface HeroBullet {
   icon: LucideIcon;
@@ -65,6 +66,7 @@ export function Hero({
   breadcrumb?: { label: string; to?: string }[];
   compact?: boolean;
 }) {
+  const tr = useT();
   return (
     <section className="relative overflow-hidden bg-navy-900 text-white">
       {/* Blob decorativi del DS */}
@@ -94,7 +96,7 @@ export function Hero({
             // dell'hero): non deve far crescere l'hero solo nelle pagine
             // che lo hanno, allineato al titolo.
             <nav
-              aria-label="Percorso"
+              aria-label={tr("Percorso")}
               className="mb-6 lg:absolute lg:-top-10 lg:left-0 lg:mb-0"
             >
               <ol className="flex flex-wrap items-center gap-1.5 text-label text-white/60">
@@ -103,10 +105,10 @@ export function Hero({
                     {i > 0 && <ChevronRight size={13} aria-hidden />}
                     {crumb.to ? (
                       <Link href={crumb.to} className="transition-colors hover:text-white">
-                        {crumb.label}
+                        {tr(crumb.label)}
                       </Link>
                     ) : (
-                      <span className="text-white/85">{crumb.label}</span>
+                      <span className="text-white/85">{tr(crumb.label)}</span>
                     )}
                   </li>
                 ))}
@@ -116,7 +118,7 @@ export function Hero({
 
           {eyebrow && (
             <Badge tone="yellow" uppercase className="mb-5">
-              {eyebrow}
+              {tr(eyebrow)}
             </Badge>
           )}
 
@@ -125,13 +127,13 @@ export function Hero({
               diversa a parità di struttura). */}
           <h1 className="text-display-page">
             <span className={inlineAccent ? 'text-yellow-500' : 'block'}>
-              {title}
+              {tr(title)}
             </span>
             {titleAccent &&
               (inlineAccent ? (
-                <> {titleAccent}</>
+                <> {tr(titleAccent)}</>
               ) : (
-                <span className="block text-yellow-500">{titleAccent}</span>
+                <span className="block text-yellow-500">{tr(titleAccent)}</span>
               ))}
           </h1>
 
@@ -140,7 +142,7 @@ export function Hero({
               minimo vale solo da `lg`, dove le colonne sono affiancate. */}
           {subtitle && (
             <p className="mt-4 max-w-lg text-body leading-relaxed text-white/80 lg:mt-5 lg:min-h-[56px] lg:text-body-lg">
-              {subtitle}
+              {tr(subtitle)}
             </p>
           )}
 
@@ -161,10 +163,10 @@ export function Hero({
                     <Icon size={14} className="sm:size-[15px]" />
                   </span>
                   <span>
-                    <span className="block text-body font-bold">{label}</span>
+                    <span className="block text-body font-bold">{tr(label)}</span>
                     {description && (
                       <span className="hidden text-label leading-snug text-white/65 sm:block">
-                        {description}
+                        {tr(description)}
                       </span>
                     )}
                   </span>
@@ -181,14 +183,14 @@ export function Hero({
               className="mt-6 lg:mt-7"
               iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
             >
-              {cta.label}
+              {tr(cta.label)}
             </ButtonLink>
           )}
 
           {showSocials && (
             <div className="mt-6 lg:mt-8">
               <p className="mb-2.5 text-label font-semibold text-white/60">
-                Seguici su
+                {tr("Seguici su")}
               </p>
               <ul className="flex gap-3">
                 {[Twitter, Facebook, Instagram].map((Icon, i) => (
@@ -219,7 +221,7 @@ export function Hero({
                     : '-mb-14 lg:-mb-20'),
             )}
           >
-            {visual}
+            {tr(visual)}
           </div>
         )}
       </div>

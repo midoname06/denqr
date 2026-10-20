@@ -5,6 +5,7 @@ import { HeroChiSiamoA } from '@/components/chi-siamo/HeroChiSiamo';
 import { CtaBand, Section } from '@/components/site/Sections';
 import { Bento, type Riquadro } from '@/components/site/Bento';
 import { Card } from '@/components/ui/Card';
+import { useT } from '@/i18n/Traduzioni';
 
 const TIMELINE = [
   { year: '2023', title: 'L’idea', description: 'Nasce DenQr da un problema concreto: ristampare volantini per un link sbagliato.' },
@@ -51,6 +52,7 @@ const VALORI: Riquadro[] = [
 
 /** Pagina Chi siamo — riusa hero, stat band, feature grid e CTA band del DS. */
 export function ChiSiamoPage() {
+  const tr = useT();
   return (
     <>
       <HeroChiSiamoA />
@@ -59,11 +61,11 @@ export function ChiSiamoPage() {
           (cifre e crescite d'esempio, non dati reali). Torna quando ci sarà
           un endpoint pubblico con i totali veri, come `SocialProof` in home. */}
 
-      <Section title="I nostri valori" tone="canvas">
+      <Section title={tr("I nostri valori")} tone="canvas">
         <Bento riquadri={VALORI} />
       </Section>
 
-      <Section title="La nostra storia">
+      <Section title={tr("La nostra storia")}>
         <ol className="grid grid-cols-1 gap-4 md:grid-cols-4">
           {TIMELINE.map((t) => (
             <li key={t.year}>
@@ -71,9 +73,9 @@ export function ChiSiamoPage() {
                 <p className="text-[22px] leading-none font-black text-yellow-600">
                   {t.year}
                 </p>
-                <h3 className="mt-3 text-body font-bold text-ink">{t.title}</h3>
+                <h3 className="mt-3 text-body font-bold text-ink">{tr(t.title)}</h3>
                 <p className="mt-1.5 text-label leading-relaxed text-ink-muted">
-                  {t.description}
+                  {tr(t.description)}
                 </p>
               </Card>
             </li>
@@ -82,9 +84,9 @@ export function ChiSiamoPage() {
       </Section>
 
       <CtaBand
-        title="Vuoi lavorare"
-        accent="con noi?"
-        description="Cerchiamo persone curiose che amano i prodotti fatti bene."
+        title={tr("Vuoi lavorare")}
+        accent={tr("con noi?")}
+        description={tr("Cerchiamo persone curiose che amano i prodotti fatti bene.")}
         cta={{ label: 'Scrivici', to: '/contatti' }}
       />
     </>
