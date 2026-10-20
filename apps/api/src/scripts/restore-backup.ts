@@ -22,9 +22,10 @@ import { creaBackup } from '../services/backupService.js';
  * righe attuali e inserisce quelle del backup, tabella per tabella, in una
  * sola transazione.
  *
- * NON tocca `sessions` e `verification_tokens` (non sono nel backup di
- * proposito): un ripristino non deve disconnettere tutti gli utenti attivi
- * né invalidare link di verifica appena mandati.
+ * Le tabelle fuori dal backup (sessioni, token monouso, registro dei tentativi
+ * di accesso…) sono elencate con il motivo in `TABELLE_ESCLUSE`
+ * (`services/backupService.ts`). Attenzione: svuotare `users` elimina a cascata
+ * anche `sessions`, quindi dopo un ripristino completo tutti devono riaccedere.
  */
 
 /* Stesso ordine di `backupService.ts`: i genitori prima dei figli, per non
@@ -38,6 +39,7 @@ const ORDINE = [
   'invitations',
   'subscriptions',
   'invoices',
+  'stripe_events',
   'usage_counters',
   'folders',
   'templates',
@@ -46,12 +48,19 @@ const ORDINE = [
   'qr_codes',
   'qr_destinations',
   'qr_designs',
+  'form_submissions',
+  'page_events',
   'qr_scan_daily',
   'qr_scan_events',
   'api_keys',
+  'webhooks',
+  'oauth_clients',
+  'oauth_consents',
   'custom_domains',
   'bulk_jobs',
   'notifications',
+  'support_tickets',
+  'support_messages',
   'audit_logs',
   'newsletter_subscribers',
   'platform_settings',
@@ -166,6 +175,7 @@ function mappaDelegato(nome: NomeTabella): string {
     invitations: 'invitation',
     subscriptions: 'subscription',
     invoices: 'invoice',
+    stripe_events: 'stripeEvent',
     usage_counters: 'usageCounter',
     folders: 'folder',
     templates: 'template',
@@ -174,12 +184,19 @@ function mappaDelegato(nome: NomeTabella): string {
     qr_codes: 'qrCode',
     qr_destinations: 'qrDestination',
     qr_designs: 'qrDesign',
+    form_submissions: 'formSubmission',
+    page_events: 'pageEvent',
     qr_scan_daily: 'qrScanDaily',
     qr_scan_events: 'qrScanEvent',
     api_keys: 'apiKey',
+    webhooks: 'webhook',
+    oauth_clients: 'oauthClient',
+    oauth_consents: 'oauthConsent',
     custom_domains: 'customDomain',
     bulk_jobs: 'bulkJob',
     notifications: 'notification',
+    support_tickets: 'supportTicket',
+    support_messages: 'supportMessage',
     audit_logs: 'auditLog',
     newsletter_subscribers: 'newsletterSubscriber',
     platform_settings: 'platformSetting',
