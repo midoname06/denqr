@@ -1,4 +1,6 @@
 import { metaPagina } from '@/lib/seo';
+import { conSchema } from '@/lib/jsonLd';
+import { DenqrFormLanding } from '@/views/DenqrFormLanding';
 
 export const generateMetadata = metaPagina({
   path: '/denqr-form',
@@ -6,4 +8,4 @@ export const generateMetadata = metaPagina({
   description: 'Crea moduli che si compilano inquadrando un QR: iscrizioni, sondaggi, prenotazioni e feedback, con le risposte nella tua dashboard e in CSV.',
 });
 
-export { DenqrFormLanding as default } from '@/views/DenqrFormLanding';
+export default conSchema(DenqrFormLanding, { path: '/denqr-form', nome: 'DenQr Form: moduli con QR Code' });

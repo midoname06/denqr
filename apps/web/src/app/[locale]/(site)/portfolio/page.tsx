@@ -1,4 +1,6 @@
 import { metaPagina } from '@/lib/seo';
+import { conSchema } from '@/lib/jsonLd';
+import { PortfolioPage } from '@/views/PortfolioPage';
 
 export const generateMetadata = metaPagina({
   path: '/portfolio',
@@ -6,4 +8,4 @@ export const generateMetadata = metaPagina({
   description: 'Progettiamo e sviluppiamo SaaS, app e siti web su misura. Il nostro caso studio è DenQr.',
 });
 
-export { PortfolioPage as default } from '@/views/PortfolioPage';
+export default conSchema(PortfolioPage, { path: '/portfolio', nome: 'Portfolio: SaaS, app e siti web' });

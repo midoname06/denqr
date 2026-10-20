@@ -1,4 +1,6 @@
 import { metaPagina } from '@/lib/seo';
+import { conSchema } from '@/lib/jsonLd';
+import { PrezziPage } from '@/views/PrezziPage';
 
 export const generateMetadata = metaPagina({
   path: '/prezzi',
@@ -6,4 +8,4 @@ export const generateMetadata = metaPagina({
   description: 'Parti gratis con i QR statici. Passa a Starter o Pro per QR dinamici, statistiche, menu digitali, DenQr Page e DenQr Form.',
 });
 
-export { PrezziPage as default } from '@/views/PrezziPage';
+export default conSchema(PrezziPage, { path: '/prezzi', nome: 'Prezzi e piani', descrizione: 'Parti gratis con i QR statici. Passa a Starter o Pro per QR dinamici, statistiche, menu digitali, DenQr Page e DenQr Form.', extra: ['applicazione'] });

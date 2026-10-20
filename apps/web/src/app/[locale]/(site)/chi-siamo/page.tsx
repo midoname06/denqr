@@ -1,4 +1,6 @@
 import { metaPagina } from '@/lib/seo';
+import { conSchema } from '@/lib/jsonLd';
+import { ChiSiamoPage } from '@/views/ChiSiamoPage';
 
 export const generateMetadata = metaPagina({
   path: '/chi-siamo',
@@ -6,4 +8,4 @@ export const generateMetadata = metaPagina({
   description: 'DenQr è il generatore di QR Code italiano per piccole imprese, ristoranti, negozi e professionisti. Scopri chi siamo e come lavoriamo.',
 });
 
-export { ChiSiamoPage as default } from '@/views/ChiSiamoPage';
+export default conSchema(ChiSiamoPage, { path: '/chi-siamo', nome: 'Chi siamo' });

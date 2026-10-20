@@ -5,6 +5,7 @@ import { getPageContent, sottotitoloHero } from '@/mock/pageContent';
 import { descrizioneBreve, pagina } from '@/lib/seo';
 import { traduttore } from '@/i18n/server';
 import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
+import { JsonLd, briciole } from '@/lib/jsonLd';
 
 /**
  * Titolo e descrizione di ogni tipo di QR, ricavati dai testi della pagina:
@@ -31,8 +32,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function Page({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: string }>;
 }) {
-  const { slug } = await params;
-  return <QrTypePage slug={slug} />;
+  const { slug, locale } = await params;
+  const lingua = eLingua(locale) ? locale : LINGUA_BASE;
+  const t = await traduttore(lingua);
+  const principale = SLUG_ALIASES[slug] ?? slug;
+  const tipo = QR_TYPES_BY_SLUG.get(principale);
+  return (
+    <>
+      {tipo && (
+        <JsonLd
+          dati={briciole(lingua, [
+            { nome: t('Home'), path: '/' },
+            { nome: t('Tutti i tipi di QR Code'), path: '/genera' },
+            { nome: t('Generatore QR Code {tipo} gratis', { tipo: t(tipo.name) }), path: `/genera/${principale}` },
+          ])}
+        />
+      )}
+      <QrTypePage slug={slug} />
+    </>
+  );
 }

@@ -1,4 +1,6 @@
 import { metaPagina } from '@/lib/seo';
+import { conSchema } from '@/lib/jsonLd';
+import { GeneraIndexPage } from '@/views/GeneraIndexPage';
 
 export const generateMetadata = metaPagina({
   path: '/genera',
@@ -6,4 +8,4 @@ export const generateMetadata = metaPagina({
   description: 'Scegli il QR Code che ti serve: sito web, menu, vCard, WiFi, WhatsApp, file, social, recensioni e molti altri. Crealo gratis in pochi secondi.',
 });
 
-export { GeneraIndexPage as default } from '@/views/GeneraIndexPage';
+export default conSchema(GeneraIndexPage, { path: '/genera', nome: 'Tutti i tipi di QR Code' });
