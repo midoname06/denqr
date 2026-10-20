@@ -95,7 +95,7 @@ export function CookieBanner() {
           <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
             <div>
               <p className="text-body font-bold text-ink">{tr("Statistiche")}</p>
-              <p className="text-label text-ink-muted">{tr("Per capire quali pagine vengono usate. Oggi non ne usiamo: la scelta vale per quando le aggiungeremo.")}</p>
+              <p className="text-label text-ink-muted">{tr("Google Analytics: per capire quali pagine vengono visitate, in forma aggregata e senza profilarti.")}</p>
             </div>
             <Toggle tone="indigo" checked={statistiche} onChange={setStatistiche} />
           </div>

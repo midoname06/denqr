@@ -9,9 +9,10 @@ import { leggiConsenso } from './consenso';
  *   NEXT_PUBLIC_GOOGLE_ADS_LABEL_ACQUISTO      etichetta della conversione "acquisto"
  * (sono `NEXT_PUBLIC_`: entrano nel build, quindi dopo averle messe serve un nuovo deploy).
  *
- * Lo script di Google si carica solo dopo il consenso "Marketing" del banner
- * cookie. Prima dello script si dichiara il Consent Mode v2 tutto negato e
- * poi si concede: Google lo richiede per misurare il traffico europeo.
+ * Lo script di Google si carica solo dopo il consenso del banner cookie
+ * ("Marketing" per Ads, "Statistiche" per Analytics: vedi `aggiornaGoogle`).
+ * Prima dello script si dichiara il Consent Mode v2 tutto negato e poi si
+ * concede: Google lo richiede per misurare il traffico europeo.
  */
 const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ?? '';
 const ETICHETTE = {
@@ -44,36 +45,62 @@ function gtag(..._args: unknown[]): void {
   window.dataLayer.push(arguments);
 }
 
-let caricato = false;
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? '';
 
-/** Carica il tag di Google Ads se configurato e se c'è il consenso marketing. */
-export function caricaGoogleAds(): void {
-  if (caricato || !puoMisurare()) return;
-  caricato = true;
-  window.gtag = gtag;
-  gtag('consent', 'default', {
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-    analytics_storage: 'denied',
-  });
-  gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
-  gtag('js', new Date());
-  gtag('config', ADS_ID);
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ADS_ID)}`;
-  document.head.appendChild(script);
+export function googleAnalyticsConfigurato(): boolean {
+  return /^G-[A-Z0-9]+$/.test(GA_ID);
 }
 
+let scriptCaricato = false;
+const configurati = new Set<string>();
+
 /**
- * Se il consenso marketing viene tolto dopo il caricamento: niente più
- * cookie pubblicitari da questa pagina in poi (lo script resta in memoria
- * fino al prossimo caricamento, ma non scrive né invia dati di annunci).
+ * Allinea Google al consenso di chi visita. Si richiama al caricamento e a
+ * ogni nuova scelta sul banner:
+ *  - "Statistiche" → Google Analytics (`NEXT_PUBLIC_GA_ID`, es. G-XXXXXXXXXX);
+ *  - "Marketing"   → Google Ads (conversioni).
+ * Lo script si scarica una sola volta, solo se almeno una delle due categorie
+ * è accesa e il suo ID è configurato. Il Consent Mode parte tutto negato e si
+ * concede solo ciò che è stato accettato; togliere il consenso lo rinnega.
  */
-export function revocaGoogleAds(): void {
-  if (!caricato) return;
-  gtag('consent', 'update', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+export function aggiornaGoogle(): void {
+  if (typeof window === 'undefined') return;
+  const consenso = leggiConsenso();
+  const ads = googleAdsConfigurato() && Boolean(consenso?.marketing);
+  const analytics = googleAnalyticsConfigurato() && Boolean(consenso?.statistiche);
+
+  if (!scriptCaricato) {
+    if (!ads && !analytics) return;
+    scriptCaricato = true;
+    window.gtag = gtag;
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+    });
+    gtag('js', new Date());
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ads ? ADS_ID : GA_ID)}`;
+    document.head.appendChild(script);
+  }
+
+  const c = (acceso: boolean) => (acceso ? 'granted' : 'denied');
+  gtag('consent', 'update', {
+    ad_storage: c(ads),
+    ad_user_data: c(ads),
+    ad_personalization: c(ads),
+    analytics_storage: c(analytics),
+  });
+  if (ads && !configurati.has(ADS_ID)) {
+    configurati.add(ADS_ID);
+    gtag('config', ADS_ID);
+  }
+  if (analytics && !configurati.has(GA_ID)) {
+    configurati.add(GA_ID);
+    gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  }
 }
 
 type DatiConversione = { valore?: number; valuta?: string; id?: string };
@@ -97,7 +124,7 @@ export function segnalaConversione(tipo: Conversione, dati: DatiConversione = {}
     return;
   }
   if (!puoMisurare()) return;
-  caricaGoogleAds();
+  aggiornaGoogle();
   gtag('event', 'conversion', {
     send_to: `${ADS_ID}/${ETICHETTE[tipo]}`,
     ...(dati.valore !== undefined ? { value: dati.valore, currency: (dati.valuta ?? 'EUR').toUpperCase() } : {}),

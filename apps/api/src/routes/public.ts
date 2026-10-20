@@ -5,6 +5,7 @@ import { emails } from '../lib/emails.js';
 import { clientIp } from '../lib/http.js';
 import { iscriviNewsletter } from '../lib/newsletter.js';
 import { creaTicket } from '../services/supportoService.js';
+import { prisma } from '@qrv/db';
 
 /**
  * Rotte del sito pubblico: nessuna autenticazione, chiunque può chiamarle.
@@ -35,7 +36,28 @@ const newsletterSchema = z.object({
   website: z.string().max(200).optional(),
 });
 
+/** Numeri veri della piattaforma, ricalcolati al massimo una volta all'ora. */
+let statistiche: { qr: number; scansioni: number; calcolate: number } | null = null;
+const STATISTICHE_VALIDE_MS = 60 * 60 * 1000;
+
 export async function publicRoutes(app: FastifyInstance): Promise<void> {
+  /**
+   * QR Code creati e scansioni registrate, per la fascia "numeri" della home.
+   * Il sito li mostra solo sopra una soglia (vedi `NumeriReali` nel web):
+   * finché sono pochi non si scrivono.
+   */
+  app.get('/statistiche', async (_request, reply) => {
+    if (!statistiche || Date.now() - statistiche.calcolate > STATISTICHE_VALIDE_MS) {
+      const [qr, scansioni] = await Promise.all([
+        prisma.qrCode.count({ where: { status: { not: 'archived' } } }),
+        prisma.qrCode.aggregate({ _sum: { scanCount: true } }),
+      ]);
+      statistiche = { qr, scansioni: scansioni._sum.scanCount ?? 0, calcolate: Date.now() };
+    }
+    void reply.header('Cache-Control', 'public, max-age=3600');
+    return { qr: statistiche.qr, scansioni: statistiche.scansioni };
+  });
+
   /** Modulo contatti: recapita il messaggio alla casella dello staff. */
   app.post('/contact', async (request) => {
     const parsed = contactSchema.safeParse(request.body);

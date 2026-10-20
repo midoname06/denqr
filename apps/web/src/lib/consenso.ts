@@ -1,7 +1,7 @@
 /**
  * Consenso cookie, salvato nel browser di chi visita (localStorage).
  *
- * Tre categorie: tecnici (sempre), statistiche (oggi nessuno script) e
+ * Tre categorie: tecnici (sempre), statistiche (Google Analytics) e
  * marketing (Google Ads, `lib/googleAds.ts`). Ogni script di terze parti va
  * caricato **solo** se la sua categoria è vera in `leggiConsenso()`.
  */
@@ -17,8 +17,9 @@ export interface Consenso {
   versione: number;
 }
 
-/* 2: aggiunta la categoria marketing (Google Ads), il banner ricompare a tutti. */
-export const VERSIONE_CONSENSO = 2;
+/* 2: aggiunta la categoria marketing (Google Ads). 3: "Statistiche" ora vale per
+   Google Analytics. Ogni volta il banner ricompare a tutti. */
+export const VERSIONE_CONSENSO = 3;
 const CHIAVE = 'denqr-cookie';
 export const EVENTO_CONSENSO = 'denqr:consenso';
 

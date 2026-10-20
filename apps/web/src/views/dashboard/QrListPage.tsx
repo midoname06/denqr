@@ -473,7 +473,7 @@ export function QrListPage() {
                         {/* dati */}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="truncate text-body-lg font-bold text-ink">{row.name}</h2>
+                            <h2 className="line-clamp-2 break-words text-body-lg font-bold text-ink" title={row.name}>{row.name}</h2>
                             <button
                               type="button"
                               onClick={() => {

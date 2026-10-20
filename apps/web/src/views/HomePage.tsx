@@ -1,5 +1,6 @@
 'use client';
 
+import { NumeriReali } from '@/components/home/NumeriReali';
 import { Section, TestimonialGrid } from '@/components/site/Sections';
 import { HomeHero } from '@/components/home/HomeHero';
 import {
@@ -80,6 +81,8 @@ export function HomePage() {
       </section>
 
       <StatsBand />
+      {/* Numeri veri dal database: si mostra da sé solo sopra una soglia. */}
+      <NumeriReali />
 
       {/* Vuota finché non ci sono loghi clienti veri: si nasconde da sola. */}
       <SocialProof />

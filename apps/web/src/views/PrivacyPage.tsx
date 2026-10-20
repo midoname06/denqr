@@ -122,8 +122,14 @@ export function PrivacyPage() {
         visitata) che non lasciano mai il tuo dispositivo.
       </p>
       <p>
-        <strong>Statistiche.</strong> Oggi non usiamo alcuno strumento di analisi del traffico. Se
-        in futuro aggiungeremo statistiche anonime, verranno attivate solo con il tuo consenso.
+        <strong>Statistiche (solo con il tuo consenso).</strong> Se attivi la categoria
+        “Statistiche” usiamo Google Analytics (Google Ireland Ltd.) per capire quali pagine
+        vengono visitate e da dove arrivano i visitatori, in forma aggregata. Disattiviamo i
+        segnali per la pubblicità personalizzata e Google non associa i dati a un tuo profilo
+        pubblicitario; l’indirizzo IP non viene registrato da Analytics 4. Senza consenso lo
+        strumento non viene caricato. Puoi cambiare scelta da{' '}
+        <PreferenzeCookieLink />{' '}
+        nel piè di pagina.
       </p>
       <p>
         <strong>Marketing (solo con il tuo consenso).</strong> Se attivi la categoria

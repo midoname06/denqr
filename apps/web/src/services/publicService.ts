@@ -28,3 +28,13 @@ export async function subscribeNewsletter(
     body: { email, website },
   });
 }
+
+export interface StatisticheSito {
+  qr: number;
+  scansioni: number;
+}
+
+/** QR Code creati e scansioni registrate (numeri veri, aggiornati ogni ora). */
+export function getStatisticheSito(): Promise<StatisticheSito> {
+  return api('/api/v1/public/statistiche');
+}
