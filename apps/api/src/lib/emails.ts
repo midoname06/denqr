@@ -78,7 +78,7 @@ function footer(t: Tr, l: Lingua): string {
           <td valign="middle" align="right" style="font-family:${TEXT};font-size:15px;line-height:22px;font-weight:600;color:#ffffff">${t('Hai una domanda?')}<br><a href="mailto:supporto@denqr.com" style="color:${BRAND.lime};text-decoration:underline">${t('Scrivici')}</a></td>
         </tr>
         <tr>
-          <td valign="bottom" style="padding-top:36px;font-family:${TEXT};font-size:13px;line-height:21px;color:#C9D1C2">&copy; ${anno} DenQr.<br>${t('Il generatore di QR Code italiano.')}</td>
+          <td valign="bottom" style="padding-top:36px;font-family:${TEXT};font-size:13px;line-height:21px;color:#C9D1C2">&copy; ${anno} DenQr.<br>${t('QR Code che puoi modificare, anche dopo la stampa.')}</td>
           <td valign="bottom" align="right" style="padding-top:36px">${social}</td>
         </tr>
       </table>

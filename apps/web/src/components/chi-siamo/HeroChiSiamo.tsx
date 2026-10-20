@@ -1,7 +1,7 @@
 'use client';
 
 import Link from '@/components/i18n/Link';
-import { ArrowRight, ChevronRight, Heart, MapPin, Users } from 'lucide-react';
+import { ArrowRight, ChevronRight, Heart, Users } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { cn } from '@/utils/cn';
@@ -9,17 +9,16 @@ import { useT } from '@/i18n/Traduzioni';
 
 /*
   Hero di Chi siamo (foto Higgsfield in public/chi-siamo/).
-  Solo cose già dette sul sito: team italiano, prodotti fatti con cura,
-  supporto da persone. Nessun numero o anno inventato.
+  Solo cose già dette sul sito: prodotti fatti con cura, supporto da
+  persone. Nessun numero o anno inventato.
 */
 
 const PUNTI = [
-  { icona: MapPin, testo: 'Un team italiano' },
   { icona: Heart, testo: 'Prodotti fatti con cura' },
   { icona: Users, testo: 'Supporto da persone, non da un bot' },
 ];
 
-const LEAD = 'Siamo un team italiano che costruisce strumenti semplici per collegare il mondo fisico a quello digitale.';
+const LEAD = 'Siamo un team che costruisce strumenti semplici per collegare il mondo fisico a quello digitale.';
 
 function Briciole({ chiaro }: { chiaro?: boolean }) {
   const tr = useT();
@@ -79,9 +78,8 @@ export function HeroChiSiamoA() {
           <div className="overflow-hidden rounded-[26px]">
             <Foto src="/chi-siamo/hero-team.webp" w={1920} h={1080} alt={tr("Quattro colleghe ridono attorno a un tavolo in ufficio")} />
           </div>
-          <div className="relative overflow-hidden rounded-[26px]">
+          <div className="overflow-hidden rounded-[26px]">
             <Foto src="/chi-siamo/hero-dettaglio.webp" w={1000} h={1000} alt={tr("Un caffè e un QR Code su un tavolino")} />
-            <span className="absolute right-3 bottom-3 rounded-pill bg-yellow-500 px-3 py-1.5 text-label font-semibold text-ink">{tr("Made in Italy")}</span>
           </div>
         </Reveal>
       </div>

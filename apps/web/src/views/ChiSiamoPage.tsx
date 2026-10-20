@@ -40,13 +40,7 @@ const VALORI: Riquadro[] = [
     titolo: 'Privacy prima di tutto',
     testo: 'I dati dei tuoi clienti restano tuoi: nessuna rivendita, statistiche anonime.',
     icona: ShieldCheck,
-  },
-  {
-    variante: 'foto',
-    titolo: 'Made in Italy',
-    testo: 'Progettato e sviluppato in Italia.',
-    foto: '/chi-siamo/italia.webp',
-    alt: 'Tetti in terracotta di una città italiana al tramonto',
+    area: 'lg:col-span-2',
   },
 ];
 

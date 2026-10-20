@@ -921,7 +921,6 @@ export const ABOUT_VALUES: ContentItem[] = [
   { icon: Rocket, color: RED, title: 'Innovazione continua', description: 'Miglioriamo la piattaforma ogni settimana, ascoltando chi la usa ogni giorno.' },
   { icon: ShieldCheck, color: GREEN, title: 'Privacy prima di tutto', description: 'I dati dei tuoi utenti restano tuoi. Nessuna rivendita, nessuna sorpresa.' },
   { icon: Users, color: INDIGO, title: 'Supporto vero', description: 'Un team di persone, non un bot, pronto a risponderti in giornata.' },
-  { icon: MapPin, color: YELLOW, title: '100% Made in Italy', description: 'Sviluppato con passione dal nostro team, in Italia.' },
 ];
 
 export const RESOURCE_ITEMS: ContentItem[] = [

@@ -8,7 +8,7 @@ const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
   en: {
     "Hai una domanda?": "Got a question?",
     "Scrivici": "Write to us",
-    "Il generatore di QR Code italiano.": "The Italian QR Code generator.",
+    "QR Code che puoi modificare, anche dopo la stampa.": "QR Codes you can edit, even after printing.",
     "Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.": "You’re receiving this email because a DenQr account is linked to this address.",
     "Centro assistenza": "Help centre",
     "Contatti": "Contact",
@@ -162,7 +162,7 @@ const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
   es: {
     "Hai una domanda?": "¿Tienes alguna pregunta?",
     "Scrivici": "Escríbenos",
-    "Il generatore di QR Code italiano.": "El generador de códigos QR italiano.",
+    "QR Code che puoi modificare, anche dopo la stampa.": "Códigos QR que puedes editar, incluso después de imprimir.",
     "Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.": "Recibes este email porque hay una cuenta DenQr vinculada a esta dirección.",
     "Centro assistenza": "Centro de ayuda",
     "Contatti": "Contacto",
@@ -316,7 +316,7 @@ const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
   fr: {
     "Hai una domanda?": "Une question ?",
     "Scrivici": "Écrivez-nous",
-    "Il generatore di QR Code italiano.": "Le générateur de QR Code italien.",
+    "QR Code che puoi modificare, anche dopo la stampa.": "Des QR Codes modifiables, même après impression.",
     "Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.": "Vous recevez cet e-mail car un compte DenQr est associé à cette adresse.",
     "Centro assistenza": "Centre d’aide",
     "Contatti": "Contact",
@@ -470,7 +470,7 @@ const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
   de: {
     "Hai una domanda?": "Hast du eine Frage?",
     "Scrivici": "Schreib uns",
-    "Il generatore di QR Code italiano.": "Der italienische QR-Code-Generator.",
+    "QR Code che puoi modificare, anche dopo la stampa.": "QR-Codes, die du auch nach dem Druck ändern kannst.",
     "Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.": "Du erhältst diese E-Mail, weil ein DenQr-Konto mit dieser Adresse verknüpft ist.",
     "Centro assistenza": "Hilfe-Center",
     "Contatti": "Kontakt",

@@ -104,10 +104,10 @@ Un annuncio per gruppo. Fissa in posizione 1 il titolo che contiene la parola ch
 - Pronto in 30 Secondi
 - Senza Carta di Credito
 - Piani da 5,99 € al Mese
-- Il Generatore Italiano
+- Il Generatore di QR Code
 - Cambia Link Dopo la Stampa
 - Download PNG e SVG
-- Assistenza in Italiano
+- Assistenza da Persone Vere
 - Prova DenQr Gratis
 
 **Descrizioni** (max 90 caratteri):
@@ -115,7 +115,7 @@ Un annuncio per gruppo. Fissa in posizione 1 il titolo che contiene la parola ch
 - Crea QR Code gratis con logo, colori e cornici. Scarica in PNG e SVG in pochi secondi.
 - QR dinamici: cambi la destinazione anche dopo la stampa e vedi chi scansiona e dove.
 - Menu digitali, vCard, Wi-Fi, PDF e link. Parti gratis, passa a Starter quando ti serve.
-- Il generatore di QR Code italiano, semplice e con assistenza in italiano. Parti gratis.
+- Semplice da usare, con assistenza via email e risposte da persone vere. Parti gratis.
 
 ### Inglese
 
@@ -140,7 +140,7 @@ Un annuncio per gruppo. Fissa in posizione 1 il titolo che contiene la parola ch
 - Create free QR codes with your logo, colours and frames. Download PNG and SVG in seconds.
 - Dynamic QR codes: change the destination after printing and see who scans and where.
 - Digital menus, vCards, Wi-Fi, PDFs and links. Start free, upgrade when you need more.
-- Made in Italy, simple to use, with real human support. Start free, no credit card.
+- Simple to use, with real human support. Start free, no credit card needed.
 
 ### Spagnolo
 
@@ -163,7 +163,7 @@ Un annuncio per gruppo. Fissa in posizione 1 il titolo che contiene la parola ch
 - Crea códigos QR gratis con tu logo, colores y marcos. Descarga en PNG y SVG al momento.
 - QR dinámicos: cambia el destino después de imprimir y mira quién escanea y dónde.
 - Menús digitales, vCard, Wi-Fi, PDF y enlaces. Empieza gratis y mejora cuando quieras.
-- Hecho en Italia, fácil de usar y con soporte cercano. Empieza gratis, sin tarjeta.
+- Fácil de usar y con soporte cercano de personas reales. Empieza gratis, sin tarjeta.
 
 ### Francese
 
@@ -186,7 +186,7 @@ Un annuncio per gruppo. Fissa in posizione 1 il titolo che contiene la parola ch
 - Créez des QR codes gratuits avec logo, couleurs et cadres. Téléchargez en PNG et SVG.
 - QR dynamiques : changez la destination après l’impression et suivez les scans.
 - Menus digitaux, vCard, Wi-Fi, PDF et liens. Commencez gratuitement, évoluez ensuite.
-- Conçu en Italie, simple à utiliser, avec un vrai support. Gratuit, sans carte bancaire.
+- Simple à utiliser, avec un vrai support humain. Gratuit, sans carte bancaire.
 
 ### Tedesco
 
@@ -209,11 +209,11 @@ Un annuncio per gruppo. Fissa in posizione 1 il titolo che contiene la parola ch
 - Erstelle kostenlose QR-Codes mit Logo, Farben und Rahmen. Download als PNG und SVG.
 - Dynamische QR-Codes: Ziel nach dem Druck ändern und sehen, wer wo scannt.
 - Speisekarten, vCards, WLAN, PDFs und Links. Kostenlos starten, später upgraden.
-- Aus Italien, einfach zu bedienen, mit echtem Support. Kostenlos starten, ohne Karte.
+- Einfach zu bedienen, mit echtem Support von Menschen. Kostenlos starten, ohne Karte.
 
 **Estensioni (asset) da aggiungere a livello di account**:
 - **Sitelink**: Prezzi (`/prezzi`), Menu digitale (`/genera/menu`), QR dinamico (`/genera/sito-web`), Registrati (`/registrati`).
-- **Callout**: "Gratis per sempre", "Senza carta di credito", "PNG e SVG", "Assistenza in italiano".
+- **Callout**: "Gratis per sempre", "Senza carta di credito", "PNG e SVG", "Assistenza da persone vere".
 - **Snippet strutturati**, intestazione "Tipi": Link, Menu, vCard, Wi-Fi, PDF, Social.
 - **Logo** e nome dell'attività "DenQr".
 
