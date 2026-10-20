@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import { linguaDi } from '../lib/lingua.js';
 
 /**
  * Sincronizzazione della lista contatti su Resend, ed eventi di prodotto per
@@ -101,10 +102,13 @@ export async function inviaEvento(input: {
   payload?: Record<string, unknown>;
 }): Promise<void> {
   if (!sincronizzazioneAttiva()) return;
+  /* `lingua` va in ogni evento: le Automations scelgono con una Condition il
+     template della lingua dell'utente (benvenuto, benvenuto-en, …). */
+  const lingua = await linguaDi(input.email);
   await chiamata('POST', '/events/send', {
     event: input.evento,
     email: input.email,
-    payload: input.payload,
+    payload: { ...(input.payload ?? {}), lingua },
   });
 }
 
