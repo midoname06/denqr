@@ -8,6 +8,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { HOME_HERO } from '@/content/home';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /*
   HIGGSFIELD_IMAGE: hero-phone-hand  →  /public/home/hero-phone-hand.webp
@@ -53,6 +54,7 @@ const SCREEN = {
 const HERO_QR_PAYLOAD = 'https://denqr.com';
 
 export function HomeHero() {
+  const tr = useT();
   const { title, leadPoints } = HOME_HERO;
 
   return (
@@ -63,7 +65,7 @@ export function HomeHero() {
           {/* `lg:-mr-12`: con lo spazio tra le parole ("QR CODE", non "QRCODE") la
               seconda riga è più larga di prima; il titolo si allarga nel vuoto
               tra le due colonne così resta su due righe senza rimpicciolirlo. */}
-          <h1 className="text-display-hero text-ink lg:-mr-12">{title}</h1>
+          <h1 className="text-display-hero text-ink lg:-mr-12">{tr(title)}</h1>
 
           <ul className="mt-7 grid max-w-xl gap-2.5 text-[18px] leading-[1.35] font-medium text-ink lg:text-[20px]">
             {leadPoints.map((punto) => (
@@ -74,7 +76,7 @@ export function HomeHero() {
                 >
                   <Check size={13} strokeWidth={3.4} />
                 </span>
-                {punto}
+                {tr(punto)}
               </li>
             ))}
           </ul>
@@ -86,10 +88,10 @@ export function HomeHero() {
               size="lg"
               iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
             >
-              {HOME_HERO.ctaPrimary.label}
+              {tr(HOME_HERO.ctaPrimary.label)}
             </ButtonLink>
             <ButtonLink to={HOME_HERO.ctaSecondary.to} variant="outline" size="lg">
-              {HOME_HERO.ctaSecondary.label}
+              {tr(HOME_HERO.ctaSecondary.label)}
             </ButtonLink>
           </div>
 
@@ -102,7 +104,7 @@ export function HomeHero() {
                 >
                   <Check size={11} strokeWidth={3} />
                 </span>
-                {t}
+                {tr(t)}
               </li>
             ))}
           </ul>
@@ -118,7 +120,7 @@ export function HomeHero() {
                 src={PHONE_SRC}
                 width={PHONE_W}
                 height={PHONE_H}
-                alt="Una mano tiene uno smartphone che mostra un QR Code DenQr"
+                alt={tr("Una mano tiene uno smartphone che mostra un QR Code DenQr")}
                 fetchPriority="high"
                 decoding="async"
                 className="block w-full"
@@ -146,7 +148,7 @@ export function HomeHero() {
                   <div className="flex items-center gap-[2cqw]">
                     <LogoTessera size={22} className="h-auto w-[9cqw]" />
                     <span className="text-[8cqw] leading-none font-black tracking-[-0.035em] text-white">
-                      Den<span style={{ color: LOGO_COLORI.tessera }}>Qr</span>
+                      {tr("Den")}<span style={{ color: LOGO_COLORI.tessera }}>{tr("Qr")}</span>
                     </span>
                   </div>
 
@@ -163,7 +165,7 @@ export function HomeHero() {
                   <div className="mt-[6cqw] flex w-full items-center justify-center gap-[2cqw] rounded-pill bg-yellow-500 py-[3.4cqw]">
                     <ScanLine className="size-[5cqw] text-navy-900" strokeWidth={2.6} />
                     <span className="text-[5.4cqw] leading-none font-bold tracking-[0.04em] text-navy-900 uppercase">
-                      Scansiona
+                      {tr("Scansiona")}
                     </span>
                   </div>
 
@@ -200,7 +202,7 @@ export function HomeHero() {
             >
               <card.icon size={15} className="shrink-0 text-yellow-600" strokeWidth={2.2} />
               <span className="text-label font-semibold whitespace-nowrap text-ink">
-                {card.label}
+                {tr(card.label)}
               </span>
             </span>
           ))}

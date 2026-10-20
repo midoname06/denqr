@@ -39,6 +39,7 @@ import {
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { formatDelta, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /* =========================================================================
    SEZIONI DELLA HOME
@@ -54,6 +55,7 @@ import { cn } from '@/utils/cn';
  * ritirato sparisce da solo invece di portare a una pagina 404.
  */
 export function QrTypeMenu() {
+  const tr = useT();
   const [aperto, setAperto] = useState(false);
   const pannelloId = useId();
 
@@ -86,7 +88,7 @@ export function QrTypeMenu() {
                 <Link href={`/genera/${tipo.slug}`} className={voce}>
                   <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
                   <span className="text-label leading-tight font-semibold text-ink">
-                    {label}
+                    {tr(label)}
                   </span>
                 </Link>
               </li>
@@ -112,7 +114,7 @@ export function QrTypeMenu() {
                   {aperto ? <Minus size={24} strokeWidth={2.6} /> : <Plus size={24} strokeWidth={2.6} />}
                 </span>
                 <span className="text-label leading-tight font-semibold text-ink">
-                  {aperto ? 'Mostra meno' : 'E molto altro'}
+                  {aperto ? tr("Mostra meno") : tr("E molto altro")}
                 </span>
               </button>
             </li>
@@ -134,7 +136,7 @@ export function QrTypeMenu() {
                     <Link href={hrefTipo(tipo.slug)} className={voce}>
                       <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
                       <span className="text-label leading-tight font-semibold text-ink">
-                        {tipo.name}
+                        {tr(tipo.name)}
                       </span>
                     </Link>
                   </li>
@@ -145,7 +147,7 @@ export function QrTypeMenu() {
                   href="/genera"
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas"
                 >
-                  Vedi tutti i tipi di QR Code
+                  {tr("Vedi tutti i tipi di QR Code")}
                   <ArrowRight size={14} strokeWidth={2.4} aria-hidden />
                 </Link>
               </div>
@@ -169,6 +171,7 @@ export function QrTypeMenu() {
  * scansioni e scriverli sarebbe inventarli.
  */
 export function StatsBand() {
+  const tr = useT();
   return (
     <section className="py-10 lg:py-14">
       {/* `card-feature-dark` del design system: nero-oliva con i numeri in
@@ -181,12 +184,12 @@ export function StatsBand() {
               return (
                 <li key={s.label}>
                   <span className="block font-display-wise text-[64px] leading-[0.85] text-yellow-500 lg:text-[88px]">
-                    {value}
+                    {tr(value)}
                   </span>
                   <span className="mt-3 block text-body-lg font-semibold text-white">
-                    {s.label}
+                    {tr(s.label)}
                   </span>
-                  <span className="mt-0.5 block text-body text-white/65">{s.hint}</span>
+                  <span className="mt-0.5 block text-body text-white/65">{tr(s.hint)}</span>
                 </li>
               );
             })}
@@ -205,13 +208,14 @@ export function StatsBand() {
  * marchi che non sono nostri clienti.
  */
 export function SocialProof() {
+  const tr = useT();
   if (HOME_CLIENT_LOGOS.length === 0) return null;
 
   return (
     <section className="py-12">
       <div className="container-site">
         <p className="text-center text-label font-semibold text-ink-subtle">
-          Scelto da aziende e professionisti
+          {tr("Scelto da aziende e professionisti")}
         </p>
         <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
           {HOME_CLIENT_LOGOS.map((logo) => (
@@ -219,7 +223,7 @@ export function SocialProof() {
               {/* eslint-disable-next-line @next/next/no-img-element -- logo statico */}
               <img
                 src={logo.src}
-                alt={logo.name}
+                alt={tr(logo.name)}
                 loading="lazy"
                 className="h-7 w-auto opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0"
               />
@@ -244,17 +248,18 @@ const SOLUTIONS_IMG_W = 1168;
 const SOLUTIONS_IMG_H = 876;
 
 export function SolutionsSection() {
+  const tr = useT();
   return (
     <section id="soluzioni" className="scroll-mt-24 py-12 lg:py-16">
       <div className="container-site grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <h2 className="text-display-section text-ink">
-            {HOME_SOLUTIONS.titleBefore}
+            {tr(HOME_SOLUTIONS.titleBefore)}
             <br />
-            <span className="text-yellow-600">{HOME_SOLUTIONS.titleAccent}</span>
+            <span className="text-yellow-600">{tr(HOME_SOLUTIONS.titleAccent)}</span>
           </h2>
           <p className="mt-6 max-w-lg text-[17px] leading-[1.55] text-ink-muted">
-            {HOME_SOLUTIONS.lead}
+            {tr(HOME_SOLUTIONS.lead)}
           </p>
 
           {/* Chi lo usa: una sola tinta, il lime pallido del design system. */}
@@ -268,10 +273,10 @@ export function SolutionsSection() {
                   <u.icon size={19} strokeWidth={1.9} />
                 </span>
                 <span className="mt-1.5 block text-label leading-tight font-bold text-ink">
-                  {u.label}
+                  {tr(u.label)}
                 </span>
                 <span className="hidden text-caption leading-tight text-ink-muted sm:block">
-                  {u.hint}
+                  {tr(u.hint)}
                 </span>
               </li>
             ))}
@@ -286,7 +291,7 @@ export function SolutionsSection() {
                 >
                   <Check size={12} strokeWidth={3} />
                 </span>
-                {b}
+                {tr(b)}
               </li>
             ))}
           </ul>
@@ -298,7 +303,7 @@ export function SolutionsSection() {
               size="md"
               iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
             >
-              {HOME_SOLUTIONS.cta.label}
+              {tr(HOME_SOLUTIONS.cta.label)}
             </ButtonLink>
             <Link
               href={HOME_SOLUTIONS.ctaSecondary.to}
@@ -310,7 +315,7 @@ export function SolutionsSection() {
               >
                 <Play size={12} strokeWidth={2.5} fill="currentColor" className="ml-0.5" />
               </span>
-              {HOME_SOLUTIONS.ctaSecondary.label}
+              {tr(HOME_SOLUTIONS.ctaSecondary.label)}
             </Link>
           </div>
         </Reveal>
@@ -330,7 +335,7 @@ export function SolutionsSection() {
               src="/home/solutions-foto.webp"
               width={SOLUTIONS_IMG_W}
               height={SOLUTIONS_IMG_H}
-              alt={HOME_SOLUTIONS.captionMain}
+              alt={tr(HOME_SOLUTIONS.captionMain)}
               loading="lazy"
               decoding="async"
               className="block w-full rounded-panel border border-line shadow-raised"
@@ -349,10 +354,10 @@ export function SolutionsSection() {
             </span>
             <span className="min-w-0">
               <span className="block text-label leading-tight font-bold text-ink">
-                Più interazioni
+                {tr("Più interazioni")}
               </span>
               <span className="block text-label leading-snug text-ink-muted">
-                Ogni scansione registrata in tempo reale
+                {tr("Ogni scansione registrata in tempo reale")}
               </span>
             </span>
           </span>
@@ -366,10 +371,10 @@ export function SolutionsSection() {
             </span>
             <span className="min-w-0">
               <span className="block text-label leading-tight font-bold text-ink">
-                Personalizza
+                {tr("Personalizza")}
               </span>
               <span className="block text-label leading-snug text-ink-muted">
-                Colori, logo e stile del brand
+                {tr("Colori, logo e stile del brand")}
               </span>
             </span>
           </span>
@@ -388,6 +393,7 @@ export function SolutionsSection() {
  * post-produzione e lo sfondo bianco esterno tolto.
  */
 export function StepsSection() {
+  const tr = useT();
   const [attivo, setAttivo] = useState(0);
   const idBase = useId();
 
@@ -397,13 +403,13 @@ export function StepsSection() {
   return (
     <section id="come-funziona" className="scroll-mt-24 bg-canvas-soft py-14 lg:py-20">
       <div className="container-site">
-        <h2 className="section-title">{HOME_STEPS_TITLE}</h2>
+        <h2 className="section-title">{tr(HOME_STEPS_TITLE)}</h2>
         <p className="mx-auto mt-5 max-w-2xl text-center text-[17px] leading-[1.55] text-ink-muted">
-          {HOME_STEPS_SUBTITLE}
+          {tr(HOME_STEPS_SUBTITLE)}
         </p>
 
         <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[1fr_1fr] lg:gap-8">
-          <div role="tablist" aria-label={HOME_STEPS_TITLE} className="flex flex-col gap-3">
+          <div role="tablist" aria-label={tr(HOME_STEPS_TITLE)} className="flex flex-col gap-3">
             {HOME_STEPS.map((step, i) => {
               const aperto = i === attivo;
               return (
@@ -446,7 +452,7 @@ export function StepsSection() {
                         {i + 1}
                       </span>
                       <span className="text-[20px] leading-tight font-extrabold tracking-[-0.01em] text-ink lg:text-[24px]">
-                        {step.title}
+                        {tr(step.title)}
                       </span>
                     </span>
                     <span
@@ -457,7 +463,7 @@ export function StepsSection() {
                     >
                       <span className="overflow-hidden">
                         <span className="mt-4 block pl-14 text-body-lg leading-relaxed whitespace-pre-line text-ink-muted">
-                          {step.description}
+                          {tr(step.description)}
                         </span>
                       </span>
                     </span>
@@ -507,6 +513,7 @@ export function StepsSection() {
  * d'esempio sono dichiarati tali dall'etichetta in alto.
  */
 export function AnalyticsSection() {
+  const tr = useT();
   return (
     // Più stretta sotto che sopra: le tre schede che seguono (`FeatureCards`)
     // sono il seguito dello stesso discorso, "cosa ottieni", non un capitolo nuovo.
@@ -521,7 +528,7 @@ export function AnalyticsSection() {
                 <span className="size-2.5 rounded-pill bg-green-500/70" />
               </div>
               <span className="rounded-pill bg-canvas px-2.5 py-1 text-caption font-semibold text-ink-subtle">
-                {HOME_ANALYTICS.demoNote}
+                {tr(HOME_ANALYTICS.demoNote)}
               </span>
             </div>
 
@@ -529,7 +536,7 @@ export function AnalyticsSection() {
               <ul className="grid grid-cols-3 gap-3">
                 {DASHBOARD_TOTALS.map((t) => (
                   <li key={t.label} className="rounded-card border border-line bg-canvas p-3">
-                    <p className="text-label text-ink-muted">{t.label}</p>
+                    <p className="text-label text-ink-muted">{tr(t.label)}</p>
                     <p className="mt-1 flex items-baseline gap-1.5">
                       <span className="text-[18px] font-extrabold text-ink">
                         {formatNumber(t.value)}
@@ -543,16 +550,16 @@ export function AnalyticsSection() {
               </ul>
 
               <div className="rounded-card border border-line p-4">
-                <p className="mb-2 text-label font-bold text-ink">Andamento scansioni</p>
+                <p className="mb-2 text-label font-bold text-ink">{tr("Andamento scansioni")}</p>
                 <LineChart data={SCANS_30D} tone="light" height={150} />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-card border border-line p-4">
-                  <DonutChart slices={DEVICES} tone="light" title="Dispositivi" size={92} />
+                  <DonutChart slices={DEVICES} tone="light" title={tr("Dispositivi")} size={92} />
                 </div>
                 <div className="rounded-card border border-line p-4">
-                  <p className="mb-2.5 text-label font-bold text-ink">Paesi</p>
+                  <p className="mb-2.5 text-label font-bold text-ink">{tr("Paesi")}</p>
                   <ul className="space-y-2">
                     {TOP_COUNTRIES.slice(0, 4).map((c) => (
                       <li key={c.country} className="flex items-center gap-2.5">
@@ -579,12 +586,12 @@ export function AnalyticsSection() {
 
         <Reveal delay={120} className="order-1 lg:order-2">
           <h2 className="text-display-section text-ink">
-            {HOME_ANALYTICS.titleBefore}
+            {tr(HOME_ANALYTICS.titleBefore)}
             <br />
-            <span className="text-yellow-600">{HOME_ANALYTICS.titleAccent}</span>
+            <span className="text-yellow-600">{tr(HOME_ANALYTICS.titleAccent)}</span>
           </h2>
           <p className="mt-6 max-w-lg text-[17px] leading-[1.55] text-ink-muted">
-            {HOME_ANALYTICS.lead}
+            {tr(HOME_ANALYTICS.lead)}
           </p>
 
           <ul className="mt-6 space-y-3">
@@ -596,7 +603,7 @@ export function AnalyticsSection() {
                 >
                   <Check size={12} strokeWidth={3} />
                 </span>
-                {f}
+                {tr(f)}
               </li>
             ))}
           </ul>
@@ -608,7 +615,7 @@ export function AnalyticsSection() {
             className="mt-8"
             iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
           >
-            {HOME_ANALYTICS.cta.label}
+            {tr(HOME_ANALYTICS.cta.label)}
           </ButtonLink>
         </Reveal>
       </div>
@@ -626,6 +633,7 @@ const FEATURE_TONES = [
 ] as const;
 
 export function FeatureCards() {
+  const tr = useT();
   return (
     <section className="pt-6 pb-12 lg:pt-8 lg:pb-16">
       <ul className="container-site grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3">
@@ -641,10 +649,10 @@ export function FeatureCards() {
                   <f.icon size={22} strokeWidth={2} />
                 </span>
                 <h3 className="mt-6 font-display-wise text-[32px] leading-[0.9] uppercase [overflow-wrap:anywhere] sm:text-[38px]">
-                  {f.title}
+                  {tr(f.title)}
                 </h3>
                 <p className={cn('mt-4 flex-1 text-body-lg leading-relaxed', tono.body)}>
-                  {f.description}
+                  {tr(f.description)}
                 </p>
                 <Link
                   href={f.link.to}
@@ -654,7 +662,7 @@ export function FeatureCards() {
                     tono.link,
                   )}
                 >
-                  {f.link.label}
+                  {tr(f.link.label)}
                   <ArrowRight size={15} strokeWidth={2.5} aria-hidden />
                 </Link>
               </div>
@@ -685,6 +693,7 @@ const ALL_TYPES_GRID = HOME_ALL_TYPES_GRID.map((slug) => QR_TYPES_BY_SLUG.get(sl
  * spazio perché non si sovrappongano al testo centrato.
  */
 export function AllTypesSection() {
+  const tr = useT();
   return (
     // Più aria sopra che sotto: qui comincia il catalogo, dopo il blocco
     // "cosa ottieni" appena concluso.
@@ -702,10 +711,10 @@ export function AllTypesSection() {
           </span>
           <span className="text-left">
             <span className="block text-label leading-tight font-extrabold text-ink">
-              {QR_TYPES_VETRINA.length} soluzioni
+              {QR_TYPES_VETRINA.length}{' '}{tr("soluzioni")}
             </span>
             <span className="block text-label leading-tight text-ink-muted">
-              {HOME_ALL_TYPES.miniCardLabel}
+              {tr(HOME_ALL_TYPES.miniCardLabel)}
             </span>
           </span>
         </span>
@@ -715,7 +724,7 @@ export function AllTypesSection() {
           className="pointer-events-none absolute top-0 right-2 hidden -rotate-[4deg] flex-col items-end xl:flex"
         >
           <span className="font-caveat text-[23px] leading-none text-indigo-500">
-            {HOME_ALL_TYPES.annotation}
+            {tr(HOME_ALL_TYPES.annotation)}
           </span>
           <svg
             width="50"
@@ -742,11 +751,11 @@ export function AllTypesSection() {
 
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-display-section text-ink">
-            {HOME_ALL_TYPES.titleBefore}{' '}
-            <span className="text-yellow-600">{HOME_ALL_TYPES.titleAccent}</span>
+            {tr(HOME_ALL_TYPES.titleBefore)}{' '}
+            <span className="text-yellow-600">{tr(HOME_ALL_TYPES.titleAccent)}</span>
           </h2>
           <p className="mt-6 text-[17px] leading-[1.55] text-ink-muted">
-            {HOME_ALL_TYPES.lead}
+            {tr(HOME_ALL_TYPES.lead)}
           </p>
         </div>
 
@@ -759,8 +768,8 @@ export function AllTypesSection() {
                 <TipoCard
                   href={`/genera/${t.slug}`}
                   icona={`/home/tipi/${t.slug}.webp`}
-                  titolo={t.name}
-                  descrizione={t.description}
+                  titolo={tr(t.name)}
+                  descrizione={tr(t.description)}
                 />
               </li>
             ))}
@@ -769,8 +778,8 @@ export function AllTypesSection() {
               <TipoCard
                 href="/genera"
                 icona="/home/tipi/altro.webp"
-                titolo={HOME_ALL_TYPES.more.label}
-                descrizione={HOME_ALL_TYPES.more.hint}
+                titolo={tr(HOME_ALL_TYPES.more.label)}
+                descrizione={tr(HOME_ALL_TYPES.more.hint)}
               />
             </li>
           </ul>
@@ -783,7 +792,7 @@ export function AllTypesSection() {
             size="md"
             iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
           >
-            {HOME_ALL_TYPES.cta.label}
+            {tr(HOME_ALL_TYPES.cta.label)}
           </ButtonLink>
         </div>
       </div>
@@ -805,6 +814,7 @@ export function AllTypesSection() {
     letters, no logos, no watermark.  [1:1]
 */
 export function FinalCta() {
+  const tr = useT();
   return (
     <section className="pb-14 lg:pb-20">
       <div className="container-site">
@@ -814,10 +824,10 @@ export function FinalCta() {
             <div>
               {/* `hero-band-dark`: titolo lime su nero-oliva. */}
               <h2 className="text-display-section max-w-2xl text-yellow-500">
-                {HOME_FINAL_CTA.title}
+                {tr(HOME_FINAL_CTA.title)}
               </h2>
               <p className="mt-6 max-w-lg text-[17px] leading-[1.55] text-white/75">
-                {HOME_FINAL_CTA.lead}
+                {tr(HOME_FINAL_CTA.lead)}
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -827,10 +837,10 @@ export function FinalCta() {
                   size="lg"
                   iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
                 >
-                  {HOME_FINAL_CTA.ctaPrimary.label}
+                  {tr(HOME_FINAL_CTA.ctaPrimary.label)}
                 </ButtonLink>
                 <ButtonLink to={HOME_FINAL_CTA.ctaSecondary.to} variant="onDark" size="lg">
-                  {HOME_FINAL_CTA.ctaSecondary.label}
+                  {tr(HOME_FINAL_CTA.ctaSecondary.label)}
                 </ButtonLink>
               </div>
 
@@ -841,7 +851,7 @@ export function FinalCta() {
                     className="flex items-center gap-2 text-label text-white/70"
                   >
                     <b.icon size={14} className="text-yellow-500" strokeWidth={2.2} aria-hidden />
-                    {b.label}
+                    {tr(b.label)}
                   </li>
                 ))}
               </ul>

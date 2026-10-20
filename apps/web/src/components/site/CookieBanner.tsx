@@ -6,6 +6,8 @@ import { Cookie, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Toggle } from '@/components/ui/Toggle';
 import { EVENTO_APRI_CONSENSO, apriPreferenzeCookie, leggiConsenso, salvaConsenso } from '@/lib/consenso';
+import { usePathname } from 'next/navigation';
+import { useT, useTraduzioniPresenti } from '@/i18n/Traduzioni';
 
 /**
  * Banner cookie: compare in basso a sinistra alla prima visita e resta
@@ -13,6 +15,9 @@ import { EVENTO_APRI_CONSENSO, apriPreferenzeCookie, leggiConsenso, salvaConsens
  * statistiche spente finché non le si accende: nessuna scelta implicita.
  */
 export function CookieBanner() {
+  const tr = useT();
+  const traduzioni = useTraduzioniPresenti();
+  const percorso = usePathname() ?? '/';
   const [aperto, setAperto] = useState(false);
   const [dettagli, setDettagli] = useState(false);
   const [statistiche, setStatistiche] = useState(false);
@@ -30,7 +35,10 @@ export function CookieBanner() {
     return () => window.removeEventListener(EVENTO_APRI_CONSENSO, apri);
   }, []);
 
-  if (!aperto) return null;
+  /* Le pagine pubbliche hanno il loro banner, tradotto, nel layout delle
+     lingue: quello del layout radice resta per dashboard e admin. */
+  const pubblica = !/^\/(dashboard|admin|oauth|p\/|f\/)/.test(percorso);
+  if (!aperto || (pubblica && !traduzioni)) return null;
 
   const chiudi = (stat: boolean) => {
     salvaConsenso(stat);
@@ -51,17 +59,17 @@ export function CookieBanner() {
         </span>
         <div className="min-w-0 flex-1">
           <h2 id="cookie-titolo" className="text-body-lg font-extrabold text-ink">
-            Cookie su DenQr
+            {tr("Cookie su DenQr")}
           </h2>
           <p id="cookie-testo" className="mt-1 text-body leading-relaxed text-ink-muted">
-            Usiamo cookie tecnici per tenerti connesso e far funzionare il sito. Le statistiche anonime sono spente finché non le attivi tu.{' '}
+            {tr("Usiamo cookie tecnici per tenerti connesso e far funzionare il sito. Le statistiche anonime sono spente finché non le attivi tu.")}{' '}
             <Link href="/privacy#cookie" className="font-semibold text-indigo-500 underline-offset-2 hover:underline">
-              Come li usiamo
+              {tr("Come li usiamo")}
             </Link>
           </p>
         </div>
         {dettagli && (
-          <button type="button" onClick={() => setDettagli(false)} aria-label="Chiudi i dettagli" className="rounded p-1 text-ink-subtle hover:text-ink">
+          <button type="button" onClick={() => setDettagli(false)} aria-label={tr("Chiudi i dettagli")} className="rounded p-1 text-ink-subtle hover:text-ink">
             <X size={16} />
           </button>
         )}
@@ -71,15 +79,15 @@ export function CookieBanner() {
         <div className="mt-4 space-y-3 rounded-input border border-line bg-canvas p-3.5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-body font-bold text-ink">Necessari</p>
-              <p className="text-label text-ink-muted">Sessione, accesso con Google, sicurezza. Senza, il sito non funziona.</p>
+              <p className="text-body font-bold text-ink">{tr("Necessari")}</p>
+              <p className="text-label text-ink-muted">{tr("Sessione, accesso con Google, sicurezza. Senza, il sito non funziona.")}</p>
             </div>
-            <span className="shrink-0 rounded-pill bg-green-50 px-2 py-0.5 text-label font-bold text-green-700">Sempre attivi</span>
+            <span className="shrink-0 rounded-pill bg-green-50 px-2 py-0.5 text-label font-bold text-green-700">{tr("Sempre attivi")}</span>
           </div>
           <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
             <div>
-              <p className="text-body font-bold text-ink">Statistiche</p>
-              <p className="text-label text-ink-muted">Per capire quali pagine vengono usate. Oggi non ne usiamo: la scelta vale per quando le aggiungeremo.</p>
+              <p className="text-body font-bold text-ink">{tr("Statistiche")}</p>
+              <p className="text-label text-ink-muted">{tr("Per capire quali pagine vengono usate. Oggi non ne usiamo: la scelta vale per quando le aggiungeremo.")}</p>
             </div>
             <Toggle tone="indigo" checked={statistiche} onChange={setStatistiche} />
           </div>
@@ -88,14 +96,14 @@ export function CookieBanner() {
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant="primary" size="sm" rounded="input" onClick={() => chiudi(dettagli ? statistiche : true)}>
-          {dettagli ? 'Salva le preferenze' : 'Accetta tutti'}
+          {dettagli ? tr("Salva le preferenze") : tr("Accetta tutti")}
         </Button>
         <Button variant="outline" size="sm" rounded="input" uppercase={false} onClick={() => chiudi(false)}>
-          Solo necessari
+          {tr("Solo necessari")}
         </Button>
         {!dettagli && (
           <button type="button" onClick={() => setDettagli(true)} className="ml-auto text-label font-semibold text-ink-muted underline-offset-2 hover:text-ink hover:underline">
-            Personalizza
+            {tr("Personalizza")}
           </button>
         )}
       </div>

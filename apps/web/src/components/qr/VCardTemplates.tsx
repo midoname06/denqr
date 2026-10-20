@@ -14,6 +14,7 @@ export type CardTemplate = 'classico' | 'laterale' | 'tondo' | 'ritratto';
 
 export { CARD_INK, CARD_MUTED, DEFAULT_CARD_COLOR, DEFAULT_CARD_GRADIENT } from './vcardColors';
 import { CARD_INK, CARD_MUTED } from './vcardColors';
+import { useT } from '@/i18n/Traduzioni';
 
 export const CARD_TEMPLATES: { id: CardTemplate; label: string }[] = [
   { id: 'classico', label: 'Classico' },
@@ -62,6 +63,7 @@ export function CardHeader({
   photo,
   scala = 1,
 }: TestataProps) {
+  const tr = useT();
   const px = (n: number) => `${n * scala}px`;
   /* `color` resta il colore *pieno* — serve ancora al testo dell'avatar e
      alle icone, dove una sfumatura non si applica. */
@@ -113,7 +115,7 @@ export function CardHeader({
         className="font-extrabold"
         style={{ fontSize: px(15), color: su === 'colore' ? '#fff' : CARD_INK, lineHeight: 1.2, letterSpacing: '-0.01em' }}
       >
-        {fullName || 'Il tuo nome'}
+        {tr(fullName) || tr("Il tuo nome")}
       </div>
       <div
         style={{
@@ -122,7 +124,7 @@ export function CardHeader({
           color: su === 'colore' ? 'rgba(255,255,255,.85)' : CARD_MUTED,
         }}
       >
-        {[role, company].filter(Boolean).join(' · ') || 'Ruolo · Azienda'}
+        {[role, company].filter(Boolean).join(' · ') || tr("Ruolo · Azienda")}
       </div>
     </div>
   );
@@ -138,7 +140,7 @@ export function CardHeader({
           color: su === 'colore' ? 'rgba(255,255,255,.8)' : CARD_MUTED,
         }}
       >
-        {description}
+        {tr(description)}
       </div>
     ) : null;
 
@@ -173,7 +175,7 @@ export function CardHeader({
               }}
             >
               <Icona size={Math.max(6, 8 * scala)} aria-hidden />
-              {label}
+              {tr(label)}
             </div>
           ))}
         </div>
@@ -198,7 +200,7 @@ export function CardHeader({
               }}
             >
               <Icona size={Math.max(7, 9 * scala)} aria-hidden />
-              {label}
+              {tr(label)}
             </div>
           ))}
         </div>
@@ -222,7 +224,7 @@ export function CardHeader({
             }}
           >
             <Icona size={Math.max(8, 11 * scala)} aria-hidden />
-            {label}
+            {tr(label)}
           </div>
         ))}
       </div>

@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface AccordionItem {
   question: string;
@@ -30,6 +31,7 @@ export function Accordion({
   columns?: 1 | 2;
   className?: string;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState<number | null>(defaultOpen);
   const base = useId();
 
@@ -60,7 +62,7 @@ export function Accordion({
                 onClick={() => setOpen(isOpen ? null : i)}
                 className="group flex w-full items-center justify-between gap-5 rounded-[24px] px-5 py-5 text-left md:px-6 md:py-6"
               >
-                <span className="text-[17px] leading-snug font-semibold text-ink md:text-[19px]">{item.question}</span>
+                <span className="text-[17px] leading-snug font-semibold text-ink md:text-[19px]">{tr(item.question)}</span>
                 <span
                   aria-hidden
                   className={cn(
@@ -83,7 +85,7 @@ export function Accordion({
               )}
             >
               <div className="min-h-0 overflow-hidden">
-                <p className="max-w-[60ch] px-5 pb-6 text-body-lg leading-relaxed text-ink-muted md:px-6 md:pr-20">{item.answer}</p>
+                <p className="max-w-[60ch] px-5 pb-6 text-body-lg leading-relaxed text-ink-muted md:px-6 md:pr-20">{tr(item.answer)}</p>
               </div>
             </div>
           </li>

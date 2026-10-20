@@ -6,6 +6,7 @@ import { usePercorso } from '@/i18n/usePercorso';
 import { Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface VoceBarra {
   label: string;
@@ -35,6 +36,7 @@ const attiva = (v: VoceBarra, path: string) => {
  * `spazio-barra-app lg:pb-0` (utility in `styles/index.css`).
  */
 export function BarraApp({ voci, crea }: { voci: [VoceBarra, VoceBarra, VoceBarra, VoceBarra]; crea: { to: string; label: string } }) {
+  const tr = useT();
   const pathname = usePercorso();
   const tastiera = useTastieraAperta();
   const [sinistra, destra] = [voci.slice(0, 2), voci.slice(2)];
@@ -42,7 +44,7 @@ export function BarraApp({ voci, crea }: { voci: [VoceBarra, VoceBarra, VoceBarr
 
   return (
     <nav
-      aria-label="Navigazione rapida"
+      aria-label={tr("Navigazione rapida")}
       className={cn(
         'fixed inset-x-0 bottom-0 z-[85] border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none lg:hidden',
         tastiera && 'translate-y-full',
@@ -63,7 +65,7 @@ export function BarraApp({ voci, crea }: { voci: [VoceBarra, VoceBarra, VoceBarr
             <span className="flex h-8 w-14 items-center justify-center rounded-pill bg-yellow-500 text-ink shadow-[0_6px_14px_-6px_rgba(22,51,0,0.55)] transition-transform duration-200 group-active:scale-95 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ink">
               <Plus size={20} strokeWidth={2.6} aria-hidden />
             </span>
-            <span className="text-caption leading-none font-bold tracking-normal text-ink">{crea.label}</span>
+            <span className="text-caption leading-none font-bold tracking-normal text-ink">{tr(crea.label)}</span>
           </Link>
         </li>
         {destra.map((v) => (
@@ -75,6 +77,7 @@ export function BarraApp({ voci, crea }: { voci: [VoceBarra, VoceBarra, VoceBarr
 }
 
 function Voce({ voce, accesa }: { voce: VoceBarra; accesa: boolean }) {
+  const tr = useT();
   const Icona = voce.icon;
   const contenuto = (
     <>
@@ -88,7 +91,7 @@ function Voce({ voce, accesa }: { voce: VoceBarra; accesa: boolean }) {
         <Icona size={20} strokeWidth={accesa ? 2.4 : 2} aria-hidden />
       </span>
       <span className={cn('max-w-full truncate px-0.5 text-caption leading-none tracking-normal', accesa ? 'font-bold text-ink' : 'font-medium text-ink-muted')}>
-        {voce.label}
+        {tr(voce.label)}
       </span>
     </>
   );
@@ -99,11 +102,11 @@ function Voce({ voce, accesa }: { voce: VoceBarra; accesa: boolean }) {
     <li className="min-w-0">
       {voce.to ? (
         <Link href={voce.to} aria-current={accesa ? 'page' : undefined} className={cls}>
-          {contenuto}
+          {tr(contenuto)}
         </Link>
       ) : (
         <button type="button" onClick={voce.onSelect} className={cls}>
-          {contenuto}
+          {tr(contenuto)}
         </button>
       )}
     </li>

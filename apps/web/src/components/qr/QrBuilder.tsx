@@ -45,6 +45,7 @@ import { api } from '@/lib/api';
 import { listFolders, type ApiFolder } from '@/services/foldersService';
 import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Tipi che un visitatore senza account può generare (solo in versione
@@ -98,6 +99,7 @@ export function QrBuilder({
   customizerTitle?: string;
   className?: string;
 }) {
+  const tr = useT();
   /* Il builder lavora sempre su uno schema: filtrandolo si ottengono le
      varianti dei mockup senza duplicare il componente. */
   const effectiveType = useMemo<QrTypeDefinition>(() => {
@@ -188,6 +190,13 @@ export function QrBuilder({
     Object.assign(out, builder.erroriFormato);
     return Object.keys(out).length ? out : undefined;
   }, [builder.status, builder.error, builder.data, builder.erroriFormato, effectiveType.fields]);
+  /* L'errore del builder arriva in italiano con l'elenco dei campi: si
+     traducono la frase e i nomi dei campi separatamente. */
+  const traduciErrore = (msg: string) => {
+    const m = /^(Compila i campi obbligatori|Controlla il formato di): (.+)\.$/.exec(msg);
+    if (!m) return tr(msg);
+    return tr(`${m[1]}: {campi}.`, { campi: (m[2] ?? "").split(', ').map((c) => tr(c)).join(', ') });
+  };
   const tipoRiservato = isGuest && !TIPI_PER_OSPITI.has(type.id);
 
   /* Quota dinamici del piano: `remaining === 0` vuol dire pieno. Con
@@ -326,7 +335,7 @@ export function QrBuilder({
   );
   const haCampiVisibili = tipoSenzaMode.fields.some((f) => f.kind !== 'hidden');
 
-  const titoloForm = (formTitle ?? `Inserisci i dati del tuo QR ${type.name}`).replace(/^\d+\.\s*/, '');
+  const titoloForm = (formTitle ? tr(formTitle) : tr('Inserisci i dati del tuo QR {tipo}', { tipo: tr(type.name) })).replace(/^\d+\.\s*/, '');
 
   /* Sotto l'anteprima: il dominio se il contenuto è un link, altrimenti il
      tipo di codice. */
@@ -345,7 +354,7 @@ export function QrBuilder({
     } catch {
       /* non è un URL */
     }
-    return `QR ${type.name}`;
+    return `QR ${tr(type.name)}`;
   }, [builder.result?.content, urlDigitato, type.name, inEsempio]);
 
   const statoAnteprima =
@@ -368,24 +377,24 @@ export function QrBuilder({
               <>
                 <IntestazionePasso
                   passo={1}
-                  titolo="Crea il tuo QR Code"
+                  titolo={tr("Crea il tuo QR Code")}
                   sottotitolo={
-                    formSubtitle ??
+                    tr(formSubtitle) ??
                     (campoMode
-                      ? `Inserisci i dati del tuo QR ${type.name} e scegli se crearlo dinamico o statico.`
-                      : `Inserisci i dati del tuo QR ${type.name}: l’anteprima si aggiorna mentre scrivi.`)
+                      ? tr('Inserisci i dati del tuo QR {tipo} e scegli se crearlo dinamico o statico.', { tipo: tr(type.name) })
+                      : tr('Inserisci i dati del tuo QR {tipo}: l’anteprima si aggiorna mentre scrivi.', { tipo: tr(type.name) }))
                   }
                 />
 
                 <div className="mt-6 space-y-4">
                   {haCampiVisibili && (
-                    <SezioneBox icon={type.icon} title={titoloForm}>
+                    <SezioneBox icon={type.icon} title={tr(titoloForm)}>
                       <QrForm type={tipoSenzaMode} data={builder.data} onChange={cambiaCampo} errors={erroriCampi} />
                     </SezioneBox>
                   )}
 
                   {campoMode && (
-                    <SezioneBox icon={SlidersHorizontal} immagine="/home/builder/tipo.webp" title={campoMode.label}>
+                    <SezioneBox icon={SlidersHorizontal} immagine="/home/builder/tipo.webp" title={tr(campoMode.label)}>
                       <SceltaTipoQr
                         field={campoMode}
                         value={String(builder.data.mode ?? campoMode.defaultValue ?? 'static')}
@@ -397,23 +406,23 @@ export function QrBuilder({
                   {/* Solo i dinamici passano dalla nostra pagina: è lì che si
                       chiede la password prima di portare a destinazione. */}
                   {campoMode && chiedeDinamico && (
-                    <SezioneBox icon={Lock} title="Protezione con password">
+                    <SezioneBox icon={Lock} title={tr("Protezione con password")}>
                       <Toggle
                         checked={builder.data.protect === true}
                         onChange={(v) => cambiaCampo('protect', v)}
                         tone="indigo"
-                        label="Chiedi una password prima di aprire il contenuto"
-                        description="Chi scansiona vede una pagina di sblocco su qr.denqr.com. Inclusa dal piano Pro."
+                        label={tr("Chiedi una password prima di aprire il contenuto")}
+                        description={tr("Chi scansiona vede una pagina di sblocco su qr.denqr.com. Inclusa dal piano Pro.")}
                       />
                       {builder.data.protect === true && (
                         <Input
                           className="mt-4"
-                          label="Password"
+                          label={tr("Password")}
                           type="password"
                           autoComplete="new-password"
                           value={typeof builder.data.protectPassword === 'string' ? builder.data.protectPassword : ''}
                           onChange={(e) => cambiaCampo('protectPassword', e.target.value)}
-                          placeholder="Almeno 4 caratteri"
+                          placeholder={tr("Almeno 4 caratteri")}
                           minLength={4}
                           maxLength={72}
                         />
@@ -421,12 +430,12 @@ export function QrBuilder({
                     </SezioneBox>
                   )}
 
-                  {formFooter}
+                  {tr(formFooter)}
                 </div>
 
                 {builder.status === 'error' && builder.error && (
                   <Alert tone="error" className="mt-5">
-                    {builder.error}
+                    {traduciErrore(builder.error)}
                   </Alert>
                 )}
 
@@ -441,12 +450,11 @@ export function QrBuilder({
                     iconLeft={<Wand2 size={17} strokeWidth={2.2} />}
                     iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
                   >
-                    Prossimo step
+                    {tr("Prossimo step")}
                   </Button>
                   <p className="flex max-w-[40ch] items-start gap-1.5 text-label leading-snug text-ink-muted">
                     <Info size={14} className="mt-px shrink-0 text-indigo-500" aria-hidden />
-                    Ti consigliamo un QR dinamico se vuoi monitorare le
-                    prestazioni e modificare i dati anche dopo la stampa.
+                    {tr("Ti consigliamo un QR dinamico se vuoi monitorare le prestazioni e modificare i dati anche dopo la stampa.")}
                   </p>
                 </div>
               </>
@@ -458,7 +466,7 @@ export function QrBuilder({
                   design={builder.design}
                   onChange={builder.updateDesign}
                   layout="tabs"
-                  title={customizerTitle ?? undefined}
+                  title={tr(customizerTitle) ?? undefined}
                 />
                 <NavigazionePassi
                   indietro={() => setPasso(0)}
@@ -472,13 +480,13 @@ export function QrBuilder({
               <>
                 <IntestazionePasso
                   passo={3}
-                  titolo="Scarica il tuo QR Code"
-                  sottotitolo="Scegli il formato: l’anteprima qui accanto è già il file che ottieni."
+                  titolo={tr("Scarica il tuo QR Code")}
+                  sottotitolo={tr("Scegli il formato: l’anteprima qui accanto è già il file che ottieni.")}
                 />
 
                 {builder.result?.shortUrl && (
                   <p className="mt-5 rounded-input bg-canvas px-3.5 py-2.5 text-label text-ink-muted">
-                    Link breve:{' '}
+                    {tr("Link breve:")}{' '}
                     <span className="font-semibold text-ink">{builder.result.shortUrl}</span>
                   </p>
                 )}
@@ -491,7 +499,7 @@ export function QrBuilder({
                     iconLeft={<Download size={15} />}
                     onClick={() => (isGuest ? setScaricaUpsellOpen(true) : setDownloadOpen(true))}
                   >
-                    Scarica QR Code
+                    {tr("Scarica QR Code")}
                   </Button>
                   {/* I QR dinamici sono salvati nel momento in cui vengono
                       generati (è l'API a crearli): resta solo la scelta della
@@ -502,7 +510,7 @@ export function QrBuilder({
                     <>
                       <span className="inline-flex items-center gap-1.5 text-label font-semibold text-green-500">
                         <CheckCircle2 size={15} aria-hidden />
-                        Salvato nella dashboard
+                        {tr("Salvato nella dashboard")}
                       </span>
                       <Button
                         variant="ghost"
@@ -515,7 +523,7 @@ export function QrBuilder({
                           setSaveOpen(true);
                         }}
                       >
-                        Sposta in una cartella
+                        {tr("Sposta in una cartella")}
                       </Button>
                     </>
                   ) : isAuthenticated ? (
@@ -537,7 +545,7 @@ export function QrBuilder({
                         });
                       }}
                     >
-                      Salva nella dashboard
+                      {tr("Salva nella dashboard")}
                     </Button>
                   ) : (
                     <Button
@@ -548,13 +556,13 @@ export function QrBuilder({
                       iconLeft={<FolderPlus size={15} />}
                       onClick={() => setSalvaUpsellOpen(true)}
                     >
-                      Salva nella dashboard
+                      {tr("Salva nella dashboard")}
                     </Button>
                   )}
                 </div>
 
                 <p role="status" className="mt-2 min-h-4 text-label text-green-500">
-                  {builder.lastDownload && `File pronto: ${builder.lastDownload}`}
+                  {builder.lastDownload && tr('File pronto: {file}', { file: builder.lastDownload })}
                 </p>
 
                 <NavigazionePassi indietro={() => setPasso(1)} />
@@ -575,13 +583,13 @@ export function QrBuilder({
                 <span className="flex size-14 items-center justify-center rounded-[18px] bg-indigo-100 text-indigo-500">
                   <Eye size={26} strokeWidth={2.2} aria-hidden />
                 </span>
-                <h2 className="mt-3 text-[22px] font-bold tracking-[-0.01em] text-ink">Anteprima live</h2>
+                <h2 className="mt-3 text-[22px] font-bold tracking-[-0.01em] text-ink">{tr("Anteprima live")}</h2>
                 {previewCaption && (
-                  <p className="mt-1 text-body text-ink-muted">{previewCaption}</p>
+                  <p className="mt-1 text-body text-ink-muted">{tr(previewCaption)}</p>
                 )}
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-pill bg-green-100 px-3 py-1.5 text-label font-semibold text-green-600">
                   <span className="size-2 rounded-pill bg-green-500" aria-hidden />
-                  {statoAnteprima}
+                  {tr(statoAnteprima)}
                 </span>
               </div>
 
@@ -602,7 +610,7 @@ export function QrBuilder({
               <div className="mt-4 flex justify-center">
                 <span className="inline-flex max-w-full items-center gap-2 rounded-pill border border-line bg-canvas px-4 py-2 text-body font-semibold text-ink">
                   <Link2 size={16} className="shrink-0 text-indigo-500" aria-hidden />
-                  <span className="truncate">{etichettaAnteprima}</span>
+                  <span className="truncate">{tr(etichettaAnteprima)}</span>
                 </span>
               </div>
 
@@ -611,8 +619,7 @@ export function QrBuilder({
                   <Info size={17} strokeWidth={2.4} aria-hidden />
                 </span>
                 <span className="pt-0.5">
-                  L’anteprima usa lo stesso renderer del file scaricato: quello
-                  che vedi è esattamente quello che ottieni.
+                  {tr("L’anteprima usa lo stesso renderer del file scaricato: quello che vedi è esattamente quello che ottieni.")}
                 </span>
               </div>
 
@@ -639,10 +646,10 @@ export function QrBuilder({
                     className="size-[68px] object-contain drop-shadow-[0_6px_8px_rgba(14,15,12,0.12)] transition-transform duration-200 group-hover:scale-110"
                   />
                   <span className="mt-2 block text-body leading-tight font-bold text-ink">
-                    {f.titolo}
+                    {tr(f.titolo)}
                   </span>
                   <span className="mt-0.5 block text-label leading-snug text-ink-muted">
-                    {f.sotto}
+                    {tr(f.sotto)}
                   </span>
                 </li>
               ))}
@@ -655,17 +662,17 @@ export function QrBuilder({
       <Modal
         open={saveOpen}
         onClose={() => setSaveOpen(false)}
-        title="Salva nella dashboard"
+        title={tr("Salva nella dashboard")}
         description={
           isAuthenticated
-            ? 'Il QR Code resta disponibile nella tua area personale.'
-            : 'Serve un account per salvare i QR Code nella dashboard.'
+            ? tr("Il QR Code resta disponibile nella tua area personale.")
+            : tr("Serve un account per salvare i QR Code nella dashboard.")
         }
         footer={
           isAuthenticated ? (
             <>
               <Button variant="outline" onClick={() => setSaveOpen(false)}>
-                Chiudi
+                {tr("Chiudi")}
               </Button>
               {builder.result?.persisted && folderId && (
                 <Button
@@ -687,51 +694,48 @@ export function QrBuilder({
                     }
                   }}
                 >
-                  Sposta nella cartella
+                  {tr("Sposta nella cartella")}
                 </Button>
               )}
             </>
           ) : (
             <>
               <ButtonLink to="/login" variant="outline">
-                Accedi
+                {tr("Accedi")}
               </ButtonLink>
               <ButtonLink to="/registrati" variant="primary">
-                Crea un account gratis
+                {tr("Crea un account gratis")}
               </ButtonLink>
             </>
           )
         }
       >
         {!isAuthenticated ? (
-          <Alert tone="info" title="Il tuo QR Code è pronto">
-            Per scaricarlo, ritrovarlo nella dashboard e organizzarlo in
-            cartelle crea un account gratuito: il codice resta qui ad
-            aspettarti, con i dati che hai già inserito.
+          <Alert tone="info" title={tr("Il tuo QR Code è pronto")}>
+            {tr("Per scaricarlo, ritrovarlo nella dashboard e organizzarlo in cartelle crea un account gratuito: il codice resta qui ad aspettarti, con i dati che hai già inserito.")}
           </Alert>
         ) : builder.result?.persisted ? (
           <div className="space-y-4">
-            <Alert tone="success" title="QR Code salvato">
-              “{builder.result.name}” è già nella sezione “I miei QR Code”
-              della dashboard.
+            <Alert tone="success" title={tr("QR Code salvato")}>
+              “{tr(builder.result.name)}{tr("” è già nella sezione “I miei QR Code” della dashboard.")}
             </Alert>
             {folders.length > 0 && (
               <Select
-                label="Sposta in una cartella (opzionale)"
+                label={tr("Sposta in una cartella (opzionale)")}
                 value={folderId}
                 onChange={(e) => setFolderId(e.target.value)}
-                placeholder="Nessuna cartella"
+                placeholder={tr("Nessuna cartella")}
                 options={folders.map((f) => ({ value: f.id, label: `${f.name} (${f.count})` }))}
               />
             )}
             {movedTo && (
               <p className="text-label text-green-500">
-                Spostato in “{folders.find((f) => f.id === movedTo)?.name}”.
+                {tr("Spostato in “")}{tr(folders.find((f) => f.id === movedTo)?.name)}”.
               </p>
             )}
           </div>
         ) : (
-          <p className="text-body text-ink-muted">Generazione in corso…</p>
+          <p className="text-body text-ink-muted">{tr("Generazione in corso…")}</p>
         )}
       </Modal>
 
@@ -757,12 +761,12 @@ export function QrBuilder({
           setBloccata(
             !me
               ? {
-                  titolo: `Serve un account per scaricare in ${f.toUpperCase()}`,
+                  titolo: tr('Serve un account per scaricare in {formato}', { formato: f.toUpperCase() }),
                   testo: 'PDF ed EPS vengono generati dal server per un tuo QR salvato: registrati gratis e ritrovi anche tutti i tuoi codici nella dashboard.',
                   motivo: 'registrati',
                 }
               : {
-                  titolo: `Il formato ${f.toUpperCase()} è dei piani a pagamento`,
+                  titolo: tr('Il formato {formato} è dei piani a pagamento', { formato: f.toUpperCase() }),
                   testo:
                     f === 'pdf'
                       ? 'Il PDF pronto da stampare è incluso dal piano Starter in su. PNG e SVG restano sempre disponibili.'
@@ -805,6 +809,7 @@ const VANTAGGI_DINAMICO: { titolo: string; testo: string; icona: LucideIcon }[] 
 
 /** Riquadro dei vantaggi del QR dinamico: pannello verde scuro, 4 tessere. */
 function VantaggiDinamico({ chiedeDinamico, className }: { chiedeDinamico: boolean; className?: string }) {
+  const tr = useT();
   return (
     <section className={cn('relative overflow-hidden rounded-panel bg-ink-deep p-6 text-white sm:p-8', className)}>
       <IconaBuilder
@@ -813,7 +818,7 @@ function VantaggiDinamico({ chiedeDinamico, className }: { chiedeDinamico: boole
         className="pointer-events-none absolute -top-2 right-4 opacity-95 sm:right-8"
       />
       <h3 className="max-w-[22ch] pr-24 font-display-wise text-[30px] leading-[0.95] uppercase sm:text-[36px]">
-        {chiedeDinamico ? 'Il tuo QR dinamico include' : 'Perché scegliere un QR dinamico?'}
+        {chiedeDinamico ? tr("Il tuo QR dinamico include") : tr("Perché scegliere un QR dinamico?")}
       </h3>
       <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {VANTAGGI_DINAMICO.map(({ titolo, testo, icona: Icona }) => (
@@ -821,8 +826,8 @@ function VantaggiDinamico({ chiedeDinamico, className }: { chiedeDinamico: boole
             <span className="flex size-10 items-center justify-center rounded-pill bg-yellow-500 text-ink">
               <Icona size={19} strokeWidth={2.4} aria-hidden />
             </span>
-            <p className="mt-3 text-body font-semibold">{titolo}</p>
-            <p className="mt-1 text-label leading-snug text-white/75">{testo}</p>
+            <p className="mt-3 text-body font-semibold">{tr(titolo)}</p>
+            <p className="mt-1 text-label leading-snug text-white/75">{tr(testo)}</p>
           </li>
         ))}
       </ul>
@@ -848,16 +853,17 @@ function IntestazionePasso({
   titolo: string;
   sottotitolo?: string;
 }) {
+  const tr = useT();
   return (
     <div>
       <span className="inline-flex rounded-pill bg-yellow-100 px-3 py-1 text-label font-bold text-yellow-600">
-        Step {passo} di 3
+        {tr("Step")}{' '}{tr(passo)}{' '}{tr("di 3")}
       </span>
       <h2 className="mt-3 text-display-card text-ink">
-        {titolo}
+        {tr(titolo)}
       </h2>
       {sottotitolo && (
-        <p className="mt-1.5 max-w-[62ch] text-body leading-snug text-ink-muted">{sottotitolo}</p>
+        <p className="mt-1.5 max-w-[62ch] text-body leading-snug text-ink-muted">{tr(sottotitolo)}</p>
       )}
     </div>
   );
@@ -876,6 +882,7 @@ function SezioneBox({
   title: string;
   children: ReactNode;
 }) {
+  const tr = useT();
   return (
     <section className="rounded-card border border-line bg-surface p-5">
       <header className="mb-4 flex items-center gap-3">
@@ -886,7 +893,7 @@ function SezioneBox({
             <Icon size={18} strokeWidth={2.2} aria-hidden />
           </span>
         )}
-        <h3 className="text-body-lg font-bold text-ink">{title}</h3>
+        <h3 className="text-body-lg font-bold text-ink">{tr(title)}</h3>
       </header>
       {children}
     </section>
@@ -928,10 +935,11 @@ function SceltaTipoQr({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const tr = useT();
   const opzioni = [...(field.options ?? [])].sort((a) => (a.value === 'static' ? -1 : 1));
 
   return (
-    <div role="radiogroup" aria-label={field.label} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div role="radiogroup" aria-label={tr(field.label)} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {opzioni.map((o) => {
         const dinamico = o.value === 'dynamic';
         const checked = o.value === value;
@@ -977,15 +985,15 @@ function SceltaTipoQr({
 
             <span className="min-w-0">
               <span className="flex items-center gap-2 text-[17px] leading-tight font-bold text-ink">
-                {o.label}
+                {tr(o.label)}
                 {dinamico && (
                   <Crown size={15} className="text-yellow-500" fill="currentColor" aria-hidden />
                 )}
               </span>
               <span className="mt-1.5 block text-body leading-snug text-ink-muted">
                 {dinamico
-                  ? 'Modificabile, tracciabile e con statistiche.'
-                  : 'Link permanente, senza statistiche.'}
+                  ? tr("Modificabile, tracciabile e con statistiche.")
+                  : tr("Link permanente, senza statistiche.")}
               </span>
             </span>
 
@@ -996,7 +1004,7 @@ function SceltaTipoQr({
                 scritto nella mail di benvenuto. */}
             <span className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-pill bg-yellow-100 px-3 py-1.5 text-label font-semibold text-ink-deep">
               <Check size={13} strokeWidth={3} aria-hidden />
-              {dinamico ? 'Gratis fino a 3, senza carta di credito' : 'Gratis, senza limiti e non scade'}
+              {dinamico ? tr("Gratis fino a 3, senza carta di credito") : tr("Gratis, senza limiti e non scade")}
             </span>
           </label>
         );
@@ -1031,6 +1039,7 @@ function NavigazionePassi({
   avanti?: () => void;
   etichettaAvanti?: string;
 }) {
+  const tr = useT();
   return (
     <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-6">
       <Button
@@ -1041,7 +1050,7 @@ function NavigazionePassi({
         onClick={indietro}
         iconLeft={<ArrowLeft size={16} strokeWidth={2.5} />}
       >
-        Indietro
+        {tr("Indietro")}
       </Button>
       {avanti && (
         <Button
@@ -1051,7 +1060,7 @@ function NavigazionePassi({
           onClick={avanti}
           iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
         >
-          {etichettaAvanti}
+          {tr(etichettaAvanti)}
         </Button>
       )}
     </div>

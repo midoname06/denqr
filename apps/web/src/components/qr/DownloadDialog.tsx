@@ -8,6 +8,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import type { QrDesign } from '@/types/qr';
 import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Le dimensioni proposte, con l'uso tipico: chi scarica sa cosa scegliere. */
 const TAGLIE = [
@@ -65,6 +66,7 @@ export function DownloadDialog({
   design?: QrDesign;
   loading?: boolean;
 }) {
+  const tr = useT();
   const [formato, setFormato] = useState<DownloadFormat>('png');
   const [taglia, setTaglia] = useState(2); // 1024 px: la scelta giusta per quasi tutto
   const uid = useId();
@@ -81,18 +83,18 @@ export function DownloadDialog({
   const disponibile = (f: DownloadFormat) => f !== 'eps' && formatiDisponibili.includes(f);
 
   return (
-    <Modal open={open} onClose={onClose} title="Scarica il QR Code" size="lg" bare>
+    <Modal open={open} onClose={onClose} title={tr("Scarica il QR Code")} size="lg" bare>
       <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_220px]">
         {/* ------------------------------------------------- opzioni -- */}
         <div className="p-6 sm:p-7">
-          <h2 className="text-display-card text-ink">Scarica il QR Code</h2>
+          <h2 className="text-display-card text-ink">{tr("Scarica il QR Code")}</h2>
           <p className="mt-1 text-body text-ink-muted">
-            Scegli formato e dimensione: l’anteprima è già il file che ottieni.
+            {tr("Scegli formato e dimensione: l’anteprima è già il file che ottieni.")}
           </p>
 
           {/* formato */}
-          <p className="mt-6 text-label font-semibold text-ink-subtle">Formato</p>
-          <div role="radiogroup" aria-label="Formato del file" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <p className="mt-6 text-label font-semibold text-ink-subtle">{tr("Formato")}</p>
+          <div role="radiogroup" aria-label={tr("Formato del file")} className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {FORMATI.map((f) => {
               const ok = disponibile(f.id);
               const attivo = formato === f.id;
@@ -120,12 +122,12 @@ export function DownloadDialog({
                 >
                   <span className="flex items-center justify-between">
                     <span className={cn('text-body font-extrabold', attivo ? 'text-indigo-500' : ok ? 'text-ink' : 'text-ink-muted')}>
-                      {f.nome}
+                      {tr(f.nome)}
                     </span>
                     {!ok && <Lock size={13} className="text-ink-subtle" aria-hidden />}
                   </span>
                   <span className="mt-0.5 block text-label leading-snug text-ink-muted">
-                    {f.id === 'eps' ? 'In arrivo' : f.descrizione}
+                    {f.id === 'eps' ? tr("In arrivo") : tr(f.descrizione)}
                   </span>
                 </button>
               );
@@ -134,18 +136,17 @@ export function DownloadDialog({
 
           {/* dimensione */}
           <div className="mt-6 flex items-baseline justify-between">
-            <p className="text-label font-semibold text-ink-subtle">Dimensione</p>
+            <p className="text-label font-semibold text-ink-subtle">{tr("Dimensione")}</p>
             {!vettoriale && (
               <p className="text-label text-ink-muted">
-                <span className="font-bold text-ink">{px} × {px} px</span> · in stampa ≈ {cmAStampa(px)} cm
+                <span className="font-bold text-ink">{tr(px)}{' '}{tr("×")}{' '}{tr(px)}{' '}{tr("px")}</span>{' '}{tr("· in stampa ≈")}{' '}{cmAStampa(px)}{' '}{tr("cm")}
               </p>
             )}
           </div>
 
           {vettoriale ? (
             <p className="mt-2 rounded-input bg-canvas px-3.5 py-3 text-label leading-relaxed text-ink-muted">
-              Il formato {formato.toUpperCase()} è vettoriale: non ha una dimensione fissa e resta
-              nitido a qualsiasi grandezza, dal biglietto da visita all’insegna.
+              {tr("Il formato")}{' '}{formato.toUpperCase()}{' '}{tr("è vettoriale: non ha una dimensione fissa e resta nitido a qualsiasi grandezza, dal biglietto da visita all’insegna.")}
             </p>
           ) : (
             <div className="mt-3">
@@ -171,7 +172,7 @@ export function DownloadDialog({
                         i === taglia ? 'font-extrabold text-indigo-500' : 'text-ink-muted hover:text-ink',
                       )}
                     >
-                      {t.px >= 4096 ? '4K' : `${t.px}px`}
+                      {t.px >= 4096 ? tr("4K") : `${t.px}px`}
                       <span className="mt-0.5 hidden text-caption font-normal text-ink-subtle sm:block">{t.uso}</span>
                     </button>
                   </li>
@@ -182,13 +183,12 @@ export function DownloadDialog({
 
           <p className="mt-5 flex items-start gap-2 text-label leading-snug text-ink-subtle">
             <Printer size={13} className="mt-0.5 shrink-0" aria-hidden />
-            Per la stampa scegli SVG o PDF, oppure PNG da 1024 px in su. Lascia sempre un bordo
-            bianco attorno al codice.
+            {tr("Per la stampa scegli SVG o PDF, oppure PNG da 1024 px in su. Lascia sempre un bordo bianco attorno al codice.")}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
             <Button variant="outline" onClick={onClose} uppercase={false}>
-              Annulla
+              {tr("Annulla")}
             </Button>
             <Button
               variant="primary"
@@ -196,7 +196,7 @@ export function DownloadDialog({
               iconLeft={<Download size={15} />}
               onClick={() => void onDownload(formato, px)}
             >
-              Scarica {formato.toUpperCase()}
+              {tr("Scarica")}{' '}{formato.toUpperCase()}
             </Button>
           </div>
         </div>
@@ -205,7 +205,7 @@ export function DownloadDialog({
         <div className="order-first flex flex-col items-center justify-center gap-3 border-b border-line bg-canvas p-6 sm:order-none sm:border-b-0 sm:border-l">
           <QrPreview payload={contenuto ?? nome} design={design} size={148} />
           <p className="max-w-full truncate rounded-pill bg-white px-3 py-1 text-label font-semibold text-ink-muted ring-1 ring-line">
-            {fileName}
+            {tr(fileName)}
           </p>
         </div>
       </div>

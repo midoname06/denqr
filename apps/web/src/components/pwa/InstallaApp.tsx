@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Share, SquarePlus, X } from 'lucide-react';
 import { EVENTO_CONSENSO, leggiConsenso } from '@/lib/consenso';
+import { useT } from '@/i18n/Traduzioni';
 
 /** L'evento non standard di Chrome/Edge su Android per installare l'app. */
 interface EventoInstallazione extends Event {
@@ -52,6 +53,7 @@ const suIos = () => {
  *  - Altri browser senza installazione: non compare.
  */
 export function InstallaApp() {
+  const tr = useT();
   const [evento, setEvento] = useState<EventoInstallazione | null>(null);
   const [ios, setIos] = useState(false);
   const [pronto, setPronto] = useState(false);
@@ -132,22 +134,22 @@ export function InstallaApp() {
         {/* eslint-disable-next-line @next/next/no-img-element -- icona statica dell'app */}
         <img src="/icons/icon-192.png" alt="" width={48} height={48} className="size-12 shrink-0 rounded-[13px]" />
         <div className="min-w-0 flex-1">
-          <p id="installa-titolo" className="text-body-lg font-bold">Installa DenQr sul telefono</p>
+          <p id="installa-titolo" className="text-body-lg font-bold">{tr("Installa DenQr sul telefono")}</p>
           {ios ? (
             <p className="mt-1 text-body text-white/80">
-              Tocca{' '}
-              <Share size={15} strokeWidth={2.2} aria-label="Condividi" className="inline -translate-y-px text-yellow-500" />{' '}
-              in basso, poi <span className="font-semibold text-white">Aggiungi alla schermata Home</span>{' '}
+              {tr("Tocca")}{' '}
+              <Share size={15} strokeWidth={2.2} aria-label={tr("Condividi")} className="inline -translate-y-px text-yellow-500" />{' '}
+              {tr("in basso, poi")}{' '}<span className="font-semibold text-white">{tr("Aggiungi alla schermata Home")}</span>{' '}
               <SquarePlus size={15} strokeWidth={2.2} aria-hidden className="inline -translate-y-px text-yellow-500" />
             </p>
           ) : (
-            <p className="mt-1 text-body text-white/80">Si apre come un’app, a schermo intero, dalla schermata Home.</p>
+            <p className="mt-1 text-body text-white/80">{tr("Si apre come un’app, a schermo intero, dalla schermata Home.")}</p>
           )}
         </div>
         <button
           type="button"
           onClick={chiudi}
-          aria-label="Non ora"
+          aria-label={tr("Non ora")}
           className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-pill text-white/70 transition-colors hover:bg-white/10 hover:text-white"
         >
           <X size={18} aria-hidden />
@@ -159,7 +161,7 @@ export function InstallaApp() {
           onClick={() => void installa()}
           className="mt-4 flex h-11 w-full items-center justify-center rounded-pill bg-yellow-500 text-body-lg font-bold text-ink transition-colors hover:bg-yellow-200 active:scale-[0.99]"
         >
-          Installa l’app
+          {tr("Installa l’app")}
         </button>
       )}
     </aside>

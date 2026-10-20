@@ -5,6 +5,7 @@ import type { KeyboardEvent } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Barra dei tab dell'editor del codice QR: tab piatti con l'icona a tratto in
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export function TabsPersonalizza({ voci, attivo, onScegli }: Props) {
+  const tr = useT();
   const barra = useRef<HTMLElement | null>(null);
   const [indicatore, setIndicatore] = useState<{ left: number; width: number } | null>(null);
 
@@ -52,7 +54,7 @@ export function TabsPersonalizza({ voci, attivo, onScegli }: Props) {
     <ScorriOrizzontale
       innerRef={barra}
       role="tablist"
-      aria-label="Sezioni di personalizzazione"
+      aria-label={tr("Sezioni di personalizzazione")}
       onKeyDown={onKey}
       className="no-scrollbar relative flex items-center gap-1 overflow-x-auto border-b border-line"
     >
@@ -80,7 +82,7 @@ export function TabsPersonalizza({ voci, attivo, onScegli }: Props) {
             >
               <Icona size={17} strokeWidth={2} aria-hidden />
             </span>
-            {v.label}
+            {tr(v.label)}
           </button>
         );
       })}

@@ -6,6 +6,7 @@ import type { QrDesign } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { buildMatrix } from '@/services/qrService';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * QrPreview — anteprima del QR Code.
@@ -85,6 +86,7 @@ export function QrPreview({
  * stessa proporzione sia nel pannello grande sia nelle miniature.
  */
 function QrLoading({ size }: { size: number }) {
+  const tr = useT();
   const larghezza = Math.max(5, Math.round(size * 0.04));
   const altezza = Math.max(24, Math.round(size * 0.31));
 
@@ -92,7 +94,7 @@ function QrLoading({ size }: { size: number }) {
     <div
       className="absolute inset-0 flex items-center justify-center rounded-[inherit] bg-navy-900/50"
       role="status"
-      aria-label="Aggiornamento del codice in corso"
+      aria-label={tr("Aggiornamento del codice in corso")}
     >
       <div className="flex items-center" style={{ gap: larghezza }}>
         {[0, 1, 2, 3, 4].map((i) => (

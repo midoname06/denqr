@@ -3,6 +3,7 @@
 import { Check } from 'lucide-react';
 import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface Step {
   label: string;
@@ -27,6 +28,7 @@ export function Stepper({
   onStepClick?: (index: number) => void;
   className?: string;
 }) {
+  const tr = useT();
   return (
     <ScorriOrizzontale
       as="ol"
@@ -72,11 +74,11 @@ export function Stepper({
                     done || active ? 'text-ink' : 'text-ink-muted',
                   )}
                 >
-                  {step.label}
+                  {tr(step.label)}
                 </span>
                 {step.description && (
                   <span className="hidden text-label text-ink-muted lg:block">
-                    {step.description}
+                    {tr(step.description)}
                   </span>
                 )}
               </span>

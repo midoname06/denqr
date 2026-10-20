@@ -2,6 +2,7 @@
 
 import Link from '@/components/i18n/Link';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Colori del logo (16 ott 2026, disegno scelto dall'utente). */
 export const LOGO_COLORI = {
@@ -73,16 +74,17 @@ export function Logo({
   size?: 'sm' | 'md';
   className?: string;
 }) {
+  const tr = useT();
   const lato = size === 'md' ? 34 : 30;
   return (
-    <Link href="/" aria-label="DenQr — home" className={cn('inline-flex items-center gap-2.5', className)}>
+    <Link href="/" aria-label={tr("DenQr — home")} className={cn('inline-flex items-center gap-2.5', className)}>
       <LogoTessera size={lato} />
       {/* Inter 900 stretto, "Den" scuro e "Qr" verde: la parte che dice cosa fa il prodotto. */}
       <span
         className={cn('font-black tracking-[-0.035em] leading-none', size === 'md' ? 'text-[24px]' : 'text-[21px]')}
         style={{ color: tone === 'dark' ? '#FFFFFF' : LOGO_COLORI.segno }}
       >
-        Den<span style={{ color: tone === 'dark' ? LOGO_COLORI.tessera : LOGO_COLORI.qr }}>Qr</span>
+        {tr("Den")}<span style={{ color: tone === 'dark' ? LOGO_COLORI.tessera : LOGO_COLORI.qr }}>{tr("Qr")}</span>
       </span>
     </Link>
   );

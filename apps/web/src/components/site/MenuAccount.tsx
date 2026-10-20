@@ -12,6 +12,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { MeResponse } from '@/services/meService';
 import { puoStaff, type AreaStaff } from '@/lib/staff';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 interface Voce {
   id: string;
@@ -91,6 +92,7 @@ const iniziali = (nome: string) =>
  * pagina corrente evidenziata ed "Esci" in fondo.
  */
 export function MenuAccount({ me, onEsci }: { me: MeResponse; onEsci: () => void }) {
+  const tr = useT();
   const [aperto, setAperto] = useState(false);
   const pathname = usePercorso();
   const box = useRef<HTMLDivElement>(null);
@@ -131,7 +133,7 @@ export function MenuAccount({ me, onEsci }: { me: MeResponse; onEsci: () => void
         <span className="flex size-9 items-center justify-center rounded-pill bg-ink text-label font-bold text-yellow-500">
           {iniziali(nome)}
         </span>
-        <span className="hidden max-w-[120px] truncate text-[15px] font-semibold text-ink xl:inline">{primoNome}</span>
+        <span className="hidden max-w-[120px] truncate text-[15px] font-semibold text-ink xl:inline">{tr(primoNome)}</span>
         <ChevronDown size={16} className={cn('text-ink transition-transform duration-200', aperto && 'rotate-180')} aria-hidden />
       </button>
 
@@ -145,11 +147,11 @@ export function MenuAccount({ me, onEsci }: { me: MeResponse; onEsci: () => void
             {iniziali(nome)}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-body font-bold text-ink">{nome}</span>
+            <span className="block truncate text-body font-bold text-ink">{tr(nome)}</span>
             <span className="block truncate text-label text-ink-muted">{me.user.email}</span>
           </span>
           {me.entitlements?.planName && (
-            <span className="shrink-0 rounded-pill bg-yellow-500 px-2 py-0.5 text-caption font-bold text-ink">{me.entitlements.planName}</span>
+            <span className="shrink-0 rounded-pill bg-yellow-500 px-2 py-0.5 text-caption font-bold text-ink">{tr(me.entitlements.planName)}</span>
           )}
         </div>
         <AlberoAccount me={me} onEsci={onEsci} className="mt-1.5" />
@@ -160,12 +162,13 @@ export function MenuAccount({ me, onEsci }: { me: MeResponse; onEsci: () => void
 
 /** L'albero da solo: nel pannello su computer e nel menu a tendina su telefono. */
 export function AlberoAccount({ me, onEsci, className }: { me: MeResponse; onEsci: () => void; className?: string }) {
+  const tr = useT();
   const pathname = usePercorso();
   const albero = alberoPer(me);
   const attiva = attivaPer(albero, pathname);
 
   return (
-    <nav aria-label="Account" className={className}>
+    <nav aria-label={tr("Account")} className={className}>
       <ul className="flex flex-col gap-0.5">
         {albero.map((v) => (
           <Ramo key={v.id} voce={v} livello={0} attiva={attiva} apertaDiDefault={contiene(v, attiva) || (!attiva && v.id === albero[0]!.id)} />
@@ -178,13 +181,14 @@ export function AlberoAccount({ me, onEsci, className }: { me: MeResponse; onEsc
         className="flex h-10 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-body font-semibold text-ink transition-colors hover:bg-canvas-soft"
       >
         <LogOut size={16} className="text-ink-muted" aria-hidden />
-        Esci
+        {tr("Esci")}
       </button>
     </nav>
   );
 }
 
 function Ramo({ voce, livello, attiva, apertaDiDefault }: { voce: Voce; livello: number; attiva: string | null; apertaDiDefault: boolean }) {
+  const tr = useT();
   const [aperta, setAperta] = useState(apertaDiDefault);
   const Icona = voce.icona;
   const rientro = { paddingLeft: `${livello * 14 + 10}px` };
@@ -203,7 +207,7 @@ function Ramo({ voce, livello, attiva, apertaDiDefault }: { voce: Voce; livello:
           )}
         >
           <Icona size={16} className={cn('shrink-0', corrente ? 'text-ink-deep' : 'text-ink-muted group-hover:text-ink')} aria-hidden />
-          <span className="min-w-0 flex-1 truncate">{voce.nome}</span>
+          <span className="min-w-0 flex-1 truncate">{tr(voce.nome)}</span>
           {corrente && <span className="size-2 shrink-0 rounded-pill bg-yellow-500" aria-hidden />}
         </Link>
       </li>
@@ -223,7 +227,7 @@ function Ramo({ voce, livello, attiva, apertaDiDefault }: { voce: Voce; livello:
         )}
       >
         <Icona size={16} className="shrink-0 text-ink-muted group-hover:text-ink" aria-hidden />
-        <span className="min-w-0 flex-1 truncate">{voce.nome}</span>
+        <span className="min-w-0 flex-1 truncate">{tr(voce.nome)}</span>
         <ChevronRight size={16} className={cn('shrink-0 text-ink-muted transition-transform duration-200', aperta && 'rotate-90')} aria-hidden />
       </button>
       {/* Altezza animata con le righe della griglia (0fr → 1fr): niente misure in JS. */}

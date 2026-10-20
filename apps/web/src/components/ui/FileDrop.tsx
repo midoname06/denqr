@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { UploadCloud, X } from 'lucide-react';
 import { Button } from './Button';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * FileDrop — area di caricamento dei mockup (pagine PDF, Immagine, Logo):
@@ -33,6 +34,7 @@ export function FileDrop({
   onFile?: (file: File | null) => void;
   className?: string;
 }) {
+  const tr = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -72,10 +74,10 @@ export function FileDrop({
 
       {value ? (
         <div className="flex items-center gap-2 text-body font-medium text-ink">
-          <span className="max-w-56 truncate">{value}</span>
+          <span className="max-w-56 truncate">{tr(value)}</span>
           <button
             type="button"
-            aria-label="Rimuovi file"
+            aria-label={tr("Rimuovi file")}
             onClick={() => pick(undefined)}
             className="rounded-pill p-1 text-ink-muted hover:bg-line hover:text-ink"
           >
@@ -103,17 +105,17 @@ export function FileDrop({
               compact ? 'text-body' : 'text-body-lg',
             )}
           >
-            {title}
+            {tr(title)}
           </p>
-          {!compact && <p className="text-label text-ink-subtle">oppure</p>}
+          {!compact && <p className="text-label text-ink-subtle">{tr("oppure")}</p>}
           <Button
             size="sm"
             variant="primary"
             onClick={() => inputRef.current?.click()}
           >
-            {buttonLabel}
+            {tr(buttonLabel)}
           </Button>
-          {hint && <p className="text-label text-ink-subtle">{hint}</p>}
+          {hint && <p className="text-label text-ink-subtle">{tr(hint)}</p>}
         </>
       )}
     </div>

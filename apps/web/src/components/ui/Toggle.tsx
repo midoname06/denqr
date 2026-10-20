@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Toggle — switch dei mockup: pill grigia spenta, gialla accesa.
@@ -24,6 +25,7 @@ export function Toggle({
   disabled?: boolean;
   className?: string;
 }) {
+  const tr = useT();
   const id = useId();
   const on = tone === 'yellow' ? 'bg-yellow-500' : 'bg-indigo-500';
 
@@ -33,7 +35,7 @@ export function Toggle({
       role="switch"
       id={id}
       aria-checked={checked}
-      aria-label={label ? undefined : 'Attiva/disattiva'}
+      aria-label={label ? undefined : tr("Attiva/disattiva")}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
@@ -51,19 +53,19 @@ export function Toggle({
     </button>
   );
 
-  if (!label) return <div className={className}>{control}</div>;
+  if (!label) return <div className={className}>{tr(control)}</div>;
 
   return (
     <div className={cn('flex items-center justify-between gap-4', className)}>
       <div>
         <label htmlFor={id} className="text-body font-medium text-ink">
-          {label}
+          {tr(label)}
         </label>
         {description && (
-          <p className="mt-0.5 text-label text-ink-subtle">{description}</p>
+          <p className="mt-0.5 text-label text-ink-subtle">{tr(description)}</p>
         )}
       </div>
-      {control}
+      {tr(control)}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { ArrowRight, Lock } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { ButtonLink } from '@/components/ui/Button';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Perché una funzione è chiusa, e quindi cosa proporre. */
 export type MotivoBlocco = 'registrati' | 'dinamico' | 'piano';
@@ -45,13 +46,14 @@ export function FunzionePremiumDialog({
   funzione: FunzioneBloccata | null;
   onClose: () => void;
 }) {
+  const tr = useT();
   const azione = funzione ? AZIONI[funzione.motivo] : null;
 
   return (
     <Modal
       open={Boolean(funzione)}
       onClose={onClose}
-      title={funzione?.titolo ?? ''}
+      title={tr(funzione?.titolo) ?? ''}
       size="sm"
       footer={
         azione && (
@@ -61,7 +63,7 @@ export function FunzionePremiumDialog({
             size="md"
             iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
           >
-            {azione.etichetta}
+            {tr(azione.etichetta)}
           </ButtonLink>
         )
       }
@@ -71,9 +73,9 @@ export function FunzionePremiumDialog({
           <Lock size={17} aria-hidden />
         </span>
         <div>
-          <p className="text-body leading-relaxed text-ink-muted">{funzione?.testo}</p>
+          <p className="text-body leading-relaxed text-ink-muted">{tr(funzione?.testo)}</p>
           {azione && (
-            <p className="mt-2 text-label text-ink-subtle">{azione.nota}</p>
+            <p className="mt-2 text-label text-ink-subtle">{tr(azione.nota)}</p>
           )}
         </div>
       </div>

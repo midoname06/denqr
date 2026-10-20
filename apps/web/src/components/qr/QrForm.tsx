@@ -17,6 +17,7 @@ import { CARD_TEMPLATES, CardHeader, DEFAULT_CARD_COLOR } from './VCardTemplates
 import type { CardTemplate } from './VCardTemplates';
 import { LogoTessera } from '@/components/site/Logo';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface LinkItem {
   id: string;
@@ -59,6 +60,7 @@ export function QrForm({
   /** Controllo extra inserito come prima cella della griglia (select del tipo). */
   leading?: React.ReactNode;
 }) {
+  const tr = useT();
   const groups = new Map<string, QrFieldSchema[]>();
   for (const field of type.fields) {
     const key = field.group ?? '';
@@ -86,14 +88,14 @@ export function QrForm({
         }
         if (collapsible) {
           return (
-            <FieldGroup key={group} title={group} defaultOpen={group === named[0]}>
+            <FieldGroup key={group} title={tr(group)} defaultOpen={group === named[0]}>
               <FieldRows fields={fields} data={data} onChange={onChange} errors={errors} />
             </FieldGroup>
           );
         }
         return (
           <div key={group}>
-            <p className="mb-3 text-body font-bold text-ink">{group}</p>
+            <p className="mb-3 text-body font-bold text-ink">{tr(group)}</p>
             <FieldRows fields={fields} data={data} onChange={onChange} errors={errors} />
           </div>
         );
@@ -115,9 +117,10 @@ function FieldRows({
   errors?: Record<string, string>;
   leading?: React.ReactNode;
 }) {
+  const tr = useT();
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {leading && <div className="sm:col-span-1">{leading}</div>}
+      {leading && <div className="sm:col-span-1">{tr(leading)}</div>}
       {/* `hidden` non prende una cella: serve solo a portare un valore di
           default nei dati (es. la modalità dei tipi solo dinamici), non ha
           un controllo da mostrare. */}
@@ -151,6 +154,7 @@ export function FieldGroup({
   defaultOpen?: boolean;
   children: React.ReactNode;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="overflow-hidden rounded-input border border-line">
@@ -160,7 +164,7 @@ export function FieldGroup({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-3 bg-canvas/70 px-4 py-3 text-left"
       >
-        <span className="text-body font-semibold text-ink">{title}</span>
+        <span className="text-body font-semibold text-ink">{tr(title)}</span>
         <ChevronDown
           size={16}
           className={cn('text-ink-muted transition-transform', open && 'rotate-180')}
@@ -188,12 +192,13 @@ function QrField({
   allValues?: Record<string, unknown>;
   onChange: (name: string, value: unknown) => void;
 }) {
-    const str = typeof value === 'string' ? value : '';
+  const tr = useT();
+  const str = typeof value === 'string' ? value : '';
   /* Il formato (link, email) si segnala quando si esce dal campo, non a ogni
      tasto: scrivendo "h" non è ancora un errore. Dopo un "Prossimo step"
      fallito l'errore arriva comunque dal builder (`error`). */
   const [toccato, setToccato] = useState(false);
-  const errore = error ?? (toccato ? erroreFormato(field.kind, value) : undefined);
+  const errore = tr(error ?? (toccato ? erroreFormato(field.kind, value) : undefined));
 
   switch (field.kind) {
     case 'card-template': {
@@ -205,7 +210,7 @@ function QrField({
         (typeof allValues?.cardColor === 'string' && allValues.cardColor) || DEFAULT_CARD_COLOR;
       return (
         <div>
-          <p className="mb-2 text-body font-medium text-ink">{field.label}</p>
+          <p className="mb-2 text-body font-medium text-ink">{tr(field.label)}</p>
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
             {CARD_TEMPLATES.map((t) => {
               const attivo = t.id === scelto;
@@ -233,7 +238,7 @@ function QrField({
                     />
                   </div>
                   <span className="block border-t border-line py-1.5 text-label font-semibold text-ink-muted">
-                    {t.label}
+                    {tr(t.label)}
                   </span>
                 </button>
               );
@@ -246,11 +251,11 @@ function QrField({
     case 'color':
       return (
         <div>
-          <p className="mb-2 text-body font-medium text-ink">{field.label}</p>
+          <p className="mb-2 text-body font-medium text-ink">{tr(field.label)}</p>
           <div className="flex items-center gap-2.5">
             <input
               type="color"
-              aria-label={field.label}
+              aria-label={tr(field.label)}
               value={str || DEFAULT_CARD_COLOR}
               onChange={(e) => onChange(field.name, e.target.value)}
               className="size-10 shrink-0 cursor-pointer rounded-input border border-line-strong bg-white p-1"
@@ -267,11 +272,11 @@ function QrField({
     case 'textarea':
       return (
         <Textarea
-          label={field.label}
+          label={tr(field.label)}
           required={field.required}
           error={error}
-          placeholder={field.placeholder}
-          hint={field.hint}
+          placeholder={tr(field.placeholder)}
+          hint={tr(field.hint)}
           maxLength={field.maxLength}
           counter={field.maxLength ? `${str.length}/${field.maxLength}` : undefined}
           value={str}
@@ -314,10 +319,10 @@ function QrField({
       return (
         <Input
           type="datetime-local"
-          label={field.label}
+          label={tr(field.label)}
           required={field.required}
           error={error}
-          hint={field.hint}
+          hint={tr(field.hint)}
           value={isoALocale(str)}
           onChange={(e) => onChange(field.name, localeAIso(e.target.value))}
         />
@@ -326,10 +331,10 @@ function QrField({
     case 'select':
       return (
         <Select
-          label={field.label}
+          label={tr(field.label)}
           required={field.required}
           error={error}
-          hint={field.hint}
+          hint={tr(field.hint)}
           options={field.options ?? []}
           value={str || field.defaultValue || ''}
           onChange={(e) => onChange(field.name, e.target.value)}
@@ -345,7 +350,7 @@ function QrField({
               field.inline ? 'sr-only' : 'mb-2',
             )}
           >
-            {field.label}
+            {tr(field.label)}
           </legend>
           <RadioCards
             name={field.name}
@@ -361,8 +366,8 @@ function QrField({
     case 'toggle':
       return (
         <Toggle
-          label={field.label}
-          description={field.hint}
+          label={tr(field.label)}
+          description={tr(field.hint)}
           checked={Boolean(value)}
           onChange={(v) => onChange(field.name, v)}
         />
@@ -372,16 +377,16 @@ function QrField({
       return (
         <div>
           <p className="mb-1.5 text-body font-medium text-ink">
-            {field.label}
+            {tr(field.label)}
             {field.required && <span className="ml-0.5 text-red-500">*</span>}
           </p>
           <FileDrop
             accept={field.accept}
-            hint={field.hint}
+            hint={tr(field.hint)}
             value={str || null}
             onChange={(name) => onChange(field.name, name ?? '')}
             compact={!field.required}
-            title={field.required ? 'Trascina qui il tuo file' : 'Carica un file'}
+            title={field.required ? tr("Trascina qui il tuo file") : tr("Carica un file")}
           />
         </div>
       );
@@ -394,15 +399,15 @@ function QrField({
               <span className="inline-flex items-center gap-2">
                 <LogoTessera size={28} />
                 <span className="text-[20px] leading-none font-black tracking-[-0.035em] text-green-900">
-                  Den<span className="text-[#2f7a0d]">Qr</span> <span className="text-ink">Form</span>
+                  {tr("Den")}<span className="text-[#2f7a0d]">{tr("Qr")}</span> <span className="text-ink">{tr("Form")}</span>
                 </span>
               </span>
-              <p className="mt-3 text-body-lg font-semibold text-ink">Non hai ancora un modulo? Crealo con DenQr Form.</p>
+              <p className="mt-3 text-body-lg font-semibold text-ink">{tr("Non hai ancora un modulo? Crealo con DenQr Form.")}</p>
               <p className="mt-1.5 text-body text-ink-muted">
-                Campi personalizzabili, quiz con punteggio e le risposte via email. Ogni modulo ha il suo QR Code dinamico.
+                {tr("Campi personalizzabili, quiz con punteggio e le risposte via email. Ogni modulo ha il suo QR Code dinamico.")}
               </p>
               <ButtonLink to="/denqr-form" variant="primary" size="md" className="mt-4" uppercase={false}>
-                Scopri DenQr Form
+                {tr("Scopri DenQr Form")}
               </ButtonLink>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element -- immagine statica del banner */}
@@ -426,7 +431,7 @@ function QrField({
          è lo stesso componente, non una copia per ogni tipo di file. */
       return (
         <FileUploadCard
-          label={field.label}
+          label={tr(field.label)}
           value={str}
           fileName={typeof allValues?.fileName === 'string' ? allValues.fileName : ''}
           fileSize={typeof allValues?.fileSize === 'number' ? allValues.fileSize : null}
@@ -451,12 +456,12 @@ function QrField({
       /* L'occhio per mostrarla lo mette `Input` da solo sui campi password. */
       return (
         <Input
-          label={field.label}
+          label={tr(field.label)}
           required={field.required}
-          hint={field.hint}
+          hint={tr(field.hint)}
           error={error}
           type="password"
-          placeholder={field.placeholder}
+          placeholder={tr(field.placeholder)}
           value={str}
           onChange={(e) => onChange(field.name, e.target.value)}
         />
@@ -474,11 +479,11 @@ function QrField({
       return (
         <div className="space-y-3">
           <Input
-            label={field.label}
+            label={tr(field.label)}
             required={field.required}
             error={error}
-            hint={field.hint}
-            placeholder={field.placeholder}
+            hint={tr(field.hint)}
+            placeholder={tr(field.placeholder)}
             value={str}
             onChange={(e) => onChange(field.name, e.target.value)}
           />
@@ -497,7 +502,7 @@ function QrField({
     case 'linklist':
       return (
         <LinkList
-          label={field.label}
+          label={tr(field.label)}
           items={(value as LinkItem[]) ?? []}
           onChange={(items) => onChange(field.name, items)}
         />
@@ -506,11 +511,11 @@ function QrField({
     case 'tel':
       return (
         <CampoTelefono
-          label={field.label}
+          label={tr(field.label)}
           required={field.required}
           error={errore}
-          hint={field.hint}
-          placeholder={field.placeholder}
+          hint={tr(field.hint)}
+          placeholder={tr(field.placeholder)}
           value={str}
           onChange={(v) => onChange(field.name, v)}
           onBlur={() => setToccato(true)}
@@ -520,12 +525,12 @@ function QrField({
     default:
       return (
         <Input
-          label={field.label}
+          label={tr(field.label)}
           required={field.required}
           error={errore}
-          hint={field.hint}
+          hint={tr(field.hint)}
           type={field.kind === 'url' ? 'url' : field.kind === 'email' ? 'email' : 'text'}
-          placeholder={field.placeholder}
+          placeholder={tr(field.placeholder)}
           maxLength={field.maxLength}
           value={str}
           onChange={(e) => onChange(field.name, e.target.value)}
@@ -545,12 +550,13 @@ function LinkList({
   items: LinkItem[];
   onChange: (items: LinkItem[]) => void;
 }) {
+  const tr = useT();
   const update = (id: string, patch: Partial<LinkItem>) =>
     onChange(items.map((i) => (i.id === id ? { ...i, ...patch } : i)));
 
   return (
     <div>
-      <p className="mb-2 text-body font-medium text-ink">{label}</p>
+      <p className="mb-2 text-body font-medium text-ink">{tr(label)}</p>
 
       <ul className="space-y-2">
         {items.map((item) => (
@@ -561,23 +567,23 @@ function LinkList({
             <GripVertical size={15} className="shrink-0 text-ink-subtle" aria-hidden />
             <div className="grid grid-cols-1 min-w-0 flex-1 gap-1.5 sm:grid-cols-2">
               <input
-                aria-label="Etichetta del link"
+                aria-label={tr("Etichetta del link")}
                 value={item.label}
                 onChange={(e) => update(item.id, { label: e.target.value })}
-                placeholder="Etichetta"
+                placeholder={tr("Etichetta")}
                 className="min-w-0 bg-transparent text-body font-semibold text-ink focus:outline-none"
               />
               <input
-                aria-label="URL del link"
+                aria-label={tr("URL del link")}
                 value={item.url}
                 onChange={(e) => update(item.id, { url: e.target.value })}
-                placeholder="https://esempio.it"
+                placeholder={tr("https://esempio.it")}
                 className="min-w-0 bg-transparent text-label text-ink-muted focus:outline-none"
               />
             </div>
             <button
               type="button"
-              aria-label={`Elimina ${item.label || 'link'}`}
+              aria-label={tr('Elimina {nome}', { nome: item.label || 'link' })}
               onClick={() => onChange(items.filter((i) => i.id !== item.id))}
               className="shrink-0 rounded-input p-1.5 text-ink-subtle transition-colors hover:bg-red-100 hover:text-red-500"
             >
@@ -589,7 +595,7 @@ function LinkList({
 
       {items.length === 0 && (
         <p className="rounded-input border border-dashed border-line-strong px-4 py-5 text-center text-label text-ink-subtle">
-          Nessun link aggiunto. Inizia dal pulsante qui sotto.
+          {tr("Nessun link aggiunto. Inizia dal pulsante qui sotto.")}
         </p>
       )}
 
@@ -606,7 +612,7 @@ function LinkList({
           ])
         }
       >
-        Aggiungi un altro link
+        {tr("Aggiungi un altro link")}
       </Button>
     </div>
   );

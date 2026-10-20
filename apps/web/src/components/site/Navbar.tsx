@@ -14,6 +14,7 @@ import { InstallaApp } from '@/components/pwa/InstallaApp';
 import { useSession } from '@/hooks/useSession';
 import { logout } from '@/services/authService';
 import { cn } from '@/utils/cn';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 // Niente più pagina "Servizi": ogni tipo di QR si crea dalla home
 // (riga di icone + builder), che resta l'unico punto d'ingresso.
@@ -65,6 +66,10 @@ const classeVoce = (aperta = false) =>
  * bordo. Sotto `lg` diventa un drawer.
  */
 export function Navbar() {
+  const tr = useT();
+  const lingua = useLingua();
+  /* Le voci tradotte sono più lunghe dell'italiano: il menu desktop parte da xl. */
+  const it = lingua === 'it';
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePercorso();
 
@@ -102,13 +107,13 @@ export function Navbar() {
         <Logo tone="light" />
 
         {/* Navigazione desktop */}
-        <nav aria-label="Principale" className="hidden items-center gap-0 lg:flex xl:ml-6 xl:gap-1">
-          <NavLink to="/" end className={() => classeVoce()}>Home</NavLink>
-          <NavLink to="/genera" className={() => classeVoce()}>Genera QR Code</NavLink>
-          <Sottomenu etichetta="Soluzioni" voci={SOLUZIONI} pathname={pathname} />
-          <NavLink to="/prezzi" className={() => classeVoce()}>Prezzi</NavLink>
-          <Sottomenu etichetta="Guide e Risorse" voci={GUIDE_RISORSE} pathname={pathname} />
-          <NavLink to="/contatti" className={() => classeVoce()}>Contatti</NavLink>
+        <nav aria-label={tr("Principale")} className={cn("hidden items-center gap-0 xl:ml-6 xl:gap-1", it ? "lg:flex" : "xl:flex")}>
+          <NavLink to="/" end className={() => classeVoce()}>{tr("Home")}</NavLink>
+          <NavLink to="/genera" className={() => classeVoce()}>{tr("Genera QR Code")}</NavLink>
+          <Sottomenu etichetta={tr("Soluzioni")} voci={SOLUZIONI} pathname={pathname} />
+          <NavLink to="/prezzi" className={() => classeVoce()}>{tr("Prezzi")}</NavLink>
+          <Sottomenu etichetta={tr("Guide e Risorse")} voci={GUIDE_RISORSE} pathname={pathname} />
+          <NavLink to="/contatti" className={() => classeVoce()}>{tr("Contatti")}</NavLink>
         </nav>
 
 
@@ -121,22 +126,23 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className={cn("hidden rounded-pill px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-yellow-100 hover:text-ink-deep sm:block", DISSOLVENZA)}
+                className={cn("hidden whitespace-nowrap rounded-pill px-3 py-2.5 text-[15px] font-semibold text-ink hover:bg-yellow-100 hover:text-ink-deep sm:block", DISSOLVENZA)}
               >
-                Accedi
+                {tr("Accedi")}
               </Link>
             </>
           )}
           {/* Sempre visibile, anche con l'account: crea un QR è l'azione principale. */}
           <ButtonLink to="/genera" size="md" variant="primary" iconLeft={<Plus size={16} strokeWidth={2.6} aria-hidden />} className="hidden whitespace-nowrap sm:inline-flex">
-            <span className="xl:hidden">Crea QR</span>
-            <span className="hidden xl:inline">Crea un QR Code</span>
+            {/* Le voci tradotte sono più lunghe: l'etichetta intera solo da 2xl. */}
+            <span className={it ? 'xl:hidden' : '2xl:hidden'}>{tr("Crea QR")}</span>
+            <span className={it ? 'hidden xl:inline' : 'hidden 2xl:inline'}>{tr("Crea un QR Code")}</span>
           </ButtonLink>
 
           <button
             type="button"
-            className="-mr-2 flex size-11 items-center justify-center text-ink lg:hidden"
-            aria-label={mobileOpen ? 'Chiudi menu' : 'Apri menu'}
+            className={cn("-mr-2 flex size-11 items-center justify-center text-ink", it ? "lg:hidden" : "xl:hidden")}
+            aria-label={mobileOpen ? tr("Chiudi menu") : tr("Apri menu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
           >
@@ -147,8 +153,8 @@ export function Navbar() {
 
       {/* Drawer mobile */}
       {mobileOpen && (
-        <div className="animate-fade-up overflow-y-auto overscroll-contain border-t border-line bg-surface max-h-[calc(100dvh-var(--spacing-nav))] lg:hidden">
-          <nav aria-label="Mobile" className="container-site spazio-barra-app flex flex-col pt-4">
+        <div className={cn("animate-fade-up overflow-y-auto overscroll-contain border-t border-line bg-surface max-h-[calc(100dvh-var(--spacing-nav))]", it ? "lg:hidden" : "xl:hidden")}>
+          <nav aria-label={tr("Mobile")} className="container-site spazio-barra-app flex flex-col pt-4">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
@@ -160,7 +166,7 @@ export function Navbar() {
                   )
                 }
               >
-                {link.label}
+                {tr(link.label)}
               </NavLink>
             ))}
             {loggato && me ? (
@@ -170,10 +176,10 @@ export function Navbar() {
             ) : (
               <div className="mt-5 flex gap-3">
                 <ButtonLink to="/login" variant="outline" size="md" fullWidth>
-                  Accedi
+                  {tr("Accedi")}
                 </ButtonLink>
                 <ButtonLink to="/registrati" variant="primary" size="md" fullWidth>
-                  Registrati
+                  {tr("Registrati")}
                 </ButtonLink>
               </div>
             )}
@@ -207,6 +213,7 @@ export function Navbar() {
  * se si è su una delle tre pagine.
  */
 function Sottomenu({ etichetta, voci, pathname }: { etichetta: string; voci: { label: string; to: string; descrizione: string; icona: typeof BookOpen }[]; pathname: string }) {
+  const tr = useT();
   const [aperto, setAperto] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -251,7 +258,7 @@ function Sottomenu({ etichetta, voci, pathname }: { etichetta: string; voci: { l
         onClick={() => setAperto((a) => (a && Date.now() - apertoAlle.current > 400 ? false : true))}
         className={cn(classeVoce(aperto), 'inline-flex items-center gap-1')}
       >
-        {etichetta}
+        {tr(etichetta)}
         <ChevronDown size={16} strokeWidth={2.4} aria-hidden className={cn('transition-transform duration-300', aperto && 'rotate-180')} />
       </button>
 
@@ -277,8 +284,8 @@ function Sottomenu({ etichetta, voci, pathname }: { etichetta: string; voci: { l
                       <Icona size={20} strokeWidth={2.2} aria-hidden />
                     </span>
                     <span className="min-w-0 pt-0.5">
-                      <span className="block text-body-lg font-semibold text-ink">{label}</span>
-                      <span className="mt-0.5 block text-label text-ink-muted">{descrizione}</span>
+                      <span className="block text-body-lg font-semibold text-ink">{tr(label)}</span>
+                      <span className="mt-0.5 block text-label text-ink-muted">{tr(descrizione)}</span>
                     </span>
                   </Link>
                 </li>

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Modal — card bianca del DS su overlay navy trasparente.
@@ -35,6 +36,7 @@ export function Modal({
   bare?: boolean;
   children: ReactNode;
 }) {
+  const tr = useT();
   const panelRef = useRef<HTMLDivElement>(null);
 
   /* `onClose` è quasi sempre una arrow inline, quindi cambia a ogni render
@@ -98,7 +100,7 @@ export function Modal({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === 'string' ? title : undefined}
+        aria-label={typeof title === 'string' ? tr(title) : undefined}
         className={cn(
           // `overflow-y-auto` ritaglia anche in orizzontale (con un asse
           // diverso da `visible` l'altro diventa `auto`): gli angoli tondi
@@ -119,7 +121,7 @@ export function Modal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Chiudi"
+              aria-label={tr("Chiudi")}
               className="absolute top-3 right-3 z-10 rounded-full bg-white/85 p-1.5 text-ink-muted shadow-card backdrop-blur-sm transition-colors hover:bg-white hover:text-ink"
             >
               <X size={18} />
@@ -130,15 +132,15 @@ export function Modal({
           <>
             <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
               <div>
-                <h2 className="text-[17px] font-bold text-ink">{title}</h2>
+                <h2 className="text-[17px] font-bold text-ink">{tr(title)}</h2>
                 {description && (
-                  <p className="mt-1 text-body text-ink-muted">{description}</p>
+                  <p className="mt-1 text-body text-ink-muted">{tr(description)}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Chiudi"
+                aria-label={tr("Chiudi")}
                 className="rounded-input p-1.5 text-ink-muted transition-colors hover:bg-canvas hover:text-ink"
               >
                 <X size={18} />
@@ -149,7 +151,7 @@ export function Modal({
 
             {footer && (
               <div className="flex flex-wrap justify-end gap-3 border-t border-line px-6 py-4">
-                {footer}
+                {tr(footer)}
               </div>
             )}
           </>

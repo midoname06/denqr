@@ -24,6 +24,7 @@ import { cn } from '@/utils/cn';
 import { frameBox, renderEyeSvg } from '@qrv/core';
 import { TabsPersonalizza } from './TabsPersonalizza';
 import { buildMatrix } from '@/services/qrService';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Payload fisso per le anteprime delle opzioni: conta solo la forma, non il contenuto. */
 const SAMPLE_PAYLOAD = 'denqr';
@@ -555,6 +556,7 @@ export function QrCustomizer({
   layout?: 'list' | 'grid' | 'tabs';
   className?: string;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState<PanelId | null>(null);
   const [active, setActive] = useState<PanelId>('pattern');
   if (layout === 'tabs') {
@@ -578,10 +580,10 @@ export function QrCustomizer({
           <div className="min-w-0">
             {title !== null && (
               <h3 className="text-[24px] leading-tight font-extrabold tracking-[-0.01em] text-ink md:text-[26px]">
-                {title ?? 'Personalizza il tuo QR Code'}
+                {tr(title) ?? tr("Personalizza il tuo QR Code")}
               </h3>
             )}
-            <p className="mt-1 max-w-[70ch] text-body leading-snug text-ink-muted">{rigaAttiva?.hint}</p>
+            <p className="mt-1 max-w-[70ch] text-body leading-snug text-ink-muted">{tr(rigaAttiva?.hint)}</p>
           </div>
         </header>
 
@@ -605,7 +607,7 @@ export function QrCustomizer({
             !title && 'uppercase',
           )}
         >
-          {title ?? 'Personalizza il tuo QR Code'}
+          {tr(title) ?? tr("Personalizza il tuo QR Code")}
         </h3>
       )}
 
@@ -628,7 +630,7 @@ export function QrCustomizer({
               >
                 <row.icon size={18} color={row.color} strokeWidth={1.9} aria-hidden />
                 <span className="flex-1 text-body font-medium text-ink">
-                  {row.label}
+                  {tr(row.label)}
                 </span>
                 <ChevronRight
                   size={16}
@@ -662,6 +664,7 @@ function Panel({
   design: QrDesign;
   onChange: (patch: Partial<QrDesign>) => void;
 }) {
+  const tr = useT();
   switch (id) {
     case 'colors': {
       const transparente = design.background === 'transparent';
@@ -670,24 +673,24 @@ function Panel({
           {/* Tinta unita o gradiente, come scelta esclusiva. */}
           <div className="flex flex-wrap items-center gap-5">
             <RadioLine
-              label="Colore pieno"
+              label={tr("Colore pieno")}
               checked={!design.gradient}
               onSelect={() => onChange({ gradient: null })}
             />
             <RadioLine
-              label="Gradiente"
+              label={tr("Gradiente")}
               checked={Boolean(design.gradient)}
               onSelect={() => onChange({ gradient: design.gradient ?? '#3D5DF9' })}
             />
             <Checkbox
               checked={design.eyeColor !== null}
               onChange={(on) => onChange({ eyeColor: on ? design.foreground : null })}
-              label="Colore occhi personalizzato"
+              label={tr("Colore occhi personalizzato")}
             />
           </div>
 
           <SwatchRow
-            label={design.gradient ? 'Primo colore' : 'Colore principale'}
+            label={design.gradient ? tr("Primo colore") : tr("Colore principale")}
             value={design.foreground}
             onChange={(foreground) => onChange({ foreground })}
           />
@@ -695,12 +698,12 @@ function Panel({
           {design.gradient && (
             <>
               <SwatchRow
-                label="Secondo colore"
+                label={tr("Secondo colore")}
                 value={design.gradient}
                 onChange={(gradient) => onChange({ gradient })}
               />
               <OptionRow
-                label="Tipo di sfumatura"
+                label={tr("Tipo di sfumatura")}
                 options={[
                   { id: 'linear' as const, label: 'Lineare' },
                   { id: 'radial' as const, label: 'Radiale' },
@@ -713,7 +716,7 @@ function Panel({
 
           {design.eyeColor !== null && (
             <SwatchRow
-              label="Colore degli occhi"
+              label={tr("Colore degli occhi")}
               value={design.eyeColor}
               onChange={(eyeColor) => onChange({ eyeColor })}
             />
@@ -721,7 +724,7 @@ function Panel({
 
           <div className="rounded-input border border-line p-4">
             <SwatchRow
-              label="Sfondo"
+              label={tr("Sfondo")}
               value={transparente ? '#FFFFFF' : design.background}
               swatches={['#FFFFFF', '#FBFBFB', '#0C1B29', '#FFF6E0', '#EAEEFF']}
               onChange={(background) => onChange({ background })}
@@ -730,7 +733,7 @@ function Panel({
               className="mt-3"
               checked={transparente}
               onChange={(on) => onChange({ background: on ? 'transparent' : '#FFFFFF' })}
-              label="Sfondo trasparente"
+              label={tr("Sfondo trasparente")}
             />
           </div>
         </div>
@@ -746,8 +749,8 @@ function Panel({
               compact
               className="flex-1"
               accept="image/png,image/jpeg"
-              title="Carica il tuo logo"
-              hint="PNG o JPG, consigliati 300×300 px"
+              title={tr("Carica il tuo logo")}
+              hint={tr("PNG o JPG, consigliati 300×300 px")}
               // Il logo viene letto e ridotto nel browser e finisce nel design
               // come data-URI: così compare nel codice, nei download e nel
               // QR salvato. Prima qui finiva solo il nome del file, e al
@@ -767,14 +770,14 @@ function Panel({
                 onClick={() => onChange({ logo: null })}
                 className="rounded-input border border-line-strong px-3 py-2 text-label font-semibold text-ink-muted hover:border-ink-subtle"
               >
-                Rimuovi logo
+                {tr("Rimuovi logo")}
               </button>
             )}
           </div>
 
           <div>
             <p className="mb-3 text-label font-medium text-ink">
-              Oppure usa uno dei loghi disponibili
+              {tr("Oppure usa uno dei loghi disponibili")}
             </p>
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(60px,1fr))] gap-2.5">
               {BRAND_LOGOS.map((b) => {
@@ -783,8 +786,8 @@ function Panel({
                   <li key={b.id}>
                     <button
                       type="button"
-                      title={b.label}
-                      aria-label={b.label}
+                      title={tr(b.label)}
+                      aria-label={tr(b.label)}
                       aria-pressed={attivo}
                       onClick={() => onChange({ logo: attivo ? null : b.src })}
                       className={cn(
@@ -802,9 +805,7 @@ function Panel({
               })}
             </ul>
             <p className="mt-3 text-label leading-snug text-ink-subtle">
-              I marchi appartengono ai rispettivi proprietari: usali solo per i
-              tuoi profili. LinkedIn e Amazon non sono in elenco perché non
-              rilasciano un’icona utilizzabile — per quelli carica il file.
+              {tr("I marchi appartengono ai rispettivi proprietari: usali solo per i tuoi profili. LinkedIn e Amazon non sono in elenco perché non rilasciano un’icona utilizzabile — per quelli carica il file.")}
             </p>
           </div>
         </div>
@@ -814,7 +815,7 @@ function Panel({
     case 'pattern':
       return (
         <VisualOptionRow
-          label="Forma dei moduli"
+          label={tr("Forma dei moduli")}
           options={PATTERNS}
           value={design.pattern}
           onChange={(pattern) => onChange({ pattern })}
@@ -825,7 +826,7 @@ function Panel({
     case 'eyes':
       return (
         <IconOptionRow
-          label="Stile degli occhi"
+          label={tr("Stile degli occhi")}
           options={EYES}
           value={design.eyeStyle}
           onChange={(eyeStyle) => onChange({ eyeStyle })}
@@ -837,7 +838,7 @@ function Panel({
       return (
         <div className="space-y-5">
           <IconOptionRow
-            label="Tipo di cornice"
+            label={tr("Tipo di cornice")}
             options={FRAMES}
             value={design.frame}
             onChange={(frame) => onChange({ frame })}
@@ -865,12 +866,12 @@ function Panel({
           <div className="space-y-3 rounded-input border border-line p-4">
             <div className="flex flex-wrap items-center gap-5">
               <RadioLine
-                label="Colore pieno"
+                label={tr("Colore pieno")}
                 checked={!design.frameGradient}
                 onSelect={() => onChange({ frameGradient: null })}
               />
               <RadioLine
-                label="Gradiente"
+                label={tr("Gradiente")}
                 checked={Boolean(design.frameGradient)}
                 onSelect={() => onChange({ frameGradient: design.frameGradient ?? '#3D5DF9' })}
               />
@@ -897,14 +898,14 @@ function Panel({
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Input
-                label="Testo cornice (limitato a 15 caratteri)"
+                label={tr("Testo cornice (limitato a 15 caratteri)")}
                 value={design.frameText}
                 maxLength={15}
                 counter={`${design.frameText.length}/15`}
                 onChange={(e) => onChange({ frameText: e.target.value })}
               />
               <Select
-                label="Carattere del testo del frame"
+                label={tr("Carattere del testo del frame")}
                 value={design.frameFont}
                 onChange={(e) => onChange({ frameFont: e.target.value as QrDesign['frameFont'] })}
                 options={FRAME_FONTS.map((f) => ({ value: f, label: f }))}
@@ -943,8 +944,8 @@ function Panel({
               (testo della cornice, correzione d'errore, sfondo). */}
           <button
             type="button"
-            aria-label="Nessun modello"
-            title="Nessun modello"
+            aria-label={tr("Nessun modello")}
+            title={tr("Nessun modello")}
             onClick={() => onChange(NESSUN_MODELLO)}
             className="flex aspect-square items-center justify-center rounded-card border border-line bg-white text-ink-subtle transition-all hover:border-ink-subtle hover:text-ink"
           >
@@ -962,9 +963,9 @@ function Panel({
               <button
                 key={t.id}
                 type="button"
-                aria-label={t.label}
+                aria-label={tr(t.label)}
                 aria-pressed={scelto}
-                title={t.label}
+                title={tr(t.label)}
                 onClick={() => onChange(t.design)}
                 className={cn(
                   'relative flex aspect-square items-center justify-center overflow-hidden rounded-card border-2 bg-white p-1.5 transition-all hover:shadow-card',
@@ -1002,15 +1003,16 @@ function SwatchRow({
   swatches?: string[];
   onChange: (color: string) => void;
 }) {
+  const tr = useT();
   return (
     <div>
-      <p className="mb-2 text-label font-medium text-ink">{label}</p>
+      <p className="mb-2 text-label font-medium text-ink">{tr(label)}</p>
       <div className="flex flex-wrap items-center gap-2">
         {swatches.map((c) => (
           <button
             key={c}
             type="button"
-            aria-label={`Colore ${c}`}
+            aria-label={tr('Colore {c}', { c })}
             aria-pressed={value.toLowerCase() === c.toLowerCase()}
             onClick={() => onChange(c)}
             className={cn(
@@ -1031,7 +1033,7 @@ function SwatchRow({
             }}
             aria-hidden
           />
-          Personalizza
+          {tr("Personalizza")}
           <input
             type="color"
             value={value}
@@ -1055,9 +1057,10 @@ function OptionRow<T extends string>({
   value: T;
   onChange: (value: T) => void;
 }) {
+  const tr = useT();
   return (
     <div>
-      <p className="mb-2 text-label font-medium text-ink">{label}</p>
+      <p className="mb-2 text-label font-medium text-ink">{tr(label)}</p>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <button
@@ -1072,7 +1075,7 @@ function OptionRow<T extends string>({
                 : 'border-line-strong text-ink-muted hover:border-ink-subtle',
             )}
           >
-            {o.label}
+            {tr(o.label)}
           </button>
         ))}
       </div>
@@ -1103,9 +1106,10 @@ function IconOptionRow<T extends string>({
   /** Cosa disegnare dentro al riquadro: un glifo o un mini-QR, dipende dal tab. */
   renderIcon: (id: T) => ReactNode;
 }) {
+  const tr = useT();
   return (
     <div>
-      <p className="mb-3 text-label font-medium text-ink">{label}</p>
+      <p className="mb-3 text-label font-medium text-ink">{tr(label)}</p>
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-5 lg:grid-cols-6">
         {options.map((o) => {
           const active = o.id === value;
@@ -1114,8 +1118,8 @@ function IconOptionRow<T extends string>({
               key={o.id}
               type="button"
               aria-pressed={active}
-              aria-label={o.label}
-              title={o.label}
+              aria-label={tr(o.label)}
+              title={tr(o.label)}
               onClick={() => onChange(o.id)}
               className={cn(
                 'relative flex aspect-square items-center justify-center rounded-card border-2 bg-white p-3 transition-colors',
@@ -1163,6 +1167,7 @@ function HexColorField({
   onChange: (hex: string) => void;
   className?: string;
 }) {
+  const tr = useT();
   return (
     <div
       className={cn(
@@ -1186,7 +1191,7 @@ function HexColorField({
         value={value}
         spellCheck={false}
         onChange={(e) => onChange(e.target.value)}
-        aria-label="Colore in esadecimale"
+        aria-label={tr("Colore in esadecimale")}
         className="w-full min-w-0 border-0 bg-transparent text-body font-medium text-ink outline-none"
       />
     </div>
@@ -1212,9 +1217,10 @@ function VisualOptionRow<T extends string>({
   /** Costruisce il design della singola miniatura a partire dall'id opzione. */
   previewDesign: (id: T) => QrDesign;
 }) {
+  const tr = useT();
   return (
     <div>
-      <p className="mb-3 text-label font-medium text-ink">{label}</p>
+      <p className="mb-3 text-label font-medium text-ink">{tr(label)}</p>
       {/* auto-fill invece di un numero fisso di colonne: la stessa griglia
           si adatta sia alla colonna stretta dell'accordion (3 per riga)
           sia al pannello largo sotto il builder (fino a 6 per riga) */}
@@ -1252,7 +1258,7 @@ function VisualOptionRow<T extends string>({
                   active ? 'text-ink' : 'text-ink-muted',
                 )}
               >
-                {o.label}
+                {tr(o.label)}
               </span>
             </button>
           );
@@ -1284,6 +1290,7 @@ function RadioLine({
   checked: boolean;
   onSelect: () => void;
 }) {
+  const tr = useT();
   return (
     <label className="flex cursor-pointer items-center gap-2">
       <input
@@ -1292,7 +1299,7 @@ function RadioLine({
         onChange={onSelect}
         className="size-4 accent-yellow-500"
       />
-      <span className="text-body text-ink">{label}</span>
+      <span className="text-body text-ink">{tr(label)}</span>
     </label>
   );
 }

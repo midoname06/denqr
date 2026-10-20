@@ -11,6 +11,7 @@ import { friendlyError } from '@/lib/api';
 import { formatBytes } from '@/utils/format';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Formati accettati di default (tipo "File"): documenti e immagini. */
 export const ACCEPT_DOCUMENTI = [
@@ -113,6 +114,7 @@ export function FileUploadCard({
   onUploaded: (fileId: string, meta: { fileName: string; kind: string; size: number }) => void;
   onRemove: () => void;
 }) {
+  const tr = useT();
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -147,7 +149,7 @@ export function FileUploadCard({
     if (limiteUpload <= 0) {
       return {
         titolo: 'Il caricamento file parte dal piano Starter',
-        testo: `Il piano gratuito non include spazio di archiviazione. Dallo Starter puoi caricare ${formatiSupportati.join(', ') || 'file'}.`,
+        testo: tr('Il piano gratuito non include spazio di archiviazione. Dallo Starter puoi caricare {formati}.', { formati: formatiSupportati.join(', ') || 'file' }),
         motivo: 'piano',
       };
     }
@@ -182,8 +184,8 @@ export function FileUploadCard({
        ma dopo aver aspettato l'invio di tutto il file. */
     if (limiteUpload > 0 && file.size > limiteUpload) {
       setBloccata({
-        titolo: `Il file supera i ${formatBytes(limiteUpload)} del tuo piano`,
-        testo: `Questo file pesa ${formatBytes(file.size)}. Con Starter puoi caricare file fino a 15 MB, con Pro fino a 60 MB.`,
+        titolo: tr('Il file supera i {limite} del tuo piano', { limite: formatBytes(limiteUpload) }),
+        testo: tr('Questo file pesa {peso}. Con Starter puoi caricare file fino a 15 MB, con Pro fino a 60 MB.', { peso: formatBytes(file.size) }),
         motivo: 'piano',
       });
       return;
@@ -199,7 +201,7 @@ export function FileUploadCard({
   return (
     <div>
       <p className="mb-1.5 text-body font-medium text-ink">
-        {label}
+        {tr(label)}
         <span className="ml-0.5 text-red-500">*</span>
       </p>
 
@@ -240,7 +242,7 @@ export function FileUploadCard({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-label font-semibold text-ink">
-                  {fileName || 'File caricato'}
+                  {tr(fileName) || tr("File caricato")}
                 </p>
                 {fileSize != null && (
                   <p className="text-label text-ink-subtle">{formatBytes(fileSize)}</p>
@@ -248,7 +250,7 @@ export function FileUploadCard({
               </div>
               <button
                 type="button"
-                aria-label="Rimuovi file"
+                aria-label={tr("Rimuovi file")}
                 onClick={onRemove}
                 className="shrink-0 rounded-pill p-1.5 text-ink-subtle transition-colors hover:bg-red-100 hover:text-red-500"
               >
@@ -271,14 +273,14 @@ export function FileUploadCard({
                   inputRef.current?.click();
                 }}
               >
-                Carica File
+                {tr("Carica File")}
               </Button>
               <p className="text-label text-ink-subtle">
                 {caricando
-                  ? 'Caricamento…'
+                  ? tr("Caricamento…")
                   : puoCaricare
-                    ? 'oppure trascina qui il file'
-                    : 'Incluso dal piano Starter'}
+                    ? tr("oppure trascina qui il file")
+                    : tr("Incluso dal piano Starter")}
               </p>
             </>
           )}
@@ -288,11 +290,11 @@ export function FileUploadCard({
         <div className="flex flex-col gap-4">
           {formatiSupportati.length > 0 && (
             <div>
-              <p className="mb-2 text-label font-semibold text-ink">Formati supportati:</p>
+              <p className="mb-2 text-label font-semibold text-ink">{tr("Formati supportati:")}</p>
               <div className="flex flex-wrap gap-1.5">
                 {formatiSupportati.map((f) => (
                   <Badge key={f} tone="neutral">
-                    {f}
+                    {tr(f)}
                   </Badge>
                 ))}
               </div>
@@ -301,7 +303,7 @@ export function FileUploadCard({
 
           {pianiConSpazio.length > 0 && (
             <div>
-              <p className="mb-2 text-label font-semibold text-ink">Limite per piano:</p>
+              <p className="mb-2 text-label font-semibold text-ink">{tr("Limite per piano:")}</p>
               {/* Una taglia per piano, come nel riferimento: numero grande in
                   cima, pillola col segno di spunta sotto. Divisori verticali
                   invece di riquadri separati — è una scala unica, non quattro
@@ -332,10 +334,10 @@ export function FileUploadCard({
                         )}
                       >
                         <CheckCircle2 size={11} className="shrink-0" aria-hidden />
-                        <span className="truncate">{p.name}</span>
+                        <span className="truncate">{tr(p.name)}</span>
                       </span>
                       <span className={cn('text-caption font-semibold', attivo ? 'text-ink' : 'text-ink-muted')}>
-                        {typeof p.features.file_retention_days === 'number' ? `Online ${p.features.file_retention_days} giorni` : 'Per sempre'}
+                        {typeof p.features.file_retention_days === 'number' ? tr('Online {n} giorni', { n: p.features.file_retention_days }) : tr("Per sempre")}
                       </span>
                     </div>
                   );
@@ -346,19 +348,18 @@ export function FileUploadCard({
         </div>
       </div>
 
-      {errore && <p className="mt-2 text-label text-red-500">{errore}</p>}
+      {errore && <p className="mt-2 text-label text-red-500">{tr(errore)}</p>}
 
       {typeof giorniConservazione === 'number' && (
         <p className="mt-3 rounded-[14px] border border-yellow-500/50 bg-yellow-100/50 px-3.5 py-2.5 text-label leading-snug text-ink">
-          <b>Piano {me?.entitlements.planName}:</b> il file resta online {giorniConservazione} giorni, poi viene eliminato e il QR mostra
-          “file non più disponibile”. Ti avvisiamo via email una settimana prima.{' '}
-          <a href="/prezzi" className="font-semibold underline underline-offset-2">Passa a Starter o Pro</a> per tenerlo per sempre.
+          <b>{tr("Piano")}{' '}{tr(me?.entitlements.planName)}:</b>{' '}{tr("il file resta online")}{' '}{tr(giorniConservazione)}{' '}{tr("giorni, poi viene eliminato e il QR mostra “file non più disponibile”. Ti avvisiamo via email una settimana prima.")}{' '}
+          <a href="/prezzi" className="font-semibold underline underline-offset-2">{tr("Passa a Starter o Pro")}</a>{' '}{tr("per tenerlo per sempre.")}
         </p>
       )}
 
       <p className="mt-3 flex items-start gap-1.5 text-label leading-snug text-ink-subtle">
         <Info size={13} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden />
-        {noteDinamico}
+        {tr(noteDinamico)}
       </p>
 
       <FunzionePremiumDialog funzione={bloccata} onClose={() => setBloccata(null)} />

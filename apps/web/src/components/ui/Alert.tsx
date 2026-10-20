@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Info, ShieldCheck } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Alert — riquadro informativo dei mockup:
@@ -46,6 +47,7 @@ export function Alert({
   children?: ReactNode;
   className?: string;
 }) {
+  const tr = useT();
   const { box, icon, Glyph } = TONES[tone];
   return (
     <div
@@ -54,7 +56,7 @@ export function Alert({
     >
       <Glyph size={17} className={cn('mt-px shrink-0', icon)} aria-hidden />
       <div className="min-w-0 text-label leading-relaxed">
-        {title && <p className="font-semibold text-ink">{title}</p>}
+        {title && <p className="font-semibold text-ink">{tr(title)}</p>}
         {children && <p className="text-ink-muted">{children}</p>}
       </div>
     </div>

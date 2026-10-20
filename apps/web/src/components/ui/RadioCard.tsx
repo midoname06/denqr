@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Check, Info, Lock } from 'lucide-react';
 import { Tooltip } from './Tooltip';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface RadioCardOption {
   value: string;
@@ -34,6 +35,7 @@ export function RadioCards({
   variant?: 'card' | 'inline';
   className?: string;
 }) {
+  const tr = useT();
   if (variant === 'inline') {
     return (
       <div role="radiogroup" className={cn('flex flex-wrap items-center gap-5', className)}>
@@ -58,7 +60,7 @@ export function RadioCards({
               >
                 {checked && <span className="size-1.5 rounded-pill bg-indigo-500" />}
               </span>
-              <span className="text-body text-ink">{o.label}</span>
+              <span className="text-body text-ink">{tr(o.label)}</span>
               {o.description && (
                 <Tooltip content={o.description}>
                   <Info size={13} className="text-ink-subtle" aria-hidden />
@@ -109,14 +111,14 @@ export function RadioCards({
                   <Check size={14} strokeWidth={3} />
                 </span>
               )}
-              {o.label}
+              {tr(o.label)}
               {o.locked && <Lock size={13} className="text-ink-subtle" aria-hidden />}
             </label>
           );
         })}
       </div>
       {scelta?.description && (
-        <p className="mt-2.5 text-body leading-snug text-ink-muted">{scelta.description}</p>
+        <p className="mt-2.5 text-body leading-snug text-ink-muted">{tr(scelta.description)}</p>
       )}
     </div>
   );
@@ -137,6 +139,7 @@ export function Checkbox({
   /** Colore della spunta: `yellow` per i form di accesso, come nel mockup. */
   tone?: 'indigo' | 'yellow';
 }) {
+  const tr = useT();
   return (
     <label className={cn('flex cursor-pointer items-start gap-2.5', className)}>
       <input
@@ -148,7 +151,7 @@ export function Checkbox({
           tone === 'yellow' ? 'accent-yellow-500' : 'accent-indigo-500',
         )}
       />
-      <span className="text-body leading-snug text-ink">{label}</span>
+      <span className="text-body leading-snug text-ink">{tr(label)}</span>
     </label>
   );
 }

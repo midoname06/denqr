@@ -6,6 +6,7 @@ import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, type C
 import { Field } from '@/components/ui/Field';
 import { REDIRECT_URL } from '@/lib/api';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Numero di telefono con bandiera e prefisso. Il valore resta una sola
@@ -117,6 +118,7 @@ export interface CampoTelefonoProps {
 }
 
 export function CampoTelefono({ label, value, onChange, placeholder, required, error, hint, onBlur }: CampoTelefonoProps) {
+  const tr = useT();
   const id = useId();
   const contenitore = useRef<HTMLDivElement>(null);
   const [aperto, setAperto] = useState(false);
@@ -187,7 +189,7 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
   }, [cerca, rilevato]);
 
   return (
-    <Field label={label} required={required} hint={hint} error={error} htmlFor={id}>
+    <Field label={tr(label)} required={required} hint={tr(hint)} error={error} htmlFor={id}>
       <div ref={contenitore} className="relative">
         <div
           className={cn(
@@ -201,11 +203,11 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
             onClick={() => setAperto((v) => !v)}
             aria-haspopup="listbox"
             aria-expanded={aperto}
-            aria-label={`Paese del numero: ${nomePaese(cc)}, prefisso +${prefisso}`}
+            aria-label={tr('Paese del numero: {paese}, prefisso +{prefisso}', { paese: nomePaese(cc), prefisso })}
             className="flex shrink-0 items-center gap-2 rounded-l-[9px] border-r border-line px-3 text-body-lg text-ink transition-colors hover:bg-canvas"
           >
             <Bandiera cc={cc} />
-            <span className="tabular-nums">+{prefisso}</span>
+            <span className="tabular-nums">+{tr(prefisso)}</span>
             <ChevronDown size={16} className={cn('text-ink-subtle transition-transform', aperto && 'rotate-180')} aria-hidden />
           </button>
           <input
@@ -231,12 +233,12 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
                 autoFocus
                 value={cerca}
                 onChange={(e) => setCerca(e.target.value)}
-                placeholder="Cerca paese o prefisso"
-                aria-label="Cerca paese o prefisso"
+                placeholder={tr("Cerca paese o prefisso")}
+                aria-label={tr("Cerca paese o prefisso")}
                 className="h-10 w-full bg-transparent text-body text-ink outline-none placeholder:text-ink-subtle"
               />
             </div>
-            <ul role="listbox" aria-label="Paesi" className="max-h-64 overflow-y-auto py-1">
+            <ul role="listbox" aria-label={tr("Paesi")} className="max-h-64 overflow-y-auto py-1">
               {elenco.map((p) => (
                 <li key={p.cc} role="option" aria-selected={p.cc === cc}>
                   <button
@@ -248,12 +250,12 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
                     )}
                   >
                     <Bandiera cc={p.cc} />
-                    <span className="min-w-0 flex-1 truncate">{p.nome}</span>
+                    <span className="min-w-0 flex-1 truncate">{tr(p.nome)}</span>
                     <span className="text-ink-muted tabular-nums">+{p.prefisso}</span>
                   </button>
                 </li>
               ))}
-              {elenco.length === 0 && <li className="px-3 py-3 text-body text-ink-muted">Nessun paese trovato.</li>}
+              {elenco.length === 0 && <li className="px-3 py-3 text-body text-ink-muted">{tr("Nessun paese trovato.")}</li>}
             </ul>
           </div>
         )}

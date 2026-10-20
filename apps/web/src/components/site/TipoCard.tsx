@@ -2,6 +2,7 @@
 
 import Link from '@/components/i18n/Link';
 import { ChevronRight } from 'lucide-react';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Card di un tipo di QR (griglia della home e pagina /genera): icona 3D (generata con
@@ -23,6 +24,7 @@ export function TipoCard({
   /** Categoria o tag (es. "Networking"), sotto la descrizione. */
   etichetta?: string;
 }) {
+  const tr = useT();
   return (
     <Link
       href={href}
@@ -47,13 +49,13 @@ export function TipoCard({
         />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[17px] leading-tight font-bold text-ink">{titolo}</span>
+        <span className="block text-[17px] leading-tight font-bold text-ink">{tr(titolo)}</span>
         <span className="mt-1 line-clamp-2 text-body leading-snug text-ink-muted">
-          {descrizione}
+          {tr(descrizione)}
         </span>
         {etichetta && (
           <span className="mt-2 inline-flex rounded-pill bg-yellow-100 px-2.5 py-0.5 text-label font-semibold text-ink-deep">
-            {etichetta}
+            {tr(etichetta)}
           </span>
         )}
       </span>

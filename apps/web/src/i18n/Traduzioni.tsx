@@ -13,21 +13,32 @@ import { LINGUA_BASE, sostituisci, type Lingua } from './lingue';
 
 type Dizionario = Record<string, string>;
 
-const Contesto = createContext<{ lingua: Lingua; dizionario: Dizionario }>({ lingua: LINGUA_BASE, dizionario: {} });
+const Contesto = createContext<{ lingua: Lingua; dizionario: Dizionario; presente: boolean }>({ lingua: LINGUA_BASE, dizionario: {}, presente: false });
 
 export function ProviderTraduzioni({ lingua, dizionario, children }: { lingua: Lingua; dizionario: Dizionario; children: ReactNode }) {
-  const valore = useMemo(() => ({ lingua, dizionario }), [lingua, dizionario]);
+  const valore = useMemo(() => ({ lingua, dizionario, presente: true }), [lingua, dizionario]);
   return <Contesto.Provider value={valore}>{children}</Contesto.Provider>;
+}
+
+/** Vero dentro le pagine pubbliche (layout delle lingue), falso in dashboard e admin. */
+export function useTraduzioniPresenti(): boolean {
+  return useContext(Contesto).presente;
 }
 
 export function useLingua(): Lingua {
   return useContext(Contesto).lingua;
 }
 
+/**
+ * `t(testo)` traduce una stringa; qualunque altra cosa (un elemento React,
+ * un numero, undefined) passa così com'è, così si può avvolgere senza paura
+ * anche una prop che a volte è testo e a volte no.
+ */
 export function useT() {
   const { dizionario } = useContext(Contesto);
   return useCallback(
-    (testo: string, variabili?: Record<string, string | number>) => sostituisci(dizionario[testo] ?? testo, variabili),
+    <T,>(testo: T, variabili?: Record<string, string | number>): T extends string ? string : T =>
+      (typeof testo === 'string' ? sostituisci(dizionario[testo] ?? testo, variabili) : testo) as T extends string ? string : T,
     [dizionario],
   );
 }

@@ -17,6 +17,7 @@ import { QrBuilder } from '@/components/qr/QrBuilder';
 import { Accordion } from '@/components/ui/Accordion';
 import { QR_TYPES_BY_SLUG, getQrType } from '@/mock/qrTypes';
 import { HOME_FAQ, HOME_TESTIMONIALS } from '@/mock/pageContent';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Homepage.
@@ -58,6 +59,7 @@ const HOME_FIELDS = [
 const HOME_DEFAULT_SLUG = 'sito-web';
 
 export function HomePage() {
+  const tr = useT();
   const type = getQrType(HOME_DEFAULT_SLUG) ?? QR_TYPES_BY_SLUG.get('sito-web')!;
 
   return (
@@ -94,13 +96,13 @@ export function HomePage() {
           vere e autorizzate — stessa regola di `SocialProof`. Vedi il
           commento su `HOME_TESTIMONIALS` in `mock/pageContent.ts`. */}
       {HOME_TESTIMONIALS.length > 0 && (
-        <Section title="Cosa dicono i nostri clienti" tone="canvas">
+        <Section title={tr("Cosa dicono i nostri clienti")} tone="canvas">
           <TestimonialGrid items={HOME_TESTIMONIALS} />
         </Section>
       )}
 
       {/* --------------------------- Domande frequenti ----------------------- */}
-      <Section title="Domande frequenti" className="pb-12">
+      <Section title={tr("Domande frequenti")} className="pb-12">
         <Accordion items={HOME_FAQ} />
       </Section>
 

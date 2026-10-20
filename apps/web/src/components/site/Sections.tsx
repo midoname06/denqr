@@ -15,6 +15,7 @@ import { CHIP_ROW_TYPES, QR_TYPES_ATTIVI, QR_TYPES_VETRINA, hrefTipo } from '@/m
 import type { SeriesPoint } from '@/components/ui/Chart';
 import { formatDelta, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /* -------------------------------------------------------------------------
    Sezioni ricorrenti delle pagine pubbliche.
@@ -34,15 +35,16 @@ export function Section({
   children: ReactNode;
   className?: string;
 }) {
+  const tr = useT();
   return (
     <section
       className={cn('py-12 lg:py-16', tone === 'canvas' && 'bg-canvas', className)}
     >
       <div className="container-site">
-        {title && <h2 className="section-title">{title}</h2>}
+        {title && <h2 className="section-title">{tr(title)}</h2>}
         {subtitle && (
           <p className="mx-auto mt-3 max-w-2xl text-center text-body text-ink-muted">
-            {subtitle}
+            {tr(subtitle)}
           </p>
         )}
         <div className={cn(title && 'mt-8 lg:mt-10')}>{children}</div>
@@ -88,6 +90,7 @@ export function FeatureGrid({
   features: Feature[];
   columns?: 3 | 4 | 5 | 6;
 }) {
+  const tr = useT();
   return (
     <ul
       className={cn(
@@ -103,10 +106,10 @@ export function FeatureGrid({
           <Card className="flex h-full flex-col items-center gap-3 text-center" padding="md">
             <AccentTile icon={f.icon} size="lg" />
             <h3 className="text-body leading-snug font-bold text-ink">
-              {f.title}
+              {tr(f.title)}
             </h3>
             <p className="text-label leading-relaxed text-ink-muted">
-              {f.description}
+              {tr(f.description)}
             </p>
           </Card>
         </li>
@@ -124,6 +127,7 @@ export function UseCaseGrid({
   items: { icon: LucideIcon; color: string; title: string; description?: string }[];
   columns?: 3 | 4 | 5;
 }) {
+  const tr = useT();
   return (
     <ul
       className={cn(
@@ -138,10 +142,10 @@ export function UseCaseGrid({
           <Card className="flex h-full items-start gap-3" padding="sm">
             <AccentTile icon={i.icon} size="md" />
             <span className="min-w-0">
-              <span className="block text-body font-bold text-ink">{i.title}</span>
+              <span className="block text-body font-bold text-ink">{tr(i.title)}</span>
               {i.description && (
                 <span className="mt-0.5 block text-label leading-snug text-ink-muted">
-                  {i.description}
+                  {tr(i.description)}
                 </span>
               )}
             </span>
@@ -162,6 +166,7 @@ export interface HowStep {
 
 /** "COME FUNZIONA?" — numero giallo, icona in cerchio, connettori tratteggiati. */
 export function StepsRow({ steps }: { steps: HowStep[] }) {
+  const tr = useT();
   return (
     <ol
       className={cn(
@@ -181,9 +186,9 @@ export function StepsRow({ steps }: { steps: HowStep[] }) {
             <span className="block text-[20px] leading-none font-black text-yellow-500">
               {String(i + 1).padStart(2, '0')}
             </span>
-            <h3 className="mt-1.5 text-body font-bold text-ink">{step.title}</h3>
+            <h3 className="mt-1.5 text-body font-bold text-ink">{tr(step.title)}</h3>
             <p className="mt-1 text-label leading-relaxed text-ink-muted">
-              {step.description}
+              {tr(step.description)}
             </p>
           </div>
 
@@ -211,6 +216,7 @@ export interface StatItem {
 
 /** Banda navy "STATISTICHE IN TEMPO REALE". */
 export function StatBand({ stats }: { stats: StatItem[] }) {
+  const tr = useT();
   return (
     <Card tone="dark" radius="panel" padding="lg">
       <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -229,7 +235,7 @@ export function StatBand({ stats }: { stats: StatItem[] }) {
               <s.icon size={20} strokeWidth={1.6} />
             </span>
             <div className="min-w-0">
-              <p className="text-label text-white/70">{s.label}</p>
+              <p className="text-label text-white/70">{tr(s.label)}</p>
               <p className="flex items-baseline gap-2">
                 <span className="text-[26px] leading-tight font-extrabold">
                   {s.value}
@@ -241,7 +247,7 @@ export function StatBand({ stats }: { stats: StatItem[] }) {
                 )}
               </p>
               {s.caption && (
-                <p className="text-label text-white/60">{s.caption}</p>
+                <p className="text-label text-white/60">{tr(s.caption)}</p>
               )}
             </div>
           </li>
@@ -271,14 +277,15 @@ export function AnalyticsBand({
   devices: { label: string; value: number; color: string }[];
   totals: { label: string; value: number; delta: number }[];
 }) {
+  const tr = useT();
   return (
     <Card tone="dark" radius="panel" padding="lg">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.3fr_0.9fr] lg:items-center">
         <div>
-          <h3 className="text-[24px] leading-tight font-extrabold">{title}</h3>
+          <h3 className="text-[24px] leading-tight font-extrabold">{tr(title)}</h3>
           {description && (
             <p className="mt-3 text-body leading-relaxed text-white/70">
-              {description}
+              {tr(description)}
             </p>
           )}
           {ctaLabel && (
@@ -289,7 +296,7 @@ export function AnalyticsBand({
               className="mt-6"
               iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
             >
-              {ctaLabel}
+              {tr(ctaLabel)}
             </ButtonLink>
           )}
         </div>
@@ -299,7 +306,7 @@ export function AnalyticsBand({
           <ul className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
             {totals.map((t) => (
               <li key={t.label}>
-                <p className="text-label text-white/60">{t.label}</p>
+                <p className="text-label text-white/60">{tr(t.label)}</p>
                 <p className="flex items-baseline gap-1.5">
                   <span className="text-[18px] font-extrabold">
                     {formatNumber(t.value)}
@@ -314,7 +321,7 @@ export function AnalyticsBand({
         </div>
 
         <div className="rounded-card bg-white/5 p-4">
-          <DonutChart slices={devices} tone="dark" title="Dispositivi" size={112} />
+          <DonutChart slices={devices} tone="dark" title={tr("Dispositivi")} size={112} />
         </div>
       </div>
     </Card>
@@ -337,6 +344,7 @@ export function CtaBand({
   cta: { label: string; to: string };
   visual?: ReactNode;
 }) {
+  const tr = useT();
   return (
     <section className="pb-14">
       <div className="container-site">
@@ -353,11 +361,11 @@ export function CtaBand({
           <div className="relative flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <h2 className="text-display-section">
-                {title} {accent && <span className="text-yellow-500">{accent}</span>}
+                {tr(title)} {accent && <span className="text-yellow-500">{tr(accent)}</span>}
               </h2>
               {description && (
                 <p className="mt-3 text-body leading-relaxed text-white/75">
-                  {description}
+                  {tr(description)}
                 </p>
               )}
               <ButtonLink
@@ -367,10 +375,10 @@ export function CtaBand({
                 className="mt-7"
                 iconRight={<ArrowRight size={17} strokeWidth={2.5} />}
               >
-                {cta.label}
+                {tr(cta.label)}
               </ButtonLink>
             </div>
-            {visual && <div className="shrink-0">{visual}</div>}
+            {visual && <div className="shrink-0">{tr(visual)}</div>}
           </div>
         </div>
       </div>
@@ -387,6 +395,7 @@ export function CtaBand({
  * nella home: le due righe dei tipi ora si assomigliano ovunque nel sito.
  */
 export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
+  const tr = useT();
   const [aperto, setAperto] = useState(false);
 
   /* Chiuso: una riga sola con i tipi più usati, che scorre di lato.
@@ -429,7 +438,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
                 >
                   <IconaTipo slug={t.slug} fallback={t.icon} color={active ? '#ffffff' : t.color} size={52} />
                   <span className="text-label font-semibold whitespace-nowrap">
-                    {t.chipLabel}
+                    {tr(t.chipLabel)}
                   </span>
                 </NavLink>
               </li>
@@ -442,7 +451,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
             <button
               type="button"
               aria-expanded={aperto}
-              aria-label={aperto ? 'Mostra meno tipi di QR Code' : 'Mostra tutti i tipi di QR Code'}
+              aria-label={aperto ? tr("Mostra meno tipi di QR Code") : tr("Mostra tutti i tipi di QR Code")}
               onClick={() => setAperto((v) => !v)}
               className={cn(
                 'group/voce flex h-[104px] w-full flex-col items-center justify-center gap-1.5 rounded-input px-2 text-center text-ink transition-colors hover:bg-canvas',
@@ -460,7 +469,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
                 {aperto ? <Minus size={24} strokeWidth={2.6} /> : <Plus size={24} strokeWidth={2.6} />}
               </span>
               <span className="text-label leading-tight font-semibold">
-                {aperto ? 'Mostra meno' : 'E molto altro'}
+                {aperto ? tr("Mostra meno") : tr("E molto altro")}
               </span>
             </button>
           </li>
@@ -477,17 +486,18 @@ export function TestimonialGrid({
 }: {
   items: { quote: string; name: string; role: string; rating: number }[];
 }) {
+  const tr = useT();
   return (
     <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {items.map((t) => (
         <li key={t.name}>
           <Card className="h-full" padding="md">
-            <p className="text-body text-yellow-500" aria-label={`${t.rating} stelle su 5`}>
+            <p className="text-body text-yellow-500" aria-label={tr('{n} stelle su 5', { n: t.rating })}>
               {'★'.repeat(t.rating)}
               <span className="text-line-strong">{'★'.repeat(5 - t.rating)}</span>
             </p>
             <blockquote className="mt-3 text-body leading-relaxed text-ink">
-              “{t.quote}”
+              “{tr(t.quote)}”
             </blockquote>
             <footer className="mt-4 flex items-center gap-3">
               <span
@@ -497,8 +507,8 @@ export function TestimonialGrid({
                 {t.name.charAt(0)}
               </span>
               <span>
-                <span className="block text-body font-bold text-ink">{t.name}</span>
-                <span className="block text-label text-ink-muted">{t.role}</span>
+                <span className="block text-body font-bold text-ink">{tr(t.name)}</span>
+                <span className="block text-label text-ink-muted">{tr(t.role)}</span>
               </span>
             </footer>
           </Card>
@@ -523,6 +533,7 @@ export function TypeCardGrid({
     tag?: string;
   }[];
 }) {
+  const tr = useT();
   return (
     <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
       {types.map((t) => (
@@ -530,9 +541,9 @@ export function TypeCardGrid({
           <TipoCard
             href={hrefTipo(t.slug)}
             icona={`/home/tipi/${t.slug}.webp`}
-            titolo={t.name}
-            descrizione={t.description}
-            etichetta={t.tag}
+            titolo={tr(t.name)}
+            descrizione={tr(t.description)}
+            etichetta={tr(t.tag)}
           />
         </li>
       ))}

@@ -12,6 +12,7 @@ import type {
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, CircleAlert, Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /* -------------------------------------------------------------------------
    Primitive di form, stile "pulito" da app moderna:
@@ -59,11 +60,12 @@ export function Field({
   children,
   className,
 }: FieldProps) {
+  const tr = useT();
   return (
     <div className={cn('flex flex-col', className)}>
       {label && (
         <label htmlFor={htmlFor} className="mb-1.5 text-body font-semibold text-ink">
-          {label}
+          {tr(label)}
           {required && (
             <span className="ml-0.5 text-red-500" aria-hidden>
               *
@@ -83,9 +85,9 @@ export function Field({
               error ? 'font-medium text-red-500' : 'text-ink-muted',
             )}
           >
-            {error || hint}
+            {tr(error) || tr(hint)}
           </p>
-          {counter && <span className="shrink-0 text-label text-ink-muted tabular-nums">{counter}</span>}
+          {counter && <span className="shrink-0 text-label text-ink-muted tabular-nums">{tr(counter)}</span>}
         </div>
       )}
     </div>
@@ -133,6 +135,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   },
   ref,
 ) {
+  const tr = useT();
   const autoId = useId();
   const inputId = id ?? autoId;
   const msgId = `${inputId}-msg`;
@@ -151,7 +154,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-subtle"
           aria-hidden
         >
-          {iconLeft}
+          {tr(iconLeft)}
         </span>
       )}
       <input
@@ -173,13 +176,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       />
       {(destra || occhio) && (
         <span className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1 text-ink-subtle">
-          {error && <span className="flex size-7 items-center justify-center">{destra}</span>}
-          {!error && destra && <span className="flex items-center pr-1.5">{destra}</span>}
+          {error && <span className="flex size-7 items-center justify-center">{tr(destra)}</span>}
+          {!error && destra && <span className="flex items-center pr-1.5">{tr(destra)}</span>}
           {occhio && (
             <button
               type="button"
               onClick={() => setMostra((v) => !v)}
-              aria-label={mostra ? 'Nascondi password' : 'Mostra password'}
+              aria-label={mostra ? tr("Nascondi password") : tr("Mostra password")}
               aria-pressed={mostra}
               aria-controls={inputId}
               className="flex size-8 items-center justify-center rounded-[8px] text-ink-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:ring-2 focus-visible:ring-ink-deep focus-visible:outline-none"
@@ -193,21 +196,21 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   );
 
   if (!label && !hint && !error && !counter) {
-    return containerClassName ? <div className={containerClassName}>{control}</div> : control;
+    return containerClassName ? <div className={containerClassName}>{tr(control)}</div> : control;
   }
 
   return (
     <Field
-      label={label}
+      label={tr(label)}
       required={required}
-      hint={hint}
+      hint={tr(hint)}
       error={error}
       counter={counter}
       htmlFor={inputId}
       messageId={msgId}
       className={containerClassName}
     >
-      {control}
+      {tr(control)}
     </Field>
   );
 });
@@ -226,14 +229,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   { label, hint, error, counter, required, className, containerClassName, rows = 4, id, ...rest },
   ref,
 ) {
+  const tr = useT();
   const autoId = useId();
   const areaId = id ?? autoId;
   const msgId = `${areaId}-msg`;
   return (
     <Field
-      label={label}
+      label={tr(label)}
       required={required}
-      hint={hint}
+      hint={tr(hint)}
       error={error}
       counter={counter}
       htmlFor={areaId}
@@ -309,6 +313,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   },
   ref,
 ) {
+  const tr = useT();
   const autoId = useId();
   const selectId = id ?? autoId;
   const listId = `${selectId}-list`;
@@ -461,7 +466,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         aria-activedescendant={aperta ? `${selectId}-opt-${attiva}` : undefined}
         aria-invalid={error ? true : undefined}
         aria-required={required || undefined}
-        aria-label={ariaLabel}
+        aria-label={tr(ariaLabel)}
         aria-describedby={error || hint ? msgId : undefined}
         disabled={disabled}
         onClick={() => (aperta ? chiudi() : apri())}
@@ -475,7 +480,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
         )}
       >
         <span className={cn('min-w-0 flex-1 truncate', !scelta && placeholder && 'text-ink-subtle')}>
-          {scelta?.label ?? placeholder ?? options[0]?.label ?? ''}
+          {tr(scelta?.label) ?? tr(placeholder) ?? tr(options[0]?.label) ?? ''}
         </span>
       </button>
       <span className="pointer-events-none absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1.5">
@@ -519,7 +524,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                     sel && 'font-semibold',
                   )}
                 >
-                  <span className="min-w-0 flex-1">{o.label}</span>
+                  <span className="min-w-0 flex-1">{tr(o.label)}</span>
                   {sel && <Check size={16} strokeWidth={2.5} className="shrink-0 text-ink-deep" aria-hidden />}
                 </li>
               );
@@ -531,20 +536,20 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   );
 
   if (!label && !hint && !error) {
-    return containerClassName ? <div className={containerClassName}>{control}</div> : control;
+    return containerClassName ? <div className={containerClassName}>{tr(control)}</div> : control;
   }
 
   return (
     <Field
-      label={label}
+      label={tr(label)}
       required={required}
-      hint={hint}
+      hint={tr(hint)}
       error={error}
       htmlFor={selectId}
       messageId={msgId}
       className={containerClassName}
     >
-      {control}
+      {tr(control)}
     </Field>
   );
 });

@@ -9,6 +9,7 @@ import { subscribeNewsletter } from '@/services/publicService';
 import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
 import { SelettoreLingua } from '@/components/i18n/SelettoreLingua';
+import { useT } from '@/i18n/Traduzioni';
 
 const COLUMNS = [
   {
@@ -72,6 +73,7 @@ const SOCIALS: { label: string; Icon: typeof Facebook | typeof IconaX; href: str
 
 /** Footer navy dei mockup: brand + 4 colonne link + newsletter + copyright. */
 export function Footer() {
+  const tr = useT();
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState('');
   const [sent, setSent] = useState(false);
@@ -102,8 +104,7 @@ export function Footer() {
           <div className="sm:col-span-2 xl:col-span-1">
             <Logo />
             <p className="mt-4 max-w-64 text-body leading-relaxed text-white/70">
-              La soluzione completa per creare, personalizzare e monitorare i
-              tuoi QR Code.
+              {tr("La soluzione completa per creare, personalizzare e monitorare i tuoi QR Code.")}
             </p>
             {SOCIALS.length > 0 && (
               <ul className="mt-6 flex gap-3">
@@ -111,7 +112,7 @@ export function Footer() {
                   <li key={label}>
                     <a
                       href={href}
-                      aria-label={label}
+                      aria-label={tr(label)}
                       rel="noopener noreferrer"
                       target="_blank"
                       className="flex size-11 items-center justify-center rounded-pill border border-white/25 text-white transition-colors hover:border-yellow-500 hover:text-yellow-500 lg:size-9"
@@ -125,9 +126,9 @@ export function Footer() {
           </div>
 
           {COLUMNS.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
+            <nav key={col.title} aria-label={tr(col.title)}>
               <h2 className="mb-4 text-body font-semibold text-white">
-                {col.title}
+                {tr(col.title)}
               </h2>
               <ul className="lg:space-y-2.5">
                 {col.links.map((l) => (
@@ -138,14 +139,14 @@ export function Footer() {
                         onClick={apriPreferenzeCookie}
                         className="block py-2.5 text-left text-body whitespace-nowrap text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
-                        {l.label}
+                        {tr(l.label)}
                       </button>
                     ) : (
                       <Link
                         href={l.to}
                         className="block py-2.5 text-body whitespace-nowrap text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
-                        {l.label}
+                        {tr(l.label)}
                       </Link>
                     )}
                   </li>
@@ -155,13 +156,13 @@ export function Footer() {
           ))}
 
           <div className="sm:col-span-2 xl:col-span-1">
-            <h2 className="mb-2 text-body font-semibold">Newsletter</h2>
+            <h2 className="mb-2 text-body font-semibold">{tr("Newsletter")}</h2>
             <p className="mb-4 text-body text-white/70">
-              Ricevi aggiornamenti e novità
+              {tr("Ricevi aggiornamenti e novità")}
             </p>
             <form onSubmit={iscrivi} className="flex">
               <label htmlFor="newsletter-email" className="sr-only">
-                La tua email
+                {tr("La tua email")}
               </label>
               <input
                 id="newsletter-email"
@@ -169,7 +170,7 @@ export function Footer() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="La tua email"
+                placeholder={tr("La tua email")}
                 className="h-11 min-w-0 flex-1 rounded-l-input bg-white px-3.5 text-body text-ink placeholder:text-ink-subtle focus:outline-none"
               />
               {/* Trappola per i bot: nascosta e fuori dal giro dei Tab. */}
@@ -186,7 +187,7 @@ export function Footer() {
               <button
                 type="submit"
                 disabled={invio}
-                aria-label="Iscriviti alla newsletter"
+                aria-label={tr("Iscriviti alla newsletter")}
                 className={cn(
                   'flex h-11 w-12 items-center justify-center rounded-r-input bg-yellow-500 text-navy-900 transition-colors hover:bg-yellow-400',
                   invio && 'cursor-not-allowed opacity-60',
@@ -203,7 +204,7 @@ export function Footer() {
                 sent || errore ? 'opacity-100' : 'opacity-0',
               )}
             >
-              {errore ?? 'Iscrizione registrata. Grazie!'}
+              {tr(errore) ?? tr("Iscrizione registrata. Grazie!")}
             </p>
           </div>
         </div>
@@ -212,7 +213,7 @@ export function Footer() {
       <div className="border-t border-white/10 py-6">
         <div className="container-site flex flex-col items-center gap-3 md:flex-row md:justify-between">
           <p className="text-center text-label text-white/60">
-            © {new Date().getFullYear()} DenQr. Tutti i diritti riservati.
+            © {new Date().getFullYear()}{' '}{tr("DenQr. Tutti i diritti riservati.")}
           </p>
           <SelettoreLingua />
         </div>

@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Loader2, LocateFixed, Search } from 'lucide-react';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Mappa vera per il QR "Posizione".
@@ -39,6 +40,7 @@ export function MapPickerOsm({
   height?: number;
   className?: string;
 }) {
+  const tr = useT();
   const idMappa = useId().replace(/:/g, '');
   const contenitore = useRef<HTMLDivElement>(null);
   const mappa = useRef<import('leaflet').Map | null>(null);
@@ -175,8 +177,8 @@ export function MapPickerOsm({
                 void cerca();
               }
             }}
-            placeholder="Cerca un indirizzo — es. Via Roma 10, Milano"
-            aria-label="Cerca un indirizzo"
+            placeholder={tr("Cerca un indirizzo — es. Via Roma 10, Milano")}
+            aria-label={tr("Cerca un indirizzo")}
             className="h-11 w-full rounded-input border border-line-strong bg-white pr-3 pl-9 text-body text-ink outline-none placeholder:text-ink-subtle focus:border-indigo-500"
           />
         </div>
@@ -187,11 +189,11 @@ export function MapPickerOsm({
           className="flex h-11 shrink-0 items-center gap-2 rounded-input bg-navy-900 px-4 text-label font-bold text-white transition-colors hover:bg-navy-700 disabled:opacity-60"
         >
           {occupato ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <LocateFixed size={15} aria-hidden />}
-          Trova
+          {tr("Trova")}
         </button>
       </div>
 
-      {errore && <p className="mt-2 text-label text-red-500">{errore}</p>}
+      {errore && <p className="mt-2 text-label text-red-500">{tr(errore)}</p>}
 
       <div
         id={idMappa}
@@ -211,14 +213,14 @@ export function MapPickerOsm({
             key={etichetta}
             className="rounded-input border border-line bg-canvas/60 px-3.5 py-2.5 text-body"
           >
-            <span className="text-ink-muted">{etichetta}: </span>
+            <span className="text-ink-muted">{tr(etichetta)}: </span>
             <span className="font-semibold text-ink">{n != null ? n.toFixed(6) : '—'}</span>
           </div>
         ))}
       </div>
 
       <p className="mt-2 text-label text-ink-subtle">
-        Trascina il pin o clicca sulla mappa per spostare la posizione.
+        {tr("Trascina il pin o clicca sulla mappa per spostare la posizione.")}
       </p>
     </div>
   );

@@ -44,10 +44,10 @@ export function eLingua(x: string | undefined | null): x is Lingua {
  * Percorsi senza prefisso di lingua; `/genera/*` vale per tutti i tipi.
  */
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
-  en: [],
-  es: [],
-  fr: [],
-  de: [],
+  en: ['/'],
+  es: ['/'],
+  fr: ['/'],
+  de: ['/'],
 };
 
 export function paginaTradotta(percorso: string, lingua: Lingua): boolean {

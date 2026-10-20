@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import { conRitorno } from '@/lib/ritorno';
 import { Modal } from '@/components/ui/Modal';
 import { ButtonLink } from '@/components/ui/Button';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Cosa dà la dashboard che il download da soli non dà. */
 const VANTAGGI = [
@@ -35,6 +36,7 @@ export function SalvaDashboardUpsell({
   /** `scarica`: l'ospite ha premuto "Scarica" — senza account il file non si scarica. */
   motivo?: 'salva' | 'scarica';
 }) {
+  const tr = useT();
   const pathname = usePathname();
   // Dopo la registrazione si torna qui, col QR ancora nel generatore.
   const [ritorno, setRitorno] = useState<string | null>(null);
@@ -44,21 +46,21 @@ export function SalvaDashboardUpsell({
   const scarica = motivo === 'scarica';
 
   return (
-    <Modal open={open} onClose={onClose} title={scarica ? 'Scarica il tuo QR Code' : 'Salva nella dashboard'} size="lg" bare>
+    <Modal open={open} onClose={onClose} title={scarica ? tr("Scarica il tuo QR Code") : tr("Salva nella dashboard")} size="lg" bare>
       <div className="grid grid-cols-1 sm:grid-cols-[1.05fr_0.95fr]">
         <div className="order-2 flex flex-col justify-center p-7 sm:order-1 sm:p-9">
           <p className="text-label font-semibold text-indigo-500">
-            Account gratuito
+            {tr("Account gratuito")}
           </p>
 
           <h2 className="mt-3 text-display-card text-ink">
-            {scarica ? 'Registrati gratis per scaricare il tuo QR Code' : 'Crea un account per ritrovare i tuoi QR Code'}
+            {scarica ? tr("Registrati gratis per scaricare il tuo QR Code") : tr("Crea un account per ritrovare i tuoi QR Code")}
           </h2>
 
           <p className="mt-3 text-body leading-relaxed text-ink-muted">
             {scarica
-              ? 'Il codice è pronto e resta qui ad aspettarti: crea un account gratuito, ci vuole un minuto, e lo scarichi subito in PNG o SVG.'
-              : 'Per scaricare il codice che hai appena creato e ritrovarlo domani nella tua dashboard, insieme a tutti gli altri, serve un account: è gratis e ci vuole un minuto.'}
+              ? tr("Il codice è pronto e resta qui ad aspettarti: crea un account gratuito, ci vuole un minuto, e lo scarichi subito in PNG o SVG.")
+              : tr("Per scaricare il codice che hai appena creato e ritrovarlo domani nella tua dashboard, insieme a tutti gli altri, serve un account: è gratis e ci vuole un minuto.")}
           </p>
 
           <ul className="mt-6 space-y-3">
@@ -67,7 +69,7 @@ export function SalvaDashboardUpsell({
                 <span className="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-500">
                   <Icona size={13} strokeWidth={2.6} aria-hidden />
                 </span>
-                <span className="text-body leading-snug text-ink">{testo}</span>
+                <span className="text-body leading-snug text-ink">{tr(testo)}</span>
               </li>
             ))}
           </ul>
@@ -80,13 +82,13 @@ export function SalvaDashboardUpsell({
             className="mt-7"
             iconRight={<ArrowRight size={16} strokeWidth={2.5} aria-hidden />}
           >
-            Registrati gratis
+            {tr("Registrati gratis")}
           </ButtonLink>
 
           <p className="mt-3 text-center text-label text-ink-muted">
-            Nessuna carta di credito richiesta ·{' '}
+            {tr("Nessuna carta di credito richiesta ·")}{' '}
             <Link href={conRitorno('/login', ritorno)} className="font-semibold text-indigo-500 hover:underline">
-              Ho già un account
+              {tr("Ho già un account")}
             </Link>
           </p>
 
@@ -95,7 +97,7 @@ export function SalvaDashboardUpsell({
             onClick={onClose}
             className="mt-4 text-label font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
           >
-            Non ora
+            {tr("Non ora")}
           </button>
         </div>
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ElementType, HTMLAttributes, ReactNode, Ref } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Riga che scorre di lato, pensata per il telefono: sotto `md` mostra
@@ -47,6 +48,7 @@ export function ScorriOrizzontale({
   innerRef,
   ...resto
 }: Props) {
+  const tr = useT();
   const Tag = (as ?? 'div') as ElementType;
   const scroller = useRef<HTMLElement | null>(null);
   const [stato, setStato] = useState<Stato>(INIZIALE);
@@ -112,7 +114,7 @@ export function ScorriOrizzontale({
 
         <button
           type="button"
-          aria-label="Scorri a sinistra"
+          aria-label={tr("Scorri a sinistra")}
           tabIndex={stato.sx ? 0 : -1}
           onClick={() => scorri(-1)}
           className={cn(freccia, 'left-1', stato.sx ? 'opacity-100' : 'pointer-events-none opacity-0')}
@@ -121,7 +123,7 @@ export function ScorriOrizzontale({
         </button>
         <button
           type="button"
-          aria-label="Scorri a destra"
+          aria-label={tr("Scorri a destra")}
           tabIndex={stato.dx ? 0 : -1}
           onClick={() => scorri(1)}
           className={cn(freccia, 'right-1', stato.dx ? 'opacity-100' : 'pointer-events-none opacity-0')}

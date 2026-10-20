@@ -5,6 +5,7 @@ import Link from '@/components/i18n/Link';
 import { ArrowRight, BarChart3, Check, PencilLine } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { ButtonLink } from '@/components/ui/Button';
+import { useT } from '@/i18n/Traduzioni';
 
 /** I tre motivi per cui vale la pena registrarsi: quelli che il QR statico non dà. */
 const VANTAGGI = [
@@ -37,12 +38,13 @@ export function DynamicQrUpsell({
   onClose: () => void;
   motivo?: 'dinamico' | 'tipo';
 }) {
+  const tr = useT();
   const perTipo = motivo === 'tipo';
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={perTipo ? 'Serve un account gratuito' : 'Passa al QR dinamico'}
+      title={perTipo ? tr("Serve un account gratuito") : tr("Passa al QR dinamico")}
       size="lg"
       bare
     >
@@ -50,19 +52,19 @@ export function DynamicQrUpsell({
         {/* ------------------------------- testo ------------------------------- */}
         <div className="order-2 flex flex-col justify-center p-7 sm:order-1 sm:p-9">
           <p className="text-label font-semibold text-indigo-500">
-            {perTipo ? 'Account gratuito' : 'QR dinamico'}
+            {perTipo ? tr("Account gratuito") : tr("QR dinamico")}
           </p>
 
           <h2 className="mt-3 text-display-card text-ink">
             {perTipo
-              ? 'Crea un account gratuito per questo tipo di QR Code'
-              : 'Crea un account gratuito per generare QR dinamici'}
+              ? tr("Crea un account gratuito per questo tipo di QR Code")
+              : tr("Crea un account gratuito per generare QR dinamici")}
           </h2>
 
           <p className="mt-3 text-body leading-relaxed text-ink-muted">
             {perTipo
-              ? 'Questo tipo di codice è riservato agli utenti registrati: ci vuole un minuto, ed è gratis. I dati che hai già inserito restano.'
-              : 'Il QR dinamico punta a un link tuo che puoi cambiare quando vuoi: per questo ha bisogno di un account a cui appartenere.'}
+              ? tr("Questo tipo di codice è riservato agli utenti registrati: ci vuole un minuto, ed è gratis. I dati che hai già inserito restano.")
+              : tr("Il QR dinamico punta a un link tuo che puoi cambiare quando vuoi: per questo ha bisogno di un account a cui appartenere.")}
           </p>
 
           <ul className="mt-6 space-y-3">
@@ -71,7 +73,7 @@ export function DynamicQrUpsell({
                 <span className="mt-px flex size-[22px] shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-500">
                   <Icona size={13} strokeWidth={2.6} aria-hidden />
                 </span>
-                <span className="text-body leading-snug text-ink">{testo}</span>
+                <span className="text-body leading-snug text-ink">{tr(testo)}</span>
               </li>
             ))}
           </ul>
@@ -84,13 +86,13 @@ export function DynamicQrUpsell({
             className="mt-7"
             iconRight={<ArrowRight size={16} strokeWidth={2.5} aria-hidden />}
           >
-            Registrati gratis
+            {tr("Registrati gratis")}
           </ButtonLink>
 
           <p className="mt-3 text-center text-label text-ink-muted">
-            Nessuna carta di credito richiesta ·{' '}
+            {tr("Nessuna carta di credito richiesta ·")}{' '}
             <Link href="/login" className="font-semibold text-indigo-500 hover:underline">
-              Ho già un account
+              {tr("Ho già un account")}
             </Link>
           </p>
 
@@ -100,7 +102,7 @@ export function DynamicQrUpsell({
               href="/genera"
               className="mt-4 text-center text-label font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
             >
-              Vedi i tipi disponibili senza account
+              {tr("Vedi i tipi disponibili senza account")}
             </Link>
           ) : (
             <button
@@ -108,7 +110,7 @@ export function DynamicQrUpsell({
               onClick={onClose}
               className="mt-4 text-label font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-ink hover:underline"
             >
-              Continua con un QR statico
+              {tr("Continua con un QR statico")}
             </button>
           )}
         </div>

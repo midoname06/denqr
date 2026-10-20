@@ -9,6 +9,7 @@ import { CITTA, REGIONI } from '@/utils/geografia';
 import { OPZIONI_FUSO, OPZIONI_LINGUA, OPZIONI_PAESE, fusoDelBrowser } from '@/utils/locales';
 import { MapPicker } from './MapPicker';
 import { FunzionePremiumDialog, type FunzioneBloccata } from './FunzionePremiumDialog';
+import { useT } from '@/i18n/Traduzioni';
 
 export type SmartTipo = 'location' | 'scans' | 'time' | 'language' | 'geofence';
 
@@ -129,6 +130,7 @@ export function SmartUrlField({
   onChangeLoop: (v: string) => void;
   onChangeRules: (rules: SmartRuleDraft[]) => void;
 }) {
+  const tr = useT();
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
 
@@ -198,17 +200,17 @@ export function SmartUrlField({
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
         <Select
-          label="Tipo"
+          label={tr("Tipo")}
           value={tipo}
           onChange={(e) => cambiaTipo(e.target.value as SmartTipo | '')}
-          placeholder="Seleziona…"
+          placeholder={tr("Seleziona…")}
           options={TIPI.map((t) => ({ value: t.value, label: t.label }))}
         />
         <Input
-          label={config?.etichettaDefault ?? 'URL predefinito'}
+          label={config?.etichettaDefault ?? tr("URL predefinito")}
           required
-          placeholder="https://www.esempio.it"
-          hint={config?.aiutoDefault ?? 'La destinazione del QR Code.'}
+          placeholder={tr("https://www.esempio.it")}
+          hint={config?.aiutoDefault ?? tr("La destinazione del QR Code.")}
           value={url}
           onChange={(e) => onChangeUrl(e.target.value)}
         />
@@ -216,8 +218,8 @@ export function SmartUrlField({
 
       {config?.value === 'time' && (
         <Select
-          label="Fuso orario"
-          hint="Tutte le fasce orarie qui sotto sono lette in questo fuso, non in quello di chi scansiona."
+          label={tr("Fuso orario")}
+          hint={tr("Tutte le fasce orarie qui sotto sono lette in questo fuso, non in quello di chi scansiona.")}
           value={timezone || fusoDelBrowser()}
           onChange={(e) => onChangeTimezone(e.target.value)}
           options={OPZIONI_FUSO}
@@ -232,22 +234,22 @@ export function SmartUrlField({
             label={
               <span className="flex items-center gap-1.5 font-semibold">
                 <Repeat size={13} aria-hidden />
-                Ricomincia da capo (scan loop)
+                {tr("Ricomincia da capo (scan loop)")}
               </span>
             }
           />
           <p className="mt-1 pl-[26px] text-label text-ink-muted">
-            Raggiunta la fine del ciclo, il QR torna all’URL di partenza e le soglie ripartono da zero. Utile per alternare più offerte nel tempo.
+            {tr("Raggiunta la fine del ciclo, il QR torna all’URL di partenza e le soglie ripartono da zero. Utile per alternare più offerte nel tempo.")}
           </p>
           {loop !== '' && (
             <Input
               containerClassName="mt-3 max-w-[260px]"
-              label="Lunghezza del ciclo (scansioni)"
+              label={tr("Lunghezza del ciclo (scansioni)")}
               type="number"
               min={2}
               value={loop}
-              error={cicloTroppoCorto ? `Deve essere maggiore dell’ultima soglia (${sogliaMassima}).` : undefined}
-              hint={!cicloTroppoCorto ? 'Dopo questo numero di scansioni si riparte dalla prima destinazione.' : undefined}
+              error={cicloTroppoCorto ? tr('Deve essere maggiore dell’ultima soglia ({soglia}).', { soglia: sogliaMassima }) : undefined}
+              hint={!cicloTroppoCorto ? tr("Dopo questo numero di scansioni si riparte dalla prima destinazione.") : undefined}
               onChange={(e) => onChangeLoop(e.target.value)}
             />
           )}
@@ -273,7 +275,7 @@ export function SmartUrlField({
             className="flex w-full items-center justify-center gap-1.5 rounded-input border border-dashed border-line-strong py-3 text-label font-semibold text-indigo-500 transition-colors hover:border-indigo-500 hover:bg-indigo-100/30"
           >
             <Plus size={15} aria-hidden />
-            Aggiungi un’altra destinazione
+            {tr("Aggiungi un’altra destinazione")}
             {!puoUsare && <Lock size={12} className="text-ink-subtle" aria-hidden />}
           </button>
         </div>
@@ -298,6 +300,7 @@ function BloccoRegola({
   onAggiorna: (patch: Partial<SmartRuleDraft>) => void;
   onRimuovi?: () => void;
 }) {
+  const tr = useT();
   const Icona = config.icon;
   /* Stessa validazione del riferimento: una fascia che finisce prima di
      iniziare non è una fascia. Il controllo sta qui perché è l'unico punto
@@ -312,12 +315,12 @@ function BloccoRegola({
       <div className="flex items-center justify-between gap-3 bg-navy-900 px-3.5 py-2">
         <span className="flex items-center gap-1.5 text-label font-semibold text-white">
           <Icona size={13} aria-hidden />
-          {config.blocco} {numero}
+          {config.blocco} {tr(numero)}
         </span>
         {onRimuovi && (
           <button
             type="button"
-            aria-label={`Rimuovi ${config.blocco.toLowerCase()} ${numero}`}
+            aria-label={tr('Rimuovi {cosa} {numero}', { cosa: tr(config.blocco).toLowerCase(), numero })}
             onClick={onRimuovi}
             className="rounded-input p-1 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
           >
@@ -331,10 +334,10 @@ function BloccoRegola({
 
         {config.value === 'language' && (
           <Select
-            label="Lingua"
+            label={tr("Lingua")}
             value={regola.lingua ?? ''}
             onChange={(e) => onAggiorna({ lingua: e.target.value })}
-            placeholder="Seleziona…"
+            placeholder={tr("Seleziona…")}
             options={OPZIONI_LINGUA}
           />
         )}
@@ -342,13 +345,13 @@ function BloccoRegola({
         {config.value === 'time' && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Input
-              label="Dalle (formato 24 ore)"
+              label={tr("Dalle (formato 24 ore)")}
               type="time"
               value={regola.daOra ?? ''}
               onChange={(e) => onAggiorna({ daOra: e.target.value })}
             />
             <Input
-              label="Alle (formato 24 ore)"
+              label={tr("Alle (formato 24 ore)")}
               type="time"
               value={regola.aOra ?? ''}
               error={orarioStorto ? 'L’orario di fine deve venire dopo quello di inizio.' : undefined}
@@ -359,11 +362,11 @@ function BloccoRegola({
 
         {config.value === 'scans' && (
           <Input
-            label="Dopo quante scansioni"
+            label={tr("Dopo quante scansioni")}
             type="number"
             min={1}
             placeholder="100"
-            hint="Raggiunta questa soglia, il QR inizia a puntare all’indirizzo qui sotto."
+            hint={tr("Raggiunta questa soglia, il QR inizia a puntare all’indirizzo qui sotto.")}
             value={regola.scansioni ?? ''}
             onChange={(e) => onAggiorna({ scansioni: e.target.value })}
           />
@@ -383,11 +386,11 @@ function BloccoRegola({
             {/* Le coordinate le mostra già la mappa qui sopra: ripeterle in
                 due campi di sola lettura sarebbe solo rumore. */}
             <Input
-              label="Raggio (metri)"
+              label={tr("Raggio (metri)")}
               type="number"
               min={10}
               placeholder="500"
-              hint="L’area attorno al punto scelto entro cui vale questa destinazione."
+              hint={tr("L’area attorno al punto scelto entro cui vale questa destinazione.")}
               value={regola.raggio ?? ''}
               onChange={(e) => onAggiorna({ raggio: e.target.value })}
             />
@@ -395,8 +398,8 @@ function BloccoRegola({
         )}
 
         <Input
-          label="Vai a"
-          placeholder="https://…"
+          label={tr("Vai a")}
+          placeholder={tr("https://…")}
           value={regola.url}
           onChange={(e) => onAggiorna({ url: e.target.value })}
         />
@@ -418,6 +421,7 @@ function CampiPosizione({
   regola: SmartRuleDraft;
   onAggiorna: (patch: Partial<SmartRuleDraft>) => void;
 }) {
+  const tr = useT();
   const paese = regola.paese ?? '';
   const regioni = REGIONI[paese];
   const citta = CITTA[paese];
@@ -426,33 +430,33 @@ function CampiPosizione({
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <Select
-        label="Paese"
+        label={tr("Paese")}
         value={paese}
         onChange={(e) => onAggiorna({ paese: e.target.value, regione: '', citta: '' })}
-        placeholder="Seleziona…"
+        placeholder={tr("Seleziona…")}
         options={OPZIONI_PAESE}
       />
       {regioni ? (
         <Select
-          label="Regione (opzionale)"
+          label={tr("Regione (opzionale)")}
           value={regola.regione ?? ''}
           onChange={(e) => onAggiorna({ regione: e.target.value })}
-          placeholder="Tutte"
+          placeholder={tr("Tutte")}
           options={regioni.map((r) => ({ value: r.value, label: r.label }))}
         />
       ) : (
         <Input
-          label="Regione (opzionale)"
-          placeholder="Es. Bavaria"
-          hint="In inglese, come la chiama il GeoIP."
+          label={tr("Regione (opzionale)")}
+          placeholder={tr("Es. Bavaria")}
+          hint={tr("In inglese, come la chiama il GeoIP.")}
           value={regola.regione ?? ''}
           onChange={(e) => onAggiorna({ regione: e.target.value })}
         />
       )}
       <Input
-        label="Città (opzionale)"
-        placeholder={citta ? 'Scegli o scrivi…' : 'Es. Milan'}
-        hint="Vuota = tutta la regione o il paese."
+        label={tr("Città (opzionale)")}
+        placeholder={citta ? tr("Scegli o scrivi…") : tr("Es. Milan")}
+        hint={tr("Vuota = tutta la regione o il paese.")}
         list={citta ? listaCitta : undefined}
         autoComplete="off"
         value={regola.citta ?? ''}
