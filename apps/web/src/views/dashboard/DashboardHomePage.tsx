@@ -326,7 +326,7 @@ export function DashboardHomePage() {
               {topQr.map((qr) => {
                 const type = QR_TYPES_BY_ID.get(qr.typeId);
                 return (
-                  <li key={qr.id} className="flex items-center gap-4 px-5 py-3">
+                  <li key={qr.id} className="flex items-center gap-3 px-5 py-3 sm:gap-4">
                     <div className="shrink-0 rounded-input border border-line bg-white p-1">
                       <QrPreview
                         matrix={buildQrPreview(qr)?.matrix}
@@ -337,7 +337,7 @@ export function DashboardHomePage() {
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-body font-semibold text-ink">{qr.name}</p>
+                      <p className="line-clamp-2 text-body font-semibold break-words text-ink">{qr.name}</p>
                       <p className="truncate text-label text-ink-muted">
                         {tr(type?.name) ?? qr.typeId} · {qr.target}
                       </p>

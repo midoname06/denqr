@@ -67,7 +67,7 @@ export function AdminUsersPage() {
           <span className="block truncate text-body font-semibold text-ink group-hover:text-indigo-500">
             {u.name}
           </span>
-          <span className="block truncate text-label text-ink-muted">{u.email}</span>
+          <span className="block text-label break-all text-ink-muted md:truncate">{u.email}</span>
         </Link>
       ),
     },
@@ -88,7 +88,7 @@ export function AdminUsersPage() {
       render: (u) =>
         u.organizzazione ? (
           <span className="block min-w-0">
-            <span className="block truncate text-body text-ink">{u.organizzazione.name}</span>
+            <span className="block text-body break-words text-ink md:truncate">{u.organizzazione.name}</span>
             <span className="block text-label text-ink-muted">{u.organizzazione.qr} QR Code</span>
           </span>
         ) : (

@@ -21,8 +21,8 @@ export function Paginazione({
   const a = Math.min(page * perPage, totale);
 
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-3.5">
-      <p className="text-label text-ink-muted">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line px-5 py-3.5">
+      <p className="text-label whitespace-nowrap text-ink-muted">
         {da}–{a} di <b className="text-ink">{formatNumber(totale)}</b>
       </p>
       <div className="flex items-center gap-2">
@@ -36,7 +36,7 @@ export function Paginazione({
         >
           Indietro
         </Button>
-        <span className="text-label text-ink-muted">
+        <span className="text-label whitespace-nowrap text-ink-muted">
           {page} / {ultima}
         </span>
         <Button
