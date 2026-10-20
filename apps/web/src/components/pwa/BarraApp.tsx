@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/components/i18n/Link';
+import { usePercorso } from '@/i18n/usePercorso';
 import { Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/utils/cn';
@@ -35,7 +35,7 @@ const attiva = (v: VoceBarra, path: string) => {
  * `spazio-barra-app lg:pb-0` (utility in `styles/index.css`).
  */
 export function BarraApp({ voci, crea }: { voci: [VoceBarra, VoceBarra, VoceBarra, VoceBarra]; crea: { to: string; label: string } }) {
-  const pathname = usePathname();
+  const pathname = usePercorso();
   const tastiera = useTastieraAperta();
   const [sinistra, destra] = [voci.slice(0, 2), voci.slice(2)];
   const creaAttivo = pathname === crea.to || pathname.startsWith(`${crea.to}/`);

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import {
   ArrowRight,
   ArrowUpRight,

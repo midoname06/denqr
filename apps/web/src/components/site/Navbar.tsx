@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/components/i18n/Link';
+import { usePercorso } from '@/i18n/usePercorso';
 import { ricordaPagina } from '@/lib/ritorno';
 import { BookOpen, Briefcase, ChevronDown, CircleUserRound, ClipboardList, House, Menu, Plus, Smartphone, Tag, Users, X } from 'lucide-react';
 import { AlberoAccount, MenuAccount } from './MenuAccount';
@@ -66,7 +66,7 @@ const classeVoce = (aperta = false) =>
  */
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePercorso();
 
   // "Torna dove eri": login e registrazione riportano qui, non in dashboard.
   useEffect(() => {

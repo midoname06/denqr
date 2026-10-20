@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { ArrowRight, ChevronRight, Facebook, Instagram, Twitter } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';

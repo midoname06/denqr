@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useState, type FormEvent } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Check, Lock, ShieldCheck, Tag, X } from 'lucide-react';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';

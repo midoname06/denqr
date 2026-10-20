@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/components/i18n/Link';
+import { usePercorso } from '@/i18n/usePercorso';
 import { Construction, QrCode } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { useSession } from '@/hooks/useSession';
@@ -20,7 +20,7 @@ import { getStato } from '@/services/statoService';
 export const EVENTO_STATO = 'denqr:stato';
 
 export function ManutenzioneGate({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePercorso();
   const [stato, setStato] = useState<{ attiva: boolean; messaggio: string } | null>(null);
 
   useEffect(() => {

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { LINGUA_BASE, OG_LOCALE, eLingua, lingueDellaPagina, percorsoInLingua, type Lingua } from '@/i18n/lingue';
+import { traduttore } from '@/i18n/server';
 
 /**
  * SEO delle pagine pubbliche: indirizzo canonico, titolo, descrizione e
@@ -21,22 +23,35 @@ export function pagina({
   description,
   /** Titolo intero, senza il suffisso " — DenQr" (per la home). */
   assoluto = false,
+  lingua = LINGUA_BASE,
 }: {
   path: string;
   title: string;
   description: string;
   assoluto?: boolean;
+  lingua?: Lingua;
 }): Metadata {
   const titoloSocial = assoluto ? title : `${title} — ${SITE_NAME}`;
+  const indirizzo = percorsoInLingua(path, lingua);
+  /* hreflang solo verso le lingue in cui la pagina esiste davvero; x-default
+     (chi non parla nessuna delle lingue) va all'inglese se c'è. */
+  const lingue = lingueDellaPagina(path);
+  const languages =
+    lingue.length > 1
+      ? {
+          ...Object.fromEntries(lingue.map((l) => [l, percorsoInLingua(path, l)])),
+          'x-default': percorsoInLingua(path, lingue.includes('en') ? 'en' : LINGUA_BASE),
+        }
+      : undefined;
   return {
     title: assoluto ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: indirizzo, ...(languages ? { languages } : {}) },
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
-      locale: 'it_IT',
-      url: path,
+      locale: OG_LOCALE[lingua],
+      url: indirizzo,
       title: titoloSocial,
       description,
       images: [OG_IMAGE],
@@ -47,6 +62,19 @@ export function pagina({
       description,
       images: [OG_IMAGE.url],
     },
+  };
+}
+
+/**
+ * `generateMetadata` di una pagina pubblica: titolo e descrizione si
+ * scrivono in italiano e vengono tradotti con il dizionario della lingua.
+ */
+export function metaPagina(def: { path: string; title: string; description: string; assoluto?: boolean }) {
+  return async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> => {
+    const { locale } = await params;
+    const lingua = eLingua(locale) ? locale : LINGUA_BASE;
+    const t = await traduttore(lingua);
+    return pagina({ ...def, title: t(def.title), description: t(def.description), lingua });
   };
 }
 

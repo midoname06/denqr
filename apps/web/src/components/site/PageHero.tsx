@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { ArrowRight, Check, ChevronRight } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { DEFAULT_DESIGN } from '@/types/qr';

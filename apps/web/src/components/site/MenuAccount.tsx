@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/components/i18n/Link';
+import { usePercorso } from '@/i18n/usePercorso';
 import {
   BarChart3, Building2, ChevronDown, ClipboardList, ChevronRight, CreditCard, Gem, LayoutDashboard, LifeBuoy, LogOut,
   QrCode, Settings, ShieldAlert, Smartphone, UserRound, Users, UtensilsCrossed,
@@ -92,7 +92,7 @@ const iniziali = (nome: string) =>
  */
 export function MenuAccount({ me, onEsci }: { me: MeResponse; onEsci: () => void }) {
   const [aperto, setAperto] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePercorso();
   const box = useRef<HTMLDivElement>(null);
   const idPannello = useId();
 
@@ -160,7 +160,7 @@ export function MenuAccount({ me, onEsci }: { me: MeResponse; onEsci: () => void
 
 /** L'albero da solo: nel pannello su computer e nel menu a tendina su telefono. */
 export function AlberoAccount({ me, onEsci, className }: { me: MeResponse; onEsci: () => void; className?: string }) {
-  const pathname = usePathname();
+  const pathname = usePercorso();
   const albero = alberoPer(me);
   const attiva = attivaPer(albero, pathname);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { ArrowRight, BarChart3, Check, PencilLine } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { ButtonLink } from '@/components/ui/Button';

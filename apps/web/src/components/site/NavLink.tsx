@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/components/i18n/Link';
+import { usePercorso } from '@/i18n/usePercorso';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 
 /**
@@ -21,7 +21,7 @@ export function NavLink({
   className?: string | ((state: { isActive: boolean }) => string);
   children: ReactNode;
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'className'>) {
-  const pathname = usePathname();
+  const pathname = usePercorso();
   const isActive = end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
   const resolved = typeof className === 'function' ? className({ isActive }) : className;
 

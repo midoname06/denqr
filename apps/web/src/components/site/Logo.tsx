@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { cn } from '@/utils/cn';
 
 /** Colori del logo (16 ott 2026, disegno scelto dall'utente). */

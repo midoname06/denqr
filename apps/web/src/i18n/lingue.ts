@@ -1,0 +1,88 @@
+/**
+ * Lingue del sito pubblico.
+ *
+ * L'italiano sta sulla radice (denqr.com/prezzi), le altre lingue hanno un
+ * prefisso (denqr.com/en/prezzi). Niente redirect in base all'IP o alla lingua
+ * del browser: Google arriva dagli USA e vedrebbe solo una versione. Sono i
+ * tag `hreflang` a dire a Google quale versione mostrare a chi.
+ *
+ * Dashboard, admin e pagine ospitate (/p, /f) restano fuori: solo italiano.
+ */
+
+export const LINGUE = ['it', 'en', 'es', 'fr', 'de'] as const;
+export type Lingua = (typeof LINGUE)[number];
+export const LINGUA_BASE = 'it' as const;
+
+/** Nome di ogni lingua scritto nella lingua stessa (per il selettore). */
+export const NOMI_LINGUE: Record<Lingua, string> = {
+  it: 'Italiano',
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  de: 'Deutsch',
+};
+
+/** Codice per Open Graph (`og:locale`). */
+export const OG_LOCALE: Record<Lingua, string> = {
+  it: 'it_IT',
+  en: 'en_US',
+  es: 'es_ES',
+  fr: 'fr_FR',
+  de: 'de_DE',
+};
+
+export function eLingua(x: string | undefined | null): x is Lingua {
+  return !!x && (LINGUE as readonly string[]).includes(x);
+}
+
+/**
+ * Pagine già tradotte, per lingua. Una pagina in una lingua che non è qui
+ * rimanda alla versione italiana (middleware) e non compare in sitemap né
+ * negli `hreflang`: Google non vede mai una pagina "inglese" scritta in
+ * italiano. Si aggiungono man mano che le traduzioni sono pronte.
+ *
+ * Percorsi senza prefisso di lingua; `/genera/*` vale per tutti i tipi.
+ */
+export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
+  en: [],
+  es: [],
+  fr: [],
+  de: [],
+};
+
+export function paginaTradotta(percorso: string, lingua: Lingua): boolean {
+  if (lingua === LINGUA_BASE) return true;
+  const p = percorso === '' ? '/' : percorso;
+  return PAGINE_TRADOTTE[lingua].some((x) => (x.endsWith('/*') ? p.startsWith(x.slice(0, -1)) : x === p));
+}
+
+/** Lingue in cui esiste una pagina (italiano compreso). */
+export function lingueDellaPagina(percorso: string): Lingua[] {
+  return LINGUE.filter((l) => paginaTradotta(percorso, l));
+}
+
+/** Percorsi interni che non hanno versioni per lingua. */
+const SENZA_LINGUA = /^\/(dashboard|admin|api|oauth|p\/|f\/)/;
+
+/** "/prezzi" in inglese → "/en/prezzi"; in italiano resta "/prezzi". */
+export function percorsoInLingua(percorso: string, lingua: Lingua): string {
+  if (!percorso.startsWith('/') || percorso.startsWith('//') || SENZA_LINGUA.test(percorso)) return percorso;
+  if (lingua === LINGUA_BASE) return percorso;
+  if (percorso === '/') return `/${lingua}`;
+  /* "/#builder" e "/?x=1": ancora o parametri della home. */
+  if (percorso.startsWith('/#') || percorso.startsWith('/?')) return `/${lingua}${percorso.slice(1)}`;
+  return `/${lingua}${percorso}`;
+}
+
+/** Separa "/en/prezzi" in { lingua: 'en', resto: '/prezzi' }. */
+export function dividiPercorso(pathname: string): { lingua: Lingua; resto: string } {
+  const [, primo, ...altro] = pathname.split('/');
+  if (eLingua(primo) && primo !== LINGUA_BASE) return { lingua: primo, resto: `/${altro.join('/')}`.replace(/\/$/, '') || '/' };
+  return { lingua: LINGUA_BASE, resto: pathname || '/' };
+}
+
+/** Sostituisce le variabili tra graffe: sostituisci('{n} QR', { n: 3 }). */
+export function sostituisci(testo: string, variabili?: Record<string, string | number>): string {
+  if (!variabili) return testo;
+  return testo.replace(/\{(\w+)\}/g, (m, k: string) => (k in variabili ? String(variabili[k]) : m));
+}

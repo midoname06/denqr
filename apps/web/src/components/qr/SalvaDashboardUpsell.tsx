@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { ArrowRight, BarChart3, Download, FolderOpen, RefreshCw } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { conRitorno } from '@/lib/ritorno';

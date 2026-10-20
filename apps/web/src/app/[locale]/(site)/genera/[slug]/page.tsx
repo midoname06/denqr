@@ -1,0 +1,38 @@
+import type { Metadata } from 'next';
+import { QrTypePage } from '@/views/QrTypePage';
+import { QR_TYPES_BY_SLUG, SLUG_ALIASES } from '@/mock/qrTypes';
+import { getPageContent } from '@/mock/pageContent';
+import { descrizioneBreve, pagina } from '@/lib/seo';
+import { traduttore } from '@/i18n/server';
+import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
+
+/**
+ * Titolo e descrizione di ogni tipo di QR, ricavati dai testi della pagina:
+ * "Generatore QR Code WiFi gratis" e il sottotitolo dell'hero. Gli alias
+ * (es. /genera/pdf) hanno come canonico la pagina del tipo principale.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
+  const { slug, locale } = await params;
+  const lingua = eLingua(locale) ? locale : LINGUA_BASE;
+  const t = await traduttore(lingua);
+  const principale = SLUG_ALIASES[slug] ?? slug;
+  const tipo = QR_TYPES_BY_SLUG.get(principale);
+  if (!tipo) return {};
+  const contenuto = getPageContent(principale);
+  return pagina({
+    path: `/genera/${principale}`,
+    title: t('Generatore QR Code {tipo} gratis', { tipo: t(tipo.name) }),
+    description: descrizioneBreve(contenuto?.heroSubtitle ? t(contenuto.heroSubtitle) : t('{descrizione}. Crea il tuo QR Code {tipo} gratis con DenQr.', { descrizione: t(tipo.description), tipo: t(tipo.name) })),
+    lingua,
+  });
+}
+
+/** Next.js 15: i parametri dinamici arrivano come Promise. */
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return <QrTypePage slug={slug} />;
+}

@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { apriPreferenzeCookie } from '@/lib/consenso';
 import { ArrowRight, Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
 import { Logo } from './Logo';
 import { subscribeNewsletter } from '@/services/publicService';
 import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
+import { SelettoreLingua } from '@/components/i18n/SelettoreLingua';
 
 const COLUMNS = [
   {
@@ -209,9 +210,12 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-6">
-        <p className="container-site text-center text-label text-white/60">
-          © {new Date().getFullYear()} DenQr. Tutti i diritti riservati.
-        </p>
+        <div className="container-site flex flex-col items-center gap-3 md:flex-row md:justify-between">
+          <p className="text-center text-label text-white/60">
+            © {new Date().getFullYear()} DenQr. Tutti i diritti riservati.
+          </p>
+          <SelettoreLingua />
+        </div>
       </div>
     </footer>
   );

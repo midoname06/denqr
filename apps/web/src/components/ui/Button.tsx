@@ -2,7 +2,7 @@
 
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 

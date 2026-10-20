@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/i18n/Link';
 import { useSearchParams } from 'next/navigation';
 import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 import { ArrowRight } from 'lucide-react';

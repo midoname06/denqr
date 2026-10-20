@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { QR_TYPES_ATTIVI, SLUG_ALIASES, hrefTipo } from '@/mock/qrTypes';
 import { SITE_URL } from '@/lib/seo';
+import { lingueDellaPagina, percorsoInLingua } from '@/i18n/lingue';
 
 /**
  * sitemap.xml: tutte le pagine pubbliche indicizzabili, compresa una pagina
@@ -24,18 +25,27 @@ const PAGINE: { path: string; priority: number; changeFrequency: 'weekly' | 'mon
   { path: '/termini', priority: 0.2, changeFrequency: 'yearly' },
 ];
 
+const assoluto = (path: string) => `${SITE_URL}${path === '/' ? '' : path}`;
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const adesso = new Date();
-  const statiche = PAGINE.map((p) => ({
-    url: `${SITE_URL}${p.path === '/' ? '' : p.path}`,
-    lastModified: adesso,
-    changeFrequency: p.changeFrequency,
-    priority: p.priority,
-  }));
   const giaPresenti = new Set(PAGINE.map((p) => p.path));
   const tipi = QR_TYPES_ATTIVI.map((t) => hrefTipo(t.slug))
     .filter((path) => path.startsWith('/genera/') && !(path.slice('/genera/'.length) in SLUG_ALIASES))
     .filter((path, i, tutti) => !giaPresenti.has(path) && tutti.indexOf(path) === i)
-    .map((path) => ({ url: `${SITE_URL}${path}`, lastModified: adesso, changeFrequency: 'monthly' as const, priority: 0.8 }));
-  return [...statiche, ...tipi];
+    .map((path) => ({ path, priority: 0.8, changeFrequency: 'monthly' as const }));
+
+  /* Una voce per ogni lingua in cui la pagina esiste, ognuna con l'elenco
+     delle sue versioni (hreflang nella sitemap, come nelle pagine). */
+  return [...PAGINE, ...tipi].flatMap((p) => {
+    const lingue = lingueDellaPagina(p.path);
+    const languages = lingue.length > 1 ? Object.fromEntries(lingue.map((l) => [l, assoluto(percorsoInLingua(p.path, l))])) : undefined;
+    return lingue.map((l) => ({
+      url: assoluto(percorsoInLingua(p.path, l)),
+      lastModified: adesso,
+      changeFrequency: p.changeFrequency,
+      priority: p.priority,
+      ...(languages ? { alternates: { languages } } : {}),
+    }));
+  });
 }
