@@ -18,6 +18,7 @@ import {
 } from '@/services/qrCodesService';
 import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 const numero = new Intl.NumberFormat('it-IT', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
 const quando = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -36,6 +37,7 @@ const DISPOSITIVO: Record<string, { nome: string; icona: typeof Smartphone }> = 
  * risposta. Le nuove sono evidenziate finché non si segnano come lette.
  */
 export function RisposteModulo({ qrId }: { qrId: string }) {
+  const tr = useT();
   const [dati, setDati] = useState<PaginaRisposte | null>(null);
   const [altre, setAltre] = useState<RispostaModulo[]>([]);
   const [pagina, setPagina] = useState(1);
@@ -122,28 +124,28 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
     }
   };
 
-  if (errore && !dati) return <Alert tone="error">{errore}</Alert>;
+  if (errore && !dati) return <Alert tone="error">{tr(errore)}</Alert>;
 
   return (
     <div className="space-y-5">
       <ul className="grid grid-cols-3 gap-3">
-        <Numero etichetta="Risposte totali" valore={dati?.totale} evidenza />
-        <Numero etichetta="Ultimi 7 giorni" valore={dati?.ultimi7} />
-        <Numero etichetta="Da leggere" valore={dati?.nonLette} />
+        <Numero etichetta={tr("Risposte totali")} valore={dati?.totale} evidenza />
+        <Numero etichetta={tr("Ultimi 7 giorni")} valore={dati?.ultimi7} />
+        <Numero etichetta={tr("Da leggere")} valore={dati?.nonLette} />
       </ul>
 
-      {errore && <Alert tone="error">{errore}</Alert>}
+      {errore && <Alert tone="error">{tr(errore)}</Alert>}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-body-lg font-semibold text-ink">Le risposte</h3>
+        <h3 className="text-body-lg font-semibold text-ink">{tr("Le risposte")}</h3>
         <div className="flex flex-wrap gap-2">
           {dati && dati.nonLette > 0 && (
             <Button variant="outline" size="sm" iconLeft={<CheckCheck size={15} />} onClick={() => void tutteLette()}>
-              Segna tutte come lette
+              {tr("Segna tutte come lette")}
             </Button>
           )}
           <Button variant="dark" size="sm" iconLeft={<Download size={15} />} loading={scarico} disabled={!dati?.totale} onClick={() => void csv()}>
-            Scarica CSV
+            {tr("Scarica CSV")}
           </Button>
         </div>
       </div>
@@ -158,8 +160,8 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
         <Card padding="none">
           <EmptyState
             icon={Inbox}
-            title="Ancora nessuna risposta"
-            description="Stampa il QR o condividi il link del modulo: ogni risposta comparirà qui, con data e dispositivo."
+            title={tr("Ancora nessuna risposta")}
+            description={tr("Stampa il QR o condividi il link del modulo: ogni risposta comparirà qui, con data e dispositivo.")}
             className="py-14"
           />
         </Card>
@@ -171,10 +173,10 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
                 <tr className="border-b border-line text-label text-ink-muted">
                   <th scope="col" className="w-14 px-4 py-3 font-semibold">#</th>
                   {colonne.map((c) => (
-                    <th key={c.id} scope="col" className="px-4 py-3 font-semibold">{c.label}</th>
+                    <th key={c.id} scope="col" className="px-4 py-3 font-semibold">{tr(c.label)}</th>
                   ))}
-                  {conPunteggio && <th scope="col" className="px-4 py-3 font-semibold">Punteggio</th>}
-                  <th scope="col" className="px-4 py-3 font-semibold">Ricevuta</th>
+                  {conPunteggio && <th scope="col" className="px-4 py-3 font-semibold">{tr("Punteggio")}</th>}
+                  <th scope="col" className="px-4 py-3 font-semibold">{tr("Ricevuta")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,7 +190,7 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
                     >
                       <td className="px-4 py-3 text-body tabular-nums text-ink-muted">
                         <span className="inline-flex items-center gap-1.5">
-                          {!r.readAt && <span className="size-2 rounded-pill bg-yellow-500 ring-2 ring-ink-deep/20" aria-label="Nuova" />}
+                          {!r.readAt && <span className="size-2 rounded-pill bg-yellow-500 ring-2 ring-ink-deep/20" aria-label={tr("Nuova")} />}
                           {numero.format(dati.totale - i)}
                         </span>
                       </td>
@@ -213,41 +215,41 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
       {/* Pannello laterale con la risposta completa, come nel video. */}
       {aperta && (
         <>
-          <button type="button" aria-label="Chiudi" onClick={() => setAperta(null)} className="fixed inset-0 z-[90] bg-ink/30" />
-          <aside role="dialog" aria-label="Risposta" className="fixed inset-y-0 right-0 z-[91] flex w-full max-w-[440px] animate-fade-up flex-col bg-surface shadow-[0_0_60px_-10px_rgba(14,15,12,0.4)]">
+          <button type="button" aria-label={tr("Chiudi")} onClick={() => setAperta(null)} className="fixed inset-0 z-[90] bg-ink/30" />
+          <aside role="dialog" aria-label={tr("Risposta")} className="fixed inset-y-0 right-0 z-[91] flex w-full max-w-[440px] animate-fade-up flex-col bg-surface shadow-[0_0_60px_-10px_rgba(14,15,12,0.4)]">
             <div className="flex items-center gap-3 border-b border-line px-5 py-4">
               <div className="min-w-0 flex-1">
-                <p className="text-body-lg font-semibold text-ink">Risposta #{numero.format(dati!.totale - altre.findIndex((x) => x.id === aperta.id))}</p>
+                <p className="text-body-lg font-semibold text-ink">{tr("Risposta #")}{numero.format(dati!.totale - altre.findIndex((x) => x.id === aperta.id))}</p>
                 <p className="text-label text-ink-muted">
                   {quando.format(new Date(aperta.createdAt))}
                   {aperta.deviceType && DISPOSITIVO[aperta.deviceType] ? ` · ${DISPOSITIVO[aperta.deviceType]!.nome}` : ''}
                   {aperta.countryName ? ` · ${aperta.countryName}` : ''}
                 </p>
               </div>
-              <button type="button" onClick={() => setAperta(null)} aria-label="Chiudi" className="flex size-9 items-center justify-center rounded-pill text-ink hover:bg-canvas-soft">
+              <button type="button" onClick={() => setAperta(null)} aria-label={tr("Chiudi")} className="flex size-9 items-center justify-center rounded-pill text-ink hover:bg-canvas-soft">
                 <X size={18} />
               </button>
             </div>
             <dl className="flex-1 space-y-4 overflow-y-auto px-5 py-5">
               {aperta.score != null && (
                 <div className="rounded-[12px] bg-yellow-100 px-3 py-2.5">
-                  <dt className="text-label font-semibold text-ink-deep">Punteggio del quiz</dt>
+                  <dt className="text-label font-semibold text-ink-deep">{tr("Punteggio del quiz")}</dt>
                   <dd className="mt-0.5 text-body-lg font-semibold text-ink">{aperta.score} / {aperta.scoreMax}{aperta.scoreMax ? ` (${Math.round((aperta.score / aperta.scoreMax) * 100)}%)` : ''}</dd>
                 </div>
               )}
               {aperta.answers.map((a) => (
                 <div key={a.id}>
-                  <dt className="text-label font-semibold text-ink-muted">{a.label}</dt>
+                  <dt className="text-label font-semibold text-ink-muted">{tr(a.label)}</dt>
                   <dd className="mt-1 rounded-[12px] bg-canvas-soft px-3 py-2.5 text-body-lg break-words whitespace-pre-line text-ink">{testoRisposta(a)}</dd>
                 </div>
               ))}
             </dl>
             <div className="flex gap-2 border-t border-line px-5 py-4">
               <Button variant="outline" iconLeft={<Trash2 size={15} />} onClick={() => setDaEliminare(aperta)} className="text-red-500">
-                Elimina
+                {tr("Elimina")}
               </Button>
               <Button variant="dark" className="ml-auto" onClick={() => setAperta(null)}>
-                Chiudi
+                {tr("Chiudi")}
               </Button>
             </div>
           </aside>
@@ -257,7 +259,7 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
       {dati && altre.length < dati.totale && (
         <div className="flex justify-center">
           <Button variant="outline" onClick={() => void carica(pagina + 1)}>
-            Mostra altre risposte
+            {tr("Mostra altre risposte")}
           </Button>
         </div>
       )}
@@ -265,16 +267,16 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
       <Modal
         open={Boolean(daEliminare)}
         onClose={() => setDaEliminare(null)}
-        title="Eliminare questa risposta?"
-        description="La risposta sparisce dall’elenco e dal CSV. Non si può recuperare."
+        title={tr("Eliminare questa risposta?")}
+        description={tr("La risposta sparisce dall’elenco e dal CSV. Non si può recuperare.")}
         size="sm"
       >
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => setDaEliminare(null)}>
-            Annulla
+            {tr("Annulla")}
           </Button>
           <Button variant="dark" loading={elimino} onClick={() => void elimina()}>
-            Elimina risposta
+            {tr("Elimina risposta")}
           </Button>
         </div>
       </Modal>
@@ -283,10 +285,11 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
 }
 
 function Numero({ etichetta, valore, evidenza }: { etichetta: string; valore?: number; evidenza?: boolean }) {
+  const tr = useT();
   return (
     <li className={cn('rounded-[20px] border p-4 md:p-5', evidenza ? 'border-ink-deep bg-ink-deep text-white' : 'border-line bg-surface')}>
       {valore === undefined ? <Skeleton className="h-9 w-16" /> : <p className="font-display-wise text-[34px] leading-none tabular-nums">{numero.format(valore)}</p>}
-      <p className={cn('mt-2 text-label font-semibold', evidenza ? 'text-white/80' : 'text-ink-muted')}>{etichetta}</p>
+      <p className={cn('mt-2 text-label font-semibold', evidenza ? 'text-white/80' : 'text-ink-muted')}>{tr(etichetta)}</p>
     </li>
   );
 }

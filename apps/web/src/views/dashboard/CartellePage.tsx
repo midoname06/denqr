@@ -12,6 +12,7 @@ import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
 import { Alert } from '@/components/ui/Alert';
 import { createFolder, deleteFolder, listFolders, type ApiFolder } from '@/services/foldersService';
 import { friendlyError } from '@/lib/api';
+import { useT } from '@/i18n/Traduzioni';
 
 /* Colori proposti per le cartelle: famiglia del design system. Le cartelle
    già create tengono il colore salvato. */
@@ -19,6 +20,7 @@ const COLORS = ['#0E0F0C', '#163300', '#4E7A2F', '#9FE870', '#6B6E69', '#D03238'
 
 /** Cartelle — organizzazione dei QR Code, salvate per davvero sull'organizzazione. */
 export function CartellePage() {
+  const tr = useT();
   const [folders, setFolders] = useState<ApiFolder[] | null>(null);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -71,8 +73,8 @@ export function CartellePage() {
   return (
     <>
       <PageHeader
-        title="Cartelle"
-        description="Raggruppa i tuoi QR Code per campagna, sede o cliente."
+        title={tr("Cartelle")}
+        description={tr("Raggruppa i tuoi QR Code per campagna, sede o cliente.")}
         actions={
           <Button
             variant="primary"
@@ -80,14 +82,14 @@ export function CartellePage() {
             iconLeft={<FolderPlus size={15} />}
             onClick={() => setOpen(true)}
           >
-            Nuova cartella
+            {tr("Nuova cartella")}
           </Button>
         }
       />
 
       {error && (
         <Alert tone="error" className="mb-4">
-          {error}
+          {tr(error)}
         </Alert>
       )}
 
@@ -103,11 +105,11 @@ export function CartellePage() {
         <Card>
           <EmptyState
             icon={FolderOpen}
-            title="Nessuna cartella"
-            description="Crea la tua prima cartella per organizzare i QR Code."
+            title={tr("Nessuna cartella")}
+            description={tr("Crea la tua prima cartella per organizzare i QR Code.")}
             action={
               <Button variant="primary" onClick={() => setOpen(true)}>
-                Nuova cartella
+                {tr("Nuova cartella")}
               </Button>
             }
           />
@@ -130,7 +132,7 @@ export function CartellePage() {
                     trigger={() => (
                       <span className="flex size-8 items-center justify-center rounded-input text-ink-muted hover:bg-canvas">
                         <MoreHorizontal size={16} />
-                        <span className="sr-only">Azioni per {f.name}</span>
+                        <span className="sr-only">{tr("Azioni per")}{' '}{f.name}</span>
                       </span>
                     )}
                     items={[
@@ -146,7 +148,7 @@ export function CartellePage() {
                 </div>
                 <h2 className="mt-4 text-body font-bold text-ink">{f.name}</h2>
                 <p className="mt-1 text-label text-ink-muted">
-                  {f.count} QR Code
+                  {f.count}{' '}{tr("QR Code")}
                 </p>
               </Card>
             </li>
@@ -158,33 +160,33 @@ export function CartellePage() {
         open={open}
         onClose={() => setOpen(false)}
         size="sm"
-        title="Nuova cartella"
+        title={tr("Nuova cartella")}
         footer={
           <>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Annulla
+              {tr("Annulla")}
             </Button>
             <Button variant="primary" loading={saving} onClick={() => void handleCreate()}>
-              Crea cartella
+              {tr("Crea cartella")}
             </Button>
           </>
         }
       >
         <div className="space-y-4">
           <Input
-            label="Nome della cartella"
-            placeholder="Es. Campagna autunno"
+            label={tr("Nome della cartella")}
+            placeholder={tr("Es. Campagna autunno")}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
           <div>
-            <p className="mb-2 text-body font-medium text-ink">Colore</p>
+            <p className="mb-2 text-body font-medium text-ink">{tr("Colore")}</p>
             <div className="flex gap-2">
               {COLORS.map((c) => (
                 <button
                   key={c}
                   type="button"
-                  aria-label={`Colore ${c}`}
+                  aria-label={tr("Colore {v1}", { v1: c })}
                   aria-pressed={color === c}
                   onClick={() => setColor(c)}
                   className={

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { logout, resendVerification } from '@/services/authService';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Muro di verifica email: sostituisce l'intera dashboard finché l'utente non
@@ -20,6 +21,7 @@ export function ConfermaEmailWall({
   email: string;
   onRicontrolla: () => Promise<unknown>;
 }) {
+  const tr = useT();
   const [invio, setInvio] = useState<'idle' | 'loading' | 'sent' | 'error'>('idle');
   const [controllo, setControllo] = useState(false);
 
@@ -44,21 +46,19 @@ export function ConfermaEmailWall({
           <MailCheck size={22} strokeWidth={2} />
         </div>
 
-        <h1 className="mt-4 text-display-card text-ink">Conferma il tuo indirizzo email</h1>
+        <h1 className="mt-4 text-display-card text-ink">{tr("Conferma il tuo indirizzo email")}</h1>
         <p className="mt-2 text-body leading-relaxed text-ink-muted">
-          Abbiamo inviato un link di conferma a <b className="text-ink">{email}</b>. Aprilo per
-          attivare il tuo account: fino ad allora non è possibile creare QR Code o accedere alla
-          dashboard.
+          {tr("Abbiamo inviato un link di conferma a")}{' '}<b className="text-ink">{email}</b>{tr(". Aprilo per attivare il tuo account: fino ad allora non è possibile creare QR Code o accedere alla dashboard.")}
         </p>
 
         {invio === 'sent' && (
           <Alert tone="success" className="mt-5 text-left">
-            Email inviata di nuovo. Controlla anche la cartella spam.
+            {tr("Email inviata di nuovo. Controlla anche la cartella spam.")}
           </Alert>
         )}
         {invio === 'error' && (
           <Alert tone="error" className="mt-5 text-left">
-            Non siamo riusciti a reinviare l’email. Riprova tra poco.
+            {tr("Non siamo riusciti a reinviare l’email. Riprova tra poco.")}
           </Alert>
         )}
 
@@ -70,7 +70,7 @@ export function ConfermaEmailWall({
             loading={controllo}
             onClick={ricontrolla}
           >
-            Ho confermato, continua
+            {tr("Ho confermato, continua")}
           </Button>
           <Button
             variant="outline"
@@ -79,7 +79,7 @@ export function ConfermaEmailWall({
             loading={invio === 'loading'}
             onClick={reinvia}
           >
-            Reinvia l’email di conferma
+            {tr("Reinvia l’email di conferma")}
           </Button>
         </div>
 
@@ -92,7 +92,7 @@ export function ConfermaEmailWall({
           }}
           className="mt-5 text-label font-semibold text-ink-muted hover:text-ink hover:underline"
         >
-          Esci
+          {tr("Esci")}
         </button>
       </Card>
     </div>

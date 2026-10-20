@@ -45,6 +45,10 @@ import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
 import type { QrCodeRecord } from '@/types/qr';
 import { QR_CAMBIATI } from '@/lib/eventi';
 import { cn } from '@/utils/cn';
+import { LinguaAccount } from '@/components/dashboard/LinguaAccount';
+import { CookieBanner } from '@/components/site/CookieBanner';
+import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
+import { useT } from '@/i18n/Traduzioni';
 
 const NAV = [
   { to: '/dashboard', label: 'Panoramica', icon: LayoutDashboard, end: true },
@@ -78,11 +82,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 }
 
 function DashboardShell({ children }: { children: React.ReactNode }) {
+  const sessione = useSession();
+  const locale = sessione.me?.user.locale;
+  return (
+    <LinguaAccount lingua={eLingua(locale) ? locale : LINGUA_BASE}>
+      <Guscio sessione={sessione}>{children}</Guscio>
+      <CookieBanner />
+    </LinguaAccount>
+  );
+}
+
+function Guscio({ sessione, children }: { sessione: ReturnType<typeof useSession>; children: React.ReactNode }) {
+  const tr = useT();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { status, me, refresh } = useSession();
+  const { status, me, refresh } = sessione;
   const unread = NOTIFICATIONS.filter((n) => n.unread).length;
   const [ricerca, setRicerca] = useState('');
 
@@ -150,8 +166,8 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
             <Logo size="sm" tone="light" />
             <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
             <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" className="shrink-0 whitespace-nowrap" iconLeft={<ArrowLeft size={14} />}>
-              <span className="sm:hidden">Moduli</span>
-              <span className="hidden sm:inline">I miei moduli</span>
+              <span className="sm:hidden">{tr("Moduli")}</span>
+              <span className="hidden sm:inline">{tr("I miei moduli")}</span>
             </ButtonLink>
             <div className="ml-auto flex items-center gap-2.5">
               <span className="hidden text-right sm:block">
@@ -159,7 +175,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                 <span className="block text-label text-ink-muted">{me.organization.name}</span>
               </span>
               <span className="flex size-9 items-center justify-center rounded-pill bg-navy-900 text-label font-bold text-white">{initials || '?'}</span>
-              <Badge tone="yellow" className="hidden md:inline-flex">{me.entitlements.planName}</Badge>
+              <Badge tone="yellow" className="hidden md:inline-flex">{tr(me.entitlements.planName)}</Badge>
             </div>
           </div>
         </header>
@@ -181,7 +197,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           <Logo size="sm" />
           <button
             type="button"
-            aria-label="Chiudi menu"
+            aria-label={tr("Chiudi menu")}
             className="p-1 text-white lg:hidden"
             onClick={() => setOpen(false)}
           >
@@ -197,10 +213,10 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           className="mt-6"
           iconLeft={<Plus size={16} strokeWidth={2.5} />}
         >
-          Nuovo QR Code
+          {tr("Nuovo QR Code")}
         </ButtonLink>
 
-        <nav aria-label="Dashboard" className="no-scrollbar mt-7 flex-1 overflow-y-auto">
+        <nav aria-label={tr("Dashboard")} className="no-scrollbar mt-7 flex-1 overflow-y-auto">
           <ul className="space-y-1">
             {NAV.map((item) => (
               <li key={item.to}>
@@ -227,14 +243,14 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                             )}
                           >
                             <Icona size={14} strokeWidth={2} aria-hidden className="shrink-0" />
-                            <span className="flex-1 truncate">{tipo?.name ?? id}</span>
+                            <span className="flex-1 truncate">{tr(tipo?.name) ?? tr(id)}</span>
                             <span
                               className={cn(
                                 'min-w-5 rounded-pill px-1.5 py-px text-center text-caption font-bold',
                                 attivo ? 'bg-yellow-500 text-navy-900' : 'bg-white/10 text-white/70',
                               )}
                             >
-                              {n}
+                              {tr(n)}
                             </span>
                           </button>
                         </li>
@@ -247,7 +263,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                           onClick={() => router.push('/dashboard/qr-code')}
                           className="w-full rounded-input px-2.5 py-1.5 text-left text-label text-white/50 hover:text-white"
                         >
-                          + {perTipo.length - 8} altri tipi
+                          + {perTipo.length - 8}{' '}{tr("altri tipi")}
                         </button>
                       </li>
                     )}
@@ -258,7 +274,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           </ul>
 
           <p className="mt-7 mb-2 px-3 text-caption font-bold tracking-[0.1em] text-white/40 uppercase">
-            Account
+            {tr("Account")}
           </p>
           <ul className="space-y-1">
             {NAV_SECONDARY.map((item) => (
@@ -272,11 +288,11 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           {me.user.isAdmin && (
             <>
               <p className="mt-7 mb-2 px-3 text-caption font-bold tracking-[0.1em] text-red-500 uppercase">
-                Staff
+                {tr("Staff")}
               </p>
               <ul className="space-y-1">
                 <li>
-                  <SidebarLink to="/admin" label="Amministrazione" icon={ShieldAlert} />
+                  <SidebarLink to="/admin" label={tr("Amministrazione")} icon={ShieldAlert} />
                 </li>
               </ul>
             </>
@@ -291,7 +307,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
       {open && (
         <button
           type="button"
-          aria-label="Chiudi menu"
+          aria-label={tr("Chiudi menu")}
           className="fixed inset-0 z-80 bg-navy-900/50 lg:hidden"
           onClick={() => setOpen(false)}
         />
@@ -303,7 +319,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="flex h-16 items-center gap-3 px-4 md:px-6">
             <button
               type="button"
-              aria-label="Apri menu"
+              aria-label={tr("Apri menu")}
               className="p-1.5 text-ink lg:hidden"
               onClick={() => setOpen(true)}
             >
@@ -320,14 +336,14 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
               className="relative hidden max-w-xs flex-1 sm:block"
             >
               <label htmlFor="dash-search" className="sr-only">
-                Cerca QR Code
+                {tr("Cerca QR Code")}
               </label>
               <input
                 id="dash-search"
                 type="search"
                 value={ricerca}
                 onChange={(e) => setRicerca(e.target.value)}
-                placeholder="Cerca QR Code…"
+                placeholder={tr("Cerca QR Code…")}
                 className="h-10 w-full rounded-pill border border-line-strong bg-canvas pr-4 pl-9 text-body focus:border-indigo-500 focus:outline-none"
               />
               <Search
@@ -346,7 +362,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                     {unread > 0 && (
                       <span className="absolute top-2 right-2.5 size-2 rounded-pill bg-red-500" />
                     )}
-                    <span className="sr-only">Notifiche</span>
+                    <span className="sr-only">{tr("Notifiche")}</span>
                   </span>
                 )}
                 items={NOTIFICATIONS.map((n) => ({
@@ -371,7 +387,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
                       </span>
                     </span>
                     <Badge tone="yellow" className="hidden md:inline-flex">
-                      {me.entitlements.planName}
+                      {tr(me.entitlements.planName)}
                     </Badge>
                   </span>
                 )}
@@ -427,6 +443,7 @@ function SidebarLink({
   icon: typeof QrCode;
   end?: boolean;
 }) {
+  const tr = useT();
   return (
     <NavLink
       to={to}
@@ -441,7 +458,7 @@ function SidebarLink({
       }
     >
       <Icon size={17} strokeWidth={1.9} aria-hidden />
-      {label}
+      {tr(label)}
     </NavLink>
   );
 }

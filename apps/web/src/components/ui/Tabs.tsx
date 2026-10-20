@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface TabItem {
   id: string;
@@ -29,6 +30,7 @@ export function Tabs({
   variant?: 'pill' | 'underline';
   className?: string;
 }) {
+  const tr = useT();
   return (
     <ScorriOrizzontale
       role="tablist"
@@ -66,7 +68,7 @@ export function Tabs({
             )}
           >
             {item.icon}
-            {item.label}
+            {tr(item.label)}
             {item.badge !== undefined && (
               <span
                 className={cn(
@@ -76,7 +78,7 @@ export function Tabs({
                     : 'bg-canvas text-ink-muted',
                 )}
               >
-                {item.badge}
+                {tr(item.badge)}
               </span>
             )}
           </button>

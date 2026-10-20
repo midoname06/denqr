@@ -35,6 +35,7 @@ import { friendlyError } from '@/lib/api';
 import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
 import { PagePreview } from './PagePreview';
+import { useT } from '@/i18n/Traduzioni';
 
 const nuovoId = () => `b-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -110,6 +111,7 @@ export function PageBuilder({
   /** In modifica: il QR già creato, per il riquadro "Il QR della tua pagina". */
   qrSalvato?: GeneratedQr;
 }) {
+  const tr = useT();
   const type = QR_TYPES_BY_ID.get('denqrpage')!;
   const builder = useQrBuilder(type);
   const { me } = useSession({ redirect: false });
@@ -308,7 +310,7 @@ export function PageBuilder({
       const n = quotaPagine.limit;
       setBloccata({
         titolo: 'Hai raggiunto il limite di pagine',
-        testo: `Il piano ${nomePiano} include ${n} DenQr Page e le stai già usando tutte. Puoi archiviare una pagina che non ti serve${n < 10 ? ' oppure passare a Pro, che ne include 10' : ''}.`,
+        testo: tr("Il piano {v1} include {v2} DenQr Page e le stai già usando tutte. Puoi archiviare una pagina che non ti serve{v3}.", { v1: nomePiano, v2: n, v3: n < 10 ? tr(' oppure passare a Pro, che ne include 10') : '' }),
         motivo: 'piano',
       });
       return;
@@ -367,7 +369,7 @@ export function PageBuilder({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
         {/* ------------------------------------------------ editor -- */}
         <div className="min-w-0 space-y-4">
-          <ScorriOrizzontale as="nav" aria-label="Sezioni dell'editor" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          <ScorriOrizzontale as="nav" aria-label={tr("Sezioni dell'editor")} className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {SEZIONI.map((s, i) => (
               <button
                 key={s.id}
@@ -382,14 +384,14 @@ export function PageBuilder({
                 <span className={cn('flex size-5 items-center justify-center rounded-pill text-caption font-bold', sezione === s.id ? 'bg-yellow-500 text-ink' : 'bg-canvas-soft text-ink')}>
                   {i + 1}
                 </span>
-                {s.label}
+                {tr(s.label)}
               </button>
             ))}
           </ScorriOrizzontale>
 
           <Card padding="none" className="p-5 md:p-7">
             {sezione === 'modello' && (
-              <Sezione titolo="Scegli un modello" testo="Parti da uno stile e poi cambia colori, font e pulsanti quando vuoi.">
+              <Sezione titolo={tr("Scegli un modello")} testo={tr("Parti da uno stile e poi cambia colori, font e pulsanti quando vuoi.")}>
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
                   {PAGE_TEMPLATES.map((t) => (
                     <li key={t}>
@@ -401,27 +403,27 @@ export function PageBuilder({
             )}
 
             {sezione === 'profilo' && (
-              <Sezione titolo="Profilo" testo="Chi sei e cosa fai: è la prima cosa che vede chi inquadra il QR.">
+              <Sezione titolo={tr("Profilo")} testo={tr("Chi sei e cosa fai: è la prima cosa che vede chi inquadra il QR.")}>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
-                  <FotoCampo etichetta="Foto o logo" url={testo('avatar')} tonda caricando={caricando === 'avatar'}
+                  <FotoCampo etichetta={tr("Foto o logo")} url={testo('avatar')} tonda caricando={caricando === 'avatar'}
                     onFile={(f) => void carica(f, 'avatar')} onRimuovi={() => set('avatar', '')} />
-                  <FotoCampo etichetta="Immagine di copertina" url={testo('cover')} caricando={caricando === 'cover'}
+                  <FotoCampo etichetta={tr("Immagine di copertina")} url={testo('cover')} caricando={caricando === 'cover'}
                     onFile={(f) => void carica(f, 'cover')} onRimuovi={() => set('cover', '')} />
                 </div>
-                {erroreFoto && <p className="mt-2 text-label text-red-500">{erroreFoto}</p>}
+                {erroreFoto && <p className="mt-2 text-label text-red-500">{tr(erroreFoto)}</p>}
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <Input label="Nome o titolo" required value={testo('name')} onChange={(e) => set('name', e.target.value)} placeholder="Studio Rossi" maxLength={80} />
-                  <Input label="Sottotitolo" value={testo('role')} onChange={(e) => set('role', e.target.value)} placeholder="Hair Stylist · Milano" maxLength={80} />
-                  <Input label="Nome attività" value={testo('business')} onChange={(e) => set('business', e.target.value)} placeholder="Studio Rossi Parrucchieri" maxLength={80} />
-                  <Input label="Username" value={testo('username')} onChange={(e) => set('username', e.target.value.replace(/\s/g, ''))} placeholder="studiorossi" maxLength={40} iconLeft={<span className="text-body">@</span>} />
+                  <Input label={tr("Nome o titolo")} required value={testo('name')} onChange={(e) => set('name', e.target.value)} placeholder={tr("Studio Rossi")} maxLength={80} />
+                  <Input label={tr("Sottotitolo")} value={testo('role')} onChange={(e) => set('role', e.target.value)} placeholder={tr("Hair Stylist · Milano")} maxLength={80} />
+                  <Input label={tr("Nome attività")} value={testo('business')} onChange={(e) => set('business', e.target.value)} placeholder={tr("Studio Rossi Parrucchieri")} maxLength={80} />
+                  <Input label={tr("Username")} value={testo('username')} onChange={(e) => set('username', e.target.value.replace(/\s/g, ''))} placeholder={tr("studiorossi")} maxLength={40} iconLeft={<span className="text-body">@</span>} />
                 </div>
                 <Textarea
                   containerClassName="mt-4"
-                  label="Breve descrizione"
+                  label={tr("Breve descrizione")}
                   rows={3}
                   value={testo('bio')}
                   onChange={(e) => set('bio', e.target.value)}
-                  placeholder="Tagli moderni, styling e trattamenti professionali."
+                  placeholder={tr("Tagli moderni, styling e trattamenti professionali.")}
                   maxLength={240}
                   counter={`${testo('bio').length}/240`}
                 />
@@ -429,7 +431,7 @@ export function PageBuilder({
             )}
 
             {sezione === 'link' && (
-              <Sezione titolo="Pulsanti e link" testo="Il primo pulsante è quello principale. Trascina per cambiare l'ordine.">
+              <Sezione titolo={tr("Pulsanti e link")} testo={tr("Il primo pulsante è quello principale. Trascina per cambiare l'ordine.")}>
                 <ListaBlocchi
                   blocchi={blocchi}
                   aperto={aperto}
@@ -441,18 +443,18 @@ export function PageBuilder({
                 />
                 <Button variant="outline" size="md" rounded="input" uppercase={false} className="mt-4 w-full" iconLeft={<Plus size={17} strokeWidth={2.5} />}
                   onClick={() => setAggiungi(true)} disabled={blocchi.length >= 30}>
-                  Aggiungi link
+                  {tr("Aggiungi link")}
                 </Button>
               </Sezione>
             )}
 
             {sezione === 'social' && (
-              <Sezione titolo="Social" testo="Scrivi lo username o incolla il link: le icone compaiono da sole sotto il profilo.">
+              <Sezione titolo={tr("Social")} testo={tr("Scrivi lo username o incolla il link: le icone compaiono da sole sotto il profilo.")}>
                 <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {PAGE_SOCIALS.map((r) => (
                     <li key={r}>
                       <Input
-                        label={PAGE_SOCIAL_INFO[r].nome}
+                        label={tr(PAGE_SOCIAL_INFO[r].nome)}
                         value={socials[r] ?? ''}
                         onChange={(e) => set('socials', { ...socials, [r]: e.target.value })}
                         placeholder={PAGE_SOCIAL_INFO[r].segnaposto}
@@ -465,39 +467,39 @@ export function PageBuilder({
             )}
 
             {sezione === 'contatti' && (
-              <Sezione titolo="Contatti" testo="Compaiono in una scheda in fondo alla pagina. Lascia vuoto quello che non vuoi mostrare.">
+              <Sezione titolo={tr("Contatti")} testo={tr("Compaiono in una scheda in fondo alla pagina. Lascia vuoto quello che non vuoi mostrare.")}>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <CampoTelefono label="Telefono" value={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 02 1234 5678" />
-                  <CampoTelefono label="WhatsApp" value={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 333 123 4567" />
-                  <Input label="Email" type="email" value={testo('email')} onChange={(e) => set('email', e.target.value)} placeholder="ciao@studiorossi.it" iconLeft={<Mail size={16} />} />
-                  <Input label="Sito web" value={testo('website')} onChange={(e) => set('website', e.target.value)} placeholder="www.studiorossi.it" iconLeft={<Globe size={16} />} />
-                  <Input containerClassName="sm:col-span-2" label="Indirizzo" value={testo('address')} onChange={(e) => set('address', e.target.value)} placeholder="Via Roma 10, Milano" iconLeft={<MapPin size={16} />} />
+                  <CampoTelefono label={tr("Telefono")} value={testo('phone')} onChange={(v) => set('phone', v)} placeholder="+39 02 1234 5678" />
+                  <CampoTelefono label={tr("WhatsApp")} value={testo('whatsapp')} onChange={(v) => set('whatsapp', v)} placeholder="+39 333 123 4567" />
+                  <Input label={tr("Email")} type="email" value={testo('email')} onChange={(e) => set('email', e.target.value)} placeholder={tr("ciao@studiorossi.it")} iconLeft={<Mail size={16} />} />
+                  <Input label={tr("Sito web")} value={testo('website')} onChange={(e) => set('website', e.target.value)} placeholder={tr("www.studiorossi.it")} iconLeft={<Globe size={16} />} />
+                  <Input containerClassName="sm:col-span-2" label={tr("Indirizzo")} value={testo('address')} onChange={(e) => set('address', e.target.value)} placeholder={tr("Via Roma 10, Milano")} iconLeft={<MapPin size={16} />} />
                 </div>
                 <div className="mt-5 rounded-[18px] border border-line bg-canvas-soft/60 p-4">
                   <Toggle
                     checked={builder.data.saveContact !== false}
                     onChange={(v) => set('saveContact', v)}
-                    label="Pulsante “Salva contatto”"
-                    description="Chi visita la pagina salva nome, telefono, email e indirizzo in rubrica con un tocco."
+                    label={tr("Pulsante “Salva contatto”")}
+                    description={tr("Chi visita la pagina salva nome, telefono, email e indirizzo in rubrica con un tocco.")}
                   />
                 </div>
               </Sezione>
             )}
 
             {sezione === 'aspetto' && (
-              <Sezione titolo="Aspetto" testo="Colori, pulsanti, font e spaziatura. L'anteprima cambia mentre scegli.">
-                <Gruppo titolo="Tema">
+              <Sezione titolo={tr("Aspetto")} testo={tr("Colori, pulsanti, font e spaziatura. L'anteprima cambia mentre scegli.")}>
+                <Gruppo titolo={tr("Tema")}>
                   <Segmento valore={tema} opzioni={[{ id: 'chiaro', label: 'Chiaro' }, { id: 'scuro', label: 'Scuro' }]} onChange={(v) => cambiaTema(v as 'chiaro' | 'scuro')} />
                 </Gruppo>
-                <Gruppo titolo="Colori">
+                <Gruppo titolo={tr("Colori")}>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Colore etichetta="Colore principale" valore={testo('accentColor') || preset.accentColor} onChange={(v) => set('accentColor', v)} />
-                    <Colore etichetta="Sfondo" valore={testo('bgColor') || preset.bgColor} onChange={(v) => set('bgColor', v)} />
-                    <Colore etichetta="Testo" valore={testo('textColor') || preset.textColor} onChange={(v) => set('textColor', v)} />
-                    <Colore etichetta="Pulsanti" valore={testo('buttonColor') || preset.buttonColor} onChange={(v) => set('buttonColor', v)} />
+                    <Colore etichetta={tr("Colore principale")} valore={testo('accentColor') || preset.accentColor} onChange={(v) => set('accentColor', v)} />
+                    <Colore etichetta={tr("Sfondo")} valore={testo('bgColor') || preset.bgColor} onChange={(v) => set('bgColor', v)} />
+                    <Colore etichetta={tr("Testo")} valore={testo('textColor') || preset.textColor} onChange={(v) => set('textColor', v)} />
+                    <Colore etichetta={tr("Pulsanti")} valore={testo('buttonColor') || preset.buttonColor} onChange={(v) => set('buttonColor', v)} />
                   </div>
                 </Gruppo>
-                <Gruppo titolo="Stile dei pulsanti">
+                <Gruppo titolo={tr("Stile dei pulsanti")}>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {PAGE_BUTTON_STYLES.map((s) => (
                       <Scelta key={s} attiva={dati.buttonStyle === s} onClick={() => set('buttonStyle', s)}>
@@ -506,19 +508,19 @@ export function PageBuilder({
                       </Scelta>
                     ))}
                   </div>
-                  <p className="mt-2 text-label text-ink-muted">Il primo pulsante resta sempre pieno: è l'azione principale.</p>
+                  <p className="mt-2 text-label text-ink-muted">{tr("Il primo pulsante resta sempre pieno: è l'azione principale.")}</p>
                 </Gruppo>
-                <Gruppo titolo="Font">
+                <Gruppo titolo={tr("Font")}>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                     {PAGE_FONTS.map((f) => (
                       <Scelta key={f} attiva={dati.font === f} onClick={() => set('font', f)}>
-                        <span className={cn('block text-[26px] leading-none font-bold text-ink', f === 'deciso' && 'uppercase')} style={{ fontFamily: FONT_LABEL[f].famiglia }}>Aa</span>
-                        <span className="mt-2 block text-label font-semibold text-ink">{FONT_LABEL[f].nome}</span>
+                        <span className={cn('block text-[26px] leading-none font-bold text-ink', f === 'deciso' && 'uppercase')} style={{ fontFamily: FONT_LABEL[f].famiglia }}>{tr("Aa")}</span>
+                        <span className="mt-2 block text-label font-semibold text-ink">{tr(FONT_LABEL[f].nome)}</span>
                       </Scelta>
                     ))}
                   </div>
                 </Gruppo>
-                <Gruppo titolo="Spaziatura">
+                <Gruppo titolo={tr("Spaziatura")}>
                   <Segmento valore={dati.spacing ?? 'normale'} opzioni={PAGE_SPACINGS.map((s) => ({ id: s, label: SPAZIO_LABEL[s] }))} onChange={(v) => set('spacing', v)} />
                 </Gruppo>
               </Sezione>
@@ -540,7 +542,7 @@ export function PageBuilder({
               }}
               onBlur={() => setSlug((v) => normalizzaSlugPagina(v))}
             />
-            {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+            {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <Button
                 variant="primary"
@@ -549,24 +551,24 @@ export function PageBuilder({
                 onClick={() => void pubblica()}
                 iconRight={idQr ? <Check size={18} strokeWidth={2.5} /> : <ArrowRight size={18} strokeWidth={2.5} />}
               >
-                {idQr ? 'Salva le modifiche' : 'Pubblica la pagina'}
+                {idQr ? tr("Salva le modifiche") : tr("Pubblica la pagina")}
               </Button>
               {salvataggio === 'ok' ? (
                 <span className="flex items-center gap-1.5 text-body font-semibold text-ink-deep">
-                  <Check size={16} strokeWidth={3} /> Salvato: chi inquadra il QR vede già la nuova versione.
+                  <Check size={16} strokeWidth={3} />{' '}{tr("Salvato: chi inquadra il QR vede già la nuova versione.")}
                 </span>
               ) : (
                 <p className="max-w-[46ch] text-body text-ink-muted">
                   {idQr
-                    ? 'Cambia quello che vuoi: il QR stampato resta lo stesso.'
-                    : 'Creiamo il QR dinamico della pagina. Potrai cambiare tutto anche dopo averlo stampato.'}
+                    ? tr("Cambia quello che vuoi: il QR stampato resta lo stesso.")
+                    : tr("Creiamo il QR dinamico della pagina. Potrai cambiare tutto anche dopo averlo stampato.")}
                 </p>
               )}
             </div>
             {!modifica && me && !pianoConPagina && (
               <p className="mt-3 text-label text-ink-muted">
-                Pubblicare la DenQr Page è incluso nei piani Starter e Pro.{' '}
-                <a href="/prezzi" className="font-semibold text-ink underline underline-offset-2">Vedi i piani</a>
+                {tr("Pubblicare la DenQr Page è incluso nei piani Starter e Pro.")}{' '}
+                <a href="/prezzi" className="font-semibold text-ink underline underline-offset-2">{tr("Vedi i piani")}</a>
               </p>
             )}
           </Card>
@@ -581,7 +583,7 @@ export function PageBuilder({
                   <span className="absolute inline-flex size-full animate-ping rounded-pill bg-yellow-500 opacity-70 motion-reduce:hidden" />
                   <span className="relative inline-flex size-2.5 rounded-pill bg-yellow-600" />
                 </span>
-                Anteprima live
+                {tr("Anteprima live")}
               </p>
               <SceltaVista vista={vista} onChange={setVista} />
             </div>
@@ -599,13 +601,13 @@ export function PageBuilder({
         onClick={() => { setVista('mobile'); setAnteprimaAperta(true); }}
         className="fixed right-4 bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-30 flex h-12 items-center gap-2 rounded-pill bg-ink px-5 text-body-lg font-semibold text-white shadow-[0_12px_30px_-8px_rgba(14,15,12,0.5)] lg:hidden"
       >
-        <Eye size={18} aria-hidden /> Anteprima
+        <Eye size={18} aria-hidden />{' '}{tr("Anteprima")}
       </button>
       {anteprimaAperta && (
-        <div role="dialog" aria-modal="true" aria-label="Anteprima della pagina" className="fixed inset-0 z-[95] flex flex-col bg-ink/85 p-4 backdrop-blur-sm lg:hidden">
+        <div role="dialog" aria-modal="true" aria-label={tr("Anteprima della pagina")} className="fixed inset-0 z-[95] flex flex-col bg-ink/85 p-4 backdrop-blur-sm lg:hidden">
           <div className="flex items-center justify-between">
             <SceltaVista vista={vista} onChange={setVista} scuro />
-            <button type="button" onClick={() => setAnteprimaAperta(false)} aria-label="Chiudi l'anteprima"
+            <button type="button" onClick={() => setAnteprimaAperta(false)} aria-label={tr("Chiudi l'anteprima")}
               className="flex size-11 items-center justify-center rounded-pill bg-white text-ink">
               <X size={20} />
             </button>
@@ -616,7 +618,7 @@ export function PageBuilder({
         </div>
       )}
 
-      <Modal open={aggiungi} onClose={() => setAggiungi(false)} title="Aggiungi un pulsante" description="Scegli cosa deve aprire. Poi scrivi il link, il numero o lo username." size="lg">
+      <Modal open={aggiungi} onClose={() => setAggiungi(false)} title={tr("Aggiungi un pulsante")} description={tr("Scegli cosa deve aprire. Poi scrivi il link, il numero o lo username.")} size="lg">
         <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {PAGE_BLOCK_KINDS.map((k) => {
             const Icona = ICONA_BLOCCO[k];
@@ -625,7 +627,7 @@ export function PageBuilder({
                 <button type="button" onClick={() => aggiungiBlocco(k)}
                   className="flex min-h-14 w-full items-center gap-3 rounded-[16px] border border-line bg-surface px-3 text-left text-body font-semibold text-ink transition-all hover:-translate-y-0.5 hover:border-ink">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-yellow-100 text-ink-deep"><Icona size={17} /></span>
-                  {PAGE_BLOCK_INFO[k].nome}
+                  {tr(PAGE_BLOCK_INFO[k].nome)}
                 </button>
               </li>
             );
@@ -648,44 +650,48 @@ function chiaro(hex: string): boolean {
 }
 
 function Sezione({ titolo, testo, children }: { titolo: string; testo: string; children: ReactNode }) {
+  const tr = useT();
   return (
     <section>
-      <h2 className="text-[22px] leading-tight font-bold text-ink">{titolo}</h2>
-      <p className="mt-1 text-body text-ink-muted">{testo}</p>
+      <h2 className="text-[22px] leading-tight font-bold text-ink">{tr(titolo)}</h2>
+      <p className="mt-1 text-body text-ink-muted">{tr(testo)}</p>
       <div className="mt-6">{children}</div>
     </section>
   );
 }
 
 function Gruppo({ titolo, children }: { titolo: string; children: ReactNode }) {
+  const tr = useT();
   return (
     <div className="border-t border-line py-5 first:border-t-0 first:pt-0 last:pb-0">
-      <p className="mb-3 text-body font-semibold text-ink">{titolo}</p>
+      <p className="mb-3 text-body font-semibold text-ink">{tr(titolo)}</p>
       {children}
     </div>
   );
 }
 
 function PassoSuccessivo({ sezione, onVai }: { sezione: SezioneId; onVai: (s: SezioneId) => void }) {
+  const tr = useT();
   const i = SEZIONI.findIndex((s) => s.id === sezione);
   const dopo = SEZIONI[i + 1];
   if (!dopo) return null;
   return (
     <div className="mt-7 flex justify-end border-t border-line pt-5">
       <Button variant="dark" size="md" rounded="input" uppercase={false} iconRight={<ArrowRight size={16} />} onClick={() => onVai(dopo.id)}>
-        Avanti: {dopo.label}
+        {tr("Avanti:")}{' '}{tr(dopo.label)}
       </Button>
     </div>
   );
 }
 
 function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id: string; label: string }[]; onChange: (v: string) => void }) {
+  const tr = useT();
   return (
     <div role="radiogroup" className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
       {opzioni.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={valore === o.id} onClick={() => onChange(o.id)}
           className={cn('min-h-9 rounded-pill px-4 text-body font-semibold transition-colors', valore === o.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}>
-          {o.label}
+          {tr(o.label)}
         </button>
       ))}
     </div>
@@ -693,19 +699,20 @@ function Segmento({ valore, opzioni, onChange }: { valore: string; opzioni: { id
 }
 
 function SceltaVista({ vista, onChange, scuro }: { vista: 'mobile' | 'desktop'; onChange: (v: 'mobile' | 'desktop') => void; scuro?: boolean }) {
+  const tr = useT();
   const voci = [
     { id: 'mobile' as const, label: 'Mobile', icona: Smartphone },
     { id: 'desktop' as const, label: 'Desktop', icona: Monitor },
   ];
   return (
-    <div role="radiogroup" aria-label="Dispositivo dell'anteprima" className={cn('inline-flex rounded-pill border p-1', scuro ? 'border-white/20 bg-white/10' : 'border-line bg-surface')}>
+    <div role="radiogroup" aria-label={tr("Dispositivo dell'anteprima")} className={cn('inline-flex rounded-pill border p-1', scuro ? 'border-white/20 bg-white/10' : 'border-line bg-surface')}>
       {voci.map(({ id, label, icona: Icona }) => (
         <button key={id} type="button" role="radio" aria-checked={vista === id} onClick={() => onChange(id)}
           className={cn(
             'flex min-h-9 items-center gap-1.5 rounded-pill px-3 text-label font-semibold transition-colors',
             vista === id ? (scuro ? 'bg-white text-ink' : 'bg-ink text-white') : scuro ? 'text-white' : 'text-ink hover:bg-canvas-soft',
           )}>
-          <Icona size={14} aria-hidden /> {label}
+          <Icona size={14} aria-hidden /> {tr(label)}
         </button>
       ))}
     </div>
@@ -738,6 +745,7 @@ function Riga({ chiara }: { chiara?: boolean }) {
 }
 
 function ModelloCard({ id, attivo, onClick }: { id: PageTemplate; attivo: boolean; onClick: () => void }) {
+  const tr = useT();
   const p = PAGE_TEMPLATE_PRESETS[id];
   return (
     <button type="button" aria-pressed={attivo} onClick={onClick}
@@ -750,7 +758,7 @@ function ModelloCard({ id, attivo, onClick }: { id: PageTemplate; attivo: boolea
         {/* eslint-disable-next-line @next/next/no-img-element -- anteprima statica, dimensioni note */}
         <img
           src={`/denqr-page/modelli/${id}.webp`}
-          alt={`Anteprima del modello ${p.nome}`}
+          alt={tr("Anteprima del modello {v1}", { v1: p.nome })}
           width={600}
           height={800}
           loading="lazy"
@@ -764,24 +772,25 @@ function ModelloCard({ id, attivo, onClick }: { id: PageTemplate; attivo: boolea
         )}
       </span>
       <span className="block border-t border-line px-4 py-3">
-        <span className="block text-body font-bold text-ink">{p.nome}</span>
-        <span className="block text-label text-ink-muted">{p.nota}</span>
+        <span className="block text-body font-bold text-ink">{tr(p.nome)}</span>
+        <span className="block text-label text-ink-muted">{tr(p.nota)}</span>
       </span>
     </button>
   );
 }
 
 function Colore({ etichetta, valore, onChange }: { etichetta: string; valore: string; onChange: (v: string) => void }) {
+  const tr = useT();
   const [bozza, setBozza] = useState(valore);
   useEffect(() => setBozza(valore), [valore]);
   return (
     <label className="flex items-center gap-3 rounded-[14px] border border-line bg-surface p-2.5 pr-3">
       <span className="relative size-10 shrink-0 overflow-hidden rounded-[10px] border border-line" style={{ background: valore }}>
-        <input type="color" value={valore} onChange={(e) => onChange(e.target.value.toUpperCase())} aria-label={etichetta}
+        <input type="color" value={valore} onChange={(e) => onChange(e.target.value.toUpperCase())} aria-label={tr(etichetta)}
           className="absolute inset-0 size-full cursor-pointer opacity-0" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-label font-semibold text-ink-muted">{etichetta}</span>
+        <span className="block text-label font-semibold text-ink-muted">{tr(etichetta)}</span>
         <input
           value={bozza}
           onChange={(e) => {
@@ -790,7 +799,7 @@ function Colore({ etichetta, valore, onChange }: { etichetta: string; valore: st
             if (/^#[0-9a-fA-F]{6}$/.test(v)) onChange(v.toUpperCase());
           }}
           className="w-full bg-transparent font-mono text-body text-ink uppercase outline-none"
-          aria-label={`${etichetta} (esadecimale)`}
+          aria-label={tr("{v1} (esadecimale)", { v1: etichetta })}
           maxLength={7}
         />
       </span>
@@ -801,9 +810,10 @@ function Colore({ etichetta, valore, onChange }: { etichetta: string; valore: st
 function FotoCampo({ etichetta, url, tonda, caricando, onFile, onRimuovi }: {
   etichetta: string; url: string; tonda?: boolean; caricando: boolean; onFile: (f: File) => void; onRimuovi: () => void;
 }) {
+  const tr = useT();
   return (
     <div>
-      <p className="mb-1.5 text-label font-semibold text-ink">{etichetta}</p>
+      <p className="mb-1.5 text-label font-semibold text-ink">{tr(etichetta)}</p>
       <div className="flex items-center gap-3">
         <label className={cn(
           'relative flex shrink-0 cursor-pointer items-center justify-center overflow-hidden border border-dashed border-ink/30 bg-canvas-soft text-ink-muted transition-colors hover:border-ink',
@@ -816,13 +826,13 @@ function FotoCampo({ etichetta, url, tonda, caricando, onFile, onRimuovi }: {
           ) : tonda ? (
             <UserRound size={26} aria-hidden />
           ) : (
-            <span className="flex items-center gap-2 text-label font-semibold"><ImagePlus size={18} aria-hidden /> {caricando ? 'Carico…' : 'Carica immagine'}</span>
+            <span className="flex items-center gap-2 text-label font-semibold"><ImagePlus size={18} aria-hidden /> {caricando ? tr("Carico…") : tr("Carica immagine")}</span>
           )}
-          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={etichetta}
+          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" aria-label={tr(etichetta)}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
         </label>
         {url && (
-          <button type="button" onClick={onRimuovi} aria-label={`Rimuovi ${etichetta}`} className="flex size-10 shrink-0 items-center justify-center rounded-pill text-ink-muted hover:bg-canvas-soft hover:text-red-500">
+          <button type="button" onClick={onRimuovi} aria-label={tr("Rimuovi {v1}", { v1: etichetta })} className="flex size-10 shrink-0 items-center justify-center rounded-pill text-ink-muted hover:bg-canvas-soft hover:text-red-500">
             <Trash2 size={16} />
           </button>
         )}
@@ -848,6 +858,7 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
   onDuplica: (id: string) => void;
   onElimina: (id: string) => void;
 }) {
+  const tr = useT();
   const lista = useRef<HTMLUListElement>(null);
   const [trascinato, setTrascinato] = useState<string | null>(null);
   const ultimo = useRef(blocchi);
@@ -884,7 +895,7 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
   if (blocchi.length === 0) {
     return (
       <p className="rounded-[18px] border border-dashed border-ink/25 p-6 text-center text-body text-ink-muted">
-        Nessun pulsante ancora. Aggiungi il primo: prenota, WhatsApp, sito web…
+        {tr("Nessun pulsante ancora. Aggiungi il primo: prenota, WhatsApp, sito web…")}
       </p>
     );
   }
@@ -909,7 +920,7 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
             <div className="flex items-center gap-1.5 p-2 pr-3">
               <button
                 type="button"
-                aria-label={`Sposta ${b.label || info.nome} (usa le frecce)`}
+                aria-label={tr("Sposta {v1} (usa le frecce)", { v1: b.label || info.nome })}
                 onPointerDown={(e) => inizia(e, b.id!)}
                 onPointerMove={(e) => muovi(e, b.id!)}
                 onPointerUp={() => setTrascinato(null)}
@@ -928,11 +939,11 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-body font-semibold text-ink">
-                    {b.label || info.etichetta}
-                    {i === 0 && <span className="ml-2 rounded-pill bg-yellow-500 px-1.5 py-0.5 align-middle text-caption font-bold text-ink">Principale</span>}
+                    {b.label || tr(info.etichetta)}
+                    {i === 0 && <span className="ml-2 rounded-pill bg-yellow-500 px-1.5 py-0.5 align-middle text-caption font-bold text-ink">{tr("Principale")}</span>}
                   </span>
                   <span className={cn('block truncate text-label', b.value ? 'text-ink-muted' : 'text-red-500')}>
-                    {b.value || `${info.nome}: da compilare`}
+                    {b.value || tr("{v1}: da compilare", { v1: info.nome })}
                   </span>
                 </span>
               </button>
@@ -941,14 +952,14 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
             {aperta && (
               <div className="border-t border-line p-4">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Input label="Testo del pulsante" value={b.label ?? ''} onChange={(e) => onAggiorna(b.id!, { label: e.target.value })} placeholder={info.etichetta} maxLength={60} />
+                  <Input label={tr("Testo del pulsante")} value={b.label ?? ''} onChange={(e) => onAggiorna(b.id!, { label: e.target.value })} placeholder={tr(info.etichetta)} maxLength={60} />
                   {/* Chiamata e WhatsApp: numero con bandiera. Se nel blocco c'è già
                       un link (es. wa.me/…) resta il campo libero, per non rovinarlo. */}
                   {(b.kind === 'call' || b.kind === 'whatsapp') && !/^https?:/i.test(b.value.trim()) ? (
-                    <CampoTelefono label={info.nome} value={b.value} onChange={(v) => onAggiorna(b.id!, { value: v })} placeholder={info.segnaposto} />
+                    <CampoTelefono label={tr(info.nome)} value={b.value} onChange={(v) => onAggiorna(b.id!, { value: v })} placeholder={info.segnaposto} />
                   ) : (
                     <Input
-                      label={info.nome}
+                      label={tr(info.nome)}
                       value={b.value}
                       onChange={(e) => onAggiorna(b.id!, { value: e.target.value })}
                       placeholder={info.segnaposto}
@@ -958,8 +969,8 @@ function ListaBlocchi({ blocchi, aperto, onApri, onOrdina, onAggiorna, onDuplica
                   )}
                 </div>
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
-                  <Button variant="ghost" size="sm" rounded="input" uppercase={false} iconLeft={<CopyPlus size={15} />} onClick={() => onDuplica(b.id!)}>Duplica</Button>
-                  <Button variant="ghost" size="sm" rounded="input" uppercase={false} iconLeft={<Trash2 size={15} />} onClick={() => onElimina(b.id!)} className="text-red-500 hover:text-red-600">Elimina</Button>
+                  <Button variant="ghost" size="sm" rounded="input" uppercase={false} iconLeft={<CopyPlus size={15} />} onClick={() => onDuplica(b.id!)}>{tr("Duplica")}</Button>
+                  <Button variant="ghost" size="sm" rounded="input" uppercase={false} iconLeft={<Trash2 size={15} />} onClick={() => onElimina(b.id!)} className="text-red-500 hover:text-red-600">{tr("Elimina")}</Button>
                 </div>
               </div>
             )}
@@ -997,6 +1008,7 @@ export function PaginaOnline({ qr, design, onDesign, modifica, link, testi = TES
   modifica: boolean;
   testi?: TestiQrOnline;
 }) {
+  const tr = useT();
   const [personalizza, setPersonalizza] = useState(false);
   const [scarico, setScarico] = useState<DownloadFormat | null>(null);
   const [copiato, setCopiato] = useState(false);
@@ -1039,13 +1051,13 @@ export function PaginaOnline({ qr, design, onDesign, modifica, link, testi = TES
               <Check size={14} strokeWidth={3} /> {testi.online}
             </p>
           )}
-          <h2 className="mt-4 font-display-wise text-[34px] leading-[0.95] uppercase sm:text-[40px]">{testi.titolo}</h2>
-          <p className="mt-3 max-w-[52ch] text-body-lg text-white/80">{testi.testo}</p>
+          <h2 className="mt-4 font-display-wise text-[34px] leading-[0.95] uppercase sm:text-[40px]">{tr(testi.titolo)}</h2>
+          <p className="mt-3 max-w-[52ch] text-body-lg text-white/80">{tr(testi.testo)}</p>
           {link && (
             <div className="mt-5 flex max-w-[520px] items-center gap-2 rounded-pill bg-white/10 p-1.5 pl-4 ring-1 ring-white/15">
               <span className="min-w-0 flex-1 truncate text-body font-semibold">{link.replace(/^https?:\/\//, '')}</span>
               <button type="button" onClick={() => void copia()} className="flex h-9 shrink-0 items-center gap-1.5 rounded-pill bg-white px-3.5 text-label font-bold text-ink hover:bg-yellow-100">
-                {copiato ? <Check size={14} strokeWidth={3} /> : <Copy size={14} />} {copiato ? 'Copiato' : 'Copia link'}
+                {copiato ? <Check size={14} strokeWidth={3} /> : <Copy size={14} />} {copiato ? tr("Copiato") : tr("Copia link")}
               </button>
             </div>
           )}
@@ -1057,20 +1069,20 @@ export function PaginaOnline({ qr, design, onDesign, modifica, link, testi = TES
             )}
             {FORMATI.map((f) => (
               <Button key={f} variant="onDark" size="md" loading={scarico === f} iconLeft={<Download size={16} />} onClick={() => void scarica(f)}>
-                Scarica {f.toUpperCase()}
+                {tr("Scarica")}{' '}{f.toUpperCase()}
               </Button>
             ))}
-            <Button variant="onDark" size="md" iconLeft={<Palette size={16} />} onClick={() => setPersonalizza(true)}>Personalizza QR</Button>
-            <Button variant="onDark" size="md" iconLeft={<Share2 size={16} />} onClick={() => void condividi()}>Condividi</Button>
+            <Button variant="onDark" size="md" iconLeft={<Palette size={16} />} onClick={() => setPersonalizza(true)}>{tr("Personalizza QR")}</Button>
+            <Button variant="onDark" size="md" iconLeft={<Share2 size={16} />} onClick={() => void condividi()}>{tr("Condividi")}</Button>
           </div>
-          {errore && <p className="mt-3 text-label text-yellow-200">{errore}</p>}
+          {errore && <p className="mt-3 text-label text-yellow-200">{tr(errore)}</p>}
         </div>
         <div className="mx-auto rounded-[24px] bg-white p-4">
           <QrPreview payload={qr.content} design={design} size={176} showBrackets={false} />
         </div>
       </div>
 
-      <Modal open={personalizza} onClose={() => setPersonalizza(false)} title="Personalizza il QR" description="Colori, forme, logo e cornice. Il link resta lo stesso." size="lg">
+      <Modal open={personalizza} onClose={() => setPersonalizza(false)} title={tr("Personalizza il QR")} description={tr("Colori, forme, logo e cornice. Il link resta lo stesso.")} size="lg">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_200px]">
           <QrCustomizer design={design} onChange={onDesign} layout="list" title={null} />
           <div className="md:sticky md:top-0">
@@ -1093,22 +1105,23 @@ export function CampoSlug({ valore, stato, onChange, onBlur, prefisso = 'denqr.c
   onChange: (v: string) => void;
   onBlur: () => void;
 }) {
+  const tr = useT();
   return (
     <div className="mb-5">
-      <label htmlFor={id} className="block text-body font-semibold text-ink">{etichetta}</label>
+      <label htmlFor={id} className="block text-body font-semibold text-ink">{tr(etichetta)}</label>
       <div
         className={cn(
           'mt-2 flex h-12 items-center overflow-hidden rounded-input border bg-surface transition-shadow focus-within:ring-3 focus-within:ring-yellow-500/50',
           stato.stato === 'occupato' ? 'border-red-500' : 'border-ink',
         )}
       >
-        <span className="flex h-full shrink-0 items-center border-r border-line bg-canvas-soft px-3.5 text-body font-semibold text-ink-muted">{prefisso}</span>
+        <span className="flex h-full shrink-0 items-center border-r border-line bg-canvas-soft px-3.5 text-body font-semibold text-ink-muted">{tr(prefisso)}</span>
         <input
           id={id}
           value={valore}
           onChange={(e) => onChange(e.target.value)}
           onBlur={onBlur}
-          placeholder="studiorossi"
+          placeholder={tr("studiorossi")}
           maxLength={40}
           autoComplete="off"
           spellCheck={false}
@@ -1126,10 +1139,10 @@ export function CampoSlug({ valore, stato, onChange, onBlur, prefisso = 'denqr.c
         {stato.stato === 'occupato'
           ? stato.messaggio
           : stato.stato === 'libero'
-            ? 'Disponibile. Il QR resta lo stesso: questo è il link da mettere in bio o da inviare.'
+            ? tr("Disponibile. Il QR resta lo stesso: questo è il link da mettere in bio o da inviare.")
             : stato.stato === 'controllo'
-              ? 'Controllo la disponibilità…'
-              : 'Facoltativo: lettere minuscole, numeri e trattini.'}
+              ? tr("Controllo la disponibilità…")
+              : tr("Facoltativo: lettere minuscole, numeri e trattini.")}
       </p>
     </div>
   );

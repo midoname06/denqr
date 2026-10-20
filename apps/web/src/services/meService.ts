@@ -12,6 +12,8 @@ export interface MeUser {
   staffRole: StaffRole | null;
   totpEnabled: boolean;
   hasPassword: boolean;
+  /** Lingua dell'account (it, en, es, fr, de): dashboard ed email. */
+  locale?: string;
 }
 
 export interface MeOrganization {
@@ -94,6 +96,11 @@ export interface MeTicketDetail {
   createdAt: string;
   updatedAt: string;
   messaggi: { id: string; daStaff: boolean; autore: string; testo: string; createdAt: string }[];
+}
+
+/** Cambia la lingua dell'account: dashboard ed email. */
+export function aggiornaLingua(locale: string): Promise<{ user: { id: string; name: string; locale: string } }> {
+  return api('/api/v1/me', { method: 'PATCH', body: { locale } });
 }
 
 export function listMyTickets(): Promise<{ tickets: MeTicketRow[] }> {

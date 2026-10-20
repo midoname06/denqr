@@ -56,6 +56,7 @@ import type { QrCodeRecord, QrStatus } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
 import { buildQrPreview } from '@/lib/qrPreview';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 const STATUS_TONE = { active: 'green', paused: 'yellow', expired: 'neutral' } as const;
 
@@ -71,6 +72,7 @@ const STATUS_TONE = { active: 'green', paused: 'yellow', expired: 'neutral' } as
  * Cestino: un errore si rimedia da lì, l'eliminazione vera è a due passi.
  */
 export function QrListPage() {
+  const tr = useT();
   const searchParams = useSearchParams();
   const { me } = useSession({ redirect: false });
   const [tutti, setTutti] = useState<QrCodeRecord[] | null>(null);
@@ -294,11 +296,11 @@ export function QrListPage() {
   return (
     <>
       <PageHeader
-        title="I miei QR Code"
+        title={tr("I miei QR Code")}
         description={
           loading
-            ? 'Caricamento…'
-            : `${tutti.length} QR Code · ${tutti.filter((q) => q.mode === 'dynamic').length} dinamici`
+            ? tr("Caricamento…")
+            : tr("{v1} QR Code · {v2} dinamici", { v1: tutti.length, v2: tutti.filter((q) => q.mode === 'dynamic').length })
         }
         actions={
           <ButtonLink
@@ -307,14 +309,14 @@ export function QrListPage() {
             size="md"
             iconLeft={<Plus size={15} strokeWidth={2.5} />}
           >
-            Nuovo QR Code
+            {tr("Nuovo QR Code")}
           </ButtonLink>
         }
       />
 
       {actionError && (
         <Alert tone="error" className="mb-4">
-          {actionError}
+          {tr(actionError)}
         </Alert>
       )}
 
@@ -324,8 +326,8 @@ export function QrListPage() {
           <Card padding="sm" className="mb-3">
             <div className="flex flex-wrap items-center gap-3">
               <Input
-                placeholder="Cerca per nome o destinazione…"
-                aria-label="Cerca QR Code"
+                placeholder={tr("Cerca per nome o destinazione…")}
+                aria-label={tr("Cerca QR Code")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 iconLeft={<Search size={15} />}
@@ -343,7 +345,7 @@ export function QrListPage() {
               />
               {folders.length > 0 && (
                 <Select
-                  aria-label="Filtra per cartella"
+                  aria-label={tr("Filtra per cartella")}
                   value={folderId}
                   onChange={(e) => setFolderId(e.target.value)}
                   options={[
@@ -354,7 +356,7 @@ export function QrListPage() {
                 />
               )}
               <Select
-                aria-label="Ordina"
+                aria-label={tr("Ordina")}
                 value={sort}
                 onChange={(e) => setSort(e.target.value as typeof sort)}
                 options={[
@@ -372,7 +374,7 @@ export function QrListPage() {
                 <Checkbox
                   checked={selezionati.size > 0 && rows.every((r) => selezionati.has(r.id))}
                   onChange={(v) => setSelezionati(v ? new Set(rows.map((r) => r.id)) : new Set())}
-                  label={selezionati.size > 0 ? `${selezionati.size} selezionati` : 'Seleziona tutti'}
+                  label={selezionati.size > 0 ? tr("{v1} selezionati", { v1: selezionati.size }) : tr("Seleziona tutti")}
                 />
                 {selezionati.size > 0 && (
                   <button
@@ -381,7 +383,7 @@ export function QrListPage() {
                     className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-label font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
                   >
                     <Trash2 size={14} />
-                    Sposta nel cestino
+                    {tr("Sposta nel cestino")}
                   </button>
                 )}
               </div>
@@ -397,16 +399,16 @@ export function QrListPage() {
             <Card padding="none">
               <EmptyState
                 icon={QrCode}
-                title={tutti.length === 0 ? 'Ancora nessun QR Code' : 'Nessun QR Code con questi filtri'}
+                title={tutti.length === 0 ? tr("Ancora nessun QR Code") : tr("Nessun QR Code con questi filtri")}
                 description={
                   tutti.length === 0
-                    ? 'Il primo si crea in meno di un minuto: scegli il tipo, inserisci i dati, scarica.'
-                    : 'Prova a togliere un filtro o a cambiare la ricerca.'
+                    ? tr("Il primo si crea in meno di un minuto: scegli il tipo, inserisci i dati, scarica.")
+                    : tr("Prova a togliere un filtro o a cambiare la ricerca.")
                 }
                 action={
                   tutti.length === 0 ? (
                     <ButtonLink to="/genera" variant="primary" size="md">
-                      Crea il primo QR Code
+                      {tr("Crea il primo QR Code")}
                     </ButtonLink>
                   ) : (
                     <Button
@@ -420,7 +422,7 @@ export function QrListPage() {
                         window.history.replaceState(null, '', '/dashboard/qr-code');
                       }}
                     >
-                      Azzera i filtri
+                      {tr("Azzera i filtri")}
                     </Button>
                   )
                 }
@@ -439,7 +441,7 @@ export function QrListPage() {
                         <div className="hidden self-start pt-1 sm:block">
                           <input
                             type="checkbox"
-                            aria-label={`Seleziona ${row.name}`}
+                            aria-label={tr("Seleziona {v1}", { v1: row.name })}
                             checked={selezionati.has(row.id)}
                             onChange={(e) =>
                               setSelezionati((prev) => {
@@ -457,7 +459,7 @@ export function QrListPage() {
                           type="button"
                           onClick={() => setPreview(row)}
                           className="group relative shrink-0 self-start rounded-input border border-line bg-white p-1.5 transition-colors hover:border-indigo-500"
-                          aria-label={`Anteprima di ${row.name}`}
+                          aria-label={tr("Anteprima di {v1}", { v1: row.name })}
                         >
                           <QrPreview
                             matrix={buildQrPreview(row)?.matrix}
@@ -479,28 +481,28 @@ export function QrListPage() {
                                 setNuovoNome(row.name);
                               }}
                               className="flex size-6 items-center justify-center rounded-input text-ink-subtle transition-colors hover:bg-canvas hover:text-ink"
-                              aria-label={`Rinomina ${row.name}`}
+                              aria-label={tr("Rinomina {v1}", { v1: row.name })}
                             >
                               <Pencil size={13} />
                             </button>
                           </div>
 
                           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            <Badge tone="neutral">{type?.name ?? row.typeId}</Badge>
+                            <Badge tone="neutral">{tr(type?.name) ?? row.typeId}</Badge>
                             <Badge tone={row.mode === 'dynamic' ? 'indigo' : 'neutral'}>
-                              {row.mode === 'dynamic' ? 'Dinamico' : 'Statico'}
+                              {row.mode === 'dynamic' ? tr("Dinamico") : tr("Statico")}
                             </Badge>
                             <Badge tone={STATUS_TONE[row.status] ?? 'neutral'}>{QR_STATUS_LABEL[row.status] ?? row.status}</Badge>
                             {row.hasPassword && (
                               <Badge tone="dark">
                                 <Lock size={11} className="mr-1" aria-hidden />
-                                Password
+                                {tr("Password")}
                               </Badge>
                             )}
                             {row.expiresAt && (
                               <Badge tone="yellow">
                                 <CalendarClock size={11} className="mr-1" aria-hidden />
-                                Scade il {formatDate(row.expiresAt)}
+                                {tr("Scade il")}{' '}{formatDate(row.expiresAt)}
                               </Badge>
                             )}
                           </div>
@@ -533,15 +535,15 @@ export function QrListPage() {
                                   )}
                                 >
                                   {copied === row.id ? <Check size={11} strokeWidth={3} /> : <Copy size={11} />}
-                                  {copied === row.id ? 'Copiato' : 'Copia'}
+                                  {copied === row.id ? tr("Copiato") : tr("Copia")}
                                 </button>
                               </div>
                             )}
-                            <p className="text-label text-ink-subtle">Creato il {formatDate(row.createdAt)}</p>
+                            <p className="text-label text-ink-subtle">{tr("Creato il")}{' '}{formatDate(row.createdAt)}</p>
                           </dl>
                           <p className="mt-2 text-label text-ink-muted sm:hidden">
                             <span className="text-body-lg font-extrabold tabular-nums text-ink">{formatNumber(row.scans)}</span>{' '}
-                            scansioni{row.mode === 'static' ? ' (statico)' : ''}
+                            {tr("scansioni")}{row.mode === 'static' ? tr(" (statico)") : ''}
                           </p>
                         </div>
 
@@ -552,7 +554,7 @@ export function QrListPage() {
                               {formatNumber(row.scans)}
                             </p>
                             <p className="mt-0.5 text-label text-ink-muted">
-                              scansioni{row.mode === 'static' ? ' (statico)' : ''}
+                              {tr("scansioni")}{row.mode === 'static' ? tr(" (statico)") : ''}
                             </p>
                           </div>
                         </div>
@@ -569,7 +571,7 @@ export function QrListPage() {
                           iconLeft={<Download size={14} />}
                           onClick={() => setDaScaricare(row)}
                         >
-                          Scarica
+                          {tr("Scarica")}
                         </Button>
                         {row.mode === 'dynamic' && (
                           <ButtonLink
@@ -580,7 +582,7 @@ export function QrListPage() {
                             uppercase={false}
                             iconLeft={<BarChart3 size={14} />}
                           >
-                            Statistiche
+                            {tr("Statistiche")}
                           </ButtonLink>
                         )}
                         {row.mode === 'dynamic' && row.backendType === 'url' && (row.rules?.length ?? 0) > 0 && (
@@ -592,7 +594,7 @@ export function QrListPage() {
                             uppercase={false}
                             iconLeft={<Pencil size={14} />}
                           >
-                            Modifica regole
+                            {tr("Modifica regole")}
                           </ButtonLink>
                         )}
                         {row.mode === 'dynamic' && row.backendType === 'url' && !(row.rules?.length) && (
@@ -607,7 +609,7 @@ export function QrListPage() {
                               setNuovaUrl(row.target);
                             }}
                           >
-                            Modifica link
+                            {tr("Modifica link")}
                           </Button>
                         )}
                         {row.mode === 'dynamic' && row.backendType === 'menu' && (
@@ -619,7 +621,7 @@ export function QrListPage() {
                             uppercase={false}
                             iconLeft={<Pencil size={14} />}
                           >
-                            Modifica menu
+                            {tr("Modifica menu")}
                           </ButtonLink>
                         )}
                         {row.mode === 'dynamic' && row.backendType === 'denqrpage' && (
@@ -631,7 +633,7 @@ export function QrListPage() {
                             uppercase={false}
                             iconLeft={<Pencil size={14} />}
                           >
-                            Modifica pagina
+                            {tr("Modifica pagina")}
                           </ButtonLink>
                         )}
                         {row.mode === 'dynamic' && row.status !== 'expired' && (
@@ -644,7 +646,7 @@ export function QrListPage() {
                             iconLeft={inPausa ? <Play size={14} /> : <Pause size={14} />}
                             onClick={() => void handleToggleStatus(row)}
                           >
-                            {inPausa ? 'Riattiva' : 'Metti in pausa'}
+                            {inPausa ? tr("Riattiva") : tr("Metti in pausa")}
                           </Button>
                         )}
                         {row.mode === 'dynamic' && (
@@ -657,7 +659,7 @@ export function QrListPage() {
                             iconLeft={<CalendarClock size={14} />}
                             onClick={() => apriImpostazione(row, 'scadenza')}
                           >
-                            {row.expiresAt ? 'Scadenza' : 'Imposta scadenza'}
+                            {row.expiresAt ? tr("Scadenza") : tr("Imposta scadenza")}
                           </Button>
                         )}
                         {row.mode === 'dynamic' && (
@@ -670,7 +672,7 @@ export function QrListPage() {
                             iconLeft={<Lock size={14} />}
                             onClick={() => apriImpostazione(row, 'password')}
                           >
-                            {row.hasPassword ? 'Password' : 'Proteggi'}
+                            {row.hasPassword ? tr("Password") : tr("Proteggi")}
                           </Button>
                         )}
 
@@ -681,7 +683,7 @@ export function QrListPage() {
                             trigger={() => (
                               <span className="flex size-8 items-center justify-center rounded-input text-ink-muted transition-colors hover:bg-white hover:text-ink">
                                 <MoreHorizontal size={16} />
-                                <span className="sr-only">Altre azioni per {row.name}</span>
+                                <span className="sr-only">{tr("Altre azioni per")}{' '}{row.name}</span>
                               </span>
                             )}
                             items={[
@@ -695,7 +697,7 @@ export function QrListPage() {
                             className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-label font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
                           >
                             <Trash2 size={14} />
-                            Elimina
+                            {tr("Elimina")}
                           </button>
                         </div>
                       </ScorriOrizzontale>
@@ -717,7 +719,7 @@ export function QrListPage() {
         footer={
           <>
             <Button variant="outline" onClick={() => setPreview(null)}>
-              Chiudi
+              {tr("Chiudi")}
             </Button>
             <Button
               variant="primary"
@@ -727,7 +729,7 @@ export function QrListPage() {
                 setPreview(null);
               }}
             >
-              Scarica
+              {tr("Scarica")}
             </Button>
           </>
         }
@@ -757,15 +759,15 @@ export function QrListPage() {
         open={Boolean(renaming)}
         onClose={() => setRenaming(null)}
         size="sm"
-        title="Rinomina QR Code"
-        description="Il nome serve solo a te, per ritrovarlo: il codice stampato non cambia."
+        title={tr("Rinomina QR Code")}
+        description={tr("Il nome serve solo a te, per ritrovarlo: il codice stampato non cambia.")}
         footer={
           <>
             <Button variant="outline" onClick={() => setRenaming(null)}>
-              Annulla
+              {tr("Annulla")}
             </Button>
             <Button variant="primary" loading={savingName} onClick={() => void handleRename()}>
-              Salva nome
+              {tr("Salva nome")}
             </Button>
           </>
         }
@@ -777,7 +779,7 @@ export function QrListPage() {
           }}
         >
           <Input
-            label="Nome"
+            label={tr("Nome")}
             value={nuovoNome}
             onChange={(e) => setNuovoNome(e.target.value)}
             autoFocus
@@ -791,15 +793,15 @@ export function QrListPage() {
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
         size="sm"
-        title="Modifica la destinazione"
-        description="Il QR stampato resta lo stesso: da adesso porterà al nuovo indirizzo."
+        title={tr("Modifica la destinazione")}
+        description={tr("Il QR stampato resta lo stesso: da adesso porterà al nuovo indirizzo.")}
         footer={
           <>
             <Button variant="outline" onClick={() => setEditing(null)}>
-              Annulla
+              {tr("Annulla")}
             </Button>
             <Button variant="primary" loading={savingUrl} onClick={() => void handleChangeUrl()}>
-              Salva destinazione
+              {tr("Salva destinazione")}
             </Button>
           </>
         }
@@ -811,11 +813,11 @@ export function QrListPage() {
           }}
         >
           <Input
-            label="Nuovo indirizzo"
+            label={tr("Nuovo indirizzo")}
             type="url"
             value={nuovaUrl}
             onChange={(e) => setNuovaUrl(e.target.value)}
-            placeholder="https://"
+            placeholder={tr("https://")}
             autoFocus
           />
         </form>
@@ -826,11 +828,11 @@ export function QrListPage() {
         open={Boolean(impostazioni)}
         onClose={() => setImpostazioni(null)}
         size="sm"
-        title={impostazioni?.cosa === 'scadenza' ? 'Scadenza del QR Code' : 'Password del QR Code'}
+        title={impostazioni?.cosa === 'scadenza' ? tr("Scadenza del QR Code") : tr("Password del QR Code")}
         description={
           impostazioni?.cosa === 'scadenza'
-            ? 'Dopo questa data chi scansiona vede una pagina "scaduto". Puoi toglierla quando vuoi.'
-            : 'Prima di aprire la destinazione, chi scansiona dovrà inserire questa password.'
+            ? tr("Dopo questa data chi scansiona vede una pagina \"scaduto\". Puoi toglierla quando vuoi.")
+            : tr("Prima di aprire la destinazione, chi scansiona dovrà inserire questa password.")
         }
         footer={
           <>
@@ -844,11 +846,11 @@ export function QrListPage() {
                   loading={savingImpostazione}
                   onClick={() => void salvaImpostazione(true)}
                 >
-                  {impostazioni.cosa === 'scadenza' ? 'Togli scadenza' : 'Togli password'}
+                  {impostazioni.cosa === 'scadenza' ? tr("Togli scadenza") : tr("Togli password")}
                 </Button>
               )}
             <Button variant="outline" onClick={() => setImpostazioni(null)}>
-              Annulla
+              {tr("Annulla")}
             </Button>
             <Button
               variant="primary"
@@ -856,7 +858,7 @@ export function QrListPage() {
               disabled={!valoreImpostazione || (impostazioni?.cosa === 'password' && valoreImpostazione.length < 4)}
               onClick={() => void salvaImpostazione()}
             >
-              Salva
+              {tr("Salva")}
             </Button>
           </>
         }
@@ -869,7 +871,7 @@ export function QrListPage() {
         >
           {impostazioni?.cosa === 'scadenza' ? (
             <Input
-              label="Valido fino al"
+              label={tr("Valido fino al")}
               type="date"
               value={valoreImpostazione}
               min={new Date().toISOString().slice(0, 10)}
@@ -878,7 +880,7 @@ export function QrListPage() {
             />
           ) : (
             <Input
-              label="Password (almeno 4 caratteri)"
+              label={tr("Password (almeno 4 caratteri)")}
               type="text"
               value={valoreImpostazione}
               onChange={(e) => setValoreImpostazione(e.target.value)}
@@ -903,7 +905,7 @@ export function QrListPage() {
         }
         onFormatoBloccato={(f) =>
           setBloccata({
-            titolo: `Il formato ${f.toUpperCase()} è dei piani a pagamento`,
+            titolo: tr("Il formato {v1} è dei piani a pagamento", { v1: f.toUpperCase() }),
             testo:
               f === 'pdf'
                 ? 'Il PDF pronto da stampare è incluso dal piano Starter in su. PNG e SVG restano sempre disponibili.'
@@ -923,16 +925,16 @@ export function QrListPage() {
         open={Boolean(toDelete)}
         onClose={() => (deleting ? undefined : setToDelete(null))}
         size="sm"
-        title={toDelete && toDelete.length > 1 ? `Spostare ${toDelete.length} QR Code nel cestino?` : 'Spostare nel cestino?'}
+        title={toDelete && toDelete.length > 1 ? tr("Spostare {v1} QR Code nel cestino?", { v1: toDelete.length }) : tr("Spostare nel cestino?")}
         description={
           toDelete?.some((q) => q.mode === 'dynamic')
-            ? 'I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede "non trovato". Dal cestino puoi ripristinarli o eliminarli per sempre.'
-            : 'I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli o eliminarli per sempre.'
+            ? tr("I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli o eliminarli per sempre.")
+            : tr("I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli o eliminarli per sempre.")
         }
         footer={
           <>
             <Button variant="outline" disabled={deleting} onClick={() => setToDelete(null)}>
-              Annulla
+              {tr("Annulla")}
             </Button>
             <Button
               variant="dark"
@@ -941,7 +943,7 @@ export function QrListPage() {
               iconLeft={<Trash2 size={14} />}
               onClick={() => void handleDelete()}
             >
-              Sposta nel cestino
+              {tr("Sposta nel cestino")}
             </Button>
           </>
         }
@@ -950,7 +952,7 @@ export function QrListPage() {
           {toDelete?.map((q) => (
             <li key={q.id}>
               <strong className="text-ink">{q.name}</strong>
-              {q.scans > 0 && <> · {formatNumber(q.scans)} scansioni</>}
+              {q.scans > 0 && <> · {formatNumber(q.scans)}{' '}{tr("scansioni")}</>}
             </li>
           ))}
         </ul>
@@ -960,10 +962,11 @@ export function QrListPage() {
 }
 
 function Riga({ k, v, ultima }: { k: string; v: string; ultima?: boolean }) {
+  const tr = useT();
   return (
     <div className={cn('flex justify-between gap-4', !ultima && 'border-b border-line pb-2')}>
-      <dt className="text-ink-muted">{k}</dt>
-      <dd className="text-right font-semibold break-all">{v}</dd>
+      <dt className="text-ink-muted">{tr(k)}</dt>
+      <dd className="text-right font-semibold break-all">{tr(v)}</dd>
     </div>
   );
 }

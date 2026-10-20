@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface Column<T> {
   key: string;
@@ -32,6 +33,7 @@ export function Table<T extends { id: string }>({
   loading?: boolean;
   className?: string;
 }) {
+  const tr = useT();
   if (loading) {
     return (
       <div className="divide-y divide-line" aria-busy>
@@ -48,7 +50,7 @@ export function Table<T extends { id: string }>({
     );
   }
 
-  if (rows.length === 0 && empty) return <>{empty}</>;
+  if (rows.length === 0 && empty) return <>{tr(empty)}</>;
 
   return (
     /* `relative`: senza, le etichette `sr-only` (position: absolute) delle

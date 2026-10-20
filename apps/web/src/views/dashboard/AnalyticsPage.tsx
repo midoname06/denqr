@@ -18,6 +18,7 @@ import { apiBlob, friendlyError, saveBlob } from '@/lib/api';
 import type { QrCodeRecord } from '@/types/qr';
 import { CHART_COLORS, CHART_FALLBACK, DEVICE_COLORS } from '@/lib/chartColors';
 import { formatNumber } from '@/utils/format';
+import { useT } from '@/i18n/Traduzioni';
 
 const OS_COLORS = CHART_COLORS;
 
@@ -25,6 +26,7 @@ const RANGE_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '12m': 365 };
 
 /** Statistiche — grafici, provenienza e dispositivi, tutti dall'API reale. */
 export function AnalyticsPage() {
+  const tr = useT();
   const [range, setRange] = useState('30d');
   // `?qr=<id>` arriva dal pulsante "Statistiche" della lista: la pagina si
   // apre già filtrata su quel codice invece di far cercare nel menu.
@@ -90,8 +92,8 @@ export function AnalyticsPage() {
   return (
     <>
       <PageHeader
-        title="Statistiche"
-        description="Analizza le performance dei tuoi QR Code dinamici."
+        title={tr("Statistiche")}
+        description={tr("Analizza le performance dei tuoi QR Code dinamici.")}
         actions={
           <Button
             variant="outline"
@@ -100,14 +102,14 @@ export function AnalyticsPage() {
             loading={exporting}
             onClick={handleExport}
           >
-            Esporta CSV
+            {tr("Esporta CSV")}
           </Button>
         }
       />
 
       {error && (
         <Alert tone="error" className="mb-4">
-          {error}
+          {tr(error)}
         </Alert>
       )}
 
@@ -123,7 +125,7 @@ export function AnalyticsPage() {
             ]}
           />
           <Select
-            aria-label="Filtra per QR Code"
+            aria-label={tr("Filtra per QR Code")}
             className="sm:w-64"
             value={qrId}
             onChange={(e) => setQrId(e.target.value)}
@@ -139,35 +141,35 @@ export function AnalyticsPage() {
         <li>
           <StatCard
             icon={ScanLine}
-            label="Scansioni totali"
+            label={tr("Scansioni totali")}
             value={overview ? formatNumber(overview.totals.scans) : '—'}
           />
         </li>
         <li>
           <StatCard
             icon={Users}
-            label="Scansioni uniche"
+            label={tr("Scansioni uniche")}
             value={overview ? formatNumber(overview.totals.uniqueScans) : '—'}
           />
         </li>
         <li>
           <StatCard
             icon={Globe}
-            label="Paesi raggiunti"
+            label={tr("Paesi raggiunti")}
             value={overview ? formatNumber(overview.countriesReached) : '—'}
           />
         </li>
         <li>
           <StatCard
             icon={MapPin}
-            label="Scansioni oggi"
+            label={tr("Scansioni oggi")}
             value={overview ? formatNumber(overview.totals.today) : '—'}
           />
         </li>
       </ul>
 
       <Card padding="md" className="mt-4">
-        <CardHeader title="Andamento scansioni" />
+        <CardHeader title={tr("Andamento scansioni")} />
         {overview ? (
           <LineChart data={series} tone="light" height={260} />
         ) : (
@@ -177,29 +179,29 @@ export function AnalyticsPage() {
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card padding="md">
-          <CardHeader title="Dispositivi" />
+          <CardHeader title={tr("Dispositivi")} />
           {overview && devices.length > 0 ? (
             <DonutChart slices={devices} tone="light" size={130} />
           ) : (
             <p className="text-body text-ink-muted">
-              {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
+              {overview ? tr("Nessun dato nel periodo selezionato.") : tr("Caricamento…")}
             </p>
           )}
         </Card>
 
         <Card padding="md">
-          <CardHeader title="Sistemi operativi" />
+          <CardHeader title={tr("Sistemi operativi")} />
           {overview && operatingSystems.length > 0 ? (
             <DonutChart slices={operatingSystems} tone="light" size={130} />
           ) : (
             <p className="text-body text-ink-muted">
-              {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
+              {overview ? tr("Nessun dato nel periodo selezionato.") : tr("Caricamento…")}
             </p>
           )}
         </Card>
 
         <Card padding="md">
-          <CardHeader title="Città principali" />
+          <CardHeader title={tr("Città principali")} />
           {overview && overview.topCities.length > 0 ? (
             <ul className="space-y-3">
               {overview.topCities.map((c) => (
@@ -211,20 +213,20 @@ export function AnalyticsPage() {
             </ul>
           ) : (
             <p className="text-body text-ink-muted">
-              {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
+              {overview ? tr("Nessun dato nel periodo selezionato.") : tr("Caricamento…")}
             </p>
           )}
         </Card>
       </div>
 
       <Card padding="md" className="mt-4">
-        <CardHeader title="Provenienza geografica" />
+        <CardHeader title={tr("Provenienza geografica")} />
         {overview && overview.topCountries.length > 0 ? (
           <ul className="space-y-4">
             {overview.topCountries.map((c) => (
               <li key={c.code ?? c.name}>
                 <div className="mb-1.5 flex items-center justify-between gap-3">
-                  <span className="text-body font-medium text-ink">{c.name ?? c.code}</span>
+                  <span className="text-body font-medium text-ink">{tr(c.name) ?? c.code}</span>
                   <span className="text-label text-ink-muted">
                     {formatNumber(c.scans)} · {c.share}%
                   </span>
@@ -240,7 +242,7 @@ export function AnalyticsPage() {
           </ul>
         ) : (
           <p className="text-body text-ink-muted">
-            {overview ? 'Nessun dato nel periodo selezionato.' : 'Caricamento…'}
+            {overview ? tr("Nessun dato nel periodo selezionato.") : tr("Caricamento…")}
           </p>
         )}
       </Card>

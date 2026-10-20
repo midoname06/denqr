@@ -21,6 +21,7 @@ import type { QrCodeRecord } from '@/types/qr';
 import { CHART_FALLBACK, DEVICE_COLORS } from '@/lib/chartColors';
 import { formatDateTime, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 const STATUS_TONE = { active: 'green', paused: 'yellow', expired: 'neutral' } as const;
 
@@ -33,6 +34,7 @@ const STATUS_TONE = { active: 'green', paused: 'yellow', expired: 'neutral' } as
  * Tutti i numeri sono reali: nessun segnaposto.
  */
 export function DashboardHomePage() {
+  const tr = useT();
   const { me } = useSession({ redirect: false });
   const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
   const [qrCodes, setQrCodes] = useState<QrCodeRecord[] | null>(null);
@@ -79,10 +81,10 @@ export function DashboardHomePage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-display-app text-ink">
-            {nome ? `Ciao, ${nome}` : 'Panoramica'}
+            {nome ? tr("Ciao, {v1}", { v1: nome }) : tr("Panoramica")}
           </h1>
           <p className="mt-1 text-body text-ink-muted">
-            Ecco come stanno andando i tuoi QR Code.
+            {tr("Ecco come stanno andando i tuoi QR Code.")}
           </p>
         </div>
         <ButtonLink
@@ -91,13 +93,13 @@ export function DashboardHomePage() {
           size="md"
           iconLeft={<Plus size={15} strokeWidth={2.5} />}
         >
-          Nuovo QR Code
+          {tr("Nuovo QR Code")}
         </ButtonLink>
       </div>
 
       {error && (
         <Alert tone="error" className="mb-4">
-          {error}
+          {tr(error)}
         </Alert>
       )}
 
@@ -110,18 +112,18 @@ export function DashboardHomePage() {
             aria-hidden
             className="pointer-events-none absolute -top-10 -right-10 size-36 rounded-pill bg-yellow-500/15"
           />
-          <p className="text-label font-semibold text-white/60">Il tuo piano</p>
+          <p className="text-label font-semibold text-white/60">{tr("Il tuo piano")}</p>
           <div className="mt-1 flex items-baseline gap-2">
-            <p className="text-[24px] leading-none font-extrabold">{piano?.planName ?? '—'}</p>
-            <Badge tone="green">Attivo</Badge>
+            <p className="text-[24px] leading-none font-extrabold">{tr(piano?.planName) ?? '—'}</p>
+            <Badge tone="green">{tr("Attivo")}</Badge>
           </div>
 
           {quota && (
             <>
               <p className="mt-4 text-label text-white/70">
                 {quota.limit === null
-                  ? `${formatNumber(quota.used)} QR dinamici creati, senza limite`
-                  : `${quota.used} di ${quota.limit} QR dinamici usati`}
+                  ? tr("{v1} QR dinamici creati, senza limite", { v1: formatNumber(quota.used) })
+                  : tr("{v1} di {v2} QR dinamici usati", { v1: quota.used, v2: quota.limit })}
               </p>
               {quota.limit !== null && (
                 <div className="mt-2 h-1.5 overflow-hidden rounded-pill bg-white/15">
@@ -145,7 +147,7 @@ export function DashboardHomePage() {
               className="mt-5"
               iconRight={<ArrowRight size={14} strokeWidth={2.5} />}
             >
-              {piano.planCode === 'free' ? 'Passa a un piano superiore' : 'Gestisci piano'}
+              {piano.planCode === 'free' ? tr("Passa a un piano superiore") : tr("Gestisci piano")}
             </ButtonLink>
           )}
         </Card>
@@ -154,7 +156,7 @@ export function DashboardHomePage() {
         <Card padding="md" className="flex flex-col">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-label font-semibold text-ink-muted">Scansioni totali</p>
+              <p className="text-label font-semibold text-ink-muted">{tr("Scansioni totali")}</p>
               <p className="mt-1 text-[32px] leading-none font-extrabold tracking-[-0.02em] text-ink">
                 {overview ? formatNumber(overview.totals.scans) : '—'}
               </p>
@@ -175,7 +177,7 @@ export function DashboardHomePage() {
                 {overview.totals.last7Days > 0 && <ArrowUpRight size={13} strokeWidth={2.5} />}
                 {formatNumber(overview.totals.last7Days)}
               </span>
-              negli ultimi 7 giorni · {formatNumber(overview.totals.uniqueScans)} uniche
+              {tr("negli ultimi 7 giorni ·")}{' '}{formatNumber(overview.totals.uniqueScans)}{' '}{tr("uniche")}
             </p>
           ) : (
             <Skeleton className="mt-3 h-4 w-40" />
@@ -186,7 +188,7 @@ export function DashboardHomePage() {
               <Sparkline data={sparkline} />
             ) : (
               <p className="text-label text-ink-subtle">
-                Le prime scansioni compariranno qui.
+                {tr("Le prime scansioni compariranno qui.")}
               </p>
             )}
           </div>
@@ -195,7 +197,7 @@ export function DashboardHomePage() {
         {/* QR dinamici: attivi e rimanenti, come li conta il piano. */}
         <Card padding="md" className="flex flex-col">
           <div className="flex items-start justify-between gap-3">
-            <p className="text-label font-semibold text-ink-muted">QR Code dinamici</p>
+            <p className="text-label font-semibold text-ink-muted">{tr("QR Code dinamici")}</p>
             <span className="flex size-10 items-center justify-center rounded-input bg-indigo-100 text-indigo-500">
               <QrCode size={19} aria-hidden />
             </span>
@@ -204,9 +206,9 @@ export function DashboardHomePage() {
           <div className="mt-1 flex items-end gap-6">
             <div>
               <p className="text-[32px] leading-none font-extrabold tracking-[-0.02em] text-ink">
-                {dinamiciAttivi === undefined ? '—' : dinamiciAttivi}
+                {dinamiciAttivi === undefined ? '—' : tr(dinamiciAttivi)}
               </p>
-              <p className="mt-1 text-label text-ink-muted">attivi</p>
+              <p className="mt-1 text-label text-ink-muted">{tr("attivi")}</p>
             </div>
             <div className="h-9 w-px bg-line" aria-hidden />
             <div>
@@ -218,7 +220,7 @@ export function DashboardHomePage() {
               >
                 {!quota ? '—' : quota.limit === null ? '∞' : quota.remaining}
               </p>
-              <p className="mt-1 text-label text-ink-muted">rimanenti</p>
+              <p className="mt-1 text-label text-ink-muted">{tr("rimanenti")}</p>
             </div>
           </div>
 
@@ -231,7 +233,7 @@ export function DashboardHomePage() {
                 uppercase={false}
                 iconLeft={<Sparkles size={14} />}
               >
-                Aumenta il limite
+                {tr("Aumenta il limite")}
               </ButtonLink>
             ) : (
               <ButtonLink
@@ -241,7 +243,7 @@ export function DashboardHomePage() {
                 uppercase={false}
                 iconRight={<ArrowRight size={14} strokeWidth={2.5} />}
               >
-                Crea un QR dinamico
+                {tr("Crea un QR dinamico")}
               </ButtonLink>
             )}
           </div>
@@ -252,13 +254,13 @@ export function DashboardHomePage() {
       <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
         <Card padding="md">
           <CardHeader
-            title="Scansioni negli ultimi 30 giorni"
+            title={tr("Scansioni negli ultimi 30 giorni")}
             action={
               <Link
                 href="/dashboard/analytics"
                 className="text-label font-semibold text-indigo-500 hover:underline"
               >
-                Tutte le statistiche
+                {tr("Tutte le statistiche")}
               </Link>
             }
           />
@@ -270,14 +272,13 @@ export function DashboardHomePage() {
         </Card>
 
         <Card padding="md">
-          <CardHeader title="Dispositivi" />
+          <CardHeader title={tr("Dispositivi")} />
           {overview ? (
             devices.length > 0 ? (
               <DonutChart slices={devices} tone="light" size={140} />
             ) : (
               <p className="text-body text-ink-muted">
-                Quando qualcuno scansionerà un tuo QR dinamico, qui vedrai da che
-                dispositivo lo ha fatto.
+                {tr("Quando qualcuno scansionerà un tuo QR dinamico, qui vedrai da che dispositivo lo ha fatto.")}
               </p>
             )
           ) : (
@@ -293,13 +294,13 @@ export function DashboardHomePage() {
         <Card padding="none">
           <div className="p-5 pb-0">
             <CardHeader
-              title="I tuoi QR Code più scansionati"
+              title={tr("I tuoi QR Code più scansionati")}
               action={
                 <Link
                   href="/dashboard/qr-code"
                   className="text-label font-semibold text-indigo-500 hover:underline"
                 >
-                  Vedi tutti
+                  {tr("Vedi tutti")}
                 </Link>
               }
             />
@@ -314,10 +315,10 @@ export function DashboardHomePage() {
           ) : topQr.length === 0 ? (
             <div className="px-5 pb-6 pt-2">
               <p className="text-body text-ink-muted">
-                Non hai ancora nessun QR Code. Il primo si crea in meno di un minuto.
+                {tr("Non hai ancora nessun QR Code. Il primo si crea in meno di un minuto.")}
               </p>
               <ButtonLink to="/genera" variant="primary" size="sm" className="mt-3">
-                Crea il primo QR Code
+                {tr("Crea il primo QR Code")}
               </ButtonLink>
             </div>
           ) : (
@@ -338,7 +339,7 @@ export function DashboardHomePage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-body font-semibold text-ink">{qr.name}</p>
                       <p className="truncate text-label text-ink-muted">
-                        {type?.name ?? qr.typeId} · {qr.target}
+                        {tr(type?.name) ?? qr.typeId} · {qr.target}
                       </p>
                     </div>
                     <Badge tone={STATUS_TONE[qr.status]} className="hidden sm:inline-flex">
@@ -348,7 +349,7 @@ export function DashboardHomePage() {
                       <p className="text-body leading-none font-extrabold text-ink">
                         {formatNumber(qr.scans)}
                       </p>
-                      <p className="mt-0.5 text-label text-ink-subtle">scansioni</p>
+                      <p className="mt-0.5 text-label text-ink-subtle">{tr("scansioni")}</p>
                     </div>
                   </li>
                 );
@@ -359,7 +360,7 @@ export function DashboardHomePage() {
 
         <Card padding="none">
           <div className="p-5 pb-0">
-            <CardHeader title="Scansioni recenti" />
+            <CardHeader title={tr("Scansioni recenti")} />
           </div>
           {!overview ? (
             <div className="space-y-3 p-5">
@@ -368,7 +369,7 @@ export function DashboardHomePage() {
             </div>
           ) : overview.recentScans.length === 0 ? (
             <p className="px-5 pb-6 pt-2 text-body text-ink-muted">
-              Ancora nessuna scansione registrata.
+              {tr("Ancora nessuna scansione registrata.")}
             </p>
           ) : (
             <ul className="divide-y divide-line">
@@ -376,7 +377,7 @@ export function DashboardHomePage() {
                 <li key={s.id} className="px-5 py-3">
                   <p className="truncate text-body font-semibold text-ink">{s.qrName}</p>
                   <p className="mt-0.5 text-label text-ink-muted">
-                    {[s.city, s.device].filter(Boolean).join(' · ') || 'Origine sconosciuta'} ·{' '}
+                    {[s.city, s.device].filter(Boolean).join(' · ') || tr("Origine sconosciuta")} ·{' '}
                     {formatDateTime(s.at)}
                   </p>
                 </li>

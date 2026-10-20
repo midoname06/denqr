@@ -18,9 +18,11 @@ import { cn } from '@/utils/cn';
 import { buildQrPreview } from '@/lib/qrPreview';
 import type { QrCodeRecord } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Le DenQr Page dell'organizzazione: ognuna è un QR dinamico con la sua pagina. */
 export function PagineListaPage() {
+  const tr = useT();
   const { me } = useSession({ redirect: false });
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,20 +39,20 @@ export function PagineListaPage() {
   return (
     <>
       <PageHeader
-        title="DenQr Page"
-        description="Un QR, una pagina: link, social, contatti e foto che cambi quando vuoi, senza ristampare il codice."
+        title={tr("DenQr Page")}
+        description={tr("Un QR, una pagina: link, social, contatti e foto che cambi quando vuoi, senza ristampare il codice.")}
         actions={
           <ButtonLink to="/dashboard/pagine/nuova" variant="primary" size="sm" iconLeft={<Plus size={14} />}>
-            Nuova pagina
+            {tr("Nuova pagina")}
           </ButtonLink>
         }
       />
 
-      {error && <Alert tone="error" className="mb-4">{error}</Alert>}
+      {error && <Alert tone="error" className="mb-4">{tr(error)}</Alert>}
       {me && !pianoConPagina && (
         <Alert tone="info" className="mb-4">
-          Puoi creare e provare la tua pagina; per pubblicarla serve il piano Starter (5 pagine) o Pro (10 pagine).{' '}
-          <Link href="/prezzi" className="font-semibold underline">Vedi i piani</Link>
+          {tr("Puoi creare e provare la tua pagina; per pubblicarla serve il piano Starter (5 pagine) o Pro (10 pagine).")}{' '}
+          <Link href="/prezzi" className="font-semibold underline">{tr("Vedi i piani")}</Link>
         </Alert>
       )}
 
@@ -58,19 +60,19 @@ export function PagineListaPage() {
         <div className={cn('mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border p-4', quota.exceeded ? 'border-ink-deep bg-yellow-100' : 'border-line bg-surface')}>
           <div className="min-w-0 flex-1">
             <p className="text-body font-semibold text-ink">
-              Pagine pubblicate: {quota.used} di {quota.limit}
-              <span className="font-normal text-ink-muted"> · piano {nomePiano}</span>
+              {tr("Pagine pubblicate:")}{' '}{quota.used}{' '}{tr("di")}{' '}{quota.limit}
+              <span className="font-normal text-ink-muted">{' '}{tr("· piano")}{' '}{tr(nomePiano)}</span>
             </p>
             <div className="mt-2 h-2 max-w-xs overflow-hidden rounded-pill bg-canvas-soft" aria-hidden>
               <div className="h-full rounded-pill bg-yellow-500" style={{ width: `${Math.min(100, (quota.used / Math.max(1, quota.limit)) * 100)}%` }} />
             </div>
             {quota.exceeded && (
               <p className="mt-2 text-body text-ink-muted">
-                Per crearne un'altra archivia una pagina che non ti serve{quota.limit < 10 ? ' oppure passa a Pro, che ne include 10' : ''}.
+                {tr("Per crearne un'altra archivia una pagina che non ti serve")}{quota.limit < 10 ? tr(" oppure passa a Pro, che ne include 10") : ''}.
               </p>
             )}
           </div>
-          {quota.exceeded && quota.limit < 10 && <ButtonLink to="/prezzi" variant="primary" size="sm">Passa a Pro</ButtonLink>}
+          {quota.exceeded && quota.limit < 10 && <ButtonLink to="/prezzi" variant="primary" size="sm">{tr("Passa a Pro")}</ButtonLink>}
         </div>
       )}
 
@@ -82,9 +84,9 @@ export function PagineListaPage() {
         <Card padding="none">
           <EmptyState
             icon={Smartphone}
-            title="Nessuna pagina ancora"
-            description="Crea la tua pagina digitale con link, social, contatti, foto e WhatsApp. Scegli un modello, personalizzala in pochi minuti e collegala al tuo QR."
-            action={<ButtonLink to="/dashboard/pagine/nuova" variant="primary" iconLeft={<Plus size={14} />}>Crea la tua pagina</ButtonLink>}
+            title={tr("Nessuna pagina ancora")}
+            description={tr("Crea la tua pagina digitale con link, social, contatti, foto e WhatsApp. Scegli un modello, personalizzala in pochi minuti e collegala al tuo QR.")}
+            action={<ButtonLink to="/dashboard/pagine/nuova" variant="primary" iconLeft={<Plus size={14} />}>{tr("Crea la tua pagina")}</ButtonLink>}
             className="py-14"
           />
         </Card>
@@ -107,30 +109,30 @@ export function PagineListaPage() {
                         {r.pageUrl.replace(/^https?:\/\//, '')}
                       </a>
                     ) : (
-                      p.role && <p className="truncate text-label text-ink-muted">{p.role}</p>
+                      p.role && <p className="truncate text-label text-ink-muted">{tr(p.role)}</p>
                     )}
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
-                        {r.status === 'active' ? 'Online' : r.status === 'paused' ? 'In pausa' : r.status}
+                        {r.status === 'active' ? tr("Online") : r.status === 'paused' ? tr("In pausa") : r.status}
                       </Badge>
-                      {modello && <Badge tone="neutral">{modello.nome}</Badge>}
+                      {modello && <Badge tone="neutral">{tr(modello.nome)}</Badge>}
                     </div>
                     <p className="mt-2 text-label text-ink-muted">
-                      {pulsanti} {pulsanti === 1 ? 'pulsante' : 'pulsanti'} · {formatNumber(r.scans)} scansioni
+                      {tr(pulsanti)} {pulsanti === 1 ? tr("pulsante") : tr("pulsanti")} · {formatNumber(r.scans)}{' '}{tr("scansioni")}
                     </p>
-                    <p className="text-label text-ink-muted">Aggiornata il {formatDate(r.updatedAt)}</p>
+                    <p className="text-label text-ink-muted">{tr("Aggiornata il")}{' '}{formatDate(r.updatedAt)}</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                   <ButtonLink to={`/dashboard/pagine/${r.id}`} variant="primary" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={14} />}>
-                    Modifica
+                    {tr("Modifica")}
                   </ButtonLink>
                   <ButtonLink to={`/dashboard/pagine/${r.id}?scheda=statistiche`} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<BarChart3 size={14} />}>
-                    Statistiche
+                    {tr("Statistiche")}
                   </ButtonLink>
                   {(r.pageUrl || r.shortUrl) && (
                     <ButtonLink href={r.pageUrl || r.shortUrl} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
-                      Apri
+                      {tr("Apri")}
                     </ButtonLink>
                   )}
                 </div>

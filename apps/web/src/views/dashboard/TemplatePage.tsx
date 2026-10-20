@@ -9,19 +9,21 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { TEMPLATES } from '@/mock/account';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Template — griglia dei preset di design (come nei mockup "Scegli un template"). */
 export function TemplatePage() {
+  const tr = useT();
   const [selected, setSelected] = useState(TEMPLATES[0]!.id);
 
   return (
     <>
       <PageHeader
-        title="Template"
-        description="Preset di design riutilizzabili su tutti i tuoi QR Code."
+        title={tr("Template")}
+        description={tr("Preset di design riutilizzabili su tutti i tuoi QR Code.")}
         actions={
           <Button variant="primary" size="md" iconLeft={<Plus size={15} />}>
-            Nuovo template
+            {tr("Nuovo template")}
           </Button>
         }
       />
@@ -54,11 +56,11 @@ export function TemplatePage() {
                   }}
                 />
                 <h2 className="mt-4 flex items-center gap-1.5 text-body font-bold text-ink">
-                  {t.name}
+                  {tr(t.name)}
                   {active && <Check size={14} className="text-indigo-500" strokeWidth={3} />}
                 </h2>
                 <p className="mt-1 text-label leading-snug text-ink-muted">
-                  {t.description}
+                  {tr(t.description)}
                 </p>
               </Card>
             </li>
@@ -77,9 +79,9 @@ export function TemplatePage() {
             >
               <Plus size={22} className="text-ink-subtle" />
             </span>
-            <span className="text-body font-semibold text-ink">Personalizza</span>
+            <span className="text-body font-semibold text-ink">{tr("Personalizza")}</span>
             <span className="text-label text-ink-muted">
-              Crea un template dal tuo design.
+              {tr("Crea un template dal tuo design.")}
             </span>
           </Card>
         </li>

@@ -14,6 +14,7 @@ import { useSession } from '@/hooks/useSession';
 import { getBilling, openPortal, type BillingSnapshot } from '@/services/billingService';
 import { friendlyError } from '@/lib/api';
 import { formatDate } from '@/utils/format';
+import { useT } from '@/i18n/Traduzioni';
 
 const STATUS_LABEL: Record<string, string> = {
   paid: 'Pagata',
@@ -25,6 +26,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 /** Fatturazione — piano, quote reali e storico fatture dell'organizzazione. */
 export function FatturazionePage() {
+  const tr = useT();
   const { me, refresh } = useSession();
   const params = useSearchParams();
   const pagatoOra = params.get('checkout') === 'success';
@@ -82,28 +84,26 @@ export function FatturazionePage() {
   return (
     <>
       <PageHeader
-        title="Fatturazione"
-        description="Gestisci il tuo piano e scarica le fatture."
+        title={tr("Fatturazione")}
+        description={tr("Gestisci il tuo piano e scarica le fatture.")}
       />
 
       {pagatoOra && (
         <Alert tone="success" className="mb-4">
-          Pagamento riuscito. Il nuovo piano è attivo: se non lo vedi ancora qui, aspetta qualche secondo.
+          {tr("Pagamento riuscito. Il nuovo piano è attivo: se non lo vedi ancora qui, aspetta qualche secondo.")}
         </Alert>
       )}
 
       {error && (
         <Alert tone="error" className="mb-4">
-          {error}
+          {tr(error)}
         </Alert>
       )}
 
       {regaloFino && (
         <Alert tone="success" className="mb-4">
-          Il piano {planName} ti è stato regalato
-          {billing?.subscription?.giftedByName ? ` da ${billing.subscription.giftedByName} del team DenQr` : ' dal team DenQr'} ed è
-          attivo fino al {formatDate(regaloFino)}. Dopo quella data, per continuare scegli un abbonamento; altrimenti
-          l’account torna al piano Free e i tuoi QR Code restano dove sono.
+          {tr("Il piano")}{' '}{tr(planName)}{' '}{tr("ti è stato regalato")}
+          {billing?.subscription?.giftedByName ? tr(" da {v1} del team DenQr", { v1: billing.subscription.giftedByName }) : tr(" dal team DenQr")}{' '}{tr("ed è attivo fino al")}{' '}{formatDate(regaloFino)}{tr(". Dopo quella data, per continuare scegli un abbonamento; altrimenti l’account torna al piano Free e i tuoi QR Code restano dove sono.")}
         </Alert>
       )}
 
@@ -112,21 +112,21 @@ export function FatturazionePage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <Badge tone="yellow" uppercase>
-                Piano attivo
+                {tr("Piano attivo")}
               </Badge>
-              <h2 className="mt-3 text-display-card text-ink">{planName}</h2>
+              <h2 className="mt-3 text-display-card text-ink">{tr(planName)}</h2>
               <p className="mt-1 text-body text-ink-muted">
                 {regaloFino
-                  ? `In regalo fino al ${formatDate(regaloFino)}`
+                  ? tr("In regalo fino al {v1}", { v1: formatDate(regaloFino) })
                   : periodEnd
-                  ? `Rinnovo il ${formatDate(periodEnd)}`
+                  ? tr("Rinnovo il {v1}", { v1: formatDate(periodEnd) })
                   : billing?.subscription
-                    ? `Stato: ${billing.subscription.status}`
-                    : 'Nessun rinnovo programmato'}
+                    ? tr("Stato: {v1}", { v1: billing.subscription.status })
+                    : tr("Nessun rinnovo programmato")}
               </p>
             </div>
             <ButtonLink to="/prezzi" variant="primary" size="md">
-              Cambia piano
+              {tr("Cambia piano")}
             </ButtonLink>
           </div>
 
@@ -134,17 +134,17 @@ export function FatturazionePage() {
             {quotas ? (
               <>
                 <Usage
-                  label="QR Code dinamici"
+                  label={tr("QR Code dinamici")}
                   used={quotas.dynamic_qr.used}
                   total={quotas.dynamic_qr.limit}
                 />
                 <Usage
-                  label="Spazio di archiviazione"
+                  label={tr("Spazio di archiviazione")}
                   used={quotas.storage.used}
                   total={quotas.storage.limit}
                   format={formatBytes}
                 />
-                <Usage label="Membri del team" used={quotas.team.used} total={quotas.team.limit} />
+                <Usage label={tr("Membri del team")} used={quotas.team.used} total={quotas.team.limit} />
               </>
             ) : (
               <>
@@ -157,11 +157,11 @@ export function FatturazionePage() {
         </Card>
 
         <Card padding="lg">
-          <CardHeader title="Metodo di pagamento" />
+          <CardHeader title={tr("Metodo di pagamento")} />
           {billing?.stripeConfigured ? (
             <>
               <p className="text-body text-ink-muted">
-                Gestisci carta e metodo di pagamento dal portale sicuro di Stripe.
+                {tr("Gestisci carta e metodo di pagamento dal portale sicuro di Stripe.")}
               </p>
               <Button
                 variant="outline"
@@ -171,16 +171,12 @@ export function FatturazionePage() {
                 loading={openingPortal}
                 onClick={handlePortal}
               >
-                Apri portale pagamenti
+                {tr("Apri portale pagamenti")}
               </Button>
             </>
           ) : (
             <p className="text-label leading-relaxed text-ink-subtle">
-              Il billing gira in modalità locale: nessuna chiave Stripe è
-              configurata sul server. I cambi di piano vengono applicati
-              subito, senza un pagamento reale — utile per sviluppare e
-              provare le quote. Configurando Stripe, questa sezione userà il
-              portale pagamenti reale.
+              {tr("Il billing gira in modalità locale: nessuna chiave Stripe è configurata sul server. I cambi di piano vengono applicati subito, senza un pagamento reale — utile per sviluppare e provare le quote. Configurando Stripe, questa sezione userà il portale pagamenti reale.")}
             </p>
           )}
         </Card>
@@ -188,7 +184,7 @@ export function FatturazionePage() {
 
       <Card padding="none" className="mt-4">
         <div className="p-5 pb-0">
-          <CardHeader title="Storico fatture" />
+          <CardHeader title={tr("Storico fatture")} />
         </div>
         {!billing ? (
           <div className="space-y-3 p-5">
@@ -197,7 +193,7 @@ export function FatturazionePage() {
           </div>
         ) : billing.invoices.length === 0 ? (
           <p className="px-5 pb-5 text-body text-ink-muted">
-            Nessuna fattura ancora emessa.
+            {tr("Nessuna fattura ancora emessa.")}
           </p>
         ) : (
           <Table
@@ -227,7 +223,7 @@ export function FatturazionePage() {
               },
               {
                 key: 'actions',
-                header: <span className="sr-only">Azioni</span>,
+                header: <span className="sr-only">{tr("Azioni")}</span>,
                 align: 'right',
                 render: (r) =>
                   r.hostedInvoiceUrl ? (
@@ -237,7 +233,7 @@ export function FatturazionePage() {
                       rel="noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-label font-semibold text-indigo-500 hover:bg-canvas"
                     >
-                      <Download size={14} /> PDF
+                      <Download size={14} />{' '}{tr("PDF")}
                     </a>
                   ) : null,
               },
@@ -261,13 +257,14 @@ function Usage({
   total: number | null;
   format?: (n: number) => string;
 }) {
+  const tr = useT();
   const pct = total ? Math.min(100, Math.round((used / total) * 100)) : 0;
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <span className="text-body font-medium text-ink">{label}</span>
+        <span className="text-body font-medium text-ink">{tr(label)}</span>
         <span className="text-label text-ink-muted">
-          {format(used)} / {total === null ? 'illimitato' : format(total)}
+          {format(used)} / {total === null ? tr("illimitato") : format(total)}
         </span>
       </div>
       <div className="h-2 overflow-hidden rounded-pill bg-canvas">

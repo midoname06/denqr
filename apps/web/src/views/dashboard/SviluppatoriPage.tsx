@@ -42,6 +42,7 @@ import {
 import { Textarea } from '@/components/ui/Field';
 import { formatDateTime, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 const DESCRIZIONE_EVENTO: Record<string, string> = {
   'qr.created': 'Un QR Code è stato creato',
@@ -56,6 +57,7 @@ type Tab = 'chiavi' | 'webhook' | 'eventi' | 'oauth' | 'collegate';
 
 /** Dashboard → API & Webhook: chiavi, webhook in uscita, log eventi e quota. */
 export function SviluppatoriPage() {
+  const tr = useT();
   const [tab, setTab] = useState<Tab>('chiavi');
   const [uso, setUso] = useState<DeveloperUsage | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
@@ -71,26 +73,26 @@ export function SviluppatoriPage() {
   return (
     <>
       <PageHeader
-        title="API & Webhook"
-        description="Integra DenQr nel tuo software: crea QR, cambia destinazioni e ricevi le scansioni in tempo reale."
+        title={tr("API & Webhook")}
+        description={tr("Integra DenQr nel tuo software: crea QR, cambia destinazioni e ricevi le scansioni in tempo reale.")}
       />
 
-      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+      {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
 
       {uso && !uso.api ? (
         <Card padding="lg">
           <EmptyState
             icon={KeyRound}
-            title="L’API è inclusa dal piano Starter"
-            description="Con Starter hai 500 richieste al mese, con Pro 3.000, con Business ed Enterprise nessun limite. Webhook inclusi."
-            action={<ButtonLink to="/prezzi" variant="primary">Vedi i piani</ButtonLink>}
+            title={tr("L’API è inclusa dal piano Starter")}
+            description={tr("Con Starter hai 500 richieste al mese, con Pro 3.000, con Business ed Enterprise nessun limite. Webhook inclusi.")}
+            action={<ButtonLink to="/prezzi" variant="primary">{tr("Vedi i piani")}</ButtonLink>}
           />
         </Card>
       ) : (
         <>
           <div className="mb-5 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <Card padding="md">
-              <CardHeader title="Come iniziare" subtitle="Ogni richiesta porta la chiave nell'header Authorization." />
+              <CardHeader title={tr("Come iniziare")} subtitle={tr("Ogni richiesta porta la chiave nell'header Authorization.")} />
               <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-label leading-relaxed text-white">
 {`curl ${API_URL}/api/v1/qr \\
   -H "Authorization: Bearer dq_xxxxxxxxxxxx_yyyyyyyy"
@@ -101,12 +103,12 @@ curl -X POST ${API_URL}/api/v1/qr \\
   -d '{"name":"Menu tavolo 4","type":"url","mode":"dynamic","payload":{"url":"https://esempio.it"}}'`}
               </pre>
               <p className="mt-3 text-label text-ink-muted">
-                Le rotte sono le stesse della dashboard: <code className="font-mono">/api/v1/qr</code>, <code className="font-mono">/api/v1/folders</code>,{' '}
-                <code className="font-mono">/api/v1/analytics</code>. Una chiave in sola lettura non può fare POST, PATCH o DELETE.
+                {tr("Le rotte sono le stesse della dashboard:")}{' '}<code className="font-mono">/api/v1/qr</code>, <code className="font-mono">/api/v1/folders</code>,{' '}
+                <code className="font-mono">/api/v1/analytics</code>{tr(". Una chiave in sola lettura non può fare POST, PATCH o DELETE.")}
               </p>
             </Card>
             <Card padding="md">
-              <CardHeader title="Consumo del mese" />
+              <CardHeader title={tr("Consumo del mese")} />
               {!uso ? (
                 <Skeleton className="h-16" />
               ) : (
@@ -141,13 +143,14 @@ curl -X POST ${API_URL}/api/v1/qr \\
 }
 
 function Quota({ uso }: { uso: DeveloperUsage }) {
+  const tr = useT();
   const { quota } = uso;
   const pct = quota.limit ? Math.min(100, Math.round((quota.used / quota.limit) * 100)) : 0;
   return (
     <div>
       <div className="flex items-end justify-between">
         <span className="text-[26px] leading-none font-extrabold text-ink tabular-nums">{formatNumber(quota.used)}</span>
-        <span className="text-label text-ink-muted">{quota.limit === null ? 'richieste · illimitate' : `di ${formatNumber(quota.limit)} richieste`}</span>
+        <span className="text-label text-ink-muted">{quota.limit === null ? tr("richieste · illimitate") : tr("di {v1} richieste", { v1: formatNumber(quota.limit) })}</span>
       </div>
       {quota.limit !== null && (
         <div className="mt-3 h-2 overflow-hidden rounded-pill bg-canvas">
@@ -155,7 +158,7 @@ function Quota({ uso }: { uso: DeveloperUsage }) {
         </div>
       )}
       <p className="mt-2 text-label text-ink-subtle">
-        Si azzera il primo del mese · massimo {uso.alMinuto} al minuto
+        {tr("Si azzera il primo del mese · massimo")}{' '}{uso.alMinuto}{' '}{tr("al minuto")}
       </p>
     </div>
   );
@@ -164,6 +167,7 @@ function Quota({ uso }: { uso: DeveloperUsage }) {
 /* ----------------------------------------------------------- chiavi -- */
 
 function SezioneChiavi() {
+  const tr = useT();
   const [chiavi, setChiavi] = useState<ApiKeyRow[] | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [nuova, setNuova] = useState(false);
@@ -197,10 +201,10 @@ function SezioneChiavi() {
 
   return (
     <>
-      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+      {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
       {appenaCreata && (
-        <Alert tone="success" className="mb-4" title={`Chiave "${appenaCreata.nome}" creata`}>
-          <p>Copiala adesso: per sicurezza non la mostreremo più.</p>
+        <Alert tone="success" className="mb-4" title={tr("Chiave \"{v1}\" creata", { v1: appenaCreata.nome })}>
+          <p>{tr("Copiala adesso: per sicurezza non la mostreremo più.")}</p>
           <CampoCopia valore={appenaCreata.chiave} className="mt-2" />
         </Alert>
       )}
@@ -208,10 +212,10 @@ function SezioneChiavi() {
       <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <p className="text-body font-bold text-ink">
-            {chiavi ? `${attive.length} ${attive.length === 1 ? 'chiave attiva' : 'chiavi attive'}` : 'Chiavi'}
+            {chiavi ? `${attive.length} ${attive.length === 1 ? 'chiave attiva' : 'chiavi attive'}` : tr("Chiavi")}
           </p>
           <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuova(true)}>
-            Nuova chiave
+            {tr("Nuova chiave")}
           </Button>
         </div>
         {!chiavi ? (
@@ -220,7 +224,7 @@ function SezioneChiavi() {
             <Skeleton className="h-5 w-1/3" />
           </div>
         ) : chiavi.length === 0 ? (
-          <EmptyState icon={KeyRound} title="Nessuna chiave ancora" description="Crea la prima chiave per chiamare l’API dal tuo software." className="py-10" />
+          <EmptyState icon={KeyRound} title={tr("Nessuna chiave ancora")} description={tr("Crea la prima chiave per chiamare l’API dal tuo software.")} className="py-10" />
         ) : (
           <ul className="divide-y divide-line">
             {chiavi.map((k) => (
@@ -231,15 +235,15 @@ function SezioneChiavi() {
                     <span className="font-mono text-label font-normal text-ink-muted">{k.prefix}_••••••••</span>
                   </p>
                   <p className="text-label text-ink-subtle">
-                    {k.scopes.includes('write') ? 'Lettura e scrittura' : 'Sola lettura'} · creata il {formatDateTime(k.createdAt)}
-                    {k.lastUsedAt && ` · ultimo uso ${formatDateTime(k.lastUsedAt)}`}
+                    {k.scopes.includes('write') ? tr("Lettura e scrittura") : tr("Sola lettura")}{' '}{tr("· creata il")}{' '}{formatDateTime(k.createdAt)}
+                    {k.lastUsedAt && tr(" · ultimo uso {v1}", { v1: formatDateTime(k.lastUsedAt) })}
                   </p>
                 </div>
                 {k.revokedAt ? (
-                  <Badge tone="neutral">Revocata</Badge>
+                  <Badge tone="neutral">{tr("Revocata")}</Badge>
                 ) : (
                   <Button variant="outline" size="sm" uppercase={false} iconLeft={<Trash2 size={13} />} onClick={() => setDaRevocare(k)}>
-                    Revoca
+                    {tr("Revoca")}
                   </Button>
                 )}
               </li>
@@ -262,22 +266,23 @@ function SezioneChiavi() {
       <Modal
         open={Boolean(daRevocare)}
         onClose={() => setDaRevocare(null)}
-        title="Revocare la chiave?"
-        description="Le integrazioni che la usano smetteranno di funzionare subito. Non si può annullare."
+        title={tr("Revocare la chiave?")}
+        description={tr("Le integrazioni che la usano smetteranno di funzionare subito. Non si può annullare.")}
         footer={
           <>
-            <Button variant="outline" onClick={() => setDaRevocare(null)}>Annulla</Button>
-            <Button variant="dark" loading={busy} onClick={() => void revoca()}>Revoca {daRevocare?.name}</Button>
+            <Button variant="outline" onClick={() => setDaRevocare(null)}>{tr("Annulla")}</Button>
+            <Button variant="dark" loading={busy} onClick={() => void revoca()}>{tr("Revoca")}{' '}{daRevocare?.name}</Button>
           </>
         }
       >
-        <p className="text-body text-ink-muted">Potrai crearne una nuova in qualsiasi momento.</p>
+        <p className="text-body text-ink-muted">{tr("Potrai crearne una nuova in qualsiasi momento.")}</p>
       </Modal>
     </>
   );
 }
 
 function ModaleNuovaChiave({ onClose, onCreata }: { onClose: () => void; onCreata: (r: ApiKeyRow & { chiave: string }) => void }) {
+  const tr = useT();
   const [nome, setNome] = useState('');
   const [scrittura, setScrittura] = useState(true);
   const [errore, setErrore] = useState<string | null>(null);
@@ -300,23 +305,23 @@ function ModaleNuovaChiave({ onClose, onCreata }: { onClose: () => void; onCreat
     <Modal
       open
       onClose={onClose}
-      title="Nuova chiave API"
+      title={tr("Nuova chiave API")}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Annulla</Button>
-          <Button variant="primary" loading={busy} disabled={nome.trim().length < 2} onClick={() => void crea()}>Crea chiave</Button>
+          <Button variant="outline" onClick={onClose}>{tr("Annulla")}</Button>
+          <Button variant="primary" loading={busy} disabled={nome.trim().length < 2} onClick={() => void crea()}>{tr("Crea chiave")}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        {errore && <Alert tone="error">{errore}</Alert>}
-        <Input label="Nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Es. Gestionale magazzino" maxLength={60} hint="Serve solo a te, per riconoscerla." />
+        {errore && <Alert tone="error">{tr(errore)}</Alert>}
+        <Input label={tr("Nome")} value={nome} onChange={(e) => setNome(e.target.value)} placeholder={tr("Es. Gestionale magazzino")} maxLength={60} hint={tr("Serve solo a te, per riconoscerla.")} />
         <Toggle
           checked={scrittura}
           onChange={setScrittura}
           tone="indigo"
-          label="Può creare e modificare"
-          description="Spento = sola lettura: può leggere QR e statistiche ma non cambiare nulla."
+          label={tr("Può creare e modificare")}
+          description={tr("Spento = sola lettura: può leggere QR e statistiche ma non cambiare nulla.")}
         />
       </div>
     </Modal>
@@ -326,6 +331,7 @@ function ModaleNuovaChiave({ onClose, onCreata }: { onClose: () => void; onCreat
 /* ---------------------------------------------------------- webhook -- */
 
 function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: boolean }) {
+  const tr = useT();
   const [hooks, setHooks] = useState<WebhookRow[] | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [avviso, setAvviso] = useState<string | null>(null);
@@ -363,8 +369,8 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
     setAvviso(null);
     try {
       const r = await testWebhook(h.id);
-      if (r.ok) setAvviso(`Test riuscito: ${h.url} ha risposto ${r.status} in ${r.ms} ms.`);
-      else setErrore(`Test fallito: ${r.errore ?? 'nessuna risposta'}${r.status ? ` (HTTP ${r.status})` : ''}.`);
+      if (r.ok) setAvviso(tr("Test riuscito: {v1} ha risposto {v2} in {v3} ms.", { v1: h.url, v2: r.status ?? "", v3: r.ms ?? "" }));
+      else setErrore(tr('Test fallito: {errore}{http}.', { errore: tr(r.errore ?? 'nessuna risposta'), http: r.status ? ` (HTTP ${r.status})` : '' }));
     } catch (err) {
       setErrore(friendlyError(err, 'Test non riuscito.'));
     } finally {
@@ -375,33 +381,33 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
   if (!abilitati) {
     return (
       <Card padding="lg">
-        <EmptyState icon={Webhook} title="I webhook non sono inclusi nel tuo piano" description="Passa a un piano che li include per ricevere gli eventi sul tuo server." action={<ButtonLink to="/prezzi" variant="primary">Vedi i piani</ButtonLink>} />
+        <EmptyState icon={Webhook} title={tr("I webhook non sono inclusi nel tuo piano")} description={tr("Passa a un piano che li include per ricevere gli eventi sul tuo server.")} action={<ButtonLink to="/prezzi" variant="primary">{tr("Vedi i piani")}</ButtonLink>} />
       </Card>
     );
   }
 
   return (
     <>
-      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
-      {avviso && <Alert tone="success" className="mb-4">{avviso}</Alert>}
+      {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
+      {avviso && <Alert tone="success" className="mb-4">{tr(avviso)}</Alert>}
       {segreto && (
-        <Alert tone="success" className="mb-4" title="Webhook creato">
-          <p>Questo è il segreto per verificare la firma <code className="font-mono">X-DenQr-Signature</code>. Copialo adesso: non lo mostreremo più.</p>
+        <Alert tone="success" className="mb-4" title={tr("Webhook creato")}>
+          <p>{tr("Questo è il segreto per verificare la firma")}{' '}<code className="font-mono">X-DenQr-Signature</code>{tr(". Copialo adesso: non lo mostreremo più.")}</p>
           <CampoCopia valore={segreto.secret} className="mt-2" />
         </Alert>
       )}
 
       <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <p className="text-body font-bold text-ink">Endpoint</p>
+          <p className="text-body font-bold text-ink">{tr("Endpoint")}</p>
           <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuovo(true)}>
-            Nuovo webhook
+            {tr("Nuovo webhook")}
           </Button>
         </div>
         {!hooks ? (
           <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
         ) : hooks.length === 0 ? (
-          <EmptyState icon={Webhook} title="Nessun webhook" description="Aggiungi un URL https del tuo server: ti mandiamo un POST firmato a ogni evento scelto." className="py-10" />
+          <EmptyState icon={Webhook} title={tr("Nessun webhook")} description={tr("Aggiungi un URL https del tuo server: ti mandiamo un POST firmato a ogni evento scelto.")} className="py-10" />
         ) : (
           <ul className="divide-y divide-line">
             {hooks.map((h) => (
@@ -412,12 +418,12 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
                     {h.description && <p className="text-label text-ink-muted">{h.description}</p>}
                     <p className="mt-1 flex flex-wrap gap-1.5">
                       {h.events.map((e) => (
-                        <Badge key={e} tone="indigo">{e}</Badge>
+                        <Badge key={e} tone="indigo">{tr(e)}</Badge>
                       ))}
                     </p>
                     <p className="mt-1.5 text-label text-ink-subtle">
-                      {h.lastDeliveryAt ? `Ultima consegna ${formatDateTime(h.lastDeliveryAt)}` : 'Nessuna consegna ancora'}
-                      {h.failures > 0 && ` · ${h.failures} fallimenti di fila`}
+                      {h.lastDeliveryAt ? tr("Ultima consegna {v1}", { v1: formatDateTime(h.lastDeliveryAt) }) : tr("Nessuna consegna ancora")}
+                      {h.failures > 0 && tr(" · {v1} fallimenti di fila", { v1: h.failures })}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -428,15 +434,15 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
                       label=""
                     />
                     <Button variant="outline" size="sm" uppercase={false} iconLeft={<Send size={13} />} loading={busy === h.id} onClick={() => void test(h)}>
-                      Test
+                      {tr("Test")}
                     </Button>
                     <Button variant="ghost" size="sm" uppercase={false} className="text-red-500" iconLeft={<Trash2 size={13} />} onClick={() => setDaEliminare(h)}>
-                      Elimina
+                      {tr("Elimina")}
                     </Button>
                   </div>
                 </div>
                 {!h.active && h.failures >= 20 && (
-                  <p className="mt-2 text-label text-red-500">Spento automaticamente dopo 20 consegne fallite. Controlla l’endpoint e riattivalo.</p>
+                  <p className="mt-2 text-label text-red-500">{tr("Spento automaticamente dopo 20 consegne fallite. Controlla l’endpoint e riattivalo.")}</p>
                 )}
               </li>
             ))}
@@ -445,8 +451,8 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
       </Card>
 
       <p className="mt-4 text-label text-ink-muted">
-        Ogni consegna è un POST JSON con gli header <code className="font-mono">X-DenQr-Event</code> e{' '}
-        <code className="font-mono">X-DenQr-Signature</code> (<code className="font-mono">t=…,v1=HMAC-SHA256(segreto, t + "." + body)</code>). Rispondi 2xx entro 10 secondi; altrimenti riproviamo 5 volte con attese crescenti.
+        {tr("Ogni consegna è un POST JSON con gli header")}{' '}<code className="font-mono">X-DenQr-Event</code>{' '}{tr("e")}{' '}
+        <code className="font-mono">X-DenQr-Signature</code> (<code className="font-mono">t=…,v1=HMAC-SHA256(segreto, t + "." + body)</code>{tr("). Rispondi 2xx entro 10 secondi; altrimenti riproviamo 5 volte con attese crescenti.")}
       </p>
 
       {nuovo && (
@@ -464,28 +470,29 @@ function SezioneWebhook({ eventi, abilitati }: { eventi: string[]; abilitati: bo
       <Modal
         open={Boolean(daEliminare)}
         onClose={() => setDaEliminare(null)}
-        title="Eliminare il webhook?"
+        title={tr("Eliminare il webhook?")}
         description={daEliminare?.url}
         footer={
           <>
-            <Button variant="outline" onClick={() => setDaEliminare(null)}>Annulla</Button>
+            <Button variant="outline" onClick={() => setDaEliminare(null)}>{tr("Annulla")}</Button>
             <Button
               variant="dark"
               loading={busy === daEliminare?.id}
               onClick={() => daEliminare && void azione(daEliminare.id, () => deleteWebhook(daEliminare.id), 'Webhook eliminato.').then(() => setDaEliminare(null))}
             >
-              Elimina
+              {tr("Elimina")}
             </Button>
           </>
         }
       >
-        <p className="text-body text-ink-muted">Le consegne in attesa verranno scartate.</p>
+        <p className="text-body text-ink-muted">{tr("Le consegne in attesa verranno scartate.")}</p>
       </Modal>
     </>
   );
 }
 
 function ModaleNuovoWebhook({ eventi, onClose, onCreato }: { eventi: string[]; onClose: () => void; onCreato: (r: WebhookRow & { secret: string }) => void }) {
+  const tr = useT();
   const [url, setUrl] = useState('');
   const [descrizione, setDescrizione] = useState('');
   const [scelti, setScelti] = useState<Set<string>>(new Set(['qr.scanned']));
@@ -508,21 +515,21 @@ function ModaleNuovoWebhook({ eventi, onClose, onCreato }: { eventi: string[]; o
     <Modal
       open
       onClose={onClose}
-      title="Nuovo webhook"
-      description="Un URL https pubblico del tuo server. Riceverà un POST firmato per ogni evento scelto."
+      title={tr("Nuovo webhook")}
+      description={tr("Un URL https pubblico del tuo server. Riceverà un POST firmato per ogni evento scelto.")}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Annulla</Button>
-          <Button variant="primary" loading={busy} disabled={!url.trim() || scelti.size === 0} onClick={() => void crea()}>Crea webhook</Button>
+          <Button variant="outline" onClick={onClose}>{tr("Annulla")}</Button>
+          <Button variant="primary" loading={busy} disabled={!url.trim() || scelti.size === 0} onClick={() => void crea()}>{tr("Crea webhook")}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        {errore && <Alert tone="error">{errore}</Alert>}
-        <Input label="URL" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://tuoserver.it/denqr/webhook" />
-        <Input label="Descrizione (opzionale)" value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={120} placeholder="Es. CRM produzione" />
+        {errore && <Alert tone="error">{tr(errore)}</Alert>}
+        <Input label={tr("URL")} type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={tr("https://tuoserver.it/denqr/webhook")} />
+        <Input label={tr("Descrizione (opzionale)")} value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={120} placeholder={tr("Es. CRM produzione")} />
         <div>
-          <p className="mb-2 text-body font-medium text-ink">Eventi</p>
+          <p className="mb-2 text-body font-medium text-ink">{tr("Eventi")}</p>
           <div className="space-y-2">
             {eventi.map((e) => (
               <Checkbox
@@ -538,7 +545,7 @@ function ModaleNuovoWebhook({ eventi, onClose, onCreato }: { eventi: string[]; o
                 }
                 label={
                   <span>
-                    <span className="font-mono text-label font-semibold text-ink">{e}</span>
+                    <span className="font-mono text-label font-semibold text-ink">{tr(e)}</span>
                     <span className="ml-2 text-label text-ink-muted">{DESCRIZIONE_EVENTO[e] ?? ''}</span>
                   </span>
                 }
@@ -554,6 +561,7 @@ function ModaleNuovoWebhook({ eventi, onClose, onCreato }: { eventi: string[]; o
 /* ----------------------------------------------------------- eventi -- */
 
 function SezioneEventi() {
+  const tr = useT();
   const [dati, setDati] = useState<{ totale: number; righe: ApiEventRow[] } | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [aperto, setAperto] = useState<ApiEventRow | null>(null);
@@ -566,15 +574,15 @@ function SezioneEventi() {
 
   return (
     <>
-      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+      {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
       <Card padding="none">
         <div className="border-b border-line px-5 py-3.5">
-          <p className="text-body font-bold text-ink">Ultimi eventi{dati ? ` · ${formatNumber(dati.totale)} negli ultimi 30 giorni` : ''}</p>
+          <p className="text-body font-bold text-ink">{tr("Ultimi eventi")}{dati ? tr(" · {v1} negli ultimi 30 giorni", { v1: formatNumber(dati.totale) }) : ''}</p>
         </div>
         {!dati ? (
           <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
         ) : dati.righe.length === 0 ? (
-          <EmptyState icon={Zap} title="Ancora nessun evento" description="Crea o scansiona un QR dinamico: comparirà qui, e partirà ai webhook che lo ascoltano." className="py-10" />
+          <EmptyState icon={Zap} title={tr("Ancora nessun evento")} description={tr("Crea o scansiona un QR dinamico: comparirà qui, e partirà ai webhook che lo ascoltano.")} className="py-10" />
         ) : (
           <ul className="divide-y divide-line">
             {dati.righe.map((e) => {
@@ -588,7 +596,7 @@ function SezioneEventi() {
                     <span className="text-label text-ink-subtle">{formatDateTime(e.createdAt)}</span>
                     {e.deliveries.length > 0 && (
                       <Badge tone={ko > 0 ? 'red' : ok === e.deliveries.length ? 'green' : 'yellow'}>
-                        {ok}/{e.deliveries.length} consegnati
+                        {tr(ok)}/{e.deliveries.length}{' '}{tr("consegnati")}
                       </Badge>
                     )}
                   </button>
@@ -611,7 +619,7 @@ function SezioneEventi() {
                   <li key={d.id} className="flex items-center gap-2">
                     <Badge tone={d.status === 'success' ? 'green' : d.status === 'failed' ? 'red' : 'yellow'}>{d.status}</Badge>
                     <span className="text-ink-muted">
-                      {d.attempts} {d.attempts === 1 ? 'tentativo' : 'tentativi'}
+                      {d.attempts} {d.attempts === 1 ? tr("tentativo") : tr("tentativi")}
                       {d.responseCode ? ` · HTTP ${d.responseCode}` : ''}
                     </span>
                   </li>
@@ -634,6 +642,7 @@ function riassunto(e: ApiEventRow): string {
 /* ------------------------------------------------------------ util -- */
 
 function CampoCopia({ valore, className }: { valore: string; className?: string }) {
+  const tr = useT();
   const [copiato, setCopiato] = useState(false);
   return (
     <div className={cn('flex items-center gap-2', className)}>
@@ -650,7 +659,7 @@ function CampoCopia({ valore, className }: { valore: string; className?: string 
           });
         }}
       >
-        {copiato ? 'Copiata' : 'Copia'}
+        {copiato ? tr("Copiata") : tr("Copia")}
       </Button>
     </div>
   );
@@ -659,6 +668,7 @@ function CampoCopia({ valore, className }: { valore: string; className?: string 
 /* ------------------------------------------------------------ OAuth -- */
 
 function SezioneOauth() {
+  const tr = useT();
   const [apps, setApps] = useState<OauthAppRow[] | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [nuova, setNuova] = useState(false);
@@ -705,18 +715,18 @@ function SezioneOauth() {
 
   return (
     <>
-      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+      {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
       {segreto && (
-        <Alert tone="success" className="mb-4" title={`Credenziali di "${segreto.nome}"`}>
-          <p className="mb-1 text-label">client_id</p>
+        <Alert tone="success" className="mb-4" title={tr("Credenziali di \"{v1}\"", { v1: segreto.nome })}>
+          <p className="mb-1 text-label">{tr("client_id")}</p>
           <CampoCopia valore={segreto.clientId} />
-          <p className="mt-3 mb-1 text-label">client_secret — copialo adesso, non lo mostreremo più</p>
+          <p className="mt-3 mb-1 text-label">{tr("client_secret — copialo adesso, non lo mostreremo più")}</p>
           <CampoCopia valore={segreto.clientSecret} />
         </Alert>
       )}
 
       <Card padding="md" className="mb-4">
-        <CardHeader title="Come funziona" subtitle="Authorization Code con PKCE. Gli utenti autorizzano la tua app da denqr.com e tu ricevi un token per la loro organizzazione." />
+        <CardHeader title={tr("Come funziona")} subtitle={tr("Authorization Code con PKCE. Gli utenti autorizzano la tua app da denqr.com e tu ricevi un token per la loro organizzazione.")} />
         <pre className="overflow-x-auto rounded-input bg-navy-900 p-4 text-label leading-relaxed text-white">
 {`1. Manda l'utente a:
    https://denqr.com/oauth/authorize?response_type=code&client_id=CLIENT_ID
@@ -735,34 +745,34 @@ function SezioneOauth() {
 
       <Card padding="none">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <p className="text-body font-bold text-ink">{apps ? `${attive.length} ${attive.length === 1 ? 'app' : 'app'}` : 'Le tue app'}</p>
+          <p className="text-body font-bold text-ink">{apps ? `${attive.length} ${attive.length === 1 ? 'app' : 'app'}` : tr("Le tue app")}</p>
           <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuova(true)}>
-            Nuova app
+            {tr("Nuova app")}
           </Button>
         </div>
         {!apps ? (
           <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
         ) : attive.length === 0 ? (
-          <EmptyState icon={AppWindow} title="Nessuna app OAuth" description="Registra un'app se vuoi che altri utenti DenQr colleghino il loro account al tuo software." className="py-10" />
+          <EmptyState icon={AppWindow} title={tr("Nessuna app OAuth")} description={tr("Registra un'app se vuoi che altri utenti DenQr colleghino il loro account al tuo software.")} className="py-10" />
         ) : (
           <ul className="divide-y divide-line">
             {attive.map((a) => (
               <li key={a.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <p className="text-body font-bold text-ink">
-                    {a.name} <Badge tone="neutral">{a.utenti} {a.utenti === 1 ? 'utente' : 'utenti'}</Badge>
+                    {a.name} <Badge tone="neutral">{a.utenti} {a.utenti === 1 ? tr("utente") : tr("utenti")}</Badge>
                   </p>
                   <p className="font-mono text-label text-ink-muted">{a.clientId}</p>
                   <p className="mt-1 text-label text-ink-subtle">
-                    {a.scopes.join(', ')} · redirect: {a.redirectUris.join(', ')}
+                    {a.scopes.join(', ')}{' '}{tr("· redirect:")}{' '}{a.redirectUris.join(', ')}
                   </p>
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline" size="sm" uppercase={false} iconLeft={<RefreshCw size={13} />} loading={busy === a.id} onClick={() => void nuovoSegreto(a)}>
-                    Nuovo segreto
+                    {tr("Nuovo segreto")}
                   </Button>
                   <Button variant="ghost" size="sm" uppercase={false} className="text-red-500" iconLeft={<Trash2 size={13} />} onClick={() => setDaEliminare(a)}>
-                    Elimina
+                    {tr("Elimina")}
                   </Button>
                 </div>
               </li>
@@ -785,22 +795,23 @@ function SezioneOauth() {
       <Modal
         open={Boolean(daEliminare)}
         onClose={() => setDaEliminare(null)}
-        title="Eliminare l’app?"
-        description="Tutti gli utenti che l’hanno collegata perderanno l’accesso subito."
+        title={tr("Eliminare l’app?")}
+        description={tr("Tutti gli utenti che l’hanno collegata perderanno l’accesso subito.")}
         footer={
           <>
-            <Button variant="outline" onClick={() => setDaEliminare(null)}>Annulla</Button>
-            <Button variant="dark" loading={busy === daEliminare?.id} onClick={() => void elimina()}>Elimina {daEliminare?.name}</Button>
+            <Button variant="outline" onClick={() => setDaEliminare(null)}>{tr("Annulla")}</Button>
+            <Button variant="dark" loading={busy === daEliminare?.id} onClick={() => void elimina()}>{tr("Elimina")}{' '}{daEliminare?.name}</Button>
           </>
         }
       >
-        <p className="text-body text-ink-muted">client_id e client_secret smetteranno di funzionare.</p>
+        <p className="text-body text-ink-muted">{tr("client_id e client_secret smetteranno di funzionare.")}</p>
       </Modal>
     </>
   );
 }
 
 function ModaleNuovaApp({ onClose, onCreata }: { onClose: () => void; onCreata: (r: OauthAppRow & { clientSecret: string }) => void }) {
+  const tr = useT();
   const [nome, setNome] = useState('');
   const [descrizione, setDescrizione] = useState('');
   const [sito, setSito] = useState('');
@@ -833,34 +844,35 @@ function ModaleNuovaApp({ onClose, onCreata }: { onClose: () => void; onCreata: 
     <Modal
       open
       onClose={onClose}
-      title="Nuova app OAuth"
+      title={tr("Nuova app OAuth")}
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>Annulla</Button>
-          <Button variant="primary" loading={busy} disabled={nome.trim().length < 2 || !redirect.trim()} onClick={() => void crea()}>Crea app</Button>
+          <Button variant="outline" onClick={onClose}>{tr("Annulla")}</Button>
+          <Button variant="primary" loading={busy} disabled={nome.trim().length < 2 || !redirect.trim()} onClick={() => void crea()}>{tr("Crea app")}</Button>
         </>
       }
     >
       <div className="space-y-4">
-        {errore && <Alert tone="error">{errore}</Alert>}
-        <Input label="Nome dell'app" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} hint="Lo vedranno gli utenti nella schermata di autorizzazione." />
-        <Input label="Descrizione (opzionale)" value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={200} />
-        <Input label="Sito dell'app (opzionale)" type="url" value={sito} onChange={(e) => setSito(e.target.value)} placeholder="https://" />
+        {errore && <Alert tone="error">{tr(errore)}</Alert>}
+        <Input label={tr("Nome dell'app")} value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} hint={tr("Lo vedranno gli utenti nella schermata di autorizzazione.")} />
+        <Input label={tr("Descrizione (opzionale)")} value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={200} />
+        <Input label={tr("Sito dell'app (opzionale)")} type="url" value={sito} onChange={(e) => setSito(e.target.value)} placeholder={tr("https://")} />
         <Textarea
-          label="Redirect URI"
+          label={tr("Redirect URI")}
           value={redirect}
           onChange={(e) => setRedirect(e.target.value)}
           rows={3}
-          placeholder={'https://tuaapp.it/callback\nhttp://localhost:3000/callback'}
-          hint="Uno per riga. Solo https (http ammesso su localhost per lo sviluppo)."
+          placeholder={tr("https://tuaapp.it/callback\nhttp://localhost:3000/callback")}
+          hint={tr("Uno per riga. Solo https (http ammesso su localhost per lo sviluppo).")}
         />
-        <Toggle checked={scrittura} onChange={setScrittura} tone="indigo" label="Chiede anche lo scope write" description="Spento = l'app potrà solo leggere." />
+        <Toggle checked={scrittura} onChange={setScrittura} tone="indigo" label={tr("Chiede anche lo scope write")} description={tr("Spento = l'app potrà solo leggere.")} />
       </div>
     </Modal>
   );
 }
 
 function SezioneCollegate() {
+  const tr = useT();
   const [apps, setApps] = useState<ConnectedAppRow[] | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -888,15 +900,15 @@ function SezioneCollegate() {
 
   return (
     <>
-      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+      {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
       <Card padding="none">
         <div className="border-b border-line px-5 py-3.5">
-          <p className="text-body font-bold text-ink">App a cui hai dato accesso a questa organizzazione</p>
+          <p className="text-body font-bold text-ink">{tr("App a cui hai dato accesso a questa organizzazione")}</p>
         </div>
         {!apps ? (
           <div className="space-y-2 p-5"><Skeleton className="h-5 w-2/3" /><Skeleton className="h-5 w-1/2" /></div>
         ) : apps.length === 0 ? (
-          <EmptyState icon={Link2} title="Nessuna app collegata" description="Quando autorizzerai un'app di terzi ad accedere al tuo account, comparirà qui." className="py-10" />
+          <EmptyState icon={Link2} title={tr("Nessuna app collegata")} description={tr("Quando autorizzerai un'app di terzi ad accedere al tuo account, comparirà qui.")} className="py-10" />
         ) : (
           <ul className="divide-y divide-line">
             {apps.map((a) => (
@@ -911,12 +923,12 @@ function SezioneCollegate() {
                     )}
                   </p>
                   <p className="text-label text-ink-subtle">
-                    {a.scopes.includes('write') ? 'Lettura e scrittura' : 'Sola lettura'} · autorizzata il {formatDateTime(a.autorizzataIl)}
-                    {a.ultimoUso && ` · ultimo uso ${formatDateTime(a.ultimoUso)}`}
+                    {a.scopes.includes('write') ? tr("Lettura e scrittura") : tr("Sola lettura")}{' '}{tr("· autorizzata il")}{' '}{formatDateTime(a.autorizzataIl)}
+                    {a.ultimoUso && tr(" · ultimo uso {v1}", { v1: formatDateTime(a.ultimoUso) })}
                   </p>
                 </div>
                 <Button variant="outline" size="sm" uppercase={false} iconLeft={<Trash2 size={13} />} loading={busy === a.id} onClick={() => void revoca(a)}>
-                  Revoca accesso
+                  {tr("Revoca accesso")}
                 </Button>
               </li>
             ))}

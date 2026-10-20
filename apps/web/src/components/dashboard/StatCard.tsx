@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { Sparkline } from '@/components/ui/Chart';
 import { formatDelta } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Card statistica della dashboard e dell'admin.
@@ -30,6 +31,7 @@ export function StatCard({
   delta?: number;
   trend?: number[];
 }) {
+  const tr = useT();
   return (
     <Card padding="md">
       <div className="flex items-start justify-between gap-3">
@@ -54,9 +56,9 @@ export function StatCard({
         )}
       </div>
 
-      <p className="mt-4 text-label text-ink-muted">{label}</p>
+      <p className="mt-4 text-label text-ink-muted">{tr(label)}</p>
       <p className="mt-1 text-[26px] leading-tight font-extrabold text-ink">
-        {value}
+        {tr(value)}
       </p>
 
       {trend && (

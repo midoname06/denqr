@@ -16,6 +16,7 @@ import { friendlyError } from '@/lib/api';
 import { buildQrPreview } from '@/lib/qrPreview';
 import type { QrCodeRecord } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
+import { useT } from '@/i18n/Traduzioni';
 
 const LAYOUT_NOME: Record<string, string> = {
   'testo-tab': 'Testo con tab',
@@ -28,6 +29,7 @@ const LAYOUT_NOME: Record<string, string> = {
 
 /** I menu digitali dell'organizzazione: ognuno è un QR dinamico con la sua pagina. */
 export function MenuListaPage() {
+  const tr = useT();
   const { me } = useSession({ redirect: false });
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -42,20 +44,20 @@ export function MenuListaPage() {
   return (
     <>
       <PageHeader
-        title="Menu digitale"
-        description="Ogni menu è un QR dinamico: cambi piatti e prezzi quando vuoi e il codice stampato mostra subito la nuova versione."
+        title={tr("Menu digitale")}
+        description={tr("Ogni menu è un QR dinamico: cambi piatti e prezzi quando vuoi e il codice stampato mostra subito la nuova versione.")}
         actions={
           <ButtonLink to="/genera/menu" variant="primary" size="sm" iconLeft={<Plus size={14} />}>
-            Nuovo menu
+            {tr("Nuovo menu")}
           </ButtonLink>
         }
       />
 
-      {error && <Alert tone="error" className="mb-4">{error}</Alert>}
+      {error && <Alert tone="error" className="mb-4">{tr(error)}</Alert>}
       {me && !pianoConMenu && (
         <Alert tone="info" className="mb-4">
-          Il menu digitale è incluso nei piani a pagamento.{' '}
-          <Link href="/prezzi" className="font-semibold underline">Vedi i piani</Link>
+          {tr("Il menu digitale è incluso nei piani a pagamento.")}{' '}
+          <Link href="/prezzi" className="font-semibold underline">{tr("Vedi i piani")}</Link>
         </Alert>
       )}
 
@@ -67,9 +69,9 @@ export function MenuListaPage() {
         <Card padding="none">
           <EmptyState
             icon={UtensilsCrossed}
-            title="Nessun menu ancora"
-            description="Crea il menu del tuo locale: sezioni, piatti, prezzi e foto, in 6 stili diversi. Ci vogliono pochi minuti, e i menu pronti ti danno una base già compilata."
-            action={<ButtonLink to="/genera/menu" variant="primary" iconLeft={<Plus size={14} />}>Crea il primo menu</ButtonLink>}
+            title={tr("Nessun menu ancora")}
+            description={tr("Crea il menu del tuo locale: sezioni, piatti, prezzi e foto, in 6 stili diversi. Ci vogliono pochi minuti, e i menu pronti ti danno una base già compilata.")}
+            action={<ButtonLink to="/genera/menu" variant="primary" iconLeft={<Plus size={14} />}>{tr("Crea il primo menu")}</ButtonLink>}
             className="py-14"
           />
         </Card>
@@ -89,27 +91,27 @@ export function MenuListaPage() {
                     <p className="truncate text-label text-ink-muted">{r.name}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
-                        {r.status === 'active' ? 'Attivo' : r.status === 'paused' ? 'In pausa' : r.status}
+                        {r.status === 'active' ? tr("Attivo") : r.status === 'paused' ? tr("In pausa") : r.status}
                       </Badge>
-                      <Badge tone="neutral">{LAYOUT_NOME[p.layout ?? ''] ?? 'Menu'}</Badge>
+                      <Badge tone="neutral">{LAYOUT_NOME[p.layout ?? ''] ?? tr("Menu")}</Badge>
                     </div>
                     <p className="mt-2 text-label text-ink-muted">
-                      {(p.sections ?? []).length} sezioni · {piatti} piatti · {formatNumber(r.scans)} scansioni
+                      {(p.sections ?? []).length}{' '}{tr("sezioni ·")}{' '}{tr(piatti)}{' '}{tr("piatti ·")}{' '}{formatNumber(r.scans)}{' '}{tr("scansioni")}
                     </p>
-                    <p className="text-label text-ink-subtle">Aggiornato il {formatDate(r.updatedAt)}</p>
+                    <p className="text-label text-ink-subtle">{tr("Aggiornato il")}{' '}{formatDate(r.updatedAt)}</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                   <ButtonLink to={`/dashboard/menu/${r.id}`} variant="primary" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={14} />}>
-                    Modifica menu
+                    {tr("Modifica menu")}
                   </ButtonLink>
                   {r.shortUrl && (
                     <ButtonLink href={r.shortUrl} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
-                      Apri
+                      {tr("Apri")}
                     </ButtonLink>
                   )}
                   <ButtonLink to={`/dashboard/qr-code?q=${encodeURIComponent(r.name)}&tipo=menu`} variant="ghost" size="sm" rounded="input" uppercase={false}>
-                    Scarica il QR
+                    {tr("Scarica il QR")}
                   </ButtonLink>
                 </div>
               </Card>

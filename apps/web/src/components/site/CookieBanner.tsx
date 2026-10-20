@@ -36,9 +36,11 @@ export function CookieBanner() {
   }, []);
 
   /* Le pagine pubbliche hanno il loro banner, tradotto, nel layout delle
-     lingue: quello del layout radice resta per dashboard e admin. */
+     lingue: quello del layout radice resta per l'admin. */
   const pubblica = !/^\/(dashboard|admin|oauth|p\/|f\/)/.test(percorso);
-  if (!aperto || (pubblica && !traduzioni)) return null;
+  /* La dashboard ha il suo, nella lingua dell'account (LinguaAccount). */
+  const dashboard = percorso.startsWith('/dashboard');
+  if (!aperto || ((pubblica || dashboard) && !traduzioni)) return null;
 
   const chiudi = (stat: boolean) => {
     salvaConsenso(stat);

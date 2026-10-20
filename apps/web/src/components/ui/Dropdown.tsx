@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 export interface DropdownItem {
   label: string;
@@ -27,6 +28,7 @@ export function Dropdown({
   align?: 'left' | 'right';
   className?: string;
 }) {
+  const tr = useT();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -82,7 +84,7 @@ export function Dropdown({
                 )}
               >
                 {item.icon}
-                {item.label}
+                {tr(item.label)}
               </button>
             </div>
           ))}

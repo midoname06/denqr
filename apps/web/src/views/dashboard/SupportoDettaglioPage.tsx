@@ -15,9 +15,11 @@ import { friendlyError } from '@/lib/api';
 import { CATEGORIA_TICKET, STATO_TICKET } from '@/lib/ticket';
 import { formatDateTime } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Una richiesta di supporto vista dal cliente: la conversazione e la casella per rispondere. */
 export function SupportoDettaglioPage({ id }: { id: string }) {
+  const tr = useT();
   const [ticket, setTicket] = useState<MeTicketDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [testo, setTesto] = useState('');
@@ -54,12 +56,12 @@ export function SupportoDettaglioPage({ id }: { id: string }) {
   if (!ticket) {
     return (
       <>
-        <PageHeader title="Richiesta" />
+        <PageHeader title={tr("Richiesta")} />
         {error ? (
           <Alert tone="error">
-            {error}{' '}
+            {tr(error)}{' '}
             <Link href="/dashboard/supporto" className="font-semibold underline">
-              Torna al supporto
+              {tr("Torna al supporto")}
             </Link>
           </Alert>
         ) : (
@@ -76,19 +78,19 @@ export function SupportoDettaglioPage({ id }: { id: string }) {
     <>
       <PageHeader
         title={`#${ticket.numero} · ${ticket.oggetto}`}
-        description={`${CATEGORIA_TICKET[ticket.categoria] ?? ticket.categoria} · aperta ${formatDateTime(ticket.createdAt)}`}
+        description={tr("{v1} · aperta {v2}", { v1: CATEGORIA_TICKET[ticket.categoria] ?? ticket.categoria, v2: formatDateTime(ticket.createdAt) })}
         actions={
           <ButtonLink href="/dashboard/supporto" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-            Tutte le richieste
+            {tr("Tutte le richieste")}
           </ButtonLink>
         }
       />
 
       <div className="mb-4">
-        <Badge tone={stato.tone}>{stato.label}</Badge>
+        <Badge tone={stato.tone}>{tr(stato.label)}</Badge>
       </div>
 
-      {error && <Alert tone="error" className="mb-4">{error}</Alert>}
+      {error && <Alert tone="error" className="mb-4">{tr(error)}</Alert>}
 
       <div className="mx-auto max-w-3xl space-y-4">
         <Card padding="none">
@@ -97,10 +99,10 @@ export function SupportoDettaglioPage({ id }: { id: string }) {
               <li key={m.id} className={cn('px-5 py-4', m.daStaff && 'bg-canvas')}>
                 <div className="mb-1.5 flex flex-wrap items-center gap-2 text-label">
                   <span className="font-semibold text-ink">{m.autore}</span>
-                  {m.daStaff && <Badge tone="yellow">Assistenza</Badge>}
+                  {m.daStaff && <Badge tone="yellow">{tr("Assistenza")}</Badge>}
                   <span className="text-ink-subtle">{formatDateTime(m.createdAt)}</span>
                 </div>
-                <p className="text-body leading-relaxed whitespace-pre-wrap text-ink">{m.testo}</p>
+                <p className="text-body leading-relaxed whitespace-pre-wrap text-ink">{tr(m.testo)}</p>
               </li>
             ))}
           </ul>
@@ -109,7 +111,7 @@ export function SupportoDettaglioPage({ id }: { id: string }) {
         <Card padding="md">
           {risolto && (
             <Alert tone="success" className="mb-4">
-              Questa richiesta è stata segnata come risolta. Se il problema si ripresenta, scrivi qui sotto e la riapriamo.
+              {tr("Questa richiesta è stata segnata come risolta. Se il problema si ripresenta, scrivi qui sotto e la riapriamo.")}
             </Alert>
           )}
           <Textarea
@@ -117,11 +119,11 @@ export function SupportoDettaglioPage({ id }: { id: string }) {
             onChange={(e) => setTesto(e.target.value)}
             rows={4}
             maxLength={5000}
-            placeholder="Scrivi la tua risposta…"
+            placeholder={tr("Scrivi la tua risposta…")}
           />
           <div className="mt-3 flex justify-end">
             <Button variant="primary" onClick={invia} loading={invio} disabled={!testo.trim()} iconLeft={<Send size={14} />}>
-              Invia
+              {tr("Invia")}
             </Button>
           </div>
         </Card>

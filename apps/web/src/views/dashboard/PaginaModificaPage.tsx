@@ -16,17 +16,19 @@ import { buildQrPreview } from '@/lib/qrPreview';
 import { friendlyError } from '@/lib/api';
 import type { GeneratedQr } from '@/services/qrService';
 import type { QrCodeRecord } from '@/types/qr';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Nuova DenQr Page: editor + anteprima live, "Pubblica" crea il QR dinamico. */
 export function PaginaNuovaPage() {
+  const tr = useT();
   return (
     <>
       <PageHeader
-        title="Nuova DenQr Page"
-        description="Una pagina con link, social, contatti e foto, collegata a un QR che non dovrai mai ristampare."
+        title={tr("Nuova DenQr Page")}
+        description={tr("Una pagina con link, social, contatti e foto, collegata a un QR che non dovrai mai ristampare.")}
         actions={
           <ButtonLink to="/dashboard/pagine" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-            Le mie pagine
+            {tr("Le mie pagine")}
           </ButtonLink>
         }
       />
@@ -37,6 +39,7 @@ export function PaginaNuovaPage() {
 
 /** Modifica di una DenQr Page già pubblicata: salva sul QR stampato. */
 export function PaginaModificaPage({ id }: { id: string }) {
+  const tr = useT();
   const [qr, setQr] = useState<QrCodeRecord | null>(null);
   const [errore, setErrore] = useState<string | null>(null);
   const [scheda, setScheda] = useState<'modifica' | 'statistiche'>('modifica');
@@ -77,35 +80,35 @@ export function PaginaModificaPage({ id }: { id: string }) {
   return (
     <>
       <PageHeader
-        title={nome ? `DenQr Page · ${nome}` : 'Modifica pagina'}
-        description="Cambia foto, testi, pulsanti, social e colori: il QR stampato resta lo stesso e mostra subito la nuova versione."
+        title={nome ? tr("DenQr Page · {v1}", { v1: nome }) : tr("Modifica pagina")}
+        description={tr("Cambia foto, testi, pulsanti, social e colori: il QR stampato resta lo stesso e mostra subito la nuova versione.")}
         actions={
           <>
             {(qr?.pageUrl || qr?.shortUrl) && (
               <ButtonLink href={qr.pageUrl || qr.shortUrl} variant="outline" size="sm" iconLeft={<ExternalLink size={14} />} target="_blank" rel="noopener noreferrer">
-                Apri la pagina
+                {tr("Apri la pagina")}
               </ButtonLink>
             )}
             <ButtonLink to="/dashboard/pagine" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-              Le mie pagine
+              {tr("Le mie pagine")}
             </ButtonLink>
           </>
         }
       />
       {errore ? (
         <Alert tone="error">
-          {errore}{' '}
-          <Link href="/dashboard/pagine" className="font-semibold underline">Torna alle pagine</Link>
+          {tr(errore)}{' '}
+          <Link href="/dashboard/pagine" className="font-semibold underline">{tr("Torna alle pagine")}</Link>
         </Alert>
       ) : !qr ? (
         <Skeleton className="h-[620px] w-full" />
       ) : (
         <>
-          <div role="tablist" aria-label="Sezioni della pagina" className="mb-6 inline-flex rounded-pill border border-line bg-surface p-1">
+          <div role="tablist" aria-label={tr("Sezioni della pagina")} className="mb-6 inline-flex rounded-pill border border-line bg-surface p-1">
             {(['modifica', 'statistiche'] as const).map((s) => (
               <button key={s} type="button" role="tab" aria-selected={scheda === s} onClick={() => setScheda(s)}
                 className={cn('min-h-10 rounded-pill px-5 text-body font-semibold transition-colors', scheda === s ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}>
-                {s === 'modifica' ? 'Modifica pagina' : 'Statistiche'}
+                {s === 'modifica' ? tr("Modifica pagina") : tr("Statistiche")}
               </button>
             ))}
           </div>

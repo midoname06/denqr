@@ -17,6 +17,7 @@ import { segnalaQrCambiati } from '@/lib/eventi';
 import { buildQrPreview } from '@/lib/qrPreview';
 import type { QrCodeRecord } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * Cestino: i QR spostati qui dalla lista. Un dinamico nel cestino risponde
@@ -25,6 +26,7 @@ import { formatDate, formatNumber } from '@/utils/format';
  * a due passi dal pulsante rosso della lista.
  */
 export function CestinoPage() {
+  const tr = useT();
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<QrCodeRecord | null>(null);
@@ -72,19 +74,19 @@ export function CestinoPage() {
   return (
     <>
       <PageHeader
-        title="Cestino"
+        title={tr("Cestino")}
         description={
           rows === null
-            ? 'Caricamento…'
+            ? tr("Caricamento…")
             : rows.length === 0
-              ? 'Nessun QR Code nel cestino'
-              : `${rows.length} QR Code nel cestino · i dinamici qui dentro non funzionano`
+              ? tr("Nessun QR Code nel cestino")
+              : tr("{v1} QR Code nel cestino · i dinamici qui dentro non funzionano", { v1: rows.length })
         }
       />
 
       {error && (
         <Alert tone="error" className="mb-4">
-          {error}
+          {tr(error)}
         </Alert>
       )}
 
@@ -97,11 +99,11 @@ export function CestinoPage() {
         <Card padding="none">
           <EmptyState
             icon={Trash2}
-            title="Il cestino è vuoto"
-            description="Quando sposti un QR Code nel cestino lo trovi qui: puoi ripristinarlo o eliminarlo per sempre."
+            title={tr("Il cestino è vuoto")}
+            description={tr("Quando sposti un QR Code nel cestino lo trovi qui: puoi ripristinarlo o eliminarlo per sempre.")}
             action={
               <ButtonLink to="/dashboard/qr-code" variant="outline" size="md" uppercase={false}>
-                Vai ai miei QR Code
+                {tr("Vai ai miei QR Code")}
               </ButtonLink>
             }
           />
@@ -126,17 +128,17 @@ export function CestinoPage() {
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate text-body-lg font-bold text-ink">{row.name}</h2>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        <Badge tone="neutral">{type?.name ?? row.typeId}</Badge>
+                        <Badge tone="neutral">{tr(type?.name) ?? row.typeId}</Badge>
                         <Badge tone={row.mode === 'dynamic' ? 'indigo' : 'neutral'}>
-                          {row.mode === 'dynamic' ? 'Dinamico' : 'Statico'}
+                          {row.mode === 'dynamic' ? tr("Dinamico") : tr("Statico")}
                         </Badge>
-                        <Badge tone="red">Nel cestino</Badge>
+                        <Badge tone="red">{tr("Nel cestino")}</Badge>
                       </div>
                       <p className="mt-2 truncate text-label text-ink-muted" title={row.target}>
                         {row.target}
                       </p>
                       <p className="mt-0.5 text-label text-ink-subtle">
-                        {formatNumber(row.scans)} scansioni · creato il {formatDate(row.createdAt)}
+                        {formatNumber(row.scans)}{' '}{tr("scansioni · creato il")}{' '}{formatDate(row.createdAt)}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -149,7 +151,7 @@ export function CestinoPage() {
                         iconLeft={<RotateCcw size={14} />}
                         onClick={() => void ripristina(row)}
                       >
-                        Ripristina
+                        {tr("Ripristina")}
                       </Button>
                       <button
                         type="button"
@@ -157,7 +159,7 @@ export function CestinoPage() {
                         className="inline-flex h-8 items-center gap-1.5 rounded-input border border-red-100 bg-red-100/60 px-3 text-label font-semibold text-red-500 transition-colors hover:bg-red-500 hover:text-white"
                       >
                         <Trash2 size={14} />
-                        Elimina per sempre
+                        {tr("Elimina per sempre")}
                       </button>
                     </div>
                   </div>
@@ -172,12 +174,12 @@ export function CestinoPage() {
         open={Boolean(toDelete)}
         onClose={() => (busy ? undefined : setToDelete(null))}
         size="sm"
-        title="Eliminare per sempre?"
-        description="Il QR Code, le sue scansioni e le statistiche vengono cancellati. Non si può annullare."
+        title={tr("Eliminare per sempre?")}
+        description={tr("Il QR Code, le sue scansioni e le statistiche vengono cancellati. Non si può annullare.")}
         footer={
           <>
             <Button variant="outline" disabled={Boolean(busy)} onClick={() => setToDelete(null)}>
-              Annulla
+              {tr("Annulla")}
             </Button>
             <Button
               variant="dark"
@@ -186,17 +188,17 @@ export function CestinoPage() {
               iconLeft={<Trash2 size={14} />}
               onClick={() => void eliminaDefinitivamente()}
             >
-              Elimina definitivamente
+              {tr("Elimina definitivamente")}
             </Button>
           </>
         }
       >
         <p className="text-body text-ink-muted">
-          Stai per eliminare <strong className="text-ink">{toDelete?.name}</strong>
+          {tr("Stai per eliminare")}{' '}<strong className="text-ink">{toDelete?.name}</strong>
           {toDelete && toDelete.scans > 0 && (
             <>
               {' '}
-              con le sue <strong className="text-ink">{formatNumber(toDelete.scans)} scansioni</strong>
+              {tr("con le sue")}{' '}<strong className="text-ink">{formatNumber(toDelete.scans)}{' '}{tr("scansioni")}</strong>
             </>
           )}
           .

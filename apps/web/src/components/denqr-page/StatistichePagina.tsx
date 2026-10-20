@@ -10,6 +10,7 @@ import { LineChart } from '@/components/ui/Chart';
 import { statistichePagina, type StatistichePagina as Dati } from '@/services/qrCodesService';
 import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
+import { useT } from '@/i18n/Traduzioni';
 
 /* `always`: in italiano Intl non separa le migliaia sotto 10.000 (1284), qui vogliamo 1.284. */
 const numero = new Intl.NumberFormat('it-IT', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions);
@@ -40,6 +41,7 @@ const DISPOSITIVO: Record<string, string> = { mobile: 'Telefono', tablet: 'Table
  * link più cliccati, dispositivi e paesi. Volutamente essenziale.
  */
 export function StatistichePagina({ qrId }: { qrId: string }) {
+  const tr = useT();
   const [days, setDays] = useState<(typeof PERIODI)[number]>(30);
   const [metrica, setMetrica] = useState<Metrica>('scans');
   const [dati, setDati] = useState<Dati | null>(null);
@@ -57,7 +59,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
     };
   }, [qrId, days]);
 
-  if (errore) return <Alert tone="error">{errore}</Alert>;
+  if (errore) return <Alert tone="error">{tr(errore)}</Alert>;
 
   const t = dati?.totals;
   const vuoto = t && t.views + t.scans + t.clicks === 0;
@@ -67,31 +69,31 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-body text-ink-muted">
-          {dati && dati.days < days ? `Il tuo piano conserva gli ultimi ${dati.days} giorni.` : 'Dati aggiornati in tempo reale.'}
+          {dati && dati.days < days ? tr("Il tuo piano conserva gli ultimi {v1} giorni.", { v1: dati.days }) : tr("Dati aggiornati in tempo reale.")}
         </p>
-        <div role="radiogroup" aria-label="Periodo" className="inline-flex rounded-pill border border-line bg-surface p-1">
+        <div role="radiogroup" aria-label={tr("Periodo")} className="inline-flex rounded-pill border border-line bg-surface p-1">
           {PERIODI.map((p) => (
             <button key={p} type="button" role="radio" aria-checked={days === p} onClick={() => setDays(p)}
               className={cn('min-h-9 rounded-pill px-4 text-label font-semibold transition-colors', days === p ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}>
-              {p} giorni
+              {tr(p)}{' '}{tr("giorni")}
             </button>
           ))}
         </div>
       </div>
 
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Numero icona={Eye} etichetta="Visualizzazioni pagina" valore={t ? numero.format(t.views) : null}
-          nota={t && t.viewsFromLink > 0 ? `${numero.format(t.viewsFromLink)} dal link` : undefined} />
-        <Numero icona={ScanLine} etichetta="Scansioni QR" valore={t ? numero.format(t.scans) : null} />
-        <Numero icona={MousePointerClick} etichetta="Click sui link" valore={t ? numero.format(t.clicks) : null} />
-        <Numero icona={Percent} etichetta="CTR" valore={t ? percento.format(t.ctr) : null} nota="visitatori che toccano un link" evidenza />
+        <Numero icona={Eye} etichetta={tr("Visualizzazioni pagina")} valore={t ? numero.format(t.views) : null}
+          nota={t && t.viewsFromLink > 0 ? tr("{v1} dal link", { v1: numero.format(t.viewsFromLink) }) : undefined} />
+        <Numero icona={ScanLine} etichetta={tr("Scansioni QR")} valore={t ? numero.format(t.scans) : null} />
+        <Numero icona={MousePointerClick} etichetta={tr("Click sui link")} valore={t ? numero.format(t.clicks) : null} />
+        <Numero icona={Percent} etichetta={tr("CTR")} valore={t ? percento.format(t.ctr) : null} nota={tr("visitatori che toccano un link")} evidenza />
       </ul>
 
       {vuoto && (
         <Card padding="md" className="text-center">
           <span className="mx-auto flex size-12 items-center justify-center rounded-pill bg-yellow-100 text-ink-deep"><BarChart3 size={22} /></span>
-          <p className="mt-3 text-body-lg font-bold text-ink">Ancora nessuna visita in questo periodo</p>
-          <p className="mx-auto mt-1 max-w-[46ch] text-body text-ink-muted">Stampa il QR o condividi il link della pagina: visite, scansioni e click compariranno qui.</p>
+          <p className="mt-3 text-body-lg font-bold text-ink">{tr("Ancora nessuna visita in questo periodo")}</p>
+          <p className="mx-auto mt-1 max-w-[46ch] text-body text-ink-muted">{tr("Stampa il QR o condividi il link della pagina: visite, scansioni e click compariranno qui.")}</p>
         </Card>
       )}
 
@@ -99,12 +101,12 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
         <>
           <Card padding="none" className="p-5 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-body-lg font-bold text-ink">Nel tempo</h3>
-              <div role="radiogroup" aria-label="Dato del grafico" className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
+              <h3 className="text-body-lg font-bold text-ink">{tr("Nel tempo")}</h3>
+              <div role="radiogroup" aria-label={tr("Dato del grafico")} className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
                 {METRICHE.map((m) => (
                   <button key={m.id} type="button" role="radio" aria-checked={metrica === m.id} onClick={() => setMetrica(m.id)}
                     className={cn('min-h-8 rounded-pill px-3 text-label font-semibold transition-colors', metrica === m.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}>
-                    {m.label}
+                    {tr(m.label)}
                   </button>
                 ))}
               </div>
@@ -112,7 +114,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
             <div className="mt-4">
               {dati && dati.series.every((x) => x[metrica] === 0) ? (
                 <p className="flex h-[200px] items-center justify-center rounded-[16px] bg-canvas-soft text-body text-ink-muted">
-                  Nessun dato per {METRICHE.find((m) => m.id === metrica)?.label.toLowerCase()} in questo periodo.
+                  {tr("Nessun dato per")}{' '}{METRICHE.find((m) => m.id === metrica)?.label.toLowerCase()}{' '}{tr("in questo periodo.")}
                 </p>
               ) : dati ? (
                 <LineChart
@@ -128,20 +130,20 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.3fr_1fr]">
             <Card padding="none" className="p-5 md:p-6">
-              <h3 className="text-body-lg font-bold text-ink">Link più cliccati</h3>
+              <h3 className="text-body-lg font-bold text-ink">{tr("Link più cliccati")}</h3>
               {primo && (
                 <div className="mt-4 flex items-center gap-3 rounded-[18px] bg-ink-deep p-4 text-white">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink"><Trophy size={18} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-label text-white/70">Il più cliccato</span>
-                    <span className="block truncate text-body-lg font-bold">{primo.label}</span>
+                    <span className="block text-label text-white/70">{tr("Il più cliccato")}</span>
+                    <span className="block truncate text-body-lg font-bold">{tr(primo.label)}</span>
                   </span>
                   <span className="text-body-lg font-bold">{numero.format(primo.clicks)}</span>
                 </div>
               )}
               {dati ? (
                 dati.links.length === 0 ? (
-                  <p className="mt-4 text-body text-ink-muted">Nessun click ancora.</p>
+                  <p className="mt-4 text-body text-ink-muted">{tr("Nessun click ancora.")}</p>
                 ) : (
                   <Barre righe={dati.links.map((l) => ({ chiave: l.id ?? l.label, nome: l.label, valore: l.clicks }))} />
                 )
@@ -152,7 +154,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
 
             <div className="space-y-5">
               <Card padding="none" className="p-5 md:p-6">
-                <h3 className="text-body-lg font-bold text-ink">Dispositivo</h3>
+                <h3 className="text-body-lg font-bold text-ink">{tr("Dispositivo")}</h3>
                 {dati ? (
                   <Barre righe={dati.devices.map((d) => ({ chiave: d.device, nome: DISPOSITIVO[d.device] ?? d.device, valore: d.count }))} vuoto="Nessuna visita ancora." />
                 ) : (
@@ -160,7 +162,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
                 )}
               </Card>
               <Card padding="none" className="p-5 md:p-6">
-                <h3 className="text-body-lg font-bold text-ink">Paese</h3>
+                <h3 className="text-body-lg font-bold text-ink">{tr("Paese")}</h3>
                 {dati ? (
                   <Barre righe={dati.countries.map((c) => ({ chiave: c.country ?? c.name, nome: nomePaese(c.country, c.name), valore: c.count }))} vuoto="Nessuna visita ancora." />
                 ) : (
@@ -178,6 +180,7 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
 function Numero({ icona: Icona, etichetta, valore, nota, evidenza }: {
   icona: LucideIcon; etichetta: string; valore: string | null; nota?: string; evidenza?: boolean;
 }) {
+  const tr = useT();
   return (
     <li className={cn('rounded-[20px] border p-4 md:p-5', evidenza ? 'border-ink-deep bg-ink-deep text-white' : 'border-line bg-surface')}>
       <span className={cn('flex size-9 items-center justify-center rounded-pill', evidenza ? 'bg-yellow-500 text-ink' : 'bg-yellow-100 text-ink-deep')}>
@@ -186,16 +189,17 @@ function Numero({ icona: Icona, etichetta, valore, nota, evidenza }: {
       {valore === null ? (
         <Skeleton className="mt-4 h-9 w-24" />
       ) : (
-        <p className="mt-4 font-display-wise text-[34px] leading-none tabular-nums">{valore}</p>
+        <p className="mt-4 font-display-wise text-[34px] leading-none tabular-nums">{tr(valore)}</p>
       )}
-      <p className={cn('mt-2 text-label font-semibold', evidenza ? 'text-white/80' : 'text-ink-muted')}>{etichetta}</p>
-      {nota && <p className={cn('text-label', evidenza ? 'text-white/60' : 'text-ink-muted')}>{nota}</p>}
+      <p className={cn('mt-2 text-label font-semibold', evidenza ? 'text-white/80' : 'text-ink-muted')}>{tr(etichetta)}</p>
+      {nota && <p className={cn('text-label', evidenza ? 'text-white/60' : 'text-ink-muted')}>{tr(nota)}</p>}
     </li>
   );
 }
 
 function Barre({ righe, vuoto }: { righe: { chiave: string; nome: string; valore: number }[]; vuoto?: string }) {
-  if (righe.length === 0) return <p className="mt-4 text-body text-ink-muted">{vuoto}</p>;
+  const tr = useT();
+  if (righe.length === 0) return <p className="mt-4 text-body text-ink-muted">{tr(vuoto)}</p>;
   const max = Math.max(...righe.map((r) => r.valore), 1);
   const totale = righe.reduce((a, r) => a + r.valore, 0) || 1;
   return (

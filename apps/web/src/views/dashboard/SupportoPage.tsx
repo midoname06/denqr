@@ -15,9 +15,11 @@ import { createMyTicket, listMyTickets, type MeTicketRow } from '@/services/meSe
 import { friendlyError } from '@/lib/api';
 import { CATEGORIA_TICKET, OPZIONI_CATEGORIA, STATO_TICKET } from '@/lib/ticket';
 import { formatDateTime } from '@/utils/format';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Supporto cliente: le richieste aperte e un modulo per aprirne una nuova. */
 export function SupportoPage() {
+  const tr = useT();
   const [rows, setRows] = useState<MeTicketRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [nuovo, setNuovo] = useState(false);
@@ -36,17 +38,17 @@ export function SupportoPage() {
   return (
     <>
       <PageHeader
-        title="Supporto"
-        description="Scrivici da qui: ti rispondiamo nella conversazione e via email."
+        title={tr("Supporto")}
+        description={tr("Scrivici da qui: ti rispondiamo nella conversazione e via email.")}
         actions={
           <Button variant="primary" size="sm" iconLeft={<Plus size={14} />} onClick={() => setNuovo(true)}>
-            Nuova richiesta
+            {tr("Nuova richiesta")}
           </Button>
         }
       />
 
-      {error && <Alert tone="error" className="mb-4">{error}</Alert>}
-      {avviso && <Alert tone="success" className="mb-4">{avviso}</Alert>}
+      {error && <Alert tone="error" className="mb-4">{tr(error)}</Alert>}
+      {avviso && <Alert tone="success" className="mb-4">{tr(avviso)}</Alert>}
 
       <Card padding="none">
         {!rows ? (
@@ -57,11 +59,11 @@ export function SupportoPage() {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={LifeBuoy}
-            title="Nessuna richiesta"
-            description="Hai un problema o una domanda? Apri una richiesta e ti rispondiamo il prima possibile."
+            title={tr("Nessuna richiesta")}
+            description={tr("Hai un problema o una domanda? Apri una richiesta e ti rispondiamo il prima possibile.")}
             action={
               <Button variant="primary" iconLeft={<Plus size={14} />} onClick={() => setNuovo(true)}>
-                Nuova richiesta
+                {tr("Nuova richiesta")}
               </Button>
             }
           />
@@ -78,14 +80,14 @@ export function SupportoPage() {
                         {t.oggetto}
                       </span>
                       <span className="block text-label text-ink-muted">
-                        {CATEGORIA_TICKET[t.categoria] ?? t.categoria} · aggiornata {formatDateTime(t.updatedAt)}
+                        {CATEGORIA_TICKET[t.categoria] ?? t.categoria}{' '}{tr("· aggiornata")}{' '}{formatDateTime(t.updatedAt)}
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
                       <span className="inline-flex items-center gap-1 text-label text-ink-muted">
                         <MessageSquare size={13} aria-hidden /> {t.messaggi}
                       </span>
-                      <Badge tone={s.tone}>{s.label}</Badge>
+                      <Badge tone={s.tone}>{tr(s.label)}</Badge>
                     </span>
                   </Link>
                 </li>
@@ -100,7 +102,7 @@ export function SupportoPage() {
           onClose={() => setNuovo(false)}
           onCreato={(numero) => {
             setNuovo(false);
-            setAvviso(`Richiesta #${numero} inviata. Ti abbiamo mandato una conferma via email.`);
+            setAvviso(tr("Richiesta #{v1} inviata. Ti abbiamo mandato una conferma via email.", { v1: numero }));
             void carica();
           }}
         />
@@ -110,6 +112,7 @@ export function SupportoPage() {
 }
 
 function ModaleNuovaRichiesta({ onClose, onCreato }: { onClose: () => void; onCreato: (numero: number) => void }) {
+  const tr = useT();
   const [oggetto, setOggetto] = useState('');
   const [categoria, setCategoria] = useState('generale');
   const [messaggio, setMessaggio] = useState('');
@@ -135,30 +138,30 @@ function ModaleNuovaRichiesta({ onClose, onCreato }: { onClose: () => void; onCr
     <Modal
       open
       onClose={onClose}
-      title="Nuova richiesta"
-      description="Descrivi il problema con qualche dettaglio: nome del QR, cosa succede, da quando."
+      title={tr("Nuova richiesta")}
+      description={tr("Descrivi il problema con qualche dettaglio: nome del QR, cosa succede, da quando.")}
       footer={
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={invio}>
-            Annulla
+            {tr("Annulla")}
           </Button>
           <Button variant="primary" onClick={invia} loading={invio} disabled={!valido}>
-            Invia richiesta
+            {tr("Invia richiesta")}
           </Button>
         </div>
       }
     >
       <div className="space-y-4">
-        {error && <Alert tone="error">{error}</Alert>}
-        <Input label="Oggetto" value={oggetto} onChange={(e) => setOggetto(e.target.value)} maxLength={150} placeholder="Es. Il QR del menu non apre il sito" autoFocus />
-        <Select label="Argomento" value={categoria} options={OPZIONI_CATEGORIA} onChange={(e) => setCategoria(e.target.value)} />
+        {error && <Alert tone="error">{tr(error)}</Alert>}
+        <Input label={tr("Oggetto")} value={oggetto} onChange={(e) => setOggetto(e.target.value)} maxLength={150} placeholder={tr("Es. Il QR del menu non apre il sito")} autoFocus />
+        <Select label={tr("Argomento")} value={categoria} options={OPZIONI_CATEGORIA} onChange={(e) => setCategoria(e.target.value)} />
         <Textarea
-          label="Messaggio"
+          label={tr("Messaggio")}
           value={messaggio}
           onChange={(e) => setMessaggio(e.target.value)}
           rows={6}
           maxLength={5000}
-          hint="Almeno 10 caratteri."
+          hint={tr("Almeno 10 caratteri.")}
         />
       </div>
     </Modal>

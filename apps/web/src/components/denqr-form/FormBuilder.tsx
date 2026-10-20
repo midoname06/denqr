@@ -54,6 +54,7 @@ import { friendlyError } from '@/lib/api';
 import { cn } from '@/utils/cn';
 import { CampoSlug } from '@/components/denqr-page/PageBuilder';
 import { FormPreview } from './FormPreview';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 const ICONA: Record<FormFieldKind, LucideIcon> = {
   nome: User,
@@ -163,6 +164,7 @@ export function FormBuilder({
   /** Il modulo parte da un modello pronto: non si riprende la bozza salvata. */
   daModello?: boolean;
 }) {
+  const tr = useT();
   const { me } = useSession({ redirect: false });
   const pianoConModulo = (me?.entitlements?.features as { denqr_form?: boolean } | undefined)?.denqr_form === true;
   const quotaModuli = me?.entitlements?.quotas?.denqr_form;
@@ -193,6 +195,10 @@ export function FormBuilder({
   const [trascinato, setTrascinato] = useState<string | null>(null);
   const [sopra, setSopra] = useState<string | null>(null);
   const titoloRef = useRef<HTMLTextAreaElement>(null);
+  /* Un modulo nuovo parte nella lingua dell'account (o del sito): pulsante,
+     ringraziamento ed etichette dei campi già pronti in quella lingua. */
+  const linguaInterfaccia = useLingua();
+  const linguaImpostata = useRef(false);
 
   /* Bozza nel browser: solo per i moduli nuovi, mai sopra uno già pubblicato. */
   useEffect(() => {
@@ -224,6 +230,13 @@ export function FormBuilder({
       }),
     }));
   };
+  useEffect(() => {
+    if (linguaImpostata.current) return;
+    linguaImpostata.current = true;
+    if (modifica || datiSalvati?.lang || linguaInterfaccia === 'it') return;
+    if ((['en', 'fr', 'de', 'es'] as string[]).includes(linguaInterfaccia) && (dati.lang ?? 'it') === 'it') cambiaLingua(linguaInterfaccia as FormLang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo all'apertura
+  }, []);
   const aggiungi = (kind: FormFieldKind, preset?: Partial<FormField>) => {
     if (dati.fields.length >= FORM_LIMITI.campi) return;
     const base = campoNuovo(kind);
@@ -325,7 +338,7 @@ export function FormBuilder({
     if (!dati.title.trim()) return { campo: '_titolo', testo: 'Scrivi il titolo del modulo nella fascia in alto.' };
     if (!dati.fields.some((f) => f.kind !== 'sezione')) return { campo: null, testo: 'Aggiungi almeno un campo da compilare.' };
     const senza = dati.fields.find((f) => FORM_KINDS_CON_OPZIONI.includes(f.kind) && !(f.options ?? []).some((o) => o.trim()));
-    if (senza) return { campo: senza.id, testo: `Aggiungi almeno un’opzione a “${senza.label || 'scelta'}”.` };
+    if (senza) return { campo: senza.id, testo: tr("Aggiungi almeno un’opzione a “{v1}”.", { v1: senza.label || tr('scelta') }) };
     if (dati.quiz) {
       const conRisposta = dati.fields.filter((f) => FORM_KINDS_QUIZ.includes(f.kind) && (f.correct ?? []).some((c) => (f.options ?? []).includes(c)));
       if (conRisposta.length === 0) return { campo: null, testo: 'Quiz acceso: scegli una domanda a scelta e segna la risposta giusta (nelle impostazioni del campo).' };
@@ -362,7 +375,7 @@ export function FormBuilder({
       const n = quotaModuli.limit;
       setBloccata({
         titolo: 'Hai raggiunto il limite di moduli',
-        testo: `Il piano ${nomePiano} include ${n} ${n === 1 ? 'modulo' : 'moduli'} DenQr Form e li stai già usando tutti. Puoi archiviare un modulo che non ti serve${n < 5 ? ' oppure passare a Pro, che ne include 5' : ''}.`,
+        testo: (n === 1 ? tr("Il piano {v1} include 1 DenQr Form e lo stai già usando. Puoi archiviare un modulo che non ti serve{v4}.", { v1: nomePiano, v4: n < 5 ? tr(' oppure passare a Pro, che ne include 5') : '' }) : tr("Il piano {v1} include {v2} DenQr Form e li stai già usando tutti. Puoi archiviare un modulo che non ti serve{v4}.", { v1: nomePiano, v2: n, v4: n < 5 ? tr(' oppure passare a Pro, che ne include 5') : '' })),
         motivo: 'piano',
       });
       return null;
@@ -424,12 +437,12 @@ export function FormBuilder({
     <>
       {errore && (
         <Alert tone="error" className="mb-4">
-          {errore}
+          {tr(errore)}
         </Alert>
       )}
       {!modifica && me && !pianoConModulo && (
         <Alert tone="info" className="mb-4">
-          Puoi creare il modulo e provarlo nell’anteprima; per pubblicarlo serve il piano Starter o Pro.
+          {tr("Puoi creare il modulo e provarlo nell’anteprima; per pubblicarlo serve il piano Starter o Pro.")}
         </Alert>
       )}
 
@@ -439,7 +452,7 @@ export function FormBuilder({
         <aside className="order-2 lg:order-1">
           <div className="flex flex-col overflow-hidden rounded-card border border-line bg-surface lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
             <div className="flex min-h-0 flex-1 flex-col">
-              <div role="tablist" aria-label="Pannello del modulo" className="m-3 grid grid-cols-3 gap-1 rounded-pill bg-canvas-soft p-1">
+              <div role="tablist" aria-label={tr("Pannello del modulo")} className="m-3 grid grid-cols-3 gap-1 rounded-pill bg-canvas-soft p-1">
                 {(
                   [
                     ['campi', 'Campi'],
@@ -455,7 +468,7 @@ export function FormBuilder({
                     onClick={() => setScheda(id)}
                     className={cn('min-h-10 rounded-pill px-1.5 text-body font-semibold whitespace-nowrap transition-colors', scheda === id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}
                   >
-                    {id === 'invio' ? (<><span className="sm:hidden">Invio</span><span className="hidden sm:inline">{nome}</span></>) : nome}
+                    {id === 'invio' ? (<><span className="sm:hidden">{tr("Invio")}</span><span className="hidden sm:inline">{tr(nome)}</span></>) : tr(nome)}
                   </button>
                 ))}
               </div>
@@ -475,7 +488,7 @@ export function FormBuilder({
                       <CampoSlug
                         id="denqr-form-slug"
                         prefisso="denqr.com/f/"
-                        etichetta="Link breve del modulo"
+                        etichetta={tr("Link breve del modulo")}
                         valore={slug}
                         stato={statoSlug}
                         onChange={(v) => {
@@ -491,14 +504,14 @@ export function FormBuilder({
 
             <div className="grid gap-2 border-t border-line bg-surface p-3">
               <Button variant="primary" size="md" iconLeft={<QrCode size={16} />} loading={stato === 'loading'} onClick={() => void generaQr()}>
-                {pubblicato ? 'Salva e vedi il QR' : 'Genera QR Code'}
+                {pubblicato ? tr("Salva e vedi il QR") : tr("Genera QR Code")}
               </Button>
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" size="md" iconLeft={stato === 'ok' || stato === 'bozza' ? <Check size={16} /> : <Save size={16} />} onClick={() => void salvaPerDopo()}>
-                  {stato === 'bozza' ? 'Bozza salvata' : stato === 'ok' && pubblicato ? 'Salvato' : pubblicato ? 'Salva' : 'Salva per dopo'}
+                  {stato === 'bozza' ? tr("Bozza salvata") : stato === 'ok' && pubblicato ? tr("Salvato") : pubblicato ? tr("Salva") : tr("Salva per dopo")}
                 </Button>
                 <Button variant="outline" size="md" iconLeft={<Eye size={16} />} onClick={() => setAnteprima(vistaTela)}>
-                  Anteprima
+                  {tr("Anteprima")}
                 </Button>
               </div>
               {pubblicato && (
@@ -513,8 +526,8 @@ export function FormBuilder({
         {/* --------------------------------------------------- modulo -- */}
         <div className="order-1 min-w-0 lg:order-2">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-body text-ink-muted">Clicca un campo per modificarlo · trascina la maniglia per spostarlo</p>
-            <div role="radiogroup" aria-label="Vista" className="hidden shrink-0 rounded-pill border border-line bg-surface p-1 sm:inline-flex">
+            <p className="text-body text-ink-muted">{tr("Clicca un campo per modificarlo · trascina la maniglia per spostarlo")}</p>
+            <div role="radiogroup" aria-label={tr("Vista")} className="hidden shrink-0 rounded-pill border border-line bg-surface p-1 sm:inline-flex">
               {(
                 [
                   ['desktop', Monitor, 'Computer'],
@@ -526,8 +539,8 @@ export function FormBuilder({
                   type="button"
                   role="radio"
                   aria-checked={vistaTela === v}
-                  aria-label={nome}
-                  title={nome}
+                  aria-label={tr(nome)}
+                  title={tr(nome)}
                   onClick={() => setVistaTela(v)}
                   className={cn('flex size-9 items-center justify-center rounded-pill transition-colors', vistaTela === v ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}
                 >
@@ -586,9 +599,9 @@ export function FormBuilder({
       </div>
 
       {/* Anteprima vera a tutto schermo */}
-      <Modal open={anteprima !== null} onClose={() => setAnteprima(null)} title="Anteprima del modulo" size="lg">
+      <Modal open={anteprima !== null} onClose={() => setAnteprima(null)} title={tr("Anteprima del modulo")} size="lg">
         <div className="mb-4 flex justify-center">
-          <div role="radiogroup" aria-label="Vista" className="inline-flex rounded-pill border border-line bg-surface p-1">
+          <div role="radiogroup" aria-label={tr("Vista")} className="inline-flex rounded-pill border border-line bg-surface p-1">
             {(
               [
                 ['mobile', Smartphone, 'Telefono'],
@@ -603,21 +616,21 @@ export function FormBuilder({
                 onClick={() => setAnteprima(v)}
                 className={cn('inline-flex min-h-9 items-center gap-2 rounded-pill px-4 text-body font-semibold transition-colors', anteprima === v ? 'bg-ink text-white' : 'text-ink hover:bg-canvas-soft')}
               >
-                <Icona size={15} aria-hidden /> {nome}
+                <Icona size={15} aria-hidden /> {tr(nome)}
               </button>
             ))}
           </div>
         </div>
         {anteprima && <FormPreview dati={dati} vista={anteprima} altezza={anteprima === 'mobile' ? 600 : 760} />}
-        <p className="mt-3 text-center text-label text-ink-muted">Puoi compilarlo: in anteprima non si invia nulla.</p>
+        <p className="mt-3 text-center text-label text-ink-muted">{tr("Puoi compilarlo: in anteprima non si invia nulla.")}</p>
       </Modal>
 
       <Modal
         open={modificaAperta && Boolean(campoScelto)}
         onClose={() => setModificaAperta(false)}
-        title={campoScelto ? FORM_FIELD_INFO[campoScelto.kind].nome : 'Campo'}
+        title={campoScelto ? tr(FORM_FIELD_INFO[campoScelto.kind].nome) : tr("Campo")}
         size="md"
-        footer={<Button variant="primary" size="md" onClick={() => setModificaAperta(false)}>Fatto</Button>}
+        footer={<Button variant="primary" size="md" onClick={() => setModificaAperta(false)}>{tr("Fatto")}</Button>}
       >
         {campoScelto && <Impostazioni quiz={Boolean(dati.quiz)} campo={campoScelto} onChange={(p) => setCampo(campoScelto.id, p)} />}
       </Modal>
@@ -656,18 +669,19 @@ function Campi({
   set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void;
   onAggiungi: (k: FormFieldKind, preset?: Partial<FormField>) => void;
 }) {
+  const tr = useT();
   const voce = 'group flex min-h-12 items-center gap-2.5 rounded-input bg-canvas-soft px-3 text-left text-body font-semibold text-ink transition-colors hover:bg-yellow-100 hover:text-ink-deep';
   return (
     <div className="space-y-5">
       <section className="space-y-3">
         <div className="flex items-end justify-between gap-3">
-          <h3 className="text-body font-semibold text-ink">Intestazione</h3>
+          <h3 className="text-body font-semibold text-ink">{tr("Intestazione")}</h3>
           <label className="flex items-center gap-2 text-label text-ink-muted">
-            Lingua
+            {tr("Lingua")}
             <select
               value={dati.lang ?? 'it'}
               onChange={(e) => cambiaLingua(e.target.value as FormLang)}
-              aria-label="Lingua del modulo"
+              aria-label={tr("Lingua del modulo")}
               className="h-10 rounded-input border border-line-strong bg-surface px-2.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
             >
               {(Object.keys(FORM_LINGUE) as FormLang[]).map((l) => (
@@ -678,22 +692,22 @@ function Campi({
             </select>
           </label>
         </div>
-        <Input label="Titolo del modulo" value={dati.title} onChange={(e) => set('title', e.target.value)} placeholder="Es. Iscrizione al workshop" maxLength={120} />
-        <Textarea label="Descrizione" value={dati.description ?? ''} onChange={(e) => set('description', e.target.value)} placeholder="Due righe su cosa chiedi e perché" rows={3} maxLength={1000} />
-        <p className="text-label text-ink-muted">La lingua cambia pulsante, errori e ringraziamento; le domande le scrivi tu.</p>
+        <Input label={tr("Titolo del modulo")} value={dati.title} onChange={(e) => set('title', e.target.value)} placeholder={tr("Es. Iscrizione al workshop")} maxLength={120} />
+        <Textarea label={tr("Descrizione")} value={dati.description ?? ''} onChange={(e) => set('description', e.target.value)} placeholder={tr("Due righe su cosa chiedi e perché")} rows={3} maxLength={1000} />
+        <p className="text-label text-ink-muted">{tr("La lingua cambia pulsante, errori e ringraziamento; le domande le scrivi tu.")}</p>
       </section>
 
-      <p className="text-label text-ink-muted">Un clic aggiunge il campo in fondo al modulo.</p>
+      <p className="text-label text-ink-muted">{tr("Un clic aggiunge il campo in fondo al modulo.")}</p>
       {GRUPPI.map((g) => (
         <section key={g.id}>
-          <h3 className="mb-2 text-body font-semibold text-ink">{g.titolo}</h3>
+          <h3 className="mb-2 text-body font-semibold text-ink">{tr(g.titolo)}</h3>
           <div className="grid grid-cols-2 gap-2">
             {g.tipi.map((k) => {
               const Icona = ICONA[k];
               return (
                 <button key={k} type="button" onClick={() => onAggiungi(k)} className={voce}>
                   <Icona size={17} strokeWidth={2.2} className="shrink-0 text-ink-muted group-hover:text-ink-deep" aria-hidden />
-                  <span className="min-w-0 leading-tight">{FORM_FIELD_INFO[k].nome}</span>
+                  <span className="min-w-0 leading-tight">{tr(FORM_FIELD_INFO[k].nome)}</span>
                 </button>
               );
             })}
@@ -702,7 +716,7 @@ function Campi({
       ))}
       {GRUPPI_PRONTI.map((g) => (
         <section key={g.id}>
-          <h3 className="mb-2 text-body font-semibold text-ink">{g.titolo}</h3>
+          <h3 className="mb-2 text-body font-semibold text-ink">{tr(g.titolo)}</h3>
           <div className="grid grid-cols-2 gap-2">
             {g.ids.map((id) => {
               const p = PRONTI[id];
@@ -710,7 +724,7 @@ function Campi({
               return (
                 <button key={id} type="button" onClick={() => onAggiungi(p.kind, p.campo as Partial<FormField>)} className={voce}>
                   <Icona size={17} strokeWidth={2.2} className="shrink-0 text-ink-muted group-hover:text-ink-deep" aria-hidden />
-                  <span className="min-w-0 leading-tight">{p.nome}</span>
+                  <span className="min-w-0 leading-tight">{tr(p.nome)}</span>
                 </button>
               );
             })}
@@ -722,6 +736,7 @@ function Campi({
 }
 
 function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNode; dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; emailAccount: string }) {
+  const tr = useT();
   const domande = dati.fields.filter((f) => FORM_KINDS_QUIZ.includes(f.kind));
   const conRisposta = domande.filter((f) => (f.correct ?? []).length > 0);
   const punti = conRisposta.reduce((t, f) => t + (f.points ?? 1), 0);
@@ -729,23 +744,23 @@ function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNod
     <div className="space-y-5">
       {linkBreve}
       <div className="space-y-3.5">
-        <Input label="Testo del pulsante" value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder={formTestiDefault(dati.lang).invia} maxLength={40} />
-        <Input label="Titolo del ringraziamento" value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder={formTestiDefault(dati.lang).graziet} maxLength={80} />
-        <Textarea label="Messaggio" value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder={formTestiDefault(dati.lang).graziex} rows={4} maxLength={500} />
+        <Input label={tr("Testo del pulsante")} value={dati.submitLabel ?? ''} onChange={(e) => set('submitLabel', e.target.value)} placeholder={formTestiDefault(dati.lang).invia} maxLength={40} />
+        <Input label={tr("Titolo del ringraziamento")} value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder={formTestiDefault(dati.lang).graziet} maxLength={80} />
+        <Textarea label={tr("Messaggio")} value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder={formTestiDefault(dati.lang).graziex} rows={4} maxLength={500} />
       </div>
 
       <section className="rounded-card border border-line p-4">
-        <Toggle checked={Boolean(dati.notify)} onChange={(v) => set('notify', v)} label="Email a ogni risposta" />
-        <p className="mt-1.5 text-body text-ink-muted">Ti scriviamo appena qualcuno compila il modulo, con le sue risposte. Se ne arrivano tante insieme, un solo messaggio.</p>
+        <Toggle checked={Boolean(dati.notify)} onChange={(v) => set('notify', v)} label={tr("Email a ogni risposta")} />
+        <p className="mt-1.5 text-body text-ink-muted">{tr("Ti scriviamo appena qualcuno compila il modulo, con le sue risposte. Se ne arrivano tante insieme, un solo messaggio.")}</p>
         {dati.notify && (
           <div className="mt-3">
             <Input
-              label="Scrivi a"
+              label={tr("Scrivi a")}
               type="email"
               value={dati.notifyTo ?? ''}
               onChange={(e) => set('notifyTo', e.target.value)}
-              placeholder={emailAccount || 'nome@esempio.it'}
-              hint={emailAccount ? `Lascia vuoto per usare ${emailAccount}.` : 'Lascia vuoto per usare l’email del tuo account.'}
+              placeholder={emailAccount || tr("nome@esempio.it")}
+              hint={emailAccount ? tr("Lascia vuoto per usare {v1}.", { v1: emailAccount }) : tr("Lascia vuoto per usare l’email del tuo account.")}
               maxLength={200}
             />
           </div>
@@ -753,32 +768,32 @@ function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNod
       </section>
 
       <section className="rounded-card border border-line p-4">
-        <Toggle checked={Boolean(dati.quiz)} onChange={(v) => set('quiz', v)} label="Quiz con punteggio" />
-        <p className="mt-1.5 text-body text-ink-muted">Trasforma il modulo in un test: per ogni domanda a scelta segni la risposta giusta e i punti. Il punteggio si calcola sul nostro server, le risposte giuste non si vedono nella pagina.</p>
+        <Toggle checked={Boolean(dati.quiz)} onChange={(v) => set('quiz', v)} label={tr("Quiz con punteggio")} />
+        <p className="mt-1.5 text-body text-ink-muted">{tr("Trasforma il modulo in un test: per ogni domanda a scelta segni la risposta giusta e i punti. Il punteggio si calcola sul nostro server, le risposte giuste non si vedono nella pagina.")}</p>
         {dati.quiz && (
           <div className="mt-3 space-y-3.5">
             <p className={cn('rounded-input px-3 py-2 text-body', conRisposta.length ? 'bg-yellow-100 text-ink-deep' : 'bg-red-100 text-red-500')}>
               {conRisposta.length
-                ? `${conRisposta.length} ${conRisposta.length === 1 ? 'domanda con risposta giusta' : 'domande con risposta giusta'}, ${punti} ${punti === 1 ? 'punto' : 'punti'} in tutto.`
+                ? tr("{v1} {v2}, {v3} {v4} in tutto.", { v1: conRisposta.length, v2: conRisposta.length === 1 ? tr('domanda con risposta giusta') : tr('domande con risposta giusta'), v3: punti, v4: punti === 1 ? tr('punto') : tr('punti') })
                 : domande.length
-                  ? 'Seleziona una domanda a scelta e segna la risposta giusta.'
-                  : 'Aggiungi un campo “Scelta singola”, “Scelta multipla” o “Menu a tendina” per fare le domande.'}
+                  ? tr("Seleziona una domanda a scelta e segna la risposta giusta.")
+                  : tr("Aggiungi un campo “Scelta singola”, “Scelta multipla” o “Menu a tendina” per fare le domande.")}
             </p>
             <Input
-              label="Punteggio minimo per superarlo (%)"
+              label={tr("Punteggio minimo per superarlo (%)")}
               type="number"
               min={0}
               max={100}
               value={String(dati.quizPass ?? 0)}
               onChange={(e) => set('quizPass', Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))))}
-              hint="0 = nessuna soglia, si mostra solo il punteggio."
+              hint={tr("0 = nessuna soglia, si mostra solo il punteggio.")}
             />
-            <Toggle checked={dati.quizShowResult !== false} onChange={(v) => set('quizShowResult', v)} label="Mostra il punteggio a chi risponde" />
+            <Toggle checked={dati.quizShowResult !== false} onChange={(v) => set('quizShowResult', v)} label={tr("Mostra il punteggio a chi risponde")} />
             {dati.quizShowResult !== false && (
               <>
-                <Toggle checked={Boolean(dati.quizShowCorrect)} onChange={(v) => set('quizShowCorrect', v)} label="Mostra le risposte giuste" />
-                <Input label="Messaggio se supera" value={dati.quizPassText ?? ''} onChange={(e) => set('quizPassText', e.target.value)} placeholder="Complimenti, hai superato il quiz!" maxLength={300} />
-                <Input label="Messaggio se non supera" value={dati.quizFailText ?? ''} onChange={(e) => set('quizFailText', e.target.value)} placeholder="Non hai raggiunto il punteggio minimo." maxLength={300} />
+                <Toggle checked={Boolean(dati.quizShowCorrect)} onChange={(v) => set('quizShowCorrect', v)} label={tr("Mostra le risposte giuste")} />
+                <Input label={tr("Messaggio se supera")} value={dati.quizPassText ?? ''} onChange={(e) => set('quizPassText', e.target.value)} placeholder={tr("Complimenti, hai superato il quiz!")} maxLength={300} />
+                <Input label={tr("Messaggio se non supera")} value={dati.quizFailText ?? ''} onChange={(e) => set('quizFailText', e.target.value)} placeholder={tr("Non hai raggiunto il punteggio minimo.")} maxLength={300} />
               </>
             )}
           </div>
@@ -790,6 +805,7 @@ function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNod
 
 /** Crea il modulo con l'AI: una descrizione, il modulo (o il quiz) pronto da rivedere. */
 function CreaConAi({ onModulo }: { onModulo: (m: Partial<DenqrFormData>) => void }) {
+  const tr = useT();
   const [disponibile, setDisponibile] = useState<boolean | null>(null);
   const [aperto, setAperto] = useState(false);
   const [testo, setTesto] = useState('');
@@ -827,25 +843,25 @@ function CreaConAi({ onModulo }: { onModulo: (m: Partial<DenqrFormData>) => void
           <Sparkles size={16} aria-hidden />
         </span>
         <span className="flex-1">
-          <span className="block text-body-lg font-semibold text-ink">Crea con l’AI</span>
-          <span className="block text-body text-ink-muted">Descrivi il modulo o il quiz, lo prepariamo noi.</span>
+          <span className="block text-body-lg font-semibold text-ink">{tr("Crea con l’AI")}</span>
+          <span className="block text-body text-ink-muted">{tr("Descrivi il modulo o il quiz, lo prepariamo noi.")}</span>
         </span>
         <ChevronDown size={18} aria-hidden className={cn('shrink-0 text-ink-muted transition-transform', aperto && 'rotate-180')} />
       </button>
       {aperto && (
         <div className="mt-3 space-y-3">
           <Textarea
-            label="Che modulo ti serve?"
+            label={tr("Che modulo ti serve?")}
             value={testo}
             onChange={(e) => setTesto(e.target.value)}
             rows={4}
             maxLength={1500}
-            placeholder="Es. Iscrizione a una cena di beneficenza con scelta del menu e allergie. Oppure: quiz di 5 domande sulla storia di Roma."
+            placeholder={tr("Es. Iscrizione a una cena di beneficenza con scelta del menu e allergie. Oppure: quiz di 5 domande sulla storia di Roma.")}
           />
-          {errore && <Alert tone="error">{errore}</Alert>}
-          {fatto && <Alert tone="success">Fatto. Rivedi i campi qui sotto: sostituiscono quelli di prima.</Alert>}
+          {errore && <Alert tone="error">{tr(errore)}</Alert>}
+          {fatto && <Alert tone="success">{tr("Fatto. Rivedi i campi qui sotto: sostituiscono quelli di prima.")}</Alert>}
           <Button variant="primary" size="md" iconLeft={<Sparkles size={16} />} loading={attesa} disabled={testo.trim().length < 8} onClick={() => void crea()}>
-            {attesa ? 'Sto preparando il modulo…' : 'Crea il modulo'}
+            {attesa ? tr("Sto preparando il modulo…") : tr("Crea il modulo")}
           </Button>
         </div>
       )}
@@ -854,6 +870,7 @@ function CreaConAi({ onModulo }: { onModulo: (m: Partial<DenqrFormData>) => void
 }
 
 function CaricaImmagine({ etichetta, valore, onChange, nota }: { etichetta: string; valore: string; onChange: (v: string) => void; nota?: string }) {
+  const tr = useT();
   const ref = useRef<HTMLInputElement>(null);
   const [carico, setCarico] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
@@ -873,7 +890,7 @@ function CaricaImmagine({ etichetta, valore, onChange, nota }: { etichetta: stri
   };
   return (
     <div>
-      <p className="mb-1.5 text-label font-semibold text-ink">{etichetta}</p>
+      <p className="mb-1.5 text-label font-semibold text-ink">{tr(etichetta)}</p>
       <div className="flex items-center gap-2.5 rounded-input border border-line p-2">
         <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-canvas-soft">
           {valore ? (
@@ -885,38 +902,39 @@ function CaricaImmagine({ etichetta, valore, onChange, nota }: { etichetta: stri
         </span>
         <input ref={ref} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={(e) => void scegli(e.target.files?.[0])} />
         <Button variant="outline" size="sm" loading={carico} onClick={() => ref.current?.click()}>
-          {valore ? 'Cambia' : 'Carica'}
+          {valore ? tr("Cambia") : tr("Carica")}
         </Button>
         {valore && (
-          <button type="button" onClick={() => onChange('')} aria-label={`Togli ${etichetta.toLowerCase()}`} className="ml-auto flex size-8 items-center justify-center rounded-pill text-ink-muted hover:bg-canvas-soft hover:text-ink">
+          <button type="button" onClick={() => onChange('')} aria-label={tr("Togli {v1}", { v1: etichetta.toLowerCase() })} className="ml-auto flex size-8 items-center justify-center rounded-pill text-ink-muted hover:bg-canvas-soft hover:text-ink">
             <X size={15} />
           </button>
         )}
       </div>
-      {(errore || nota) && <p className={cn('mt-1 text-label', errore ? 'text-red-500' : 'text-ink-muted')}>{errore ?? nota}</p>}
+      {(errore || nota) && <p className={cn('mt-1 text-label', errore ? 'text-red-500' : 'text-ink-muted')}>{tr(errore) ?? tr(nota)}</p>}
     </div>
   );
 }
 
 function Colori({ etichetta, valore, opzioni, onChange }: { etichetta: string; valore: string; opzioni: string[]; onChange: (v: string) => void }) {
+  const tr = useT();
   return (
     <div>
-      <p className="mb-1.5 text-label font-semibold text-ink">{etichetta}</p>
+      <p className="mb-1.5 text-label font-semibold text-ink">{tr(etichetta)}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         {opzioni.map((c) => (
           <button
             key={c}
             type="button"
-            aria-label={`Colore ${c}`}
+            aria-label={tr("Colore {v1}", { v1: c })}
             aria-pressed={valore.toLowerCase() === c.toLowerCase()}
             onClick={() => onChange(c)}
             className={cn('size-8 rounded-pill ring-1 ring-line transition-transform hover:scale-105', valore.toLowerCase() === c.toLowerCase() && 'ring-[3px] ring-ink ring-offset-2')}
             style={{ backgroundColor: c }}
           />
         ))}
-        <label className="relative flex size-8 cursor-pointer items-center justify-center rounded-pill ring-1 ring-line" title="Altro colore">
+        <label className="relative flex size-8 cursor-pointer items-center justify-center rounded-pill ring-1 ring-line" title={tr("Altro colore")}>
           <Plus size={14} aria-hidden />
-          <span className="sr-only">Altro colore</span>
+          <span className="sr-only">{tr("Altro colore")}</span>
           <input type="color" value={/^#[0-9a-f]{6}$/i.test(valore) ? valore : '#163300'} onChange={(e) => onChange(e.target.value.toUpperCase())} className="absolute inset-0 cursor-pointer opacity-0" />
         </label>
       </div>
@@ -925,10 +943,11 @@ function Colori({ etichetta, valore, opzioni, onChange }: { etichetta: string; v
 }
 
 function Segmenti<T extends string>({ etichetta, valore, opzioni, onChange }: { etichetta: string; valore: T; opzioni: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
+  const tr = useT();
   return (
     <div>
-      <p className="mb-1 text-label text-ink-muted">{etichetta}</p>
-      <div role="radiogroup" aria-label={etichetta} className="grid gap-1 rounded-input bg-canvas-soft p-1" style={{ gridTemplateColumns: `repeat(${opzioni.length}, minmax(0, 1fr))` }}>
+      <p className="mb-1 text-label text-ink-muted">{tr(etichetta)}</p>
+      <div role="radiogroup" aria-label={tr(etichetta)} className="grid gap-1 rounded-input bg-canvas-soft p-1" style={{ gridTemplateColumns: `repeat(${opzioni.length}, minmax(0, 1fr))` }}>
         {opzioni.map(([v, n]) => (
           <button
             key={v}
@@ -938,7 +957,7 @@ function Segmenti<T extends string>({ etichetta, valore, opzioni, onChange }: { 
             onClick={() => onChange(v)}
             className={cn('min-h-9 rounded-[10px] px-1 text-label font-semibold transition-colors', valore === v ? 'bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink')}
           >
-            {n}
+            {tr(n)}
           </button>
         ))}
       </div>
@@ -947,12 +966,13 @@ function Segmenti<T extends string>({ etichetta, valore, opzioni, onChange }: { 
 }
 
 function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void }) {
+  const tr = useT();
   const tipo = dati.headerType ?? 'pieno';
   return (
     <div className="space-y-4">
-      <CaricaImmagine etichetta="Logo" valore={dati.logo ?? ''} onChange={(v) => set('logo', v)} nota="In cima alla fascia del modulo." />
+      <CaricaImmagine etichetta={tr("Logo")} valore={dati.logo ?? ''} onChange={(v) => set('logo', v)} nota={tr("In cima alla fascia del modulo.")} />
       <div>
-        <p className="mb-1.5 text-label font-semibold text-ink">Fascia in alto</p>
+        <p className="mb-1.5 text-label font-semibold text-ink">{tr("Fascia in alto")}</p>
         <div role="radiogroup" className="grid grid-cols-3 gap-1 rounded-input bg-canvas-soft p-1">
           {(
             [
@@ -969,40 +989,40 @@ function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof Den
               onClick={() => set('headerType', v)}
               className={cn('min-h-9 rounded-[10px] text-label font-semibold transition-colors', tipo === v ? 'bg-surface text-ink shadow-card' : 'text-ink-muted hover:text-ink')}
             >
-              {n}
+              {tr(n)}
             </button>
           ))}
         </div>
       </div>
       {tipo === 'immagine' ? (
-        <CaricaImmagine etichetta="Immagine della fascia" valore={dati.headerImage ?? ''} onChange={(v) => set('headerImage', v)} nota="Il testo diventa bianco sopra la foto." />
+        <CaricaImmagine etichetta={tr("Immagine della fascia")} valore={dati.headerImage ?? ''} onChange={(v) => set('headerImage', v)} nota={tr("Il testo diventa bianco sopra la foto.")} />
       ) : (
-        <Colori etichetta="Colore della fascia" valore={dati.headerColor ?? ''} opzioni={COLORI} onChange={(v) => set('headerColor', v)} />
+        <Colori etichetta={tr("Colore della fascia")} valore={dati.headerColor ?? ''} opzioni={COLORI} onChange={(v) => set('headerColor', v)} />
       )}
       <div className="space-y-3">
-        <p className="text-label font-semibold text-ink">Testo della fascia</p>
+        <p className="text-label font-semibold text-ink">{tr("Testo della fascia")}</p>
         <Segmenti
-          etichetta="Allineamento"
+          etichetta={tr("Allineamento")}
           valore={dati.headerAlign ?? 'centro'}
           opzioni={[['sinistra', 'A sinistra'], ['centro', 'Al centro']]}
           onChange={(v) => set('headerAlign', v)}
         />
         <Segmenti
-          etichetta="Grandezza del titolo"
+          etichetta={tr("Grandezza del titolo")}
           valore={dati.headerSize ?? 'medio'}
           opzioni={[['piccolo', 'Piccolo'], ['medio', 'Medio'], ['grande', 'Grande']]}
           onChange={(v) => set('headerSize', v)}
         />
         <Segmenti
-          etichetta="Colore del testo"
+          etichetta={tr("Colore del testo")}
           valore={dati.headerText ?? 'auto'}
           opzioni={[['auto', 'Automatico'], ['chiaro', 'Chiaro'], ['scuro', 'Scuro']]}
           onChange={(v) => set('headerText', v)}
         />
       </div>
-      <Colori etichetta="Pulsante e scelte" valore={dati.accent ?? ''} opzioni={COLORI} onChange={(v) => set('accent', v)} />
-      <Colori etichetta="Sfondo della pagina" valore={dati.bgColor ?? ''} opzioni={SFONDI} onChange={(v) => set('bgColor', v)} />
-      <CaricaImmagine etichetta="Immagine di sfondo" valore={dati.backdrop ?? ''} onChange={(v) => set('backdrop', v)} nota="Si vede attorno al modulo su tablet e computer." />
+      <Colori etichetta={tr("Pulsante e scelte")} valore={dati.accent ?? ''} opzioni={COLORI} onChange={(v) => set('accent', v)} />
+      <Colori etichetta={tr("Sfondo della pagina")} valore={dati.bgColor ?? ''} opzioni={SFONDI} onChange={(v) => set('bgColor', v)} />
+      <CaricaImmagine etichetta={tr("Immagine di sfondo")} valore={dati.backdrop ?? ''} onChange={(v) => set('backdrop', v)} nota={tr("Si vede attorno al modulo su tablet e computer.")} />
     </div>
   );
 }
@@ -1010,6 +1030,7 @@ function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof Den
 /* ------------------------------------------------------ modulo al centro -- */
 
 function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; titoloRef: React.RefObject<HTMLTextAreaElement | null> }) {
+  const tr = useT();
   const tipo = dati.headerType ?? 'pieno';
   const colore = dati.headerColor || dati.accent || '#163300';
   const conImmagine = tipo === 'immagine' && dati.headerImage;
@@ -1038,27 +1059,27 @@ function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends 
         // eslint-disable-next-line @next/next/no-img-element -- logo caricato dall'utente
         <img src={dati.logo} alt="" className={cn('mb-4 max-h-14 max-w-[160px] rounded-[10px] object-contain', sinistra ? 'mr-auto' : 'mx-auto')} />
       )}
-      <p className="pointer-events-none mb-1 text-[12px] font-semibold tracking-wide uppercase opacity-0 transition-opacity group-hover/testa:opacity-70 group-focus-within/testa:opacity-70">Clicca per scrivere il titolo e la descrizione</p>
-      <label className="sr-only" htmlFor="modulo-titolo">Titolo del modulo</label>
+      <p className="pointer-events-none mb-1 text-[12px] font-semibold tracking-wide uppercase opacity-0 transition-opacity group-hover/testa:opacity-70 group-focus-within/testa:opacity-70">{tr("Clicca per scrivere il titolo e la descrizione")}</p>
+      <label className="sr-only" htmlFor="modulo-titolo">{tr("Titolo del modulo")}</label>
       <textarea
         id="modulo-titolo"
         ref={titoloRef}
         value={dati.title}
         onChange={(e) => set('title', e.target.value.replace(/\n/g, ' '))}
         onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-        placeholder="Titolo del modulo"
+        placeholder={tr("Titolo del modulo")}
         maxLength={120}
         rows={1}
         className={cn('block w-full resize-none overflow-hidden rounded-input bg-transparent px-2 py-1 leading-tight font-extrabold tracking-[-0.02em] outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
         style={{ color: testo, fontSize: px }}
       />
-      <label className="sr-only" htmlFor="modulo-descrizione">Descrizione</label>
+      <label className="sr-only" htmlFor="modulo-descrizione">{tr("Descrizione")}</label>
       <textarea
         id="modulo-descrizione"
         ref={descrizioneRef}
         value={dati.description ?? ''}
         onChange={(e) => set('description', e.target.value)}
-        placeholder="Descrizione (facoltativa): due righe su cosa chiedi e perché"
+        placeholder={tr("Descrizione (facoltativa): due righe su cosa chiedi e perché")}
         rows={2}
         maxLength={1000}
         className={cn('mt-1 block w-full resize-none overflow-hidden rounded-input bg-transparent px-2 py-1 text-body-lg opacity-90 outline-1 outline-dashed outline-transparent transition-colors hover:bg-white/10 hover:outline-current/40 focus:bg-white/15 focus:outline-solid focus:outline-current/70', sinistra ? 'text-left' : 'text-center', segnaposto)}
@@ -1089,6 +1110,7 @@ function CampoTela({
   onElimina: () => void;
   onTrascina: (on: boolean) => void;
 }) {
+  const tr = useT();
   const info = FORM_FIELD_INFO[campo.kind];
   const etichetta = campo.label || info.etichetta;
   const segnaposto = campo.placeholder || info.segnaposto;
@@ -1100,16 +1122,16 @@ function CampoTela({
       controllo = null;
       break;
     case 'paragrafo':
-      controllo = <div className={cn(scatola, 'min-h-20 items-start pt-2.5')}>{segnaposto}</div>;
+      controllo = <div className={cn(scatola, 'min-h-20 items-start pt-2.5')}>{tr(segnaposto)}</div>;
       break;
     case 'data':
-      controllo = <div className={cn(scatola, 'justify-between')}>gg/mm/aaaa <Calendar size={16} aria-hidden /></div>;
+      controllo = <div className={cn(scatola, 'justify-between')}>{tr("gg/mm/aaaa")}{' '}<Calendar size={16} aria-hidden /></div>;
       break;
     case 'ora':
       controllo = <div className={cn(scatola, 'justify-between')}>--:-- <Clock size={16} aria-hidden /></div>;
       break;
     case 'tendina':
-      controllo = <div className={cn(scatola, 'justify-between')}>{segnaposto} <ChevronDown size={16} aria-hidden /></div>;
+      controllo = <div className={cn(scatola, 'justify-between')}>{tr(segnaposto)} <ChevronDown size={16} aria-hidden /></div>;
       break;
     case 'scelta':
     case 'multipla':
@@ -1118,7 +1140,7 @@ function CampoTela({
           {(campo.options ?? []).map((o, i) => (
             <div key={i} className="flex min-h-10 items-center gap-2.5 rounded-[12px] border border-line-strong px-3 text-body text-ink">
               <span className={cn('size-4.5 shrink-0 border-[1.5px] border-line-strong', campo.kind === 'scelta' ? 'rounded-pill' : 'rounded-[5px]')} />
-              {o || <span className="text-ink-subtle">Opzione vuota</span>}
+              {tr(o) || <span className="text-ink-subtle">{tr("Opzione vuota")}</span>}
             </div>
           ))}
         </div>
@@ -1134,7 +1156,7 @@ function CampoTela({
       );
       break;
     default:
-      controllo = <div className={scatola}>{segnaposto}</div>;
+      controllo = <div className={scatola}>{tr(segnaposto)}</div>;
   }
 
   return (
@@ -1159,8 +1181,8 @@ function CampoTela({
         }}
         onDragEnd={() => onTrascina(false)}
         onClick={(e) => e.stopPropagation()}
-        title="Trascina per spostare"
-        aria-label="Trascina per spostare"
+        title={tr("Trascina per spostare")}
+        aria-label={tr("Trascina per spostare")}
         className="absolute top-3 right-2 flex size-8 cursor-grab items-center justify-center rounded-[8px] text-ink-muted opacity-60 group-hover:opacity-100 hover:bg-surface active:cursor-grabbing"
       >
         <GripVertical size={16} aria-hidden />
@@ -1168,30 +1190,30 @@ function CampoTela({
 
       {campo.kind === 'sezione' ? (
         <div className="border-t border-line pt-3">
-          <p className="text-[19px] font-extrabold tracking-[-0.01em] text-ink">{etichetta}</p>
+          <p className="text-[19px] font-extrabold tracking-[-0.01em] text-ink">{tr(etichetta)}</p>
           {campo.help && <p className="mt-1 text-body text-ink-muted">{campo.help}</p>}
         </div>
       ) : (
         <>
           <p className="mb-2 text-body font-semibold text-ink">
-            {etichetta}
+            {tr(etichetta)}
             {campo.required && <span className="ml-0.5 text-red-500">*</span>}
           </p>
           {campo.help && <p className="-mt-1 mb-2 text-label text-ink-muted">{campo.help}</p>}
-          {controllo}
+          {tr(controllo)}
         </>
       )}
 
       {scelto && (
         <div className="mt-3 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
           <button type="button" onClick={onModifica} className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-ink px-3 text-label font-semibold text-white hover:bg-ink/90">
-            <Pencil size={13} aria-hidden /> Modifica
+            <Pencil size={13} aria-hidden />{' '}{tr("Modifica")}
           </button>
           <button type="button" onClick={onDuplica} className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-surface px-3 text-label font-semibold text-ink ring-1 ring-line hover:bg-canvas-soft">
-            <Copy size={13} aria-hidden /> Duplica
+            <Copy size={13} aria-hidden />{' '}{tr("Duplica")}
           </button>
           <button type="button" onClick={onElimina} className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-surface px-3 text-label font-semibold text-red-500 ring-1 ring-line hover:bg-red-100">
-            <Trash2 size={13} aria-hidden /> Elimina
+            <Trash2 size={13} aria-hidden />{' '}{tr("Elimina")}
           </button>
         </div>
       )}
@@ -1202,6 +1224,7 @@ function CampoTela({
 /* ------------------------------------------------- impostazioni campo -- */
 
 function Impostazioni({ campo, onChange, quiz }: { campo: FormField; onChange: (p: Partial<FormField>) => void; quiz: boolean }) {
+  const tr = useT();
   const info = FORM_FIELD_INFO[campo.kind];
   const sezione = campo.kind === 'sezione';
   const conOpzioni = FORM_KINDS_CON_OPZIONI.includes(campo.kind);
@@ -1211,27 +1234,27 @@ function Impostazioni({ campo, onChange, quiz }: { campo: FormField; onChange: (
   return (
     <div>
       <div className="mt-4 space-y-3.5">
-        <Input label={sezione ? 'Titolo' : 'Etichetta'} value={campo.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={200} />
-        <Input label={sezione ? 'Testo sotto il titolo' : 'Aiuto'} value={campo.help ?? ''} onChange={(e) => onChange({ help: e.target.value })} placeholder="Facoltativo" maxLength={300} />
+        <Input label={sezione ? tr("Titolo") : tr("Etichetta")} value={campo.label} onChange={(e) => onChange({ label: e.target.value })} maxLength={200} />
+        <Input label={sezione ? tr("Testo sotto il titolo") : tr("Aiuto")} value={campo.help ?? ''} onChange={(e) => onChange({ help: e.target.value })} placeholder={tr("Facoltativo")} maxLength={300} />
         {conSegnaposto && (
-          <Input label="Testo d’esempio" value={campo.placeholder ?? ''} onChange={(e) => onChange({ placeholder: e.target.value })} placeholder={info.segnaposto} maxLength={120} />
+          <Input label={tr("Testo d’esempio")} value={campo.placeholder ?? ''} onChange={(e) => onChange({ placeholder: e.target.value })} placeholder={info.segnaposto} maxLength={120} />
         )}
         {conOpzioni && (
           <div>
-            <p className="mb-1.5 text-label font-semibold text-ink">Opzioni</p>
+            <p className="mb-1.5 text-label font-semibold text-ink">{tr("Opzioni")}</p>
             <ul className="space-y-1.5">
               {opzioni.map((o, i) => (
                 <li key={i} className="flex items-center gap-1.5">
                   <input
                     value={o}
                     onChange={(e) => onChange({ options: opzioni.map((x, j) => (j === i ? e.target.value : x)), correct: (campo.correct ?? []).map((c) => (c === o ? e.target.value : c)) })}
-                    aria-label={`Opzione ${i + 1}`}
+                    aria-label={tr("Opzione {v1}", { v1: i + 1 })}
                     maxLength={120}
                     className="h-10 min-w-0 flex-1 rounded-input border border-line-strong bg-surface px-3 text-body text-ink focus:border-ink focus:outline-none"
                   />
                   <button
                     type="button"
-                    aria-label={`Togli l’opzione ${i + 1}`}
+                    aria-label={tr("Togli l’opzione {v1}", { v1: i + 1 })}
                     disabled={opzioni.length <= 1}
                     onClick={() => onChange({ options: opzioni.filter((_, j) => j !== i), correct: (campo.correct ?? []).filter((c) => c !== o) })}
                     className="flex size-9 shrink-0 items-center justify-center rounded-pill text-ink-muted hover:bg-red-100 hover:text-red-500 disabled:opacity-30"
@@ -1242,16 +1265,16 @@ function Impostazioni({ campo, onChange, quiz }: { campo: FormField; onChange: (
               ))}
             </ul>
             {opzioni.length < FORM_LIMITI.opzioni && (
-              <button type="button" onClick={() => onChange({ options: [...opzioni, `Opzione ${opzioni.length + 1}`] })} className="mt-1.5 inline-flex h-9 items-center gap-1.5 rounded-pill px-2.5 text-body font-semibold text-ink-deep hover:bg-yellow-100">
-                <Plus size={15} strokeWidth={2.5} aria-hidden /> Aggiungi opzione
+              <button type="button" onClick={() => onChange({ options: [...opzioni, tr("Opzione {v1}", { v1: opzioni.length + 1 })] })} className="mt-1.5 inline-flex h-9 items-center gap-1.5 rounded-pill px-2.5 text-body font-semibold text-ink-deep hover:bg-yellow-100">
+                <Plus size={15} strokeWidth={2.5} aria-hidden />{' '}{tr("Aggiungi opzione")}
               </button>
             )}
           </div>
         )}
         {quiz && FORM_KINDS_QUIZ.includes(campo.kind) && (
           <div className="rounded-input border border-line bg-canvas-soft p-3">
-            <p className="text-label font-semibold text-ink">Quiz: risposta giusta</p>
-            <p className="mt-0.5 text-body text-ink-muted">{campo.kind === 'multipla' ? 'Segna tutte le opzioni giuste.' : 'Segna l’opzione giusta.'}</p>
+            <p className="text-label font-semibold text-ink">{tr("Quiz: risposta giusta")}</p>
+            <p className="mt-0.5 text-body text-ink-muted">{campo.kind === 'multipla' ? tr("Segna tutte le opzioni giuste.") : tr("Segna l’opzione giusta.")}</p>
             <ul className="mt-2 space-y-1">
               {opzioni.filter((o) => o.trim()).map((o, i) => {
                 const giusta = (campo.correct ?? []).includes(o);
@@ -1269,14 +1292,14 @@ function Impostazioni({ campo, onChange, quiz }: { campo: FormField; onChange: (
                         }
                         className="size-4 accent-[#163300]"
                       />
-                      <span className="min-w-0 flex-1 truncate text-body text-ink">{o}</span>
+                      <span className="min-w-0 flex-1 truncate text-body text-ink">{tr(o)}</span>
                     </label>
                   </li>
                 );
               })}
             </ul>
             <div className="mt-2.5 flex items-center gap-2.5">
-              <label htmlFor={`punti-${campo.id}`} className="text-body font-semibold text-ink">Punti</label>
+              <label htmlFor={`punti-${campo.id}`} className="text-body font-semibold text-ink">{tr("Punti")}</label>
               <input
                 id={`punti-${campo.id}`}
                 type="number"
@@ -1286,13 +1309,13 @@ function Impostazioni({ campo, onChange, quiz }: { campo: FormField; onChange: (
                 onChange={(e) => onChange({ points: Math.max(0, Math.min(100, Math.round(Number(e.target.value) || 0))) })}
                 className="h-10 w-20 rounded-input border border-line-strong bg-surface px-3 text-body text-ink focus:border-ink focus:outline-none"
               />
-              {(campo.correct ?? []).length === 0 && <span className="text-body text-ink-muted">Senza risposta giusta non conta.</span>}
+              {(campo.correct ?? []).length === 0 && <span className="text-body text-ink-muted">{tr("Senza risposta giusta non conta.")}</span>}
             </div>
           </div>
         )}
         {!sezione && (
           <div className="border-t border-line pt-3">
-            <Toggle checked={Boolean(campo.required)} onChange={(v) => onChange({ required: v })} label="Obbligatorio" />
+            <Toggle checked={Boolean(campo.required)} onChange={(v) => onChange({ required: v })} label={tr("Obbligatorio")} />
           </div>
         )}
       </div>
@@ -1305,6 +1328,7 @@ function Impostazioni({ campo, onChange, quiz }: { campo: FormField; onChange: (
 const FORMATI: DownloadFormat[] = ['png', 'svg', 'pdf'];
 
 function QrDelModulo({ aperto, onChiudi, qr, design, onDesign }: { aperto: boolean; onChiudi: () => void; qr: GeneratedQr; design: QrDesign; onDesign: (p: Partial<QrDesign>) => void }) {
+  const tr = useT();
   const [scarico, setScarico] = useState<DownloadFormat | null>(null);
   const [copiato, setCopiato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
@@ -1329,7 +1353,7 @@ function QrDelModulo({ aperto, onChiudi, qr, design, onDesign }: { aperto: boole
     }
   };
   return (
-    <Modal open={aperto} onClose={onChiudi} title="Il QR del tuo modulo" description="Personalizzalo e scaricalo. Il link resta lo stesso anche se cambi il modulo." size="lg">
+    <Modal open={aperto} onClose={onChiudi} title={tr("Il QR del tuo modulo")} description={tr("Personalizzalo e scaricalo. Il link resta lo stesso anche se cambi il modulo.")} size="lg">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
         <div className="md:sticky md:top-0 md:self-start">
           <div className="rounded-card bg-canvas-soft p-4">
@@ -1338,7 +1362,7 @@ function QrDelModulo({ aperto, onChiudi, qr, design, onDesign }: { aperto: boole
           <div className="mt-3 flex items-center gap-1.5 rounded-pill border border-line p-1 pl-3">
             <span className="min-w-0 flex-1 truncate text-label font-semibold text-ink">{qr.shortUrl.replace(/^https?:\/\//, '')}</span>
             <button type="button" onClick={() => void copia()} className="inline-flex h-8 items-center gap-1 rounded-pill bg-ink px-3 text-label font-semibold text-white">
-              {copiato ? <Check size={13} /> : <Copy size={13} />} {copiato ? 'Copiato' : 'Copia'}
+              {copiato ? <Check size={13} /> : <Copy size={13} />} {copiato ? tr("Copiato") : tr("Copia")}
             </button>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-1.5">
@@ -1348,7 +1372,7 @@ function QrDelModulo({ aperto, onChiudi, qr, design, onDesign }: { aperto: boole
               </Button>
             ))}
           </div>
-          {errore && <p className="mt-2 text-label text-red-500">{errore}</p>}
+          {errore && <p className="mt-2 text-label text-red-500">{tr(errore)}</p>}
         </div>
         <QrCustomizer design={design} onChange={onDesign} layout="list" title={null} />
       </div>

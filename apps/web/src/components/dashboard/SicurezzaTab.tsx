@@ -11,9 +11,11 @@ import { Modal } from '@/components/ui/Modal';
 import { useSession } from '@/hooks/useSession';
 import { friendlyError } from '@/lib/api';
 import { changePassword, totpConfirm, totpDisable, totpSetup } from '@/services/authService';
+import { useT } from '@/i18n/Traduzioni';
 
 /** Impostazioni → Sicurezza: cambio password e verifica in due passaggi. */
 export function SicurezzaTab() {
+  const tr = useT();
   const { me, refresh } = useSession({ redirect: false });
   const totpAttivo = me?.user.totpEnabled ?? false;
   const haPassword = me?.user.hasPassword ?? true;
@@ -23,8 +25,8 @@ export function SicurezzaTab() {
       {haPassword && <CardPassword />}
       <Card padding="lg">
         <CardHeader
-          title="Verifica in due passaggi"
-          subtitle="Oltre alla password, un codice dall'app di autenticazione (Google Authenticator, 1Password, Authy…). Consigliata a tutto lo staff."
+          title={tr("Verifica in due passaggi")}
+          subtitle={tr("Oltre alla password, un codice dall'app di autenticazione (Google Authenticator, 1Password, Authy…). Consigliata a tutto lo staff.")}
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -34,9 +36,9 @@ export function SicurezzaTab() {
               <ShieldOff size={20} className="text-ink-subtle" aria-hidden />
             )}
             <span className="text-body font-semibold text-ink">
-              {totpAttivo ? 'Attiva' : 'Non attiva'}
+              {totpAttivo ? tr("Attiva") : tr("Non attiva")}
             </span>
-            {totpAttivo && <Badge tone="green">Protetto</Badge>}
+            {totpAttivo && <Badge tone="green">{tr("Protetto")}</Badge>}
           </div>
           {totpAttivo ? (
             <DisattivaTotp haPassword={haPassword} onDone={() => void refresh()} />
@@ -50,6 +52,7 @@ export function SicurezzaTab() {
 }
 
 function CardPassword() {
+  const tr = useT();
   const [attuale, setAttuale] = useState('');
   const [nuova, setNuova] = useState('');
   const [conferma, setConferma] = useState('');
@@ -59,9 +62,9 @@ function CardPassword() {
 
   return (
     <Card padding="lg">
-      <CardHeader title="Password" />
-      {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
-      {ok && <Alert tone="success" className="mb-4">Password aggiornata.</Alert>}
+      <CardHeader title={tr("Password")} />
+      {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
+      {ok && <Alert tone="success" className="mb-4">{tr("Password aggiornata.")}</Alert>}
       <form
         className="grid grid-cols-1 gap-4 sm:grid-cols-2"
         onSubmit={async (e) => {
@@ -86,12 +89,12 @@ function CardPassword() {
           }
         }}
       >
-        <Input containerClassName="sm:col-span-2" label="Password attuale" type="password" autoComplete="current-password" value={attuale} onChange={(e) => setAttuale(e.target.value)} required />
-        <Input label="Nuova password" type="password" autoComplete="new-password" value={nuova} onChange={(e) => setNuova(e.target.value)} required minLength={8} />
-        <Input label="Conferma password" type="password" autoComplete="new-password" value={conferma} onChange={(e) => setConferma(e.target.value)} required />
+        <Input containerClassName="sm:col-span-2" label={tr("Password attuale")} type="password" autoComplete="current-password" value={attuale} onChange={(e) => setAttuale(e.target.value)} required />
+        <Input label={tr("Nuova password")} type="password" autoComplete="new-password" value={nuova} onChange={(e) => setNuova(e.target.value)} required minLength={8} />
+        <Input label={tr("Conferma password")} type="password" autoComplete="new-password" value={conferma} onChange={(e) => setConferma(e.target.value)} required />
         <div className="sm:col-span-2">
           <Button type="submit" variant="primary" size="md" loading={busy}>
-            Aggiorna password
+            {tr("Aggiorna password")}
           </Button>
         </div>
       </form>
@@ -100,6 +103,7 @@ function CardPassword() {
 }
 
 function AttivaTotp({ onDone }: { onDone: () => void }) {
+  const tr = useT();
   const [aperto, setAperto] = useState(false);
   const [setup, setSetup] = useState<{ secret: string; qrSvg: string } | null>(null);
   const [codice, setCodice] = useState('');
@@ -137,38 +141,38 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
   return (
     <>
       <Button variant="primary" size="sm" onClick={() => void apri()}>
-        Attiva
+        {tr("Attiva")}
       </Button>
       <Modal
         open={aperto}
         onClose={() => setAperto(false)}
-        title={recupero ? 'Codici di recupero' : 'Attiva la verifica in due passaggi'}
+        title={recupero ? tr("Codici di recupero") : tr("Attiva la verifica in due passaggi")}
         description={
           recupero
-            ? 'Conservali in un posto sicuro: se perdi il telefono sono l’unico modo per entrare. Ognuno vale una volta sola.'
-            : 'Inquadra il codice con la tua app di autenticazione, poi inserisci il codice a 6 cifre che ti mostra.'
+            ? tr("Conservali in un posto sicuro: se perdi il telefono sono l’unico modo per entrare. Ognuno vale una volta sola.")
+            : tr("Inquadra il codice con la tua app di autenticazione, poi inserisci il codice a 6 cifre che ti mostra.")
         }
         footer={
           recupero ? (
             <Button variant="primary" onClick={() => setAperto(false)}>
-              Ho salvato i codici
+              {tr("Ho salvato i codici")}
             </Button>
           ) : (
             <>
-              <Button variant="outline" onClick={() => setAperto(false)}>Annulla</Button>
+              <Button variant="outline" onClick={() => setAperto(false)}>{tr("Annulla")}</Button>
               <Button variant="primary" loading={busy} disabled={codice.trim().length < 6 || !setup} onClick={() => void conferma()}>
-                Conferma
+                {tr("Conferma")}
               </Button>
             </>
           )
         }
       >
-        {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+        {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
         {recupero ? (
           <div>
             <ul className="grid grid-cols-2 gap-2 rounded-input border border-line bg-canvas p-4 font-mono text-body font-semibold text-ink">
               {recupero.map((c) => (
-                <li key={c}>{c}</li>
+                <li key={c}>{tr(c)}</li>
               ))}
             </ul>
             <Button
@@ -184,7 +188,7 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
                 });
               }}
             >
-              {copiato ? 'Copiati' : 'Copia tutti'}
+              {copiato ? tr("Copiati") : tr("Copia tutti")}
             </Button>
           </div>
         ) : setup ? (
@@ -196,13 +200,13 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
             />
             <div className="space-y-3">
               <p className="text-label text-ink-muted">
-                Non riesci a inquadrare? Inserisci questa chiave a mano nell’app:
+                {tr("Non riesci a inquadrare? Inserisci questa chiave a mano nell’app:")}
               </p>
               <code className="block rounded-input border border-line bg-canvas px-3 py-2 font-mono text-label tracking-[0.08em] break-all text-ink">
                 {setup.secret}
               </code>
               <Input
-                label="Codice a 6 cifre"
+                label={tr("Codice a 6 cifre")}
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 value={codice}
@@ -213,7 +217,7 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
             </div>
           </div>
         ) : (
-          <p className="text-body text-ink-muted">Preparazione in corso…</p>
+          <p className="text-body text-ink-muted">{tr("Preparazione in corso…")}</p>
         )}
       </Modal>
     </>
@@ -221,6 +225,7 @@ function AttivaTotp({ onDone }: { onDone: () => void }) {
 }
 
 function DisattivaTotp({ haPassword, onDone }: { haPassword: boolean; onDone: () => void }) {
+  const tr = useT();
   const [aperto, setAperto] = useState(false);
   const [password, setPassword] = useState('');
   const [codice, setCodice] = useState('');
@@ -244,28 +249,28 @@ function DisattivaTotp({ haPassword, onDone }: { haPassword: boolean; onDone: ()
   return (
     <>
       <Button variant="outline" size="sm" uppercase={false} onClick={() => setAperto(true)}>
-        Disattiva
+        {tr("Disattiva")}
       </Button>
       <Modal
         open={aperto}
         onClose={() => setAperto(false)}
-        title="Disattivare la verifica in due passaggi?"
-        description="Per sicurezza servono la password e un codice valido (anche di recupero)."
+        title={tr("Disattivare la verifica in due passaggi?")}
+        description={tr("Per sicurezza servono la password e un codice valido (anche di recupero).")}
         footer={
           <>
-            <Button variant="outline" onClick={() => setAperto(false)}>Annulla</Button>
+            <Button variant="outline" onClick={() => setAperto(false)}>{tr("Annulla")}</Button>
             <Button variant="dark" loading={busy} disabled={codice.trim().length < 6 || (haPassword && !password)} onClick={() => void disattiva()}>
-              Disattiva
+              {tr("Disattiva")}
             </Button>
           </>
         }
       >
         <div className="space-y-4">
-          {errore && <Alert tone="error">{errore}</Alert>}
+          {errore && <Alert tone="error">{tr(errore)}</Alert>}
           {haPassword && (
-            <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Input label={tr("Password")} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
           )}
-          <Input label="Codice" inputMode="numeric" autoComplete="one-time-code" value={codice} onChange={(e) => setCodice(e.target.value)} placeholder="123456 o xxxx-xxxx" />
+          <Input label={tr("Codice")} inputMode="numeric" autoComplete="one-time-code" value={codice} onChange={(e) => setCodice(e.target.value)} placeholder={tr("123456 o xxxx-xxxx")} />
         </div>
       </Modal>
     </>
