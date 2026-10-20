@@ -43,7 +43,8 @@ SOCIAL: list[tuple[str, str, str]] = [
 ]
 # Archivo 900 compresso (come sul sito). Dove il client non carica il font
 # (Gmail, Outlook) resta Arial Narrow in grassetto, anch'esso stretto.
-DISPLAY = "'Archivo','Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif"
+# Gmail non carica i font web: ripieghi stretti di sistema (iPhone/Mac, Windows, Android).
+DISPLAY = "'Archivo','Avenir Next Condensed','Arial Narrow','Roboto Condensed','sans-serif-condensed','Helvetica Neue',Arial,sans-serif"
 TEXT = "'Inter','Helvetica Neue',Arial,sans-serif"
 
 TEMPLATES = [

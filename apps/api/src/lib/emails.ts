@@ -20,7 +20,10 @@ const BRAND = {
   limePale: '#E2F6D5',
   line: '#EBECE8',
 };
-const DISPLAY = "'Archivo','Arial Narrow','Helvetica Neue',Arial,sans-serif";
+/* Gmail non carica i font web: senza un ripiego stretto il titolo maiuscolo
+   in Arial nero diventa enorme. Avenir Next Condensed (iPhone, Mac), Arial
+   Narrow (Windows, Mac), Roboto Condensed (Android) tengono la stessa misura. */
+const DISPLAY = "'Archivo','Avenir Next Condensed','Arial Narrow','Roboto Condensed','sans-serif-condensed','Helvetica Neue',Arial,sans-serif";
 const TEXT = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif";
 
 /** Asset grafici serviti dal sito (apps/web/public/email). */
@@ -92,6 +95,7 @@ function footer(): string {
 function layout({ title, body, cta, hero }: LayoutOptions): string {
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<style>@media only screen and (max-width:480px){.titolo{font-size:30px !important;line-height:29px !important}}</style>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"></head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:${TEXT};color:${BRAND.ink}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
@@ -109,7 +113,7 @@ function layout({ title, body, cta, hero }: LayoutOptions): string {
               : ''
           }
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="padding:${hero ? '28px' : '0'} 0 8px">
-            <h1 style="margin:0 0 18px;font-family:${DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:${BRAND.ink}">${title}</h1>
+            <h1 class="titolo" style="margin:0 0 18px;font-family:${DISPLAY};font-size:36px;line-height:34px;font-weight:900;font-stretch:66%;letter-spacing:-0.3px;word-spacing:0.08em;text-transform:uppercase;color:${BRAND.ink}">${title}</h1>
             <div style="font-size:16px;line-height:26px;color:${BRAND.body}">${body}</div>
             ${
               cta
