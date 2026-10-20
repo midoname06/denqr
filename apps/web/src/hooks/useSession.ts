@@ -4,6 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCurrentUser, type MeResponse } from '@/services/meService';
 
+const PROFILO_AGGIORNATO = 'denqr:profilo-aggiornato';
+
+/** Avvisa tutte le sessioni aperte (menu, intestazioni) di rileggere `/me`. */
+export function annunciaProfiloAggiornato(): void {
+  window.dispatchEvent(new Event(PROFILO_AGGIORNATO));
+}
+
 export type SessionStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'error';
 
 /**
@@ -71,6 +78,12 @@ export function useSession(options: { redirect?: boolean } = {}) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montaggio
   }, []);
+
+  useEffect(() => {
+    const rileggi = () => void valuta(false);
+    window.addEventListener(PROFILO_AGGIORNATO, rileggi);
+    return () => window.removeEventListener(PROFILO_AGGIORNATO, rileggi);
+  }, [valuta]);
 
   return { status, me, refresh };
 }

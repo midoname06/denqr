@@ -103,6 +103,14 @@ export function aggiornaLingua(locale: string): Promise<{ user: { id: string; na
   return api('/api/v1/me', { method: 'PATCH', body: { locale } });
 }
 
+/** Nome della persona e, per proprietario e admin, dell'organizzazione attiva. */
+export function aggiornaProfilo(input: { name?: string; organizzazione?: string }): Promise<{
+  user: { id: string; name: string; locale: string };
+  organization?: { id: string; name: string };
+}> {
+  return api('/api/v1/me', { method: 'PATCH', body: input });
+}
+
 export function listMyTickets(): Promise<{ tickets: MeTicketRow[] }> {
   return api('/api/v1/me/tickets');
 }

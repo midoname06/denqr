@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { LINGUE } from '../lib/lingua.js';
 import { prisma } from '@qrv/db';
-import { authenticate, ctx } from '../lib/context.js';
+import { authenticate, ctx, requireRole } from '../lib/context.js';
 import { CATEGORIE, creaTicket, dettaglioTicket, rispondiTicket } from '../services/supportoService.js';
 
 export async function meRoutes(app: FastifyInstance): Promise<void> {
@@ -50,19 +50,30 @@ export async function meRoutes(app: FastifyInstance): Promise<void> {
 
   app.patch('/', async (request) => {
     const context = ctx(request);
-    const input = z
+    const { organizzazione, ...input } = z
       .object({
         name: z.string().trim().min(2).max(80).optional(),
         locale: z.enum(LINGUE).optional(),
+        /** Nome dell'organizzazione attiva: solo proprietario e admin. */
+        organizzazione: z.string().trim().min(2).max(80).optional(),
       })
       .parse(request.body);
+
+    if (organizzazione !== undefined) requireRole(request, 'admin');
 
     const user = await prisma.user.update({
       where: { id: context.userId },
       data: input,
     });
+    const org =
+      organizzazione !== undefined
+        ? await prisma.organization.update({ where: { id: context.orgId }, data: { name: organizzazione } })
+        : null;
 
-    return { user: { id: user.id, name: user.name, locale: user.locale } };
+    return {
+      user: { id: user.id, name: user.name, locale: user.locale },
+      organization: org ? { id: org.id, name: org.name } : undefined,
+    };
   });
 
   /* ---------------------------------------------------------- supporto -- */
