@@ -9,12 +9,15 @@ export function LegalPage({
   eyebrow,
   title,
   updated,
+  subtitle,
   children,
 }: {
   eyebrow: string;
   title: string;
   /** Data dell'ultima revisione, in chiaro (es. "11 settembre 2026"). */
   updated: string;
+  /** Sottotitolo già pronto (nelle lingue diverse dall'italiano); se manca: "Ultimo aggiornamento: …". */
+  subtitle?: string;
   children: ReactNode;
 }) {
   return (
@@ -22,7 +25,7 @@ export function LegalPage({
       <Hero
         eyebrow={eyebrow}
         title={title}
-        subtitle={`Ultimo aggiornamento: ${updated}`}
+        subtitle={subtitle ?? `Ultimo aggiornamento: ${updated}`}
         cta={null}
         compact
       />

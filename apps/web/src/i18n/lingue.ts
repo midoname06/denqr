@@ -43,12 +43,13 @@ export function eLingua(x: string | undefined | null): x is Lingua {
  *
  * Percorsi senza prefisso di lingua; `/genera/*` vale per tutti i tipi.
  */
-/* Privacy, termini e documentazione API restano solo in italiano: testi
-   legali e tecnici da far tradurre e rivedere a parte. */
+/* La documentazione API resta solo in italiano. Privacy e termini sono
+   tradotti (`content/legal`): il testo vincolante resta quello italiano,
+   le altre lingue ne sono la versione per chi legge. */
 const TRADOTTE = [
   '/', '/genera', '/genera/*', '/prezzi', '/contatti', '/chi-siamo', '/risorse', '/portfolio',
   '/denqr-page', '/denqr-form', '/login', '/registrati', '/password-dimenticata', '/reimposta-password',
-  '/verifica-email', '/checkout',
+  '/verifica-email', '/checkout', '/privacy', '/termini',
 ] as const;
 
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {

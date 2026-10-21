@@ -1,7 +1,27 @@
 import { LegalPage } from '@/components/legal/LegalPage';
+import { TerminiEn } from '@/content/legal/termini.en';
+import { TerminiEs } from '@/content/legal/termini.es';
+import { TerminiFr } from '@/content/legal/termini.fr';
+import { TerminiDe } from '@/content/legal/termini.de';
+import type { Lingua } from '@/i18n/lingue';
 
-/** Termini e condizioni d'uso del servizio. */
-export function TerminiPage() {
+const ALTRE_LINGUE = {
+  en: { eyebrow: 'Terms of use', title: 'Terms of service', subtitle: 'Last updated: 11 September 2026', Corpo: TerminiEn },
+  es: { eyebrow: 'Condiciones de uso', title: 'Términos del servicio', subtitle: 'Última actualización: 11 de septiembre de 2026', Corpo: TerminiEs },
+  fr: { eyebrow: 'Conditions d’utilisation', title: 'Conditions d’utilisation', subtitle: 'Dernière mise à jour : 11 septembre 2026', Corpo: TerminiFr },
+  de: { eyebrow: 'Nutzungsbedingungen', title: 'Nutzungsbedingungen', subtitle: 'Zuletzt aktualisiert: 11. September 2026', Corpo: TerminiDe },
+} as const;
+
+/** Termini e condizioni d'uso del servizio. Italiano qui sotto; le altre lingue in `content/legal`. */
+export function TerminiPage({ lingua = 'it' }: { lingua?: Lingua }) {
+  if (lingua !== 'it') {
+    const { Corpo, ...testata } = ALTRE_LINGUE[lingua];
+    return (
+      <LegalPage {...testata} updated="11 settembre 2026">
+        <Corpo />
+      </LegalPage>
+    );
+  }
   return (
     <LegalPage eyebrow="Condizioni d’uso" title="Termini di servizio" updated="11 settembre 2026">
       <p>

@@ -1,8 +1,28 @@
 import { LegalPage } from '@/components/legal/LegalPage';
 import { PreferenzeCookieLink } from '@/components/site/CookieBanner';
+import { PrivacyEn } from '@/content/legal/privacy.en';
+import { PrivacyEs } from '@/content/legal/privacy.es';
+import { PrivacyFr } from '@/content/legal/privacy.fr';
+import { PrivacyDe } from '@/content/legal/privacy.de';
+import type { Lingua } from '@/i18n/lingue';
 
-/** Informativa privacy (GDPR, art. 13). */
-export function PrivacyPage() {
+const ALTRE_LINGUE = {
+  en: { eyebrow: 'Notice', title: 'Privacy Policy', subtitle: 'Last updated: 20 October 2026', Corpo: PrivacyEn },
+  es: { eyebrow: 'Información', title: 'Política de privacidad', subtitle: 'Última actualización: 20 de octubre de 2026', Corpo: PrivacyEs },
+  fr: { eyebrow: 'Information', title: 'Politique de confidentialité', subtitle: 'Dernière mise à jour : 20 octobre 2026', Corpo: PrivacyFr },
+  de: { eyebrow: 'Information', title: 'Datenschutzerklärung', subtitle: 'Zuletzt aktualisiert: 20. Oktober 2026', Corpo: PrivacyDe },
+} as const;
+
+/** Informativa privacy (GDPR, art. 13). Italiano qui sotto; le altre lingue in `content/legal`. */
+export function PrivacyPage({ lingua = 'it' }: { lingua?: Lingua }) {
+  if (lingua !== 'it') {
+    const { Corpo, ...testata } = ALTRE_LINGUE[lingua];
+    return (
+      <LegalPage {...testata} updated="20 ottobre 2026">
+        <Corpo />
+      </LegalPage>
+    );
+  }
   return (
     <LegalPage eyebrow="Informativa" title="Privacy Policy" updated="20 ottobre 2026">
       <p>
