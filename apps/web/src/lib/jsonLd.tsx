@@ -3,6 +3,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/seo';
 import { LINGUA_BASE, eLingua, percorsoInLingua, type Lingua } from '@/i18n/lingue';
 import { traduttore } from '@/i18n/server';
 import { HOME_FAQ } from '@/mock/pageContent';
+import type { Articolo } from '@/content/articoli/tipi';
 
 /**
  * Dati strutturati (schema.org, JSON-LD) per Google: dicono in modo preciso
@@ -94,6 +95,23 @@ export function briciole(lingua: Lingua, voci: { nome: string; path: string }[])
       name: v.nome,
       item: url(v.path, lingua),
     })),
+  };
+}
+
+/** Articolo di Risorse (in italiano): autore e editore sono l'organizzazione. */
+export function articolo(a: Articolo, path: string) {
+  return {
+    '@type': 'Article',
+    '@id': `${url(path, LINGUA_BASE)}#articolo`,
+    headline: a.titolo,
+    description: a.descrizione,
+    inLanguage: LINGUA_BASE,
+    datePublished: a.pubblicato,
+    dateModified: a.aggiornato ?? a.pubblicato,
+    mainEntityOfPage: url(path, LINGUA_BASE),
+    image: `${SITE_URL}/og/denqr.png`,
+    author: { '@id': ID_ORGANIZZAZIONE },
+    publisher: { '@id': ID_ORGANIZZAZIONE },
   };
 }
 

@@ -7,7 +7,9 @@ import { CtaBand, Section } from '@/components/site/Sections';
 import { Bento, type Riquadro } from '@/components/site/Bento';
 import { Accordion } from '@/components/ui/Accordion';
 import { HOME_FAQ } from '@/mock/pageContent';
-import { useT } from '@/i18n/Traduzioni';
+import Link from '@/components/i18n/Link';
+import { ARTICOLI, percorsoArticolo } from '@/content/articoli';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 /* Solo risorse che esistono davvero, ognuna un link: prima c'erano anche
    Blog, Community e Guide, che non portavano da nessuna parte. */
@@ -50,6 +52,8 @@ const RISORSE: Riquadro[] = [
 /** Pagina Risorse — guide, casi d'uso e FAQ complete, con i blocchi del DS. */
 export function RisorsePage() {
   const tr = useT();
+  /* Le guide sono solo in italiano: nelle altre lingue non si elencano. */
+  const conGuide = useLingua() === 'it' && ARTICOLI.length > 0;
   return (
     <>
       <PageHero
@@ -72,6 +76,28 @@ export function RisorsePage() {
       <Section title={tr("Esplora le risorse")}>
         <Bento riquadri={RISORSE} />
       </Section>
+
+      {conGuide && (
+        <Section title="Guide" tone="canvas">
+          <ul className="mx-auto grid max-w-[1000px] gap-4 md:grid-cols-2">
+            {ARTICOLI.map((a) => (
+              <li key={a.slug}>
+                <Link
+                  href={percorsoArticolo(a.slug)}
+                  className="group flex h-full flex-col rounded-card border border-line bg-surface p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-raised"
+                >
+                  <span className="text-label font-semibold text-ink-muted">{a.minuti} minuti di lettura</span>
+                  <span className="mt-2 text-[22px] leading-snug font-extrabold text-ink">{a.titolo}</span>
+                  <span className="mt-2 text-body text-ink-muted">{a.descrizione}</span>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-body font-semibold text-indigo-500">
+                    Leggi la guida <ArrowRight size={16} strokeWidth={2.5} className="transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {/* FAQ a due colonne: il titolo resta fermo a sinistra mentre si
           scorrono le domande; su telefono sta sopra. */}

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { QR_TYPES_ATTIVI, SLUG_ALIASES, hrefTipo } from '@/mock/qrTypes';
 import { SITE_URL } from '@/lib/seo';
+import { ARTICOLI, percorsoArticolo } from '@/content/articoli';
 import { lingueDellaPagina, percorsoInLingua } from '@/i18n/lingue';
 
 /**
@@ -35,9 +36,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((path, i, tutti) => !giaPresenti.has(path) && tutti.indexOf(path) === i)
     .map((path) => ({ path, priority: 0.8, changeFrequency: 'monthly' as const }));
 
+  const articoli = ARTICOLI.map((a) => ({ path: percorsoArticolo(a.slug), priority: 0.7, changeFrequency: 'monthly' as const }));
+
   /* Una voce per ogni lingua in cui la pagina esiste, ognuna con l'elenco
      delle sue versioni (hreflang nella sitemap, come nelle pagine). */
-  return [...PAGINE, ...tipi].flatMap((p) => {
+  return [...PAGINE, ...tipi, ...articoli].flatMap((p) => {
     const lingue = lingueDellaPagina(p.path);
     const languages = lingue.length > 1 ? Object.fromEntries(lingue.map((l) => [l, assoluto(percorsoInLingua(p.path, l))])) : undefined;
     return lingue.map((l) => ({
