@@ -36,6 +36,7 @@ export const metadata: Metadata = {
   applicationName: 'DenQr',
   /* Bing Webmaster Tools: verifica della proprietà del sito. Non rimuoverlo,
      altrimenti Bing perde la verifica. */
+  // Bing Webmaster Tools: verifica della proprietà di denqr.com.
   verification: { other: { 'msvalidate.01': 'DFD64517153EF86D87A1704CD742D967' } },
   /* iPhone: aggiunto alla schermata Home si apre a schermo intero, col nome
      breve sotto l'icona e la barra di stato chiara come la navbar. */
