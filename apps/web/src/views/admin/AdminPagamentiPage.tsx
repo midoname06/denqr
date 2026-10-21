@@ -224,8 +224,8 @@ function Fatture() {
       header: 'Cliente',
       render: (f) => (
         <span className="block min-w-0">
-          <span className="block truncate text-body font-semibold text-ink">{f.org.name}</span>
-          <span className="block truncate text-label text-ink-muted">{f.cliente.email}</span>
+          <span className="block break-words md:truncate text-body font-semibold text-ink">{f.org.name}</span>
+          <span className="block break-all md:truncate text-label text-ink-muted">{f.cliente.email}</span>
         </span>
       ),
     },

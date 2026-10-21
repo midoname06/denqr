@@ -143,7 +143,7 @@ export function AdminOrgsPage() {
       header: 'Organizzazione',
       render: (o) => (
         <span className="block min-w-0">
-          <span className="block truncate text-body font-semibold text-ink">{o.name}</span>
+          <span className="block break-words md:truncate text-body font-semibold text-ink">{o.name}</span>
           <span className="block truncate text-label text-ink-muted">/{o.slug}</span>
         </span>
       ),
@@ -156,8 +156,8 @@ export function AdminOrgsPage() {
           href={`/admin/utenti/${o.proprietario.id}`}
           className="block min-w-0 hover:text-indigo-500"
         >
-          <span className="block truncate text-body text-ink">{o.proprietario.name}</span>
-          <span className="block truncate text-label text-ink-muted">{o.proprietario.email}</span>
+          <span className="block break-words md:truncate text-body text-ink">{o.proprietario.name}</span>
+          <span className="block break-all md:truncate text-label text-ink-muted">{o.proprietario.email}</span>
         </Link>
       ),
     },

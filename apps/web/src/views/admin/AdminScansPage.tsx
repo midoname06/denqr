@@ -50,7 +50,7 @@ export function AdminScansPage() {
       header: 'QR Code',
       render: (s) => (
         <span className="block min-w-0">
-          <span className="block truncate text-body font-semibold text-ink">{s.qr.name}</span>
+          <span className="block break-words md:truncate text-body font-semibold text-ink">{s.qr.name}</span>
           {s.qr.shortCode && (
             <span className="block text-label text-ink-muted">/{s.qr.shortCode}</span>
           )}
@@ -63,7 +63,7 @@ export function AdminScansPage() {
       render: (s) => (
         <Link
           href={`/admin/organizzazioni?search=${encodeURIComponent(s.organizzazione.name)}`}
-          className="block truncate text-body text-ink hover:text-indigo-500"
+          className="block break-words md:truncate text-body text-ink hover:text-indigo-500"
         >
           {s.organizzazione.name}
         </Link>
