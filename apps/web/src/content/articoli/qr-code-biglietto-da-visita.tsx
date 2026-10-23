@@ -129,7 +129,7 @@ function Corpo() {
 
 export const qrCodeBigliettoDaVisita: Articolo = {
   slug: 'qr-code-biglietto-da-visita',
-  titolo: 'QR Code sul biglietto da visita: come creare una vCard e stamparla bene',
+  titolo: 'QR Code sul biglietto da visita: come creare una vCard',
   descrizione:
     'Come creare un QR Code vCard per il biglietto da visita: statico o dinamico, quali dati inserire, dimensioni di stampa ed errori da evitare.',
   pubblicato: '2026-10-23',
