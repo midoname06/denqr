@@ -7,6 +7,7 @@ import { menuQrCodeRistorante } from './menu-qr-code-ristorante';
  * versione italiana e la sitemap li elenca una volta sola.
  *
  * Per aggiungerne uno: nuovo file in questa cartella, voce qui sotto.
+ * Ogni articolo finisce anche in sitemap.xml e nell'elenco "Guide" di Risorse.
  */
 export const ARTICOLI: Articolo[] = [menuQrCodeRistorante];
 
