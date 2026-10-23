@@ -65,7 +65,8 @@ export function HomeHero() {
           {/* `lg:-mr-12`: con lo spazio tra le parole ("QR CODE", non "QRCODE") la
               seconda riga è più larga di prima; il titolo si allarga nel vuoto
               tra le due colonne così resta su due righe senza rimpicciolirlo. */}
-          <h1 className="text-display-hero text-ink lg:-mr-12">{tr(title)}</h1>
+          <h1 className="mb-4 text-[14px] font-bold tracking-[0.06em] text-ink-muted uppercase lg:text-[15px]">{tr(HOME_HERO.seoTitle)}</h1>
+          <p className="text-display-hero text-ink lg:-mr-12">{tr(title)}</p>
 
           <ul className="mt-7 grid max-w-xl gap-2.5 text-[18px] leading-[1.35] font-medium text-ink lg:text-[20px]">
             {leadPoints.map((punto) => (

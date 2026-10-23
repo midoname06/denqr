@@ -70,6 +70,43 @@ describe('titoli e descrizioni nelle lingue', () => {
   });
 });
 
+describe('pagine dei tipi di QR e FAQ', () => {
+  const dizionari = Object.fromEntries(
+    ['en', 'es', 'fr', 'de'].map((l) => [l, JSON.parse(LEGGI(join(WEB, `i18n/dizionari/${l}.json`))) as Record<string, string>]),
+  );
+
+  it('ogni tipo attivo ha titolo e descrizione per Google, in tutte le lingue e della lunghezza giusta', async () => {
+    const { SEO_TIPI } = await import('../../web/src/content/seoTipi');
+    /* Tipi del generatore non ritirati, letti dal file come fa la sitemap. */
+    const tipi = LEGGI(join(WEB, 'mock/qrTypes.ts'))
+      .split(/\n  \{\n/)
+      .filter((b) => !b.includes('ritirato: true'))
+      .map((b) => /slug: '([^']+)'/.exec(b)?.[1])
+      .filter((s): s is string => Boolean(s));
+    expect(Object.keys(SEO_TIPI).sort()).toEqual([...new Set(tipi)].sort());
+
+    const suffisso = ' — DenQr'.length;
+    for (const [slug, { title, description }] of Object.entries(SEO_TIPI)) {
+      const versioni = [['it', title, description], ...Object.entries(dizionari).map(([l, d]) => [l, d[title], d[description]])];
+      for (const [l, t, d] of versioni) {
+        expect(t, `titolo ${slug} [${l}]`).toBeTruthy();
+        expect(d, `descrizione ${slug} [${l}]`).toBeTruthy();
+        expect(t!.length + suffisso, `titolo ${slug} [${l}]: ${t}`).toBeLessThanOrEqual(65);
+        expect(d!.length, `descrizione ${slug} [${l}]`).toBeLessThanOrEqual(160);
+      }
+    }
+  });
+
+  it('ogni domanda e risposta delle FAQ è tradotta', () => {
+    const testo = LEGGI(join(WEB, 'mock/pageContent.ts'));
+    const blocco = testo.slice(testo.indexOf('export const HOME_FAQ'), testo.indexOf('export const CONTACT_CHANNELS'));
+    const voci = [...blocco.matchAll(/\{ question: '([^']+)', answer: '([^']+)' \}/g)].flatMap((m) => [m[1]!, m[2]!]);
+    expect(voci.length).toBeGreaterThanOrEqual(24);
+    const mancanti = Object.entries(dizionari).flatMap(([l, d]) => voci.filter((v) => !(v in d)).map((v) => `[${l}] ${v.slice(0, 60)}`));
+    expect(mancanti).toEqual([]);
+  });
+});
+
 describe('guide di Risorse', () => {
   it('ogni guida esiste in italiano, inglese e spagnolo, con titoli e descrizioni della lunghezza giusta', async () => {
     const { DATI_GUIDE } = await import('../../web/src/content/articoli/dati');

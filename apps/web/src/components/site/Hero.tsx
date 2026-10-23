@@ -133,7 +133,8 @@ export function Hero({
               (inlineAccent ? (
                 <> {tr(titleAccent)}</>
               ) : (
-                <span className="block text-yellow-500">{tr(titleAccent)}</span>
+                /* Lo spazio non si vede ma lo leggono Google e i lettori di schermo. */
+                <> <span className="block text-yellow-500">{tr(titleAccent)}</span></>
               ))}
           </h1>
 

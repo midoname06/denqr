@@ -24,12 +24,15 @@ export function pagina({
   /** Titolo intero, senza il suffisso " — DenQr" (per la home). */
   assoluto = false,
   lingua = LINGUA_BASE,
+  nascosta = false,
 }: {
   path: string;
   title: string;
   description: string;
   assoluto?: boolean;
   lingua?: Lingua;
+  /** Fuori dai risultati di Google (accesso, registrazione), ma i link si seguono. */
+  nascosta?: boolean;
 }): Metadata {
   const titoloSocial = assoluto ? title : `${title} — ${SITE_NAME}`;
   const indirizzo = percorsoInLingua(path, lingua);
@@ -47,6 +50,7 @@ export function pagina({
     title: assoluto ? { absolute: title } : title,
     description,
     alternates: { canonical: indirizzo, ...(languages ? { languages } : {}) },
+    ...(nascosta ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: 'website',
       siteName: SITE_NAME,
@@ -69,7 +73,7 @@ export function pagina({
  * `generateMetadata` di una pagina pubblica: titolo e descrizione si
  * scrivono in italiano e vengono tradotti con il dizionario della lingua.
  */
-export function metaPagina(def: { path: string; title: string; description: string; assoluto?: boolean }) {
+export function metaPagina(def: { path: string; title: string; description: string; assoluto?: boolean; nascosta?: boolean }) {
   return async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> => {
     const { locale } = await params;
     const lingua = eLingua(locale) ? locale : LINGUA_BASE;

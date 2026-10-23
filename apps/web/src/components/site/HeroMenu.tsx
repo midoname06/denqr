@@ -101,7 +101,8 @@ export function HeroMenu({
 
           <h1 className="text-display-page text-ink">
             {tr(title)}
-            {titleAccent && <span className="block text-yellow-600">{tr(titleAccent)}</span>}
+            {/* Spazio invisibile ma letto da Google: "QR Menu", non "QRMenu". */}
+            {titleAccent && <> <span className="block text-yellow-600">{tr(titleAccent)}</span></>}
           </h1>
           {/* Pennellata lime sotto il titolo, come nel riferimento. */}
           <svg viewBox="0 0 300 14" aria-hidden className="-mt-1 mb-1 h-3 w-56 text-yellow-500/70">

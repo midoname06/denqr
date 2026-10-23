@@ -98,6 +98,39 @@ export function briciole(lingua: Lingua, voci: { nome: string; path: string }[])
   };
 }
 
+/**
+ * Pagina di un tipo di QR (/genera/<tipo>): la pagina e lo strumento gratuito
+ * che contiene. Solo il prezzo vero del generatore (0 €, i QR statici non
+ * richiedono account), niente valutazioni.
+ */
+export function paginaStrumento(lingua: Lingua, path: string, nome: string, descrizione: string) {
+  const indirizzo = url(path, lingua);
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': `${indirizzo}#pagina`,
+      url: indirizzo,
+      name: nome,
+      description: descrizione,
+      inLanguage: lingua,
+      isPartOf: { '@id': ID_SITO },
+      mainEntity: { '@id': `${indirizzo}#strumento` },
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${indirizzo}#strumento`,
+      name: nome,
+      url: indirizzo,
+      description: descrizione,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web',
+      inLanguage: lingua,
+      offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'EUR' },
+      publisher: { '@id': ID_ORGANIZZAZIONE },
+    },
+  ];
+}
+
 /** Articolo di Risorse: autore e editore sono l'organizzazione. */
 export function articolo(a: DatiGuida, path: string, lingua: LinguaGuida) {
   const t = a.testi[lingua];

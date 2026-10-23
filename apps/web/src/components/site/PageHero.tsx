@@ -115,6 +115,9 @@ export function PageHero({
               La prop `badge` resta per compatibilità ma non si disegna. */}
           <h1 className="text-display-page text-ink">
             {tr(title)}
+            {/* Lo spazio non si vede (la riga va a capo col `block`) ma lo
+                leggono Google e i lettori di schermo: "QR WiFi", non "QRWiFi". */}
+            {titleAccent && ' '}
             {titleAccent && (
               <span className={cn('block text-yellow-600', accentoLungo && 'mt-1 text-[0.6em] leading-[1.02]')}>{tr(titleAccent)}</span>
             )}

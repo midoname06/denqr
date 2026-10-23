@@ -169,7 +169,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* -------------------------------- WhatsApp ------------------------------ */
   whatsapp: {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'WhatsApp',
     heroSubtitle:
       'Crea un QR Code per avviare una chat WhatsApp in un istante. Semplice, veloce e professionale.',
@@ -311,7 +311,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ------------------------------- Pinterest ------------------------------ */
   pinterest: {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'Pinterest',
     heroSubtitle:
       'Trasforma il tuo profilo Pinterest in un QR Code scansionabile e condividi le tue bacheche ovunque, in modo semplice e professionale.',
@@ -352,7 +352,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ---------------------------------- SMS --------------------------------- */
   sms: {
     eyebrow: 'QR SMS',
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'SMS',
     heroSubtitle:
       'Crea QR code che aprono un SMS precompilato con un messaggio personalizzato e un numero di telefono. Più interazioni, meno barriere.',
@@ -386,7 +386,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ---------------------------------- Music --------------------------------- */
   musica: {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'Music',
     heroSubtitle:
       'Carica un brano in MP3 o WAV e condividilo con un QR Code: chi scansiona lo ascolta subito, senza cercarlo altrove.',
@@ -412,7 +412,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ------------------------------- Posizione ------------------------------ */
   posizione: {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'Posizione',
     heroSubtitle:
       'Genera un QR Code che apre direttamente una posizione su Google Maps.',
@@ -503,7 +503,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ------------------------------- Instagram ------------------------------ */
   instagram: {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'Instagram',
     heroSubtitle:
       'Collega, condividi, fai crescere. Crea un QR Code per il tuo profilo Instagram in pochi secondi e semplifica la connessione con il tuo pubblico.',
@@ -542,7 +542,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ------------------------------- Più Links ------------------------------ */
   'piu-links': {
     eyebrow: 'Nuovo',
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'Più Links',
     heroSubtitle:
       'Un solo QR Code, infiniti collegamenti. Condividi tutto ciò che conta in un solo scan.',
@@ -571,7 +571,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* -------------------------------- Facebook ------------------------------ */
   facebook: {
     eyebrow: 'QR Code Dinamico',
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'Facebook',
     heroSubtitle:
       'Genera un QR Code personalizzato che porta direttamente alla tua pagina o al tuo profilo Facebook. Ideale per aumentare visibilità, engagement e follower.',
@@ -611,7 +611,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ---------------------------------- WiFi -------------------------------- */
   wifi: {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'WiFi',
     heroSubtitle:
       'Connetti istantaneamente con un semplice scan. Crea il tuo QR Code WiFi e permetti ai tuoi ospiti di connettersi alla tua rete in pochi secondi, senza digitare password complicate.',
@@ -677,7 +677,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* --------------------------------- TikTok ------------------------------- */
   tiktok: {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'TikTok',
     heroSubtitle:
       'Trasforma il tuo profilo o video TikTok in un QR Code scansionabile in pochi secondi.',
@@ -736,7 +736,7 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ------------------------------ X (Twitter) ----------------------------- */
   'x-twitter': {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'X (Twitter)',
     heroSubtitle:
       'Porta chi ti incontra sul tuo profilo X con un solo scan. Niente handle da digitare, niente ricerche: la fotocamera basta.',
@@ -775,7 +775,7 @@ const CONTENT: Record<string, QrPageContent> = {
   /* ------------------------------ Google Form ---------------------------- */
   'google-form': {
     eyebrow: 'QR Google Form',
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: 'Google Form',
     heroSubtitle:
       'Fai aprire il tuo modulo o sondaggio Google con un solo scan. Nessun link lunghissimo da copiare: le risposte arrivano prima.',
@@ -819,7 +819,7 @@ const CONTENT: Record<string, QrPageContent> = {
 /** Contenuto di default per i tipi non presenti nei mockup: stesso DS, stessi blocchi. */
 function buildDefault(type: QrTypeDefinition): QrPageContent {
   return {
-    heroTitle: 'QR',
+    heroTitle: 'QR Code',
     heroAccent: type.name,
     heroSubtitle: `${type.description}. Crea, personalizza e monitora il tuo QR Code in pochi secondi.`,
     descrizioneTipo: type.description,
@@ -908,6 +908,14 @@ export const HOME_FAQ = [
   { question: 'I QR Code scadono?', answer: 'Gli statici mai: funzionano anche senza DenQr. I dinamici restano attivi finché c’è il tuo account; sul piano Free ognuno arriva fino a 500 scansioni, sui piani a pagamento senza limite.' },
   { question: 'Serve un account?', answer: 'No per i QR statici: li crei e li scarichi subito. L’account, gratuito, serve per salvarli, creare QR dinamici e vedere le statistiche.' },
   { question: 'In che formati posso scaricarli?', answer: 'PNG e SVG su tutti i piani. Con Starter si aggiunge il PDF pronto da stampare, con Pro anche l’EPS per tipografie e Illustrator.' },
+  /* Da qui in giù: le domande che si cercano su Google prima di creare un QR
+     (le prime cinque le usa anche Contatti, quindi le nuove vanno in coda). */
+  { question: 'Come si crea un QR Code gratis?', answer: 'Scegli il tipo di QR Code (link, WiFi, vCard, menu e altri), inserisci i dati, personalizza colori, logo e cornice e scaricalo. Per i QR statici non serve nemmeno un account.' },
+  { question: 'Posso mettere il mio logo nel QR Code?', answer: 'Sì: carica il logo e scegli colori, forme e cornice. Tieni il logo piccolo e al centro, e prova sempre la scansione con un paio di telefoni prima di stampare.' },
+  { question: 'Quanto deve essere grande un QR Code stampato?', answer: 'Almeno 2 × 2 cm su un biglietto da visita. Regola pratica: il lato del QR dovrebbe essere circa un decimo della distanza da cui verrà scansionato, quindi 30 cm per un cartello letto a 3 metri.' },
+  { question: 'Il QR Code deve essere per forza bianco e nero?', answer: 'No. Puoi usare i colori del tuo brand purché il codice sia scuro su sfondo chiaro e ci sia un buon contrasto. Evita il codice chiaro su sfondo scuro: molti telefoni non lo leggono.' },
+  { question: 'Serve un’app per scansionare un QR Code?', answer: 'No. La fotocamera di iPhone e della maggior parte degli Android legge i QR Code direttamente: basta inquadrarlo e toccare il link che compare.' },
+  { question: 'Perché il mio QR Code non funziona?', answer: 'Le cause più comuni sono contrasto basso, stampa troppo piccola, margine bianco tagliato, logo troppo grande o link sbagliato. Con un QR dinamico il link si corregge senza ristampare.' },
 ];
 
 export const CONTACT_CHANNELS: ContentItem[] = [

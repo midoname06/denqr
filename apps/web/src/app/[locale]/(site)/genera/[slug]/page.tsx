@@ -5,12 +5,14 @@ import { getPageContent, sottotitoloHero } from '@/mock/pageContent';
 import { descrizioneBreve, pagina } from '@/lib/seo';
 import { traduttore } from '@/i18n/server';
 import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
-import { JsonLd, briciole } from '@/lib/jsonLd';
+import { JsonLd, briciole, paginaStrumento } from '@/lib/jsonLd';
+import { SEO_TIPI } from '@/content/seoTipi';
 
 /**
- * Titolo e descrizione di ogni tipo di QR, ricavati dai testi della pagina:
- * "Generatore QR Code WiFi gratis" e il sottotitolo dell'hero. Gli alias
- * (es. /genera/pdf) hanno come canonico la pagina del tipo principale.
+ * Titolo e descrizione di ogni tipo di QR: quelli scritti per Google in
+ * `content/seoTipi.ts`; per un tipo nuovo non ancora lì, ricavati dai testi
+ * della pagina ("Generatore QR Code WiFi gratis" e il sottotitolo dell'hero).
+ * Gli alias (es. /genera/pdf) hanno come canonico la pagina del tipo principale.
  */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -19,6 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const principale = SLUG_ALIASES[slug] ?? slug;
   const tipo = QR_TYPES_BY_SLUG.get(principale);
   if (!tipo) return {};
+  const seo = SEO_TIPI[principale];
+  if (seo) return pagina({ path: `/genera/${principale}`, title: t(seo.title), description: t(seo.description), lingua });
   const contenuto = getPageContent(principale);
   return pagina({
     path: `/genera/${principale}`,
@@ -39,15 +43,21 @@ export default async function Page({
   const t = await traduttore(lingua);
   const principale = SLUG_ALIASES[slug] ?? slug;
   const tipo = QR_TYPES_BY_SLUG.get(principale);
+  const path = `/genera/${principale}`;
+  const nome = t('Generatore QR Code {tipo} gratis', { tipo: t(tipo?.name ?? '') });
+  const seo = SEO_TIPI[principale];
   return (
     <>
       {tipo && (
         <JsonLd
-          dati={briciole(lingua, [
-            { nome: t('Home'), path: '/' },
-            { nome: t('Tutti i tipi di QR Code'), path: '/genera' },
-            { nome: t('Generatore QR Code {tipo} gratis', { tipo: t(tipo.name) }), path: `/genera/${principale}` },
-          ])}
+          dati={[
+            briciole(lingua, [
+              { nome: t('Home'), path: '/' },
+              { nome: t('Tutti i tipi di QR Code'), path: '/genera' },
+              { nome, path },
+            ]),
+            ...paginaStrumento(lingua, path, nome, seo ? t(seo.description) : t(tipo.description)),
+          ]}
         />
       )}
       <QrTypePage slug={slug} />

@@ -44,6 +44,10 @@ export const HOME_HERO = {
      il testo resta in minuscolo per le traduzioni). Dice la cosa che un QR
      stampato normalmente non può fare: cambiare dopo la stampa. */
   title: 'QR Code che cambiano con te.',
+  /* L'H1 vero della pagina, piccolo sopra lo slogan: contiene le parole che
+     si cercano su Google ("generatore QR Code gratis con logo"), lo slogan
+     resta il titolo visivo ma come paragrafo. */
+  seoTitle: 'Generatore di QR Code gratis con logo',
   /* Tre frasi, una per riga (variante C scelta il 7 ott 2026): si leggono a
      colpo d'occhio e ognuna è una promessa a sé. Ogni voce è una frase
      intera, così si traduce senza ricomporre un periodo. */
@@ -288,7 +292,7 @@ export const HOME_FINAL_CTA = {
   ctaSecondary: { label: 'Vedi i piani', to: '/prezzi' },
   bullets: [
     { icon: Zap, label: 'Attivo in pochi secondi' },
-    { icon: Download, label: 'Download in PNG, SVG e PDF' },
+    { icon: Download, label: 'Download gratis in PNG e SVG' },
     { icon: BarChart3, label: 'Statistiche incluse sui dinamici' },
   ],
 };

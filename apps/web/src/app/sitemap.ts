@@ -6,7 +6,7 @@ import { lingueDellaPagina, percorsoInLingua } from '@/i18n/lingue';
 
 /**
  * sitemap.xml: tutte le pagine pubbliche indicizzabili, compresa una pagina
- * per ogni tipo di QR. Gli alias (es. /genera/pdf → /genera/file) restano
+ * per ogni tipo di QR. Accesso e registrazione restano fuori (`noindex`). Gli alias (es. /genera/pdf → /genera/file) restano
  * fuori: hanno come canonico la pagina del tipo principale.
  */
 const PAGINE: { path: string; priority: number; changeFrequency: 'weekly' | 'monthly' | 'yearly' }[] = [
@@ -20,8 +20,6 @@ const PAGINE: { path: string; priority: number; changeFrequency: 'weekly' | 'mon
   { path: '/chi-siamo', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/contatti', priority: 0.5, changeFrequency: 'yearly' },
   { path: '/portfolio', priority: 0.4, changeFrequency: 'yearly' },
-  { path: '/registrati', priority: 0.6, changeFrequency: 'yearly' },
-  { path: '/login', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/termini', priority: 0.2, changeFrequency: 'yearly' },
 ];

@@ -23,6 +23,9 @@ export default async function LayoutLingua({ children, params }: { children: Rea
       {/* L'<html> è nel layout radice, comune a dashboard e admin: la lingua
           giusta per lettori di schermo e traduttori la imposta questo script. */}
       {locale !== 'it' && <script dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(locale)}` }} />}
+      {/* Lo script sopra non lo vede chi legge l'HTML senza eseguirlo: Bing
+          usa anche questo meta per capire la lingua (React lo sposta in <head>). */}
+      {locale !== 'it' && <meta httpEquiv="content-language" content={locale} />}
       {children}
       <AvvisoLingua />
       <CookieBanner />

@@ -254,7 +254,7 @@ export function SolutionsSection() {
       <div className="container-site grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <Reveal>
           <h2 className="text-display-section text-ink">
-            {tr(HOME_SOLUTIONS.titleBefore)}
+            {tr(HOME_SOLUTIONS.titleBefore)}{' '}
             <br />
             <span className="text-yellow-600">{tr(HOME_SOLUTIONS.titleAccent)}</span>
           </h2>
@@ -586,7 +586,7 @@ export function AnalyticsSection() {
 
         <Reveal delay={120} className="order-1 lg:order-2">
           <h2 className="text-display-section text-ink">
-            {tr(HOME_ANALYTICS.titleBefore)}
+            {tr(HOME_ANALYTICS.titleBefore)}{' '}
             <br />
             <span className="text-yellow-600">{tr(HOME_ANALYTICS.titleAccent)}</span>
           </h2>
