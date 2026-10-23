@@ -1,7 +1,6 @@
 import Link from '@/components/i18n/Link';
-import type { Articolo } from './tipi';
 
-function Corpo() {
+export function CorpoIt() {
   return (
     <>
       <p>
@@ -108,47 +107,3 @@ function Corpo() {
     </>
   );
 }
-
-export const qrCodeWifi: Articolo = {
-  slug: 'qr-code-wifi',
-  titolo: 'Come creare un QR Code per il Wi-Fi, con il cartello da stampare',
-  descrizione:
-    'Come creare un QR Code per il Wi-Fi che collega gli ospiti con un’inquadratura: impostazioni giuste, cartello da stampare, sicurezza ed errori da evitare.',
-  pubblicato: '2026-10-23',
-  minuti: 5,
-  Corpo,
-  domande: [
-    {
-      question: 'Serve un’app per collegarsi con il QR Code del Wi-Fi?',
-      answer:
-        'No. Gli iPhone e la maggior parte degli Android recenti lo leggono con la fotocamera: compare la proposta di collegarsi alla rete e basta un tocco. Sui computer non funziona.',
-    },
-    {
-      question: 'Posso cambiare la password senza stampare un nuovo QR Code?',
-      answer:
-        'No: il QR Code del Wi-Fi è statico, la password è scritta dentro il disegno. Se la cambi devi creare un nuovo codice e sostituire quelli stampati.',
-    },
-    {
-      question: 'Chi inquadra il QR Code può vedere la password?',
-      answer:
-        'Il telefono si collega senza mostrarla, ma la password è contenuta nel codice e chi lo decodifica può leggerla. Usa una rete ospiti separata da quella principale.',
-    },
-    {
-      question: 'Funziona con le reti nascoste?',
-      answer:
-        'Sì, basta indicare nel generatore che la rete è nascosta. Se non lo fai, il telefono non riesce a trovarla.',
-    },
-    {
-      question: 'Che dimensione deve avere sul tavolo?',
-      answer:
-        'Almeno 4 × 4 cm, con un margine bianco attorno e un buon contrasto tra codice e sfondo. Su locandine e cartelli appesi usa 8 cm o più.',
-    },
-  ],
-  cta: {
-    titolo: 'Crea il tuo',
-    accento: 'QR Code Wi-Fi',
-    testo: 'Inserisci rete e password, scaricalo e stampalo: ci vogliono pochi minuti.',
-    label: 'Crea il QR Code Wi-Fi',
-    to: '/genera/wifi',
-  },
-};

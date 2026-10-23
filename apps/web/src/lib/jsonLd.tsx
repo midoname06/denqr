@@ -3,7 +3,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/seo';
 import { LINGUA_BASE, eLingua, percorsoInLingua, type Lingua } from '@/i18n/lingue';
 import { traduttore } from '@/i18n/server';
 import { HOME_FAQ } from '@/mock/pageContent';
-import type { Articolo } from '@/content/articoli/tipi';
+import type { DatiGuida, LinguaGuida } from '@/content/articoli/tipi';
 
 /**
  * Dati strutturati (schema.org, JSON-LD) per Google: dicono in modo preciso
@@ -98,17 +98,18 @@ export function briciole(lingua: Lingua, voci: { nome: string; path: string }[])
   };
 }
 
-/** Articolo di Risorse (in italiano): autore e editore sono l'organizzazione. */
-export function articolo(a: Articolo, path: string) {
+/** Articolo di Risorse: autore e editore sono l'organizzazione. */
+export function articolo(a: DatiGuida, path: string, lingua: LinguaGuida) {
+  const t = a.testi[lingua];
   return {
     '@type': 'Article',
-    '@id': `${url(path, LINGUA_BASE)}#articolo`,
-    headline: a.titolo,
-    description: a.descrizione,
-    inLanguage: LINGUA_BASE,
+    '@id': `${url(path, lingua)}#articolo`,
+    headline: t.titolo,
+    description: t.descrizione,
+    inLanguage: lingua,
     datePublished: a.pubblicato,
     dateModified: a.aggiornato ?? a.pubblicato,
-    mainEntityOfPage: url(path, LINGUA_BASE),
+    mainEntityOfPage: url(path, lingua),
     image: `${SITE_URL}/og/denqr.png`,
     author: { '@id': ID_ORGANIZZAZIONE },
     publisher: { '@id': ID_ORGANIZZAZIONE },

@@ -69,3 +69,27 @@ describe('titoli e descrizioni nelle lingue', () => {
     expect(existsSync(join(WEB, 'app/[locale]/(site)/prezzi/page.tsx'))).toBe(true);
   });
 });
+
+describe('guide di Risorse', () => {
+  it('ogni guida esiste in italiano, inglese e spagnolo, con titoli e descrizioni della lunghezza giusta', async () => {
+    const { DATI_GUIDE } = await import('../../web/src/content/articoli/dati');
+    expect(DATI_GUIDE.length).toBeGreaterThan(0);
+    for (const g of DATI_GUIDE) {
+      for (const l of ['it', 'en', 'es'] as const) {
+        const t = g.testi[l];
+        expect(t, `${g.slug} [${l}]`).toBeTruthy();
+        expect(t.titolo.length, `titolo ${g.slug} [${l}]`).toBeLessThanOrEqual(65);
+        expect(t.descrizione.length, `descrizione ${g.slug} [${l}]`).toBeLessThanOrEqual(155);
+        expect(t.domande.length, `domande ${g.slug} [${l}]`).toBe(g.testi.it.domande.length);
+        expect(t.cta.to, `cta ${g.slug} [${l}]`).toBe(g.testi.it.cta.to);
+      }
+    }
+  });
+
+  it('le guide sono tra le pagine tradotte di en ed es, non di fr e de', () => {
+    const lingue = LEGGI(join(WEB, 'i18n/lingue.ts'));
+    expect(lingue).toMatch(/CON_GUIDE = \[\.\.\.TRADOTTE, '\/risorse\/\*'\]/);
+    expect(lingue).toMatch(/en: CON_GUIDE,\s*es: CON_GUIDE,\s*fr: TRADOTTE,\s*de: TRADOTTE/);
+  });
+});
+

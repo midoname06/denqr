@@ -1,10 +1,9 @@
 import Link from '@/components/i18n/Link';
 import { PREZZI_SEO } from '@/lib/jsonLd';
-import type { Articolo } from './tipi';
 
 const euro = (n: number) => n.toFixed(2).replace('.', ',');
 
-function Corpo() {
+export function CorpoIt() {
   return (
     <>
       <p>
@@ -117,41 +116,3 @@ function Corpo() {
     </>
   );
 }
-
-export const menuQrCodeRistorante: Articolo = {
-  slug: 'menu-qr-code-ristorante',
-  titolo: 'Come creare un menu con QR Code per il tuo ristorante',
-  descrizione:
-    'Guida passo passo per creare il menu digitale del tuo locale con un QR Code: dal menu cartaceo al codice pronto da stampare, in circa 20 minuti.',
-  pubblicato: '2026-10-21',
-  minuti: 6,
-  Corpo,
-  domande: [
-    {
-      question: 'I clienti devono scaricare un’app per vedere il menu?',
-      answer:
-        'No. Basta aprire la fotocamera del telefono e inquadrare il QR Code: il menu si apre nel browser, senza installare nulla.',
-    },
-    {
-      question: 'Posso cambiare piatti e prezzi senza ristampare il QR Code?',
-      answer:
-        'Sì, se il QR Code è dinamico, come quello del menu di DenQr. Modifichi il menu dal telefono o dal computer e il codice già stampato mostra subito la versione aggiornata.',
-    },
-    {
-      question: 'Posso avere il menu in più lingue?',
-      answer:
-        'Sì. Puoi aggiungere le traduzioni e chi apre il menu sceglie la lingua che preferisce, con lo stesso QR Code. Controlla sempre il risultato prima di pubblicare.',
-    },
-    {
-      question: 'Quanto deve essere grande il QR Code sul tavolo?',
-      answer:
-        'Almeno 4 × 4 cm, con un margine bianco attorno e un buon contrasto tra codice e sfondo. Su vetrine e locandine usa almeno 8 cm.',
-    },
-    {
-      question: 'Che cosa succede al QR Code se il piano scade?',
-      answer:
-        'Il QR Code dinamico viene messo in pausa, non cancellato, e torna attivo quando riattivi il piano.',
-    },
-  ],
-  cta: { titolo: 'Crea il tuo menu', accento: 'con QR Code', testo: 'Parti dal modello pronto e hai il codice da stampare in pochi minuti.', label: 'Crea il menu digitale', to: '/genera/menu' },
-};

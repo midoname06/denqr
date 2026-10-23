@@ -1,7 +1,6 @@
 import Link from '@/components/i18n/Link';
-import type { Articolo } from './tipi';
 
-function Corpo() {
+export function CorpoIt() {
   return (
     <>
       <p>
@@ -126,47 +125,3 @@ function Corpo() {
     </>
   );
 }
-
-export const qrCodeBigliettoDaVisita: Articolo = {
-  slug: 'qr-code-biglietto-da-visita',
-  titolo: 'QR Code sul biglietto da visita: come creare una vCard',
-  descrizione:
-    'Come creare un QR Code vCard per il biglietto da visita: statico o dinamico, quali dati inserire, dimensioni di stampa ed errori da evitare.',
-  pubblicato: '2026-10-23',
-  minuti: 5,
-  Corpo,
-  domande: [
-    {
-      question: 'Serve un’app per salvare il contatto da un QR Code vCard?',
-      answer:
-        'No. Gli iPhone e gli Android lo leggono con la fotocamera e propongono di salvare il contatto in rubrica.',
-    },
-    {
-      question: 'Posso cambiare il numero di telefono dopo aver stampato i biglietti?',
-      answer:
-        'Solo con una vCard dinamica, che apre una pagina profilo aggiornabile. In una vCard statica i dati sono scritti nel disegno e non si cambiano.',
-    },
-    {
-      question: 'Quanto deve essere grande il QR Code su un biglietto da visita?',
-      answer:
-        'Almeno 2 × 2 cm, con un margine bianco attorno, un buon contrasto e una carta opaca. Prova sempre una stampa prima dell’ordine.',
-    },
-    {
-      question: 'Chi può leggere i dati che metto nella vCard?',
-      answer:
-        'In una vCard statica, chiunque scansioni il codice. Usa quindi recapiti professionali e non dati personali come l’indirizzo di casa.',
-    },
-    {
-      question: 'Posso vedere quante persone scansionano il mio biglietto?',
-      answer:
-        'Con la vCard dinamica sì, dalla dashboard vedi le scansioni nel tempo. Con quella statica non è possibile contare nulla.',
-    },
-  ],
-  cta: {
-    titolo: 'Crea il tuo',
-    accento: 'biglietto con QR Code',
-    testo: 'Compila i tuoi dati, scarica il codice e mandalo in stampa insieme al biglietto.',
-    label: 'Crea la tua vCard',
-    to: '/genera/vcard',
-  },
-};

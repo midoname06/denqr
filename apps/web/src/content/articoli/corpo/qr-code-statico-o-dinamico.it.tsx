@@ -1,10 +1,9 @@
 import Link from '@/components/i18n/Link';
 import { PREZZI_SEO } from '@/lib/jsonLd';
-import type { Articolo } from './tipi';
 
 const euro = (n: number) => n.toFixed(2).replace('.', ',');
 
-function Corpo() {
+export function CorpoIt() {
   return (
     <>
       <p>
@@ -94,47 +93,3 @@ function Corpo() {
     </>
   );
 }
-
-export const qrCodeStaticoODinamico: Articolo = {
-  slug: 'qr-code-statico-o-dinamico',
-  titolo: 'QR Code statico o dinamico: cosa cambia e quale scegliere',
-  descrizione:
-    'Differenza tra QR Code statico e dinamico, in modo semplice: cosa si modifica dopo la stampa, come si contano le scansioni e quale scegliere.',
-  pubblicato: '2026-10-23',
-  minuti: 5,
-  Corpo,
-  domande: [
-    {
-      question: 'Posso trasformare un QR Code statico in dinamico?',
-      answer:
-        'No: il contenuto di uno statico è scritto dentro il disegno e non si cambia. Devi creare un nuovo QR Code dinamico e sostituire quello stampato.',
-    },
-    {
-      question: 'Un QR Code dinamico smette di funzionare?',
-      answer:
-        'Funziona finché l’account e il piano che lo include sono attivi. Su DenQr, se il piano scade, il codice viene messo in pausa, non cancellato, e torna attivo riattivando il piano.',
-    },
-    {
-      question: 'Come faccio a vedere quante persone scansionano il mio QR Code?',
-      answer:
-        'Solo con un QR Code dinamico: dalla dashboard vedi le scansioni nel tempo, i paesi, i dispositivi e gli orari. Uno statico non permette di contare nulla.',
-    },
-    {
-      question: 'Quale scelgo per il Wi-Fi di casa?',
-      answer:
-        'Uno statico va benissimo: la password non cambia spesso e non serve contare le scansioni. Se la cambi, ristampi il foglio.',
-    },
-    {
-      question: 'Il QR Code dinamico si legge peggio?',
-      answer:
-        'Al contrario: contiene solo un indirizzo breve, quindi il disegno è più semplice e si legge meglio di uno statico con un indirizzo lungo.',
-    },
-  ],
-  cta: {
-    titolo: 'Crea il tuo QR Code',
-    accento: 'dinamico',
-    testo: 'Cambi la destinazione quando vuoi e vedi le scansioni, senza ristampare.',
-    label: 'Crea un QR Code dinamico',
-    to: '/genera/sito-web',
-  },
-};

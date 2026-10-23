@@ -52,9 +52,13 @@ const TRADOTTE = [
   '/verifica-email', '/checkout', '/privacy', '/termini',
 ] as const;
 
+/* Le guide di Risorse (`/risorse/*`) esistono solo in inglese e spagnolo
+   (oltre all'italiano): fr e de le rimandano alla versione italiana. */
+const CON_GUIDE = [...TRADOTTE, '/risorse/*'] as const;
+
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
-  en: TRADOTTE,
-  es: TRADOTTE,
+  en: CON_GUIDE,
+  es: CON_GUIDE,
   fr: TRADOTTE,
   de: TRADOTTE,
 };
