@@ -3059,5 +3059,15 @@
  "Lo usano questi QR Code, che non lo mostreranno più: {qr}.": "These QR Codes use it and will no longer show it: {qr}.",
  "Impossibile caricare i file.": "Could not load the files.",
  "Impossibile eliminare il file.": "Could not delete the file.",
- "Nel piano {piano} puoi avere fino a {n} file: eliminane uno da “I miei file” nella dashboard, oppure aspetta che scada dopo {giorni} giorni. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.": "On the {piano} plan you can have up to {n} files: delete one from “My files” in the dashboard, or wait for it to expire after {giorni} days. With Starter and Pro you can have as many files as you like, only storage space counts."
+ "Nel piano {piano} puoi avere fino a {n} file: eliminane uno da “I miei file” nella dashboard, oppure aspetta che scada dopo {giorni} giorni. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.": "On the {piano} plan you can have up to {n} files: delete one from “My files” in the dashboard, or wait for it to expire after {giorni} days. With Starter and Pro you can have as many files as you like, only storage space counts.",
+ "circa €{v} al giorno": "about €{v} a day",
+ "Gratis per sempre": "Free forever",
+ "Senza carta di credito": "No credit card",
+ "Risparmi €{v}": "Save €{v}",
+ "€{anno} una volta all’anno": "€{anno} billed once a year",
+ "Con l’annuale risparmi €{v}": "Save €{v} with yearly billing",
+ "Nessun pagamento, mai": "No payment, ever",
+ "Free senza carta di credito": "Free plan with no credit card",
+ "Cambi piano o disdici quando vuoi": "Change plan or cancel anytime",
+ "Pagamento sicuro con Stripe": "Secure payment with Stripe"
 }

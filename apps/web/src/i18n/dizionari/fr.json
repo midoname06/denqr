@@ -3090,5 +3090,15 @@
  "Lo usano questi QR Code, che non lo mostreranno più: {qr}.": "Ces QR Codes l’utilisent et ne l’afficheront plus : {qr}.",
  "Impossibile caricare i file.": "Impossible de charger les fichiers.",
  "Impossibile eliminare il file.": "Impossible de supprimer le fichier.",
- "Nel piano {piano} puoi avere fino a {n} file: eliminane uno da “I miei file” nella dashboard, oppure aspetta che scada dopo {giorni} giorni. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.": "Avec l’offre {piano}, vous pouvez avoir jusqu’à {n} fichiers : supprimez-en un depuis « Mes fichiers » dans le tableau de bord, ou attendez qu’il expire après {giorni} jours. Avec Starter et Pro, les fichiers sont illimités, seul l’espace compte."
+ "Nel piano {piano} puoi avere fino a {n} file: eliminane uno da “I miei file” nella dashboard, oppure aspetta che scada dopo {giorni} giorni. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.": "Avec l’offre {piano}, vous pouvez avoir jusqu’à {n} fichiers : supprimez-en un depuis « Mes fichiers » dans le tableau de bord, ou attendez qu’il expire après {giorni} jours. Avec Starter et Pro, les fichiers sont illimités, seul l’espace compte.",
+ "circa €{v} al giorno": "environ {v} € par jour",
+ "Gratis per sempre": "Gratuit pour toujours",
+ "Senza carta di credito": "Sans carte bancaire",
+ "Risparmi €{v}": "Économisez {v} €",
+ "€{anno} una volta all’anno": "{anno} € une fois par an",
+ "Con l’annuale risparmi €{v}": "Avec l’annuel, économisez {v} €",
+ "Nessun pagamento, mai": "Aucun paiement, jamais",
+ "Free senza carta di credito": "Offre Free sans carte bancaire",
+ "Cambi piano o disdici quando vuoi": "Changez d’offre ou résiliez quand vous voulez",
+ "Pagamento sicuro con Stripe": "Paiement sécurisé avec Stripe"
 }

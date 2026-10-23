@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, CloudOff, Minus, RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarX, Check, CloudOff, CreditCard, Minus, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react';
 import { useRouterLingua } from '@/i18n/useRouterLingua';
 import { HeroPrezziB } from '@/components/prezzi/HeroPrezzi';
 import { CtaBand, Section } from '@/components/site/Sections';
@@ -192,7 +192,7 @@ export function PrezziPage() {
 
         {/* ------------------------------------------------------- schede -- */}
         {plans === null ? (
-          <ul className="mx-auto mt-10 grid grid-cols-1 max-w-5xl gap-5 lg:grid-cols-3">
+          <ul className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i}>
                 <Skeleton className="h-[520px] w-full rounded-panel" />
@@ -220,112 +220,150 @@ export function PrezziPage() {
             />
           </Card>
         ) : (
-          <ul className="mx-auto mt-10 grid grid-cols-1 max-w-5xl gap-5 lg:grid-cols-3 lg:items-end">
+          <>
+          <ul className="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-5 lg:grid-cols-3 lg:items-stretch lg:gap-6">
             {plans.map((plan) => {
               const consigliato = plan.code === CONSIGLIATO;
               const attuale = plan.code === currentPlanCode;
               const gratis = plan.priceMonthly === 0;
               const alMese = intervallo === 'year' ? plan.priceYearly / 12 : plan.priceMonthly;
+              /* Prezzo al giorno, sul periodo scelto: rende concreto un importo
+                 mensile (es. Starter annuale ≈ 0,14 € al giorno). */
+              const alGiorno = intervallo === 'year' ? plan.priceYearly / 365 : (plan.priceMonthly * 12) / 365;
+              const risparmio = plan.priceMonthly * 12 - plan.priceYearly;
               return (
-                <li key={plan.id} className={cn(consigliato && 'lg:-mt-6')}>
-                  {/* Design system: piani su sabbia senza bordo (`ex-pricing-tier`),
-                      il consigliato a polarità invertita, nero-oliva con il lime
-                      (`ex-pricing-tier-featured`). */}
-                  <div
+                /* Su telefono il consigliato viene per primo: è quello da vedere. */
+                <li key={plan.id} className={cn('flex', consigliato && 'order-first lg:order-none')}>
+                  <article
                     className={cn(
-                      'flex h-full flex-col overflow-hidden rounded-panel',
-                      consigliato ? 'bg-navy-900 text-white' : 'bg-canvas-soft',
+                      'relative flex w-full flex-col rounded-panel p-6 transition-shadow sm:p-8',
+                      consigliato
+                        ? 'z-10 bg-navy-900 text-white shadow-[0_30px_70px_-28px_rgba(12,27,41,0.65)] ring-2 ring-yellow-500 lg:-my-4 lg:py-11'
+                        : 'border border-line-strong bg-surface shadow-[0_14px_36px_-24px_rgba(12,27,41,0.28)]',
                     )}
                   >
-                    <div className="flex flex-1 flex-col p-6 sm:p-8">
-                      {consigliato && (
-                        <p className="mb-4 inline-flex items-center gap-1.5 self-start rounded-pill bg-yellow-500 px-3 py-1 text-label font-semibold text-navy-900">
-                          <Sparkles size={13} aria-hidden />
-                          {tr("Consigliato")}
-                        </p>
-                      )}
-                      <div className="flex flex-wrap items-center justify-center gap-3 text-center">
-                        <h3
-                          className={cn(
-                            'font-display-wise text-[36px] leading-none uppercase',
-                            consigliato ? 'text-yellow-500' : 'text-ink',
-                          )}
-                        >
-                          {tr(plan.name)}
-                        </h3>
-                        {attuale && (
-                          <span className="rounded-pill bg-yellow-100 px-2.5 py-1 text-label font-semibold text-ink-deep">
-                            {tr("Il tuo piano")}
-                          </span>
-                        )}
-                      </div>
-                      <p className={cn('mt-2 min-h-10 text-body leading-relaxed', consigliato ? 'text-white/70' : 'text-ink-muted')}>{tr(plan.description)}</p>
+                    {consigliato && (
+                      <p className="absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-pill bg-yellow-500 px-3.5 py-1 text-label font-bold whitespace-nowrap text-navy-900 shadow-[0_8px_18px_-8px_rgba(12,27,41,0.5)]">
+                        <Sparkles size={13} aria-hidden />
+                        {tr("Consigliato")}
+                      </p>
+                    )}
 
-                      <p className="mt-5 flex items-baseline gap-1.5">
-                        <span
-                          className={cn(
-                            'font-display-wise text-[64px] leading-none',
-                            consigliato ? 'text-white' : 'text-ink',
-                          )}
-                        >
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className={cn('font-display-wise text-[34px] leading-none uppercase', consigliato ? 'text-yellow-500' : 'text-ink')}>
+                        {tr(plan.name)}
+                      </h3>
+                      {attuale && (
+                        <span className={cn('rounded-pill px-2.5 py-1 text-label font-semibold', consigliato ? 'bg-white/15 text-white' : 'bg-yellow-100 text-ink-deep')}>
+                          {tr("Il tuo piano")}
+                        </span>
+                      )}
+                    </div>
+                    <p className={cn('mt-2.5 text-body leading-snug lg:min-h-[4.125em]', consigliato ? 'text-white/75' : 'text-ink-muted')}>{tr(plan.description)}</p>
+
+                    <div className="mt-6">
+                      <p className="flex items-baseline gap-1.5">
+                        <span className={cn('font-display-wise text-[60px] leading-[0.9] tabular-nums', consigliato ? 'text-white' : 'text-ink')}>
                           {gratis ? '€0' : `€${euro(alMese)}`}
                         </span>
-                        <span className={cn('text-body', consigliato ? 'text-white/70' : 'text-ink-muted')}>{tr("/mese")}</span>
+                        <span className={cn('text-body font-medium', consigliato ? 'text-white/70' : 'text-ink-muted')}>{tr("/mese")}</span>
                       </p>
-                      <p className={cn('mt-2 min-h-4 text-label', consigliato ? 'text-white/60' : 'text-ink-subtle')}>
-                        {gratis
-                          ? tr("Per sempre, senza carta di credito")
-                          : intervallo === 'year'
-                            ? tr('€{anno} all’anno · risparmi €{risparmio}', { anno: euro(plan.priceYearly), risparmio: euro(plan.priceMonthly * 12 - plan.priceYearly) })
-                            : tr("Fatturazione mensile, disdici quando vuoi")}
+                      <p className={cn('mt-2 min-h-5 text-body font-semibold', consigliato ? 'text-yellow-500' : 'text-ink-deep')}>
+                        {gratis ? tr("Gratis per sempre") : tr('circa €{v} al giorno', { v: euro(alGiorno) })}
                       </p>
-
-                      <div className={cn('my-6 h-px', consigliato ? 'bg-white/15' : 'bg-line-strong')} />
-
-                      <p className={cn('text-body font-semibold', consigliato ? 'text-white' : 'text-ink')}>{tr("Cosa include:")}</p>
-                      <ul className="mt-3 space-y-2.5">
-                        {(PUNTI[plan.code] ?? []).map((punto, i) => {
-                          const intro = i === 0 && punto.endsWith(':');
-                          return (
-                            <li key={punto} className="flex items-start gap-2.5">
-                              {intro ? (
-                                <span className="mt-0.5 size-[15px] shrink-0" aria-hidden />
-                              ) : (
-                                <Check size={15} strokeWidth={3} className={cn('mt-0.5 shrink-0', consigliato ? 'text-yellow-500' : 'text-ink-deep')} aria-hidden />
-                              )}
-                              <span className={cn('text-body leading-snug', intro ? (consigliato ? 'font-semibold text-white/70' : 'font-semibold text-ink-muted') : consigliato ? 'text-white' : 'text-ink')}>
-                                {tr(punto)}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-
-                      <div className="mt-auto pt-7">
-                        {attuale ? (
-                          <Button variant={consigliato ? 'onDark' : 'outline'} size="md" fullWidth disabled uppercase={false}>
-                            {tr("Piano attuale")}
-                          </Button>
+                      <div className="mt-2 min-h-7">
+                        {gratis ? (
+                          <p className={cn('text-label', consigliato ? 'text-white/60' : 'text-ink-muted')}>{tr("Senza carta di credito")}</p>
+                        ) : intervallo === 'year' ? (
+                          <p className="flex flex-wrap items-center gap-2">
+                            <span className={cn('rounded-pill px-2.5 py-0.5 text-label font-bold', consigliato ? 'bg-yellow-500 text-navy-900' : 'bg-green-100 text-green-700')}>
+                              {tr('Risparmi €{v}', { v: euro(risparmio) })}
+                            </span>
+                            <span className={cn('text-label', consigliato ? 'text-white/60' : 'text-ink-muted')}>
+                              {tr('€{anno} una volta all’anno', { anno: euro(plan.priceYearly) })}
+                            </span>
+                          </p>
                         ) : (
-                          <Button
-                            variant={consigliato ? 'primary' : gratis ? 'outline' : 'dark'}
-                            size="md"
-                            fullWidth
-                            uppercase={false}
-                            loading={pendingPlan === plan.code}
-                            onClick={() => void handleSelect(plan)}
-                            iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
+                          <button
+                            type="button"
+                            onClick={() => setIntervallo('year')}
+                            className={cn('text-left text-label font-semibold underline-offset-2 hover:underline', consigliato ? 'text-yellow-500' : 'text-indigo-500')}
                           >
-                            {gratis ? tr("Inizia gratis") : tr('Scegli {piano}', { piano: plan.name })}
-                          </Button>
+                            {tr('Con l’annuale risparmi €{v}', { v: euro(risparmio) })}
+                          </button>
                         )}
                       </div>
                     </div>
-                  </div>
+
+                    <div className="mt-6">
+                      {attuale ? (
+                        <Button variant={consigliato ? 'onDark' : 'outline'} size="lg" fullWidth disabled uppercase={false}>
+                          {tr("Piano attuale")}
+                        </Button>
+                      ) : (
+                        <Button
+                          variant={consigliato ? 'primary' : gratis ? 'outline' : 'dark'}
+                          size="lg"
+                          fullWidth
+                          uppercase={false}
+                          loading={pendingPlan === plan.code}
+                          onClick={() => void handleSelect(plan)}
+                          iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
+                        >
+                          {gratis ? tr("Inizia gratis") : tr('Scegli {piano}', { piano: plan.name })}
+                        </Button>
+                      )}
+                      <p className={cn('mt-2.5 text-center text-label', consigliato ? 'text-white/60' : 'text-ink-subtle')}>
+                        {gratis ? tr("Nessun pagamento, mai") : tr("Disdici quando vuoi")}
+                      </p>
+                    </div>
+
+                    <div className={cn('my-7 h-px', consigliato ? 'bg-white/15' : 'bg-line')} />
+
+                    <ul className="space-y-3">
+                      {(PUNTI[plan.code] ?? []).map((punto, i) => {
+                        const intro = i === 0 && punto.endsWith(':');
+                        return intro ? (
+                          <li key={punto} className={cn('text-body font-semibold', consigliato ? 'text-white/70' : 'text-ink-muted')}>
+                            {tr(punto)}
+                          </li>
+                        ) : (
+                          <li key={punto} className="flex items-start gap-2.5">
+                            <span
+                              className={cn(
+                                'mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-pill',
+                                consigliato ? 'bg-yellow-500 text-navy-900' : 'bg-green-100 text-green-700',
+                              )}
+                              aria-hidden
+                            >
+                              <Check size={12} strokeWidth={3.2} />
+                            </span>
+                            <span className={cn('text-body leading-snug', consigliato ? 'text-white' : 'text-ink')}>{tr(punto)}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </article>
                 </li>
               );
             })}
           </ul>
+
+          {/* Garanzie: solo cose vere del prodotto (Free senza carta, disdetta
+              dalla fatturazione, pagamenti gestiti da Stripe). */}
+          <ul className="mx-auto mt-12 flex max-w-4xl flex-col items-center justify-center gap-x-8 gap-y-3 text-body text-ink-muted sm:flex-row sm:flex-wrap">
+            {[
+              { icona: CreditCard, testo: 'Free senza carta di credito' },
+              { icona: CalendarX, testo: 'Cambi piano o disdici quando vuoi' },
+              { icona: ShieldCheck, testo: 'Pagamento sicuro con Stripe' },
+            ].map(({ icona: Icona, testo }) => (
+              <li key={testo} className="inline-flex items-center gap-2">
+                <Icona size={17} strokeWidth={2.1} className="shrink-0 text-ink-deep" aria-hidden />
+                {tr(testo)}
+              </li>
+            ))}
+          </ul>
+          </>
         )}
       </Section>
 

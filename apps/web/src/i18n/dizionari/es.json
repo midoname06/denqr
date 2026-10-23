@@ -3053,5 +3053,15 @@
  "Lo usano questi QR Code, che non lo mostreranno più: {qr}.": "Lo usan estos códigos QR, que dejarán de mostrarlo: {qr}.",
  "Impossibile caricare i file.": "No se pudieron cargar los archivos.",
  "Impossibile eliminare il file.": "No se pudo eliminar el archivo.",
- "Nel piano {piano} puoi avere fino a {n} file: eliminane uno da “I miei file” nella dashboard, oppure aspetta che scada dopo {giorni} giorni. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.": "En el plan {piano} puedes tener hasta {n} archivos: elimina uno desde “Mis archivos” en el panel, o espera a que caduque tras {giorni} días. Con Starter y Pro puedes tener todos los que quieras, solo cuenta el espacio."
+ "Nel piano {piano} puoi avere fino a {n} file: eliminane uno da “I miei file” nella dashboard, oppure aspetta che scada dopo {giorni} giorni. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.": "En el plan {piano} puedes tener hasta {n} archivos: elimina uno desde “Mis archivos” en el panel, o espera a que caduque tras {giorni} días. Con Starter y Pro puedes tener todos los que quieras, solo cuenta el espacio.",
+ "circa €{v} al giorno": "unos {v} € al día",
+ "Gratis per sempre": "Gratis para siempre",
+ "Senza carta di credito": "Sin tarjeta de crédito",
+ "Risparmi €{v}": "Ahorras {v} €",
+ "€{anno} una volta all’anno": "{anno} € una vez al año",
+ "Con l’annuale risparmi €{v}": "Con el plan anual ahorras {v} €",
+ "Nessun pagamento, mai": "Sin pagos, nunca",
+ "Free senza carta di credito": "Plan Free sin tarjeta de crédito",
+ "Cambi piano o disdici quando vuoi": "Cambia de plan o cancela cuando quieras",
+ "Pagamento sicuro con Stripe": "Pago seguro con Stripe"
 }
