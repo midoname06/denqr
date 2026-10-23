@@ -66,7 +66,7 @@ export function RisorsePage() {
         titleAccent={tr("e domande frequenti")}
         lead={tr("Tutto quello che serve per creare QR Code che funzionano davvero, dalla stampa alla misurazione.")}
         ctaPrimary={{ label: 'Vai alle FAQ', to: '#faq' }}
-        photoSrc="/page-hero/foto-risorse.jpg"
+        photoSrc="/page-hero/foto-risorse.webp"
         photoW={960}
         photoH={1200}
         photoAlt="Una donna legge sorridendo da un tablet"

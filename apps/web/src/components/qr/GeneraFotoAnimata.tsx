@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight, Check, ChevronRight, Pause, Play, Sparkles, Wifi
 import { ButtonLink } from '@/components/ui/Button';
 import { cn } from '@/utils/cn';
 import { useT } from '@/i18n/Traduzioni';
+import { srcSetIcona } from '@/lib/srcSetIcona';
 
 /**
  * Hero della pagina "Genera QR Code": una foto animata (Higgsfield, da foto a
@@ -184,6 +185,8 @@ export function GeneraFotoAnimata() {
                 {/* eslint-disable-next-line @next/next/no-img-element -- icona 3D decorativa, dimensioni note */}
                 <img
                   src={p.icona}
+                  srcSet={srcSetIcona(p.icona)}
+                  sizes="(min-width: 640px) 210px, 190px"
                   alt=""
                   aria-hidden
                   width={560}

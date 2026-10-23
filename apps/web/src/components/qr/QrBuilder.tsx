@@ -638,6 +638,8 @@ export function QrBuilder({
                   {/* eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note */}
                   <img
                     src={f.immagine}
+                    srcSet={srcSetIcona(f.immagine)}
+                    sizes="68px"
                     width={160}
                     height={160}
                     alt=""

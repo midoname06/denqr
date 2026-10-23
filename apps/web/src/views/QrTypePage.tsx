@@ -70,7 +70,7 @@ const HERO_BY_CATEGORY: Record<
   }
 > = {
   base: {
-    src: '/page-hero/foto-base.jpg',
+    src: '/page-hero/foto-base.webp',
     w: 960,
     h: 1200,
     alt: 'Una donna inquadra qualcosa con lo smartphone',
@@ -80,7 +80,7 @@ const HERO_BY_CATEGORY: Record<
     ],
   },
   social: {
-    src: '/page-hero/foto-social.jpg',
+    src: '/page-hero/foto-social.webp',
     w: 960,
     h: 1200,
     alt: 'Una ragazza ride guardando lo smartphone',
@@ -90,7 +90,7 @@ const HERO_BY_CATEGORY: Record<
     ],
   },
   business: {
-    src: '/page-hero/foto-business.jpg',
+    src: '/page-hero/foto-business.webp',
     w: 960,
     h: 1200,
     alt: 'Un uomo in giacca mostra un biglietto da visita',
@@ -100,7 +100,7 @@ const HERO_BY_CATEGORY: Record<
     ],
   },
   media: {
-    src: '/page-hero/foto-media.jpg',
+    src: '/page-hero/foto-media.webp',
     w: 960,
     h: 1200,
     alt: 'Una ragazza con le cuffie guarda un video sullo smartphone',
@@ -115,7 +115,7 @@ const HERO_BY_CATEGORY: Record<
     della categoria (stesso stile: studio grigio-salvia, tocco lime). */
 const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefinition['category']]>> = {
   menu: {
-    src: '/page-hero/foto-menu.jpg',
+    src: '/page-hero/foto-menu.webp',
     w: 960,
     h: 1200,
     alt: 'Uno chef sorridente mostra un cartoncino con il QR del menu',
@@ -125,7 +125,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   youtube: {
-    src: '/page-hero/foto-youtube.jpg',
+    src: '/page-hero/foto-youtube.webp',
     w: 960,
     h: 1200,
     alt: 'Una ragazza tiene lo smartphone in orizzontale per guardare un video',
@@ -135,7 +135,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   sms: {
-    src: '/page-hero/foto-sms.jpg',
+    src: '/page-hero/foto-sms.webp',
     w: 960,
     h: 1200,
     alt: 'Un ragazzo sorride mentre scrive un messaggio sul telefono',
@@ -145,7 +145,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   posizione: {
-    src: '/page-hero/foto-posizione.jpg',
+    src: '/page-hero/foto-posizione.webp',
     w: 960,
     h: 1200,
     alt: 'Una ragazza con lo zaino tiene il telefono e indica la strada',
@@ -155,7 +155,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   'sito-web': {
-    src: '/page-hero/foto-sito-web.jpg',
+    src: '/page-hero/foto-sito-web.webp',
     w: 960,
     h: 1200,
     alt: 'Una donna bionda sorride con un portatile in mano',
@@ -165,7 +165,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   wifi: {
-    src: '/page-hero/foto-wifi.jpg',
+    src: '/page-hero/foto-wifi.webp',
     w: 960,
     h: 1200,
     alt: 'Un ragazzo con telefono e router in mano',
@@ -175,7 +175,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   email: {
-    src: '/page-hero/foto-email.jpg',
+    src: '/page-hero/foto-email.webp',
     w: 960,
     h: 1200,
     alt: 'Una professionista scrive sul portatile',
@@ -185,7 +185,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   telefono: {
-    src: '/page-hero/foto-telefono.jpg',
+    src: '/page-hero/foto-telefono.webp',
     w: 960,
     h: 1200,
     alt: 'Una ragazza sorride al telefono',
@@ -195,7 +195,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   video: {
-    src: '/page-hero/foto-video.jpg',
+    src: '/page-hero/foto-video.webp',
     w: 960,
     h: 1200,
     alt: 'Un ragazzo guarda lo schermo di una videocamera',
@@ -205,7 +205,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   file: {
-    src: '/page-hero/foto-file.jpg',
+    src: '/page-hero/foto-file.webp',
     w: 960,
     h: 1200,
     alt: 'Una donna con un documento e un tablet',
@@ -215,7 +215,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   evento: {
-    src: '/page-hero/foto-evento.jpg',
+    src: '/page-hero/foto-evento.webp',
     w: 960,
     h: 1200,
     alt: 'Una donna festeggia con un invito in mano',
@@ -225,7 +225,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   musica: {
-    src: '/page-hero/foto-musica.jpg',
+    src: '/page-hero/foto-musica.webp',
     w: 960,
     h: 1200,
     alt: 'Una ragazza con le cuffie ascolta musica sul telefono',
@@ -235,7 +235,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   instagram: {
-    src: '/page-hero/foto-instagram.jpg',
+    src: '/page-hero/foto-instagram.webp',
     w: 960,
     h: 1200,
     alt: 'Una ragazza sorride guardando il telefono',
@@ -245,7 +245,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   facebook: {
-    src: '/page-hero/foto-facebook.jpg',
+    src: '/page-hero/foto-facebook.webp',
     w: 960,
     h: 1200,
     alt: 'Un uomo mostra il telefono col pollice alzato',
@@ -255,7 +255,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   testo: {
-    src: '/page-hero/foto-testo.jpg',
+    src: '/page-hero/foto-testo.webp',
     w: 960,
     h: 1200,
     alt: 'Un ragazzo scrive su un taccuino',
@@ -265,7 +265,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   tiktok: {
-    src: '/page-hero/foto-tiktok.jpg',
+    src: '/page-hero/foto-tiktok.webp',
     w: 960,
     h: 1200,
     alt: 'Un ragazzo ride guardando il telefono',
@@ -275,7 +275,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   pinterest: {
-    src: '/page-hero/foto-pinterest.jpg',
+    src: '/page-hero/foto-pinterest.webp',
     w: 960,
     h: 1200,
     alt: 'Una donna mostra una tavolozza di colori',
@@ -285,7 +285,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   linkedin: {
-    src: '/page-hero/foto-linkedin.jpg',
+    src: '/page-hero/foto-linkedin.webp',
     w: 960,
     h: 1200,
     alt: 'Un professionista in giacca a braccia conserte',
@@ -295,7 +295,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   'x-twitter': {
-    src: '/page-hero/foto-x-twitter.jpg',
+    src: '/page-hero/foto-x-twitter.webp',
     w: 960,
     h: 1200,
     alt: 'Un ragazzo scrive sul telefono sorridendo',
@@ -305,7 +305,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   'google-form': {
-    src: '/page-hero/foto-google-form.jpg',
+    src: '/page-hero/foto-google-form.webp',
     w: 960,
     h: 1200,
     alt: 'Una donna con una cartellina e un modulo',
@@ -315,7 +315,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   'smart-url': {
-    src: '/page-hero/foto-smart-url.jpg',
+    src: '/page-hero/foto-smart-url.webp',
     w: 960,
     h: 1200,
     alt: 'Una professionista indica due direzioni col telefono',
@@ -325,7 +325,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
     ],
   },
   recensioni: {
-    src: '/page-hero/foto-recensioni.jpg',
+    src: '/page-hero/foto-recensioni.webp',
     w: 960,
     h: 1200,
     alt: 'Un negoziante con il grembiule alza il pollice, con un QR nel taschino',
