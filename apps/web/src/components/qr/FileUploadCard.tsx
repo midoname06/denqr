@@ -152,7 +152,7 @@ export function FileUploadCard({
     if (quotaFile?.exceeded && quotaFile.limit !== null) {
       return {
         titolo: tr('Hai già {n} file caricati', { n: quotaFile.limit }),
-        testo: tr('Nel piano {piano} puoi avere fino a {n} file: ognuno resta online {giorni} giorni e poi libera il posto. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.', {
+        testo: tr('Nel piano {piano} puoi avere fino a {n} file: eliminane uno da “I miei file” nella dashboard, oppure aspetta che scada dopo {giorni} giorni. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.', {
           piano: me.entitlements.planName,
           n: quotaFile.limit,
           giorni: giorniConservazione ?? 30,

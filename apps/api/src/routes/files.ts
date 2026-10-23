@@ -178,4 +178,61 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
       },
     });
   });
+
+  /* ------------------------------------------------------- I miei file -- */
+
+  /**
+   * Elenco dei file dell'organizzazione, con i QR che li usano. Un file è
+   * "in uso" se il suo id compare nella destinazione attiva di un QR (QR
+   * File, foto della vCard, immagini di DenQr Page, menu…): si cerca l'id
+   * nel JSON, perché ogni tipo lo salva in un campo diverso.
+   */
+  app.get('/', async (request) => {
+    const context = requireRole(request, 'viewer');
+    const [file, destinazioni] = await Promise.all([
+      prisma.uploadedFile.findMany({
+        where: { orgId: context.orgId },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, originalName: true, mimeType: true, size: true, createdAt: true, expiresAt: true },
+        take: 1000,
+      }),
+      prisma.qrDestination.findMany({
+        where: { orgId: context.orgId, isActive: true, qrCode: { status: { not: 'archived' } } },
+        select: { payload: true, qrCode: { select: { id: true, name: true } } },
+        take: 5000,
+      }),
+    ]);
+    const testi = destinazioni.map((d) => ({ testo: JSON.stringify(d.payload ?? ''), qr: d.qrCode }));
+
+    return {
+      file: file.map((f) => ({
+        id: f.id,
+        nome: f.originalName,
+        mimeType: f.mimeType,
+        size: f.size,
+        createdAt: f.createdAt,
+        expiresAt: f.expiresAt,
+        url: `/api/v1/files/${f.id}`,
+        usatoDa: testi.filter((t) => t.testo.includes(f.id)).map((t) => t.qr),
+      })),
+      quota: {
+        file: context.entitlements.quota('file_count_limit'),
+        spazio: context.entitlements.quota('storage_bytes'),
+      },
+    };
+  });
+
+  /**
+   * Elimina un file dell'organizzazione: libera spazio e, sul piano Free, uno
+   * dei posti. I QR che lo usavano non lo mostrano più (la UI lo avvisa prima).
+   */
+  app.delete('/:id', async (request, reply) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const record = await prisma.uploadedFile.findFirst({ where: { id, orgId: context.orgId }, select: { id: true, key: true } });
+    if (!record) throw new AppError(ErrorCode.NOT_FOUND, 'File non trovato');
+    await storage.delete(record.key).catch(() => undefined);
+    await prisma.uploadedFile.delete({ where: { id: record.id } });
+    return reply.status(204).send();
+  });
 }

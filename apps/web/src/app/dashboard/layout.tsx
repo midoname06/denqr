@@ -8,6 +8,7 @@ import {
   ClipboardList,
   CreditCard,
   FolderOpen,
+  Files,
   LayoutDashboard,
   LayoutTemplate,
   LifeBuoy,
@@ -58,6 +59,7 @@ const NAV = [
   { to: '/dashboard/moduli', label: 'DenQr Form', icon: ClipboardList },
   { to: '/dashboard/analytics', label: 'Statistiche', icon: TrendingUp },
   { to: '/dashboard/cartelle', label: 'Cartelle', icon: FolderOpen },
+  { to: '/dashboard/file', label: 'I miei file', icon: Files },
   { to: '/dashboard/template', label: 'Template', icon: LayoutTemplate },
   { to: '/dashboard/bulk', label: 'Bulk QR', icon: Upload },
 ];
