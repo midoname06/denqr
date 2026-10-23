@@ -2,6 +2,11 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Titolo, descrizione e dati dei social stanno sempre nel <head>, per ogni
+  // user-agent: di default Next li "streamma" a fine pagina per i browser e
+  // per Googlebot (che esegue il JavaScript), ma strumenti SEO e anteprime
+  // li leggono solo nel <head>. Le pagine sono statiche, quindi non costa nulla.
+  htmlLimitedBots: /.*/,
   images: {
     // Le illustrazioni hero sono già ottimizzate (WebP, ~26 KB) e servite
     // da /public: non serve la pipeline di ottimizzazione di next/image.
