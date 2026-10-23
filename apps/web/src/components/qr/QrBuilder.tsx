@@ -25,7 +25,6 @@ import type { LucideIcon } from 'lucide-react';
 import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
 import { useSession } from '@/hooks/useSession';
-import { Card } from '@/components/ui/Card';
 import { ButtonLink, Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { Modal } from '@/components/ui/Modal';
@@ -160,6 +159,13 @@ export function QrBuilder({
    */
   const [redrawing, setRedrawing] = useState(false);
   const primoRender = useRef(true);
+  /* Inizio del generatore e pannello del passo: a ogni cambio di passo si
+     torna lì. Prima "Prossimo step" cambiava il contenuto restando dove si
+     era: su telefono si finiva in fondo al passo nuovo, davanti a "Indietro"
+     e "Vai al download", senza vedere da dove cominciare. */
+  const inizioRef = useRef<HTMLDivElement>(null);
+  const pannelloRef = useRef<HTMLDivElement>(null);
+  const passoIniziale = useRef(true);
 
   const isAuthenticated = sessionStatus === 'authenticated';
 
@@ -281,6 +287,23 @@ export function QrBuilder({
   }, [builder.design]);
 
   useEffect(() => {
+    if (passoIniziale.current) {
+      passoIniziale.current = false;
+      return;
+    }
+    const inizio = inizioRef.current;
+    if (inizio) {
+      /* Sotto la barra di navigazione fissa (la sua altezza vera, non una
+         stima), con un po' di respiro. */
+      const barra = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+      const top = inizio.getBoundingClientRect().top + window.scrollY - Math.max(0, barra) - 16;
+      const lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: Math.max(0, top), behavior: lento ? 'auto' : 'smooth' });
+    }
+    pannelloRef.current?.focus({ preventScroll: true });
+  }, [passo]);
+
+  useEffect(() => {
     if (!saveOpen || !isAuthenticated) return;
     let active = true;
     listFolders()
@@ -363,17 +386,17 @@ export function QrBuilder({
 
   return (
     <>
-      <div className={cn('space-y-5', className)}>
-        <Card padding="none" radius="panel" className="px-5 py-4 md:px-7 md:py-5">
+      <div ref={inizioRef} data-generatore className={cn('space-y-5', className)}>
+        <div className={cn(PANNELLO, 'px-5 py-4 md:px-7 md:py-5')}>
           <Stepper steps={PASSI} current={passo} onStepClick={setPasso} />
-        </Card>
+        </div>
 
         {/* L'anteprima del codice ha una dimensione propria e non guadagna
             nulla da una colonna larga: resta a destra, stretta e appiccicata. */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
           {/* ----------------------- pannello del passo ---------------------- */}
           <div className="space-y-5">
-          <Card padding="none" radius="panel" className="p-5 md:p-7">
+          <div ref={pannelloRef} tabIndex={-1} className={cn(PANNELLO, 'p-5 outline-none md:p-7')}>
             {passo === 0 && (
               <>
                 <IntestazionePasso
@@ -569,7 +592,7 @@ export function QrBuilder({
                 <NavigazionePassi indietro={() => setPasso(1)} />
               </>
             )}
-          </Card>
+          </div>
 
           {passo === 0 && campoMode && (
             <VantaggiDinamico chiedeDinamico={!!chiedeDinamico} className="hidden lg:block" />
@@ -578,7 +601,7 @@ export function QrBuilder({
 
           {/* ------------------- anteprima, sempre a fianco ------------------- */}
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <Card padding="none" radius="panel" className="p-6">
+            <div className={cn(PANNELLO, 'p-6')}>
               {/* Intestazione centrata: icona, titolo, sottotitolo, stato. */}
               <div className="flex flex-col items-center text-center">
                 <span className="flex size-14 items-center justify-center rounded-[18px] bg-indigo-100 text-indigo-500">
@@ -627,7 +650,7 @@ export function QrBuilder({
               {campoMode && (
                 <VantaggiDinamico chiedeDinamico={!!chiedeDinamico} className="mt-4 lg:hidden" />
               )}
-            </Card>
+            </div>
 
             <ul className="grid grid-cols-3 gap-2.5">
               {FIDUCIA.map((f) => (
@@ -872,7 +895,17 @@ function IntestazionePasso({
   );
 }
 
-/** Riquadro di sezione con icona oro e titolo, dentro al pannello del passo. */
+/**
+ * Pannelli del generatore (passi, barra dei passi, anteprima): bordo deciso e
+ * ombra morbida, perché si staccano dalla pagina chiara. Prima erano card con
+ * il bordo dei divisori (#ebece8) su fondo #fbfbfb: si confondevano con lo
+ * sfondo e non si capiva dove cominciava il generatore.
+ */
+const PANNELLO =
+  'rounded-panel border border-line-strong bg-surface shadow-[0_18px_44px_-22px_rgba(12,27,41,0.28)]';
+
+/** Riquadro di sezione con icona oro e titolo, dentro al pannello del passo:
+    fondo appena colorato, così campi e scelte (bianchi) risaltano. */
 function SezioneBox({
   icon: Icon,
   immagine,
@@ -887,7 +920,7 @@ function SezioneBox({
 }) {
   const tr = useT();
   return (
-    <section className="rounded-card border border-line bg-surface p-5">
+    <section className="rounded-card border border-line bg-[#f5f7f2] p-5">
       <header className="mb-4 flex items-center gap-3">
         {immagine ? (
           <IconaBuilder src={immagine} size={44} />
