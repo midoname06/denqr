@@ -134,6 +134,9 @@ export function FileUploadCard({
   const limiteUpload = Number(me?.entitlements.features.file_upload_max_bytes ?? 0);
   const giorniConservazione = me?.entitlements.features.file_retention_days as number | null | undefined;
   const puoCaricare = Boolean(me) && limiteUpload > 0;
+  /* Free: numero massimo di file (3). Negli altri piani `limit` è null:
+     il numero è libero, conta solo lo spazio. */
+  const quotaFile = me?.entitlements.quotas.files;
   const formatiSupportati = formatiDa(accept);
 
   const perchePuoiNo = (): FunzioneBloccata | null => {
@@ -144,6 +147,17 @@ export function FileUploadCard({
         testo:
           'Il file resta sui nostri server così il QR Code può continuare a puntarci: serve un profilo a cui appartenere.',
         motivo: 'registrati',
+      };
+    }
+    if (quotaFile?.exceeded && quotaFile.limit !== null) {
+      return {
+        titolo: tr('Hai già {n} file caricati', { n: quotaFile.limit }),
+        testo: tr('Nel piano {piano} puoi avere fino a {n} file: ognuno resta online {giorni} giorni e poi libera il posto. Con Starter e Pro i file sono quanti vuoi, conta solo lo spazio.', {
+          piano: me.entitlements.planName,
+          n: quotaFile.limit,
+          giorni: giorniConservazione ?? 30,
+        }),
+        motivo: 'piano',
       };
     }
     if (limiteUpload <= 0) {
@@ -185,7 +199,7 @@ export function FileUploadCard({
     if (limiteUpload > 0 && file.size > limiteUpload) {
       setBloccata({
         titolo: tr('Il file supera i {limite} del tuo piano', { limite: formatBytes(limiteUpload) }),
-        testo: tr('Questo file pesa {peso}. Con Starter puoi caricare file fino a 15 MB, con Pro fino a 60 MB.', { peso: formatBytes(file.size) }),
+        testo: tr('Questo file pesa {peso}. Con Starter puoi caricare file fino a 10 MB, con Pro fino a 20 MB.', { peso: formatBytes(file.size) }),
         motivo: 'piano',
       });
       return;
@@ -338,6 +352,9 @@ export function FileUploadCard({
                       </span>
                       <span className={cn('text-caption font-semibold', attivo ? 'text-ink' : 'text-ink-muted')}>
                         {typeof p.features.file_retention_days === 'number' ? tr('Online {n} giorni', { n: p.features.file_retention_days }) : tr("Per sempre")}
+                      </span>
+                      <span className="text-caption text-ink-muted">
+                        {typeof p.features.file_count_limit === 'number' ? tr('Max {n} file', { n: p.features.file_count_limit }) : tr('File illimitati')}
                       </span>
                     </div>
                   );

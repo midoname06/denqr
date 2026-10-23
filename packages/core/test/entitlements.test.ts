@@ -77,3 +77,21 @@ describe('Entitlements', () => {
     expect(() => parsePlanFeatures({ api: true })).toThrow();
   });
 });
+
+describe('limite del numero di file', () => {
+  it('senza la chiave nel piano non c’è limite di numero (conta solo lo spazio)', () => {
+    expect(features.file_count_limit).toBeNull();
+    expect(() => ent({ file_count_limit: 500 }).assertQuota('file_count_limit')).not.toThrow();
+  });
+
+  it('con un limite di 3 file il quarto caricamento viene rifiutato', () => {
+    const free = new Entitlements({
+      planCode: 'free',
+      planName: 'Free',
+      features: parsePlanFeatures({ ...BASE, file_count_limit: 3 }),
+      usage: { file_count_limit: 3 },
+    } as never);
+    expect(() => free.assertQuota('file_count_limit')).toThrow(/3 file caricati del piano Free/);
+    expect(free.toJSON().quotas.files).toMatchObject({ limit: 3, used: 3, exceeded: true });
+  });
+});

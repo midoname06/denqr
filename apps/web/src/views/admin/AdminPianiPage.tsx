@@ -39,8 +39,9 @@ const LIMITI: { key: keyof PlanFeatures; label: string; illimitato: boolean; uni
   { key: 'denqr_form_limit', label: 'Moduli DenQr Form', illimitato: true },
   { key: 'denqr_page_limit', label: 'Pagine DenQr Page', illimitato: true },
   { key: 'analytics_retention_days', label: 'Storico statistiche (giorni)', illimitato: false },
-  { key: 'storage_bytes', label: 'Spazio file (GB)', illimitato: false, unita: 'gb' },
+  { key: 'storage_bytes', label: 'Spazio file totale (MB)', illimitato: false, unita: 'mb' },
   { key: 'file_upload_max_bytes', label: 'File singolo max (MB)', illimitato: false, unita: 'mb' },
+  { key: 'file_count_limit', label: 'Numero massimo di file', illimitato: true },
   { key: 'file_retention_days', label: 'Conservazione file (giorni)', illimitato: true },
   { key: 'bulk_batch_limit', label: 'QR per creazione in blocco', illimitato: false },
   { key: 'api_rate_limit_per_min', label: 'Richieste API al minuto', illimitato: false },
@@ -118,7 +119,7 @@ export function AdminPianiPage() {
           {' · '}
           {p.features.team_seats === null ? 'team illimitato' : `${p.features.team_seats} ${p.features.team_seats === 1 ? 'utente' : 'utenti'}`}
           {' · '}
-          {(p.features.storage_bytes / GB).toFixed(p.features.storage_bytes % GB === 0 ? 0 : 1)} GB
+          {p.features.storage_bytes >= GB ? `${(p.features.storage_bytes / GB).toFixed(p.features.storage_bytes % GB === 0 ? 0 : 1)} GB` : `${Math.round(p.features.storage_bytes / MB)} MB`}
         </span>
       ),
     },

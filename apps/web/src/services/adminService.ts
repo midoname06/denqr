@@ -521,6 +521,7 @@ export interface PlanFeatures {
   team_seats: number | null;
   storage_bytes: number;
   file_upload_max_bytes: number;
+  file_count_limit?: number | null;
   file_retention_days?: number | null;
   bulk_batch_limit: number;
   api_rate_limit_per_min: number;

@@ -39,6 +39,8 @@ export interface Entitlements {
     denqr_form?: QuotaState;
     denqr_page?: QuotaState;
     storage: QuotaState;
+    /** Numero di file caricati; `limit` null = nessun limite di numero. */
+    files?: QuotaState;
     team: QuotaState;
   };
 }

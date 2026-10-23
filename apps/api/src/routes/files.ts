@@ -138,6 +138,10 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
         `Il file supera il limite di ${Math.round(maxSingolo / 1024 / 1024)} MB del tuo piano.`,
       );
     }
+    /* Free: al massimo `file_count_limit` file (3). Sugli altri piani il
+       numero è libero e conta solo lo spazio totale. Un file del piano Free
+       libera il posto quando scade (`file_retention_days`). */
+    context.entitlements.assertQuota('file_count_limit');
     context.entitlements.assertQuota('storage_bytes', body.byteLength);
 
     const salvato = await storage.put({

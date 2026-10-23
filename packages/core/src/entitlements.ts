@@ -44,6 +44,8 @@ export const planFeaturesSchema = z.object({
   team_seats: z.number().int().nullable(),
   storage_bytes: z.number().int(),
   file_upload_max_bytes: z.number().int(),
+  /** Quanti file caricati può avere l'organizzazione; `null` = nessun limite di numero, vale solo lo spazio (`storage_bytes`). */
+  file_count_limit: z.number().int().nullable().default(null),
   /** Giorni di conservazione dei file caricati; `null` = per sempre (piani a pagamento). */
   file_retention_days: z.number().int().nullable().default(null),
   bulk_batch_limit: z.number().int(),
@@ -90,6 +92,7 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   denqr_form: 'DenQr Form',
   team_seats: 'i membri del team',
   storage_bytes: 'lo spazio di archiviazione',
+  file_count_limit: 'file caricati',
 };
 
 export interface QuotaState {
@@ -196,6 +199,7 @@ export class Entitlements {
         denqr_form: this.quota('denqr_form_limit'),
         denqr_page: this.quota('denqr_page_limit'),
         storage: this.quota('storage_bytes'),
+        files: this.quota('file_count_limit'),
         team: this.quota('team_seats'),
         api: this.quota('api_requests_per_month'),
       },

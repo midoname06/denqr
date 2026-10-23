@@ -36,6 +36,8 @@ export interface PlanFeatures {
   team_seats: number | null;
   storage_bytes: number;
   file_upload_max_bytes: number;
+  /** File caricati al massimo; `null` = nessun limite di numero, conta solo lo spazio. */
+  file_count_limit: number | null;
   /** Giorni per cui un file caricato resta online; `null` = per sempre. */
   file_retention_days: number | null;
   bulk_batch_limit: number;
@@ -96,8 +98,9 @@ export const PLANS: PlanSeed[] = [
       denqr_form_limit: 0,
       denqr_page_limit: 0,
       team_seats: 1,
-      storage_bytes: 500 * MB,
+      storage_bytes: 15 * MB,
       file_upload_max_bytes: 5 * MB,
+      file_count_limit: 3,
       file_retention_days: 30,
       bulk_batch_limit: 0,
       api_rate_limit_per_min: 0,
@@ -141,7 +144,8 @@ export const PLANS: PlanSeed[] = [
       denqr_page_limit: 5,
       team_seats: 1,
       storage_bytes: 2 * GB,
-      file_upload_max_bytes: 15 * MB,
+      file_upload_max_bytes: 10 * MB,
+      file_count_limit: null,
       file_retention_days: null,
       bulk_batch_limit: 100,
       api_rate_limit_per_min: 60,
@@ -185,7 +189,8 @@ export const PLANS: PlanSeed[] = [
       denqr_page_limit: 10,
       team_seats: 3,
       storage_bytes: 10 * GB,
-      file_upload_max_bytes: 60 * MB,
+      file_upload_max_bytes: 20 * MB,
+      file_count_limit: null,
       file_retention_days: null,
       bulk_batch_limit: 1000,
       api_rate_limit_per_min: 120,
@@ -230,6 +235,7 @@ export const PLANS: PlanSeed[] = [
       team_seats: 10,
       storage_bytes: 50 * GB,
       file_upload_max_bytes: 60 * MB,
+      file_count_limit: null,
       file_retention_days: null,
       bulk_batch_limit: 3000,
       api_rate_limit_per_min: 600,
@@ -274,6 +280,7 @@ export const PLANS: PlanSeed[] = [
       team_seats: null,
       storage_bytes: 500 * GB,
       file_upload_max_bytes: 60 * MB,
+      file_count_limit: null,
       file_retention_days: null,
       bulk_batch_limit: 10000,
       api_rate_limit_per_min: 3000,

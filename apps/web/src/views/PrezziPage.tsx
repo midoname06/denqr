@@ -44,6 +44,7 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
     valore: (f, _p, tr) => (f.scans_per_dynamic_qr == null ? tr('Illimitate') : `${f.scans_per_dynamic_qr}`),
   },
   { etichetta: 'Spazio per i file', valore: (f) => spazio(Number(f.storage_bytes)) },
+  { etichetta: 'Numero di file', valore: (f, _p, tr) => (typeof f.file_count_limit === 'number' ? tr('fino a {v}', { v: String(f.file_count_limit) }) : tr('Quanti vuoi')) },
   { etichetta: 'File singolo (PDF, immagini, MP3)', valore: (f, _p, tr) => tr('fino a {v}', { v: spazio(Number(f.file_upload_max_bytes)) }) },
   { etichetta: 'Conservazione dei file', valore: (f, _p, tr) => (typeof f.file_retention_days === 'number' ? tr('{n} giorni', { n: f.file_retention_days }) : tr('Per sempre')) },
   { etichetta: 'MP3 e audio', valore: () => true },

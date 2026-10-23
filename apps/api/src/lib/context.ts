@@ -56,7 +56,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       where: { orgId, mode: 'dynamic', status: { not: 'archived' } },
     }),
     prisma.organizationMember.count({ where: { orgId } }),
-    prisma.uploadedFile.aggregate({ where: { orgId }, _sum: { size: true } }),
+    prisma.uploadedFile.aggregate({ where: { orgId }, _sum: { size: true }, _count: { _all: true } }),
     prisma.folder.count({ where: { orgId } }),
     // I moduli archiviati non contano: archiviare libera un posto.
     prisma.qrCode.count({ where: { orgId, type: 'denqrform', status: { not: 'archived' } } }),
@@ -95,6 +95,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       denqr_page_limit: pagineCount,
       team_seats: memberCount,
       storage_bytes: storage._sum.size ?? 0,
+      file_count_limit: storage._count._all,
       ...Object.fromEntries(
         counters
           .filter((c) => c.period === 'all')
