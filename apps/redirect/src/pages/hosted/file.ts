@@ -57,7 +57,7 @@ export function filePage(d: FileDati): string {
       <h1>${esc(titolo)}</h1>
       ${d.description ? `<p class="descr">${esc(d.description)}</p>` : ''}
       ${d.fileName && d.title ? `<p class="nomefile">${esc(d.fileName)}</p>` : ''}
-      <a class="btn btn-primary" href="${esc(url)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>${d.kind === 'image' ? 'Scarica immagine' : d.kind === 'audio' ? 'Scarica audio' : d.kind === 'video' ? 'Scarica video' : 'Scarica'}</span></a>
+      <a class="btn btn-primary" href="${esc(`${url}?download=1`)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>${d.kind === 'image' ? 'Scarica immagine' : d.kind === 'audio' ? 'Scarica audio' : d.kind === 'video' ? 'Scarica video' : 'Scarica'}</span></a>
       ${d.kind === 'pdf' || d.kind === 'document' ? `<a class="btn btn-outline" href="${esc(url)}" target="_blank" rel="noopener">Apri nel browser</a>` : ''}
     </div>
   </article>

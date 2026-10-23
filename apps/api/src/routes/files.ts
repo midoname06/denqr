@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { config } from '../config.js';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { authenticate, requireRole, requireVerified } from '../lib/context.js';
@@ -50,6 +51,23 @@ export async function publicFileRoutes(app: FastifyInstance): Promise<void> {
     if (!record) throw new AppError(ErrorCode.NOT_FOUND, 'File non trovato');
 
     const body = await storage.get(record.key);
+
+    /* Le pagine ospitate su qr.denqr.com incorporano i PDF in un iframe:
+       Helmet manda `X-Frame-Options: SAMEORIGIN` su tutta l'API e il browser
+       bloccherebbe l'anteprima. Qui si consente l'incorporamento solo al
+       sito e al servizio dei QR. */
+    reply.removeHeader('x-frame-options');
+    reply.header('content-security-policy', `frame-ancestors 'self' ${new URL(config.REDIRECT_URL).origin} ${new URL(config.APP_URL).origin}`);
+
+    /* `?download=1`: salva il file con il suo nome. L'attributo `download`
+       dei link non vale tra domini diversi (pagina su qr.denqr.com, file su
+       api.denqr.com), quindi senza questo "Scarica" apriva il file e basta. */
+    const { download } = z.object({ download: z.string().optional() }).parse(request.query);
+    if (download === '1') {
+      const nome = record.originalName.replace(/[\r\n"]/g, '').slice(0, 180) || 'file';
+      const ascii = nome.normalize('NFKD').replace(/[^\x20-\x7e]/g, '_');
+      reply.header('content-disposition', `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(nome)}`);
+    }
 
     /* Richieste parziali (`Range`): Safari su iPhone non riproduce un
        `<video>` se il server non risponde 206 con `Content-Range`, e lo
