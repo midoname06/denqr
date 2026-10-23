@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Check, Globe, LayoutDashboard, Smartphone } from 'lucide-react';
+import { ArrowRight, Check, FileCheck, Globe, LayoutDashboard, LifeBuoy, Smartphone, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { PAGE_TEMPLATE_PRESETS, type DenqrPageData } from '@qrv/core';
 import { ButtonLink } from '@/components/ui/Button';
@@ -9,6 +9,7 @@ import { QrPreview } from '@/components/qr/QrPreview';
 import { PagePreview } from '@/components/denqr-page/PagePreview';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { useT } from '@/i18n/Traduzioni';
+import { cn } from '@/utils/cn';
 
 /*
   Immagini (Higgsfield, nessun testo dentro, schermi con sole forme piatte):
@@ -75,6 +76,13 @@ const DENQR_FATTI = [
   'Pannello staff, assistenza e API per sviluppatori',
 ];
 
+/** Tre promesse sul modo di lavorare, in una fascia subito sotto l'hero. */
+const GARANZIE: { icona: LucideIcon; testo: string }[] = [
+  { icona: Users, testo: 'Design e codice nello stesso team' },
+  { icona: FileCheck, testo: 'Proposta chiara prima di iniziare' },
+  { icona: LifeBuoy, testo: 'Supporto dopo il lancio' },
+];
+
 const STACK = ['Next.js', 'React', 'TypeScript', 'Node.js', 'Fastify', 'PostgreSQL', 'Prisma', 'Stripe', 'Tailwind CSS'];
 
 const PASSI = [
@@ -106,13 +114,15 @@ export function PortfolioPage() {
     <>
       {/* ------------------------------------------------------- hero -- */}
       <section className="relative overflow-hidden bg-canvas-soft">
-        <div className="container-site grid grid-cols-1 items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pt-12 lg:pb-14">
+        <div className="container-site grid grid-cols-1 items-center gap-12 pt-10 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-16 lg:pt-14 lg:pb-20">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-pill bg-ink px-3.5 py-1.5 text-label font-bold tracking-[0.08em] text-yellow-500">
               {tr("SU MISURA")}
             </p>
-            <h1 className="mt-6 text-display-hero text-ink">
-              {tr("SaaS app e siti web.")}{' '}<span className="text-ink-deep">{tr("Fatti come DenQr.")}</span>
+            {/* Una frase per riga: su desktop il titolo sta su due righe, non quattro. */}
+            <h1 className="mt-6 text-display-hero text-ink lg:text-[clamp(3.5rem,5.2vw,5.25rem)]">
+              <span className="block">{tr("SaaS, app e siti web.")}</span>
+              <span className="block text-ink-deep">{tr("Fatti come DenQr.")}</span>
             </h1>
             <p className="mt-6 max-w-[34rem] text-[18px] leading-[1.45] font-medium text-ink lg:text-[20px]">
               {tr("Lo stesso team che ha costruito DenQr progetta e sviluppa prodotti digitali per altre aziende: dall’idea alla messa online, e anche dopo.")}
@@ -125,20 +135,10 @@ export function PortfolioPage() {
                 {tr("Guarda il caso DenQr")}
               </ButtonLink>
             </div>
-            <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5">
-              {['Design e codice nello stesso team', 'Proposta chiara prima di iniziare', 'Supporto dopo il lancio'].map((t) => (
-                <li key={t} className="flex items-center gap-2 text-body text-ink-muted">
-                  <span className="flex size-4.5 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
-                    <Check size={11} strokeWidth={3} />
-                  </span>
-                  {tr(t)}
-                </li>
-              ))}
-            </ul>
           </Reveal>
 
-          <Reveal delay={120} className="relative mx-auto w-full max-w-[440px] lg:mr-0 lg:max-w-[400px]">
-            <div className="overflow-hidden rounded-panel bg-[#b9bdb4]">
+          <Reveal delay={120} className="relative mx-auto w-full max-w-[420px] sm:pb-6 lg:mr-0">
+            <div className="overflow-hidden rounded-panel bg-[#b9bdb4] shadow-[0_30px_60px_-30px_rgba(22,51,0,0.45)]">
               {/* eslint-disable-next-line @next/next/no-img-element -- foto statica */}
               <img
                 src="/portfolio/hero.webp"
@@ -147,22 +147,32 @@ export function PortfolioPage() {
                 alt={tr("Uno sviluppatore sorridente al lavoro sul portatile")}
                 fetchPriority="high"
                 decoding="async"
-                className="block h-auto w-full"
+                className="block aspect-[4/5] h-auto w-full object-cover"
               />
             </div>
-            {/* Le tre cose che facciamo, appoggiate alla foto. */}
-            <ul aria-label={tr("Cosa realizziamo")} className="absolute -bottom-5 left-1/2 flex -translate-x-1/2 gap-2 sm:left-auto sm:-left-6 sm:translate-x-0 lg:-left-10">
-              {SERVIZI.map(({ id, icona: Icona, nome }) => (
-                <li key={id} className="flex items-center gap-1.5 rounded-pill bg-surface py-2 pr-3.5 pl-2 text-body font-bold whitespace-nowrap text-ink shadow-card ring-1 ring-line">
-                  <span className="flex size-7 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep">
-                    <Icona size={14} strokeWidth={2.4} aria-hidden />
-                  </span>
-                  {tr(nome)}
-                </li>
-              ))}
-            </ul>
+            {/* Un pezzo vero del nostro lavoro accanto alla foto: il QR lo disegna il generatore di DenQr e porta a questa pagina. */}
+            <div className="absolute bottom-0 hidden items-center sm:flex gap-3 rounded-card bg-surface p-2.5 pr-5 shadow-card ring-1 ring-line sm:-left-8 lg:-left-12">
+              <QrPreview payload="https://denqr.com/portfolio" design={{ ...DEFAULT_DESIGN, foreground: '#0E0F0C' }} size={64} showBrackets={false} />
+              <p className="text-body leading-snug font-bold text-ink">
+                {tr("Inquadralo con il telefono")}
+              </p>
+            </div>
           </Reveal>
         </div>
+      </section>
+
+      {/* ------------------------------------------------- garanzie -- */}
+      <section aria-label={tr("Come lavoriamo")} className="border-y border-line bg-surface">
+        <ul className="container-site grid grid-cols-1 divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {GARANZIE.map(({ icona: Icona, testo }) => (
+            <li key={testo} className="flex items-center gap-3.5 py-5 sm:justify-center sm:px-4 lg:py-7">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
+                <Icona size={18} strokeWidth={2.4} />
+              </span>
+              <span className="text-body-lg font-semibold text-ink">{tr(testo)}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ------------------------------------------------- servizi -- */}
@@ -173,36 +183,54 @@ export function PortfolioPage() {
             {tr("Tre tipi di prodotto, un solo modo di lavorare: semplice da usare, veloce, fatto per durare.")}
           </p>
 
-          <ul className="mt-12 space-y-6 lg:mt-16 lg:space-y-8">
-            {SERVIZI.map((s, i) => (
-              <li key={s.id} id={s.id} className="scroll-mt-24">
-                <Reveal className="grid grid-cols-1 overflow-hidden rounded-panel border border-line bg-surface lg:grid-cols-2">
-                  <div className={i % 2 === 1 ? 'lg:order-last' : undefined}>
+          {/* Bento: il SaaS in grande su tutta la riga, app e siti affiancati sotto. */}
+          <ul className="mt-12 grid grid-cols-1 gap-5 lg:mt-16 lg:grid-cols-2 lg:gap-6">
+            {SERVIZI.map((s, i) => {
+              const largo = i === 0;
+              return (
+                <li key={s.id} id={s.id} className={largo ? 'scroll-mt-24 lg:col-span-2' : 'scroll-mt-24'}>
+                  <Reveal
+                    delay={largo ? 0 : i * 80}
+                    className={cn(
+                      'grid h-full grid-cols-1 overflow-hidden rounded-panel border border-line bg-surface',
+                      largo && 'lg:grid-cols-[1.1fr_1fr]',
+                    )}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element -- foto statica */}
-                    <img src={s.foto} width={1200} height={900} alt={s.alt} loading="lazy" decoding="async" className="block aspect-[4/3] h-full w-full object-cover" />
-                  </div>
-                  <div className="flex flex-col justify-center p-6 md:p-10 lg:p-14">
-                    {/* Etichetta del servizio: pill scura come "SU MISURA" nell'hero, icona su tessera lime. */}
-                    <p className="inline-flex items-center gap-2.5 self-start rounded-pill bg-ink py-1.5 pr-5 pl-1.5 text-body-lg font-bold tracking-[0.06em] text-yellow-500 uppercase">
-                      <span className="flex size-9 items-center justify-center rounded-pill bg-yellow-500 text-ink">
-                        <s.icona size={18} strokeWidth={2.4} aria-hidden />
-                      </span>
-                      {tr(s.nome)}
-                    </p>
-                    <h3 className="mt-5 font-display-wise text-[34px] leading-[0.95] text-ink uppercase lg:text-[44px]">{tr(s.titolo)}</h3>
-                    <p className="mt-4 max-w-[46ch] text-body-lg text-ink-muted">{tr(s.testo)}</p>
-                    <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-                      {s.punti.map((p) => (
-                        <li key={p} className="flex items-start gap-2 text-body text-ink">
-                          <Check size={16} strokeWidth={2.6} className="mt-0.5 shrink-0 text-ink-deep" aria-hidden />
-                          {tr(p)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </Reveal>
-              </li>
-            ))}
+                    <img
+                      src={s.foto}
+                      width={1200}
+                      height={900}
+                      alt={s.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className={cn('block w-full object-cover', largo ? 'aspect-[4/3] lg:h-full' : 'aspect-[16/10]')}
+                    />
+                    <div className={cn('flex flex-col p-6 md:p-10', largo && 'justify-center lg:p-14')}>
+                      {/* Etichetta del servizio: pill scura come "SU MISURA" nell'hero, icona su tessera lime. */}
+                      <p className="inline-flex items-center gap-2.5 self-start rounded-pill bg-ink py-1.5 pr-5 pl-1.5 text-body-lg font-bold tracking-[0.06em] text-yellow-500 uppercase">
+                        <span className="flex size-9 items-center justify-center rounded-pill bg-yellow-500 text-ink">
+                          <s.icona size={18} strokeWidth={2.4} aria-hidden />
+                        </span>
+                        {tr(s.nome)}
+                      </p>
+                      <h3 className={cn('mt-5 font-display-wise leading-[0.95] text-ink uppercase', largo ? 'text-[34px] lg:text-[48px]' : 'text-[34px] lg:text-[40px]')}>
+                        {tr(s.titolo)}
+                      </h3>
+                      <p className="mt-4 max-w-[46ch] text-body-lg text-ink-muted">{tr(s.testo)}</p>
+                      <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                        {s.punti.map((p) => (
+                          <li key={p} className="flex items-start gap-2 text-body text-ink">
+                            <Check size={16} strokeWidth={2.6} className="mt-0.5 shrink-0 text-ink-deep" aria-hidden />
+                            {tr(p)}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </Reveal>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
