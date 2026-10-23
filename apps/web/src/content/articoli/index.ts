@@ -1,5 +1,6 @@
 import type { Articolo } from './tipi';
 import { menuQrCodeRistorante } from './menu-qr-code-ristorante';
+import { qrCodeStaticoODinamico } from './qr-code-statico-o-dinamico';
 
 /**
  * Articoli della sezione Risorse, dal più recente. Solo in italiano per ora:
@@ -9,7 +10,7 @@ import { menuQrCodeRistorante } from './menu-qr-code-ristorante';
  * Per aggiungerne uno: nuovo file in questa cartella, voce qui sotto.
  * Ogni articolo finisce anche in sitemap.xml e nell'elenco "Guide" di Risorse.
  */
-export const ARTICOLI: Articolo[] = [menuQrCodeRistorante];
+export const ARTICOLI: Articolo[] = [qrCodeStaticoODinamico, menuQrCodeRistorante];
 
 export const ARTICOLI_PER_SLUG = new Map(ARTICOLI.map((a) => [a.slug, a]));
 
