@@ -12,6 +12,18 @@ import { CorpoEs as WifiEs } from './corpo/qr-code-wifi.es';
 import { CorpoIt as VcardIt } from './corpo/qr-code-biglietto-da-visita.it';
 import { CorpoEn as VcardEn } from './corpo/qr-code-biglietto-da-visita.en';
 import { CorpoEs as VcardEs } from './corpo/qr-code-biglietto-da-visita.es';
+import { CorpoIt as StampaIt } from './corpo/stampare-qr-code.it';
+import { CorpoEn as StampaEn } from './corpo/stampare-qr-code.en';
+import { CorpoEs as StampaEs } from './corpo/stampare-qr-code.es';
+import { CorpoIt as StatisticheIt } from './corpo/statistiche-qr-code.it';
+import { CorpoEn as StatisticheEn } from './corpo/statistiche-qr-code.en';
+import { CorpoEs as StatisticheEs } from './corpo/statistiche-qr-code.es';
+import { CorpoIt as RecensioniIt } from './corpo/qr-code-recensioni-google.it';
+import { CorpoEn as RecensioniEn } from './corpo/qr-code-recensioni-google.en';
+import { CorpoEs as RecensioniEs } from './corpo/qr-code-recensioni-google.es';
+import { CorpoIt as LogoIt } from './corpo/qr-code-con-logo.it';
+import { CorpoEn as LogoEn } from './corpo/qr-code-con-logo.en';
+import { CorpoEs as LogoEs } from './corpo/qr-code-con-logo.es';
 
 /**
  * Guide di Risorse, dalla più recente. Ogni guida esiste in italiano, inglese
@@ -26,6 +38,10 @@ const CORPI: Record<string, Record<LinguaGuida, Articolo['corpo'][LinguaGuida]>>
   'qr-code-statico-o-dinamico': { it: StaticoIt, en: StaticoEn, es: StaticoEs },
   'qr-code-wifi': { it: WifiIt, en: WifiEn, es: WifiEs },
   'qr-code-biglietto-da-visita': { it: VcardIt, en: VcardEn, es: VcardEs },
+  'stampare-qr-code': { it: StampaIt, en: StampaEn, es: StampaEs },
+  'statistiche-qr-code': { it: StatisticheIt, en: StatisticheEn, es: StatisticheEs },
+  'qr-code-recensioni-google': { it: RecensioniIt, en: RecensioniEn, es: RecensioniEs },
+  'qr-code-con-logo': { it: LogoIt, en: LogoEn, es: LogoEs },
 };
 
 export const ARTICOLI: Articolo[] = DATI_GUIDE.map((d) => {

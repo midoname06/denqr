@@ -9,6 +9,430 @@ import type { DatiGuida } from './tipi';
  */
 export const DATI_GUIDE: DatiGuida[] = [
   {
+    "slug": "qr-code-con-logo",
+    "pubblicato": "2026-10-23",
+    "minuti": 4,
+    "testi": {
+      "it": {
+        "titolo": "Come mettere un logo in un QR Code senza rovinarlo",
+        "descrizione": "Come aggiungere il tuo logo a un QR Code senza renderlo illeggibile: correzione d’errore, logo adatto, contrasto, dimensioni e prova prima di stampare.",
+        "domande": [
+          {
+            "question": "Il logo rende il QR Code meno leggibile?",
+            "answer": "Un po’, perché copre alcuni moduli. Con la correzione d’errore alta, che DenQr imposta da sola quando aggiungi un logo, il codice resta leggibile se il logo non è troppo grande e il contrasto è buono."
+          },
+          {
+            "question": "Posso mettere il logo in qualsiasi tipo di QR Code?",
+            "answer": "Sì, il logo si aggiunge al disegno e funziona con tutti i tipi. Con un codice dinamico il disegno è più semplice e regge meglio il logo."
+          },
+          {
+            "question": "Che formato deve avere il file del logo?",
+            "answer": "Meglio un PNG con sfondo trasparente o un SVG, semplice e compatto, quadrato o rotondo."
+          },
+          {
+            "question": "Posso coprire gli angoli del codice con il logo?",
+            "answer": "No: i tre quadrati agli angoli servono al telefono per trovare il codice. Il logo va al centro."
+          },
+          {
+            "question": "Come verifico che il codice con logo funzioni?",
+            "answer": "Stampalo alla dimensione reale e prova a leggerlo con almeno due telefoni diversi, anche con poca luce."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea il tuo",
+          "accento": "QR Code con logo",
+          "testo": "Carica il logo, scegli i colori e scarica il codice pronto da stampare.",
+          "label": "Crea un QR Code con logo",
+          "to": "/genera"
+        }
+      },
+      "en": {
+        "titolo": "How to add a logo to a QR Code without breaking it",
+        "descrizione": "How to add your logo to a QR Code without making it unreadable: error correction, the right logo, contrast, sizes and testing before printing.",
+        "domande": [
+          {
+            "question": "Does a logo make the QR Code harder to scan?",
+            "answer": "A little, because it covers some modules. With high error correction, which DenQr sets automatically when you add a logo, the code stays readable as long as the logo is not too big and contrast is good."
+          },
+          {
+            "question": "Can I add a logo to any type of QR Code?",
+            "answer": "Yes, the logo is added to the pattern and works with every type. With a dynamic code the pattern is simpler and holds the logo better."
+          },
+          {
+            "question": "What format should the logo file be?",
+            "answer": "Ideally a PNG with a transparent background or an SVG, simple and compact, square or round."
+          },
+          {
+            "question": "Can the logo cover the corners of the code?",
+            "answer": "No: the three squares in the corners are what the phone uses to find the code. The logo goes in the middle."
+          },
+          {
+            "question": "How do I check that the code with a logo works?",
+            "answer": "Print it at the real size and try scanning it with at least two different phones, also in low light."
+          }
+        ],
+        "cta": {
+          "titolo": "Create your",
+          "accento": "QR Code with a logo",
+          "testo": "Upload your logo, pick the colors and download a code ready to print.",
+          "label": "Create a QR Code with a logo",
+          "to": "/genera"
+        }
+      },
+      "es": {
+        "titolo": "Cómo poner un logo en un código QR sin estropearlo",
+        "descrizione": "Cómo añadir tu logotipo a un código QR sin hacerlo ilegible: corrección de errores, logotipo adecuado, contraste, tamaños y prueba antes de imprimir.",
+        "domande": [
+          {
+            "question": "¿El logotipo hace que el código QR se lea peor?",
+            "answer": "Un poco, porque tapa algunos módulos. Con la corrección de errores alta, que DenQr activa sola al añadir un logotipo, el código sigue leyéndose si el logotipo no es demasiado grande y el contraste es bueno."
+          },
+          {
+            "question": "¿Puedo poner el logotipo en cualquier tipo de código QR?",
+            "answer": "Sí, el logotipo se añade al dibujo y funciona con todos los tipos. Con un código dinámico el dibujo es más sencillo y aguanta mejor el logotipo."
+          },
+          {
+            "question": "¿Qué formato debe tener el archivo del logotipo?",
+            "answer": "Mejor un PNG con fondo transparente o un SVG, sencillo y compacto, cuadrado o redondo."
+          },
+          {
+            "question": "¿Puede el logotipo tapar las esquinas del código?",
+            "answer": "No: los tres cuadrados de las esquinas sirven al móvil para encontrar el código. El logotipo va en el centro."
+          },
+          {
+            "question": "¿Cómo compruebo que el código con logotipo funciona?",
+            "answer": "Imprímelo al tamaño real y prueba a leerlo con al menos dos móviles distintos, también con poca luz."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea tu",
+          "accento": "código QR con logo",
+          "testo": "Sube tu logotipo, elige los colores y descarga el código listo para imprimir.",
+          "label": "Crear un código QR con logo",
+          "to": "/genera"
+        }
+      }
+    }
+  },
+  {
+    "slug": "qr-code-recensioni-google",
+    "pubblicato": "2026-10-23",
+    "minuti": 5,
+    "testi": {
+      "it": {
+        "titolo": "QR Code per le recensioni Google: come ottenerne di più",
+        "descrizione": "Come creare un QR Code che apre direttamente le recensioni Google della tua attività, dove metterlo e come chiederle senza infrangere le regole di Google.",
+        "domande": [
+          {
+            "question": "Dove trovo il link per le recensioni Google?",
+            "answer": "Nel tuo Profilo dell’attività su Google, con il pulsante “Chiedi recensioni”: copia il link che ti propone e incollalo nel generatore."
+          },
+          {
+            "question": "Posso offrire uno sconto a chi lascia una recensione?",
+            "answer": "No: le regole di Google vietano di offrire premi in cambio di recensioni e possono portare alla loro rimozione."
+          },
+          {
+            "question": "Il cliente deve avere un account Google?",
+            "answer": "Sì, per pubblicare una recensione serve un account Google. Quasi tutti gli utenti Android e molti utenti iPhone ce l’hanno già."
+          },
+          {
+            "question": "Dove conviene mettere il QR Code?",
+            "answer": "Dove il cliente è appena stato contento: al tavolo a fine pasto, alla cassa, sullo scontrino, nel pacco o nelle email di ringraziamento."
+          },
+          {
+            "question": "Posso vedere quante persone scansionano il codice?",
+            "answer": "Sì, se il QR Code è dinamico: vedi le scansioni nel tempo. Le recensioni effettive le vedi nel tuo profilo Google."
+          }
+        ],
+        "cta": {
+          "titolo": "Più recensioni",
+          "accento": "con un QR Code",
+          "testo": "Incolla il link delle recensioni Google e scarica il codice pronto da stampare.",
+          "label": "Crea il QR Code recensioni",
+          "to": "/genera/recensioni"
+        }
+      },
+      "en": {
+        "titolo": "Google review QR Code: how to get more reviews",
+        "descrizione": "How to create a QR Code that opens your business’s Google reviews directly, where to place it and how to ask for reviews without breaking Google’s rules.",
+        "domande": [
+          {
+            "question": "Where do I find the Google review link?",
+            "answer": "In your Google Business Profile, with the “Ask for reviews” button: copy the link it gives you and paste it into the generator."
+          },
+          {
+            "question": "Can I offer a discount to people who leave a review?",
+            "answer": "No: Google’s rules forbid offering rewards in exchange for reviews and this can lead to them being removed."
+          },
+          {
+            "question": "Does the customer need a Google account?",
+            "answer": "Yes, posting a review requires a Google account. Almost all Android users and many iPhone users already have one."
+          },
+          {
+            "question": "Where is the best place for the QR Code?",
+            "answer": "Where the customer has just been pleased: at the table after the meal, at the till, on the receipt, in the parcel or in thank-you emails."
+          },
+          {
+            "question": "Can I see how many people scan the code?",
+            "answer": "Yes, if the QR Code is dynamic: you see scans over time. The actual reviews are shown in your Google profile."
+          }
+        ],
+        "cta": {
+          "titolo": "More reviews",
+          "accento": "with a QR Code",
+          "testo": "Paste your Google review link and download a code ready to print.",
+          "label": "Create the review QR Code",
+          "to": "/genera/recensioni"
+        }
+      },
+      "es": {
+        "titolo": "Código QR para reseñas de Google: cómo conseguir más",
+        "descrizione": "Cómo crear un código QR que abre directamente las reseñas de Google de tu negocio, dónde colocarlo y cómo pedirlas sin saltarse las normas de Google.",
+        "domande": [
+          {
+            "question": "¿Dónde encuentro el enlace para reseñas de Google?",
+            "answer": "En tu Perfil de Empresa en Google, con el botón “Pedir reseñas”: copia el enlace que te ofrece y pégalo en el generador."
+          },
+          {
+            "question": "¿Puedo ofrecer un descuento a quien deje una reseña?",
+            "answer": "No: las normas de Google prohíben ofrecer premios a cambio de reseñas y puede llevar a que se eliminen."
+          },
+          {
+            "question": "¿El cliente necesita una cuenta de Google?",
+            "answer": "Sí, para publicar una reseña hace falta una cuenta de Google. Casi todos los usuarios de Android y muchos de iPhone ya la tienen."
+          },
+          {
+            "question": "¿Dónde conviene colocar el código QR?",
+            "answer": "Donde el cliente acaba de quedar contento: en la mesa al final de la comida, en caja, en el ticket, en el paquete o en los correos de agradecimiento."
+          },
+          {
+            "question": "¿Puedo ver cuántas personas escanean el código?",
+            "answer": "Sí, si el código QR es dinámico: ves los escaneos a lo largo del tiempo. Las reseñas en sí las ves en tu perfil de Google."
+          }
+        ],
+        "cta": {
+          "titolo": "Más reseñas",
+          "accento": "con un código QR",
+          "testo": "Pega el enlace de reseñas de Google y descarga el código listo para imprimir.",
+          "label": "Crear el código QR de reseñas",
+          "to": "/genera/recensioni"
+        }
+      }
+    }
+  },
+  {
+    "slug": "statistiche-qr-code",
+    "pubblicato": "2026-10-23",
+    "minuti": 5,
+    "testi": {
+      "it": {
+        "titolo": "Come sapere quante persone scansionano il tuo QR Code",
+        "descrizione": "Come misurare le scansioni di un QR Code: perché serve un codice dinamico, cosa vedi nelle statistiche, come confrontare due posizioni e leggere i dati.",
+        "domande": [
+          {
+            "question": "Posso vedere le scansioni di un QR Code statico?",
+            "answer": "No: un codice statico porta direttamente alla destinazione e nessuno può contarle. Serve un QR Code dinamico."
+          },
+          {
+            "question": "So chi ha scansionato il mio QR Code?",
+            "answer": "No. Le statistiche sono anonime: vedi quante scansioni, quando, da quali paesi e città approssimativi e con quali dispositivi, non chi le ha fatte."
+          },
+          {
+            "question": "Cosa sono le scansioni uniche?",
+            "answer": "Una stima di quante persone diverse hanno scansionato il codice: chi lo inquadra più volte conta una volta sola."
+          },
+          {
+            "question": "Posso esportare i dati?",
+            "answer": "Sì, dalla sezione Statistiche puoi scaricare un file CSV da aprire in un foglio di calcolo."
+          },
+          {
+            "question": "Per quanto tempo restano le statistiche?",
+            "answer": "30 giorni con il piano Free, 90 con Starter e un anno con Pro."
+          }
+        ],
+        "cta": {
+          "titolo": "Misura il tuo",
+          "accento": "QR Code",
+          "testo": "Crea un QR Code dinamico e guarda le scansioni già il primo giorno.",
+          "label": "Crea un QR Code dinamico",
+          "to": "/genera/sito-web"
+        }
+      },
+      "en": {
+        "titolo": "How to see how many people scan your QR Code",
+        "descrizione": "How to measure QR Code scans: why you need a dynamic code, what the statistics show, how to compare two locations and how to read the data.",
+        "domande": [
+          {
+            "question": "Can I see the scans of a static QR Code?",
+            "answer": "No: a static code leads straight to the destination and nobody can count them. You need a dynamic QR Code."
+          },
+          {
+            "question": "Do I know who scanned my QR Code?",
+            "answer": "No. Statistics are anonymous: you see how many scans, when, from which approximate countries and cities and with which devices, not who made them."
+          },
+          {
+            "question": "What are unique scans?",
+            "answer": "An estimate of how many different people scanned the code: someone who scans it several times counts once."
+          },
+          {
+            "question": "Can I export the data?",
+            "answer": "Yes, from the Statistics section you can download a CSV file to open in a spreadsheet."
+          },
+          {
+            "question": "How long are statistics kept?",
+            "answer": "30 days on the Free plan, 90 on Starter and one year on Pro."
+          }
+        ],
+        "cta": {
+          "titolo": "Measure your",
+          "accento": "QR Code",
+          "testo": "Create a dynamic QR Code and see the scans from day one.",
+          "label": "Create a dynamic QR Code",
+          "to": "/genera/sito-web"
+        }
+      },
+      "es": {
+        "titolo": "Cómo saber cuántas personas escanean tu código QR",
+        "descrizione": "Cómo medir los escaneos de un código QR: por qué hace falta uno dinámico, qué muestran las estadísticas, cómo comparar dos ubicaciones y leer los datos.",
+        "domande": [
+          {
+            "question": "¿Puedo ver los escaneos de un código QR estático?",
+            "answer": "No: un código estático lleva directamente al destino y nadie puede contarlos. Hace falta un código QR dinámico."
+          },
+          {
+            "question": "¿Sé quién ha escaneado mi código QR?",
+            "answer": "No. Las estadísticas son anónimas: ves cuántos escaneos, cuándo, desde qué países y ciudades aproximados y con qué dispositivos, no quién los hizo."
+          },
+          {
+            "question": "¿Qué son los escaneos únicos?",
+            "answer": "Una estimación de cuántas personas distintas escanearon el código: quien lo escanea varias veces cuenta una sola."
+          },
+          {
+            "question": "¿Puedo exportar los datos?",
+            "answer": "Sí, desde la sección Estadísticas puedes descargar un archivo CSV para abrirlo en una hoja de cálculo."
+          },
+          {
+            "question": "¿Cuánto tiempo se guardan las estadísticas?",
+            "answer": "30 días con el plan Free, 90 con Starter y un año con Pro."
+          }
+        ],
+        "cta": {
+          "titolo": "Mide tu",
+          "accento": "código QR",
+          "testo": "Crea un código QR dinámico y mira los escaneos desde el primer día.",
+          "label": "Crear un código QR dinámico",
+          "to": "/genera/sito-web"
+        }
+      }
+    }
+  },
+  {
+    "slug": "stampare-qr-code",
+    "pubblicato": "2026-10-23",
+    "minuti": 5,
+    "testi": {
+      "it": {
+        "titolo": "Come stampare un QR Code che si legge sempre",
+        "descrizione": "Le regole per stampare un QR Code che si legge al primo colpo: dimensioni in base alla distanza, contrasto, margine, formato del file, materiali e prova.",
+        "domande": [
+          {
+            "question": "Quanto deve essere grande un QR Code stampato?",
+            "answer": "Almeno un decimo della distanza da cui si legge: 2 cm su un biglietto da visita, 3-4 cm su un tavolo, 8-10 cm su una locandina."
+          },
+          {
+            "question": "Posso stampare un QR Code colorato?",
+            "answer": "Sì, purché il codice sia scuro e lo sfondo chiaro, con un contrasto forte. Evita i codici chiari su fondo scuro."
+          },
+          {
+            "question": "Che formato uso per la tipografia?",
+            "answer": "SVG o PDF, che sono vettoriali e restano nitidi a qualsiasi dimensione. Il PNG va bene per il web e per stampe piccole."
+          },
+          {
+            "question": "Perché il mio QR Code stampato non si legge?",
+            "answer": "Le cause più comuni sono: troppo piccolo, poco contrasto, riflessi sulla carta lucida, margine bianco mancante o codice tagliato."
+          },
+          {
+            "question": "Come provo il QR Code prima di stampare?",
+            "answer": "Stampa un esemplare alla dimensione reale e leggilo con due telefoni diversi, alla distanza e con la luce del posto in cui starà."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea un QR Code",
+          "accento": "pronto da stampare",
+          "testo": "Scarica il tuo codice in SVG o PDF e stampalo senza sorprese.",
+          "label": "Crea il tuo QR Code",
+          "to": "/genera"
+        }
+      },
+      "en": {
+        "titolo": "How to print a QR Code that always scans",
+        "descrizione": "The rules for printing a QR Code that scans first time: size by distance, contrast, margin, file format, materials and a test before printing.",
+        "domande": [
+          {
+            "question": "How big should a printed QR Code be?",
+            "answer": "At least one tenth of the scanning distance: 2 cm on a business card, 3-4 cm on a table, 8-10 cm on a poster."
+          },
+          {
+            "question": "Can I print a colored QR Code?",
+            "answer": "Yes, as long as the code is dark and the background light, with strong contrast. Avoid light codes on dark backgrounds."
+          },
+          {
+            "question": "Which format should I use for professional printing?",
+            "answer": "SVG or PDF, which are vector formats and stay sharp at any size. PNG is fine for the web and small prints."
+          },
+          {
+            "question": "Why does my printed QR Code not scan?",
+            "answer": "The most common causes are: too small, low contrast, glare on glossy paper, a missing white margin or a code that was trimmed."
+          },
+          {
+            "question": "How do I test the QR Code before printing?",
+            "answer": "Print one sample at the real size and scan it with two different phones, at the distance and in the light of the place where it will be."
+          }
+        ],
+        "cta": {
+          "titolo": "Create a QR Code",
+          "accento": "ready to print",
+          "testo": "Download your code as SVG or PDF and print it without surprises.",
+          "label": "Create your QR Code",
+          "to": "/genera"
+        }
+      },
+      "es": {
+        "titolo": "Cómo imprimir un código QR que siempre se lea",
+        "descrizione": "Las reglas para imprimir un código QR que se lea a la primera: tamaño según la distancia, contraste, margen, formato del archivo, materiales y prueba.",
+        "domande": [
+          {
+            "question": "¿De qué tamaño debe ser un código QR impreso?",
+            "answer": "Al menos una décima parte de la distancia de lectura: 2 cm en una tarjeta de visita, 3-4 cm en una mesa, 8-10 cm en un cartel."
+          },
+          {
+            "question": "¿Puedo imprimir un código QR de colores?",
+            "answer": "Sí, siempre que el código sea oscuro y el fondo claro, con un contraste fuerte. Evita códigos claros sobre fondo oscuro."
+          },
+          {
+            "question": "¿Qué formato uso para la imprenta?",
+            "answer": "SVG o PDF, que son vectoriales y se mantienen nítidos a cualquier tamaño. El PNG vale para la web y para impresiones pequeñas."
+          },
+          {
+            "question": "¿Por qué no se lee mi código QR impreso?",
+            "answer": "Las causas más comunes son: demasiado pequeño, poco contraste, reflejos en papel brillante, falta de margen blanco o un código cortado."
+          },
+          {
+            "question": "¿Cómo pruebo el código QR antes de imprimir?",
+            "answer": "Imprime un ejemplar al tamaño real y léelo con dos móviles distintos, a la distancia y con la luz del sitio donde estará."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea un código QR",
+          "accento": "listo para imprimir",
+          "testo": "Descarga tu código en SVG o PDF e imprímelo sin sorpresas.",
+          "label": "Crear tu código QR",
+          "to": "/genera"
+        }
+      }
+    }
+  },
+  {
     "slug": "qr-code-biglietto-da-visita",
     "pubblicato": "2026-10-23",
     "minuti": 5,
