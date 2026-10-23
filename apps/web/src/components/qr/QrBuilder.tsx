@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import {
   ArrowLeft,
@@ -145,6 +146,7 @@ export function QrBuilder({
   const [limiteOpen, setLimiteOpen] = useState(false);
   /** Passo visibile del percorso (0 = dati, 1 = personalizza, 2 = scarica). */
   const [passo, setPasso] = useState(0);
+  const router = useRouter();
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
   const [moving, setMoving] = useState(false);
   const [movedTo, setMovedTo] = useState<string | null>(null);
@@ -802,8 +804,14 @@ export function QrBuilder({
           )
         }
         onDownload={async (format, size) => {
-          await builder.download(format, size, isAuthenticated);
+          const ok = await builder.download(format, size, isAuthenticated);
           setDownloadOpen(false);
+          /* QR dinamico di un utente registrato: è già nella dashboard, quindi
+             dopo il download si va a "I miei QR Code", dove ritrova questo e i
+             codici creati prima. Lo statico (e l'ospite) scarica e resta qui. */
+          if (ok && isAuthenticated && chiedeDinamico && builder.result?.persisted) {
+            window.setTimeout(() => router.push('/dashboard/qr-code'), 700);
+          }
         }}
       />
 

@@ -214,7 +214,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
       const qr = result ?? (await generate());
       if (!qr) {
         setDownloading(null);
-        return;
+        return false;
       }
       try {
         /* `qr.design` è quello della generazione: il file deve seguire invece
@@ -222,9 +222,11 @@ export function useQrBuilder(type: QrTypeDefinition) {
          quello che si vede nell'anteprima. */
       const res = await downloadQr({ ...qr, design }, format, size, { consentiLocale });
         setLastDownload(res.fileName);
+        return true;
       } catch (err) {
         setStatus('error');
         setError(friendlyError(err, 'Download non riuscito. Riprova.'));
+        return false;
       } finally {
         setDownloading(null);
       }

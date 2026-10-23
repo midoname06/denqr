@@ -29,6 +29,7 @@ import {
   X,
   Code2,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { ConfermaEmailWall } from '@/components/dashboard/ConfermaEmailWall';
 import { SessionePersa } from '@/components/dashboard/SessionePersa';
@@ -51,12 +52,14 @@ import { CookieBanner } from '@/components/site/CookieBanner';
 import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
 import { useT } from '@/i18n/Traduzioni';
 
-const NAV = [
+/* `tipo`: la voce compare solo se l'utente ha almeno un QR di quel tipo (o è
+   già su quella pagina), come su QR Tiger: niente sezioni vuote nel menu. */
+const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean; tipo?: string }[] = [
   { to: '/dashboard', label: 'Panoramica', icon: LayoutDashboard, end: true },
   { to: '/dashboard/qr-code', label: 'I miei QR Code', icon: QrCode },
-  { to: '/dashboard/menu', label: 'Menu digitale', icon: UtensilsCrossed },
-  { to: '/dashboard/pagine', label: 'DenQr Page', icon: Smartphone },
-  { to: '/dashboard/moduli', label: 'DenQr Form', icon: ClipboardList },
+  { to: '/dashboard/menu', label: 'Menu digitale', icon: UtensilsCrossed, tipo: 'menu' },
+  { to: '/dashboard/pagine', label: 'DenQr Page', icon: Smartphone, tipo: 'denqrpage' },
+  { to: '/dashboard/moduli', label: 'DenQr Form', icon: ClipboardList, tipo: 'denqrform' },
   { to: '/dashboard/analytics', label: 'Statistiche', icon: TrendingUp },
   { to: '/dashboard/cartelle', label: 'Cartelle', icon: FolderOpen },
   { to: '/dashboard/file', label: 'I miei file', icon: Files },
@@ -220,7 +223,7 @@ function Guscio({ sessione, children }: { sessione: ReturnType<typeof useSession
 
         <nav aria-label={tr("Dashboard")} className="no-scrollbar mt-7 flex-1 overflow-y-auto">
           <ul className="space-y-1">
-            {NAV.map((item) => (
+            {NAV.filter((item) => !item.tipo || perTipo.some((t) => t.id === item.tipo) || pathname.startsWith(item.to)).map(({ tipo: _tipo, ...item }) => (
               <li key={item.to}>
                 <SidebarLink {...item} />
                 {item.to === '/dashboard/qr-code' && perTipo.length > 0 && (
