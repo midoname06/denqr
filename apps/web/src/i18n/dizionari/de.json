@@ -534,7 +534,6 @@
  "Condivisione Visiva": "Visuelles Teilen",
  "Condivisione e stampa in PNG, SVG o PDF": "Teilen und Drucken als PNG, SVG oder PDF",
  "Condivisione semplice e veloce": "Einfach und schnell teilen",
- "Condivisione sicura della rete senza esporre la password.": "Teile dein Netzwerk sicher, ohne das Passwort preiszugeben.",
  "Condivisione veloce": "Schnelles Teilen",
  "Conferma": "Bestätigen",
  "Conferma di partecipazione al matrimonio": "Hochzeitszusage",
@@ -2447,7 +2446,6 @@
  "Sicurezza e affidabilità": "Sicherheit und Zuverlässigkeit",
  "Sicuro": "Sicher",
  "Sicuro e Affidabile": "Sicher und zuverlässig",
- "Sicuro e Protetto": "Sicher und geschützt",
  "Sicuro e affidabile": "Sicher und zuverlässig",
  "Sicuro, affidabile e sempre online": "Sicher, zuverlässig und immer online",
  "Sistemi operativi": "Betriebssysteme",
@@ -3062,5 +3060,7 @@
  "Serve un’app per scansionare un QR Code?": "Brauche ich eine App, um QR Codes zu scannen?",
  "No. La fotocamera di iPhone e della maggior parte degli Android legge i QR Code direttamente: basta inquadrarlo e toccare il link che compare.": "Nein. Die Kamera von iPhone und den meisten Android-Geräten liest QR Codes direkt: Code anvisieren und auf den angezeigten Link tippen.",
  "Perché il mio QR Code non funziona?": "Warum funktioniert mein QR Code nicht?",
- "Le cause più comuni sono contrasto basso, stampa troppo piccola, margine bianco tagliato, logo troppo grande o link sbagliato. Con un QR dinamico il link si corregge senza ristampare.": "Häufige Ursachen: zu wenig Kontrast, zu kleiner Druck, abgeschnittener weißer Rand, zu großes Logo oder ein falscher Link. Mit einem dynamischen QR Code korrigierst du den Link ohne Neudruck."
+ "Le cause più comuni sono contrasto basso, stampa troppo piccola, margine bianco tagliato, logo troppo grande o link sbagliato. Con un QR dinamico il link si corregge senza ristampare.": "Häufige Ursachen: zu wenig Kontrast, zu kleiner Druck, abgeschnittener weißer Rand, zu großes Logo oder ein falscher Link. Mit einem dynamischen QR Code korrigierst du den Link ohne Neudruck.",
+ "Gli ospiti non devono leggere né scrivere la password. Per più sicurezza usa una rete ospiti.": "Gäste müssen das Passwort weder lesen noch eintippen. Für mehr Sicherheit: ein Gastnetzwerk nutzen.",
+ "Usiamo cookie tecnici. Statistiche e pubblicità restano spente finché non le attivi tu.": "Wir verwenden technische Cookies. Statistik und Werbung bleiben aus, bis du sie aktivierst."
 }

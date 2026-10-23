@@ -530,7 +530,6 @@
  "Condivisione Visiva": "Visual sharing",
  "Condivisione e stampa in PNG, SVG o PDF": "Share and print as PNG, SVG or PDF",
  "Condivisione semplice e veloce": "Quick, simple sharing",
- "Condivisione sicura della rete senza esporre la password.": "Share your network safely without revealing the password.",
  "Condivisione veloce": "Fast sharing",
  "Conferma": "Confirm",
  "Conferma di partecipazione al matrimonio": "Wedding RSVP",
@@ -2425,7 +2424,6 @@
  "Sicurezza e affidabilità": "Security and reliability",
  "Sicuro": "Secure",
  "Sicuro e Affidabile": "Safe and reliable",
- "Sicuro e Protetto": "Safe and protected",
  "Sicuro e affidabile": "Safe and reliable",
  "Sicuro, affidabile e sempre online": "Safe, reliable and always online",
  "Sistemi operativi": "Operating systems",
@@ -3033,5 +3031,7 @@
  "Serve un’app per scansionare un QR Code?": "Do I need an app to scan a QR Code?",
  "No. La fotocamera di iPhone e della maggior parte degli Android legge i QR Code direttamente: basta inquadrarlo e toccare il link che compare.": "No. The camera on iPhone and most Android phones reads QR Codes directly: just point it at the code and tap the link that appears.",
  "Perché il mio QR Code non funziona?": "Why isn’t my QR Code working?",
- "Le cause più comuni sono contrasto basso, stampa troppo piccola, margine bianco tagliato, logo troppo grande o link sbagliato. Con un QR dinamico il link si corregge senza ristampare.": "The most common causes are low contrast, printing too small, a cropped white margin, an oversized logo or a wrong link. With a dynamic QR you fix the link without reprinting."
+ "Le cause più comuni sono contrasto basso, stampa troppo piccola, margine bianco tagliato, logo troppo grande o link sbagliato. Con un QR dinamico il link si corregge senza ristampare.": "The most common causes are low contrast, printing too small, a cropped white margin, an oversized logo or a wrong link. With a dynamic QR you fix the link without reprinting.",
+ "Gli ospiti non devono leggere né scrivere la password. Per più sicurezza usa una rete ospiti.": "Guests do not have to read or type the password. For extra safety, use a guest network.",
+ "Usiamo cookie tecnici. Statistiche e pubblicità restano spente finché non le attivi tu.": "We use technical cookies. Statistics and advertising stay off until you turn them on."
 }

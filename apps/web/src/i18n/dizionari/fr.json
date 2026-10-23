@@ -538,7 +538,6 @@
  "Condivisione Visiva": "Partage visuel",
  "Condivisione e stampa in PNG, SVG o PDF": "Partage et impression en PNG, SVG ou PDF",
  "Condivisione semplice e veloce": "Partage simple et rapide",
- "Condivisione sicura della rete senza esporre la password.": "Partagez votre réseau en toute sécurité sans dévoiler le mot de passe.",
  "Condivisione veloce": "Partage rapide",
  "Conferma": "Confirmer",
  "Conferma di partecipazione al matrimonio": "Confirmation de présence au mariage",
@@ -1632,7 +1631,7 @@
  "Nessuna richiesta": "Aucune demande",
  "Networking": "Réseautage",
  "Niente codice, niente grafico. Scegli, scrivi, pubblichi.": "Pas de code, pas de graphiste. Choisissez, écrivez, publiez.",
- "Niente password da digitare": "Pas de mot de passe à taper",
+ "Niente password da digitare": "Aucun mot de passe à saisir",
  "Niente più fogli.": "Fini les feuilles.",
  "Niente, ci pensate voi": "Rien, vous vous en occupez",
  "No per i QR statici: li crei e li scarichi subito. L’account, gratuito, serve per salvarli, creare QR dinamici e vedere le statistiche.": "Pas pour les QR statiques : vous les créez et les téléchargez tout de suite. Le compte, gratuit, sert à les enregistrer, à créer des QR dynamiques et à voir les statistiques.",
@@ -2446,7 +2445,6 @@
  "Sicurezza e affidabilità": "Sécurité et fiabilité",
  "Sicuro": "Sécurisé",
  "Sicuro e Affidabile": "Sûr et fiable",
- "Sicuro e Protetto": "Sûr et protégé",
  "Sicuro e affidabile": "Sûr et fiable",
  "Sicuro, affidabile e sempre online": "Sûr, fiable et toujours en ligne",
  "Sistemi operativi": "Systèmes d’exploitation",
@@ -3064,5 +3062,7 @@
  "Serve un’app per scansionare un QR Code?": "Faut-il une application pour scanner un QR Code ?",
  "No. La fotocamera di iPhone e della maggior parte degli Android legge i QR Code direttamente: basta inquadrarlo e toccare il link che compare.": "Non. L'appareil photo de l'iPhone et de la plupart des Android lit directement les QR Codes : visez le code et touchez le lien qui s'affiche.",
  "Perché il mio QR Code non funziona?": "Pourquoi mon QR Code ne fonctionne-t-il pas ?",
- "Le cause più comuni sono contrasto basso, stampa troppo piccola, margine bianco tagliato, logo troppo grande o link sbagliato. Con un QR dinamico il link si corregge senza ristampare.": "Les causes les plus fréquentes : contraste trop faible, impression trop petite, marge blanche coupée, logo trop grand ou lien erroné. Avec un QR dynamique, vous corrigez le lien sans réimprimer."
+ "Le cause più comuni sono contrasto basso, stampa troppo piccola, margine bianco tagliato, logo troppo grande o link sbagliato. Con un QR dinamico il link si corregge senza ristampare.": "Les causes les plus fréquentes : contraste trop faible, impression trop petite, marge blanche coupée, logo trop grand ou lien erroné. Avec un QR dynamique, vous corrigez le lien sans réimprimer.",
+ "Gli ospiti non devono leggere né scrivere la password. Per più sicurezza usa una rete ospiti.": "Les invités n’ont ni à lire ni à saisir le mot de passe. Pour plus de sécurité, utilisez un réseau invités.",
+ "Usiamo cookie tecnici. Statistiche e pubblicità restano spente finché non le attivi tu.": "Nous utilisons des cookies techniques. Statistiques et publicité restent désactivées tant que vous ne les activez pas."
 }

@@ -20,7 +20,8 @@ export interface Consenso {
 /* 2: aggiunta la categoria marketing (Google Ads). 3: "Statistiche" ora vale per
    Google Analytics. Ogni volta il banner ricompare a tutti. */
 export const VERSIONE_CONSENSO = 3;
-const CHIAVE = 'denqr-cookie';
+export const CHIAVE_CONSENSO = 'denqr-cookie';
+const CHIAVE = CHIAVE_CONSENSO;
 export const EVENTO_CONSENSO = 'denqr:consenso';
 
 export function leggiConsenso(): Consenso | null {

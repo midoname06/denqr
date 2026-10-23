@@ -13,13 +13,16 @@ const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '
 
 /* Solo per la nota scritta a mano nella griglia "Tutti i tipi di QR Code"
    (un'unica occorrenza in tutto il sito): non è un secondo font per il
-   corpo del testo, resta un tocco decorativo isolato. */
-const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap', variable: '--font-caveat' });
+   corpo del testo, resta un tocco decorativo isolato. Non si precarica:
+   si scarica solo nella pagina che lo usa. */
+const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'swap', variable: '--font-caveat', preload: false });
 
 /* Titoli display: Archivo variabile, usato a peso 900 e compresso (asse
    `wdth`) — il sostituto open source più vicino a Wise Sans, che è
-   proprietario. Inter resta per tutto il resto, come nel design system. */
-const archivo = Archivo({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], display: 'swap', variable: '--font-archivo' });
+   proprietario. Inter resta per tutto il resto, come nel design system.
+   Solo il sottoinsieme latino: copre italiano, inglese, spagnolo, francese e
+   tedesco, e risparmia ~85 KB di font da scaricare a ogni visita. */
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], display: 'swap', variable: '--font-archivo' });
 
 export const metadata: Metadata = {
   /* Base per canonici e immagini social: i percorsi relativi delle pagine

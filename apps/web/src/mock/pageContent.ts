@@ -622,7 +622,7 @@ const CONTENT: Record<string, QrPageContent> = {
     featuresTitle: 'Perché usare un QR WiFi?',
     features: [
       { icon: Wifi, color: INDIGO, title: 'Connessione Immediata', description: 'I tuoi ospiti si connettono istantaneamente senza digitare nulla.' },
-      { icon: ShieldCheck, color: GREEN, title: 'Sicuro e Protetto', description: 'Condivisione sicura della rete senza esporre la password.' },
+      { icon: ShieldCheck, color: GREEN, title: 'Niente password da digitare', description: 'Gli ospiti non devono leggere né scrivere la password. Per più sicurezza usa una rete ospiti.' },
       { icon: Users, color: INDIGO, title: 'Perfetto per Ospiti', description: 'Ideale per hotel, uffici, ristoranti, eventi e spazi pubblici.' },
       { icon: BarChart3, color: INDIGO, title: 'Meno Errori', description: 'Elimina errori di battitura e richieste di assistenza tecnica.' },
       { icon: Palette, color: RED, title: 'Personalizzabile', description: 'Aggiungi il tuo logo, colori e CTA per un QR Code unico e professionale.' },

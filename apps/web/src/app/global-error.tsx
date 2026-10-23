@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import * as Sentry from '@sentry/nextjs';
 
 /**
  * Ultima rete di sicurezza: un errore nel layout radice non ha nessun
@@ -11,7 +10,8 @@ import * as Sentry from '@sentry/nextjs';
  */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    /* Sentry si carica solo se serve: qui, a errore avvenuto. */
+    void import('@sentry/nextjs').then((Sentry) => Sentry.captureException(error));
   }, [error]);
 
   return (
