@@ -3,6 +3,7 @@
 import Link from '@/components/i18n/Link';
 import { ChevronRight } from 'lucide-react';
 import { useT } from '@/i18n/Traduzioni';
+import { srcSetIcona } from '@/lib/srcSetIcona';
 
 /**
  * Card di un tipo di QR (griglia della home e pagina /genera): icona 3D (generata con
@@ -34,6 +35,8 @@ export function TipoCard({
         {/* eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note */}
         <img
           src={icona}
+          srcSet={srcSetIcona(icona)}
+          sizes="(min-width: 640px) 76px, 64px"
           width={200}
           height={200}
           alt=""

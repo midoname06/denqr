@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { srcSetIcona } from '@/lib/srcSetIcona';
 
 /**
  * Icona 3D di un tipo (`/public/home/tipi/<slug>.webp`, la stessa delle card
@@ -34,6 +35,8 @@ export function IconaTipo({
     // eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note
     <img
       src={`/home/tipi/${slug}.webp`}
+      srcSet={srcSetIcona(`/home/tipi/${slug}.webp`)}
+      sizes={`${size}px`}
       width={200}
       height={200}
       alt=""

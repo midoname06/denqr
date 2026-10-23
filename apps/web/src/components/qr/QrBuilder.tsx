@@ -46,6 +46,7 @@ import { listFolders, type ApiFolder } from '@/services/foldersService';
 import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
 import { useT } from '@/i18n/Traduzioni';
+import { srcSetIcona } from '@/lib/srcSetIcona';
 
 /**
  * Tipi che un visitatore senza account può generare (solo in versione
@@ -906,6 +907,8 @@ function IconaBuilder({ src, size, className }: { src: string; size: number; cla
     // eslint-disable-next-line @next/next/no-img-element -- icona statica, dimensioni note
     <img
       src={src}
+      srcSet={srcSetIcona(src)}
+      sizes={`${size}px`}
       width={160}
       height={160}
       alt=""
