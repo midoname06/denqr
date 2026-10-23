@@ -40,6 +40,8 @@ export interface PlanFeatures {
   file_count_limit: number | null;
   /** Giorni per cui un file caricato resta online; `null` = per sempre. */
   file_retention_days: number | null;
+  /** Giorni per cui un QR dinamico resta attivo; `null` = per sempre. */
+  dynamic_qr_retention_days: number | null;
   bulk_batch_limit: number;
   api_rate_limit_per_min: number;
   /** Richieste API al mese; `null` = illimitate. */
@@ -102,6 +104,7 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 5 * MB,
       file_count_limit: 3,
       file_retention_days: 30,
+      dynamic_qr_retention_days: 180,
       bulk_batch_limit: 0,
       api_rate_limit_per_min: 0,
       api_requests_per_month: 0,
@@ -147,6 +150,7 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 10 * MB,
       file_count_limit: null,
       file_retention_days: null,
+      dynamic_qr_retention_days: null,
       bulk_batch_limit: 100,
       api_rate_limit_per_min: 60,
       api_requests_per_month: 500,
@@ -192,6 +196,7 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 20 * MB,
       file_count_limit: null,
       file_retention_days: null,
+      dynamic_qr_retention_days: null,
       bulk_batch_limit: 1000,
       api_rate_limit_per_min: 120,
       api_requests_per_month: 3000,
@@ -237,6 +242,7 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 60 * MB,
       file_count_limit: null,
       file_retention_days: null,
+      dynamic_qr_retention_days: null,
       bulk_batch_limit: 3000,
       api_rate_limit_per_min: 600,
       api_requests_per_month: null,
@@ -282,6 +288,7 @@ export const PLANS: PlanSeed[] = [
       file_upload_max_bytes: 60 * MB,
       file_count_limit: null,
       file_retention_days: null,
+      dynamic_qr_retention_days: null,
       bulk_batch_limit: 10000,
       api_rate_limit_per_min: 3000,
       api_requests_per_month: null,

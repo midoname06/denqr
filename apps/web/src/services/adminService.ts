@@ -523,6 +523,7 @@ export interface PlanFeatures {
   file_upload_max_bytes: number;
   file_count_limit?: number | null;
   file_retention_days?: number | null;
+  dynamic_qr_retention_days?: number | null;
   bulk_batch_limit: number;
   api_rate_limit_per_min: number;
 }

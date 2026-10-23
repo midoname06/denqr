@@ -12,6 +12,7 @@ import { controllaDestinazioniQr, notificaAlertRossi } from './services/monitora
 import { gestisciScadenzaPianoGratuito } from './services/scadenzaGratuitoService.js';
 import { gestisciRegali } from './services/regaloService.js';
 import { gestisciScadenzaFile } from './services/scadenzaFileService.js';
+import { gestisciScadenzaQr } from './services/scadenzaQrService.js';
 import { avvisaPianiInScadenza } from './services/scadenzaPianoService.js';
 import { notificaRisposteModuli } from './services/notificaModuliService.js';
 import { avvisaPicchiScansioni, inviaReportSettimanali } from './services/notificheService.js';
@@ -77,6 +78,9 @@ setTimeout(() => void gestisciRegali(app.log), 6 * 60 * 1000).unref();
 // File del piano Free: scadenza, avviso via email, poi eliminazione. Ogni ora.
 setTimeout(() => void gestisciScadenzaFile(app.log), 8 * 60 * 1000).unref();
 setInterval(() => void gestisciScadenzaFile(app.log), 60 * 60 * 1000).unref();
+// QR dinamici del piano Free: 6 mesi, avviso via email, poi "scaduto" (tornano attivi passando a pagamento). Ogni ora.
+setTimeout(() => void gestisciScadenzaQr(app.log), 9 * 60 * 1000).unref();
+setInterval(() => void gestisciScadenzaQr(app.log), 60 * 60 * 1000).unref();
 setInterval(() => void gestisciRegali(app.log), 60 * 60 * 1000).unref();
 // Abbonamenti a pagamento che finiscono entro 7 giorni: un avviso per periodo. Ogni ora.
 setTimeout(() => void avvisaPianiInScadenza(app.log), 10 * 60 * 1000).unref();

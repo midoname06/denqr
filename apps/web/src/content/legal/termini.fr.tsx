@@ -63,6 +63,15 @@ export function TerminiFr() {
         réactivation de l’abonnement.
       </p>
 
+      <p>
+        Avec l’<strong>offre Free</strong>, chaque QR Code dynamique reste actif 6 mois ; nous vous
+        prévenons par email une semaine avant son expiration. Ensuite, toute personne qui le scanne
+        voit la page « QR expiré » : le QR reste dans votre tableau de bord et redevient actif en
+        passant à Starter ou Pro. Un compte Free est <strong>supprimé définitivement</strong> 365
+        jours après l’inscription, avec tous ses QR Codes, statistiques et fichiers, après un avis
+        par email ; pour le garder, il suffit de passer à une offre payante avant cette date.
+      </p>
+
       <h2>7. Disponibilité et limitation de responsabilité</h2>
       <p>
         Nous faisons de notre mieux pour que le service reste toujours disponible, mais nous ne

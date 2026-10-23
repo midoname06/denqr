@@ -3102,5 +3102,12 @@
  "Cambi piano o disdici quando vuoi": "Changez d’offre ou résiliez quand vous voulez",
  "Pagamento sicuro con Stripe": "Paiement sécurisé avec Stripe",
  "SaaS, app e siti web.": "SaaS, apps et sites web.",
- "Risposta entro 24 ore": "Réponse sous 24 heures"
+ "Risposta entro 24 ore": "Réponse sous 24 heures",
+ "QR dinamici attivi 6 mesi": "QR dynamiques actifs 6 mois",
+ "12 QR dinamici, scansioni illimitate, senza scadenza": "12 QR dynamiques, scans illimités, sans expiration",
+ "Durata dei QR dinamici": "Durée des QR dynamiques",
+ "{n} mesi": "{n} mois",
+ "Attivo fino al {data}": "Actif jusqu’au {data}",
+ "Riattivalo con Starter o Pro": "Réactivez-le avec Starter ou Pro",
+ "Sul piano Free i QR dinamici restano attivi 6 mesi. Passa a Starter o Pro per riattivarlo.": "Avec l’offre Free, les QR dynamiques restent actifs 6 mois. Passez à Starter ou Pro pour le réactiver."
 }

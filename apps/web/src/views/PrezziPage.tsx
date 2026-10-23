@@ -46,6 +46,7 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
   { etichetta: 'Spazio per i file', valore: (f) => spazio(Number(f.storage_bytes)) },
   { etichetta: 'Numero di file', valore: (f, _p, tr) => (typeof f.file_count_limit === 'number' ? tr('fino a {v}', { v: String(f.file_count_limit) }) : tr('Quanti vuoi')) },
   { etichetta: 'File singolo (PDF, immagini, MP3)', valore: (f, _p, tr) => tr('fino a {v}', { v: spazio(Number(f.file_upload_max_bytes)) }) },
+  { etichetta: 'Durata dei QR dinamici', valore: (f, _p, tr) => (typeof f.dynamic_qr_retention_days === 'number' ? tr('{n} mesi', { n: Math.round(f.dynamic_qr_retention_days / 30) }) : tr('Per sempre')) },
   { etichetta: 'Conservazione dei file', valore: (f, _p, tr) => (typeof f.file_retention_days === 'number' ? tr('{n} giorni', { n: f.file_retention_days }) : tr('Per sempre')) },
   { etichetta: 'MP3 e audio', valore: () => true },
   { etichetta: 'Modifica destinazione', valore: () => true },

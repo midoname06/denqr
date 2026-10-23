@@ -9,6 +9,7 @@ export const PUNTI: Record<string, string[]> = {
   free: [
     'QR Code statici illimitati',
     '3 QR dinamici, 500 scansioni ciascuno',
+    'QR dinamici attivi 6 mesi',
     'Logo, colori e cornici personalizzati',
     'Fino a 3 file da 5 MB, online 30 giorni',
     'Statistiche di base, 30 giorni',
@@ -16,7 +17,7 @@ export const PUNTI: Record<string, string[]> = {
   ],
   starter: [
     'Tutto del piano Free, e in più:',
-    '12 QR dinamici, scansioni illimitate',
+    '12 QR dinamici, scansioni illimitate, senza scadenza',
     '5 pagine DenQr Page',
     '1 modulo DenQr Form con QR e risposte',
     'Scadenza programmata sui codici',

@@ -62,6 +62,15 @@ export function TerminiEs() {
         reactivar el plan.
       </p>
 
+      <p>
+        En el <strong>plan Free</strong> cada código QR dinámico está activo 6 meses; te avisamos
+        por email una semana antes de que caduque. Después, quien lo escanee verá la página “QR
+        caducado”: el QR sigue en tu panel y vuelve a estar activo al pasar a Starter o Pro. Una
+        cuenta Free se <strong>elimina definitivamente</strong> 365 días después del registro, con
+        todos sus códigos QR, estadísticas y archivos, tras un aviso por email; para conservarla
+        basta con pasar a un plan de pago antes de esa fecha.
+      </p>
+
       <h2>7. Disponibilidad y limitación de responsabilidad</h2>
       <p>
         Hacemos todo lo posible para mantener el servicio siempre disponible, pero no podemos

@@ -132,4 +132,6 @@ export interface QrCodeRecord {
   hasPassword?: boolean;
   /** Scadenza impostata dall'utente (ISO), o null. */
   expiresAt?: string | null;
+  /** Piano Free: data (ISO) in cui il QR dinamico smette di funzionare, o null. */
+  planExpiresAt?: string | null;
 }

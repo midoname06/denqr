@@ -43,6 +43,7 @@ const LIMITI: { key: keyof PlanFeatures; label: string; illimitato: boolean; uni
   { key: 'file_upload_max_bytes', label: 'File singolo max (MB)', illimitato: false, unita: 'mb' },
   { key: 'file_count_limit', label: 'Numero massimo di file', illimitato: true },
   { key: 'file_retention_days', label: 'Conservazione file (giorni)', illimitato: true },
+  { key: 'dynamic_qr_retention_days', label: 'Durata QR dinamici (giorni)', illimitato: true },
   { key: 'bulk_batch_limit', label: 'QR per creazione in blocco', illimitato: false },
   { key: 'api_rate_limit_per_min', label: 'Richieste API al minuto', illimitato: false },
 ];

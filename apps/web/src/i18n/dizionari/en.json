@@ -3071,5 +3071,12 @@
  "Cambi piano o disdici quando vuoi": "Change plan or cancel anytime",
  "Pagamento sicuro con Stripe": "Secure payment with Stripe",
  "SaaS, app e siti web.": "SaaS, apps and websites.",
- "Risposta entro 24 ore": "Reply within 24 hours"
+ "Risposta entro 24 ore": "Reply within 24 hours",
+ "QR dinamici attivi 6 mesi": "Dynamic QRs active for 6 months",
+ "12 QR dinamici, scansioni illimitate, senza scadenza": "12 dynamic QRs, unlimited scans, no expiry",
+ "Durata dei QR dinamici": "Dynamic QR lifetime",
+ "{n} mesi": "{n} months",
+ "Attivo fino al {data}": "Active until {data}",
+ "Riattivalo con Starter o Pro": "Reactivate it with Starter or Pro",
+ "Sul piano Free i QR dinamici restano attivi 6 mesi. Passa a Starter o Pro per riattivarlo.": "On the Free plan dynamic QRs stay active for 6 months. Switch to Starter or Pro to reactivate it."
 }

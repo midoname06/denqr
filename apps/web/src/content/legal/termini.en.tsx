@@ -62,6 +62,15 @@ export function TerminiEn() {
         plan.
       </p>
 
+      <p>
+        On the <strong>Free plan</strong> each dynamic QR Code stays active for 6 months; we email
+        you a week before it expires. After that, anyone who scans it sees the “QR expired” page:
+        the QR stays in your dashboard and becomes active again when you switch to Starter or Pro.
+        A Free account is <strong>permanently deleted</strong> 365 days after sign-up, with all its
+        QR Codes, analytics and files, after an email notice; to keep it, just switch to a paid
+        plan before that date.
+      </p>
+
       <h2>7. Availability and limitation of liability</h2>
       <p>
         We do our best to keep the service always available, but we cannot guarantee it will be

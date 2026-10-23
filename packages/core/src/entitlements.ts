@@ -48,6 +48,8 @@ export const planFeaturesSchema = z.object({
   file_count_limit: z.number().int().nullable().default(null),
   /** Giorni di conservazione dei file caricati; `null` = per sempre (piani a pagamento). */
   file_retention_days: z.number().int().nullable().default(null),
+  /** Giorni per cui un QR dinamico resta attivo, poi diventa "scaduto" finché non si passa a un piano senza limite; `null` = per sempre. */
+  dynamic_qr_retention_days: z.number().int().nullable().default(null),
   bulk_batch_limit: z.number().int(),
   api_rate_limit_per_min: z.number().int(),
   /** Richieste API al mese; `null` = illimitate. Le righe vecchie non l'hanno. */

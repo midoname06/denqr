@@ -27,6 +27,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Input, Select } from '@/components/ui/Field';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import Link from '@/components/i18n/Link';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
@@ -504,6 +505,18 @@ export function QrListPage() {
                                 <CalendarClock size={11} className="mr-1" aria-hidden />
                                 {tr("Scade il")}{' '}{formatDate(row.expiresAt)}
                               </Badge>
+                            )}
+                            {/* Piano Free: i QR dinamici restano attivi 6 mesi. */}
+                            {row.planExpiresAt && row.status !== 'expired' && (
+                              <Badge tone="yellow">
+                                <CalendarClock size={11} className="mr-1" aria-hidden />
+                                {tr("Attivo fino al {data}", { data: formatDate(row.planExpiresAt) })}
+                              </Badge>
+                            )}
+                            {row.planExpiresAt && row.status === 'expired' && (
+                              <Link href="/prezzi" className="text-label font-bold text-ink underline decoration-yellow-500 decoration-2 underline-offset-2 hover:decoration-ink">
+                                {tr("Riattivalo con Starter o Pro")}
+                              </Link>
                             )}
                           </div>
 

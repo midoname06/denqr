@@ -1,4 +1,5 @@
 import { prisma } from '@qrv/db';
+import { storage } from '../adapters/storage.js';
 import { emails } from '../lib/emails.js';
 import { leggiImpostazioni } from '../lib/impostazioni.js';
 
@@ -13,8 +14,8 @@ const giorniDaOra = (n: number) => new Date(Date.now() + n * GIORNO_MS);
  * 1. allinea i campi allo stato del piano: chi è passato a pagamento perde la
  *    scadenza, chi è (tornato) gratuito ne riceve una nuova da oggi;
  * 2. a `giorniAvviso` dalla scadenza manda l'email di avviso al proprietario;
- * 3. alla scadenza elimina l'organizzazione (e il proprietario, se non ha più
- *    nulla) — ma solo se l'avviso è partito da almeno `giorniAvviso` giorni:
+ * 3. alla scadenza elimina l'organizzazione con i suoi file nello storage (e
+ *    il proprietario, se non ha più nulla) — ma solo se l'avviso è partito da almeno `giorniAvviso` giorni:
  *    nessuno viene eliminato senza essere stato avvertito per tempo.
  */
 export async function gestisciScadenzaPianoGratuito(log: Log) {
@@ -71,6 +72,10 @@ export async function gestisciScadenzaPianoGratuito(log: Log) {
     for (const sub of daEliminare) {
       const { id: orgId, name, ownerId } = sub.organization;
       try {
+        /* I file caricati stanno nello storage, fuori dal database: si
+           cancellano prima, altrimenti resterebbero lì senza proprietario. */
+        const file = await prisma.uploadedFile.findMany({ where: { orgId }, select: { key: true } });
+        for (const f of file) await storage.delete(f.key).catch(() => undefined);
         await prisma.$transaction(async (tx) => {
           await tx.organization.delete({ where: { id: orgId } });
           const altro = await tx.user.findUnique({

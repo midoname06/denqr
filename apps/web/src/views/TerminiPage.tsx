@@ -6,10 +6,10 @@ import { TerminiDe } from '@/content/legal/termini.de';
 import type { Lingua } from '@/i18n/lingue';
 
 const ALTRE_LINGUE = {
-  en: { eyebrow: 'Terms of use', title: 'Terms of service', subtitle: 'Last updated: 11 September 2026', Corpo: TerminiEn },
-  es: { eyebrow: 'Condiciones de uso', title: 'Términos del servicio', subtitle: 'Última actualización: 11 de septiembre de 2026', Corpo: TerminiEs },
-  fr: { eyebrow: 'Conditions d’utilisation', title: 'Conditions d’utilisation', subtitle: 'Dernière mise à jour : 11 septembre 2026', Corpo: TerminiFr },
-  de: { eyebrow: 'Nutzungsbedingungen', title: 'Nutzungsbedingungen', subtitle: 'Zuletzt aktualisiert: 11. September 2026', Corpo: TerminiDe },
+  en: { eyebrow: 'Terms of use', title: 'Terms of service', subtitle: 'Last updated: 24 October 2026', Corpo: TerminiEn },
+  es: { eyebrow: 'Condiciones de uso', title: 'Términos del servicio', subtitle: 'Última actualización: 24 de octubre de 2026', Corpo: TerminiEs },
+  fr: { eyebrow: 'Conditions d’utilisation', title: 'Conditions d’utilisation', subtitle: 'Dernière mise à jour : 24 octobre 2026', Corpo: TerminiFr },
+  de: { eyebrow: 'Nutzungsbedingungen', title: 'Nutzungsbedingungen', subtitle: 'Zuletzt aktualisiert: 24. Oktober 2026', Corpo: TerminiDe },
 } as const;
 
 /** Termini e condizioni d'uso del servizio. Italiano qui sotto; le altre lingue in `content/legal`. */
@@ -17,13 +17,13 @@ export function TerminiPage({ lingua = 'it' }: { lingua?: Lingua }) {
   if (lingua !== 'it') {
     const { Corpo, ...testata } = ALTRE_LINGUE[lingua];
     return (
-      <LegalPage {...testata} updated="11 settembre 2026">
+      <LegalPage {...testata} updated="24 ottobre 2026">
         <Corpo />
       </LegalPage>
     );
   }
   return (
-    <LegalPage eyebrow="Condizioni d’uso" title="Termini di servizio" updated="11 settembre 2026">
+    <LegalPage eyebrow="Condizioni d’uso" title="Termini di servizio" updated="24 ottobre 2026">
       <p>
         Questi termini regolano l’uso di <strong>DenQr</strong>, il servizio disponibile su{' '}
         <a href="https://denqr.com">denqr.com</a> per creare, personalizzare e monitorare QR Code.
@@ -79,6 +79,15 @@ export function TerminiPage({ lingua = 'it' }: { lingua?: Lingua }) {
         I QR Code dinamici funzionano finché il tuo account e il piano che li include sono attivi.
         Se un piano scade, i QR Code dinamici eccedenti i limiti del piano gratuito vengono
         <strong> messi in pausa</strong>, non cancellati: tornano attivi riattivando il piano.
+      </p>
+
+      <p>
+        Sul <strong>piano Free</strong> ogni QR Code dinamico resta attivo 6 mesi; una settimana
+        prima della scadenza ti avvisiamo via email. Dopo, chi lo inquadra vede la pagina “QR
+        scaduto”: il QR resta nella tua dashboard e torna attivo passando a Starter o Pro. Un
+        account Free viene <strong>eliminato definitivamente</strong> 365 giorni dopo la
+        registrazione, con tutti i QR Code, le statistiche e i file, dopo un avviso via email; per
+        tenerlo basta passare a un piano a pagamento prima di quella data.
       </p>
 
       <h2>7. Disponibilità e limiti di responsabilità</h2>

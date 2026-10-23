@@ -346,6 +346,37 @@ export const emails = {
     });
   },
 
+  /** Piano Free: i QR dinamici restano attivi 6 mesi, avviso qualche giorno prima. */
+  async dynamicQrExpiring(to: string, input: { nome: string; quanti: number; scadenza: Date }) {
+    const { l, t } = await perDestinatario(to);
+    const data = dataLunga(input.scadenza, l);
+    const uno = input.quanti === 1;
+    const url = urlSito('/prezzi', l);
+    const v = { nome: esc(input.nome), n: input.quanti, data };
+    await send({
+      to,
+      subject: uno ? t('Il tuo QR Code dinamico sta per scadere') : t('I tuoi QR Code dinamici stanno per scadere'),
+      text:
+        (uno
+          ? t('Ciao {nome}, il tuo QR Code dinamico su DenQr smette di funzionare il {data}: sul piano Free i QR dinamici restano attivi 6 mesi.', { ...v, nome: input.nome })
+          : t('Ciao {nome}, i tuoi {n} QR Code dinamici su DenQr smettono di funzionare il {data}: sul piano Free i QR dinamici restano attivi 6 mesi.', { ...v, nome: input.nome })) +
+        ' ' +
+        t('Per tenerli attivi basta passare a Starter o Pro: {url}', { url }),
+      html: layout({
+        lingua: l,
+        title: uno ? t('Il tuo QR Code sta per scadere') : t('I tuoi QR Code stanno per scadere'),
+        body: p(
+          uno
+            ? t('Ciao {nome}, il tuo QR Code dinamico su DenQr smette di funzionare il <b>{data}</b>: sul piano Free i QR dinamici restano attivi 6 mesi.', v)
+            : t('Ciao {nome}, i tuoi {n} QR Code dinamici su DenQr smettono di funzionare il <b>{data}</b>: sul piano Free i QR dinamici restano attivi 6 mesi.', v),
+          t('Dopo quella data chi li inquadra vedrà la pagina “QR scaduto”. Il QR resta nella tua dashboard, con le sue statistiche.'),
+          t('Passando a Starter o Pro tornano attivi subito, anche dopo la scadenza: i codici già stampati riprendono a funzionare e non devi ristamparli.'),
+        ),
+        cta: { label: t('Scegli un piano'), url },
+      }),
+    });
+  },
+
   /** Piano Free: i file caricati scadono, avviso qualche giorno prima. */
   async filesExpiring(to: string, input: { nome: string; quanti: number; scadenza: Date }) {
     const { l, t } = await perDestinatario(to);

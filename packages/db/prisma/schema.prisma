@@ -365,6 +365,11 @@ model QrCode {
   expiredRedirectUrl String?
   /// Limite di scansioni oltre il quale il QR si disattiva.
   maxScans        Int?
+  /// Piani con QR dinamici a tempo (Free: 6 mesi): quando il QR scade per il
+  /// piano e quando è partita l'email di avviso. Diverso da `expiresAt`, che
+  /// è la scadenza scelta dall'utente. Lo gestisce scadenzaQrService.
+  pianoScadeIl    DateTime?
+  pianoAvvisoIl   DateTime?
 
   /// Giorno dell'ultimo avviso "picco di scansioni" per questo QR (uno al giorno).
   avvisoPiccoIl DateTime? @db.Date
@@ -392,6 +397,7 @@ model QrCode {
   @@index([orgId, status, createdAt])
   @@index([orgId, folderId])
   @@index([orgId, type])
+  @@index([pianoScadeIl])
   @@map("qr_codes")
 }
 

@@ -272,6 +272,14 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     const existing = await context.db.qrCode.findFirst({ where: { id } });
     if (!existing) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
 
+    /* Scaduto per il piano (Free, 6 mesi): torna attivo solo passando a un
+       piano senza limite, non con l'interruttore. */
+    if (input.status !== undefined && existing.status === 'expired' && existing.pianoScadeIl && existing.pianoScadeIl <= new Date()) {
+      throw new AppError(
+        ErrorCode.FEATURE_NOT_AVAILABLE,
+        'Sul piano Free i QR dinamici restano attivi 6 mesi. Passa a Starter o Pro per riattivarlo.',
+      );
+    }
     if (input.password !== undefined && input.password !== null) {
       context.entitlements.assertFeature('password_protection');
     }
@@ -740,6 +748,7 @@ interface SerializableQr {
   passwordHash: string | null;
   startsAt: Date | null;
   expiresAt: Date | null;
+  pianoScadeIl?: Date | null;
   maxScans: number | null;
   utm: unknown;
   createdAt: Date;
@@ -773,6 +782,8 @@ function serializeQr(qr: SerializableQr) {
     hasPassword: Boolean(qr.passwordHash),
     startsAt: qr.startsAt,
     expiresAt: qr.expiresAt,
+    /* Piano Free: data in cui il QR dinamico smette di funzionare (6 mesi). */
+    planExpiresAt: qr.pianoScadeIl ?? null,
     maxScans: qr.maxScans,
     utm: qr.utm ?? null,
     createdAt: qr.createdAt,

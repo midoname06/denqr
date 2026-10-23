@@ -64,6 +64,16 @@ export function TerminiDe() {
         den Tarif reaktivieren.
       </p>
 
+      <p>
+        Im <strong>Free-Tarif</strong> bleibt jeder dynamische QR-Code 6 Monate aktiv; eine Woche
+        vor dem Ablauf informieren wir Sie per E-Mail. Danach sieht jeder, der ihn scannt, die Seite
+        „QR abgelaufen“: Der QR bleibt in Ihrem Dashboard und ist wieder aktiv, sobald Sie zu
+        Starter oder Pro wechseln. Ein Free-Konto wird 365 Tage nach der Registrierung mit allen
+        QR-Codes, Statistiken und Dateien <strong>endgültig gelöscht</strong>, nachdem wir Sie per
+        E-Mail informiert haben; um es zu behalten, wechseln Sie einfach vorher zu einem
+        kostenpflichtigen Tarif.
+      </p>
+
       <h2>7. Verfügbarkeit und Haftungsbeschränkung</h2>
       <p>
         Wir bemühen uns, den Dienst stets verfügbar zu halten, können aber keine Unterbrechungsfreiheit
