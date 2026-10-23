@@ -10,6 +10,7 @@ import {
   Briefcase,
   Check,
   CircleHelp,
+  Clock,
   Lock,
   Mail,
   MessageSquareText,
@@ -59,9 +60,8 @@ const CANALI = [
 /* ------------------------------------------------------------- campi -- */
 
 /**
- * Campo del modulo con l'etichetta dentro il riquadro, in alto: il riquadro
- * è sabbia a riposo, diventa bianco con il bordo scuro e l'alone lime quando
- * ci scrivi. 56px di altezza, testo a 16px (iPhone non ingrandisce).
+ * Campo del modulo con l'etichetta dentro il riquadro, in alto: bianco con
+ * un bordo sottile a riposo, bordo scuro e alone lime quando ci scrivi. 56px di altezza, testo a 16px (iPhone non ingrandisce).
  */
 function Campo({ label, id, className, ...rest }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
   const tr = useT();
@@ -70,8 +70,8 @@ function Campo({ label, id, className, ...rest }: { label: string } & InputHTMLA
   return (
     <div
       className={cn(
-        'group relative rounded-[16px] border border-transparent bg-canvas-soft transition-[background-color,border-color,box-shadow] duration-200',
-        'hover:border-line-strong focus-within:border-ink focus-within:bg-surface focus-within:shadow-[0_0_0_4px_rgba(159,232,112,0.45)]',
+        'group relative rounded-[16px] bg-surface ring-1 ring-line-strong transition-[box-shadow] duration-200',
+        'hover:ring-ink/40 focus-within:ring-2 focus-within:ring-ink focus-within:shadow-[0_0_0_6px_rgba(159,232,112,0.4)]',
         className,
       )}
     >
@@ -96,8 +96,8 @@ function Area({ label, id, ...rest }: { label: string } & TextareaHTMLAttributes
   return (
     <div
       className={cn(
-        'group relative rounded-[16px] border border-transparent bg-canvas-soft transition-[background-color,border-color,box-shadow] duration-200',
-        'hover:border-line-strong focus-within:border-ink focus-within:bg-surface focus-within:shadow-[0_0_0_4px_rgba(159,232,112,0.45)]',
+        'group relative rounded-[16px] bg-surface ring-1 ring-line-strong transition-[box-shadow] duration-200',
+        'hover:ring-ink/40 focus-within:ring-2 focus-within:ring-ink focus-within:shadow-[0_0_0_6px_rgba(159,232,112,0.4)]',
       )}
     >
       <label htmlFor={cid} className="pointer-events-none absolute top-2.5 left-4 text-label font-semibold text-ink-muted transition-colors group-focus-within:text-ink">
@@ -193,8 +193,8 @@ export function ContattiPage() {
               ))}
             </ol>
 
-            {/* Canali: su telefono vanno dopo il modulo (vedi sotto). */}
-            <ul className="relative mt-auto hidden space-y-2 pt-10 lg:block lg:max-w-[66%]">
+            {/* Canali: su telefono vanno dopo il modulo (vedi sotto). Fino a 1280px la foto non c'è, così l'email ha tutta la larghezza. */}
+            <ul className="relative mt-auto hidden space-y-2 pt-10 lg:block xl:max-w-[66%]">
               {CANALI.map((c) => (
                 <Canale key={c.label} {...c} />
               ))}
@@ -208,7 +208,7 @@ export function ContattiPage() {
               alt={tr("Un’operatrice del supporto DenQr con le cuffie")}
               fetchPriority="high"
               decoding="async"
-              className="pointer-events-none absolute -right-8 bottom-0 hidden w-[40%] max-w-[270px] drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)] lg:block"
+              className="pointer-events-none absolute -right-8 bottom-0 hidden w-[40%] max-w-[270px] drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)] xl:block"
             />
           </div>
 
@@ -236,33 +236,42 @@ export function ContattiPage() {
               </div>
             ) : (
               <>
-                <h2 className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">{tr("Scrivici un messaggio")}</h2>
-                <p className="mt-1.5 text-body text-ink-muted">{tr("Bastano un minuto e tre campi.")}</p>
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                  <div>
+                    <h2 className="font-display-wise text-[34px] leading-[0.92] text-ink uppercase sm:text-[44px]">{tr("Scrivici un messaggio")}</h2>
+                    <p className="mt-2 text-body-lg text-ink-muted">{tr("Bastano un minuto e tre campi.")}</p>
+                  </div>
+                  <p className="inline-flex items-center gap-2 rounded-pill bg-yellow-100 py-1.5 pr-3.5 pl-2 text-label font-bold text-ink-deep">
+                    <Clock size={15} strokeWidth={2.4} aria-hidden />
+                    {tr("Risposta entro 24 ore")}
+                  </p>
+                </div>
 
-                <form key={formKey} className="mt-7 grid gap-4" onSubmit={invia}>
+                <form key={formKey} className="mt-8 grid gap-5" onSubmit={invia}>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Campo name="nome" label={tr("Nome e cognome")} required placeholder={tr("Mario Rossi")} autoComplete="name" />
                     <Campo name="email" label={tr("Email")} type="email" required placeholder={tr("nome@esempio.it")} autoComplete="email" inputMode="email" />
                   </div>
 
-                  <fieldset className="mt-2">
-                    <legend className="mb-2.5 text-body font-semibold text-ink">
+                  <fieldset>
+                    <legend className="mb-3 text-body font-semibold text-ink">
                       {tr("Di cosa si tratta?")}<span className="ml-0.5 text-red-500" aria-hidden>*</span>
                     </legend>
-                    {/* `key`: la voce scelta dal link arriva dopo il montaggio, così i radio ripartono con quella. */}
-                    <div key={scelta ?? ''} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {/* Pillole che vanno a capo da sole: nessuna parola spezzata e nessuna casella vuota in fondo.
+                        `key`: la voce scelta dal link arriva dopo il montaggio, così i radio ripartono con quella. */}
+                    <div key={scelta ?? ''} className="flex flex-wrap gap-2">
                       {RICHIESTE.map(({ valore, icona: Icona }, i) => (
                         <label
                           key={valore}
                           className={cn(
-                            'group flex min-h-[52px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[14px] px-3 py-2 text-[14px] leading-tight font-semibold break-words text-ink sm:text-body ring-1 ring-line transition-[background-color,box-shadow,color] duration-150',
-                            'hover:ring-ink/40 has-checked:bg-ink has-checked:text-white has-checked:ring-ink',
+                            'group inline-flex h-11 cursor-pointer items-center gap-2 rounded-pill bg-surface py-1.5 pr-4 pl-1.5 text-body font-semibold whitespace-nowrap text-ink ring-1 ring-line-strong transition-[background-color,box-shadow,color,transform] duration-150',
+                            'hover:ring-ink/50 active:scale-[0.98] has-checked:bg-ink has-checked:text-white has-checked:ring-ink',
                             'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-yellow-500',
                           )}
                         >
                           <input type="radio" name="oggetto" value={valore} required={i === 0} defaultChecked={valore === scelta} className="sr-only" />
-                          <span className="hidden size-8 shrink-0 items-center justify-center rounded-[10px] bg-canvas text-ink transition-colors group-has-checked:bg-yellow-500 group-has-checked:text-ink-deep min-[400px]:flex">
-                            <Icona size={16} strokeWidth={2.1} aria-hidden />
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-canvas-soft text-ink transition-colors group-has-checked:bg-yellow-500 group-has-checked:text-ink-deep">
+                            <Icona size={15} strokeWidth={2.2} aria-hidden />
                           </span>
                           {tr(valore)}
                         </label>
@@ -270,9 +279,7 @@ export function ContattiPage() {
                     </div>
                   </fieldset>
 
-                  <div className="mt-2">
-                    <Area name="messaggio" label={tr("Messaggio")} required rows={6} placeholder={tr("Raccontaci come possiamo aiutarti…")} />
-                  </div>
+                  <Area name="messaggio" label={tr("Messaggio")} required rows={6} placeholder={tr("Raccontaci come possiamo aiutarti…")} />
 
                   {/* Trappola per i bot: invisibile e fuori dal giro dei Tab, una
                       persona non la compila mai. Se arriva piena, scartiamo. */}
@@ -284,17 +291,19 @@ export function ContattiPage() {
                     </Alert>
                   )}
 
-                  <button
-                    type="submit"
-                    disabled={invio}
-                    className="group mt-2 flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-yellow-500 text-body-lg font-bold text-ink-deep transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.99] disabled:cursor-progress disabled:opacity-70"
-                  >
-                    {invio ? tr("Invio in corso…") : tr("Invia messaggio")}
-                    {!invio && <ArrowRight size={18} strokeWidth={2.5} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />}
-                  </button>
-                  <p className="flex items-center justify-center gap-1.5 text-label text-ink-muted">
-                    <Lock size={13} aria-hidden />{' '}{tr("Usiamo i tuoi dati solo per risponderti.")}
-                  </p>
+                  <div className="flex flex-col-reverse gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="flex items-center gap-1.5 text-label text-ink-muted">
+                      <Lock size={13} aria-hidden />{' '}{tr("Usiamo i tuoi dati solo per risponderti.")}
+                    </p>
+                    <button
+                      type="submit"
+                      disabled={invio}
+                      className="group flex h-14 w-full shrink-0 items-center justify-center gap-2 rounded-pill bg-yellow-500 px-8 text-body-lg font-bold text-ink-deep transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98] disabled:cursor-progress disabled:opacity-70 sm:w-auto"
+                    >
+                      {invio ? tr("Invio in corso…") : tr("Invia messaggio")}
+                      {!invio && <ArrowRight size={18} strokeWidth={2.5} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden />}
+                    </button>
+                  </div>
                 </form>
               </>
             )}
