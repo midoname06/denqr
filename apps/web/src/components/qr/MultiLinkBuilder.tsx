@@ -115,7 +115,8 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
     if (!r) return;
     const voce: VoceLink = {
       id: `${id}-${Date.now().toString(36)}`,
-      label: r.etichetta,
+      /* Testo del pulsante nella lingua della pagina: "Follow us on Instagram". */
+      label: tr(r.etichetta),
       url: '',
       network: id,
       color: r.colore,

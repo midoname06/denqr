@@ -2,20 +2,21 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/min';
+import { getCountries, getCountryCallingCode, getExampleNumber, parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/min';
+import esempiCellulari from 'libphonenumber-js/mobile/examples';
 import { Field } from '@/components/ui/Field';
 import { REDIRECT_URL } from '@/lib/api';
 import { cn } from '@/utils/cn';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 /**
  * Numero di telefono con bandiera e prefisso. Il valore resta una sola
  * stringa internazionale ("+39 3311234567"), identica a quella che l'utente
  * scriveva a mano prima: i payload di WhatsApp e SMS non cambiano.
  *
- * Il paese si sceglie da solo dall'IP (servizio di redirect, `/geo/paese`),
- * con la lingua del browser come ripiego. Se il numero esiste già o l'utente
- * ha scelto un paese, non si tocca più.
+ * Il paese di partenza segue la lingua della pagina; l'IP (servizio di
+ * redirect, `/geo/paese`) lo affina solo se è un paese di quella lingua. Se il
+ * numero esiste già o l'utente ha scelto un paese, non si tocca più.
  */
 
 const CHIAVE_PAESE = 'denqr:paese-ip';
@@ -58,6 +59,34 @@ function paeseDalBrowser(): string | null {
     if (regione && PAESI_PER_CODICE.has(regione)) return regione;
   }
   return null;
+}
+
+/** Nomi dei paesi nella lingua della pagina ("Germany", "Alemania"…), ordinati per quella. */
+function paesiNellaLingua(lingua: string) {
+  let nomi: Intl.DisplayNames | null = null;
+  try {
+    nomi = new Intl.DisplayNames([lingua], { type: 'region' });
+  } catch {
+    /* browser vecchio: restano i nomi italiani */
+  }
+  return PAESI.map((p) => ({ ...p, nome: nomi?.of(p.cc) ?? p.nome })).sort((a, b) => a.nome.localeCompare(b.nome, lingua));
+}
+
+/** Paese "di casa" di ogni lingua del sito: la bandiera di partenza del campo. */
+const PAESE_DELLA_LINGUA: Record<string, string> = { it: 'IT', en: 'GB', es: 'ES', fr: 'FR', de: 'DE' };
+/** Paesi che parlano ogni lingua: se l'IP è uno di questi, vince l'IP (es. /en dagli USA → US). */
+const PAESI_DELLA_LINGUA: Record<string, string[]> = {
+  it: ['IT', 'CH', 'SM', 'VA'],
+  en: ['GB', 'US', 'IE', 'CA', 'AU', 'NZ', 'ZA', 'IN', 'SG', 'MT', 'PH', 'NG', 'KE'],
+  es: ['ES', 'MX', 'AR', 'CO', 'CL', 'PE', 'VE', 'EC', 'GT', 'CU', 'BO', 'DO', 'HN', 'PY', 'SV', 'NI', 'CR', 'PA', 'UY', 'PR'],
+  fr: ['FR', 'BE', 'CH', 'CA', 'LU', 'MC', 'SN', 'CI', 'MA', 'TN', 'DZ', 'CM'],
+  de: ['DE', 'AT', 'CH', 'LI', 'LU'],
+};
+
+/** Bandiera di partenza: l'IP se è di un paese di quella lingua, altrimenti il paese della lingua. */
+function paesePerLingua(lingua: string, daIp: string | null): string {
+  if (daIp && PAESI_DELLA_LINGUA[lingua]?.includes(daIp)) return daIp;
+  return PAESE_DELLA_LINGUA[lingua] ?? daIp ?? 'IT';
 }
 
 let richiestaPaese: Promise<string | null> | null = null;
@@ -126,16 +155,21 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
   const [scelto, setScelto] = useState<string | null>(null);
   const [rilevato, setRilevato] = useState<string | null>(null);
 
-  /* Paese: scelto a mano > dal numero già scritto > dall'IP > dal browser > IT. */
+  /* Paese: scelto a mano > dal numero già scritto > lingua della pagina
+     (con l'IP solo se è un paese di quella lingua) > IT. Su /en dall'Italia
+     la bandiera è quella inglese, non italiana. */
+  const lingua = useLingua();
   useEffect(() => {
     let vivo = true;
-    void paeseDaIp().then((cc) => vivo && setRilevato(cc ?? paeseDalBrowser()));
+    void paeseDaIp().then((cc) => vivo && setRilevato(paesePerLingua(lingua, cc ?? paeseDalBrowser())));
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [lingua]);
+  const paesi = useMemo(() => paesiNellaLingua(lingua), [lingua]);
+  const nomeIn = (codice: string) => paesi.find((p) => p.cc === codice)?.nome ?? nomePaese(codice);
 
-  const ripiego = rilevato ?? 'IT';
+  const ripiego = rilevato ?? PAESE_DELLA_LINGUA[lingua] ?? 'IT';
   const letto = useMemo(() => leggiNumero(value, scelto ?? ripiego), [value, scelto, ripiego]);
   const cc = scelto && !value.trim().startsWith('+') ? scelto : letto.cc;
   const prefisso = PAESI_PER_CODICE.get(cc)?.prefisso ?? '39';
@@ -180,13 +214,13 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
   const elenco = useMemo(() => {
     const q = cerca.trim().toLowerCase().replace(/^\+/, '');
     const filtrati = q
-      ? PAESI.filter((p) => p.nome.toLowerCase().includes(q) || p.cc.toLowerCase() === q || p.prefisso.startsWith(q))
-      : PAESI;
+      ? paesi.filter((p) => p.nome.toLowerCase().includes(q) || p.cc.toLowerCase() === q || p.prefisso.startsWith(q))
+      : paesi;
     if (q || !rilevato) return filtrati;
     // In cima il paese rilevato, poi tutti gli altri.
-    const primo = PAESI_PER_CODICE.get(rilevato);
+    const primo = paesi.find((p) => p.cc === rilevato);
     return primo ? [primo, ...filtrati.filter((p) => p.cc !== rilevato)] : filtrati;
-  }, [cerca, rilevato]);
+  }, [cerca, rilevato, paesi]);
 
   return (
     <Field label={tr(label)} required={required} hint={tr(hint)} error={error} htmlFor={id}>
@@ -203,7 +237,7 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
             onClick={() => setAperto((v) => !v)}
             aria-haspopup="listbox"
             aria-expanded={aperto}
-            aria-label={tr('Paese del numero: {paese}, prefisso +{prefisso}', { paese: nomePaese(cc), prefisso })}
+            aria-label={tr('Paese del numero: {paese}, prefisso +{prefisso}', { paese: nomeIn(cc), prefisso })}
             className="flex shrink-0 items-center gap-2 rounded-l-[9px] border-r border-line px-3 text-body-lg text-ink transition-colors hover:bg-canvas"
           >
             <Bandiera cc={cc} />
@@ -216,7 +250,13 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
             inputMode="tel"
             autoComplete="tel-national"
             required={required}
-            placeholder={placeholder?.replace(/^\+\d+\s*/, '') ?? '331 123 4567'}
+            /* Segnaposto del paese della bandiera: quello passato dal builder è
+               un numero italiano, e su una bandiera inglese o tedesca non ha senso. */
+            placeholder={
+              cc === 'IT'
+                ? (placeholder?.replace(/^\+\d+\s*/, '') ?? '331 123 4567')
+                : (getExampleNumber(cc as CountryCode, esempiCellulari)?.formatNational() ?? placeholder?.replace(/^\+\d+\s*/, ''))
+            }
             value={letto.nazionale}
             onChange={(e) => scrivi(e.target.value)}
             onBlur={onBlur}
@@ -250,7 +290,7 @@ export function CampoTelefono({ label, value, onChange, placeholder, required, e
                     )}
                   >
                     <Bandiera cc={p.cc} />
-                    <span className="min-w-0 flex-1 truncate">{tr(p.nome)}</span>
+                    <span className="min-w-0 flex-1 truncate">{p.nome}</span>
                     <span className="text-ink-muted tabular-nums">+{p.prefisso}</span>
                   </button>
                 </li>
