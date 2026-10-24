@@ -13,6 +13,7 @@ import { BarraApp } from '@/components/pwa/BarraApp';
 import { InstallaApp } from '@/components/pwa/InstallaApp';
 import { useSession } from '@/hooks/useSession';
 import { logout } from '@/services/authService';
+import { percorsoInLingua } from '@/i18n/lingue';
 import { cn } from '@/utils/cn';
 import { useLingua, useT } from '@/i18n/Traduzioni';
 
@@ -86,7 +87,7 @@ export function Navbar() {
     await logout();
     // Ricarica pulita: `useSession` verifica solo al montaggio, un semplice
     // cambio di rotta lo lascerebbe con lo stato "loggato" appena svuotato.
-    window.location.assign('/');
+    window.location.assign(percorsoInLingua('/', lingua));
   }
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { prisma } from '@qrv/db';
 import { config, isProduction } from '../config.js';
-import { allineaLinguaAccount, eLingua } from '../lib/lingua.js';
+import { allineaLinguaAccount, eLingua, percorsoNellaLingua } from '../lib/lingua.js';
 import { leggiImpostazioni } from '../lib/impostazioni.js';
 import {
   SESSION_COOKIE,
@@ -50,8 +50,9 @@ function redirectUri(): string {
   return `${config.API_URL}/api/v1/auth/google/callback`;
 }
 
-function tornaAlLogin(reply: FastifyReply, errore: string): FastifyReply {
-  return reply.redirect(`${config.APP_URL}/login?errore=${encodeURIComponent(errore)}`);
+/** Torna al login con un errore, nella lingua da cui si era partiti. */
+function tornaAlLogin(reply: FastifyReply, errore: string, lingua?: unknown): FastifyReply {
+  return reply.redirect(`${config.APP_URL}${percorsoNellaLingua('/login', lingua)}?errore=${encodeURIComponent(errore)}`);
 }
 
 interface GoogleUserinfo {
@@ -65,7 +66,7 @@ interface GoogleUserinfo {
 export async function oauthRoutes(app: FastifyInstance): Promise<void> {
   app.get('/google', async (request, reply) => {
     if (!config.GOOGLE_CLIENT_ID || !config.GOOGLE_CLIENT_SECRET) {
-      return tornaAlLogin(reply, 'google_non_configurato');
+      return tornaAlLogin(reply, 'google_non_configurato', (request.query as { lingua?: string }).lingua);
     }
 
     // "Torna dove eri": il percorso viaggia in un cookie, come lo stato.
@@ -117,13 +118,15 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     const query = request.query as { code?: string; state?: string; error?: string };
     const atteso = request.cookies[STATE_COOKIE];
     const next = percorsoSicuro(request.cookies[NEXT_COOKIE]);
+    /* Lingua del sito da cui si è partiti: il ritorno resta in quella (/en/…). */
+    const lingua = request.cookies[LINGUA_COOKIE];
     reply.clearCookie(STATE_COOKIE, { path: '/api/v1/auth/google' });
     reply.clearCookie(NEXT_COOKIE, { path: '/api/v1/auth/google' });
     reply.clearCookie(LINGUA_COOKIE, { path: '/api/v1/auth/google' });
 
-    if (query.error) return tornaAlLogin(reply, 'google_rifiutato');
+    if (query.error) return tornaAlLogin(reply, 'google_rifiutato', lingua);
     if (!query.code || !query.state || !atteso || !safeEqual(query.state, atteso)) {
-      return tornaAlLogin(reply, 'google_stato');
+      return tornaAlLogin(reply, 'google_stato', lingua);
     }
 
     /* ---------------------------------------- code → token → profilo -- */
@@ -151,11 +154,11 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
       profilo = (await infoRes.json()) as GoogleUserinfo;
     } catch (errore) {
       request.log.error({ errore }, 'scambio token Google fallito');
-      return tornaAlLogin(reply, 'google_token');
+      return tornaAlLogin(reply, 'google_token', lingua);
     }
 
     const email = profilo.email?.trim().toLowerCase();
-    if (!email) return tornaAlLogin(reply, 'google_email');
+    if (!email) return tornaAlLogin(reply, 'google_email', lingua);
 
     /* --------------------------------------------- trova o crea utente -- */
     const collegato = await prisma.oauthAccount.findUnique({
@@ -191,9 +194,9 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
         ]);
         user = esistente;
       } else {
-        if (!(await leggiImpostazioni()).limiti.registrazioniAperte) return tornaAlLogin(reply, 'registrazioni_chiuse');
+        if (!(await leggiImpostazioni()).limiti.registrazioniAperte) return tornaAlLogin(reply, 'registrazioni_chiuse', lingua);
         const freePlan = await prisma.plan.findUnique({ where: { code: 'free' } });
-        if (!freePlan) return tornaAlLogin(reply, 'piani_mancanti');
+        if (!freePlan) return tornaAlLogin(reply, 'piani_mancanti', lingua);
 
         const nome = profilo.name?.trim() || email.split('@')[0]!;
         const slug = await uniqueSlug(nome);
@@ -250,7 +253,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
-    if (user.suspendedAt) return tornaAlLogin(reply, 'sospeso');
+    if (user.suspendedAt) return tornaAlLogin(reply, 'sospeso', lingua);
     /* Accesso dal sito in un'altra lingua: la dashboard si apre in quella. */
     if (!nuovoAccount) await allineaLinguaAccount(user, request.cookies[LINGUA_COOKIE]);
 
@@ -259,7 +262,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     if (user.totpEnabledAt && user.totpSecret) {
       const token = await issueVerificationToken({ userId: user.id, purpose: 'TOTP_LOGIN', ttlMinutes: 5 });
       const q = new URLSearchParams({ totp: token, ...(next ? { next } : {}) });
-      return reply.redirect(`${config.APP_URL}/login?${q.toString()}`);
+      return reply.redirect(`${config.APP_URL}${percorsoNellaLingua('/login', lingua)}?${q.toString()}`);
     }
 
     const orgId = user.memberships[0]?.orgId ?? null;
@@ -295,7 +298,7 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     // Anche qui: alimenta il "Wait for Event" delle Automations di re-engagement.
     inviaEventoSenzaBloccare({ evento: 'login', email: user.email });
 
-    const destinazione = next ?? (user.isAdmin ? '/admin' : '/dashboard');
+    const destinazione = percorsoNellaLingua(next ?? (user.isAdmin ? '/admin' : '/dashboard'), lingua);
     const segno = destinazione.includes('?') ? '&' : '?';
     return reply.redirect(`${config.APP_URL}${destinazione}${nuovoAccount ? `${segno}nuovo_account=1` : ''}`);
   });

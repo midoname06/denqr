@@ -48,3 +48,21 @@ export async function allineaLinguaAccount(utente: { id: string; locale: string 
   if (!eLingua(lingua) || lingua === utente.locale) return;
   await prisma.user.update({ where: { id: utente.id }, data: { locale: lingua } });
 }
+
+/**
+ * Percorso del sito nella lingua di chi torna (es. dopo l'accesso con Google):
+ * `/genera/menu` in inglese → `/en/genera/menu`; la dashboard riceve
+ * `?lingua=en` (la stessa regola del sito, `versoDashboard`).
+ */
+export function percorsoNellaLingua(percorso: string, lingua: unknown): string {
+  if (!eLingua(lingua)) return percorso;
+  if (/^\/dashboard(\/|\?|#|$)/.test(percorso)) {
+    if (/[?&]lingua=/.test(percorso)) return percorso;
+    const [base, ancora] = percorso.split('#');
+    return `${base}${base!.includes('?') ? '&' : '?'}lingua=${lingua}${ancora !== undefined ? `#${ancora}` : ''}`;
+  }
+  if (lingua === 'it' || SENZA_LINGUA.test(percorso)) return percorso;
+  const primo = percorso.split(/[/?#]/)[1];
+  if (primo && eLingua(primo)) return percorso;
+  return percorso === '/' ? `/${lingua}` : `/${lingua}${percorso}`;
+}
