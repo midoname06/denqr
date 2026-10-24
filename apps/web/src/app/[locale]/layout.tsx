@@ -32,7 +32,7 @@ export default async function LayoutLingua({ children, params }: { children: Rea
      nell'HTML statico, come la leggono Google, Bing e i lettori di schermo. */
   return (
     <Radice lang={locale} cookieBanner={false}>
-      <ProviderTraduzioni lingua={locale} dizionario={dizionario}>
+      <ProviderTraduzioni lingua={locale} dizionario={dizionario} sito>
         {children}
         <AvvisoLingua />
         <CookieBanner />

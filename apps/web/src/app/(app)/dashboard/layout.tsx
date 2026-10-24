@@ -39,7 +39,8 @@ import { InstallaApp } from '@/components/pwa/InstallaApp';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { Badge } from '@/components/ui/Badge';
 import { NOTIFICATIONS } from '@/mock/account';
-import { useSession } from '@/hooks/useSession';
+import { annunciaProfiloAggiornato, useSession } from '@/hooks/useSession';
+import { aggiornaLingua } from '@/services/meService';
 import { logout } from '@/services/authService';
 import { listQrCodes } from '@/services/qrCodesService';
 import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
@@ -48,8 +49,8 @@ import { QR_CAMBIATI } from '@/lib/eventi';
 import { cn } from '@/utils/cn';
 import { LinguaAccount } from '@/components/dashboard/LinguaAccount';
 import { CookieBanner } from '@/components/site/CookieBanner';
-import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
-import { useT } from '@/i18n/Traduzioni';
+import { LINGUA_BASE, eLingua, percorsoInLingua } from '@/i18n/lingue';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 /* `tipo`: la voce compare solo se l'utente ha almeno un QR di quel tipo (o è
    già su quella pagina), come su QR Tiger: niente sezioni vuote nel menu.
@@ -88,6 +89,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 function DashboardShell({ children }: { children: React.ReactNode }) {
   const sessione = useSession();
   const locale = sessione.me?.user.locale;
+
+  /* Arrivo dal sito in un'altra lingua (`/dashboard?lingua=de`, come
+     `app.qrcode-tiger.com/it`): la lingua dell'account diventa quella, poi il
+     parametro sparisce dall'indirizzo. */
+  const utente = sessione.me?.user;
+  useEffect(() => {
+    if (!utente) return;
+    const url = new URL(window.location.href);
+    const richiesta = url.searchParams.get('lingua');
+    if (!richiesta) return;
+    url.searchParams.delete('lingua');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    if (!eLingua(richiesta) || richiesta === utente.locale) return;
+    aggiornaLingua(richiesta)
+      .then(() => annunciaProfiloAggiornato())
+      .catch(() => undefined);
+  }, [utente]);
   return (
     <LinguaAccount lingua={eLingua(locale) ? locale : LINGUA_BASE}>
       <Guscio sessione={sessione}>{children}</Guscio>
@@ -101,6 +119,7 @@ function Guscio({ sessione, children }: { sessione: ReturnType<typeof useSession
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const lingua = useLingua();
   const searchParams = useSearchParams();
   const { status, me, refresh } = sessione;
   const unread = NOTIFICATIONS.filter((n) => n.unread).length;
@@ -412,7 +431,7 @@ function Guscio({ sessione, children }: { sessione: ReturnType<typeof useSession
                     tone: 'danger',
                     divider: true,
                     onSelect: () => {
-                      void logout().then(() => router.replace('/login'));
+                      void logout().then(() => router.replace(percorsoInLingua('/login', lingua)));
                     },
                   },
                 ]}

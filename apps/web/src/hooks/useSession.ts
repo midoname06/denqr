@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCurrentUser, type MeResponse } from '@/services/meService';
+import { linguaRicordata, percorsoInLingua } from '@/i18n/lingue';
 
 const PROFILO_AGGIORNATO = 'denqr:profilo-aggiornato';
 
@@ -47,7 +48,8 @@ export function useSession(options: { redirect?: boolean } = {}) {
         } else {
           setMe(null);
           setStatus('unauthenticated');
-          if (redirect) router.replace('/login');
+          /* Il login nella lingua del sito visitata per ultima. */
+          if (redirect) router.replace(percorsoInLingua('/login', linguaRicordata()));
         }
         return res;
       } catch {

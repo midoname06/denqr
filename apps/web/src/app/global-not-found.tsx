@@ -23,7 +23,7 @@ export default async function NotFound() {
   const dizionario = await caricaDizionario(lingua);
   return (
     <Radice lang={lingua} cookieBanner={false}>
-      <ProviderTraduzioni lingua={lingua} dizionario={dizionario}>
+      <ProviderTraduzioni lingua={lingua} dizionario={dizionario} sito>
         <div className="flex min-h-screen flex-col">
           <Navbar />
           <main className="flex-1">

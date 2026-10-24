@@ -1,5 +1,6 @@
 'use client';
 
+import { linguaRicordata, percorsoInLingua } from '@/i18n/lingue';
 import { useState } from 'react';
 import { MailCheck } from 'lucide-react';
 import { LogoTessera } from '@/components/site/Logo';
@@ -87,7 +88,7 @@ export function ConfermaEmailWall({
           type="button"
           onClick={() => {
             void logout().then(() => {
-              window.location.href = '/login';
+              window.location.href = percorsoInLingua('/login', linguaRicordata());
             });
           }}
           className="mt-5 text-label font-semibold text-ink-muted hover:text-ink hover:underline"

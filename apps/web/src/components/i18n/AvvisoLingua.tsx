@@ -5,7 +5,7 @@ import { Globe, X } from 'lucide-react';
 import Link from 'next/link';
 import { useLingua } from '@/i18n/Traduzioni';
 import { usePercorso } from '@/i18n/usePercorso';
-import { LINGUE, eLingua, paginaTradotta, percorsoInLingua, type Lingua } from '@/i18n/lingue';
+import { LINGUE, eLingua, paginaTradotta, percorsoInLingua, ricordaLingua, type Lingua } from '@/i18n/lingue';
 
 /**
  * Se il browser parla un'altra lingua in cui la pagina esiste, lo propone
@@ -28,6 +28,9 @@ export function AvvisoLingua() {
   const lingua = useLingua();
   const percorso = usePercorso();
   const [proposta, setProposta] = useState<Lingua | null>(null);
+
+  /* La lingua della pagina visitata: la usa il login quando ci si arriva dalla dashboard. */
+  useEffect(() => ricordaLingua(lingua), [lingua]);
 
   useEffect(() => {
     try {

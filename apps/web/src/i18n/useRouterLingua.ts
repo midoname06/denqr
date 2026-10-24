@@ -2,8 +2,8 @@
 
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { percorsoInLingua } from './lingue';
-import { useLingua } from './Traduzioni';
+import { percorsoInLingua, versoDashboard } from './lingue';
+import { useLingua, useSitoPubblico } from './Traduzioni';
 
 /**
  * `useRouter` che resta nella lingua della pagina: `push('/checkout')` da
@@ -13,13 +13,15 @@ import { useLingua } from './Traduzioni';
 export function useRouterLingua() {
   const router = useRouter();
   const lingua = useLingua();
-  return useMemo(
-    () => ({
+  const sito = useSitoPubblico();
+  return useMemo(() => {
+    /* Dal sito verso la dashboard si porta la lingua della pagina (`?lingua=de`). */
+    const dove = (href: string) => (sito ? versoDashboard(percorsoInLingua(href, lingua), lingua) : percorsoInLingua(href, lingua));
+    return {
       ...router,
-      push: (href: string, opzioni?: Parameters<typeof router.push>[1]) => router.push(percorsoInLingua(href, lingua), opzioni),
-      replace: (href: string, opzioni?: Parameters<typeof router.replace>[1]) => router.replace(percorsoInLingua(href, lingua), opzioni),
-      prefetch: (href: string) => router.prefetch(percorsoInLingua(href, lingua)),
-    }),
-    [router, lingua],
-  );
+      push: (href: string, opzioni?: Parameters<typeof router.push>[1]) => router.push(dove(href), opzioni),
+      replace: (href: string, opzioni?: Parameters<typeof router.replace>[1]) => router.replace(dove(href), opzioni),
+      prefetch: (href: string) => router.prefetch(dove(href)),
+    };
+  }, [router, lingua, sito]);
 }

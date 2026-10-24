@@ -13,16 +13,22 @@ import { LINGUA_BASE, sostituisci, type Lingua } from './lingue';
 
 type Dizionario = Record<string, string>;
 
-const Contesto = createContext<{ lingua: Lingua; dizionario: Dizionario; presente: boolean }>({ lingua: LINGUA_BASE, dizionario: {}, presente: false });
+const Contesto = createContext<{ lingua: Lingua; dizionario: Dizionario; presente: boolean; sito: boolean }>({ lingua: LINGUA_BASE, dizionario: {}, presente: false, sito: false });
 
-export function ProviderTraduzioni({ lingua, dizionario, children }: { lingua: Lingua; dizionario: Dizionario; children: ReactNode }) {
-  const valore = useMemo(() => ({ lingua, dizionario, presente: true }), [lingua, dizionario]);
+/** `sito`: pagine pubbliche (lingua nel percorso); falso in dashboard, dove la lingua è quella dell'account. */
+export function ProviderTraduzioni({ lingua, dizionario, sito = false, children }: { lingua: Lingua; dizionario: Dizionario; sito?: boolean; children: ReactNode }) {
+  const valore = useMemo(() => ({ lingua, dizionario, presente: true, sito }), [lingua, dizionario, sito]);
   return <Contesto.Provider value={valore}>{children}</Contesto.Provider>;
 }
 
 /** Vero dentro le pagine pubbliche (layout delle lingue), falso in dashboard e admin. */
 export function useTraduzioniPresenti(): boolean {
   return useContext(Contesto).presente;
+}
+
+/** Vero nel sito pubblico: i link verso la dashboard portano con sé la lingua della pagina. */
+export function useSitoPubblico(): boolean {
+  return useContext(Contesto).sito;
 }
 
 export function useLingua(): Lingua {

@@ -77,6 +77,17 @@ export function lingueDellaPagina(percorso: string): Lingua[] {
 /** Percorsi interni che non hanno versioni per lingua. */
 const SENZA_LINGUA = /^\/(dashboard|admin|api|oauth|p\/|f\/)/;
 
+/**
+ * Link dal sito alla dashboard: `/dashboard?lingua=de`, come fa QR Tiger con
+ * `app.qrcode-tiger.com/it`. La dashboard aggiorna la lingua dell'account e
+ * toglie il parametro dall'indirizzo. Gli altri percorsi restano come sono.
+ */
+export function versoDashboard(percorso: string, lingua: Lingua): string {
+  if (!/^\/dashboard(\/|\?|#|$)/.test(percorso) || /[?&]lingua=/.test(percorso)) return percorso;
+  const [base, ancora] = percorso.split('#');
+  return `${base}${base!.includes('?') ? '&' : '?'}lingua=${lingua}${ancora !== undefined ? `#${ancora}` : ''}`;
+}
+
 /** "/prezzi" in inglese → "/en/prezzi"; in italiano resta "/prezzi". */
 export function percorsoInLingua(percorso: string, lingua: Lingua): string {
   if (!percorso.startsWith('/') || percorso.startsWith('//') || SENZA_LINGUA.test(percorso)) return percorso;
@@ -101,4 +112,29 @@ export function dividiPercorso(pathname: string): { lingua: Lingua; resto: strin
 export function sostituisci(testo: string, variabili?: Record<string, string | number>): string {
   if (!variabili) return testo;
   return testo.replace(/\{(\w+)\}/g, (m, k: string) => (k in variabili ? String(variabili[k]) : m));
+}
+
+/**
+ * Ultima lingua del sito visitata, salvata nel browser (come le altre
+ * preferenze locali: non arriva al server). Serve quando la dashboard rimanda
+ * al login senza sapere chi sei (sessione scaduta, uscita): il login si apre
+ * in quella lingua, come fa QR Tiger con il suo `NEXT_LOCALE`.
+ */
+const CHIAVE_LINGUA = 'denqr-lingua';
+
+export function ricordaLingua(lingua: Lingua): void {
+  try {
+    localStorage.setItem(CHIAVE_LINGUA, lingua);
+  } catch {
+    /* memoria del browser non disponibile: si resta sull'italiano */
+  }
+}
+
+export function linguaRicordata(): Lingua {
+  try {
+    const v = localStorage.getItem(CHIAVE_LINGUA);
+    return eLingua(v) ? v : LINGUA_BASE;
+  } catch {
+    return LINGUA_BASE;
+  }
 }
