@@ -17,11 +17,14 @@ export function TipoCard({
   titolo,
   descrizione,
   etichetta,
+  titoloFisso = false,
 }: {
   href: string;
   icona: string;
   titolo: string;
   descrizione: string;
+  /** Titolo uguale in tutte le lingue (es. "Website"): non passa dal dizionario. */
+  titoloFisso?: boolean;
   /** Categoria o tag (es. "Networking"), sotto la descrizione. */
   etichetta?: string;
 }) {
@@ -52,7 +55,7 @@ export function TipoCard({
         />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[17px] leading-tight font-bold text-ink">{tr(titolo)}</span>
+        <span className="block text-[17px] leading-tight font-bold text-ink">{titoloFisso ? titolo : tr(titolo)}</span>
         <span className="mt-1 line-clamp-2 text-body leading-snug text-ink-muted">
           {tr(descrizione)}
         </span>

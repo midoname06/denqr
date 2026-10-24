@@ -770,6 +770,7 @@ export function AllTypesSection() {
                   icona={`/home/tipi/${t.slug}.webp`}
                   /* In questa griglia il tipo "Sito web" si chiama "Website", uguale in tutte le lingue. */
                   titolo={t.id === 'website' ? 'Website' : tr(t.name)}
+                  titoloFisso={t.id === 'website'}
                   descrizione={tr(t.description)}
                 />
               </li>
