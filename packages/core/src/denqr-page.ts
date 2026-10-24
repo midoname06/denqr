@@ -393,6 +393,53 @@ const TESTI_PAGINA = {
   fr: { tua: 'Votre page', telefono: 'Téléphone', sito: 'Site web', indirizzo: 'Adresse', contatti: 'Contacts', salva: 'Enregistrer le contact' },
   de: { tua: 'Deine Seite', telefono: 'Telefon', sito: 'Website', indirizzo: 'Adresse', contatti: 'Kontakte', salva: 'Kontakt speichern' },
 } as const;
+/** Testi predefiniti dei pulsanti (quando l'utente non ne scrive uno) nelle altre lingue; in italiano restano quelli di PAGE_BLOCK_INFO. */
+const BLOCCHI_PAGINA: Partial<Record<string, Partial<Record<PageBlockKind, string>>>> = {
+  "en": {
+    "website": "Visit the website",
+    "booking": "Book now",
+    "whatsapp": "Message me on WhatsApp",
+    "call": "Call me",
+    "email": "Send me an email",
+    "location": "Get directions",
+    "menu": "See the menu",
+    "file": "Download the file",
+    "custom": "My link"
+  },
+  "es": {
+    "website": "Visita la web",
+    "booking": "Reserva ahora",
+    "whatsapp": "Escríbeme por WhatsApp",
+    "call": "Llámame",
+    "email": "Escríbeme un email",
+    "location": "Cómo llegar",
+    "menu": "Ver la carta",
+    "file": "Descarga el archivo",
+    "custom": "Mi enlace"
+  },
+  "fr": {
+    "website": "Visiter le site",
+    "booking": "Réserver",
+    "whatsapp": "Écrivez-moi sur WhatsApp",
+    "call": "Appelez-moi",
+    "email": "Envoyez-moi un e-mail",
+    "location": "Itinéraire",
+    "menu": "Voir le menu",
+    "file": "Télécharger le fichier",
+    "custom": "Mon lien"
+  },
+  "de": {
+    "website": "Website besuchen",
+    "booking": "Jetzt buchen",
+    "whatsapp": "Schreib mir auf WhatsApp",
+    "call": "Ruf mich an",
+    "email": "Schreib mir eine E-Mail",
+    "location": "Anfahrt",
+    "menu": "Speisekarte ansehen",
+    "file": "Datei herunterladen",
+    "custom": "Mein Link"
+  }
+};
 type LinguaPagina = keyof typeof TESTI_PAGINA;
 const linguaPagina = (l?: string): LinguaPagina => (l && l in TESTI_PAGINA ? (l as LinguaPagina) : 'it');
 
@@ -458,7 +505,7 @@ export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): Page
   const pulsanti = blocchi
     .map((b, i) => {
       const info = PAGE_BLOCK_INFO[b.kind] ?? PAGE_BLOCK_INFO.custom;
-      const etichetta = b.label?.trim() || info.etichetta;
+      const etichetta = b.label?.trim() || BLOCCHI_PAGINA[linguaPagina(opts.lang)]?.[b.kind] || info.etichetta;
       const href = pageBlockHref(b);
       /* Il primo pulsante è l'azione principale: sempre pieno, col colore
          dei pulsanti. Gli altri seguono lo stile scelto. */
