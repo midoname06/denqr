@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /* Due layout radice (sito per lingua e app): la 404 degli indirizzi che non
+     esistono la disegna `app/global-not-found.tsx`. */
+  experimental: { globalNotFound: true },
   // Titolo, descrizione e dati dei social stanno sempre nel <head>, per ogni
   // user-agent: di default Next li "streamma" a fine pagina per i browser e
   // per Googlebot (che esegue il JavaScript), ma strumenti SEO e anteprime

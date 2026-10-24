@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { LINGUE } from '../lib/lingua.js';
+import { LINGUE, allineaLinguaAccount } from '../lib/lingua.js';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { config } from '../config.js';
@@ -58,6 +58,8 @@ const registerSchema = z.object({
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
   password: z.string().min(1),
+  /** Lingua del sito da cui si accede: la dashboard si apre in quella. */
+  lingua: z.enum(LINGUE).optional(),
 });
 
 /** Slug leggibile e univoco per l'organizzazione. */
@@ -233,6 +235,8 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
         'Questo account è stato sospeso. Contatta l’assistenza.',
       );
     }
+    await allineaLinguaAccount(user, input.lingua);
+
     /* Secondo fattore: password giusta ma niente sessione. Si emette un
        token di 5 minuti che vale solo per `/login/totp`; è quello che il
        browser rimanda insieme al codice dell'app di autenticazione. */

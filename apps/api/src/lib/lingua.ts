@@ -38,3 +38,13 @@ export const LOCALE_DATE: Record<Lingua, string> = {
   fr: 'fr-FR',
   de: 'de-DE',
 };
+
+/**
+ * Accesso dal sito in un'altra lingua (es. /de/login): la dashboard e le
+ * email seguono quella, quindi si aggiorna la lingua dell'account. Senza
+ * lingua (app, API) non cambia nulla.
+ */
+export async function allineaLinguaAccount(utente: { id: string; locale: string }, lingua: unknown): Promise<void> {
+  if (!eLingua(lingua) || lingua === utente.locale) return;
+  await prisma.user.update({ where: { id: utente.id }, data: { locale: lingua } });
+}

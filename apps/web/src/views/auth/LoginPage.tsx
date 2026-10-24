@@ -15,7 +15,7 @@ import { GoogleButton } from '@/components/auth/GoogleButton';
 import { conRitorno, paginaDiRitorno, percorsoSicuro } from '@/lib/ritorno';
 import { useSession } from '@/hooks/useSession';
 import { login, loginTotp } from '@/services/authService';
-import { useT } from '@/i18n/Traduzioni';
+import { useT, useLingua } from '@/i18n/Traduzioni';
 
 /** Messaggi per gli errori con cui il callback Google rimanda qui (`?errore=`). */
 const ERRORI_GOOGLE: Record<string, string> = {
@@ -32,6 +32,7 @@ const ERRORI_GOOGLE: Record<string, string> = {
 /** Login — l'autenticazione vera è in `authService` → `apps/api`. */
 export function LoginPage() {
   const tr = useT();
+  const lingua = useLingua();
   const router = useRouterLingua();
   const params = useSearchParams();
   const [email, setEmail] = useState('');
@@ -157,7 +158,7 @@ export function LoginPage() {
           e.preventDefault();
           setLoading(true);
           setError(null);
-          const res = await login({ email, password });
+          const res = await login({ email, password, lingua });
           setLoading(false);
           if (!res.ok) setError(res.message);
           else if ('totpRequired' in res) setTotpToken(res.token);

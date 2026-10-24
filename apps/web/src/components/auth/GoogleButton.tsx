@@ -23,9 +23,10 @@ function GoogleG() {
 export function GoogleButton({ label = 'Continua con Google', next }: { label?: string; next?: string | null }) {
   const tr = useT();
   // `next`: dove tornare dopo il giro su Google (l'API lo tiene in un cookie).
-  /* La lingua del sito vale per gli account nuovi creati con Google. */
+  /* La lingua del sito: per gli account nuovi e per chi accede, così la
+     dashboard si apre nella lingua da cui si è entrati. */
   const lingua = useLingua();
-  const parametri = new URLSearchParams({ ...(next ? { next } : {}), ...(lingua !== 'it' ? { lingua } : {}) }).toString();
+  const parametri = new URLSearchParams({ ...(next ? { next } : {}), lingua }).toString();
   const href = `${API_URL}/api/v1/auth/google${parametri ? `?${parametri}` : ''}`;
   return (
     <a

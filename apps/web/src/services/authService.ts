@@ -20,11 +20,12 @@ export type AuthResult =
   | { ok: true; totpRequired: true; token: string }
   | { ok: false; message: string };
 
-export async function login(input: { email: string; password: string }): Promise<AuthResult> {
+export async function login(input: { email: string; password: string; lingua?: string }): Promise<AuthResult> {
   try {
     const res = await api<{ user: AuthUser } | { totpRequired: true; token: string }>('/api/v1/auth/login', {
       method: 'POST',
-      body: { email: input.email, password: input.password },
+      /* `lingua`: la lingua del sito da cui si accede, la dashboard si apre in quella. */
+      body: { email: input.email, password: input.password, ...(input.lingua ? { lingua: input.lingua } : {}) },
     });
     if ('totpRequired' in res) return { ok: true, totpRequired: true, token: res.token };
     return { ok: true, user: res.user };

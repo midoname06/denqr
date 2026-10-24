@@ -24,7 +24,7 @@ const caveat = Caveat({ subsets: ['latin'], weight: ['600', '700'], display: 'sw
    tedesco, e risparmia ~85 KB di font da scaricare a ogni visita. */
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], display: 'swap', variable: '--font-archivo' });
 
-export const metadata: Metadata = {
+export const metadataRadice: Metadata = {
   /* Base per canonici e immagini social: i percorsi relativi delle pagine
      diventano indirizzi completi su denqr.com. */
   metadataBase: new URL(SITE_URL),
@@ -62,19 +62,27 @@ export const metadata: Metadata = {
 /* `viewportFit: cover`: su iPhone il contenuto arriva fino ai bordi e le
    barre fisse usano `env(safe-area-inset-*)` per non finire sotto la tacca o
    la barra Home. Colore della barra di stato: il bianco della navbar. */
-export const viewport: Viewport = {
+export const viewportRadice: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: '#ffffff',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * Guscio comune ai due layout radice: `app/[locale]/layout.tsx` (sito
+ * pubblico, `<html lang>` della lingua della pagina) e `app/(app)/layout.tsx`
+ * (dashboard, admin, OAuth, pagine /p e /f). Due radici perché la lingua del
+ * sito sta nel percorso e le pagine sono statiche: un solo `<html>` comune
+ * poteva dire solo "it".
+ */
+export function Radice({ lang, children, cookieBanner = true }: { lang: string; children: React.ReactNode; cookieBanner?: boolean }) {
   return (
-    <html lang="it" className={`${inter.variable} ${archivo.variable} ${caveat.variable}`}>
+    <html lang={lang} className={`${inter.variable} ${archivo.variable} ${caveat.variable}`}>
       <body>
         <ManutenzioneGate>{children}</ManutenzioneGate>
-        <CookieBanner />
+        {/* Sul sito il banner sta nel layout della lingua, dentro le traduzioni. */}
+        {cookieBanner && <CookieBanner />}
         <RegistraServiceWorker />
         <GoogleAds />
       </body>

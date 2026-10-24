@@ -16,6 +16,11 @@ const cache = new Map<Lingua, Dizionario>([[LINGUA_BASE, {}]]);
 export function LinguaAccount({ lingua, children }: { lingua: Lingua; children: ReactNode }) {
   const [dizionario, setDizionario] = useState<Dizionario | undefined>(() => cache.get(lingua));
 
+  /* `<html lang>` della dashboard segue la lingua dell'account. */
+  useEffect(() => {
+    document.documentElement.lang = lingua;
+  }, [lingua]);
+
   useEffect(() => {
     const giaPronto = cache.get(lingua);
     if (giaPronto) {

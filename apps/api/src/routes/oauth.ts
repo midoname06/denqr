@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { prisma } from '@qrv/db';
 import { config, isProduction } from '../config.js';
-import { eLingua } from '../lib/lingua.js';
+import { allineaLinguaAccount, eLingua } from '../lib/lingua.js';
 import { leggiImpostazioni } from '../lib/impostazioni.js';
 import {
   SESSION_COOKIE,
@@ -251,6 +251,8 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     }
 
     if (user.suspendedAt) return tornaAlLogin(reply, 'sospeso');
+    /* Accesso dal sito in un'altra lingua: la dashboard si apre in quella. */
+    if (!nuovoAccount) await allineaLinguaAccount(user, request.cookies[LINGUA_COOKIE]);
 
     /* Con la verifica in due passaggi attiva, anche l'accesso Google si
        ferma al codice: si torna al login con il token di attesa. */
