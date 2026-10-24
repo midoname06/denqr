@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@/utils/cn';
 import { useEffect, useState } from 'react';
 import Link from '@/components/i18n/Link';
 import { Cookie, X } from 'lucide-react';
@@ -55,6 +56,9 @@ export function CookieBanner() {
   const pubblica = !/^\/(dashboard|admin|oauth|p\/|f\/)/.test(percorso);
   /* La dashboard ha il suo, nella lingua dell'account (LinguaAccount). */
   const dashboard = percorso.startsWith('/dashboard');
+  /* Dashboard e admin hanno il menu fisso a sinistra (z-90): lì il banner va
+     in basso a destra, altrimenti finisce sotto il menu. */
+  const areaRiservata = /^\/(dashboard|admin)/.test(percorso);
   if ((pubblica || dashboard) && !traduzioni) return null;
 
   const chiudi = (scelte: { statistiche: boolean; marketing: boolean }) => {
@@ -71,7 +75,10 @@ export function CookieBanner() {
         role="dialog"
         aria-labelledby="cookie-titolo"
         aria-describedby="cookie-testo"
-        className="fixed inset-x-4 bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-[88] mx-auto max-h-[calc(100dvh-var(--spacing-barra-app)-6rem)] lg:bottom-4 lg:max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto rounded-card border border-line bg-white p-4 shadow-[0_24px_60px_-20px_rgba(12,27,41,0.45)] sm:inset-x-auto sm:left-5 sm:mx-0"
+        className={cn(
+          'fixed inset-x-4 bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-[88] mx-auto max-h-[calc(100dvh-var(--spacing-barra-app)-6rem)] lg:bottom-4 lg:max-h-[calc(100vh-2rem)] max-w-[440px] overflow-y-auto rounded-card border border-line bg-white p-4 shadow-[0_24px_60px_-20px_rgba(12,27,41,0.45)] sm:inset-x-auto sm:left-5 sm:mx-0',
+          areaRiservata && 'lg:right-5 lg:left-auto',
+        )}
       >
         <div className="flex items-start gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600">
