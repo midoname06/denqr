@@ -1,3 +1,4 @@
+import { traduttore, type Lingua } from '../../lingua.js';
 import { esc, fileUrl, firma, hostedShell, ICONA } from './shared.js';
 
 /**
@@ -24,9 +25,10 @@ const ETICHETTA: Record<FileDati['kind'], string> = {
   other: 'File',
 };
 
-export function filePage(d: FileDati): string {
+export function filePage(d: FileDati, l: Lingua = 'it'): string {
+  const t = traduttore(l);
   const url = fileUrl(d.fileId);
-  const nome = d.fileName || ETICHETTA[d.kind];
+  const nome = d.fileName || t(ETICHETTA[d.kind]);
   const titolo = d.title || nome;
 
   let anteprima: string;
@@ -47,7 +49,7 @@ export function filePage(d: FileDati): string {
       anteprima = `<iframe class="pdf" src="${esc(url)}#toolbar=0&view=FitH" title="${esc(titolo)}" loading="lazy"></iframe>`;
       break;
     default:
-      anteprima = `<div class="media"><div class="disco">${ICONA.file}</div><p class="tipo">${ETICHETTA[d.kind]}</p></div>`;
+      anteprima = `<div class="media"><div class="disco">${ICONA.file}</div><p class="tipo">${esc(t(ETICHETTA[d.kind]))}</p></div>`;
   }
 
   const body = `
@@ -57,8 +59,8 @@ export function filePage(d: FileDati): string {
       <h1>${esc(titolo)}</h1>
       ${d.description ? `<p class="descr">${esc(d.description)}</p>` : ''}
       ${d.fileName && d.title ? `<p class="nomefile">${esc(d.fileName)}</p>` : ''}
-      <a class="btn btn-primary" href="${esc(`${url}?download=1`)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>${d.kind === 'image' ? 'Scarica immagine' : d.kind === 'audio' ? 'Scarica audio' : d.kind === 'video' ? 'Scarica video' : 'Scarica'}</span></a>
-      ${d.kind === 'pdf' || d.kind === 'document' ? `<a class="btn btn-outline" href="${esc(url)}" target="_blank" rel="noopener">Apri nel browser</a>` : ''}
+      <a class="btn btn-primary" href="${esc(`${url}?download=1`)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>${esc(t(d.kind === 'image' ? 'Scarica immagine' : d.kind === 'audio' ? 'Scarica audio' : d.kind === 'video' ? 'Scarica video' : 'Scarica'))}</span></a>
+      ${d.kind === 'pdf' || d.kind === 'document' ? `<a class="btn btn-outline" href="${esc(url)}" target="_blank" rel="noopener">${esc(t('Apri nel browser'))}</a>` : ''}
     </div>
   </article>
   ${firma('chiaro')}`;
@@ -84,6 +86,7 @@ export function filePage(d: FileDati): string {
   `;
 
   return hostedShell({
+    lingua: l,
     title: titolo,
     description: d.description || undefined,
     image: d.kind === 'image' ? url : undefined,

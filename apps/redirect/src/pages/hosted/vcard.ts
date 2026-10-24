@@ -1,3 +1,4 @@
+import { traduttore, type Lingua } from '../../lingua.js';
 import { badgeRete, colore, esc, firma, hostedShell, hrefSicuro, ICONA, immagine } from './shared.js';
 
 /**
@@ -47,7 +48,8 @@ function sagoma(fill: string, size: number, opacity: number): string {
   return `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:${size}px;height:${size}px;opacity:${opacity}" fill="${fill}"><circle cx="12" cy="8.4" r="4.3"/><path d="M3.7 21.6c0-4.5 3.7-7.2 8.3-7.2s8.3 2.7 8.3 7.2z"/></svg>`;
 }
 
-export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }): string {
+export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }, l: Lingua = 'it'): string {
+  const t = traduttore(l);
   const nome = [d.firstName, d.lastName].filter(Boolean).join(' ');
   const col = colore(d.cardColor, '#3D5DF9');
   const grad = colore(d.cardGradient, '');
@@ -62,25 +64,25 @@ export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }): string {
   /* Le tre azioni rapide: solo quelle per cui c'è un dato. */
   const azioni = [
     d.mobile || d.phone
-      ? { icona: ICONA.phone, label: 'Chiama', href: `tel:${(d.mobile || d.phone).replace(/[^\d+]/g, '')}` }
+      ? { icona: ICONA.phone, label: t('Chiama'), href: `tel:${(d.mobile || d.phone).replace(/[^\d+]/g, '')}` }
       : null,
     d.email ? { icona: ICONA.mail, label: 'Email', href: `mailto:${d.email}` } : null,
-    d.website ? { icona: ICONA.globe, label: 'Sito', href: hrefSicuro(d.website) } : null,
+    d.website ? { icona: ICONA.globe, label: t('Sito'), href: hrefSicuro(d.website) } : null,
   ].filter((a): a is NonNullable<typeof a> => a !== null);
 
   const righe = [
-    { icona: ICONA.mobile, label: 'Cellulare', value: d.mobile, href: `tel:${d.mobile.replace(/[^\d+]/g, '')}` },
-    { icona: ICONA.phone, label: 'Telefono', value: d.phone, href: `tel:${d.phone.replace(/[^\d+]/g, '')}` },
+    { icona: ICONA.mobile, label: t('Cellulare'), value: d.mobile, href: `tel:${d.mobile.replace(/[^\d+]/g, '')}` },
+    { icona: ICONA.phone, label: t('Telefono'), value: d.phone, href: `tel:${d.phone.replace(/[^\d+]/g, '')}` },
     { icona: ICONA.fax, label: 'Fax', value: d.fax, href: '' },
     { icona: ICONA.mail, label: 'Email', value: d.email, href: `mailto:${d.email}` },
-    { icona: ICONA.globe, label: 'Sito web', value: d.website.replace(/^https?:\/\//, ''), href: hrefSicuro(d.website) },
+    { icona: ICONA.globe, label: t('Sito web'), value: d.website.replace(/^https?:\/\//, ''), href: hrefSicuro(d.website) },
     {
       icona: ICONA.pin,
-      label: 'Indirizzo',
+      label: t('Indirizzo'),
       value: indirizzo,
       href: indirizzo ? `https://maps.google.com/?q=${encodeURIComponent(indirizzo)}` : '',
     },
-    { icona: ICONA.building, label: 'Organizzazione', value: d.company, href: '' },
+    { icona: ICONA.building, label: t('Organizzazione'), value: d.company, href: '' },
   ].filter((r) => r.value);
 
   const social = (d.social ?? []).filter((s) => s?.url?.trim());
@@ -91,7 +93,7 @@ export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }): string {
     }</div>`;
 
   const blocNome = (su: 'colore' | 'bianco') =>
-    `<div class="nome ${su}"><h1>${esc(nome || 'Biglietto da visita')}</h1>${
+    `<div class="nome ${su}"><h1>${esc(nome || t('Biglietto da visita'))}</h1>${
       sottotitolo ? `<p>${esc(sottotitolo)}</p>` : ''
     }</div>`;
 
@@ -169,7 +171,7 @@ export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }): string {
               .join('')}</ul>`
           : ''
       }
-      <a class="btn btn-primary salva" href="${esc(opzioni.vcfUrl)}" download>${ICONA.download}<span>Salva contatto</span></a>
+      <a class="btn btn-primary salva" href="${esc(opzioni.vcfUrl)}" download>${ICONA.download}<span>${esc(t('Salva contatto'))}</span></a>
     </div>
   </article>
   ${firma('chiaro')}`;
@@ -226,7 +228,8 @@ export function vcardPage(d: VCardDati, opzioni: { vcfUrl: string }): string {
   `;
 
   return hostedShell({
-    title: nome ? `${nome} — Biglietto da visita` : 'Biglietto da visita',
+    lingua: l,
+    title: nome ? `${nome} · ${t('Biglietto da visita')}` : t('Biglietto da visita'),
     description: sottotitolo || d.note || undefined,
     image: foto || undefined,
     themeColor: col,

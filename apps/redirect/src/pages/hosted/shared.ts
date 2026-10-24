@@ -109,6 +109,8 @@ export interface ShellOptions {
   body: string;
   /** Script inline opzionale (es. auto-redirect App Store). */
   script?: string;
+  /** Lingua della pagina (attributo `lang`); di base italiano. */
+  lingua?: string;
 }
 
 /**
@@ -118,7 +120,7 @@ export interface ShellOptions {
 export function hostedShell(o: ShellOptions): string {
   const descr = o.description ? esc(o.description) : '';
   return `<!doctype html>
-<html lang="it">
+<html lang="${esc(o.lingua ?? 'it')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

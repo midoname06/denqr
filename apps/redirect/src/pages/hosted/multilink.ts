@@ -1,3 +1,4 @@
+import { traduttore, type Lingua } from '../../lingua.js';
 import { badgeRete, chiaro, colore, coloreRete, esc, firma, hostedShell, hrefSicuro, immagine } from './shared.js';
 
 /**
@@ -46,7 +47,8 @@ function embedVideo(url: string): string | null {
   return null;
 }
 
-export function multilinkPage(d: MultiLinkDati): string {
+export function multilinkPage(d: MultiLinkDati, l: Lingua = 'it'): string {
+  const t = traduttore(l);
   const bg1 = colore(d.bgColor, '#0C1B29');
   const bg2 = colore(d.bgColor2, '#3D5DF9');
   const sfondoImg = d.bgType === 'image' && d.bgImageFileId ? immagine(d.bgImageFileId) : '';
@@ -94,7 +96,7 @@ export function multilinkPage(d: MultiLinkDati): string {
       d.videoUrl
         ? video
           ? `<div class="video"><iframe src="${esc(video)}" title="Video" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`
-          : `<a class="btn btn-outline" style="margin-top:16px" href="${esc(hrefSicuro(d.videoUrl))}" target="_blank" rel="noopener">Guarda il video</a>`
+          : `<a class="btn btn-outline" style="margin-top:16px" href="${esc(hrefSicuro(d.videoUrl))}" target="_blank" rel="noopener">${esc(t('Guarda il video'))}</a>`
         : ''
     }
     <ul class="links ${esc(d.theme)}">${voci}</ul>
@@ -123,6 +125,7 @@ export function multilinkPage(d: MultiLinkDati): string {
   `;
 
   return hostedShell({
+    lingua: l,
     title: d.metaTitle || titolo,
     description: d.metaDescription || descr || undefined,
     image: logo || undefined,

@@ -1,3 +1,4 @@
+import { traduttore, type Lingua } from '../lingua.js';
 import { BASE_CSS, escapeHtml, logoHtml } from './layout.js';
 
 /** Durata della pagina prima del salto alla destinazione. */
@@ -17,20 +18,21 @@ const ATTESA_MS = 2000;
  * Niente font web qui: la pagina vive due secondi, il marchio usa il
  * grassetto di sistema e arriva subito.
  */
-export function brandingPage(destinazione: string, appUrl: string): string {
+export function brandingPage(destinazione: string, appUrl: string, l: Lingua = 'it'): string {
+  const t = traduttore(l);
   const url = escapeHtml(destinazione);
   // Dentro <script> l'HTML non protegge: un "</script>" nell'URL chiuderebbe
   // il blocco. Il "<" diventa <, che per JS è lo stesso carattere.
   const urlJs = JSON.stringify(destinazione).replace(/</g, '\\u003c');
   const secondi = Math.round(ATTESA_MS / 1000);
   return `<!doctype html>
-<html lang="it">
+<html lang="${l}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
 <meta http-equiv="refresh" content="${secondi};url=${url}" />
-<title>Reindirizzamento · DenQr</title>
+<title>${escapeHtml(t('Reindirizzamento'))} · DenQr</title>
 <style>
   ${BASE_CSS}
   body {
@@ -60,12 +62,12 @@ export function brandingPage(destinazione: string, appUrl: string): string {
 </head>
 <body>
   <div class="scheda">
-    <p class="sopra">QR&nbsp;Code creato con</p>
+    <p class="sopra">${escapeHtml(t('QR Code creato con')).replace('QR Code', 'QR&nbsp;Code')}</p>
     ${logoHtml(appUrl, 'marchio')}
     <div class="barra" aria-hidden="true"><i></i></div>
-    <p class="stato" role="status">Ti stiamo portando a destinazione…</p>
+    <p class="stato" role="status">${escapeHtml(t('Ti stiamo portando a destinazione…'))}</p>
   </div>
-  <p class="vai">Se non succede nulla, <a href="${url}" rel="noopener">continua qui</a>.</p>
+  <p class="vai">${escapeHtml(t('Se non succede nulla,'))} <a href="${url}" rel="noopener">${escapeHtml(t('continua qui'))}</a>.</p>
   <script>setTimeout(function(){ location.replace(${urlJs}); }, ${ATTESA_MS});</script>
 </body>
 </html>`;

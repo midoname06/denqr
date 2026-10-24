@@ -1,3 +1,4 @@
+import { traduttore, type Lingua } from '../lingua.js';
 /**
  * Pagine pubbliche servite dal redirect (password, scaduto, in pausa…).
  * HTML statico, senza framework: sono pagine leggerissime servite ad alta
@@ -58,9 +59,10 @@ export function logoHtml(href = APP_URL, classe = ''): string {
   return `<a class="logo ${classe}" href="${escapeHtml(href)}" rel="noopener" aria-label="DenQr"><span class="tessera">${MIRINO}</span><span class="nome">Den<b>Qr</b></span></a>`;
 }
 
-export function pageLayout(input: { title: string; body: string }): string {
+export function pageLayout(input: { title: string; body: string; lingua?: Lingua }): string {
+  const t = traduttore(input.lingua ?? 'it');
   return `<!doctype html>
-<html lang="it">
+<html lang="${input.lingua ?? 'it'}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -100,7 +102,7 @@ ${FONT_LINK}
 <body>
   <header>${logoHtml()}</header>
   <main><div class="card">${input.body}</div></main>
-  <footer>Crea anche tu i tuoi QR Code su <a href="${escapeHtml(APP_URL)}" rel="noopener">denqr.com</a></footer>
+  <footer>${escapeHtml(t('Crea anche tu i tuoi QR Code su'))} <a href="${escapeHtml(APP_URL)}" rel="noopener">denqr.com</a></footer>
 </body>
 </html>`;
 }

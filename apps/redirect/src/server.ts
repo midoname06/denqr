@@ -1,3 +1,4 @@
+import { linguaBrowser, linguaDa } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
@@ -114,27 +115,29 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         return reply
           .status(401)
           .type('text/html; charset=utf-8')
-          .send(passwordPage(shortCode, 'Password non corretta. Riprova.'));
+          .send(passwordPage(shortCode, 'Password non corretta. Riprova.', linguaDa((await loadQrConfig(shortCode).catch(() => null))?.ownerLocale)));
       }
       throw error;
     }
 
     if (!outcome) {
-      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
     }
 
+    /* Pagine di stato nella lingua dell'account di chi ha creato il QR. */
+    const l = linguaDa(outcome.qr.ownerLocale);
     switch (outcome.kind) {
       case 'password-required':
-        return reply.type('text/html; charset=utf-8').send(passwordPage(shortCode));
+        return reply.type('text/html; charset=utf-8').send(passwordPage(shortCode, undefined, l));
 
       case 'not-started':
-        return reply.status(403).type('text/html; charset=utf-8').send(notStartedPage());
+        return reply.status(403).type('text/html; charset=utf-8').send(notStartedPage(l));
 
       case 'paused':
-        return reply.status(403).type('text/html; charset=utf-8').send(pausedPage());
+        return reply.status(403).type('text/html; charset=utf-8').send(pausedPage(l));
 
       case 'scan-limit-reached':
-        return reply.status(403).type('text/html; charset=utf-8').send(scanLimitPage());
+        return reply.status(403).type('text/html; charset=utf-8').send(scanLimitPage(l));
 
       case 'expired':
         if (outcome.fallbackUrl) {
@@ -148,7 +151,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
           });
           return reply.redirect(outcome.fallbackUrl, 302);
         }
-        return reply.status(410).type('text/html; charset=utf-8').send(expiredPage());
+        return reply.status(410).type('text/html; charset=utf-8').send(expiredPage(l));
 
       case 'redirect':
         // Rispondiamo SUBITO: l'evento si registra dopo, senza rallentare l'utente.
@@ -157,7 +160,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
           void reply
             .header('cache-control', 'no-store')
             .type('text/html; charset=utf-8')
-            .send(brandingPage(outcome.url, config.APP_URL));
+            .send(brandingPage(outcome.url, config.APP_URL, l));
         } else {
           void reply.redirect(outcome.url, 302);
         }
@@ -190,7 +193,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
            Free scaduto) si dice chiaramente, invece di una pagina rotta. */
         const idFile = (outcome.qr.payload as { fileId?: unknown } | null)?.fileId;
         if (typeof idFile === 'string' && idFile && TIPI_CON_FILE.has(outcome.qr.type) && !(await fileEsiste(idFile))) {
-          return reply.status(410).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(fileNonDisponibilePage());
+          return reply.status(410).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(fileNonDisponibilePage(l));
         }
         if (outcome.qr.type === 'denqrpage') {
           void recordPageEvent({ qrId: outcome.qr.id, orgId: outcome.qr.orgId, shortCode, ip, userAgent, kind: 'view', source: 'qr' });
@@ -216,7 +219,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const shortCode = /^[a-z0-9-]{3,40}$/.test(slug) ? await shortCodeDaSlug(slug) : null;
     const outcome = shortCode ? await resolveQr(shortCode, {}).catch(() => null) : null;
     if (!shortCode || !outcome) {
-      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
     }
     if (outcome.kind !== 'hosted' || outcome.qr.type !== 'denqrpage') {
       return reply.redirect(`${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`, 302);
@@ -245,7 +248,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const shortCode = /^[a-z0-9-]{3,40}$/.test(slug) ? await shortCodeDaSlug(slug) : null;
     const outcome = shortCode ? await resolveQr(shortCode, {}).catch(() => null) : null;
     if (!shortCode || !outcome) {
-      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
     }
     if (outcome.kind !== 'hosted' || outcome.qr.type !== 'denqrform') {
       return reply.redirect(`${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`, 302);
@@ -299,7 +302,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const errore = (status: number, messaggio: string) =>
       json
         ? reply.status(status).send({ ok: false, messaggio })
-        : reply.status(status).type('text/html; charset=utf-8').send(notFoundPage());
+        : reply.status(status).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
 
     const qr = await loadQrConfig(shortCode).catch(() => null);
     if (!qr || qr.type !== 'denqrform') return errore(404, 'Modulo non trovato.');
@@ -370,7 +373,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
   app.get<{ Params: { shortCode: string } }>('/:shortCode/contatto.vcf', async (request, reply) => {
     const qr = await loadQrConfig(request.params.shortCode);
     const testo = qr && qr.status === 'active' ? vcfText(qr) : null;
-    if (!testo) return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+    if (!testo) return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
     return reply
       .type('text/vcard; charset=utf-8')
       .header('content-disposition', 'attachment; filename="contatto.vcf"')
@@ -381,7 +384,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
   app.get<{ Params: { shortCode: string } }>('/:shortCode/evento.ics', async (request, reply) => {
     const qr = await loadQrConfig(request.params.shortCode);
     const testo = qr && qr.status === 'active' ? icsText(qr) : null;
-    if (!testo) return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage());
+    if (!testo) return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
     return reply
       .type('text/calendar; charset=utf-8')
       .header('content-disposition', 'attachment; filename="evento.ics"')

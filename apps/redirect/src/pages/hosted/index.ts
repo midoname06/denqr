@@ -1,3 +1,4 @@
+import { linguaDa, traduttore, type Lingua } from '../../lingua.js';
 import { denqrFormDocument, denqrPageDocument, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
@@ -42,10 +43,12 @@ export function icsUrl(shortCode: string): string {
 
 export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): EsitoOspitato {
   const d = parsePayload(qr.type, qr.payload) as Record<string, any>;
+  /* Scritte fisse nella lingua dell'account di chi ha creato il QR. */
+  const l = linguaDa(qr.ownerLocale);
 
   switch (qr.type) {
     case 'vcard':
-      return { html: vcardPage(d as any, { vcfUrl: vcfUrl(ctx.shortCode) }) };
+      return { html: vcardPage(d as any, { vcfUrl: vcfUrl(ctx.shortCode) }, l) };
 
     case 'denqrpage':
       return { html: paginaDenqr(d as DenqrPageData, ctx.shortCode, undefined, qr.ownerLocale) };
@@ -55,11 +58,11 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
 
     case 'multilink':
     case 'linkinbio':
-      return { html: multilinkPage(normalizzaMultilink(d)) };
+      return { html: multilinkPage(normalizzaMultilink(d), l) };
 
     case 'menu':
       /* Prima versione del tipo: solo un PDF caricato → pagina del file. */
-      if (!(d.sections?.length > 0) && d.fileId) return { html: filePage({ ...d, kind: 'pdf', title: d.venue } as any) };
+      if (!(d.sections?.length > 0) && d.fileId) return { html: filePage({ ...d, kind: 'pdf', title: d.venue } as any, l) };
       return { html: menuPage(d as any, ctx.paese) };
 
     case 'file':
@@ -67,23 +70,23 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
     case 'image':
     case 'mp3':
       if (d.directDownload) return { redirect: fileUrl(d.fileId) };
-      return { html: filePage(d as any) };
+      return { html: filePage(d as any, l) };
 
     case 'video':
-      return { html: videoPage(d as any) };
+      return { html: videoPage(d as any, l) };
 
     case 'event':
-      return { html: eventPage(d as any, { icsUrl: icsUrl(ctx.shortCode) }) };
+      return { html: eventPage(d as any, { icsUrl: icsUrl(ctx.shortCode) }, l) };
 
     case 'appstore': {
       // Dispositivo riconosciuto e negozio disponibile: dritti al negozio.
       if (ctx.os === 'iOS' && d.ios) return { redirect: hrefSicuro(d.ios) };
       if (ctx.os === 'Android' && d.android) return { redirect: hrefSicuro(d.android) };
-      return { html: appStorePage(d as any) };
+      return { html: appStorePage(d as any, l) };
     }
 
     default:
-      return { html: paginaGenerica(qr.type, d) };
+      return { html: paginaGenerica(qr.type, d, l) };
   }
 }
 
@@ -116,7 +119,8 @@ function normalizzaMultilink(d: Record<string, any>) {
 }
 
 /** Pagina di ripiego per i tipi ospitati senza un renderer dedicato. */
-function paginaGenerica(tipo: string, d: Record<string, any>): string {
+function paginaGenerica(tipo: string, d: Record<string, any>, l: Lingua): string {
+  const t = traduttore(l);
   let nome = tipo;
   try {
     nome = getPlugin(tipo).name;
@@ -133,8 +137,8 @@ function paginaGenerica(tipo: string, d: Record<string, any>): string {
     <p class="tipo">${esc(nome)}</p>
     <h1>${esc(String(titolo))}</h1>
     ${testo ? `<p class="descr">${esc(String(testo))}</p>` : ''}
-    ${fileId ? `<a class="btn btn-primary" href="${esc(fileUrl(String(fileId)))}" target="_blank" rel="noopener">Apri il documento</a>` : ''}
-    ${link ? `<a class="btn ${fileId ? 'btn-outline' : 'btn-primary'}" href="${esc(hrefSicuro(String(link)))}" target="_blank" rel="noopener">Apri il link</a>` : ''}
+    ${fileId ? `<a class="btn btn-primary" href="${esc(fileUrl(String(fileId)))}" target="_blank" rel="noopener">${esc(t('Apri il documento'))}</a>` : ''}
+    ${link ? `<a class="btn ${fileId ? 'btn-outline' : 'btn-primary'}" href="${esc(hrefSicuro(String(link)))}" target="_blank" rel="noopener">${esc(t('Apri il link'))}</a>` : ''}
   </article>
   ${firma('chiaro')}`;
 
@@ -145,7 +149,7 @@ function paginaGenerica(tipo: string, d: Record<string, any>): string {
     .descr { margin:0; font-size:15px; line-height:1.55; color:#64748B; white-space:pre-line; }
     .btn { margin-top:8px; } .btn + .btn { margin-top:0; }
   `;
-  return hostedShell({ title: String(titolo), css, body });
+  return hostedShell({ lingua: l, title: String(titolo), css, body });
 }
 
 /** Contenuto del file .vcf: lo stesso testo del QR statico. */

@@ -1,3 +1,4 @@
+import { traduttore, type Lingua } from '../../lingua.js';
 import { esc, firma, hostedShell, hrefSicuro, ICONA } from './shared.js';
 
 /**
@@ -14,17 +15,18 @@ interface AppStoreDati {
   fallback: string;
 }
 
-export function appStorePage(d: AppStoreDati): string {
+export function appStorePage(d: AppStoreDati, l: Lingua = 'it'): string {
+  const t = traduttore(l);
   const body = `
   <article class="card">
     <div class="icona">${ICONA.download}</div>
     <h1>${esc(d.appName)}</h1>
-    <p>Scegli il negozio del tuo dispositivo per scaricare l’app.</p>
+    <p>${esc(t('Scegli il negozio del tuo dispositivo per scaricare l’app.'))}</p>
     <div class="negozi">
-      ${d.ios ? `<a class="btn negozio" href="${esc(hrefSicuro(d.ios))}" rel="noopener">${ICONA.apple}<span><small>Scarica su</small>App Store</span></a>` : ''}
-      ${d.android ? `<a class="btn negozio" href="${esc(hrefSicuro(d.android))}" rel="noopener">${ICONA.android}<span><small>Disponibile su</small>Google Play</span></a>` : ''}
+      ${d.ios ? `<a class="btn negozio" href="${esc(hrefSicuro(d.ios))}" rel="noopener">${ICONA.apple}<span><small>${esc(t('Scarica su'))}</small>App Store</span></a>` : ''}
+      ${d.android ? `<a class="btn negozio" href="${esc(hrefSicuro(d.android))}" rel="noopener">${ICONA.android}<span><small>${esc(t('Disponibile su'))}</small>Google Play</span></a>` : ''}
     </div>
-    ${d.fallback ? `<a class="sito" href="${esc(hrefSicuro(d.fallback))}" rel="noopener">Oppure visita il sito</a>` : ''}
+    ${d.fallback ? `<a class="sito" href="${esc(hrefSicuro(d.fallback))}" rel="noopener">${esc(t('Oppure visita il sito'))}</a>` : ''}
   </article>
   ${firma('chiaro')}`;
 
@@ -42,5 +44,6 @@ export function appStorePage(d: AppStoreDati): string {
     .sito { display:inline-block; margin-top:18px; font-size:13.5px; font-weight:600; color:#3D5DF9; }
   `;
 
-  return hostedShell({ title: `Scarica ${d.appName}`, css, body });
+  return hostedShell({
+    lingua: l, title: t('Scarica {app}', { app: d.appName }), css, body });
 }

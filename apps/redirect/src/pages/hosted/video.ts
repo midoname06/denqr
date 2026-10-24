@@ -1,3 +1,4 @@
+import { traduttore, type Lingua } from '../../lingua.js';
 import { embedVideo } from '@qrv/core';
 import { esc, fileUrl, firma, hostedShell, hrefSicuro, ICONA } from './shared.js';
 
@@ -18,8 +19,9 @@ interface VideoDati {
   autoplay: boolean;
 }
 
-export function videoPage(d: VideoDati): string {
-  const titolo = d.title || 'Guarda il video';
+export function videoPage(d: VideoDati, l: Lingua = 'it'): string {
+  const t = traduttore(l);
+  const titolo = d.title || t('Guarda il video');
   const incorporato = d.url ? embedVideo(d.url) : null;
   /* Il link ha la precedenza: i QR vecchi con un file caricato passano al link
      appena ne viene inserito uno (il caricamento non si offre più nel builder). */
@@ -42,9 +44,9 @@ export function videoPage(d: VideoDati): string {
     <div class="corpo">
       <h1>${esc(titolo)}</h1>
       ${d.description ? `<p class="descr">${esc(d.description)}</p>` : ''}
-      ${d.buttonUrl ? `<a class="btn btn-primary" href="${esc(hrefSicuro(d.buttonUrl))}" target="_blank" rel="noopener">${esc(d.buttonLabel || 'Scopri di più')}</a>` : ''}
-      ${!incorporato && !d.url && d.fileId ? `<a class="btn btn-outline" href="${esc(sorgente)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>Scarica il video</span></a>` : ''}
-      ${incorporato ? `<a class="apri" href="${esc(hrefSicuro(d.url))}" target="_blank" rel="noopener">Apri su ${incorporato.provider === 'youtube' ? 'YouTube' : 'Vimeo'}</a>` : ''}
+      ${d.buttonUrl ? `<a class="btn btn-primary" href="${esc(hrefSicuro(d.buttonUrl))}" target="_blank" rel="noopener">${esc(d.buttonLabel || t('Scopri di più'))}</a>` : ''}
+      ${!incorporato && !d.url && d.fileId ? `<a class="btn btn-outline" href="${esc(sorgente)}" download="${esc(d.fileName || '')}">${ICONA.download}<span>${esc(t('Scarica il video'))}</span></a>` : ''}
+      ${incorporato ? `<a class="apri" href="${esc(hrefSicuro(d.url))}" target="_blank" rel="noopener">${esc(t('Apri su {servizio}', { servizio: incorporato.provider === 'youtube' ? 'YouTube' : 'Vimeo' }))}</a>` : ''}
     </div>
   </article>
   ${firma('chiaro')}`;
@@ -64,5 +66,6 @@ export function videoPage(d: VideoDati): string {
     .apri:hover { color:#0C1B29; text-decoration:underline; }
   `;
 
-  return hostedShell({ title: titolo, description: d.description || undefined, css, body });
+  return hostedShell({
+    lingua: l, title: titolo, description: d.description || undefined, css, body });
 }

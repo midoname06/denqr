@@ -1,3 +1,4 @@
+import { LOCALE_INTL, traduttore, type Lingua } from '../../lingua.js';
 import { esc, firma, hostedShell, hrefSicuro, ICONA } from './shared.js';
 
 /**
@@ -18,23 +19,25 @@ interface EventoDati {
    un evento alle 18:30 verrebbe mostrato alle 16:30. Gli utenti sono
    italiani; se un giorno servirà, il fuso potrà entrare nel payload. */
 const FUSO = 'Europe/Rome';
-const fmtData = new Intl.DateTimeFormat('it-IT', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: FUSO,
-});
-const fmtOra = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: FUSO });
-const fmtMese = new Intl.DateTimeFormat('it-IT', { month: 'short', timeZone: FUSO });
-const fmtGiorno = new Intl.DateTimeFormat('it-IT', { day: 'numeric', timeZone: FUSO });
+/* Formati delle date nella lingua della pagina. */
+function formati(l: Lingua) {
+  const loc = LOCALE_INTL[l];
+  return {
+    fmtData: new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: FUSO }),
+    fmtOra: new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', timeZone: FUSO }),
+    fmtMese: new Intl.DateTimeFormat(loc, { month: 'short', timeZone: FUSO }),
+    fmtGiorno: new Intl.DateTimeFormat(loc, { day: 'numeric', timeZone: FUSO }),
+  };
+}
 
 /** "20260915T180000Z" — il formato che Google Calendar vuole nell'URL. */
 function toGoogleDate(v: Date): string {
   return v.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 }
 
-export function eventPage(d: EventoDati, opzioni: { icsUrl: string }): string {
+export function eventPage(d: EventoDati, opzioni: { icsUrl: string }, l: Lingua = 'it'): string {
+  const t = traduttore(l);
+  const { fmtData, fmtOra, fmtMese, fmtGiorno } = formati(l);
   const inizio = new Date(d.start);
   const fine = d.end && !Number.isNaN(Date.parse(d.end)) ? new Date(d.end) : null;
   const stessoGiorno = fine ? fmtData.format(inizio) === fmtData.format(fine) : true;
@@ -61,20 +64,20 @@ export function eventPage(d: EventoDati, opzioni: { icsUrl: string }): string {
     </div>
     <div class="corpo">
       <ul class="righe">
-        <li><span class="ic">${ICONA.clock}</span><span class="tx"><span class="lb">Quando</span><span class="vl">${esc(quando)}</span></span></li>
+        <li><span class="ic">${ICONA.clock}</span><span class="tx"><span class="lb">${esc(t('Quando'))}</span><span class="vl">${esc(quando)}</span></span></li>
         ${
           d.place
-            ? `<li><a href="https://maps.google.com/?q=${encodeURIComponent(d.place)}" target="_blank" rel="noopener"><span class="ic">${ICONA.pin}</span><span class="tx"><span class="lb">Dove</span><span class="vl">${esc(d.place)}</span></span></a></li>`
+            ? `<li><a href="https://maps.google.com/?q=${encodeURIComponent(d.place)}" target="_blank" rel="noopener"><span class="ic">${ICONA.pin}</span><span class="tx"><span class="lb">${esc(t('Dove'))}</span><span class="vl">${esc(d.place)}</span></span></a></li>`
             : ''
         }
         ${
           d.url
-            ? `<li><a href="${esc(hrefSicuro(d.url))}" target="_blank" rel="noopener"><span class="ic">${ICONA.globe}</span><span class="tx"><span class="lb">Maggiori informazioni</span><span class="vl">${esc(d.url.replace(/^https?:\/\//, ''))}</span></span></a></li>`
+            ? `<li><a href="${esc(hrefSicuro(d.url))}" target="_blank" rel="noopener"><span class="ic">${ICONA.globe}</span><span class="tx"><span class="lb">${esc(t('Maggiori informazioni'))}</span><span class="vl">${esc(d.url.replace(/^https?:\/\//, ''))}</span></span></a></li>`
             : ''
         }
       </ul>
       ${d.description ? `<p class="descr">${esc(d.description)}</p>` : ''}
-      <a class="btn btn-primary" href="${esc(opzioni.icsUrl)}" download>${ICONA.calendar}<span>Aggiungi al calendario</span></a>
+      <a class="btn btn-primary" href="${esc(opzioni.icsUrl)}" download>${ICONA.calendar}<span>${esc(t('Aggiungi al calendario'))}</span></a>
       <a class="btn btn-outline" href="${esc(google.toString())}" target="_blank" rel="noopener">Google Calendar</a>
     </div>
   </article>
@@ -104,6 +107,7 @@ export function eventPage(d: EventoDati, opzioni: { icsUrl: string }): string {
   `;
 
   return hostedShell({
+    lingua: l,
     title: d.title,
     description: `${quando}${d.place ? ` · ${d.place}` : ''}`,
     css,
