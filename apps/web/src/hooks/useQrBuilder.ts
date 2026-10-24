@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import type { QrDesign } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
+import { useT } from '@/i18n/Traduzioni';
 import { friendlyError } from '@/lib/api';
 import { erroreFormato } from '@/lib/validazione';
 import {
@@ -84,7 +85,11 @@ export function useQrBuilder(type: QrTypeDefinition) {
   }, [type]);
 
   const [data, setData] = useState<Record<string, unknown>>(initialData);
-  const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
+  /* Disegno di partenza con il testo della cornice nella lingua della pagina
+     ("SCANSIONA QUI" → "SCAN ME"): è quello che finisce nel QR scaricato. */
+  const tr = useT();
+  const designIniziale = useMemo<QrDesign>(() => ({ ...DEFAULT_DESIGN, frameText: tr(DEFAULT_DESIGN.frameText) }), [tr]);
+  const [design, setDesign] = useState<QrDesign>(designIniziale);
   const bozzaLetta = useRef(false);
 
   // Al montaggio (solo nel browser): bozza ripresa solo al ritorno dal login.
@@ -97,14 +102,14 @@ export function useQrBuilder(type: QrTypeDefinition) {
     }
     const bozza = leggiBozza(type.id);
     if (bozza?.data) setData({ ...initialData, ...bozza.data });
-    if (bozza?.design) setDesign({ ...DEFAULT_DESIGN, ...bozza.design });
-  }, [type.id, initialData]);
+    if (bozza?.design) setDesign({ ...designIniziale, ...bozza.design });
+  }, [type.id, initialData, designIniziale]);
 
   useEffect(() => {
     if (!bozzaLetta.current) return;
-    const vuota = data === initialData && design === DEFAULT_DESIGN;
+    const vuota = data === initialData && design === designIniziale;
     scriviBozza(type.id, vuota ? null : { data, design });
-  }, [type.id, data, design, initialData]);
+  }, [type.id, data, design, initialData, designIniziale]);
   const [status, setStatus] = useState<BuilderStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   /** Codice dell'ultimo errore API (es. `QUOTA_EXCEEDED`): il builder decide
@@ -130,11 +135,11 @@ export function useQrBuilder(type: QrTypeDefinition) {
   const reset = useCallback(() => {
     scriviBozza(type.id, null);
     setData(initialData);
-    setDesign(DEFAULT_DESIGN);
+    setDesign(designIniziale);
     setResult(null);
     setStatus('idle');
     setError(null);
-  }, [initialData, type.id]);
+  }, [initialData, type.id, designIniziale]);
 
   /** Anteprima live: si aggiorna a ogni tasto, senza chiamare il service. */
   const livePayload = useMemo(

@@ -952,13 +952,26 @@ function Panel({
             <X size={22} strokeWidth={2.5} aria-hidden />
           </button>
 
-          {TEMPLATES.map((t) => {
+          {TEMPLATES.map((m) => {
+            /* Il testo della cornice del modello nella lingua del builder: SEGUICI → FOLLOW US. */
+            const t = m.design.frameText ? { ...m, design: { ...m.design, frameText: tr(m.design.frameText) } } : m;
             const anteprima = { ...design, ...t.design } as QrDesign;
             const scelto = attivo(t.design);
-            const larghezza = larghezzaMiniatura(anteprima.frame);
             const box = frameBox(anteprima.frame, anteprima.frameText, total);
+            /* Mai più alta della casella (~100px utili): le cornici con la
+               scritta in alto ("Top") altrimenti uscivano dal bordo e la
+               scritta restava tagliata. */
+            const larghezza = Math.min(
+              larghezzaMiniatura(anteprima.frame),
+              (96 * (total + box.left + box.right)) / (total + box.top + box.bottom),
+            );
             const scala = larghezza / (total + box.left + box.right);
             const scostamentoPx = ((box.bottom - box.top) / 2) * scala;
+            /* In percentuale dell'altezza: su telefono la miniatura si
+               restringe con la casella e lo scostamento la segue. */
+            const scostamento = (scostamentoPx / ((total + box.top + box.bottom) * scala)) * 100;
+            /* Rapporto altezza/larghezza della miniatura, per farla stare nella casella anche in altezza. */
+            const rapporto = (total + box.top + box.bottom) / (total + box.left + box.right);
             return (
               <button
                 key={t.id}
@@ -968,13 +981,22 @@ function Panel({
                 title={tr(t.label)}
                 onClick={() => onChange(t.design)}
                 className={cn(
-                  'relative flex aspect-square items-center justify-center overflow-hidden rounded-card border-2 bg-white p-1.5 transition-all hover:shadow-card',
+                  'relative flex aspect-square items-center justify-center overflow-hidden rounded-card border-2 bg-white p-1.5 transition-all [container-type:size] hover:shadow-card',
                   scelto
                     ? 'border-yellow-500 bg-yellow-100/40'
                     : 'border-line hover:border-ink-subtle',
                 )}
               >
-                <div style={{ transform: `translateY(${scostamentoPx}px)` }}>
+                {/* La casella è un container (`cqw`/`cqh`): la miniatura non supera
+                    mai la sua larghezza né la sua altezza, anche su telefono e con le
+                    scritte lunghe delle altre lingue (ENCUÉNTRANOS). */}
+                <div
+                  className="[&_figure>div]:!w-[var(--larghezza)]"
+                  style={{
+                    transform: `translateY(${scostamento}%)`,
+                    ['--larghezza' as string]: `min(${larghezza}px, 92cqw, ${(92 / rapporto).toFixed(2)}cqh)`,
+                  }}
+                >
                   <QrPreview
                     payload={SAMPLE_PAYLOAD}
                     design={anteprima}
