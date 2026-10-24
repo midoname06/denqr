@@ -7,7 +7,8 @@ import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { PagePreview } from '@/components/denqr-page/PagePreview';
 import { DEFAULT_DESIGN } from '@/types/qr';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
+import { paginaTradotta } from '@/lib/esempiTradotti';
 
 const CREA = '/dashboard/pagine/nuova';
 
@@ -90,6 +91,7 @@ const MODELLI_VETRINA: { id: PageTemplate; dati: DenqrPageData }[] = [
 
 export function DenqrPageLanding() {
   const tr = useT();
+  const lingua = useLingua();
   return (
     <>
       {/* ------------------------------------------------------- hero -- */}
@@ -138,7 +140,7 @@ export function DenqrPageLanding() {
               <p className="mt-1 text-label font-semibold text-ink-muted">{tr("Inquadra")}</p>
             </div>
             <div className="w-full max-w-[330px] [mask-image:linear-gradient(to_bottom,#000_82%,transparent_100%)]">
-              <PagePreview dati={ESEMPIO} altezza={480} />
+              <PagePreview dati={paginaTradotta(ESEMPIO, tr)} lingua={lingua} altezza={480} />
             </div>
           </Reveal>
         </div>
@@ -206,7 +208,7 @@ export function DenqrPageLanding() {
             {MODELLI_VETRINA.map(({ id, dati }) => (
               <li key={id} className="flex flex-col items-center">
                 <div className="w-full max-w-[310px] [mask-image:linear-gradient(to_bottom,#000_80%,transparent_100%)]">
-                  <PagePreview dati={dati} altezza={500} />
+                  <PagePreview dati={paginaTradotta(dati, tr)} lingua={lingua} altezza={500} />
                 </div>
                 <p className="mt-2 flex items-center gap-2 text-body-lg font-bold text-ink">
                   <Palette size={16} aria-hidden className="text-ink-deep" /> {tr(PAGE_TEMPLATE_PRESETS[id].nome)}

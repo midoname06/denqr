@@ -25,7 +25,8 @@ import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { FormPreview } from '@/components/denqr-form/FormPreview';
 import { DEFAULT_DESIGN } from '@/types/qr';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
+import { moduloTradotto } from '@/lib/esempiTradotti';
 
 const CREA = '/dashboard/moduli/nuovo';
 
@@ -81,6 +82,7 @@ const CAMPI = [
 
 export function DenqrFormLanding() {
   const tr = useT();
+  const lingua = useLingua();
   return (
     <>
       {/* ------------------------------------------------------- hero -- */}
@@ -128,7 +130,7 @@ export function DenqrFormLanding() {
               <p className="mt-1 text-label font-semibold text-ink-muted">{tr("Inquadra")}</p>
             </div>
             <div className="w-full max-w-[330px] [mask-image:linear-gradient(to_bottom,#000_84%,transparent_100%)]">
-              <FormPreview dati={ESEMPIO} altezza={480} />
+              <FormPreview dati={moduloTradotto(ESEMPIO, tr, lingua)} altezza={480} />
             </div>
           </Reveal>
         </div>

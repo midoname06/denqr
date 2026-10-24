@@ -381,7 +381,20 @@ export interface PageRenderOptions {
   anteprima?: boolean;
   /** Firma "DenQr" in fondo (link al sito); vuoto = nessuna firma. */
   firmaHref?: string;
+  /** Lingua delle scritte della pagina ("Salva contatto", "Telefono"…); di base italiano. */
+  lang?: string;
 }
+
+/** Scritte fisse della pagina nelle lingue del sito. I testi scritti dall'utente restano come sono. */
+const TESTI_PAGINA = {
+  it: { tua: 'La tua pagina', telefono: 'Telefono', sito: 'Sito web', indirizzo: 'Indirizzo', contatti: 'Contatti', salva: 'Salva contatto' },
+  en: { tua: 'Your page', telefono: 'Phone', sito: 'Website', indirizzo: 'Address', contatti: 'Contacts', salva: 'Save contact' },
+  es: { tua: 'Tu página', telefono: 'Teléfono', sito: 'Sitio web', indirizzo: 'Dirección', contatti: 'Contactos', salva: 'Guardar contacto' },
+  fr: { tua: 'Votre page', telefono: 'Téléphone', sito: 'Site web', indirizzo: 'Adresse', contatti: 'Contacts', salva: 'Enregistrer le contact' },
+  de: { tua: 'Deine Seite', telefono: 'Telefon', sito: 'Website', indirizzo: 'Adresse', contatti: 'Kontakte', salva: 'Kontakt speichern' },
+} as const;
+type LinguaPagina = keyof typeof TESTI_PAGINA;
+const linguaPagina = (l?: string): LinguaPagina => (l && l in TESTI_PAGINA ? (l as LinguaPagina) : 'it');
 
 export interface PageRendered {
   title: string;
@@ -401,6 +414,7 @@ export function pageHaContatti(d: DenqrPageData): boolean {
 }
 
 export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): PageRendered {
+  const T = TESTI_PAGINA[linguaPagina(opts.lang)];
   const preset = PAGE_TEMPLATE_PRESETS[d.template ?? 'minimal']?.aspetto ?? PAGE_TEMPLATE_PRESETS.minimal.aspetto;
   const bg = colore(d.bgColor, preset.bgColor);
   const fondoChiaro = chiaro(bg);
@@ -419,7 +433,7 @@ export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): Page
   const fuori = opts.anteprima ? 'tabindex="-1" data-anteprima="1"' : 'target="_blank" rel="noopener"';
   const avatar = d.avatar ? opts.imageUrl(d.avatar) : '';
   const cover = d.cover ? opts.imageUrl(d.cover) : '';
-  const nome = d.name?.trim() || d.business?.trim() || 'La tua pagina';
+  const nome = d.name?.trim() || d.business?.trim() || T.tua;
   const iniziali = nome
     .split(/\s+/)
     .filter(Boolean)
@@ -465,16 +479,16 @@ export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): Page
   const righe: string[] = [];
   const riga = (icona: string, testo: string, href: string, etichetta: string, campo: string) =>
     righe.push(`<li><a href="${esc(href)}" ${fuori} data-blocco="contatto:${campo}"><span class="ico">${icona}</span><span class="txt"><small>${esc(etichetta)}</small>${esc(testo)}</span></a></li>`);
-  if (d.phone?.trim()) riga(ICONE.phone, d.phone.trim(), telHref(d.phone), 'Telefono', 'phone');
+  if (d.phone?.trim()) riga(ICONE.phone, d.phone.trim(), telHref(d.phone), T.telefono, 'phone');
   if (d.whatsapp?.trim()) riga(ICONE.whatsapp, d.whatsapp.trim(), waHref(d.whatsapp), 'WhatsApp', 'whatsapp');
   if (d.email?.trim()) riga(ICONE.mail, d.email.trim(), mailHref(d.email), 'Email', 'email');
-  if (d.website?.trim()) riga(ICONE.globe, d.website.trim().replace(/^https?:\/\//i, '').replace(/\/$/, ''), hrefSicuro(d.website), 'Sito web', 'website');
-  if (d.address?.trim()) riga(ICONE.pin, d.address.trim(), mappaHref(d.address), 'Indirizzo', 'address');
+  if (d.website?.trim()) riga(ICONE.globe, d.website.trim().replace(/^https?:\/\//i, '').replace(/\/$/, ''), hrefSicuro(d.website), T.sito, 'website');
+  if (d.address?.trim()) riga(ICONE.pin, d.address.trim(), mappaHref(d.address), T.indirizzo, 'address');
   const salva = d.saveContact !== false && opts.vcfUrl && pageHaContatti(d);
   const contatti = righe.length
-    ? `<section class="dp-contatti" aria-label="Contatti"><ul>${righe.join('')}</ul>${
+    ? `<section class="dp-contatti" aria-label="${T.contatti}"><ul>${righe.join('')}</ul>${
         salva
-          ? `<a class="dp-salva" data-blocco="salva" href="${esc(opts.vcfUrl!)}" ${opts.anteprima ? 'tabindex="-1" data-anteprima="1"' : 'download'}>${ICONE.userPlus}<span>Salva contatto</span></a>`
+          ? `<a class="dp-salva" data-blocco="salva" href="${esc(opts.vcfUrl!)}" ${opts.anteprima ? 'tabindex="-1" data-anteprima="1"' : 'download'}>${ICONE.userPlus}<span>${T.salva}</span></a>`
           : ''
       }</section>`
     : '';
@@ -640,7 +654,7 @@ export function erroreSlugPagina(slug: string): string | null {
 export function denqrPageDocument(d: DenqrPageData, opts: PageRenderOptions & { url?: string }): string {
   const r = renderDenqrPage(d, opts);
   return `<!doctype html>
-<html lang="it">
+<html lang="${linguaPagina(opts.lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -462,7 +462,7 @@ function campoHtml(f: FormField, ctx: ContestoCampo = {}): string {
       const stelle = [5, 4, 3, 2, 1]
         .map(
           (n) =>
-            `<input type="radio" id="${id}_${n}" name="${nome}" value="${n}"${f.required && n === 5 ? ' required' : ''}><label for="${id}_${n}" title="${n} su 5"><span class="df-sr">${n} su 5</span>${STELLA}</label>`,
+            `<input type="radio" id="${id}_${n}" name="${nome}" value="${n}"${f.required && n === 5 ? ' required' : ''}><label for="${id}_${n}" title="${n}/5"><span class="df-sr">${n}/5</span>${STELLA}</label>`,
         )
         .join('');
       return `<fieldset class="df-campo" data-campo="${esc(f.id)}"${obblAttr}${descr}><legend class="df-etichetta">${etichetta}${asterisco}</legend>${aiuto}<div class="df-stelle">${stelle}</div>${errore}</fieldset>`;

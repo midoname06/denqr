@@ -8,7 +8,8 @@ import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { PagePreview } from '@/components/denqr-page/PagePreview';
 import { DEFAULT_DESIGN } from '@/types/qr';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
+import { paginaTradotta } from '@/lib/esempiTradotti';
 import { cn } from '@/utils/cn';
 
 /*
@@ -110,6 +111,7 @@ const PAGINA_DENQR: DenqrPageData = {
 
 export function PortfolioPage() {
   const tr = useT();
+  const lingua = useLingua();
   return (
     <>
       {/* ------------------------------------------------------- hero -- */}
@@ -282,7 +284,7 @@ export function PortfolioPage() {
                   <QrPreview payload="https://denqr.com/portfolio" design={{ ...DEFAULT_DESIGN, foreground: '#0E0F0C' }} size={120} showBrackets={false} />
                 </div>
                 <div className="w-full max-w-[300px] [mask-image:linear-gradient(to_bottom,#000_80%,transparent_100%)]">
-                  <PagePreview dati={PAGINA_DENQR} altezza={500} />
+                  <PagePreview dati={paginaTradotta(PAGINA_DENQR, tr)} lingua={lingua} altezza={500} />
                 </div>
               </div>
             </div>

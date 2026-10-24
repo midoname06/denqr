@@ -21,11 +21,14 @@ export function PagePreview({
   vista = 'mobile',
   altezza = 600,
   className,
+  lingua,
 }: {
   dati: DenqrPageData;
   vista?: 'mobile' | 'desktop';
   altezza?: number;
   className?: string;
+  /** Lingua delle scritte fisse della pagina; senza, italiano come la pagina pubblica. */
+  lingua?: string;
 }) {
   const tr = useT();
   /* Letta dopo il montaggio: sul server non c'è, e l'HTML deve coincidere. */
@@ -40,15 +43,16 @@ export function PagePreview({
       vcfUrl: '#',
       anteprima: true,
       firmaHref: 'https://denqr.com',
+      lang: lingua,
     });
-    return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+    return `<!doctype html><html lang="${lingua ?? 'it'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
       *,*::before,*::after{box-sizing:border-box} html,body{margin:0;min-height:100%}
       body{background:${r.background};-webkit-font-smoothing:antialiased}
       html::-webkit-scrollbar,body::-webkit-scrollbar{display:none} html,body{scrollbar-width:none}
       ${r.css}
       .dp-head:not(.con-cover){padding-top:46px}
     </style></head><body>${r.body}<script>document.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault()})</script></body></html>`;
-  }, [dati, origine]);
+  }, [dati, origine, lingua]);
 
   const box = useRef<HTMLDivElement>(null);
   const [scala, setScala] = useState(0.33);
