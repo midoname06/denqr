@@ -452,7 +452,7 @@ export function FormBuilder({
         <aside className="order-2 lg:order-1">
           <div className="flex flex-col overflow-hidden rounded-card border border-line bg-surface lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)]">
             <div className="flex min-h-0 flex-1 flex-col">
-              <div role="tablist" aria-label={tr("Pannello del modulo")} className="m-3 grid grid-cols-3 gap-1 rounded-pill bg-canvas-soft p-1">
+              <div role="tablist" aria-label={tr("Pannello del modulo")} className="m-3 grid grid-cols-3 gap-1 rounded-[22px] bg-canvas-soft p-1">
                 {(
                   [
                     ['campi', 'Campi'],
@@ -466,7 +466,9 @@ export function FormBuilder({
                     role="tab"
                     aria-selected={scheda === id}
                     onClick={() => setScheda(id)}
-                    className={cn('min-h-10 rounded-pill px-1.5 text-body font-semibold whitespace-nowrap transition-colors', scheda === id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}
+                    /* Nomi lunghi in altre lingue ("Nach dem Absenden", "Después del envío"):
+                       vanno a capo dentro la scheda invece di uscire dalla barra. */
+                    className={cn('min-h-10 min-w-0 rounded-[18px] px-1.5 py-1 text-[15px] leading-tight font-semibold text-balance break-words transition-colors', scheda === id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}
                   >
                     {id === 'invio' ? (<><span className="sm:hidden">{tr("Invio")}</span><span className="hidden sm:inline">{tr(nome)}</span></>) : tr(nome)}
                   </button>
@@ -502,11 +504,12 @@ export function FormBuilder({
               </div>
             </div>
 
-            <div className="grid gap-2 border-t border-line bg-surface p-3">
+            <div className="grid gap-2.5 border-t border-line bg-surface px-4 pt-4 pb-5">
               <Button variant="primary" size="md" iconLeft={<QrCode size={16} />} loading={stato === 'loading'} onClick={() => void generaQr()}>
                 {pubblicato ? tr("Salva e vedi il QR") : tr("Genera QR Code")}
               </Button>
-              <div className="grid grid-cols-2 gap-2">
+              {/* Affiancati se ci stanno; con i testi lunghi (Für später speichern) ognuno va su una riga intera. */}
+              <div className="flex flex-wrap gap-2 [&>*]:flex-auto [&>*]:whitespace-nowrap">
                 <Button variant="outline" size="md" iconLeft={stato === 'ok' || stato === 'bozza' ? <Check size={16} /> : <Save size={16} />} onClick={() => void salvaPerDopo()}>
                   {stato === 'bozza' ? tr("Bozza salvata") : stato === 'ok' && pubblicato ? tr("Salvato") : pubblicato ? tr("Salva") : tr("Salva per dopo")}
                 </Button>

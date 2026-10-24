@@ -27,3 +27,13 @@ describe('pulsanti predefiniti della DenQr Page', () => {
     expect(body).toContain('Scrivimi su WhatsApp');
   });
 });
+
+import { renderDenqrForm, type DenqrFormData } from '../src/denqr-form.js';
+
+describe('segnaposto predefiniti del modulo', () => {
+  const modulo = { title: 'X', fields: [{ id: 'n', kind: 'nome', label: '' }] } as unknown as DenqrFormData;
+  it('nella lingua del modulo', () => {
+    expect(renderDenqrForm({ ...modulo, lang: 'de' }, { actionUrl: '#' }).body).toContain('Anna Schmidt');
+    expect(renderDenqrForm(modulo, { actionUrl: '#' }).body).toContain('Mario Rossi');
+  });
+});

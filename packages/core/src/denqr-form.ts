@@ -167,6 +167,14 @@ export function valutaQuiz(d: Pick<DenqrFormData, 'fields' | 'quiz' | 'quizPass'
   return { punti, totale, percentuale, superato: soglia > 0 ? percentuale >= soglia : null, dettaglio };
 }
 
+/** Segnaposto predefiniti nelle altre lingue (quando il campo non ne ha uno suo); in italiano restano quelli di FORM_FIELD_INFO. */
+const SEGNAPOSTI_LINGUA: Partial<Record<string, Partial<Record<FormFieldKind, string>>>> = {
+  en: { nome: 'John Smith', email: 'name@example.com', telefono: '+44 7400 123456', indirizzo: '10 High Street, London', testo: 'Type here', paragrafo: 'Type here', tendina: 'Select…' },
+  es: { nome: 'Lucía García', email: 'nombre@ejemplo.es', telefono: '+34 612 34 56 78', indirizzo: 'Calle Mayor 10, Madrid', testo: 'Escribe aquí', paragrafo: 'Escribe aquí', tendina: 'Selecciona…' },
+  fr: { nome: 'Camille Martin', email: 'nom@exemple.fr', telefono: '+33 6 12 34 56 78', indirizzo: '10 rue de Rivoli, Paris', testo: 'Écrivez ici', paragrafo: 'Écrivez ici', tendina: 'Sélectionnez…' },
+  de: { nome: 'Anna Schmidt', email: 'name@beispiel.de', telefono: '+49 1512 3456789', indirizzo: 'Hauptstraße 10, Berlin', testo: 'Hier schreiben', paragrafo: 'Hier schreiben', tendina: 'Auswählen…' },
+};
+
 export const FORM_FIELD_INFO: Record<FormFieldKind, { nome: string; etichetta: string; segnaposto: string; gruppo: 'contatto' | 'risposta' | 'scelta' | 'layout' }> = {
   nome: { nome: 'Nome e cognome', etichetta: 'Nome e cognome', segnaposto: 'Mario Rossi', gruppo: 'contatto' },
   email: { nome: 'Email', etichetta: 'Email', segnaposto: 'nome@esempio.it', gruppo: 'contatto' },
@@ -396,7 +404,7 @@ function campoHtml(f: FormField, ctx: ContestoCampo = {}): string {
   const asterisco = f.required ? '<span class="df-obbl" aria-hidden="true">*</span>' : '';
   const aiuto = f.help?.trim() ? `<p class="df-aiuto" id="${id}_a">${esc(f.help)}</p>` : '';
   const descr = f.help?.trim() ? ` aria-describedby="${id}_a"` : '';
-  const segnaposto = esc(f.placeholder?.trim() || info.segnaposto);
+  const segnaposto = esc(f.placeholder?.trim() || SEGNAPOSTI_LINGUA[ctx.lang ?? '']?.[f.kind] || info.segnaposto);
   const errore = `<p class="df-errore" id="${id}_e" role="alert" hidden></p>`;
   const obblAttr = f.required ? ' data-obbl="1"' : '';
 
