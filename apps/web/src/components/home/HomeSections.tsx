@@ -768,8 +768,8 @@ export function AllTypesSection() {
                 <TipoCard
                   href={`/genera/${t.slug}`}
                   icona={`/home/tipi/${t.slug}.webp`}
-                  /* In questa griglia il tipo "Sito web" si chiama "URL", uguale in tutte le lingue. */
-                  titolo={t.id === 'website' ? 'URL' : tr(t.name)}
+                  /* In questa griglia il tipo "Sito web" si chiama "Website", uguale in tutte le lingue. */
+                  titolo={t.id === 'website' ? 'Website' : tr(t.name)}
                   descrizione={tr(t.description)}
                 />
               </li>
