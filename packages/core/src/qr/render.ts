@@ -598,11 +598,15 @@ function frameOverlay(
     if (!testo) return ''; // banda sì, scritta no
     const utile = w - altezza * 0.5;
     const perCarattere = 0.62; // larghezza media di un carattere grassetto
-    const corpo = Math.min(altezza * 0.46, utile / Math.max(1, testo.length * perCarattere));
+    /* `frameTextSize` ingrandisce o rimpicciolisce la scritta, ma la larghezza
+       della banda resta il limite: un testo lungo non esce mai. */
+    const corpo = Math.min(altezza * 0.46 * (design.frameTextSize ?? 1), utile / Math.max(1, testo.length * perCarattere));
+    /* Colore scelto dall'utente; senza, quello automatico della cornice. */
+    const inchiostro = design.frameTextColor ?? colore;
     return (
       `<text x="${x + w / 2}" y="${y + altezza / 2}" text-anchor="middle" dominant-baseline="central"` +
       ` font-family="${escapeAttr(font)}" font-size="${round(corpo)}" font-weight="700"` +
-      ` letter-spacing="${round(corpo * 0.06)}" fill="${colore}">${escapeText(testo)}</text>`
+      ` letter-spacing="${round(corpo * 0.06)}" fill="${inchiostro}">${escapeText(testo)}</text>`
     );
   };
 

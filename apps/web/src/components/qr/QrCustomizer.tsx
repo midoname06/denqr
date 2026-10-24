@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Check,
@@ -390,6 +390,15 @@ const NESSUN_MODELLO: Partial<QrDesign> = {
 };
 
 /** Ordine ed etichette dei tab come nel mockup "Personalizza". */
+/** Sezione "Testo della cornice" nella scheda Colori. */
+const ID_TESTO_CORNICE = 'personalizza-testo-cornice';
+
+/**
+ * Apre una scheda del personalizzatore da fuori (es. "Modifica testo" sotto
+ * l'anteprima): `window.dispatchEvent(new CustomEvent(APRI_PERSONALIZZA, { detail: 'colors' }))`.
+ */
+export const APRI_PERSONALIZZA = 'denqr:apri-personalizza';
+
 const ROWS: {
   id: PanelId;
   label: string;
@@ -532,6 +541,28 @@ const FRAME_FONTS: QrDesign['frameFont'][] = [
   'Verdana',
 ];
 
+/**
+ * "Modifica testo" sotto l'anteprima: apre la scheda Colori sulla sezione
+ * della scritta della cornice. Solo quando c'è una cornice con testo.
+ */
+export function PulsanteTestoCornice({ design, className }: { design: QrDesign; className?: string }) {
+  const tr = useT();
+  if (design.frame === 'none' || !design.frameText.trim()) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new CustomEvent(APRI_PERSONALIZZA, { detail: 'colors' }))}
+      className={cn(
+        'inline-flex items-center gap-2 rounded-pill bg-yellow-100 px-4 py-2 text-body font-semibold text-ink-deep transition-colors hover:bg-yellow-500 active:scale-[0.98]',
+        className,
+      )}
+    >
+      <Palette size={16} strokeWidth={2.2} aria-hidden />
+      {tr("Modifica colore e grandezza del testo")}
+    </button>
+  );
+}
+
 export function QrCustomizer({
   design,
   onChange,
@@ -559,6 +590,25 @@ export function QrCustomizer({
   const tr = useT();
   const [open, setOpen] = useState<PanelId | null>(null);
   const [active, setActive] = useState<PanelId>('pattern');
+
+  /* Richiesta da fuori di aprire una scheda: la si apre e, se è quella dei
+     colori con la cornice, si porta in vista la sezione del testo. */
+  useEffect(() => {
+    const apri = (e: Event) => {
+      const id = (e as CustomEvent<PanelId>).detail;
+      if (!ROWS.some((r) => r.id === id)) return;
+      setActive(id);
+      setOpen(id);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const el = document.getElementById(id === 'colors' ? ID_TESTO_CORNICE : '') ?? null;
+          el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }),
+      );
+    };
+    window.addEventListener(APRI_PERSONALIZZA, apri);
+    return () => window.removeEventListener(APRI_PERSONALIZZA, apri);
+  }, []);
   if (layout === 'tabs') {
     const rigaAttiva = ROWS.find((r) => r.id === active);
     const vociTab = ROWS.map((r) => ({ id: r.id, label: r.label, icon: r.icon }));
@@ -736,6 +786,37 @@ function Panel({
               label={tr("Sfondo trasparente")}
             />
           </div>
+
+          {/* Scritta della cornice: colore e grandezza. Ci si arriva anche dal
+              pulsante "Modifica testo" sotto l'anteprima. */}
+          {design.frame !== 'none' && (
+            <div id={ID_TESTO_CORNICE} className="scroll-mt-28 space-y-4 rounded-input border border-line p-4">
+              <p className="text-body font-semibold text-ink">{tr("Testo della cornice")}</p>
+              <Checkbox
+                checked={!design.frameTextColor}
+                onChange={(on) => onChange({ frameTextColor: on ? null : '#FFFFFF' })}
+                label={tr("Colore automatico")}
+              />
+              {design.frameTextColor && (
+                <SwatchRow
+                  label={tr("Colore del testo")}
+                  value={design.frameTextColor}
+                  swatches={['#FFFFFF', '#0C1B29', '#9FE870', '#FDB312', '#FD292C', '#3D5DF9']}
+                  onChange={(frameTextColor) => onChange({ frameTextColor })}
+                />
+              )}
+              <OptionRow
+                label={tr("Grandezza del testo")}
+                options={[
+                  { id: '0.8' as const, label: 'Piccolo' },
+                  { id: '1' as const, label: 'Normale' },
+                  { id: '1.25' as const, label: 'Grande' },
+                ]}
+                value={(['0.8', '1', '1.25'] as const).find((v) => Number(v) === (design.frameTextSize ?? 1)) ?? '1'}
+                onChange={(v) => onChange({ frameTextSize: Number(v) })}
+              />
+            </div>
+          )}
         </div>
       );
     }

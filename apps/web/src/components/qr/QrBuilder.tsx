@@ -35,7 +35,7 @@ import { Stepper } from '@/components/ui/Stepper';
 import { QrForm } from './QrForm';
 import { QrPreview } from './QrPreview';
 import { LOGO_D, QR_ESEMPIO_URL } from '@/lib/qrEsempio';
-import { QrCustomizer } from './QrCustomizer';
+import { PulsanteTestoCornice, QrCustomizer } from './QrCustomizer';
 import { DynamicQrUpsell } from './DynamicQrUpsell';
 import { LimiteDinamiciDialog } from './LimiteDinamiciDialog';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
@@ -632,6 +632,13 @@ export function QrBuilder({
                   />
                 </div>
               </div>
+
+              {/* Al passo "Personalizza", con una cornice: scorciatoia per colore e grandezza della scritta. */}
+              {passo === 1 && (
+                <div className="mt-4 flex justify-center">
+                  <PulsanteTestoCornice design={builder.design} />
+                </div>
+              )}
 
               <div className="mt-4 flex justify-center">
                 <span className="inline-flex max-w-full items-center gap-2 rounded-pill border border-line bg-canvas px-4 py-2 text-body font-semibold text-ink">

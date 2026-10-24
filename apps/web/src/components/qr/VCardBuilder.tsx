@@ -13,7 +13,7 @@ import { Input, Select, Textarea } from '@/components/ui/Field';
 import { QrPreview } from './QrPreview';
 import { CampoTelefono } from './CampoTelefono';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
-import { QrCustomizer } from './QrCustomizer';
+import { PulsanteTestoCornice, QrCustomizer } from './QrCustomizer';
 import type { DownloadFormat } from '@/services/qrService';
 import { BRAND_LOGOS } from '@/mock/brandLogos';
 import { uploadImmagine } from '@/services/filesService';
@@ -640,6 +640,11 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
                     size={200}
                     loading={builder.status === 'loading'}
                   />
+                </div>
+              )}
+              {passo === 2 && (
+                <div className="mt-4 flex justify-center">
+                  <PulsanteTestoCornice design={builder.design} />
                 </div>
               )}
               {passo > 1 && (

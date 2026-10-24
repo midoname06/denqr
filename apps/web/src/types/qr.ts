@@ -77,6 +77,10 @@ export interface QrDesign {
   frameSecondary: string | null;
   /** Famiglia di caratteri del testo nella cornice. */
   frameFont: FrameFont;
+  /** Colore della scritta della cornice; null = automatico. */
+  frameTextColor: string | null;
+  /** Grandezza della scritta della cornice, 1 = normale (0.7 – 1.3). */
+  frameTextSize: number;
   /** Correzione d'errore, come nel pannello "Correzione errori". */
   errorCorrection: 'low' | 'medium' | 'high';
 }
@@ -96,6 +100,8 @@ export const DEFAULT_DESIGN: QrDesign = {
   frameGradient: null,
   frameSecondary: null,
   frameFont: 'Inter',
+  frameTextColor: null,
+  frameTextSize: 1,
   errorCorrection: 'medium',
 };
 

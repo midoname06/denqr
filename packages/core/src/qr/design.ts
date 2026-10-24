@@ -156,6 +156,10 @@ export const qrDesignSchema = z.object({
    */
   frameSecondary: hexColor.nullable().default(null),
   frameFont: z.enum(frameFonts).default('Inter'),
+  /** Colore della scritta della cornice; null = automatico (bianco o scuro secondo il fondo). */
+  frameTextColor: hexColor.nullable().default(null),
+  /** Grandezza della scritta, 1 = normale. Resta comunque dentro la banda: un testo lungo non cresce oltre. */
+  frameTextSize: z.number().min(0.7).max(1.3).default(1),
   /** Moduli di margine attorno al codice (quiet zone). Minimo consigliato: 4. */
   margin: z.number().int().min(0).max(10).default(4),
   errorCorrection: z.enum(errorCorrectionLevels).default('medium'),
