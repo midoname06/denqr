@@ -35,7 +35,7 @@ import { friendlyError } from '@/lib/api';
 import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { cn } from '@/utils/cn';
 import { PagePreview } from './PagePreview';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 
 const nuovoId = () => `b-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -112,6 +112,8 @@ export function PageBuilder({
   qrSalvato?: GeneratedQr;
 }) {
   const tr = useT();
+  /* Lingua dell'account: è quella in cui escono le scritte fisse della pagina pubblica. */
+  const lingua = useLingua();
   const type = QR_TYPES_BY_ID.get('denqrpage')!;
   const builder = useQrBuilder(type);
   const { me } = useSession({ redirect: false });
@@ -587,7 +589,7 @@ export function PageBuilder({
               </p>
               <SceltaVista vista={vista} onChange={setVista} />
             </div>
-            <PagePreview dati={dati} vista={vista} altezza={vista === 'mobile' ? 620 : 640} />
+            <PagePreview dati={dati} vista={vista} lingua={lingua} altezza={vista === 'mobile' ? 620 : 640} />
           </div>
         </aside>
       </div>
@@ -613,7 +615,7 @@ export function PageBuilder({
             </button>
           </div>
           <div className="flex flex-1 items-center justify-center overflow-hidden pt-4">
-            <PagePreview dati={dati} vista={vista} altezza={Math.min(640, typeof window === 'undefined' ? 600 : window.innerHeight - 140)} />
+            <PagePreview dati={dati} vista={vista} lingua={lingua} altezza={Math.min(640, typeof window === 'undefined' ? 600 : window.innerHeight - 140)} />
           </div>
         </div>
       )}

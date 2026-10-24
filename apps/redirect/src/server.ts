@@ -234,7 +234,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     return reply
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-store')
-      .send(paginaDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/p/${slug}`));
+      .send(paginaDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/p/${slug}`, outcome.qr.ownerLocale));
   });
 
   /* DenQr Form con il nome scelto: `denqr.com/f/<nome>` (inoltrata dal sito).
@@ -254,7 +254,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     return reply
       .type('text/html; charset=utf-8')
       .header('cache-control', 'no-store')
-      .send(moduloDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/f/${slug}`, (await lookupGeo(clientIp(request))).country));
+      .send(moduloDenqr(dati, shortCode, `${config.APP_URL.replace(/\/$/, '')}/f/${slug}`, (await lookupGeo(clientIp(request))).country, outcome.qr.ownerLocale));
   });
 
   /* Tocco su un pulsante di una DenQr Page (`sendBeacon` dalla pagina).
@@ -308,7 +308,9 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const ip = clientIp(request);
     if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, 'Hai inviato troppe risposte. Riprova tra qualche minuto.');
 
-    const dati = parsePayload('denqrform', qr.payload) as unknown as DenqrFormData;
+    const letti = parsePayload('denqrform', qr.payload) as unknown as DenqrFormData;
+    /* Messaggi d'errore e "grazie" nella lingua del modulo, o del proprietario per i moduli vecchi. */
+    const dati: DenqrFormData = letti.lang ? letti : { ...letti, lang: qr.ownerLocale as DenqrFormData['lang'] };
     const grazie = (esitoQuiz: EsitoQuiz | null = null) =>
       json
         ? reply.send({ ok: true, ...(esitoQuiz && dati.quizShowResult !== false ? { esito: esitoQuiz } : {}) })
@@ -334,7 +336,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         .status(422)
         .type('text/html; charset=utf-8')
         .header('cache-control', 'no-store')
-        .send(moduloDenqr(dati, shortCode, undefined, (await lookupGeo(clientIp(request))).country));
+        .send(moduloDenqr(dati, shortCode, undefined, (await lookupGeo(clientIp(request))).country, qr.ownerLocale));
     }
 
     const quiz = valutaQuiz(dati, esito.risposte);

@@ -48,10 +48,10 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
       return { html: vcardPage(d as any, { vcfUrl: vcfUrl(ctx.shortCode) }) };
 
     case 'denqrpage':
-      return { html: paginaDenqr(d as DenqrPageData, ctx.shortCode) };
+      return { html: paginaDenqr(d as DenqrPageData, ctx.shortCode, undefined, qr.ownerLocale) };
 
     case 'denqrform':
-      return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese) };
+      return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese, qr.ownerLocale) };
 
     case 'multilink':
     case 'linkinbio':
@@ -169,7 +169,7 @@ export function icsText(qr: QrRedirectConfig): string | null {
  * dell'anteprima nel builder. Serve sia da `qr.denqr.com/<codice>` sia da
  * `denqr.com/p/<nome>`; `url` è l'indirizzo pubblico, per le anteprime nelle chat.
  */
-export function paginaDenqr(d: DenqrPageData, shortCode: string, url?: string): string {
+export function paginaDenqr(d: DenqrPageData, shortCode: string, url?: string, lingua?: string): string {
   const base = config.REDIRECT_URL.replace(/\/$/, '');
   return denqrPageDocument(d, {
     imageUrl: immagine,
@@ -177,6 +177,7 @@ export function paginaDenqr(d: DenqrPageData, shortCode: string, url?: string): 
     firmaHref: config.APP_URL,
     url,
     trackUrl: `${base}/${encodeURIComponent(shortCode)}/clic`,
+    lang: lingua,
   });
 }
 
@@ -189,8 +190,10 @@ export function rispostaUrl(shortCode: string): string {
  * DenQr Form: il documento lo costruisce `@qrv/core`, lo stesso
  * dell'anteprima nell'editor. Le risposte vanno a `/<codice>/risposta`.
  */
-export function moduloDenqr(d: DenqrFormData, shortCode: string, url?: string, paese?: string | null): string {
-  return denqrFormDocument(d, {
+export function moduloDenqr(d: DenqrFormData, shortCode: string, url?: string, paese?: string | null, lingua?: string): string {
+  /* I moduli salvano la loro lingua; quelli creati prima che esistesse la
+     scelta prendono la lingua dell'account del proprietario. */
+  return denqrFormDocument(d.lang ? d : { ...d, lang: lingua as DenqrFormData['lang'] }, {
     actionUrl: rispostaUrl(shortCode),
     imageUrl: immagine,
     firmaHref: config.APP_URL,

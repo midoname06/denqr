@@ -33,6 +33,12 @@ export interface QrRedirectConfig {
    * dopo un upgrade la pagina può comparire ancora per qualche secondo.
    */
   planCode: string;
+  /**
+   * Lingua dell'account del proprietario (`it`, `en`, `es`, `fr`, `de`): le
+   * scritte fisse di DenQr Page e DenQr Form ("Salva contatto", "Invia"…)
+   * escono in questa lingua, la stessa in cui sono scritti i contenuti.
+   */
+  ownerLocale: string;
 }
 
 /* Scadenza della cache. Le modifiche arrivano subito con gli avvisi
@@ -52,7 +58,7 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
       id: true, orgId: true, type: true, status: true, passwordHash: true, startsAt: true, expiresAt: true,
       expiredBehavior: true, expiredRedirectUrl: true, maxScans: true, scanCount: true, utm: true,
       destinations: { where: { isActive: true }, take: 1, select: { payload: true, rules: true } },
-      organization: { select: { subscription: { select: { plan: { select: { code: true } } } } } },
+      organization: { select: { subscription: { select: { plan: { select: { code: true } } } }, owner: { select: { locale: true } } } },
     },
   });
   if (!qr) return null;
@@ -78,6 +84,7 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
     rules: rules?.success ? rules.data : null,
     utm: (qr.utm as Record<string, string> | null) ?? null,
     planCode: qr.organization.subscription?.plan.code ?? 'free',
+    ownerLocale: qr.organization.owner?.locale ?? 'it',
   };
 }
 
