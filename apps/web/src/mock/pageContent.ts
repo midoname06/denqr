@@ -169,10 +169,10 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* -------------------------------- WhatsApp ------------------------------ */
   whatsapp: {
-    heroTitle: 'QR Code',
-    heroAccent: 'WhatsApp',
+    heroTitle: 'Crea un QR Code',
+    heroAccent: 'per WhatsApp',
     heroSubtitle:
-      'Crea un QR Code per avviare una chat WhatsApp in un istante. Semplice, veloce e professionale.',
+      'Chi inquadra il codice apre una chat WhatsApp con il tuo numero e, se vuoi, un messaggio già scritto: gli basta premere Invia. Per negozi, ristoranti e assistenza clienti.',
     heroBullets: [
       { icon: Zap, label: 'Connessione istantanea' },
       { icon: ShieldCheck, label: 'Sicuro e affidabile' },
@@ -248,8 +248,8 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* --------------------------------- File --------------------------------- */
   file: {
-    heroTitle: 'QR File',
-    heroAccent: 'Condividi qualsiasi documento',
+    heroTitle: 'Crea un QR Code',
+    heroAccent: 'per il tuo PDF o file',
     heroSubtitle:
       'Carica un PDF, un’immagine, un Word o un Excel e ottieni un QR Code che lo apre direttamente. Utile per cataloghi, menu stampati, moduli e schede tecniche.',
     heroVisual: 'browser',
@@ -259,8 +259,8 @@ const CONTENT: Record<string, QrPageContent> = {
     featuresTitle: 'Perché usare un QR Code File?',
     features: [
       { icon: Share2, color: RED, title: 'Condividi ovunque', description: 'Un file, un solo QR Code: niente più link lunghi da ricopiare a mano.' },
-      { icon: RefreshCw, color: INDIGO, title: 'Aggiornabile', description: 'Sostituisci il file quando vuoi: il QR Code stampato resta lo stesso.' },
-      { icon: Lock, color: YELLOW, title: 'Al sicuro sui nostri server', description: 'Il file resta a un indirizzo che solo chi ha il QR Code raggiunge.' },
+      { icon: RefreshCw, color: INDIGO, title: 'Aggiornabile', description: 'Con il QR dinamico sostituisci il file quando vuoi: il QR Code stampato resta lo stesso.' },
+      { icon: Lock, color: YELLOW, title: 'Ospitato da DenQr', description: 'Non serve un altro servizio: il file resta online 30 giorni sul piano Free, sempre con Starter e Pro.' },
       { icon: Palette, color: PURPLE, title: 'Personalizza', description: 'Aggiungi colori, forma e logo al tuo QR Code.' },
       { icon: Download, color: GREEN, title: 'Scarica subito', description: 'Genera e scarica il tuo QR Code in pochi secondi.' },
       { icon: BadgeCheck, color: YELLOW, title: 'Ideale per la stampa', description: 'Perfetto per volantini, packaging, cataloghi e documenti ufficiali.' },
@@ -274,7 +274,7 @@ const CONTENT: Record<string, QrPageContent> = {
     ctaTitle: 'Pronto a',
     ctaAccent: 'condividere il tuo primo file?',
     ctaDescription:
-      'Unisciti a migliaia di professionisti che si affidano a DenQr per i loro documenti.',
+      'Carica il file, personalizza il QR Code e scaricalo: chi lo inquadra apre il documento dal telefono, senza app.',
     ctaLabel: 'Prova ora gratuitamente',
   },
 
@@ -469,7 +469,7 @@ const CONTENT: Record<string, QrPageContent> = {
     ctaTitle: 'Pronto a creare',
     ctaAccent: 'il tuo QR Code da immagine?',
     ctaDescription:
-      'Unisciti a migliaia di utenti che già utilizzano DenQr per le loro esigenze di QR Code.',
+      'Crea il QR Code, provalo con il telefono e scaricalo in PNG o SVG.',
     ctaLabel: 'Inizia ora gratuitamente',
   },
 
@@ -495,7 +495,7 @@ const CONTENT: Record<string, QrPageContent> = {
       { icon: BarChart3, color: INDIGO, title: 'Traccia le Performance', description: 'Monitora scansioni e conversioni direttamente dalla dashboard.' },
     ],
     ctaTitle: 'Pronto a far scaricare la tua app',
-    ctaAccent: 'a migliaia di persone?',
+    ctaAccent: 'con un solo QR Code?',
     ctaDescription:
       'Crea ora il tuo QR Code App Store e semplifica l’accesso alla tua app.',
     ctaLabel: 'Inizia ora gratuitamente',
@@ -611,10 +611,10 @@ const CONTENT: Record<string, QrPageContent> = {
 
   /* ---------------------------------- WiFi -------------------------------- */
   wifi: {
-    heroTitle: 'QR Code',
-    heroAccent: 'WiFi',
+    heroTitle: 'Crea un QR Code',
+    heroAccent: 'per la tua rete WiFi',
     heroSubtitle:
-      'Connetti istantaneamente con un semplice scan. Crea il tuo QR Code WiFi e permetti ai tuoi ospiti di connettersi alla tua rete in pochi secondi, senza digitare password complicate.',
+      'Inserisci nome della rete, password e tipo di protezione: gli ospiti inquadrano il codice e si collegano senza digitare la password. Funziona con la fotocamera di iPhone e Android, senza app.',
     heroVisual: 'phone',
     showChipRow: true,
     builderColumns: 3,
@@ -663,7 +663,7 @@ const CONTENT: Record<string, QrPageContent> = {
       { icon: Clock, color: YELLOW, title: 'Risparmio di Tempo', description: 'Evita errori di battitura e compila automaticamente tutti i campi.' },
       { icon: BarChart3, color: INDIGO, title: 'Tracciabile', description: 'Monitora scansioni e interazioni con i tuoi QR Code.' },
       { icon: Palette, color: PURPLE, title: 'Personalizzabile', description: 'Personalizza stile, colori e aggiungi il tuo logo aziendale.' },
-      { icon: Lock, color: YELLOW, title: 'Sicuro', description: 'I tuoi dati sono protetti con crittografia avanzata e massima sicurezza.' },
+      { icon: Lock, color: YELLOW, title: 'Connessione protetta', description: 'Pagine e download passano sempre da una connessione cifrata (HTTPS).' },
     ],
     showAnalytics: true,
     analyticsTitle: 'Trasforma ogni scansione in un’',
@@ -696,7 +696,7 @@ const CONTENT: Record<string, QrPageContent> = {
       { icon: Link2, color: INDIGO, title: 'Collegamento Immediato', description: 'Porta utenti direttamente ai tuoi contenuti TikTok in un solo scan.' },
       { icon: BarChart3, color: YELLOW, title: 'Tracciamento Avanzato', description: 'Monitora scansioni, dispositivi e posizioni in tempo reale.' },
       { icon: Palette, color: RED, title: 'Personalizzazione Completa', description: 'Adatta colori, forme e testi al tuo brand.' },
-      { icon: ShieldCheck, color: GREEN, title: 'Sicurezza Garantita', description: 'I tuoi QR Code sono protetti con crittografia e massima sicurezza.' },
+      { icon: ShieldCheck, color: GREEN, title: 'Connessione protetta', description: 'Pagine e download passano sempre da una connessione cifrata (HTTPS).' },
       { icon: Smartphone, color: INDIGO, title: 'Compatibile con Tutti i Dispositivi', description: 'Funziona perfettamente su smartphone, tablet e desktop.' },
       { icon: Zap, color: YELLOW, title: 'Generazione Istantanea', description: 'Crea e scarica il tuo QR Code in pochi secondi.' },
     ],
@@ -709,10 +709,10 @@ const CONTENT: Record<string, QrPageContent> = {
   /* --------------------------------- vCard -------------------------------- */
   vcard: {
     eyebrow: 'QR vCard',
-    heroTitle: 'Crea la tua',
-    heroAccent: 'vCard digitale',
+    heroTitle: 'Condividi i tuoi contatti',
+    heroAccent: 'con un QR Code',
     heroSubtitle:
-      'Genera un QR Code per condividere i tuoi contatti in modo istantaneo, professionale e senza contatti.',
+      'Nome, telefono, email e azienda in un QR Code: chi lo inquadra salva il tuo contatto in rubrica con un tocco. Il biglietto da visita digitale, senza carta.',
     heroVisual: 'card',
     showSocials: true,
     builderColumns: 2,
@@ -722,15 +722,15 @@ const CONTENT: Record<string, QrPageContent> = {
     featuresTitle: 'Perché scegliere la vCard di DenQr?',
     features: [
       { icon: Share2, color: INDIGO, title: 'Condivisione veloce', description: 'Condividi i tuoi contatti in un solo scan.' },
-      { icon: RefreshCw, color: GREEN, title: 'Sempre Aggiornata', description: 'Modifica i tuoi dati in qualsiasi momento.' },
+      { icon: RefreshCw, color: GREEN, title: 'Sempre aggiornata', description: 'Con la vCard dinamica modifichi i dati anche dopo la stampa.' },
       { icon: Award, color: PURPLE, title: 'Professionale e Moderna', description: 'Fai una grande impressione con un design elegante.' },
-      { icon: ShieldCheck, color: RED, title: 'Sicura e Affidabile', description: 'I tuoi dati sono protetti con crittografia avanzata.' },
-      { icon: Heart, color: YELLOW, title: 'Senza Contatti', description: 'Condividi in modo sicuro e senza contatto fisico.' },
+      { icon: ShieldCheck, color: RED, title: 'Salva in rubrica', description: 'Un tocco su «Salva contatto» e i dati finiscono nella rubrica del telefono.' },
+      { icon: Heart, color: YELLOW, title: 'Niente carta', description: 'Un QR al posto di cento biglietti: sul banco, in vetrina o in firma email.' },
     ],
     ctaTitle: 'Pronto a creare la tua',
     ctaAccent: 'vCard?',
     ctaDescription:
-      'Unisciti a migliaia di professionisti che utilizzano DenQr per fare networking in modo intelligente.',
+      'Compila i tuoi dati, scegli lo stile e scarica il QR Code da mettere su biglietti, badge e firma email.',
     ctaLabel: 'Crea la tua vCard ora',
   },
 
@@ -848,6 +848,9 @@ export function getPageContent(slug: string): QrPageContent | null {
   if (slug === 'menu') {
     return {
       ...base,
+      heroTitle: 'Condividi il tuo menu',
+      heroAccent: 'con un QR Code',
+      heroSubtitle: 'Piatti, foto e prezzi in un menu digitale che si apre dal telefono, senza app. Lo aggiorni quando vuoi e il QR sul tavolo resta lo stesso. Lo prepari gratis, lo pubblichi con Starter o Pro.',
       featuresTitle: 'Perché un menu digitale?',
       features: [
         { icon: RefreshCw, color: SKY, title: 'Prezzi sempre giusti', description: 'Cambi piatti e prezzi dal telefono: il QR sul tavolo resta lo stesso.' },
@@ -879,7 +882,7 @@ export const HOME_WHY = [
   { icon: BarChart3, color: INDIGO, title: 'Statistiche Avanzate', description: 'Monitora scansioni, posizioni e dispositivi in tempo reale.' },
   { icon: Zap, color: YELLOW, title: 'Generazione Istantanea', description: 'Crea il tuo QR Code in pochi secondi, facile e veloce.' },
   { icon: RefreshCw, color: SKY, title: 'QR Code Dinamici', description: 'Modifica il contenuto senza cambiare il tuo QR Code.' },
-  { icon: ShieldCheck, color: GREEN, title: 'Sicurezza Garantita', description: 'I tuoi dati sono protetti con crittografia e massima sicurezza.' },
+  { icon: ShieldCheck, color: GREEN, title: 'Connessione protetta', description: 'Pagine e download passano sempre da una connessione cifrata (HTTPS).' },
   { icon: Smartphone, color: INDIGO, title: 'Compatibili con Tutti i Dispositivi', description: 'Funzionano perfettamente su smartphone, tablet e computer.' },
 ];
 

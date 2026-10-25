@@ -244,6 +244,23 @@
   text-wrap: balance;
 }
 
+/* Hero delle pagine interne con un titolo lungo ("Condividi i tuoi contatti
+   con un QR Code"): più piccolo, e le parole lunghe del tedesco vanno a capo
+   con il trattino invece di uscire dalla colonna (serve `<html lang>`). */
+@utility text-display-page-lungo {
+  font-family: var(--font-display);
+  word-spacing: var(--spazio-parole-display);
+  font-weight: 900;
+  font-variation-settings: 'wdth' 66;
+  font-size: clamp(2.5rem, 1.2rem + 3.9vw, 4.5rem); /* 40px → 72px */
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 @utility text-display-section {
   font-family: var(--font-display);
   word-spacing: var(--spazio-parole-display);

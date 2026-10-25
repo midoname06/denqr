@@ -99,7 +99,7 @@ export function HeroMenu({
             </nav>
           )}
 
-          <h1 className="text-display-page text-ink">
+          <h1 className={`${`${tr(title)} ${tr(titleAccent ?? '')}`.trim().length > 22 ? 'text-display-page-lungo' : 'text-display-page'} text-ink`}>
             {tr(title)}
             {/* Spazio invisibile ma letto da Google: "QR Menu", non "QRMenu". */}
             {titleAccent && <> <span className="block text-yellow-600">{tr(titleAccent)}</span></>}

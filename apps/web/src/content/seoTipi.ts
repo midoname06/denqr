@@ -14,16 +14,16 @@ export const SEO_TIPI: Record<string, { title: string; description: string }> = 
     description: 'Trasforma qualsiasi URL in un QR Code con logo e colori. Scegli il QR dinamico per cambiare il link anche dopo la stampa. Gratis, in pochi secondi.',
   },
   wifi: {
-    title: 'QR Code WiFi gratis: ospiti connessi senza password',
-    description: 'Crea un QR Code WiFi con nome rete e password: gli ospiti inquadrano e si collegano subito. Aggiungi logo e colori e stampalo per il tuo locale. Gratis.',
+    title: 'Generatore QR Code WiFi gratis',
+    description: 'Crea un QR Code WiFi con nome rete e password: gli ospiti inquadrano e si collegano senza digitarla. Aggiungi logo e colori e stampalo. Gratis.',
   },
   vcard: {
-    title: 'QR Code vCard gratis per biglietti da visita',
-    description: 'Nome, telefono, email e azienda in un QR Code vCard: chi lo inquadra salva il contatto in rubrica con un tocco. Ideale per biglietti da visita.',
+    title: 'Biglietto da visita digitale e QR vCard',
+    description: 'Nome, telefono, email e azienda in un QR Code: chi lo inquadra salva il contatto in rubrica. Con la vCard dinamica aggiorni i dati dopo la stampa.',
   },
   menu: {
-    title: 'QR Code menu ristorante: menu digitale gratis',
-    description: 'Crea il menu digitale del tuo ristorante o bar: cambi piatti e prezzi dal telefono e il QR sul tavolo resta lo stesso. Foto, colori e stile del locale.',
+    title: 'Menu digitale con QR Code per ristoranti',
+    description: 'Il menu del tuo ristorante sul telefono dei clienti: piatti, foto e prezzi si cambiano quando vuoi e il QR sul tavolo resta lo stesso. Con Starter e Pro.',
   },
   email: {
     title: 'Generatore QR Code email gratis',
@@ -34,8 +34,8 @@ export const SEO_TIPI: Record<string, { title: string; description: string }> = 
     description: 'Crea un QR Code che avvia la chiamata al tuo numero con una scansione. Perfetto per volantini, vetrine e mezzi aziendali. Personalizzabile e gratis.',
   },
   whatsapp: {
-    title: 'QR Code WhatsApp gratis con messaggio pronto',
-    description: 'Crea un QR Code che apre una chat WhatsApp con il tuo numero e un messaggio già scritto. Ideale per negozi, ristoranti e assistenza clienti.',
+    title: 'Generatore QR Code WhatsApp gratis',
+    description: 'Crea un QR Code che apre una chat WhatsApp con il tuo numero e un messaggio già scritto, se vuoi: chi inquadra lo invia con un tocco. Gratis.',
   },
   posizione: {
     title: 'QR Code posizione Google Maps gratis',
@@ -54,8 +54,8 @@ export const SEO_TIPI: Record<string, { title: string; description: string }> = 
     description: 'Collega un video a un QR Code da stampare su packaging, manuali e volantini. Logo e colori del tuo brand, download gratis in PNG e SVG.',
   },
   file: {
-    title: 'QR Code PDF e file gratis: condividi documenti',
-    description: 'Carica PDF, immagini, Word o Excel e ottieni un QR Code da stampare. Sostituisci il file quando vuoi: il QR stampato resta lo stesso.',
+    title: 'Da PDF a QR Code: condividi documenti',
+    description: 'Carica un PDF, un’immagine o un documento e crea un QR Code che lo apre con una scansione. Sul piano Free il file resta online 30 giorni.',
   },
   recensioni: {
     title: 'QR Code recensioni Google: più recensioni',

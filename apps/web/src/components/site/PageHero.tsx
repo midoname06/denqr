@@ -113,7 +113,7 @@ export function PageHero({
 
           {/* Niente badge sopra il titolo (stile Wise): ripeteva il breadcrumb.
               La prop `badge` resta per compatibilità ma non si disegna. */}
-          <h1 className="text-display-page text-ink">
+          <h1 className={`${`${typeof title === 'string' ? tr(title) : ''} ${typeof titleAccent === 'string' ? tr(titleAccent) : ''}`.trim().length > 22 ? 'text-display-page-lungo' : 'text-display-page'} text-ink`}>
             {tr(title)}
             {/* Lo spazio non si vede (la riga va a capo col `block`) ma lo
                 leggono Google e i lettori di schermo: "QR WiFi", non "QRWiFi". */}
