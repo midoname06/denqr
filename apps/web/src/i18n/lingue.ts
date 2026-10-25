@@ -96,6 +96,11 @@ export function versoDashboard(percorso: string, lingua: Lingua): string {
 export function percorsoInLingua(percorso: string, lingua: Lingua): string {
   if (!percorso.startsWith('/') || percorso.startsWith('//') || SENZA_LINGUA.test(percorso)) return percorso;
   if (lingua === LINGUA_BASE) return percorso;
+  /* Pagina non tradotta in questa lingua (es. /sviluppatori, alcune guide):
+     il link va dritto all'italiano, senza passare dal redirect del middleware
+     (Google lo segnala come "Pagina con reindirizzamento"). */
+  const soloPercorso = percorso.split(/[?#]/)[0] || '/';
+  if (!paginaTradotta(soloPercorso, lingua)) return percorso;
   /* Già con la lingua davanti (es. una pagina di ritorno salvata): resta com'è. */
   const primo = percorso.split(/[/?#]/)[1];
   if (primo && eLingua(primo) && primo !== LINGUA_BASE) return percorso;
