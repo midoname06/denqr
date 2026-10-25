@@ -4,7 +4,9 @@ import type { DatiGuida } from './tipi';
  * Dati delle guide di Risorse (titoli, descrizioni, domande, invito finale)
  * in italiano, inglese e spagnolo. Solo dati semplici: li importa anche la
  * pagina Risorse (client). I testi degli articoli sono in `corpo/`.
- * Ogni guida deve esistere in tutte e tre le lingue (`/risorse/*` è tra le
+ * Ogni guida deve esistere in italiano, inglese e spagnolo; `fr` e `de` sono
+ * facoltativi (vanno aggiunti anche a GUIDE_FR_DE in `i18n/lingue.ts`).
+ * Storico: ogni guida esisteva nelle tre lingue (`/risorse/*` è tra le
  * pagine tradotte di en ed es in `i18n/lingue.ts`).
  */
 export const DATI_GUIDE: DatiGuida[] = [
@@ -111,8 +113,75 @@ export const DATI_GUIDE: DatiGuida[] = [
           "label": "Crear un código QR con logo",
           "to": "/genera"
         }
+      },
+      "fr": {
+        "titolo": "Comment ajouter un logo à un QR code sans l’abîmer",
+        "descrizione": "Ajouter votre logo à un QR code sans le rendre illisible : correction d’erreur, bon logo, contraste, tailles et test avant impression.",
+        "domande": [
+          {
+            "question": "Un logo rend-il le QR code moins lisible ?",
+            "answer": "Un peu, car il recouvre quelques modules. Avec la correction d’erreur élevée, que DenQr active seul quand vous ajoutez un logo, le code reste lisible si le logo n’est pas trop grand et si le contraste est bon."
+          },
+          {
+            "question": "Puis-je ajouter un logo à n’importe quel type de QR code ?",
+            "answer": "Oui, le logo s’ajoute au motif et fonctionne avec tous les types. Avec un code dynamique, le motif est plus simple et supporte mieux le logo."
+          },
+          {
+            "question": "Quel format doit avoir le fichier du logo ?",
+            "answer": "Idéalement un PNG à fond transparent ou un SVG, simple et compact, carré ou rond."
+          },
+          {
+            "question": "Le logo peut-il couvrir les coins du code ?",
+            "answer": "Non : les trois carrés des coins permettent au téléphone de trouver le code. Le logo se place au centre."
+          },
+          {
+            "question": "Comment vérifier que le code avec logo fonctionne ?",
+            "answer": "Imprimez-le à sa taille réelle et scannez-le avec au moins deux téléphones différents, même avec peu de lumière."
+          }
+        ],
+        "cta": {
+          "titolo": "Créez votre",
+          "accento": "QR code avec logo",
+          "testo": "Importez votre logo, choisissez les couleurs et téléchargez un code prêt à imprimer.",
+          "label": "Créer un QR code avec logo",
+          "to": "/genera"
+        }
+      },
+      "de": {
+        "titolo": "Logo in einen QR-Code einfügen, ohne ihn kaputtzumachen",
+        "descrizione": "So fügst du dein Logo in einen QR-Code ein, ohne ihn unlesbar zu machen: Fehlerkorrektur, passendes Logo, Kontrast, Größe und Test vor dem Druck.",
+        "domande": [
+          {
+            "question": "Macht ein Logo den QR-Code schlechter lesbar?",
+            "answer": "Ein wenig, weil es einige Module verdeckt. Mit hoher Fehlerkorrektur, die DenQr beim Hinzufügen eines Logos automatisch einstellt, bleibt der Code lesbar, solange das Logo nicht zu groß und der Kontrast gut ist."
+          },
+          {
+            "question": "Kann ich jedem QR-Code-Typ ein Logo geben?",
+            "answer": "Ja, das Logo kommt ins Muster und funktioniert mit allen Typen. Bei einem dynamischen Code ist das Muster einfacher und verträgt das Logo besser."
+          },
+          {
+            "question": "Welches Format sollte die Logo-Datei haben?",
+            "answer": "Am besten ein PNG mit transparentem Hintergrund oder ein SVG, einfach und kompakt, quadratisch oder rund."
+          },
+          {
+            "question": "Darf das Logo die Ecken des Codes verdecken?",
+            "answer": "Nein: An den drei Quadraten in den Ecken erkennt das Handy den Code. Das Logo gehört in die Mitte."
+          },
+          {
+            "question": "Wie prüfe ich, ob der Code mit Logo funktioniert?",
+            "answer": "Druck ihn in echter Größe und scanne ihn mit mindestens zwei verschiedenen Handys, auch bei wenig Licht."
+          }
+        ],
+        "cta": {
+          "titolo": "Erstelle deinen",
+          "accento": "QR-Code mit Logo",
+          "testo": "Lade dein Logo hoch, wähle die Farben und lade einen druckfertigen Code herunter.",
+          "label": "QR-Code mit Logo erstellen",
+          "to": "/genera"
+        }
       }
-    }
+    },
+    "aggiornato": "2026-10-25"
   },
   {
     "slug": "qr-code-recensioni-google",
@@ -659,7 +728,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "Un QR Code dinamico smette di funzionare?",
-            "answer": "Funziona finché l’account e il piano che lo include sono attivi. Su DenQr, se il piano scade, il codice viene messo in pausa, non cancellato, e torna attivo riattivando il piano."
+            "answer": "Funziona finché l’account e il piano che lo include sono attivi. Sul piano Free un QR dinamico resta attivo 6 mesi; con Starter e Pro non scade. Se un piano a pagamento scade, il codice va in pausa, non viene cancellato, e torna attivo quando riattivi il piano."
           },
           {
             "question": "Come faccio a vedere quante persone scansionano il mio QR Code?",
@@ -692,7 +761,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "Does a dynamic QR Code stop working?",
-            "answer": "It works as long as the account and the plan that includes it are active. On DenQr, if the plan expires the code is paused, not deleted, and comes back when you reactivate the plan."
+            "answer": "It works as long as the account and the plan that includes it are active. On the Free plan a dynamic QR stays active for 6 months; on Starter and Pro it does not expire. If a paid plan expires, the code is paused, not deleted, and comes back when you reactivate the plan."
           },
           {
             "question": "How can I see how many people scan my QR Code?",
@@ -725,7 +794,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "¿Un código QR dinámico deja de funcionar?",
-            "answer": "Funciona mientras la cuenta y el plan que lo incluye estén activos. En DenQr, si el plan caduca, el código se pone en pausa, no se borra, y vuelve a estar activo al reactivar el plan."
+            "answer": "Funciona mientras la cuenta y el plan que lo incluye estén activos. En el plan Free un QR dinámico está activo 6 meses; con Starter y Pro no caduca. Si un plan de pago caduca, el código se pone en pausa, no se borra, y vuelve cuando reactivas el plan."
           },
           {
             "question": "¿Cómo veo cuántas personas escanean mi código QR?",
@@ -747,8 +816,75 @@ export const DATI_GUIDE: DatiGuida[] = [
           "label": "Crear un código QR dinámico",
           "to": "/genera/sito-web"
         }
+      },
+      "fr": {
+        "titolo": "QR code statique ou dynamique : la différence",
+        "descrizione": "QR code statique ou dynamique, expliqué simplement : ce que l’on peut modifier après impression, comment les scans sont comptés et lequel choisir.",
+        "domande": [
+          {
+            "question": "Puis-je transformer un QR code statique en dynamique ?",
+            "answer": "Non : le contenu d’un code statique est écrit dans le motif et ne se modifie pas. Il faut créer un nouveau QR code dynamique et remplacer celui qui est imprimé."
+          },
+          {
+            "question": "Un QR code dynamique cesse-t-il de fonctionner ?",
+            "answer": "Il fonctionne tant que le compte et l’offre qui l’inclut sont actifs. Avec l’offre Free, un QR dynamique reste actif 6 mois ; avec Starter et Pro, il n’expire pas. Si une offre payante expire, le code est mis en pause, pas supprimé, et revient quand vous réactivez l’offre."
+          },
+          {
+            "question": "Comment savoir combien de personnes scannent mon QR code ?",
+            "answer": "Uniquement avec un QR code dynamique : le tableau de bord montre les scans dans le temps, les pays, les appareils et les heures. Un code statique ne compte rien."
+          },
+          {
+            "question": "Lequel choisir pour le WiFi de la maison ?",
+            "answer": "Un statique convient parfaitement : le mot de passe change rarement et vous n’avez pas besoin de compter les scans. Si vous le changez, vous réimprimez la feuille."
+          },
+          {
+            "question": "Un QR code dynamique est-il plus difficile à scanner ?",
+            "answer": "C’est l’inverse : il ne contient qu’une adresse courte, le motif est donc plus simple et plus facile à lire qu’un code statique avec une longue adresse."
+          }
+        ],
+        "cta": {
+          "titolo": "Créez votre",
+          "accento": "QR code dynamique",
+          "testo": "Changez la destination quand vous voulez et suivez les scans, sans réimprimer.",
+          "label": "Créer un QR code dynamique",
+          "to": "/genera/sito-web"
+        }
+      },
+      "de": {
+        "titolo": "Statischer oder dynamischer QR-Code: der Unterschied",
+        "descrizione": "Der Unterschied zwischen statischem und dynamischem QR-Code, einfach erklärt: was du nach dem Druck ändern kannst, wie Scans gezählt werden, was passt.",
+        "domande": [
+          {
+            "question": "Kann ich einen statischen QR-Code in einen dynamischen umwandeln?",
+            "answer": "Nein: Der Inhalt eines statischen Codes steht im Muster und lässt sich nicht ändern. Du musst einen neuen dynamischen QR-Code erstellen und den gedruckten ersetzen."
+          },
+          {
+            "question": "Hört ein dynamischer QR-Code auf zu funktionieren?",
+            "answer": "Er funktioniert, solange das Konto und der Tarif, der ihn enthält, aktiv sind. Im Free-Tarif bleibt ein dynamischer QR 6 Monate aktiv, mit Starter und Pro läuft er nicht ab. Läuft ein bezahlter Tarif aus, wird der Code pausiert, nicht gelöscht, und kommt zurück, sobald du den Tarif reaktivierst."
+          },
+          {
+            "question": "Wie sehe ich, wie viele Leute meinen QR-Code scannen?",
+            "answer": "Nur mit einem dynamischen QR-Code: Im Dashboard siehst du Scans im Zeitverlauf, Länder, Geräte und Uhrzeiten. Ein statischer zählt nichts."
+          },
+          {
+            "question": "Welchen nehme ich für das WLAN zu Hause?",
+            "answer": "Ein statischer passt perfekt: Das Passwort ändert sich selten und du musst keine Scans zählen. Änderst du es, druckst du das Blatt neu."
+          },
+          {
+            "question": "Ist ein dynamischer QR-Code schwerer zu scannen?",
+            "answer": "Im Gegenteil: Er enthält nur eine kurze Adresse, das Muster ist also einfacher und leichter lesbar als ein statischer Code mit langer Adresse."
+          }
+        ],
+        "cta": {
+          "titolo": "Erstelle deinen",
+          "accento": "dynamischen QR-Code",
+          "testo": "Ändere das Ziel, wann du willst, und sieh dir die Scans an, ohne neu zu drucken.",
+          "label": "Dynamischen QR-Code erstellen",
+          "to": "/genera/sito-web"
+        }
       }
-    }
+    },
+    "aggiornato": "2026-10-25"
   },
   {
     "slug": "menu-qr-code-ristorante",
@@ -855,5 +991,5 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       }
     }
-  },
+  }
 ];

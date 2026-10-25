@@ -133,7 +133,7 @@ export function paginaStrumento(lingua: Lingua, path: string, nome: string, desc
 
 /** Articolo di Risorse: autore e editore sono l'organizzazione. */
 export function articolo(a: DatiGuida, path: string, lingua: LinguaGuida) {
-  const t = a.testi[lingua];
+  const t = a.testi[lingua] ?? a.testi.it;
   return {
     '@type': 'Article',
     '@id': `${url(path, lingua)}#articolo`,

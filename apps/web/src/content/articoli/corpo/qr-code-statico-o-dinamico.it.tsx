@@ -79,7 +79,7 @@ export function CorpoIt() {
       <h2>Come funziona con DenQr</h2>
       <p>
         Con DenQr puoi creare QR Code statici senza limiti e senza abbonamento, e QR Code dinamici nel
-        piano <strong>Free</strong> (fino a 3) o nei piani <strong>Starter</strong> (da {euro(PREZZI_SEO.starter.mese)} € al
+        piano <strong>Free</strong> (fino a 3, 500 scansioni ciascuno, attivi 6 mesi) o nei piani <strong>Starter</strong> (da {euro(PREZZI_SEO.starter.mese)} € al
         mese) e <strong>Pro</strong> (da {euro(PREZZI_SEO.pro.mese)} € al mese), che ne includono di più e tolgono il limite di
         scansioni. Se un piano scade, i QR Code dinamici oltre il limite del piano gratuito vengono messi
         in pausa, non cancellati, e tornano attivi quando riattivi il piano. I dettagli sono nella

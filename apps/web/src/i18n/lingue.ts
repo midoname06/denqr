@@ -52,15 +52,19 @@ const TRADOTTE = [
   '/verifica-email', '/checkout', '/privacy', '/termini',
 ] as const;
 
-/* Le guide di Risorse (`/risorse/*`) esistono solo in inglese e spagnolo
-   (oltre all'italiano): fr e de le rimandano alla versione italiana. */
+/* Le guide di Risorse (`/risorse/*`) esistono tutte in inglese e spagnolo
+   (oltre all'italiano); in fr e de solo quelle di GUIDE_FR_DE. */
 const CON_GUIDE = [...TRADOTTE, '/risorse/*'] as const;
+
+/* In francese e tedesco solo alcune guide (quelle con `fr`/`de` in
+   `content/articoli/dati.ts`; il test sito-seo controlla che coincidano). */
+export const GUIDE_FR_DE = ['/risorse/qr-code-con-logo', '/risorse/qr-code-statico-o-dinamico'] as const;
 
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
   en: CON_GUIDE,
   es: CON_GUIDE,
-  fr: TRADOTTE,
-  de: TRADOTTE,
+  fr: [...TRADOTTE, ...GUIDE_FR_DE],
+  de: [...TRADOTTE, ...GUIDE_FR_DE],
 };
 
 export function paginaTradotta(percorso: string, lingua: Lingua): boolean {

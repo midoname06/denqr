@@ -53,10 +53,11 @@ const RISORSE: Riquadro[] = [
 /** Pagina Risorse — guide, casi d'uso e FAQ complete, con i blocchi del DS. */
 export function RisorsePage() {
   const tr = useT();
-  /* Le guide esistono in italiano, inglese e spagnolo: in fr e de non si elencano. */
+  /* Solo le guide tradotte nella lingua della pagina (in fr e de sono poche). */
   const lingua = useLingua();
   const linguaGuide = eLinguaGuida(lingua) ? lingua : null;
-  const conGuide = linguaGuide !== null && DATI_GUIDE.length > 0;
+  const guide = linguaGuide ? DATI_GUIDE.filter((a) => a.testi[linguaGuide]) : [];
+  const conGuide = guide.length > 0;
   return (
     <>
       <PageHero
@@ -83,15 +84,15 @@ export function RisorsePage() {
       {conGuide && (
         <Section title="Guide" tone="canvas">
           <ul className="mx-auto grid max-w-[1000px] gap-4 md:grid-cols-2">
-            {linguaGuide && DATI_GUIDE.map((a) => (
+            {linguaGuide && guide.map((a) => (
               <li key={a.slug}>
                 <Link
                   href={`/risorse/${a.slug}`}
                   className="group flex h-full flex-col rounded-card border border-line bg-surface p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-raised"
                 >
                   <span className="text-label font-semibold text-ink-muted">{tr('{n} minuti di lettura', { n: a.minuti })}</span>
-                  <span className="mt-2 text-[22px] leading-snug font-extrabold text-ink">{a.testi[linguaGuide].titolo}</span>
-                  <span className="mt-2 text-body text-ink-muted">{a.testi[linguaGuide].descrizione}</span>
+                  <span className="mt-2 text-[22px] leading-snug font-extrabold text-ink">{a.testi[linguaGuide]!.titolo}</span>
+                  <span className="mt-2 text-body text-ink-muted">{a.testi[linguaGuide]!.descrizione}</span>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-body font-semibold text-indigo-500">
                     {tr('Leggi la guida')} <ArrowRight size={16} strokeWidth={2.5} className="transition-transform group-hover:translate-x-0.5" />
                   </span>

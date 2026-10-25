@@ -79,7 +79,7 @@ export function CorpoEs() {
       <h2>Cómo funciona con DenQr</h2>
       <p>
         Con DenQr puedes crear códigos QR estáticos sin límites y sin suscripción, y códigos QR dinámicos en el
-        plan <strong>Free</strong> (hasta 3) o en los planes <strong>Starter</strong> (desde {euro(PREZZI_SEO.starter.mese)} al
+        plan <strong>Free</strong> (hasta 3, 500 escaneos cada uno, activos 6 meses) o en los planes <strong>Starter</strong> (desde {euro(PREZZI_SEO.starter.mese)} al
         mes) y <strong>Pro</strong> (desde {euro(PREZZI_SEO.pro.mese)} al mes), que incluyen más y quitan el límite de
         escaneos. Si un plan caduca, los códigos QR dinámicos que superen el límite del plan gratuito se ponen
         en pausa, no se borran, y vuelven a estar activos al reactivar el plan. Los detalles están en la página

@@ -2,6 +2,7 @@
 
 import { notFound, redirect } from 'next/navigation';
 import {
+  ArrowRight,
   CalendarDays,
   ClipboardList,
   FileText,
@@ -50,7 +51,9 @@ import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { getPageContent, sottotitoloHero } from '@/mock/pageContent';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D } from '@/mock/analytics';
 import { useLingua, useT } from '@/i18n/Traduzioni';
-import { percorsoInLingua } from '@/i18n/lingue';
+import { paginaTradotta, percorsoInLingua } from '@/i18n/lingue';
+import Link from '@/components/i18n/Link';
+import { COLLEGAMENTI_TIPI } from '@/content/collegamenti';
 
 /**
  * Foto dell'hero per categoria (`mock/qrTypes.ts`): una per `base`, `social`,
@@ -477,6 +480,8 @@ export function QrTypePage({ slug }: { slug: string }) {
         </Section>
       )}
 
+      <Approfondisci slug={type.slug} />
+
       <CtaBand
         title={tr(content.ctaTitle)}
         accent={tr(content.ctaAccent)}
@@ -489,5 +494,31 @@ export function QrTypePage({ slug }: { slug: string }) {
         }
       />
     </>
+  );
+}
+
+/** "Approfondisci": due-quattro pagine affini, solo quelle che esistono in questa lingua. */
+function Approfondisci({ slug }: { slug: string }) {
+  const tr = useT();
+  const lingua = useLingua();
+  const voci = (COLLEGAMENTI_TIPI[slug] ?? []).filter((c) => paginaTradotta(c.path, lingua));
+  if (voci.length < 2) return null;
+  return (
+    <section aria-labelledby="approfondisci" className="container-site pb-12 lg:pb-16">
+      <h2 id="approfondisci" className="text-[22px] font-extrabold tracking-[-0.01em] text-ink">{tr("Approfondisci")}</h2>
+      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {voci.map((c) => (
+          <li key={c.path}>
+            <Link
+              href={c.path}
+              className="group flex h-full items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-4 text-body font-semibold text-ink transition-colors hover:border-ink"
+            >
+              <span>{tr(c.testo)}</span>
+              <ArrowRight size={18} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

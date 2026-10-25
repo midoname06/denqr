@@ -4,16 +4,19 @@ import { Accordion } from '@/components/ui/Accordion';
 import { CLASSI_TESTO } from '@/components/legal/LegalPage';
 import type { Articolo, LinguaGuida } from '@/content/articoli/tipi';
 
-const LOCALE_DATA: Record<LinguaGuida, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES' };
+const LOCALE_DATA: Record<LinguaGuida, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE' };
 
 const dataLunga = (iso: string, lingua: LinguaGuida) =>
   new Intl.DateTimeFormat(LOCALE_DATA[lingua], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
 
-/* Testi dell'impaginazione nelle lingue delle guide. */
+/* Testi dell'impaginazione nelle lingue delle guide. Niente "Guide" nudo in
+   en e fr: è anche la chiave italiana del plurale e il dizionario la renderebbe "Guides". */
 const UI: Record<LinguaGuida, { guida: string; home: string; risorse: string; lettura: (n: number) => string; domande: string }> = {
   it: { guida: 'Guida', home: 'Home', risorse: 'Risorse', lettura: (n) => `${n} minuti di lettura`, domande: 'Domande frequenti' },
-  en: { guida: 'Guide', home: 'Home', risorse: 'Resources', lettura: (n) => `${n} min read`, domande: 'Frequently asked questions' },
+  en: { guida: 'How-to guide', home: 'Home', risorse: 'Resources', lettura: (n) => `${n} min read`, domande: 'Frequently asked questions' },
   es: { guida: 'Guía', home: 'Inicio', risorse: 'Recursos', lettura: (n) => `${n} min de lectura`, domande: 'Preguntas frecuentes' },
+  fr: { guida: 'Guide pratique', home: 'Accueil', risorse: 'Ressources', lettura: (n) => `${n} min de lecture`, domande: 'Questions fréquentes' },
+  de: { guida: 'Anleitung', home: 'Start', risorse: 'Ressourcen', lettura: (n) => `${n} Min. Lesezeit`, domande: 'Häufige Fragen' },
 };
 
 /**
@@ -22,8 +25,9 @@ const UI: Record<LinguaGuida, { guida: string; home: string; risorse: string; le
  * domande e invito finale.
  */
 export function ArticoloPage({ articolo, lingua }: { articolo: Articolo; lingua: LinguaGuida }) {
-  const Corpo = articolo.corpo[lingua];
-  const t = articolo.testi[lingua];
+  /* La pagina arriva solo nelle lingue della guida; l'italiano resta il ripiego. */
+  const Corpo = articolo.corpo[lingua] ?? articolo.corpo.it;
+  const t = articolo.testi[lingua] ?? articolo.testi.it;
   const ui = UI[lingua];
   return (
     <>

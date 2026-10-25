@@ -80,7 +80,7 @@ export function CorpoEn() {
       <h2>How it works with DenQr</h2>
       <p>
         With DenQr you can create static QR Codes with no limits and no subscription, and dynamic QR Codes on
-        the <strong>Free</strong> plan (up to 3) or on the <strong>Starter</strong> (from {euro(PREZZI_SEO.starter.mese)} a
+        the <strong>Free</strong> plan (up to 3, 500 scans each, active for 6 months) or on the <strong>Starter</strong> (from {euro(PREZZI_SEO.starter.mese)} a
         month) and <strong>Pro</strong> (from {euro(PREZZI_SEO.pro.mese)} a month) plans, which include more of them and remove
         the scan limit. If a plan expires, dynamic QR Codes beyond the free plan limit are paused, not
         deleted, and become active again when you reactivate the plan. The details are on the{' '}

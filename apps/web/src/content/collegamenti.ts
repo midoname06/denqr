@@ -1,0 +1,34 @@
+/**
+ * Collegamenti interni delle pagine dei tipi (sezione "Approfondisci"),
+ * secondo il brief SEO multilingua: ogni pagina rimanda a due-quattro pagine
+ * affini. Il componente mostra solo quelle che esistono nella lingua della
+ * pagina (`paginaTradotta`): in fr e de, per esempio, solo le guide tradotte.
+ */
+export interface Collegamento {
+  path: string;
+  /** Testo del link, in italiano: si traduce col dizionario. */
+  testo: string;
+}
+
+const L = {
+  home: { path: '/', testo: 'Generatore di QR Code gratis' },
+  file: { path: '/genera/file', testo: 'QR Code per PDF e file' },
+  menu: { path: '/genera/menu', testo: 'Menu digitale con QR Code' },
+  vcard: { path: '/genera/vcard', testo: 'Biglietto da visita digitale' },
+  whatsapp: { path: '/genera/whatsapp', testo: 'QR Code per WhatsApp' },
+  prezzi: { path: '/prezzi', testo: 'Piani e limiti dei QR dinamici' },
+  guidaDinamico: { path: '/risorse/qr-code-statico-o-dinamico', testo: 'QR Code statico o dinamico: quale scegliere' },
+  guidaLogo: { path: '/risorse/qr-code-con-logo', testo: 'Come mettere un logo in un QR Code' },
+  guidaWifi: { path: '/risorse/qr-code-wifi', testo: 'Guida al QR Code WiFi' },
+  guidaMenu: { path: '/risorse/menu-qr-code-ristorante', testo: 'Guida al menu digitale per ristoranti' },
+  guidaVcard: { path: '/risorse/qr-code-biglietto-da-visita', testo: 'Guida al biglietto da visita con QR Code' },
+} satisfies Record<string, Collegamento>;
+
+export const COLLEGAMENTI_TIPI: Record<string, Collegamento[]> = {
+  file: [L.guidaDinamico, L.menu, L.prezzi],
+  wifi: [L.guidaWifi, L.home, L.guidaLogo],
+  menu: [L.guidaMenu, L.file, L.guidaDinamico, L.guidaLogo],
+  whatsapp: [L.home, L.vcard, L.guidaLogo],
+  vcard: [L.guidaVcard, L.guidaLogo, L.whatsapp, L.guidaDinamico],
+  'sito-web': [L.guidaLogo, L.guidaDinamico, L.prezzi],
+};
