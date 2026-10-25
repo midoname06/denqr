@@ -11,6 +11,7 @@ import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
 import { icsText, moduloDenqr, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
+import type { InfoFile } from './pages/hosted/file.js';
 import { immagine } from './pages/hosted/shared.js';
 import {
   expiredPage,
@@ -192,13 +193,14 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         /* QR File/PDF/Immagine/MP3/Video: se il file è stato eliminato (piano
            Free scaduto) si dice chiaramente, invece di una pagina rotta. */
         const idFile = (outcome.qr.payload as { fileId?: unknown } | null)?.fileId;
-        if (typeof idFile === 'string' && idFile && TIPI_CON_FILE.has(outcome.qr.type) && !(await fileEsiste(idFile))) {
+        const info = typeof idFile === 'string' && idFile && TIPI_CON_FILE.has(outcome.qr.type) ? await infoFile(idFile) : undefined;
+        if (info === null) {
           return reply.status(410).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(fileNonDisponibilePage(l));
         }
         if (outcome.qr.type === 'denqrpage') {
           void recordPageEvent({ qrId: outcome.qr.id, orgId: outcome.qr.orgId, shortCode, ip, userAgent, kind: 'view', source: 'qr' });
         }
-        const esito = renderHosted(outcome.qr, { shortCode, os, paese: geo.country });
+        const esito = renderHosted(outcome.qr, { shortCode, os, paese: geo.country, file: info ?? null });
         if ('redirect' in esito) return reply.redirect(esito.redirect, 302);
         return reply
           .type('text/html; charset=utf-8')
@@ -474,11 +476,16 @@ function ipVisitatorePagina(request: { headers: Record<string, unknown>; ip: str
 const TIPI_CON_FILE = new Set(['file', 'pdf', 'image', 'mp3', 'video']);
 
 /** Il file esiste ancora? In dubbio (database lento o giù) si risponde sì. */
-async function fileEsiste(id: string): Promise<boolean> {
+/**
+ * Dati del file caricato per la pagina del QR "File" (tipo e peso).
+ * `null` = il file non esiste più; `undefined` = database non raggiungibile,
+ * e allora la pagina si mostra comunque, senza i dettagli.
+ */
+async function infoFile(id: string): Promise<InfoFile | null | undefined> {
   try {
-    return Boolean(await prisma.uploadedFile.findUnique({ where: { id }, select: { id: true } }));
+    return await prisma.uploadedFile.findUnique({ where: { id }, select: { size: true, mimeType: true, originalName: true } });
   } catch {
-    return true;
+    return undefined;
   }
 }
 

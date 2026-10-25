@@ -4,7 +4,7 @@ import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
 import { eventPage } from './event.js';
-import { filePage } from './file.js';
+import { filePage, type InfoFile } from './file.js';
 import { videoPage } from './video.js';
 import { menuPage } from './menu.js';
 import { multilinkPage } from './multilink.js';
@@ -29,6 +29,8 @@ export interface ContestoOspitato {
   os: string | null;
   /** Paese di chi guarda (ISO, dal GeoIP): preseleziona la bandiera nei campi telefono. */
   paese?: string | null;
+  /** Tipo e peso del file caricato (QR File), letti dal database. */
+  file?: InfoFile | null;
 }
 
 /** `qr.denqr.com/<shortCode>/contatto.vcf` — il file vCard per "Salva contatto". */
@@ -62,7 +64,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
 
     case 'menu':
       /* Prima versione del tipo: solo un PDF caricato → pagina del file. */
-      if (!(d.sections?.length > 0) && d.fileId) return { html: filePage({ ...d, kind: 'pdf', title: d.venue } as any, l) };
+      if (!(d.sections?.length > 0) && d.fileId) return { html: filePage({ ...d, kind: 'pdf', title: d.venue } as any, l, ctx.file) };
       return { html: menuPage(d as any, ctx.paese) };
 
     case 'file':
@@ -70,7 +72,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
     case 'image':
     case 'mp3':
       if (d.directDownload) return { redirect: fileUrl(d.fileId) };
-      return { html: filePage(d as any, l) };
+      return { html: filePage(d as any, l, ctx.file) };
 
     case 'video':
       return { html: videoPage(d as any, l) };
