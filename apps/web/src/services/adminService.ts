@@ -280,6 +280,8 @@ export interface AdminAuditRow {
   targetType: string | null;
   targetId: string | null;
   ip: string | null;
+  /** Dettagli liberi dell'azione (es. email dell'utente eliminato). */
+  metadata: Record<string, unknown> | null;
   createdAt: string;
   utente: { id: string; email: string; name: string } | null;
   organizzazione: { id: string; name: string };

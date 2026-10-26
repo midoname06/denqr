@@ -46,6 +46,8 @@ export const AuditAction = {
   COUPON_SENT: 'platform.coupon_sent',
   STAFF_ROLE_CHANGED: 'platform.staff_role_changed',
   STAFF_SESSION_REVOKED: 'platform.staff_session_revoked',
+  USER_UPDATED: 'platform.user_updated',
+  USER_DELETED: 'platform.user_deleted',
   SETTINGS_CHANGED: 'platform.settings_changed',
   TICKET_UPDATED: 'support.ticket_updated',
   TICKET_REPLIED: 'support.ticket_replied',

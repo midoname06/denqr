@@ -14,6 +14,8 @@ import { impostazioniRoutes } from './admin/impostazioni.js';
 import { issueVerificationToken } from '../lib/auth.js';
 import { emails } from '../lib/emails.js';
 import { AuditAction, audit } from '../lib/audit.js';
+import { clientIp } from '../lib/http.js';
+import { storage } from '../adapters/storage.js';
 import { regalaPiano, revocaRegalo } from '../services/regaloService.js';
 import { invalidateQrCache } from '../services/qrService.js';
 import { impostaManutenzione, leggiManutenzione } from '../lib/manutenzione.js';
@@ -502,7 +504,10 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       );
     }
 
-    const esistente = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+    const esistente = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, email: true, name: true, emailVerifiedAt: true, suspendedAt: true, isAdmin: true },
+    });
     if (!esistente) throw new AppError(ErrorCode.NOT_FOUND, 'Utente non trovato');
 
     const utente = await prisma.user.update({
@@ -522,6 +527,24 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
     // Sospendere deve avere effetto subito, non alla scadenza del cookie.
     if (input.sospeso === true) {
       await prisma.session.deleteMany({ where: { userId: id } }).catch(() => undefined);
+    }
+
+    // Nel registro solo ciò che è cambiato davvero, col valore di prima e dopo.
+    const cambi: Record<string, { da: string | boolean; a: string | boolean }> = {};
+    if (input.name !== undefined && input.name !== esistente.name) cambi.nome = { da: esistente.name, a: input.name };
+    if (input.verificato !== undefined && input.verificato !== Boolean(esistente.emailVerifiedAt)) cambi.verificato = { da: !input.verificato, a: input.verificato };
+    if (input.sospeso !== undefined && input.sospeso !== Boolean(esistente.suspendedAt)) cambi.sospeso = { da: !input.sospeso, a: input.sospeso };
+    if (input.isAdmin !== undefined && input.isAdmin !== esistente.isAdmin) cambi.staff = { da: !input.isAdmin, a: input.isAdmin };
+    if (Object.keys(cambi).length > 0) {
+      await audit({
+        orgId: context.orgId,
+        userId: context.userId,
+        action: AuditAction.USER_UPDATED,
+        targetType: 'user',
+        targetId: id,
+        metadata: { email: esistente.email, cambi },
+        ip: clientIp(request),
+      });
     }
 
     return {
@@ -573,13 +596,42 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       );
     }
 
+    const orgIds = utente.ownedOrgs.map((o) => o.id);
+    /* I file caricati stanno nello storage, fuori dal database: le chiavi
+       vanno lette prima che la cancellazione delle organizzazioni le porti via. */
+    const file = orgIds.length
+      ? await prisma.uploadedFile.findMany({ where: { orgId: { in: orgIds } }, select: { key: true } })
+      : [];
+
     await prisma.$transaction(async (tx) => {
-      if (utente.ownedOrgs.length > 0) {
-        await tx.organization.deleteMany({
-          where: { id: { in: utente.ownedOrgs.map((o) => o.id) } },
-        });
+      if (orgIds.length > 0) {
+        await tx.organization.deleteMany({ where: { id: { in: orgIds } } });
       }
       await tx.user.delete({ where: { id } });
+    });
+
+    for (const f of file) await storage.delete(f.key).catch(() => undefined);
+
+    /* Il registro sta nell'organizzazione di chi elimina, non in quelle
+       cancellate: così la traccia sopravvive all'eliminazione. */
+    await audit({
+      orgId: context.orgId,
+      userId: context.userId,
+      action: AuditAction.USER_DELETED,
+      targetType: 'user',
+      targetId: id,
+      metadata: {
+        email: utente.email,
+        nome: utente.name,
+        organizzazioni: utente.ownedOrgs.map((o) => ({
+          nome: o.name,
+          qr: o._count.qrCodes,
+          scansioni: o._count.scanEvents,
+        })),
+        qr: utente.ownedOrgs.reduce((n, o) => n + o._count.qrCodes, 0),
+        file: file.length,
+      },
+      ip: clientIp(request),
     });
 
     return { ok: true };
@@ -921,6 +973,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
           targetType: true,
           targetId: true,
           ip: true,
+          metadata: true,
           createdAt: true,
           user: { select: { id: true, email: true, name: true } },
           organization: { select: { id: true, name: true } },
@@ -938,6 +991,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         targetType: a.targetType,
         targetId: a.targetId,
         ip: a.ip,
+        metadata: a.metadata,
         createdAt: a.createdAt.toISOString(),
         utente: a.user,
         organizzazione: a.organization,

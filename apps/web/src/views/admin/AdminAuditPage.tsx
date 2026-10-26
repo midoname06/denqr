@@ -25,7 +25,33 @@ const AZIONI = [
   { value: 'subscription.changed', label: 'Abbonamenti cambiati' },
   { value: 'member.invited', label: 'Inviti' },
   { value: 'api_key.created', label: 'Chiavi API create' },
+  { value: 'platform.user_deleted', label: 'Utenti eliminati dallo staff' },
+  { value: 'platform.user_updated', label: 'Utenti modificati dallo staff' },
 ];
+
+const CAMPI: Record<string, string> = { nome: 'nome', verificato: 'verificato', sospeso: 'sospeso', staff: 'staff' };
+
+/**
+ * Riassunto leggibile per le azioni dello staff sugli utenti: l'utente
+ * eliminato non esiste più, quindi email e conteggi vengono dai metadati.
+ */
+function dettagli(a: AdminAuditRow): string | null {
+  const m = a.metadata;
+  if (!m) return null;
+  const email = typeof m.email === 'string' ? m.email : null;
+  if (a.action === 'platform.user_deleted') {
+    const qr = typeof m.qr === 'number' ? m.qr : 0;
+    const file = typeof m.file === 'number' ? m.file : 0;
+    return [email, `${qr} QR`, `${file} file`].filter(Boolean).join(' · ');
+  }
+  if (a.action === 'platform.user_updated' && m.cambi && typeof m.cambi === 'object') {
+    const cambi = Object.entries(m.cambi as Record<string, { a: unknown }>).map(([campo, v]) =>
+      typeof v.a === 'boolean' ? `${CAMPI[campo] ?? campo}: ${v.a ? 'sì' : 'no'}` : `${CAMPI[campo] ?? campo}: ${String(v.a)}`,
+    );
+    return [email, ...cambi].filter(Boolean).join(' · ');
+  }
+  return null;
+}
 
 /** Registro attività di tutta la piattaforma: chi ha fatto cosa e quando. */
 export function AdminAuditPage() {
@@ -83,11 +109,14 @@ export function AdminAuditPage() {
     {
       key: 'target',
       header: 'Oggetto',
-      render: (a) => (
-        <span className="text-label text-ink-muted">
-          {a.targetType ? `${a.targetType}${a.targetId ? ` · ${a.targetId.slice(0, 8)}…` : ''}` : '—'}
-        </span>
-      ),
+      render: (a) => {
+        const testo = dettagli(a);
+        return (
+          <span className="text-label text-ink-muted">
+            {testo ?? (a.targetType ? `${a.targetType}${a.targetId ? ` · ${a.targetId.slice(0, 8)}…` : ''}` : '—')}
+          </span>
+        );
+      },
     },
     {
       key: 'ip',
