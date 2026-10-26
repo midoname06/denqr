@@ -63,10 +63,10 @@ export function AvvisoLingua() {
       role="region"
       aria-label={t.frase}
       lang={proposta}
-      className="fixed inset-x-3 bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-[87] mx-auto flex max-w-[440px] items-center gap-3 rounded-card border border-line bg-white p-3 pl-4 shadow-[0_18px_40px_-18px_rgba(14,15,12,0.45)] lg:right-5 lg:bottom-5 lg:left-auto lg:mx-0"
+      className="fixed inset-x-3 bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom)+12px)] z-[87] mx-auto flex max-w-[440px] flex-wrap items-center gap-3 rounded-card border border-line bg-white p-3 pl-4 shadow-[0_18px_40px_-18px_rgba(14,15,12,0.45)] lg:right-5 lg:bottom-5 lg:left-auto lg:mx-0"
     >
       <Globe size={18} className="shrink-0 text-ink-muted" aria-hidden />
-      <p className="min-w-0 flex-1 text-label leading-snug text-ink">{t.frase}</p>
+      <p className="min-w-[9rem] flex-1 text-label leading-snug text-ink">{t.frase}</p>
       <Link
         href={percorsoInLingua(percorso, proposta)}
         onClick={ricorda}

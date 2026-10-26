@@ -177,16 +177,16 @@ export function StatsBand() {
       {/* `card-feature-dark` del design system: nero-oliva con i numeri in
           lime e display. Sono fatti sul prodotto, non metriche di business. */}
       <Reveal as="div" className="container-site">
-        <div className="rounded-panel bg-navy-900 p-7 text-white lg:p-10">
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-4 lg:gap-x-8">
+        <div className="rounded-panel bg-navy-900 p-5 text-white sm:p-7 lg:p-10">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
             {HOME_STATS.map((s) => {
               const value = s.value ?? String(QR_TYPES_VETRINA.length);
               return (
-                <li key={s.label}>
+                <li key={s.label} className="min-w-0">
                   <span className="block font-display-wise text-[64px] leading-[0.85] text-yellow-500 lg:text-[88px]">
                     {tr(value)}
                   </span>
-                  <span className="mt-3 block text-body-lg font-semibold text-white">
+                  <span className="mt-3 block text-body-lg font-semibold break-words hyphens-auto text-white">
                     {tr(s.label)}
                   </span>
                   <span className="mt-0.5 block text-body text-white/65">{tr(s.hint)}</span>
@@ -265,17 +265,17 @@ export function SolutionsSection() {
           {/* Chi lo usa: una sola tinta, il lime pallido del design system. */}
           <ul className="mt-6 grid grid-cols-4 gap-2">
             {HOME_SOLUTIONS.useCases.map((u) => (
-              <li key={u.label} className="text-center">
+              <li key={u.label} className="min-w-0 text-center">
                 <span
                   className="mx-auto flex size-11 items-center justify-center rounded-card bg-yellow-100 text-ink-deep"
                   aria-hidden
                 >
                   <u.icon size={19} strokeWidth={1.9} />
                 </span>
-                <span className="mt-1.5 block text-label leading-tight font-bold text-ink">
+                <span className="mt-1.5 block text-label leading-tight font-bold break-words hyphens-auto text-ink">
                   {tr(u.label)}
                 </span>
-                <span className="hidden text-caption leading-tight text-ink-muted sm:block">
+                <span className="hidden text-caption leading-tight break-words hyphens-auto text-ink-muted sm:block">
                   {tr(u.hint)}
                 </span>
               </li>

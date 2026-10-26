@@ -106,7 +106,7 @@ export function AdminCouponPage() {
       header: '',
       align: 'right',
       render: (c) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           {c.attivo && (
             <Button
               variant="primary"

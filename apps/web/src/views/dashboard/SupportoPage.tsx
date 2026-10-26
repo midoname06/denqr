@@ -73,8 +73,8 @@ export function SupportoPage() {
               const s = STATO_TICKET[t.stato] ?? { label: t.stato, tone: 'neutral' as const };
               return (
                 <li key={t.id}>
-                  <Link href={`/dashboard/supporto/${t.id}`} className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-canvas">
-                    <span className="min-w-0">
+                  <Link href={`/dashboard/supporto/${t.id}`} className="flex flex-col items-start gap-2 px-5 py-4 transition-colors hover:bg-canvas sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <span className="w-full min-w-0 sm:w-auto">
                       <span className="block truncate text-body font-semibold text-ink">
                         <span className="mr-1.5 font-mono text-label text-ink-subtle">#{t.numero}</span>
                         {t.oggetto}
@@ -141,7 +141,7 @@ function ModaleNuovaRichiesta({ onClose, onCreato }: { onClose: () => void; onCr
       title={tr("Nuova richiesta")}
       description={tr("Descrivi il problema con qualche dettaglio: nome del QR, cosa succede, da quando.")}
       footer={
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={invio}>
             {tr("Annulla")}
           </Button>

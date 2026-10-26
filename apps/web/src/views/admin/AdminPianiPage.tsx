@@ -267,7 +267,7 @@ function ModalePiano({
       title={`Modifica piano ${piano.name}`}
       description={`${formatNumber(piano.clientiAttivi)} clienti attivi su questo piano.`}
       footer={
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={salvo}>
             Annulla
           </Button>

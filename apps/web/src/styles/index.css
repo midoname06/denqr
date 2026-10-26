@@ -229,6 +229,8 @@
   letter-spacing: -0.01em;
   text-transform: uppercase;
   text-wrap: balance;
+  overflow-wrap: break-word; /* una parola più larga del telefono va a capo invece di uscire */
+  &:lang(de) { hyphens: auto; } /* parole composte tedesche: a capo col trattino */
 }
 
 /* Hero delle pagine interne: un gradino sotto la home (40px → 84px). */
@@ -242,6 +244,8 @@
   letter-spacing: -0.01em;
   text-transform: uppercase;
   text-wrap: balance;
+  overflow-wrap: break-word; /* una parola più larga del telefono va a capo invece di uscire */
+  &:lang(de) { hyphens: auto; } /* parole composte tedesche: a capo col trattino */
 }
 
 /* Hero delle pagine interne con un titolo lungo ("Condividi i tuoi contatti
@@ -271,6 +275,8 @@
   letter-spacing: -0.005em;
   text-transform: uppercase;
   text-wrap: balance;
+  overflow-wrap: break-word; /* una parola più larga del telefono va a capo invece di uscire */
+  &:lang(de) { hyphens: auto; } /* parole composte tedesche: a capo col trattino */
 }
 
 /* Il carattere display senza dimensione: per numeri, prezzi e titoletti
@@ -294,6 +300,8 @@
   letter-spacing: 0;
   text-transform: uppercase;
   text-wrap: balance;
+  overflow-wrap: break-word; /* una parola più larga del telefono va a capo invece di uscire */
+  &:lang(de) { hyphens: auto; } /* parole composte tedesche: a capo col trattino */
 }
 
 /* Popup, card e moduli di accesso. */
@@ -307,6 +315,8 @@
   letter-spacing: 0;
   text-transform: uppercase;
   text-wrap: balance;
+  overflow-wrap: break-word; /* una parola più larga del telefono va a capo invece di uscire */
+  &:lang(de) { hyphens: auto; } /* parole composte tedesche: a capo col trattino */
 }
 
 /* Titolo di sezione ricorrente (componente `Section`): stessa voce dei

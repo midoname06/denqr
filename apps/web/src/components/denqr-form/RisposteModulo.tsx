@@ -128,7 +128,7 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
 
   return (
     <div className="space-y-5">
-      <ul className="grid grid-cols-3 gap-3">
+      <ul className="grid grid-cols-3 gap-2 sm:gap-3">
         <Numero etichetta={tr("Risposte totali")} valore={dati?.totale} evidenza />
         <Numero etichetta={tr("Ultimi 7 giorni")} valore={dati?.ultimi7} />
         <Numero etichetta={tr("Da leggere")} valore={dati?.nonLette} />
@@ -271,7 +271,7 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
         description={tr("La risposta sparisce dall’elenco e dal CSV. Non si può recuperare.")}
         size="sm"
       >
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={() => setDaEliminare(null)}>
             {tr("Annulla")}
           </Button>
@@ -287,9 +287,9 @@ export function RisposteModulo({ qrId }: { qrId: string }) {
 function Numero({ etichetta, valore, evidenza }: { etichetta: string; valore?: number; evidenza?: boolean }) {
   const tr = useT();
   return (
-    <li className={cn('rounded-[20px] border p-4 md:p-5', evidenza ? 'border-ink-deep bg-ink-deep text-white' : 'border-line bg-surface')}>
+    <li className={cn('min-w-0 rounded-[20px] border p-3 sm:p-4 md:p-5', evidenza ? 'border-ink-deep bg-ink-deep text-white' : 'border-line bg-surface')}>
       {valore === undefined ? <Skeleton className="h-9 w-16" /> : <p className="font-display-wise text-[34px] leading-none tabular-nums">{numero.format(valore)}</p>}
-      <p className={cn('mt-2 text-label font-semibold', evidenza ? 'text-white/80' : 'text-ink-muted')}>{tr(etichetta)}</p>
+      <p className={cn('mt-2 text-label font-semibold break-words hyphens-auto', evidenza ? 'text-white/80' : 'text-ink-muted')}>{tr(etichetta)}</p>
     </li>
   );
 }

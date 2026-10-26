@@ -150,7 +150,7 @@ export function DonutChart({
   let offset = 0;
 
   return (
-    <div className={cn('flex items-center gap-5', className)}>
+    <div className={cn('flex flex-wrap items-center gap-5', className)}>
       <svg
         viewBox="0 0 120 120"
         style={{ width: size, height: size }}
@@ -179,7 +179,7 @@ export function DonutChart({
         })}
       </svg>
 
-      <ul className="min-w-0 space-y-2">
+      <ul className="min-w-[8rem] flex-1 space-y-2">
         {title && (
           <li
             className={cn(

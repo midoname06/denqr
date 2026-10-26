@@ -134,7 +134,7 @@ export function Navbar() {
             </>
           )}
           {/* Sempre visibile, anche con l'account: crea un QR è l'azione principale. */}
-          <ButtonLink to="/genera" size="md" variant="primary" iconLeft={<Plus size={16} strokeWidth={2.6} aria-hidden />} className="hidden whitespace-nowrap sm:inline-flex">
+          <ButtonLink to="/genera" size="md" variant="primary" iconLeft={<Plus size={16} strokeWidth={2.6} aria-hidden />} className="whitespace-nowrap max-sm:hidden">
             {/* Le voci tradotte sono più lunghe: l'etichetta intera solo da 2xl. */}
             <span className={it ? 'xl:hidden' : '2xl:hidden'}>{tr("Crea QR")}</span>
             <span className={it ? 'hidden xl:inline' : 'hidden 2xl:inline'}>{tr("Crea un QR Code")}</span>

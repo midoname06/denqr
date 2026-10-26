@@ -138,13 +138,13 @@ export function UseCaseGrid({
       )}
     >
       {items.map((i) => (
-        <li key={i.title}>
-          <Card className="flex h-full items-start gap-3" padding="sm">
+        <li key={i.title} className="min-w-0">
+          <Card className="flex h-full flex-col items-start gap-3 lg:flex-row" padding="sm">
             <AccentTile icon={i.icon} size="md" />
             <span className="min-w-0">
-              <span className="block text-body font-bold text-ink">{tr(i.title)}</span>
+              <span className="block text-body font-bold break-words hyphens-auto text-ink">{tr(i.title)}</span>
               {i.description && (
-                <span className="mt-0.5 block text-label leading-snug text-ink-muted">
+                <span className="mt-0.5 block text-label leading-snug break-words hyphens-auto text-ink-muted">
                   {tr(i.description)}
                 </span>
               )}
@@ -303,10 +303,10 @@ export function AnalyticsBand({
 
         <div className="rounded-card bg-white/5 p-4">
           <LineChart data={series} tone="dark" height={170} />
-          <ul className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
+          <ul className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 sm:gap-3">
             {totals.map((t) => (
-              <li key={t.label}>
-                <p className="text-label text-white/60">{tr(t.label)}</p>
+              <li key={t.label} className="min-w-0">
+                <p className="text-label break-words hyphens-auto text-white/60">{tr(t.label)}</p>
                 <p className="flex items-baseline gap-1.5">
                   <span className="text-[18px] font-extrabold">
                     {formatNumber(t.value)}

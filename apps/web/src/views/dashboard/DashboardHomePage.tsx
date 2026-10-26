@@ -342,7 +342,7 @@ export function DashboardHomePage() {
                         {tr(type?.name) ?? qr.typeId} · {qr.target}
                       </p>
                     </div>
-                    <Badge tone={STATUS_TONE[qr.status]} className="hidden sm:inline-flex">
+                    <Badge tone={STATUS_TONE[qr.status]} className="max-sm:hidden">
                       {QR_STATUS_LABEL[qr.status]}
                     </Badge>
                     <div className="w-16 text-right">

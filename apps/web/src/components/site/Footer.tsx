@@ -137,14 +137,14 @@ export function Footer() {
                       <button
                         type="button"
                         onClick={apriPreferenzeCookie}
-                        className="block py-2.5 text-left text-body whitespace-nowrap text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
+                        className="block py-2.5 text-left text-body text-pretty text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
                         {tr(l.label)}
                       </button>
                     ) : (
                       <Link
                         href={l.to}
-                        className="block py-2.5 text-body whitespace-nowrap text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
+                        className="block py-2.5 text-body text-pretty text-white/70 transition-colors hover:text-yellow-500 lg:py-0"
                       >
                         {tr(l.label)}
                       </Link>

@@ -102,10 +102,10 @@ export function StatistichePagina({ qrId }: { qrId: string }) {
           <Card padding="none" className="p-5 md:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-body-lg font-bold text-ink">{tr("Nel tempo")}</h3>
-              <div role="radiogroup" aria-label={tr("Dato del grafico")} className="inline-flex rounded-pill border border-line bg-canvas-soft p-1">
+              <div role="radiogroup" aria-label={tr("Dato del grafico")} className="inline-flex max-w-full rounded-pill border border-line bg-canvas-soft p-1">
                 {METRICHE.map((m) => (
                   <button key={m.id} type="button" role="radio" aria-checked={metrica === m.id} onClick={() => setMetrica(m.id)}
-                    className={cn('min-h-8 rounded-pill px-3 text-label font-semibold transition-colors', metrica === m.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}>
+                    className={cn('min-h-8 rounded-pill px-2.5 text-label sm:px-3 font-semibold transition-colors', metrica === m.id ? 'bg-ink text-white' : 'text-ink hover:bg-surface')}>
                     {tr(m.label)}
                   </button>
                 ))}

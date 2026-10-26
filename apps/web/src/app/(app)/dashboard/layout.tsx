@@ -198,7 +198,7 @@ function Guscio({ sessione, children }: { sessione: ReturnType<typeof useSession
                 <span className="block text-label text-ink-muted">{me.organization.name}</span>
               </span>
               <span className="flex size-9 items-center justify-center rounded-pill bg-navy-900 text-label font-bold text-white">{initials || '?'}</span>
-              <Badge tone="yellow" className="hidden md:inline-flex">{tr(me.entitlements.planName)}</Badge>
+              <Badge tone="yellow" className="max-md:hidden">{tr(me.entitlements.planName)}</Badge>
             </div>
           </div>
         </header>
@@ -413,7 +413,7 @@ function Guscio({ sessione, children }: { sessione: ReturnType<typeof useSession
                         {me.organization.name}
                       </span>
                     </span>
-                    <Badge tone="yellow" className="hidden md:inline-flex">
+                    <Badge tone="yellow" className="max-md:hidden">
                       {tr(me.entitlements.planName)}
                     </Badge>
                   </span>

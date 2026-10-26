@@ -449,7 +449,7 @@ export function ModuliListaPage() {
         description={tr("Smettono di accettare risposte e chi inquadra il QR non li trova più. Le risposte già arrivate restano, e puoi ripristinarli dalla scheda Archiviati.")}
         size="sm"
       >
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={() => setConferma(null)}>{tr("Annulla")}</Button>
           <Button variant="dark" loading={occupato} onClick={() => void sulleScelte(archiveQrCode, 'Moduli archiviati. Li trovi nella scheda Archiviati.')}>
             {tr("Archivia")}

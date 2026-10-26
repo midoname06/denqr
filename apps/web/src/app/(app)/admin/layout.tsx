@@ -376,7 +376,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Menu size={20} />
             </button>
             <span className="text-body font-bold text-ink">Amministrazione</span>
-            <Badge tone="red" className="hidden sm:inline-flex">
+            <Badge tone="red" className="max-sm:hidden">
               Staff
             </Badge>
             <span className="ml-auto hidden truncate text-label text-ink-muted sm:block">{me.user.email}</span>

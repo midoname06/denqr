@@ -238,7 +238,7 @@ function Ruoli() {
         title="Togliere dallo staff?"
         description={daRimuovere ? `${daRimuovere.name} perderà l'accesso al pannello e le sue sessioni verranno chiuse subito. L'account cliente resta.` : undefined}
         footer={
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" onClick={() => setDaRimuovere(null)}>
               Annulla
             </Button>
@@ -293,7 +293,7 @@ function ModaleAggiungi({ onClose, onFatto }: { onClose: () => void; onFatto: (n
       title="Aggiungi allo staff"
       description="Cerca un utente già registrato su DenQr e assegnagli un ruolo."
       footer={
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Annulla
           </Button>

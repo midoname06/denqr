@@ -269,9 +269,9 @@ export function AdminUserDetailPage({ id }: { id: string }) {
             </div>
             <ul className="divide-y divide-line">
               {dati.attivita.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                  <span className="font-mono text-label text-ink">{a.action}</span>
-                  <span className="shrink-0 text-label text-ink-muted">
+                <li key={a.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-5 py-3">
+                  <span className="font-mono text-label break-all text-ink">{a.action}</span>
+                  <span className="text-label text-ink-muted">
                     {a.ip && <span className="mr-2">{a.ip}</span>}
                     {formatDateTime(a.createdAt)}
                   </span>
