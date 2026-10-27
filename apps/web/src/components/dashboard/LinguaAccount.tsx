@@ -14,7 +14,14 @@ const cache = new Map<Lingua, Dizionario>([[LINGUA_BASE, {}]]);
  * comparire l'italiano per un attimo.
  */
 export function LinguaAccount({ lingua, children }: { lingua: Lingua; children: ReactNode }) {
-  const [dizionario, setDizionario] = useState<Dizionario | undefined>(() => cache.get(lingua));
+  /* Lingua e dizionario cambiano insieme: mentre arriva il dizionario nuovo
+     resta quello vecchio con la SUA lingua. Prima la lingua passava subito a
+     "fr" con il dizionario italiano (vuoto), e chi leggeva la lingua al primo
+     disegno (es. un modello di modulo) restava in italiano. */
+  const [attuale, setAttuale] = useState<{ lingua: Lingua; dizionario: Dizionario } | undefined>(() => {
+    const d = cache.get(lingua);
+    return d ? { lingua, dizionario: d } : undefined;
+  });
 
   /* `<html lang>` della dashboard segue la lingua dell'account. */
   useEffect(() => {
@@ -24,24 +31,24 @@ export function LinguaAccount({ lingua, children }: { lingua: Lingua; children: 
   useEffect(() => {
     const giaPronto = cache.get(lingua);
     if (giaPronto) {
-      setDizionario(giaPronto);
+      setAttuale({ lingua, dizionario: giaPronto });
       return;
     }
     let attivo = true;
     void import(`@/i18n/dizionari/${lingua}.json`)
       .then((mod: { default: Dizionario }) => {
         cache.set(lingua, mod.default);
-        if (attivo) setDizionario(mod.default);
+        if (attivo) setAttuale({ lingua, dizionario: mod.default });
       })
-      .catch(() => attivo && setDizionario({}));
+      .catch(() => attivo && setAttuale({ lingua, dizionario: {} }));
     return () => {
       attivo = false;
     };
   }, [lingua]);
 
-  if (!dizionario) return null;
+  if (!attuale) return null;
   return (
-    <ProviderTraduzioni lingua={lingua} dizionario={dizionario}>
+    <ProviderTraduzioni lingua={attuale.lingua} dizionario={attuale.dizionario}>
       {children}
     </ProviderTraduzioni>
   );

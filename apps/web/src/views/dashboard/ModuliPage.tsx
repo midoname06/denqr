@@ -670,7 +670,7 @@ export function ModuloNuovoPage() {
           </Button>
         }
       />
-      {modello === undefined ? <Skeleton className="h-[620px] w-full" /> : <FormBuilder key={modello?.id ?? 'vuoto'} datiSalvati={modello ? moduloTradotto(modello.dati, tr, lingua) : undefined} daModello={Boolean(modello)} />}
+      {modello === undefined ? <Skeleton className="h-[620px] w-full" /> : <FormBuilder key={`${modello?.id ?? 'vuoto'}-${lingua}`} datiSalvati={modello ? moduloTradotto(modello.dati, tr, lingua) : undefined} daModello={Boolean(modello)} />}
     </>
   );
 }
