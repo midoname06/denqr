@@ -1057,7 +1057,7 @@ function Testa({ dati, set, titoloRef }: { dati: DenqrFormData; set: <K extends 
     : tipo === 'sfumato'
       ? `linear-gradient(135deg,${colore},${colore}b8)`
       : colore;
-  const testo = dati.headerText === 'chiaro' ? '#FFFFFF' : dati.headerText === 'scuro' ? '#0E0F0C' : conImmagine || !chiaro(colore) ? '#FFFFFF' : '#0E0F0C';
+  const testo = dati.headerText === 'chiaro' ? '#FFFFFF' : dati.headerText === 'scuro' ? '#0E0F0C' : /^#[0-9a-f]{6}$/i.test(dati.headerText ?? '') ? dati.headerText! : conImmagine || !chiaro(colore) ? '#FFFFFF' : '#0E0F0C';
   const sinistra = dati.headerAlign === 'sinistra';
   const px = dati.headerSize === 'piccolo' ? 22 : dati.headerSize === 'grande' ? 36 : 28;
   const segnaposto = testo === '#FFFFFF' ? 'placeholder:text-white/55' : 'placeholder:text-ink/45';
