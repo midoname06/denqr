@@ -1030,6 +1030,16 @@ export const QR_TYPES_VETRINA = (() => {
 export const hrefTipo = (slug: string): string =>
   slug === 'denqr-page' ? '/denqr-page' : slug === 'denqr-form' ? '/denqr-form' : `/genera/${slug}`;
 
+/**
+ * Come `hrefTipo`, ma per i menu dei tipi: si arriva già sul builder
+ * (`#builder`), non in cima alla pagina. Page e Form restano sulla pagina
+ * del prodotto, che non ha un builder.
+ */
+export const hrefBuilderTipo = (slug: string): string => {
+  const href = hrefTipo(slug);
+  return href.startsWith('/genera/') ? `${href}#builder` : href;
+};
+
 export const QR_TYPES_BY_SLUG = new Map(QR_TYPES_ATTIVI.map((t) => [t.slug, t]));
 /* Include anche i tipi ritirati: la dashboard deve poter dare un nome a un QR
    creato quando quel tipo era ancora offerto (es. "Immagine", "PDF"). */

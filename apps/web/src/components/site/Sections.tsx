@@ -11,7 +11,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { TipoCard } from '@/components/site/TipoCard';
 import { IconaTipo } from '@/components/site/IconaTipo';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
-import { CHIP_ROW_TYPES, QR_TYPES_ATTIVI, QR_TYPES_VETRINA, hrefTipo } from '@/mock/qrTypes';
+import { CHIP_ROW_TYPES, QR_TYPES_ATTIVI, QR_TYPES_VETRINA, hrefBuilderTipo, hrefTipo } from '@/mock/qrTypes';
 import type { SeriesPoint } from '@/components/ui/Chart';
 import { formatDelta, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
@@ -428,7 +428,7 @@ export function TypeChipRow({ activeSlug }: { activeSlug?: string }) {
             return (
               <li key={t.id} className={aperto ? undefined : 'min-w-[92px] flex-1'}>
                 <NavLink
-                  to={hrefTipo(t.slug)}
+                  to={hrefBuilderTipo(t.slug)}
                   className={cn(
                     'group/voce flex h-[104px] flex-col items-center justify-center gap-1.5 rounded-input px-2 text-center transition-colors',
                     active
