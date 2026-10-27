@@ -295,7 +295,7 @@ export function ModuliListaPage() {
               action={
                 <div className="flex flex-wrap justify-center gap-2">
                   <ButtonLink to="/dashboard/moduli/modelli" variant="primary" iconLeft={<LayoutTemplate size={14} />}>{tr("Scegli un modello")}</ButtonLink>
-                  <ButtonLink to="/dashboard/moduli/nuovo" variant="outline" iconLeft={<Plus size={14} />}>{tr("Modulo vuoto")}</ButtonLink>
+                  <ButtonLink to="/dashboard/moduli/nuovo?modello=vuoto" variant="outline" iconLeft={<Plus size={14} />}>{tr("Modulo vuoto")}</ButtonLink>
                 </div>
               }
               className="py-14"
@@ -488,25 +488,44 @@ function Totale({ etichetta, valore }: { etichetta: string; valore: number }) {
 /** Galleria dei modelli pronti: si sceglie un modello e si apre nell'editor, già compilato. */
 export function ModuliModelliPage() {
   const tr = useT();
-  const categorie = ['Tutti', ...new Set(MODELLI_MODULO.map((m) => m.categoria))];
-  const [cat, setCat] = useState('Tutti');
-  const lista = MODELLI_MODULO.filter((m) => cat === 'Tutti' || m.categoria === cat);
   return (
     <>
       <PageHeader
         title={tr("Modelli di moduli")}
         description={tr("Parti da un modulo già scritto: lo trovi nell'editor, pronto da cambiare con le tue domande, i tuoi colori e il tuo logo.")}
         actions={
-          <>
-            <ButtonLink to="/dashboard/moduli/nuovo" variant="outline" size="sm" iconLeft={<Plus size={14} />}>
-              {tr("Modulo vuoto")}
-            </ButtonLink>
-            <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
-              {tr("I miei moduli")}
-            </ButtonLink>
-          </>
+          <ButtonLink to="/dashboard/moduli" variant="outline" size="sm" iconLeft={<ArrowLeft size={14} />}>
+            {tr("I miei moduli")}
+          </ButtonLink>
         }
       />
+      <GalleriaModelli />
+    </>
+  );
+}
+
+/**
+ * Le schede dei modelli, con in testa "Parti da zero". Senza `onScegli` ogni
+ * scheda è un link all'editor; con `onScegli` (pagina "Nuovo modulo") la
+ * scelta resta sulla stessa pagina e apre subito l'editor.
+ */
+function GalleriaModelli({ onScegli }: { onScegli?: (id: string) => void }) {
+  const tr = useT();
+  const categorie = ['Tutti', ...new Set(MODELLI_MODULO.map((m) => m.categoria))];
+  const [cat, setCat] = useState('Tutti');
+  const lista = MODELLI_MODULO.filter((m) => cat === 'Tutti' || m.categoria === cat);
+  const scegli = (id: string, etichetta: string, variante: 'primary' | 'outline', icona: ReactNode) =>
+    onScegli ? (
+      <Button variant={variante} size="sm" iconRight={icona} onClick={() => onScegli(id)}>
+        {etichetta}
+      </Button>
+    ) : (
+      <ButtonLink to={`/dashboard/moduli/nuovo?modello=${id}`} variant={variante} size="sm" iconRight={icona}>
+        {etichetta}
+      </ButtonLink>
+    );
+  return (
+    <>
       <div role="tablist" aria-label={tr("Categorie")} className="mb-5 flex flex-wrap gap-2">
         {categorie.map((c) => (
           <button
@@ -522,6 +541,24 @@ export function ModuliModelliPage() {
         ))}
       </div>
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {/* Prima scheda: il modulo vuoto, per chi vuole scrivere tutto da sé. */}
+        <li>
+          <div className="flex h-full flex-col rounded-card border-2 border-dashed border-line-strong bg-surface p-5 md:p-6">
+            <div className="mb-4 flex aspect-[16/7] items-center justify-center rounded-[18px] bg-canvas-soft">
+              <span className="flex size-14 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
+                <Plus size={26} strokeWidth={2.5} />
+              </span>
+            </div>
+            <Badge tone="neutral" className="self-start">{tr("Da zero")}</Badge>
+            <h3 className="mt-3 text-body-lg font-semibold text-ink">{tr("Parti da zero")}</h3>
+            <p className="mt-1 text-body text-ink-muted">
+              {tr("Un modulo vuoto: aggiungi tu le domande, scegli colori e logo. Ci vogliono pochi minuti.")}
+            </p>
+            <div className="mt-auto flex items-center justify-end gap-3 pt-5">
+              {scegli('vuoto', tr("Crea modulo vuoto"), 'outline', <ArrowRight size={14} />)}
+            </div>
+          </div>
+        </li>
         {lista.map((m) => {
           const domande = m.dati.fields.filter((f) => f.kind !== 'sezione');
           return (
@@ -548,9 +585,7 @@ export function ModuliModelliPage() {
                 </ul>
                 <div className="mt-5 flex items-center justify-between gap-3 pt-1">
                   <span className="text-label text-ink-muted">{domande.length}{' '}{tr("domande")}</span>
-                  <ButtonLink to={`/dashboard/moduli/nuovo?modello=${m.id}`} variant="primary" size="sm" iconRight={<ArrowRight size={14} />}>
-                    {tr("Usa questo modello")}
-                  </ButtonLink>
+                  {scegli(m.id, tr("Usa questo modello"), 'primary', <ArrowRight size={14} />)}
                 </div>
               </Card>
             </li>
@@ -586,24 +621,51 @@ function BarraEditor({ titolo, dettaglio, actions }: { titolo: string; dettaglio
   );
 }
 
-/** Nuovo DenQr Form: editor + anteprima, "Pubblica" crea il QR dinamico. Con `?modello=` parte da un modello pronto. */
+/**
+ * Nuovo DenQr Form. Senza `?modello=` mostra prima la galleria (modelli pronti
+ * e "Parti da zero"); con `?modello=<id>` o `?modello=vuoto` apre l'editor.
+ * La scelta aggiorna l'indirizzo, così Indietro torna alla galleria.
+ */
 export function ModuloNuovoPage() {
   const tr = useT();
-  const [modello, setModello] = useState<ModelloModulo | null | undefined>(undefined);
+  // undefined = non ancora letto; 'scelta' = galleria; null = modulo vuoto.
+  const [modello, setModello] = useState<ModelloModulo | null | 'scelta' | undefined>(undefined);
   useEffect(() => {
-    setModello(modelloModulo(new URLSearchParams(window.location.search).get('modello')));
+    const leggi = () => {
+      const id = new URLSearchParams(window.location.search).get('modello');
+      setModello(id ? modelloModulo(id) : 'scelta');
+    };
+    leggi();
+    window.addEventListener('popstate', leggi);
+    return () => window.removeEventListener('popstate', leggi);
   }, []);
+  const vai = (id: string | null) => {
+    window.history.pushState(null, '', id ? `?modello=${encodeURIComponent(id)}` : window.location.pathname);
+    setModello(id ? modelloModulo(id) : 'scelta');
+    window.scrollTo({ top: 0 });
+  };
+
+  if (modello === 'scelta') {
+    return (
+      <>
+        <BarraEditor
+          titolo={tr("Nuovo modulo")}
+          dettaglio={tr("Scegli un modello o parti da zero")}
+          actions={null}
+        />
+        <GalleriaModelli onScegli={vai} />
+      </>
+    );
+  }
   return (
     <>
       <BarraEditor
         titolo={tr("Nuovo modulo")}
-        dettaglio={modello?.nome}
+        dettaglio={modello?.nome ?? (modello === null ? tr("Modulo vuoto") : undefined)}
         actions={
-          <>
-            <ButtonLink to="/dashboard/moduli/modelli" variant="outline" size="sm" iconLeft={<LayoutTemplate size={14} />}>
-              {tr("Modelli")}
-            </ButtonLink>
-          </>
+          <Button variant="outline" size="sm" iconLeft={<LayoutTemplate size={14} />} onClick={() => vai(null)}>
+            {tr("Modelli")}
+          </Button>
         }
       />
       {modello === undefined ? <Skeleton className="h-[620px] w-full" /> : <FormBuilder key={modello?.id ?? 'vuoto'} datiSalvati={modello?.dati} daModello={Boolean(modello)} />}
