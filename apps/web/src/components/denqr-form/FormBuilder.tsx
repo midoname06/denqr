@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { erroreSlugPagina, normalizzaSlugPagina, formTestiDefault, moduloChiuso, testiChiusura, traduciEtichettaPredefinita, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
+import { erroreSlugPagina, normalizzaSlugPagina, formTestiDefault, moduloChiuso, segnapostoNellaLingua, testiChiusura, traduciEtichettaPredefinita, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
 import { useSession } from '@/hooks/useSession';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -578,6 +578,7 @@ export function FormBuilder({
                   >
                     <CampoTela
                       campo={f}
+                      lingua={dati.lang}
                       accento={accento}
                       scelto={scelto === f.id}
                       sopra={sopra === f.id && trascinato !== f.id}
@@ -1194,8 +1195,11 @@ function CampoTela({
   onDuplica,
   onElimina,
   onTrascina,
+  lingua,
 }: {
   campo: FormField;
+  /** Lingua del modulo: i segnaposto predefiniti la seguono (Camille Martin, +33…), come nella pagina pubblica. */
+  lingua?: string;
   accento: string;
   scelto: boolean;
   sopra: boolean;
@@ -1208,7 +1212,7 @@ function CampoTela({
   const tr = useT();
   const info = FORM_FIELD_INFO[campo.kind];
   const etichetta = campo.label || info.etichetta;
-  const segnaposto = campo.placeholder || info.segnaposto;
+  const segnaposto = campo.placeholder || segnapostoNellaLingua(campo.kind, lingua) || info.segnaposto;
   const scatola = 'flex min-h-11 items-center rounded-[12px] border border-line-strong bg-surface px-3 text-body text-ink-subtle';
 
   let controllo: ReactNode = null;

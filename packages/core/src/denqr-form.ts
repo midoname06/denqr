@@ -184,6 +184,11 @@ const SEGNAPOSTI_LINGUA: Partial<Record<string, Partial<Record<FormFieldKind, st
   de: { nome: 'Anna Schmidt', email: 'name@beispiel.de', telefono: '+49 1512 3456789', indirizzo: 'Hauptstraße 10, Berlin', testo: 'Hier schreiben', paragrafo: 'Hier schreiben', tendina: 'Auswählen…' },
 };
 
+/** Segnaposto predefinito di un campo nella lingua del modulo (null = usa quello italiano di FORM_FIELD_INFO). */
+export function segnapostoNellaLingua(kind: FormFieldKind, lang: string | undefined): string | null {
+  return SEGNAPOSTI_LINGUA[lang ?? '']?.[kind] ?? null;
+}
+
 export const FORM_FIELD_INFO: Record<FormFieldKind, { nome: string; etichetta: string; segnaposto: string; gruppo: 'contatto' | 'risposta' | 'scelta' | 'layout' }> = {
   nome: { nome: 'Nome e cognome', etichetta: 'Nome e cognome', segnaposto: 'Mario Rossi', gruppo: 'contatto' },
   email: { nome: 'Email', etichetta: 'Email', segnaposto: 'nome@esempio.it', gruppo: 'contatto' },
