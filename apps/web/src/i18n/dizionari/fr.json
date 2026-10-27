@@ -3623,5 +3623,8 @@
  "Carne selezionata alla griglia": "Viande sélectionnée grillée",
  "Fagioli all’uccelletto": "Haricots à la tomate et sauge",
  "Dolci tipici toscani": "Douceurs toscanes typiques",
- "Crema e pinoli": "Crème et pignons"
+ "Crema e pinoli": "Crème et pignons",
+ "Chiuso": "Fermé",
+ "Scaduto": "Expiré",
+ "chiude il {v1}": "ferme le {v1}"
 }

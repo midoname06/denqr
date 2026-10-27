@@ -3589,5 +3589,8 @@
  "Carne selezionata alla griglia": "Carne seleccionada a la parrilla",
  "Fagioli all’uccelletto": "Alubias con tomate y salvia",
  "Dolci tipici toscani": "Dulces típicos toscanos",
- "Crema e pinoli": "Crema y piñones"
+ "Crema e pinoli": "Crema y piñones",
+ "Chiuso": "Cerrado",
+ "Scaduto": "Caducado",
+ "chiude il {v1}": "se cierra el {v1}"
 }

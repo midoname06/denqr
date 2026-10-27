@@ -3621,5 +3621,8 @@
  "Carne selezionata alla griglia": "Ausgewähltes Fleisch vom Grill",
  "Fagioli all’uccelletto": "Bohnen mit Tomate und Salbei",
  "Dolci tipici toscani": "Typisch toskanisches Gebäck",
- "Crema e pinoli": "Creme und Pinienkerne"
+ "Crema e pinoli": "Creme und Pinienkerne",
+ "Chiuso": "Geschlossen",
+ "Scaduto": "Abgelaufen",
+ "chiude il {v1}": "schließt am {v1}"
 }

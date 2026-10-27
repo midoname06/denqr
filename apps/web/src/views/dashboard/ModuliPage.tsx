@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, ChevronDown, ClipboardList, ExternalLink, FolderOpen, FolderPlus, Inbox, LayoutTemplate, Pencil, Plus, Search } from 'lucide-react';
-import type { DenqrFormData } from '@qrv/core';
+import { moduloChiuso, type DenqrFormData } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -317,13 +317,7 @@ export function ModuliListaPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-body font-semibold break-words text-ink">{p.title || r.name}</p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                        {stato === 'archiviati' ? (
-                          <Badge tone="neutral">{tr("Archiviato")}</Badge>
-                        ) : (
-                          <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
-                            {r.status === 'active' ? tr("Online") : r.status === 'paused' ? tr("In pausa") : r.status}
-                          </Badge>
-                        )}
+                        <StatoModulo status={r.status} dati={p} archiviato={stato === 'archiviati'} />
                         {cart && (
                           <span className="inline-flex items-center gap-1 rounded-pill bg-canvas-soft px-2 py-0.5 text-label font-semibold text-ink-muted">
                             <FolderOpen size={12} aria-hidden /> {cart}
@@ -392,13 +386,7 @@ export function ModuliListaPage() {
                       <td className="px-4 py-3">
                         <p className="max-w-[260px] truncate text-body font-semibold text-ink">{p.title || r.name}</p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          {stato === 'archiviati' ? (
-                            <Badge tone="neutral">{tr("Archiviato")}</Badge>
-                          ) : (
-                            <Badge tone={r.status === 'active' ? 'green' : r.status === 'paused' ? 'yellow' : 'neutral'}>
-                              {r.status === 'active' ? tr("Online") : r.status === 'paused' ? tr("In pausa") : r.status}
-                            </Badge>
-                          )}
+                          <StatoModulo status={r.status} dati={p} archiviato={stato === 'archiviati'} />
                           {cart && (
                             <span className="inline-flex items-center gap-1 rounded-pill bg-canvas-soft px-2 py-0.5 text-label font-semibold text-ink-muted">
                               <FolderOpen size={12} aria-hidden /> {cart}
@@ -472,6 +460,27 @@ export function ModuliListaPage() {
           </div>
         </form>
       </Modal>
+    </>
+  );
+}
+
+/**
+ * Stato di un modulo nella lista: archiviato, chiuso (data di scadenza
+ * superata: il QR mostra il messaggio di chiusura), in pausa, scaduto per il
+ * piano, oppure online, con la data di chiusura se è già programmata.
+ */
+function StatoModulo({ status, dati, archiviato }: { status: string; dati: Partial<DenqrFormData>; archiviato: boolean }) {
+  const tr = useT();
+  if (archiviato) return <Badge tone="neutral">{tr("Archiviato")}</Badge>;
+  if (status === 'paused') return <Badge tone="yellow">{tr("In pausa")}</Badge>;
+  if (status === 'expired') return <Badge tone="red">{tr("Scaduto")}</Badge>;
+  if (moduloChiuso(dati)) return <Badge tone="red">{tr("Chiuso")}</Badge>;
+  return (
+    <>
+      <Badge tone="green">{tr("Online")}</Badge>
+      {dati.closesAt && (
+        <span className="text-label text-ink-muted">{tr("chiude il {v1}", { v1: formatDate(dati.closesAt) })}</span>
+      )}
     </>
   );
 }

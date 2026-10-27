@@ -3594,5 +3594,8 @@
  "Carne selezionata alla griglia": "Selected grilled meat",
  "Fagioli all’uccelletto": "Beans in tomato and sage",
  "Dolci tipici toscani": "Typical Tuscan sweets",
- "Crema e pinoli": "Custard and pine nuts"
+ "Crema e pinoli": "Custard and pine nuts",
+ "Chiuso": "Closed",
+ "Scaduto": "Expired",
+ "chiude il {v1}": "closes on {v1}"
 }
