@@ -25,6 +25,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
+import { useScorriAlPasso } from '@/hooks/useScorriAlPasso';
 import { useSession } from '@/hooks/useSession';
 import { ButtonLink, Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -167,7 +168,6 @@ export function QrBuilder({
      e "Vai al download", senza vedere da dove cominciare. */
   const inizioRef = useRef<HTMLDivElement>(null);
   const pannelloRef = useRef<HTMLDivElement>(null);
-  const passoIniziale = useRef(true);
 
   const isAuthenticated = sessionStatus === 'authenticated';
 
@@ -288,22 +288,7 @@ export function QrBuilder({
     return () => clearTimeout(t);
   }, [builder.design]);
 
-  useEffect(() => {
-    if (passoIniziale.current) {
-      passoIniziale.current = false;
-      return;
-    }
-    const inizio = inizioRef.current;
-    if (inizio) {
-      /* Sotto la barra di navigazione fissa (la sua altezza vera, non una
-         stima), con un po' di respiro. */
-      const barra = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-      const top = inizio.getBoundingClientRect().top + window.scrollY - Math.max(0, barra) - 16;
-      const lento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: Math.max(0, top), behavior: lento ? 'auto' : 'smooth' });
-    }
-    pannelloRef.current?.focus({ preventScroll: true });
-  }, [passo]);
+  useScorriAlPasso(passo, inizioRef, () => pannelloRef.current?.focus({ preventScroll: true }));
 
   useEffect(() => {
     if (!saveOpen || !isAuthenticated) return;

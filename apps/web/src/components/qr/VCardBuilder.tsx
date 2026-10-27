@@ -1,9 +1,10 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Download, Info, Linkedin, Trash2, Upload } from 'lucide-react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
+import { useScorriAlPasso } from '@/hooks/useScorriAlPasso';
 import { useSession } from '@/hooks/useSession';
 import { Card } from '@/components/ui/Card';
 import { Stepper } from '@/components/ui/Stepper';
@@ -188,6 +189,8 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
   const uid = useId();
   /** Passo visibile: 0 modello · 1 dati · 2 personalizza · 3 scarica. */
   const [passo, setPasso] = useState(0);
+  const inizioRef = useRef<HTMLDivElement>(null);
+  useScorriAlPasso(passo, inizioRef);
 
   const PASSI = [
     { label: 'Modello', description: 'Aspetto della card' },
@@ -221,7 +224,7 @@ export function VCardBuilder({ type }: { type: QrTypeDefinition }) {
   return (
     <>
       <Card padding="none" radius="card" className="overflow-clip">
-        <div className="border-b border-line px-5 py-4 md:px-6">
+        <div ref={inizioRef} className="border-b border-line px-5 py-4 md:px-6">
           <Stepper steps={PASSI} current={passo} onStepClick={setPasso} />
         </div>
 

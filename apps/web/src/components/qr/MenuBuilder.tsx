@@ -11,6 +11,7 @@ import {
 } from '@qrv/core';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
+import { useScorriAlPasso } from '@/hooks/useScorriAlPasso';
 import { useSession } from '@/hooks/useSession';
 import { Card } from '@/components/ui/Card';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -88,6 +89,8 @@ export function MenuBuilder({
   const [bloccata, setBloccata] = useState<FunzioneBloccata | null>(null);
   const uid = useId();
   const [passo, setPasso] = useState(0);
+  const inizioRef = useRef<HTMLDivElement>(null);
+  useScorriAlPasso(passo, inizioRef);
   const [formato, setFormato] = useState<DownloadFormat>('png');
   const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const [modelli, setModelli] = useState(false);
@@ -376,7 +379,7 @@ export function MenuBuilder({
   return (
     <>
       <Card padding="none" radius="card" className="overflow-clip">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
+        <div ref={inizioRef} className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 md:px-6">
           <Stepper steps={PASSI} current={passo} onStepClick={modifica ? undefined : setPasso} />
           {passo === 0 && (
             <div className="flex items-center gap-2">

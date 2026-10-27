@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Clock, Download,
   Info, Link2, Linkedin, Tags, Trash2, Upload, Video,
 } from 'lucide-react';
 import type { QrTypeDefinition } from '@/mock/qrTypes';
 import { useQrBuilder } from '@/hooks/useQrBuilder';
+import { useScorriAlPasso } from '@/hooks/useScorriAlPasso';
 import { useSession } from '@/hooks/useSession';
 import { SalvaDashboardUpsell } from './SalvaDashboardUpsell';
 import { Card } from '@/components/ui/Card';
@@ -52,6 +53,8 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
   const [scaricaUpsellOpen, setScaricaUpsellOpen] = useState(false);
   const uid = useId();
   const [passo, setPasso] = useState(0);
+  const inizioRef = useRef<HTMLDivElement>(null);
+  useScorriAlPasso(passo, inizioRef);
   const [formato, setFormato] = useState<DownloadFormat>('png');
   const [scheda, setScheda] = useState<'link' | 'aspetto'>('link');
   const [widget, setWidget] = useState<'video' | 'meta' | 'orari' | null>(null);
@@ -160,7 +163,7 @@ export function MultiLinkBuilder({ type }: { type: QrTypeDefinition }) {
   return (
     <>
       <Card padding="none" radius="card" className="overflow-hidden">
-        <div className="border-b border-line px-5 py-4 md:px-6">
+        <div ref={inizioRef} className="border-b border-line px-5 py-4 md:px-6">
           <Stepper steps={PASSI} current={passo} onStepClick={setPasso} />
         </div>
 
