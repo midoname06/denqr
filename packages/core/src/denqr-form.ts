@@ -47,6 +47,9 @@ const TESTI = {
   es: { chiusot: 'Formulario cerrado', chiusox: 'Este formulario ya no acepta respuestas.', invia: 'Enviar', graziet: '¡Gracias!', graziex: 'Hemos recibido tus respuestas.', obbl: 'Este campo es obligatorio.', opz: 'Elige entre las opciones propuestas.', stelle: 'Elige de 1 a 5 estrellas.', num: 'Escribe un número.', email: 'Escribe un correo electrónico válido.', data: 'Elige una fecha.', ora: 'Elige una hora.', tel: 'Escribe un número de teléfono válido.', vuoto: 'Rellena al menos un campo.', rete: 'Sin conexión. Revisa la red e inténtalo de nuevo.', fallito: 'No se pudo enviar. Inténtalo de nuevo en un momento.', creato: 'Creado con', modulo: 'Formulario', super: '¡Enhorabuena, has superado el cuestionario!', non: 'No has alcanzado la puntuación mínima.', giusta: 'Respuesta correcta: ', cercapaese: 'Buscar país o prefijo' },
 } as const;
 type ChiaveTesto = keyof (typeof TESTI)['it'];
+/** Paese del prefisso telefonico quando non si conosce quello di chi risponde. */
+const PAESE_DELLA_LINGUA: Record<FormLang, string> = { it: 'IT', en: 'GB', fr: 'FR', de: 'DE', es: 'ES' };
+
 const tx = (lang: string | undefined, k: ChiaveTesto): string => (TESTI[(lang as FormLang) in TESTI ? (lang as FormLang) : 'it'] ?? TESTI.it)[k];
 
 /** Testi di default (pulsante, ringraziamento) nella lingua del modulo. */
@@ -432,7 +435,9 @@ function campoHtml(f: FormField, ctx: ContestoCampo = {}): string {
       controllo = input('email', ' autocomplete="email" inputmode="email" maxlength="200"');
       break;
     case 'telefono': {
-      const cc = (ctx.paese ?? 'IT').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) || 'IT';
+      /* Prefisso di partenza: il paese di chi apre il modulo; senza (anteprima) quello della lingua del modulo. */
+      const dellaLingua = PAESE_DELLA_LINGUA[(ctx.lang as FormLang) in PAESE_DELLA_LINGUA ? (ctx.lang as FormLang) : 'it'];
+      const cc = (ctx.paese || dellaLingua).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2) || dellaLingua;
       const campo = input('tel', ' autocomplete="tel-national" inputmode="tel" maxlength="40"');
       // Senza bandiere (o senza JavaScript) resta il campo semplice di prima.
       controllo = ctx.flagBase

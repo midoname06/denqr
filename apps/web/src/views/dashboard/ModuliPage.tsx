@@ -26,7 +26,8 @@ import type { GeneratedQr } from '@/services/qrService';
 import type { QrCodeRecord } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
+import { moduloTradotto } from '@/lib/esempiTradotti';
 
 /**
  * I DenQr Form dell'organizzazione, in tabella come "Gestisci moduli" di
@@ -628,6 +629,7 @@ function BarraEditor({ titolo, dettaglio, actions }: { titolo: string; dettaglio
  */
 export function ModuloNuovoPage() {
   const tr = useT();
+  const lingua = useLingua();
   // undefined = non ancora letto; 'scelta' = galleria; null = modulo vuoto.
   const [modello, setModello] = useState<ModelloModulo | null | 'scelta' | undefined>(undefined);
   useEffect(() => {
@@ -668,7 +670,7 @@ export function ModuloNuovoPage() {
           </Button>
         }
       />
-      {modello === undefined ? <Skeleton className="h-[620px] w-full" /> : <FormBuilder key={modello?.id ?? 'vuoto'} datiSalvati={modello?.dati} daModello={Boolean(modello)} />}
+      {modello === undefined ? <Skeleton className="h-[620px] w-full" /> : <FormBuilder key={modello?.id ?? 'vuoto'} datiSalvati={modello ? moduloTradotto(modello.dati, tr, lingua) : undefined} daModello={Boolean(modello)} />}
     </>
   );
 }

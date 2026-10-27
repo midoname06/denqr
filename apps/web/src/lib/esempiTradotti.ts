@@ -16,17 +16,29 @@ export function paginaTradotta(d: DenqrPageData, tr: Tr): DenqrPageData {
   };
 }
 
+/**
+ * Vale anche per i modelli pronti di DenQr Form: scegliendone uno dall'area
+ * riservata in francese, il modulo nasce in francese (lingua compresa).
+ * Le risposte giuste dei quiz passano dallo stesso dizionario delle opzioni,
+ * così restano uguali a una delle scelte.
+ */
 export function moduloTradotto(d: DenqrFormData, tr: Tr, lingua: string): DenqrFormData {
+  const t = (s: string | undefined) => (s ? tr(s) : s);
   return {
     ...d,
     lang: lingua as DenqrFormData['lang'],
-    title: d.title ? tr(d.title) : d.title,
-    description: d.description ? tr(d.description) : d.description,
-    submitLabel: d.submitLabel ? tr(d.submitLabel) : d.submitLabel,
+    title: t(d.title) ?? '',
+    description: t(d.description),
+    submitLabel: t(d.submitLabel),
+    thanksTitle: t(d.thanksTitle),
+    thanksText: t(d.thanksText),
     fields: d.fields.map((f) => ({
       ...f,
-      label: f.label ? tr(f.label) : f.label,
+      label: t(f.label) ?? '',
+      help: t(f.help),
+      placeholder: t(f.placeholder),
       options: f.options?.map((o) => tr(o)),
+      correct: f.correct?.map((o) => tr(o)),
     })),
   };
 }
