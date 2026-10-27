@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { renderDenqrPage, type DenqrPageData } from '@qrv/core';
 import { cn } from '@/utils/cn';
+import { chiaveContenuto } from '@/utils/chiaveContenuto';
 import { useT } from '@/i18n/Traduzioni';
 
 /** Larghezza a cui si disegna la vista desktop prima di rimpicciolirla. */
@@ -81,7 +82,7 @@ export function PagePreview({
           </div>
           <div ref={box} className="relative overflow-hidden" style={{ height: alt }}>
             <iframe
-              key={origine}
+              key={`${origine}:${chiaveContenuto(srcDoc)}`}
               title={tr("Anteprima della pagina su computer")}
               srcDoc={srcDoc}
               sandbox="allow-scripts"
@@ -104,10 +105,10 @@ export function PagePreview({
       <div className="rounded-[42px] bg-ink p-2.5 shadow-[0_24px_60px_-20px_rgba(14,15,12,0.45)]">
         <div className="relative overflow-hidden rounded-[32px] bg-white" style={{ height: altezza }}>
           <span aria-hidden className="absolute top-2.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-pill bg-ink" />
-          {/* `key={origine}`: quando si conosce l'indirizzo del sito l'iframe viene
+          {/* `key={`${origine}:${chiaveContenuto(srcDoc)}`}`: quando si conosce l'indirizzo del sito l'iframe viene
               ricreato col contenuto definitivo, invece di sostituire il contenuto
               di uno che sta ancora caricando (a volte restava bianco). */}
-          <iframe key={origine} title={tr("Anteprima della pagina sul telefono")} srcDoc={srcDoc} sandbox="allow-scripts" className="block h-full w-full border-0" />
+          <iframe key={`${origine}:${chiaveContenuto(srcDoc)}`} title={tr("Anteprima della pagina sul telefono")} srcDoc={srcDoc} sandbox="allow-scripts" className="block h-full w-full border-0" />
         </div>
       </div>
     </div>

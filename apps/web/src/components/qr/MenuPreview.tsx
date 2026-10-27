@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { renderMenuPage, type MenuPageData } from '@qrv/core';
 import { cn } from '@/utils/cn';
+import { chiaveContenuto } from '@/utils/chiaveContenuto';
 import { useT } from '@/i18n/Traduzioni';
 
 /**
@@ -44,6 +45,7 @@ export function MenuPreview({
         <div className="relative overflow-hidden rounded-[28px] bg-white" style={{ height: altezza }}>
           <span aria-hidden className="absolute top-2.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rounded-pill bg-navy-900" />
           <iframe
+            key={chiaveContenuto(srcDoc)}
             title={tr("Anteprima del menu")}
             srcDoc={srcDoc}
             sandbox="allow-scripts"
