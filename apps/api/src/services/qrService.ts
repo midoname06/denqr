@@ -20,6 +20,7 @@ import { config } from '../config.js';
 import { QR_INVALIDATE_CHANNEL, cache, qrCacheKey } from '../adapters/cache.js';
 import type { RequestContext } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
+import { adottaFileEsterni } from './fileEsterniService.js';
 
 /**
  * Logica di dominio dei QR Code. Le rotte restano sottili: qui stanno le
@@ -86,7 +87,13 @@ function qrPerEvento(qr: { id: string; name: string; type: string; mode: string;
   return { id: qr.id, name: qr.name, type: qr.type, mode: qr.mode, status: qr.status, short_code: qr.shortCode };
 }
 
-export async function createQr(context: RequestContext, input: CreateQrInput) {
+export async function createQr(context: RequestContext, inputOriginale: CreateQrInput) {
+  // File di un'altra organizzazione: copiati in questa prima di salvare.
+  const input = {
+    ...inputOriginale,
+    payload: await adottaFileEsterni(context, inputOriginale.payload),
+    design: await adottaFileEsterni(context, inputOriginale.design),
+  };
   const plugin = getPlugin(input.type);
   assertModeSupported(plugin.id, input.mode);
 
@@ -183,9 +190,10 @@ export async function createQr(context: RequestContext, input: CreateQrInput) {
 export async function changeDestination(
   context: RequestContext,
   qrId: string,
-  payload: unknown,
+  payloadOriginale: unknown,
   rules?: unknown,
 ) {
+  const payload = await adottaFileEsterni(context, payloadOriginale);
   const qr = await context.db.qrCode.findFirst({
     where: { id: qrId },
     include: { destinations: { where: { isActive: true } } },
@@ -251,12 +259,12 @@ export async function changeDestination(
 export async function updateDesign(
   context: RequestContext,
   qrId: string,
-  designInput: unknown,
+  designOriginale: unknown,
 ) {
   const qr = await context.db.qrCode.findFirst({ where: { id: qrId } });
   if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'QR Code non trovato');
 
-  const design = parseDesign(designInput);
+  const design = parseDesign(await adottaFileEsterni(context, designOriginale));
   const content = await buildContentFor(qr.id);
   const matrix = buildMatrix(content, design.errorCorrection);
   const check = validateDesign(design, matrix);
