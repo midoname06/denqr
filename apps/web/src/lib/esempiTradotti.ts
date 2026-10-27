@@ -1,4 +1,4 @@
-import type { DenqrFormData, DenqrPageData } from '@qrv/core';
+import type { DenqrFormData, DenqrPageData, MenuPageData } from '@qrv/core';
 
 /**
  * Le pagine e i moduli d'esempio delle vetrine sono scritti in italiano: qui
@@ -39,6 +39,29 @@ export function moduloTradotto(d: DenqrFormData, tr: Tr, lingua: string): DenqrF
       placeholder: t(f.placeholder),
       options: f.options?.map((o) => tr(o)),
       correct: f.correct?.map((o) => tr(o)),
+    })),
+  };
+}
+
+/**
+ * Menu pronti del builder: copertina, sottotitolo, sezioni, note e descrizioni
+ * passano dalla lingua dell'area riservata, che diventa la lingua del menu.
+ * I nomi propri dei piatti (Tiramisù, Margherita…) non sono nel dizionario e
+ * restano come sono, come in qualsiasi ristorante italiano all'estero.
+ */
+export function menuTradotto(d: MenuPageData, tr: Tr, lingua: string): MenuPageData {
+  const t = (s: string | undefined) => (s ? tr(s) : s);
+  return {
+    ...d,
+    language: lingua,
+    description: t(d.description),
+    heroTitle: t(d.heroTitle),
+    heroSubtitle: t(d.heroSubtitle),
+    sections: d.sections.map((s) => ({
+      ...s,
+      name: t(s.name) ?? '',
+      note: t(s.note),
+      items: s.items.map((i) => ({ ...i, name: t(i.name) ?? '', description: t(i.description) })),
     })),
   };
 }

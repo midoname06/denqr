@@ -36,7 +36,8 @@ import { changeQrDestination } from '@/services/qrCodesService';
 import { friendlyError } from '@/lib/api';
 import type { DownloadFormat } from '@/services/qrService';
 import { cn } from '@/utils/cn';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
+import { menuTradotto } from '@/lib/esempiTradotti';
 
 const FORMATI: DownloadFormat[] = ['png', 'svg', 'pdf'];
 
@@ -80,6 +81,7 @@ export function MenuBuilder({
   onSalvato?: () => void;
 }) {
   const tr = useT();
+  const linguaSito = useLingua();
   const builder = useQrBuilder(type);
   const { status: sessionStatus, me } = useSession({ redirect: false });
   const isGuest = sessionStatus === 'unauthenticated';
@@ -289,13 +291,14 @@ export function MenuBuilder({
     setModelli(false);
     setPiattoAperto(null);
   };
+  /* I modelli sono scritti in italiano: passano dalla lingua dell'area riservata. */
   const applicaModello = (id: string) => {
     const t = MENU_TEMPLATES.find((m) => m.id === id);
-    if (t) applicaDati(t.dati);
+    if (t) applicaDati(menuTradotto(t.dati, tr, linguaSito));
   };
   const applicaPro = (id: MenuStyle) => {
     const m = MENU_MODELLI_PRO.find((x) => x.id === id);
-    if (m) applicaDati(conFotoAssolute(m.dati, window.location.origin));
+    if (m) applicaDati(menuTradotto(conFotoAssolute(m.dati, window.location.origin), tr, linguaSito));
   };
   const stile = (dati.style || '') as MenuStyle | '';
 

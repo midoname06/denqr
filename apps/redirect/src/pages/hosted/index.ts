@@ -65,7 +65,10 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
     case 'menu':
       /* Prima versione del tipo: solo un PDF caricato → pagina del file. */
       if (!(d.sections?.length > 0) && d.fileId) return { html: filePage({ ...d, kind: 'pdf', title: d.venue } as any, l, ctx.file) };
-      return { html: menuPage(d as any, ctx.paese) };
+      /* Menu senza lingua salvata e senza traduzioni: testi fissi nella lingua
+         del proprietario. Con traduzioni la lingua di base resta l'italiano,
+         altrimenti il selettore delle lingue si confonderebbe. */
+      return { html: menuPage((d.language || Object.keys(d.translations ?? {}).length ? d : { ...d, language: qr.ownerLocale }) as any, ctx.paese) };
 
     case 'file':
     case 'pdf':

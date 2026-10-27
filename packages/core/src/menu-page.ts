@@ -111,6 +111,21 @@ export const MENU_TAG_LABEL: Record<string, string> = {
   consigliato: 'consigliato',
 };
 
+/** Testi fissi della pagina del menu nella lingua del menu (`language`), non sempre in italiano. */
+type TestiMenu = Record<'chiama' | 'arrivare' | 'sitoWeb' | 'contatti' | 'esaurito' | 'lingua' | 'tutte' | 'cambia' | 'torna' | 'menu' | 'nostro' | 'mappa' | 'sito' | 'leggi' | 'dettagli' | 'azioni', string> & { tag: Record<string, string> };
+const TESTI_MENU: Record<'it' | 'en' | 'fr' | 'de' | 'es', TestiMenu> = {
+  it: { chiama: 'Chiama', arrivare: 'Come arrivare', sitoWeb: 'Sito web', contatti: 'Contatti', esaurito: 'Esaurito', lingua: 'Lingua', tutte: 'Tutte le sezioni', cambia: 'Cambia lingua', torna: 'Torna al menu', menu: 'Menù', nostro: 'Il nostro menù', mappa: 'Mappa', sito: 'Sito', leggi: 'Leggi tutto', dettagli: 'apri i dettagli', azioni: 'Azioni', tag: { veg: 'veg', vegano: 'vegano', 'senza-glutine': 'senza glutine', piccante: 'piccante', novita: 'novità', consigliato: 'consigliato' } },
+  en: { chiama: 'Call', arrivare: 'Directions', sitoWeb: 'Website', contatti: 'Contacts', esaurito: 'Sold out', lingua: 'Language', tutte: 'All sections', cambia: 'Change language', torna: 'Back to menu', menu: 'Menu', nostro: 'Our menu', mappa: 'Map', sito: 'Website', leggi: 'Read more', dettagli: 'open details', azioni: 'Actions', tag: { veg: 'veg', vegano: 'vegan', 'senza-glutine': 'gluten free', piccante: 'spicy', novita: 'new', consigliato: 'recommended' } },
+  fr: { chiama: 'Appeler', arrivare: 'Itinéraire', sitoWeb: 'Site web', contatti: 'Contacts', esaurito: 'Épuisé', lingua: 'Langue', tutte: 'Toutes les sections', cambia: 'Changer de langue', torna: 'Retour au menu', menu: 'Menu', nostro: 'Notre menu', mappa: 'Plan', sito: 'Site', leggi: 'Lire la suite', dettagli: 'voir le détail', azioni: 'Actions', tag: { veg: 'végé', vegano: 'végan', 'senza-glutine': 'sans gluten', piccante: 'épicé', novita: 'nouveau', consigliato: 'recommandé' } },
+  de: { chiama: 'Anrufen', arrivare: 'Anfahrt', sitoWeb: 'Website', contatti: 'Kontakt', esaurito: 'Ausverkauft', lingua: 'Sprache', tutte: 'Alle Bereiche', cambia: 'Sprache wechseln', torna: 'Zurück zur Karte', menu: 'Karte', nostro: 'Unsere Speisekarte', mappa: 'Karte', sito: 'Website', leggi: 'Weiterlesen', dettagli: 'Details öffnen', azioni: 'Aktionen', tag: { veg: 'veggie', vegano: 'vegan', 'senza-glutine': 'glutenfrei', piccante: 'scharf', novita: 'neu', consigliato: 'empfohlen' } },
+  es: { chiama: 'Llamar', arrivare: 'Cómo llegar', sitoWeb: 'Sitio web', contatti: 'Contactos', esaurito: 'Agotado', lingua: 'Idioma', tutte: 'Todas las secciones', cambia: 'Cambiar idioma', torna: 'Volver a la carta', menu: 'Carta', nostro: 'Nuestra carta', mappa: 'Mapa', sito: 'Web', leggi: 'Leer más', dettagli: 'abrir detalles', azioni: 'Acciones', tag: { veg: 'veg', vegano: 'vegano', 'senza-glutine': 'sin gluten', piccante: 'picante', novita: 'novedad', consigliato: 'recomendado' } },
+};
+const testiMenu = (d: Pick<MenuPageData, 'language'>): TestiMenu =>
+  (TESTI_MENU as Record<string, TestiMenu>)[d.language ?? 'it'] ?? TESTI_MENU.it;
+const etichettaTag = (t: TestiMenu, x: string) => t.tag[x] ?? MENU_TAG_LABEL[x] ?? x;
+/** Titolo della copertina quando il locale non ne ha scritto uno, nella lingua del menu. */
+const titoloPredefinito = (P: { titoloDefault: string }, t: TestiMenu) => (P.titoloDefault === 'Il nostro menù' ? t.nostro : t.menu);
+
 /** Nome di ogni lingua nella lingua stessa: è quello che si mostra nel selettore. */
 export const MENU_LANGUAGE_LABEL: Record<string, string> = {
   it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', pt: 'Português',
@@ -244,22 +259,24 @@ const ICONE = {
 
 /** Icone contatto in alto a destra: solo quelle compilate. */
 function contatti(d: MenuPageData, anteprima: boolean): string {
+  const t = testiMenu(d);
   const voci: { href: string; icona: string; label: string }[] = [];
-  if (d.phone) voci.push({ href: telHref(d.phone), icona: ICONE.phone, label: 'Chiama' });
+  if (d.phone) voci.push({ href: telHref(d.phone), icona: ICONE.phone, label: t.chiama });
   if (d.whatsapp) voci.push({ href: waHref(d.whatsapp), icona: ICONE.whatsapp, label: 'WhatsApp' });
-  if (d.maps) voci.push({ href: hrefSicuro(d.maps), icona: ICONE.pin, label: 'Come arrivare' });
-  if (d.website) voci.push({ href: hrefSicuro(d.website), icona: ICONE.globe, label: 'Sito web' });
+  if (d.maps) voci.push({ href: hrefSicuro(d.maps), icona: ICONE.pin, label: t.arrivare });
+  if (d.website) voci.push({ href: hrefSicuro(d.website), icona: ICONE.globe, label: t.sitoWeb });
   if (d.facebook) voci.push({ href: socialHref(d.facebook, 'https://facebook.com/'), icona: ICONE.facebook, label: 'Facebook' });
   if (d.instagram) voci.push({ href: socialHref(d.instagram, 'https://instagram.com/'), icona: ICONE.instagram, label: 'Instagram' });
   if (d.tiktok) voci.push({ href: socialHref(d.tiktok, 'https://tiktok.com/@'), icona: ICONE.tiktok, label: 'TikTok' });
   if (voci.length === 0) return '';
-  return `<nav class="m-social" aria-label="Contatti">${voci
+  return `<nav class="m-social" aria-label="${esc(t.contatti)}">${voci
     .map((v) => `<a href="${esc(v.href)}" ${anteprima ? 'tabindex="-1" onclick="return false"' : 'target="_blank" rel="noopener"'} aria-label="${esc(v.label)}" title="${esc(v.label)}">${v.icona}</a>`)
     .join('')}</nav>`;
 }
 
 export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRendered {
   if (d.style && d.style in MENU_STYLE_INFO) return renderMenuStile(d, d.style as MenuStyle, opts);
+  const t = testiMenu(d);
   const layout: MenuLayout = d.layout ?? 'tab-foto-sinistra';
   const bgColor = colore(d.bgColor, '#FFFFFF');
   const sfondoImg = d.bgType === 'image' && d.bgImage ? opts.imageUrl(d.bgImage) : '';
@@ -286,13 +303,13 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
   const sezioni = (d.sections ?? []).filter((s) => s && s.name);
 
   const prezzo = (p?: string) => formattaPrezzo(p, d.currency, d.currencyStyle);
-  const tags = (t?: string[]) =>
-    (t ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
+  const tags = (tg?: string[]) =>
+    (tg ?? []).map((x) => `<span class="tag">${esc(etichettaTag(t, x))}</span>`).join('');
   /* Chiavi di traduzione: id di sezione/piatto, o la posizione se manca. */
   const kSez = (s: MenuSectionData, i: number) => s.id || `s${i}`;
   const kPiatto = (it: MenuItemData, sk: string, j: number) => it.id || `${sk}-${j}`;
   const nome = (it: MenuItemData, k: string) =>
-    `${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}<span class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</span>${tags(it.tags)}`;
+    `${it.soldOut ? `<span class="sold">${esc(t.esaurito)}</span>` : ''}<span class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</span>${tags(it.tags)}`;
   const descr = (it: MenuItemData, k: string) =>
     it.description ? `<div class="ds" data-t="i:${esc(k)}:description">${esc(it.description)}</div>` : '';
   const fotoTag = (src: string | undefined, cls: string, alt = '') =>
@@ -302,7 +319,7 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
   const lingue = Object.keys(d.translations ?? {}).filter((l) => l !== (d.language ?? 'it'));
   const selettoreLingua =
     lingue.length > 0
-      ? `<div class="m-lang" role="group" aria-label="Lingua">${[d.language ?? 'it', ...lingue]
+      ? `<div class="m-lang" role="group" aria-label="${esc(t.lingua)}">${[d.language ?? 'it', ...lingue]
           .map((l, i) => `<button type="button" data-lang="${esc(l)}" aria-pressed="${i === 0}">${esc(MENU_LANGUAGE_LABEL[l] ?? l.toUpperCase())}</button>`)
           .join('')}</div>`
       : '';
@@ -367,7 +384,7 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
       .map((s, i) => `<button type="button" class="cover" data-open="${idSicuro(s.id, i)}">${fotoSezione && s.photo ? `<img src="${esc(opts.imageUrl(s.photo))}" alt="" loading="lazy">` : '<span class="ph"></span>'}<b data-t="s:${esc(kSez(s, i))}:name">${esc(s.name)}</b></button>`)
       .join('');
     const pannelli = sezioni
-      .map((s, i) => `<section class="panel" data-panel="${idSicuro(s.id, i)}"><button type="button" class="back" data-open="__home">‹ Tutte le sezioni</button>${corpoSezione(s, i)}</section>`)
+      .map((s, i) => `<section class="panel" data-panel="${idSicuro(s.id, i)}"><button type="button" class="back" data-open="__home">‹ ${esc(t.tutte)}</button>${corpoSezione(s, i)}</section>`)
       .join('');
     contenuto = `<section class="panel on" data-panel="__home"><div class="covers">${cover}</div></section>${pannelli}`;
   } else {
@@ -595,6 +612,7 @@ function datiTraduzioni(d: MenuPageData, sezioni: MenuSectionData[], kSez: (s: M
  */
 function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOptions): MenuRendered {
   const P = MENU_STYLE_INFO[stile];
+  const t = testiMenu(d);
   const accent = colore(d.accentColor, P.accent);
   const pillInk = chiaro(accent) ? '#1C1917' : '#FFFFFF';
   const size = d.textSize === 's' ? 0.94 : d.textSize === 'l' ? 1.08 : 1;
@@ -605,7 +623,7 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
   const kSez = (s: MenuSectionData, i: number) => s.id || `s${i}`;
   const kPiatto = (it: MenuItemData, sk: string, j: number) => it.id || `${sk}-${j}`;
   const prezzo = (p?: string) => prezzoBreve(formattaPrezzo(p, d.currency, d.currencyStyle));
-  const titolo = d.heroTitle?.trim() || P.titoloDefault;
+  const titolo = d.heroTitle?.trim() || titoloPredefinito(P, t);
   const sottotitolo = d.heroSubtitle?.trim() ?? '';
   const { lingue, json } = datiTraduzioni(d, sezioni, kSez, kPiatto, { titolo, sottotitolo });
   const linguaBase = d.language ?? 'it';
@@ -615,7 +633,7 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
     ? `<img class="pm-logo" src="${esc(logo)}" alt="">`
     : `<svg class="pm-emb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EMBLEMA[stile]}</svg>`;
   const linguaBtn = lingue.length > 0
-    ? `<button type="button" class="pm-lang" data-lang-next aria-label="Cambia lingua">${BARRA.lingua}<span>${esc(linguaBase.toUpperCase())}</span></button>`
+    ? `<button type="button" class="pm-lang" data-lang-next aria-label="${esc(t.cambia)}">${BARRA.lingua}<span>${esc(linguaBase.toUpperCase())}</span></button>`
     : '';
   const top = `<header class="pm-top">${marchio}<div class="pm-id"><b>${esc(d.venue)}</b>${d.description ? `<small data-t="description">${esc(d.description)}</small>` : ''}</div>${linguaBtn}</header>`;
 
@@ -630,8 +648,8 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
   const dettagli: string[] = [];
   const dettaglio = (it: MenuItemData, k: string, sezione: string, sk: string) => {
     const fotoGrande = it.photo ? `<img class="dt-f" src="${esc(opts.imageUrl(it.photo))}" alt="" loading="lazy">` : '';
-    const etichette = (it.tags ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
-    dettagli.push(`<section class="det" id="d-${esc(k)}" hidden aria-label="${esc(it.name)}"><div class="dt-top${it.photo ? ' con-foto' : ''}"><button type="button" class="dt-back" data-back aria-label="Torna al menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Menù</span></button>${fotoGrande}</div><div class="dt-body"><p class="dt-sez" data-t="s:${esc(sk)}:name">${esc(sezione)}</p><div class="dt-h"><h2 class="dt-nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h2><span class="price">${esc(prezzo(it.price))}</span></div>${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}${etichette}</div>` : ''}${it.description ? `<p class="dt-ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}<button type="button" class="dt-chiudi" data-back>Torna al menu</button></div></section>`);
+    const etichette = (it.tags ?? []).map((x) => `<span class="tag">${esc(etichettaTag(t, x))}</span>`).join('');
+    dettagli.push(`<section class="det" id="d-${esc(k)}" hidden aria-label="${esc(it.name)}"><div class="dt-top${it.photo ? ' con-foto' : ''}"><button type="button" class="dt-back" data-back aria-label="${esc(t.torna)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>${esc(t.menu)}</span></button>${fotoGrande}</div><div class="dt-body"><p class="dt-sez" data-t="s:${esc(sk)}:name">${esc(sezione)}</p><div class="dt-h"><h2 class="dt-nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h2><span class="price">${esc(prezzo(it.price))}</span></div>${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? `<span class="sold">${esc(t.esaurito)}</span>` : ''}${etichette}</div>` : ''}${it.description ? `<p class="dt-ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}<button type="button" class="dt-chiudi" data-back>${esc(t.torna)}</button></div></section>`);
   };
   const piatto = (it: MenuItemData, k: string, sezione: string, sk: string) => {
     dettaglio(it, k, sezione, sk);
@@ -641,8 +659,8 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
         ? `<img class="it-f" src="${esc(opts.imageUrl(it.photo))}" alt="" loading="lazy">`
         : '<span class="it-f ph" aria-hidden="true"></span>'
       : '';
-    const etichette = (it.tags ?? []).map((x) => `<span class="tag">${esc(MENU_TAG_LABEL[x] ?? x)}</span>`).join('');
-    return `<article class="it${it.soldOut ? ' is-sold' : ''}" role="button" tabindex="0" data-det="d-${esc(k)}" aria-label="${esc(it.name)}: apri i dettagli">${foto}<div class="it-b"><div class="it-h"><h3 class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h3><span class="price">${esc(prezzo(it.price))}</span></div>${it.description ? `<p class="ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}${lungo ? '<span class="more">Leggi tutto ›</span>' : ''}${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? '<span class="sold">Esaurito</span>' : ''}${etichette}</div>` : ''}</div></article>`;
+    const etichette = (it.tags ?? []).map((x) => `<span class="tag">${esc(etichettaTag(t, x))}</span>`).join('');
+    return `<article class="it${it.soldOut ? ' is-sold' : ''}" role="button" tabindex="0" data-det="d-${esc(k)}" aria-label="${esc(it.name)}: ${esc(t.dettagli)}">${foto}<div class="it-b"><div class="it-h"><h3 class="nm" data-t="i:${esc(k)}:name">${esc(it.name)}</h3><span class="price">${esc(prezzo(it.price))}</span></div>${it.description ? `<p class="ds" data-t="i:${esc(k)}:description">${esc(it.description)}</p>` : ''}${lungo ? `<span class="more">${esc(t.leggi)} ›</span>` : ''}${it.soldOut || etichette ? `<div class="it-t">${it.soldOut ? `<span class="sold">${esc(t.esaurito)}</span>` : ''}${etichette}</div>` : ''}</div></article>`;
   };
 
   const pannelli = sezioni
@@ -653,14 +671,14 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
     .join('');
 
   /* Barra in basso: solo le azioni che il locale ha compilato. */
-  const azioni: string[] = [`<button type="button" class="on" data-top>${BARRA.menu}<span>Menù</span></button>`];
-  if (d.phone) azioni.push(`<a href="${esc(telHref(d.phone))}" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}>${ICONE.phone}<span>Chiama</span></a>`);
-  if (d.maps) azioni.push(`<a href="${esc(hrefSicuro(d.maps))}" ${nofollow}>${ICONE.pin}<span>Mappa</span></a>`);
+  const azioni: string[] = [`<button type="button" class="on" data-top>${BARRA.menu}<span>${esc(t.menu)}</span></button>`];
+  if (d.phone) azioni.push(`<a href="${esc(telHref(d.phone))}" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}>${ICONE.phone}<span>${esc(t.chiama)}</span></a>`);
+  if (d.maps) azioni.push(`<a href="${esc(hrefSicuro(d.maps))}" ${nofollow}>${ICONE.pin}<span>${esc(t.mappa)}</span></a>`);
   if (d.whatsapp && azioni.length < 4) azioni.push(`<a href="${esc(waHref(d.whatsapp))}" ${nofollow}>${ICONE.whatsapp}<span>WhatsApp</span></a>`);
   if (d.instagram && azioni.length < 4) azioni.push(`<a href="${esc(socialHref(d.instagram, 'https://instagram.com/'))}" ${nofollow}>${ICONE.instagram}<span>Instagram</span></a>`);
-  if (d.website && azioni.length < 4) azioni.push(`<a href="${esc(hrefSicuro(d.website))}" ${nofollow}>${ICONE.globe}<span>Sito</span></a>`);
-  if (lingue.length > 0) azioni.splice(Math.min(azioni.length, 3), 0, `<button type="button" data-lang-next>${BARRA.lingua}<span>Lingua</span></button>`);
-  const barra = azioni.length > 1 ? `<nav class="pm-bar" aria-label="Azioni">${azioni.slice(0, 5).join('')}</nav>` : '';
+  if (d.website && azioni.length < 4) azioni.push(`<a href="${esc(hrefSicuro(d.website))}" ${nofollow}>${ICONE.globe}<span>${esc(t.sito)}</span></a>`);
+  if (lingue.length > 0) azioni.splice(Math.min(azioni.length, 3), 0, `<button type="button" data-lang-next>${BARRA.lingua}<span>${esc(t.lingua)}</span></button>`);
+  const barra = azioni.length > 1 ? `<nav class="pm-bar" aria-label="${esc(t.azioni)}">${azioni.slice(0, 5).join('')}</nav>` : '';
 
   const firma = opts.firmaHref
     ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><span class="tessera" aria-hidden="true"><svg class="marchio" viewBox="0 0 100 100"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="#163300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="#163300" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="#163300"/></svg></span><span>Den<b>Qr</b></span></a>`
@@ -794,7 +812,8 @@ export function menuInLingua(d: MenuPageData, lingua: string | undefined): MenuP
   const sk = (s: MenuSectionData, i: number) => s.id || `s${i}`;
   const ik = (it: MenuItemData, s: string, j: number) => it.id || `${s}-${j}`;
 
-  const titoloBase = d.heroTitle?.trim() || (d.style ? MENU_STYLE_INFO[d.style as MenuStyle]?.titoloDefault : '') || '';
+  const stileInfo = d.style ? MENU_STYLE_INFO[d.style as MenuStyle] : undefined;
+  const titoloBase = d.heroTitle?.trim() || (stileInfo ? titoloPredefinito(stileInfo, testiMenu(d)) : '') || '';
   const originale: MenuTranslation = { description: d.description ?? '', heroTitle: titoloBase, heroSubtitle: d.heroSubtitle ?? '', sections: {}, items: {} };
   const sezioni = d.sections.map((s, i) => {
     const k = sk(s, i);

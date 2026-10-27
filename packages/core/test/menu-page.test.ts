@@ -69,3 +69,27 @@ describe('schema del tipo Menu', () => {
     expect(schema.safeParse({ venue: 'X', sections: [] }).success).toBe(false);
   });
 });
+
+describe('testi fissi nella lingua del menu', () => {
+  const conContatti = { ...base, phone: '+33 1 23 45 67 89', maps: 'https://maps.google.com/?q=Paris', sections: [{ ...base.sections[0]!, items: [{ id: 'i1', name: 'Tartare', price: '9', soldOut: true, tags: ['senza-glutine'] }] }] };
+  it('premium in francese: barra, copertina, esaurito ed etichette', () => {
+    const r = renderMenuPage({ ...conContatti, language: 'fr', style: 'premium' }, { imageUrl: (v) => v });
+    expect(r.body).toContain('Appeler');
+    expect(r.body).toContain('>Plan<');
+    expect(r.body).toContain('Épuisé');
+    expect(r.body).toContain('sans gluten');
+    expect(r.body).not.toContain('Chiama');
+    expect(r.body).not.toContain('Esaurito');
+  });
+  it('layout classico in tedesco, e italiano se la lingua manca', () => {
+    const de = renderMenuPage({ ...conContatti, language: 'de' }, { imageUrl: (v) => v });
+    expect(de.body).toContain('Ausverkauft');
+    expect(de.body).toContain('aria-label="Anrufen"');
+    const it = renderMenuPage({ ...conContatti, language: undefined }, { imageUrl: (v) => v });
+    expect(it.body).toContain('Esaurito');
+  });
+  it('titolo predefinito della copertina tradotto', () => {
+    const r = renderMenuPage({ ...base, language: 'es', style: 'classico' }, { imageUrl: (v) => v });
+    expect(r.body).toContain('Nuestra carta');
+  });
+});
