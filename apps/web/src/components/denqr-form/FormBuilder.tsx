@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { erroreSlugPagina, normalizzaSlugPagina, formTestiDefault, moduloChiuso, segnapostoNellaLingua, testiChiusura, traduciEtichettaPredefinita, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
+import { erroreSlugPagina, normalizzaSlugPagina, formTestiDefault, motivoChiusura, segnapostoNellaLingua, testiChiusura, traduciEtichettaPredefinita, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
 import { useSession } from '@/hooks/useSession';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -776,7 +776,35 @@ function Scadenza({ dati, set }: { dati: DenqrFormData; set: <K extends keyof De
     d.setHours(23, 59, 0, 0);
     set('closesAt', d.toISOString());
   };
+  const messaggi = (
+    <div className="space-y-3.5">
+      <div>
+        <p className="mb-1.5 text-label font-semibold text-ink">{tr("Titolo del messaggio")}</p>
+        <div className="mb-2 flex flex-wrap gap-1.5">
+          {titoli.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={(dati.closedTitle ?? '') === t}
+              onClick={() => set('closedTitle', t)}
+              className={cn('min-h-8 rounded-pill px-3 text-label font-semibold ring-1 ring-line transition-colors hover:bg-canvas-soft', (dati.closedTitle ?? '') === t && 'bg-ink text-white ring-ink hover:bg-ink')}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <Input aria-label={tr("Titolo del messaggio")} value={dati.closedTitle ?? ''} onChange={(e) => set('closedTitle', e.target.value)} placeholder={predefiniti.titolo} maxLength={80} />
+      </div>
+      <Textarea label={tr("Messaggio")} value={dati.closedText ?? ''} onChange={(e) => set('closedText', e.target.value)} placeholder={predefiniti.testo} rows={3} maxLength={500} />
+    </div>
+  );
   return (
+    <>
+    <section className="rounded-card border border-line p-4">
+      <Toggle checked={Boolean(dati.closed)} onChange={(v) => set('closed', v)} label={tr("Chiudi subito il modulo")} />
+      <p className="mt-1.5 text-body text-ink-muted">{tr("Chiude il modulo a mano, senza aspettare una data: chi inquadra il QR vede il tuo messaggio. Spegni l’interruttore per riaprirlo.")}</p>
+      {dati.closed && !attiva && <div className="mt-3">{messaggi}</div>}
+    </section>
     <section className="rounded-card border border-line p-4">
       <Toggle checked={attiva} onChange={accendi} label={tr("Scadenza del modulo")} />
       <p className="mt-1.5 text-body text-ink-muted">{tr("Dal momento scelto il modulo si chiude: chi inquadra il QR vede il tuo messaggio e le nuove risposte non vengono accettate.")}</p>
@@ -790,29 +818,13 @@ function Scadenza({ dati, set }: { dati: DenqrFormData; set: <K extends keyof De
               const d = new Date(e.target.value);
               if (!Number.isNaN(d.getTime())) set('closesAt', d.toISOString());
             }}
-            hint={moduloChiuso(dati) ? tr("La data è già passata: il modulo ora è chiuso.") : tr("Data e ora del tuo dispositivo.")}
+            hint={motivoChiusura(dati) === 'scadenza' ? tr("La data è già passata: il modulo ora è chiuso.") : tr("Data e ora del tuo dispositivo.")}
           />
-          <div>
-            <p className="mb-1.5 text-label font-semibold text-ink">{tr("Titolo del messaggio")}</p>
-            <div className="mb-2 flex flex-wrap gap-1.5">
-              {titoli.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  aria-pressed={(dati.closedTitle ?? '') === t}
-                  onClick={() => set('closedTitle', t)}
-                  className={cn('min-h-8 rounded-pill px-3 text-label font-semibold ring-1 ring-line transition-colors hover:bg-canvas-soft', (dati.closedTitle ?? '') === t && 'bg-ink text-white ring-ink hover:bg-ink')}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-            <Input aria-label={tr("Titolo del messaggio")} value={dati.closedTitle ?? ''} onChange={(e) => set('closedTitle', e.target.value)} placeholder={predefiniti.titolo} maxLength={80} />
-          </div>
-          <Textarea label={tr("Messaggio")} value={dati.closedText ?? ''} onChange={(e) => set('closedText', e.target.value)} placeholder={predefiniti.testo} rows={3} maxLength={500} />
+          {messaggi}
         </div>
       )}
     </section>
+    </>
   );
 }
 

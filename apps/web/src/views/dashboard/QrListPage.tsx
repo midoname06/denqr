@@ -35,7 +35,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Tabs } from '@/components/ui/Tabs';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
-import { moduloChiuso } from '@qrv/core';
+import { motivoChiusura } from '@qrv/core';
 import { QR_STATUS_LABEL } from '@/mock/qrCodes';
 import {
   archiveQrCode,
@@ -494,8 +494,10 @@ export function QrListPage() {
                             <Badge tone={row.mode === 'dynamic' ? 'indigo' : 'neutral'}>
                               {row.mode === 'dynamic' ? tr("Dinamico") : tr("Statico")}
                             </Badge>
-                            {row.status === 'active' && row.typeId === 'denqrform' && moduloChiuso((row.payload ?? {}) as { closesAt?: string }) ? (
-                              <Badge tone="red">{tr("Chiuso")}</Badge>
+                            {row.status === 'active' && row.typeId === 'denqrform' && motivoChiusura((row.payload ?? {}) as { closesAt?: string; closed?: boolean }) ? (
+                              <Badge tone={motivoChiusura((row.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'red' : 'yellow'}>
+                                {tr(motivoChiusura((row.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'Chiuso' : 'Scaduto')}
+                              </Badge>
                             ) : (
                               <Badge tone={STATUS_TONE[row.status] ?? 'neutral'}>{tr(QR_STATUS_LABEL[row.status] ?? row.status)}</Badge>
                             )}
@@ -763,7 +765,7 @@ export function QrListPage() {
             <dl className="grid flex-1 gap-3 text-body">
               <Riga k="Tipo" v={QR_TYPES_BY_ID.get(preview.typeId)?.name ?? preview.typeId} />
               <Riga k="Modalità" v={preview.mode === 'dynamic' ? 'Dinamico' : 'Statico'} />
-              <Riga k="Stato" v={preview.status === 'active' && preview.typeId === 'denqrform' && moduloChiuso((preview.payload ?? {}) as { closesAt?: string }) ? 'Chiuso' : QR_STATUS_LABEL[preview.status]} />
+              <Riga k="Stato" v={preview.status === 'active' && preview.typeId === 'denqrform' && motivoChiusura((preview.payload ?? {}) as { closesAt?: string; closed?: boolean }) ? (motivoChiusura((preview.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'Chiuso' : 'Scaduto') : QR_STATUS_LABEL[preview.status]} />
               <Riga k="Scansioni" v={formatNumber(preview.scans)} />
               {preview.shortUrl && <Riga k="Link breve" v={preview.shortUrl} />}
               <Riga k="Creato il" v={formatDate(preview.createdAt)} ultima />

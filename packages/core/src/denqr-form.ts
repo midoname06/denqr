@@ -93,6 +93,8 @@ export interface DenqrFormData {
   thanksText?: string;
   /** Chiusura automatica (ISO 8601): da quel momento chi inquadra il QR vede la pagina "chiuso". */
   closesAt?: string;
+  /** Chiuso a mano dal proprietario: stessa pagina di chiusura, senza data. */
+  closed?: boolean;
   /** Titolo e testo della pagina "chiuso" (vuoti = testi predefiniti nella lingua del modulo). */
   closedTitle?: string;
   closedText?: string;
@@ -713,10 +715,16 @@ export function testiChiusura(d: Pick<DenqrFormData, 'closedTitle' | 'closedText
 }
 
 /** Il modulo ha superato la data di chiusura scelta dal proprietario. */
-export function moduloChiuso(d: Pick<DenqrFormData, 'closesAt'>, ora: Date = new Date()): boolean {
-  if (!d.closesAt) return false;
+export function moduloChiuso(d: Pick<DenqrFormData, 'closesAt' | 'closed'>, ora: Date = new Date()): boolean {
+  return motivoChiusura(d, ora) !== null;
+}
+
+/** Perché il modulo è chiuso: 'manuale' (interruttore del proprietario), 'scadenza' (data superata) o null se è aperto. */
+export function motivoChiusura(d: Pick<DenqrFormData, 'closesAt' | 'closed'>, ora: Date = new Date()): 'manuale' | 'scadenza' | null {
+  if (d.closed) return 'manuale';
+  if (!d.closesAt) return null;
   const t = Date.parse(d.closesAt);
-  return Number.isFinite(t) && t <= ora.getTime();
+  return Number.isFinite(t) && t <= ora.getTime() ? 'scadenza' : null;
 }
 
 /**

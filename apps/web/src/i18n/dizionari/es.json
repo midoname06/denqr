@@ -3592,5 +3592,7 @@
  "Crema e pinoli": "Crema y piñones",
  "Chiuso": "Cerrado",
  "Scaduto": "Caducado",
- "chiude il {v1}": "se cierra el {v1}"
+ "chiude il {v1}": "se cierra el {v1}",
+ "Chiudi subito il modulo": "Cerrar el formulario ahora",
+ "Chiude il modulo a mano, senza aspettare una data: chi inquadra il QR vede il tuo messaggio. Spegni l’interruttore per riaprirlo.": "Cierra el formulario a mano, sin esperar una fecha: quien escanee el QR verá tu mensaje. Apaga el interruptor para reabrirlo."
 }

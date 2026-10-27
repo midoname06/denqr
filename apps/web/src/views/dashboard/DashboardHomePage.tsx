@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/ui/EmptyState';
 import { Alert } from '@/components/ui/Alert';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
-import { moduloChiuso } from '@qrv/core';
+import { motivoChiusura } from '@qrv/core';
 import { QR_STATUS_LABEL } from '@/mock/qrCodes';
 import { useSession } from '@/hooks/useSession';
 import { listQrCodes } from '@/services/qrCodesService';
@@ -343,8 +343,10 @@ export function DashboardHomePage() {
                         {tr(type?.name) ?? qr.typeId} · {qr.target}
                       </p>
                     </div>
-                    {qr.status === 'active' && qr.typeId === 'denqrform' && moduloChiuso((qr.payload ?? {}) as { closesAt?: string }) ? (
-                      <Badge tone="red" className="max-sm:hidden">{tr("Chiuso")}</Badge>
+                    {qr.status === 'active' && qr.typeId === 'denqrform' && motivoChiusura((qr.payload ?? {}) as { closesAt?: string; closed?: boolean }) ? (
+                      <Badge tone={motivoChiusura((qr.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'red' : 'yellow'} className="max-sm:hidden">
+                        {tr(motivoChiusura((qr.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'Chiuso' : 'Scaduto')}
+                      </Badge>
                     ) : (
                       <Badge tone={STATUS_TONE[qr.status]} className="max-sm:hidden">
                         {tr(QR_STATUS_LABEL[qr.status])}

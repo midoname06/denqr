@@ -3597,5 +3597,7 @@
  "Crema e pinoli": "Custard and pine nuts",
  "Chiuso": "Closed",
  "Scaduto": "Expired",
- "chiude il {v1}": "closes on {v1}"
+ "chiude il {v1}": "closes on {v1}",
+ "Chiudi subito il modulo": "Close the form now",
+ "Chiude il modulo a mano, senza aspettare una data: chi inquadra il QR vede il tuo messaggio. Spegni l’interruttore per riaprirlo.": "Closes the form manually, without waiting for a date: anyone scanning the QR sees your message. Turn the switch off to reopen it."
 }

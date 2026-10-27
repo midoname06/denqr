@@ -3626,5 +3626,7 @@
  "Crema e pinoli": "Crème et pignons",
  "Chiuso": "Fermé",
  "Scaduto": "Expiré",
- "chiude il {v1}": "ferme le {v1}"
+ "chiude il {v1}": "ferme le {v1}",
+ "Chiudi subito il modulo": "Fermer le formulaire maintenant",
+ "Chiude il modulo a mano, senza aspettare una data: chi inquadra il QR vede il tuo messaggio. Spegni l’interruttore per riaprirlo.": "Ferme le formulaire manuellement, sans attendre une date : qui scanne le QR voit votre message. Désactivez l’interrupteur pour le rouvrir."
 }

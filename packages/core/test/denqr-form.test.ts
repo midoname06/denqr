@@ -248,6 +248,15 @@ describe('chiusura del modulo', async () => {
     expect(moduloChiuso({ closesAt: '2026-11-01T09:59:00Z' }, ora)).toBe(true);
     expect(moduloChiuso({ closesAt: 'non-una-data' }, ora)).toBe(false);
   });
+  it('chiusura a mano e motivo', async () => {
+    const { motivoChiusura } = await import('../src/index.js');
+    const ora = new Date('2026-11-01T10:00:00Z');
+    expect(motivoChiusura({ closed: true, closesAt: '' }, ora)).toBe('manuale');
+    expect(motivoChiusura({ closed: true, closesAt: '2026-11-01T09:00:00Z' }, ora)).toBe('manuale');
+    expect(motivoChiusura({ closesAt: '2026-11-01T09:00:00Z' }, ora)).toBe('scadenza');
+    expect(motivoChiusura({ closesAt: '2026-12-01T09:00:00Z' }, ora)).toBeNull();
+    expect(moduloChiuso({ closed: true }, ora)).toBe(true);
+  });
   it('pagina con il messaggio del proprietario o quello predefinito nella lingua del modulo', () => {
     const mio = denqrFormChiusoDocument({ ...MODULO, closedTitle: 'Sondaggio chiuso', closedText: 'Grazie a chi ha risposto.' }, {});
     expect(mio).toContain('Sondaggio chiuso');

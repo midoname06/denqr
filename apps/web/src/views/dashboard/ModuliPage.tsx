@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, ChevronDown, ClipboardList, ExternalLink, FolderOpen, FolderPlus, Inbox, LayoutTemplate, Pencil, Plus, Search } from 'lucide-react';
-import { moduloChiuso, type DenqrFormData } from '@qrv/core';
+import { motivoChiusura, type DenqrFormData } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -474,7 +474,9 @@ function StatoModulo({ status, dati, archiviato }: { status: string; dati: Parti
   if (archiviato) return <Badge tone="neutral">{tr("Archiviato")}</Badge>;
   if (status === 'paused') return <Badge tone="yellow">{tr("In pausa")}</Badge>;
   if (status === 'expired') return <Badge tone="red">{tr("Scaduto")}</Badge>;
-  if (moduloChiuso(dati)) return <Badge tone="red">{tr("Chiuso")}</Badge>;
+  const motivo = motivoChiusura(dati);
+  if (motivo === 'manuale') return <Badge tone="red">{tr("Chiuso")}</Badge>;
+  if (motivo === 'scadenza') return <Badge tone="yellow">{tr("Scaduto")}</Badge>;
   return (
     <>
       <Badge tone="green">{tr("Online")}</Badge>

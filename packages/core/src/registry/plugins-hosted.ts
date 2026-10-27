@@ -510,6 +510,7 @@ export const denqrFormPlugin: AnyQrTypePlugin = {
     thanksTitle: z.string().trim().max(80).optional().default(''),
     thanksText: z.string().trim().max(500).optional().default(''),
     closesAt: z.string().datetime({ offset: true }).optional().or(z.literal('')).default('').catch(''),
+    closed: z.boolean().optional().default(false).catch(false),
     closedTitle: z.string().trim().max(80).optional().default(''),
     closedText: z.string().trim().max(500).optional().default(''),
     accent: hexColor.optional().default(''),
