@@ -11,6 +11,7 @@
     "test": "vitest run",
     "stripe:bootstrap": "tsx src/scripts/bootstrap-stripe.ts",
     "restore:backup": "tsx src/scripts/restore-backup.ts",
+    "ripristina:file": "tsx src/scripts/ripristina-file.ts",
     "cf:deploy": "wrangler deploy",
     "stripe:link-live": "tsx src/scripts/link-live-stripe-products.ts"
   },
