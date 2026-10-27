@@ -3246,5 +3246,11 @@
  "Parti da zero": "Neu beginnen",
  "Un modulo vuoto: aggiungi tu le domande, scegli colori e logo. Ci vogliono pochi minuti.": "Ein leeres Formular: Füge deine Fragen hinzu, wähle Farben und Logo. Das dauert nur ein paar Minuten.",
  "Crea modulo vuoto": "Leeres Formular erstellen",
- "Scegli un modello o parti da zero": "Wähle eine Vorlage oder beginne neu"
+ "Scegli un modello o parti da zero": "Wähle eine Vorlage oder beginne neu",
+ "Scadenza del modulo": "Ablauf des Formulars",
+ "Dal momento scelto il modulo si chiude: chi inquadra il QR vede il tuo messaggio e le nuove risposte non vengono accettate.": "Ab dem gewählten Zeitpunkt wird das Formular geschlossen: Wer den QR scannt, sieht deine Nachricht, neue Antworten werden nicht angenommen.",
+ "Si chiude il": "Schließt am",
+ "La data è già passata: il modulo ora è chiuso.": "Das Datum ist vorbei: Das Formular ist jetzt geschlossen.",
+ "Data e ora del tuo dispositivo.": "Datum und Uhrzeit deines Geräts.",
+ "Titolo del messaggio": "Titel der Nachricht"
 }

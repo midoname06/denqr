@@ -53,6 +53,34 @@ export function pausedPage(l: Lingua = 'it'): string {
   return stato(l, 'pausa', 'Temporaneamente non disponibile', 'Contenuto in pausa', 'Chi ha creato questo QR Code lo ha temporaneamente disattivato.');
 }
 
+/** Indirizzo del sito nella lingua data: l'italiano è la radice, le altre hanno il prefisso. */
+export function sitoNellaLingua(appUrl: string, l: Lingua): string {
+  const base = appUrl.replace(/\/$/, '');
+  return l === 'it' ? `${base}/` : `${base}/${l}`;
+}
+
+/**
+ * QR eliminato (o nel cestino): lo diciamo chiaramente e dopo qualche secondo
+ * portiamo su DenQr nella lingua giusta (`/`, `/en`, `/fr`…). Il pulsante
+ * serve a chi non vuole aspettare; senza JavaScript basta il meta refresh.
+ */
+export function eliminatoPage(appUrl: string, l: Lingua = 'it'): string {
+  const t = traduttore(l);
+  const dest = escapeHtml(sitoNellaLingua(appUrl, l));
+  return pageLayout({
+    lingua: l,
+    title: t('QR Code eliminato'),
+    body: `
+      ${icona('non-trovato')}
+      <h1 class="titolo">${nbsp(t('QR Code eliminato'))}</h1>
+      <p>${nbsp(t('Questo QR Code non è più attivo'))}. ${nbsp(t('Chi lo ha creato lo ha eliminato. Tra qualche secondo ti portiamo su DenQr.'))}</p>
+      <a class="vai" href="${dest}">${escapeHtml(t('Vai a DenQr'))}</a>
+      <noscript><meta http-equiv="refresh" content="6;url=${dest}"></noscript>
+      <script>setTimeout(function(){location.replace(${JSON.stringify(sitoNellaLingua(appUrl, l))})},6000)</script>
+      <style>.vai{display:flex;align-items:center;justify-content:center;height:50px;margin-top:22px;border-radius:999px;background:var(--lime);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}.vai:focus-visible{outline:3px solid var(--ink-deep);outline-offset:2px}</style>`,
+  });
+}
+
 export function notFoundPage(l: Lingua = 'it'): string {
   return stato(l, 'non-trovato', 'QR Code non trovato', 'QR Code non trovato', 'Il codice scansionato non corrisponde a nessun QR Code attivo su DenQr.');
 }

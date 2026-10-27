@@ -1,5 +1,5 @@
 import { linguaDa, traduttore, type Lingua } from '../../lingua.js';
-import { denqrFormDocument, denqrPageDocument, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData } from '@qrv/core';
+import { denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -199,7 +199,12 @@ export function rispostaUrl(shortCode: string): string {
 export function moduloDenqr(d: DenqrFormData, shortCode: string, url?: string, paese?: string | null, lingua?: string): string {
   /* I moduli salvano la loro lingua; quelli creati prima che esistesse la
      scelta prendono la lingua dell'account del proprietario. */
-  return denqrFormDocument(d.lang ? d : { ...d, lang: lingua as DenqrFormData['lang'] }, {
+  const dati = d.lang ? d : { ...d, lang: lingua as DenqrFormData['lang'] };
+  /* Dopo la data di chiusura scelta dal proprietario: niente modulo, solo il messaggio. */
+  if (moduloChiuso(dati)) {
+    return denqrFormChiusoDocument(dati, { imageUrl: immagine, firmaHref: config.APP_URL });
+  }
+  return denqrFormDocument(dati, {
     actionUrl: rispostaUrl(shortCode),
     imageUrl: immagine,
     firmaHref: config.APP_URL,

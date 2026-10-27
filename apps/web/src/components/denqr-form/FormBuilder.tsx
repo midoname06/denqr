@@ -36,7 +36,7 @@ import {
   X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { erroreSlugPagina, normalizzaSlugPagina, formTestiDefault, traduciEtichettaPredefinita, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
+import { erroreSlugPagina, normalizzaSlugPagina, formTestiDefault, moduloChiuso, testiChiusura, traduciEtichettaPredefinita, FORM_LINGUE, type FormLang, FORM_FIELD_INFO, FORM_KINDS_CON_OPZIONI, FORM_KINDS_QUIZ, FORM_LIMITI, type DenqrFormData, type FormField, type FormFieldKind } from '@qrv/core';
 import { useSession } from '@/hooks/useSession';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
@@ -740,6 +740,81 @@ function Campi({
   );
 }
 
+/** Titoli pronti per la pagina "chiuso", nella lingua del modulo (è chi risponde a leggerli). */
+const TITOLI_CHIUSURA: Record<FormLang, string[]> = {
+  it: ['Modulo chiuso', 'Sondaggio chiuso', 'Iscrizioni chiuse', 'QR Code scaduto'],
+  en: ['Form closed', 'Survey closed', 'Registration closed', 'QR Code expired'],
+  es: ['Formulario cerrado', 'Encuesta cerrada', 'Inscripciones cerradas', 'Código QR caducado'],
+  fr: ['Formulaire fermé', 'Sondage terminé', 'Inscriptions closes', 'QR Code expiré'],
+  de: ['Formular geschlossen', 'Umfrage beendet', 'Anmeldung geschlossen', 'QR-Code abgelaufen'],
+};
+
+/** ISO → valore di `<input type="datetime-local">` nel fuso del dispositivo. */
+function perInputLocale(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/**
+ * Chiusura automatica del modulo: dopo la data scelta chi inquadra il QR vede
+ * il messaggio di chiusura (stessa grafica del modulo) e le risposte vengono
+ * rifiutate dal server.
+ */
+function Scadenza({ dati, set }: { dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void }) {
+  const tr = useT();
+  const attiva = Boolean(dati.closesAt);
+  const predefiniti = testiChiusura({ lang: dati.lang });
+  const titoli = TITOLI_CHIUSURA[(dati.lang ?? 'it') in TITOLI_CHIUSURA ? (dati.lang as FormLang) : 'it'];
+  const accendi = (v: boolean) => {
+    if (!v) return set('closesAt', '');
+    // Proposta: tra una settimana, alle 23:59 del dispositivo.
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    d.setHours(23, 59, 0, 0);
+    set('closesAt', d.toISOString());
+  };
+  return (
+    <section className="rounded-card border border-line p-4">
+      <Toggle checked={attiva} onChange={accendi} label={tr("Scadenza del modulo")} />
+      <p className="mt-1.5 text-body text-ink-muted">{tr("Dal momento scelto il modulo si chiude: chi inquadra il QR vede il tuo messaggio e le nuove risposte non vengono accettate.")}</p>
+      {attiva && (
+        <div className="mt-3 space-y-3.5">
+          <Input
+            label={tr("Si chiude il")}
+            type="datetime-local"
+            value={perInputLocale(dati.closesAt ?? '')}
+            onChange={(e) => {
+              const d = new Date(e.target.value);
+              if (!Number.isNaN(d.getTime())) set('closesAt', d.toISOString());
+            }}
+            hint={moduloChiuso(dati) ? tr("La data è già passata: il modulo ora è chiuso.") : tr("Data e ora del tuo dispositivo.")}
+          />
+          <div>
+            <p className="mb-1.5 text-label font-semibold text-ink">{tr("Titolo del messaggio")}</p>
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {titoli.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={(dati.closedTitle ?? '') === t}
+                  onClick={() => set('closedTitle', t)}
+                  className={cn('min-h-8 rounded-pill px-3 text-label font-semibold ring-1 ring-line transition-colors hover:bg-canvas-soft', (dati.closedTitle ?? '') === t && 'bg-ink text-white ring-ink hover:bg-ink')}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <Input aria-label={tr("Titolo del messaggio")} value={dati.closedTitle ?? ''} onChange={(e) => set('closedTitle', e.target.value)} placeholder={predefiniti.titolo} maxLength={80} />
+          </div>
+          <Textarea label={tr("Messaggio")} value={dati.closedText ?? ''} onChange={(e) => set('closedText', e.target.value)} placeholder={predefiniti.testo} rows={3} maxLength={500} />
+        </div>
+      )}
+    </section>
+  );
+}
+
 function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNode; dati: DenqrFormData; set: <K extends keyof DenqrFormData>(k: K, v: DenqrFormData[K]) => void; emailAccount: string }) {
   const tr = useT();
   const domande = dati.fields.filter((f) => FORM_KINDS_QUIZ.includes(f.kind));
@@ -753,6 +828,8 @@ function DopoInvio({ dati, set, emailAccount, linkBreve }: { linkBreve: ReactNod
         <Input label={tr("Titolo del ringraziamento")} value={dati.thanksTitle ?? ''} onChange={(e) => set('thanksTitle', e.target.value)} placeholder={formTestiDefault(dati.lang).graziet} maxLength={80} />
         <Textarea label={tr("Messaggio")} value={dati.thanksText ?? ''} onChange={(e) => set('thanksText', e.target.value)} placeholder={formTestiDefault(dati.lang).graziex} rows={4} maxLength={500} />
       </div>
+
+      <Scadenza dati={dati} set={set} />
 
       <section className="rounded-card border border-line p-4">
         <Toggle checked={Boolean(dati.notify)} onChange={(v) => set('notify', v)} label={tr("Email a ogni risposta")} />

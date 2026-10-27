@@ -58,3 +58,24 @@ describe('lingua delle pagine dei QR', () => {
     expect(html).toContain('samedi');
   });
 });
+
+describe('modulo chiuso e QR eliminato', async () => {
+  const { eliminatoPage, sitoNellaLingua } = await import('../src/pages/states.js');
+  it('il modulo dopo la data di chiusura mostra solo il messaggio', () => {
+    const html = moduloDenqr({ ...modulo, closesAt: '2020-01-01T00:00:00.000Z', closedTitle: 'Inscripciones cerradas' }, 'abc1234', undefined, null, 'es');
+    expect(html).toContain('Inscripciones cerradas');
+    expect(html).not.toContain('/abc1234/risposta');
+  });
+  it('il modulo prima della chiusura resta compilabile', () => {
+    const html = moduloDenqr({ ...modulo, closesAt: '2999-01-01T00:00:00.000Z' }, 'abc1234', undefined, null, 'es');
+    expect(html).toContain('/abc1234/risposta');
+  });
+  it('QR eliminato: sito nella lingua giusta', () => {
+    expect(sitoNellaLingua('https://denqr.com', 'it')).toBe('https://denqr.com/');
+    expect(sitoNellaLingua('https://denqr.com/', 'en')).toBe('https://denqr.com/en');
+    const html = eliminatoPage('https://denqr.com', 'fr');
+    expect(html).toContain('<html lang="fr">');
+    expect(html).toContain('QR&nbsp;Code supprimé');
+    expect(html).toContain('location.replace("https://denqr.com/fr")');
+  });
+});

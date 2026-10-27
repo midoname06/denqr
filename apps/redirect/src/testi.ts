@@ -2,6 +2,10 @@
    Chiave = testo italiano (con le variabili tra graffe), come nel sito e nelle email. */
 export const TESTI: Record<'en' | 'es' | 'fr' | 'de', Record<string, string>> = {
   en: {
+    "QR Code eliminato": "QR Code deleted",
+    "Questo QR Code non è più attivo": "This QR Code is no longer active",
+    "Chi lo ha creato lo ha eliminato. Tra qualche secondo ti portiamo su DenQr.": "Its creator has deleted it. In a few seconds we will take you to DenQr.",
+    "Vai a DenQr": "Go to DenQr",
     "Aggiungi al calendario": "Add to calendar",
     "Apri il documento": "Open the document",
     "Apri il link": "Open the link",
@@ -67,6 +71,10 @@ export const TESTI: Record<'en' | 'es' | 'fr' | 'de', Record<string, string>> = 
     "Il file collegato a questo QR Code è stato rimosso. Contatta chi te lo ha condiviso per una versione aggiornata.": "The file linked to this QR Code has been removed. Contact whoever shared it with you for an updated version.",
   },
   es: {
+    "QR Code eliminato": "Código QR eliminado",
+    "Questo QR Code non è più attivo": "Este código QR ya no está activo",
+    "Chi lo ha creato lo ha eliminato. Tra qualche secondo ti portiamo su DenQr.": "Quien lo creó lo ha eliminado. En unos segundos te llevamos a DenQr.",
+    "Vai a DenQr": "Ir a DenQr",
     "Aggiungi al calendario": "Añadir al calendario",
     "Apri il documento": "Abrir el documento",
     "Apri il link": "Abrir el enlace",
@@ -132,6 +140,10 @@ export const TESTI: Record<'en' | 'es' | 'fr' | 'de', Record<string, string>> = 
     "Il file collegato a questo QR Code è stato rimosso. Contatta chi te lo ha condiviso per una versione aggiornata.": "El archivo vinculado a este código QR se ha eliminado. Contacta con quien te lo compartió para obtener una versión actualizada.",
   },
   fr: {
+    "QR Code eliminato": "QR Code supprimé",
+    "Questo QR Code non è più attivo": "Ce QR Code n’est plus actif",
+    "Chi lo ha creato lo ha eliminato. Tra qualche secondo ti portiamo su DenQr.": "Son créateur l’a supprimé. Dans quelques secondes, nous vous emmenons sur DenQr.",
+    "Vai a DenQr": "Aller sur DenQr",
     "Aggiungi al calendario": "Ajouter au calendrier",
     "Apri il documento": "Ouvrir le document",
     "Apri il link": "Ouvrir le lien",
@@ -197,6 +209,10 @@ export const TESTI: Record<'en' | 'es' | 'fr' | 'de', Record<string, string>> = 
     "Il file collegato a questo QR Code è stato rimosso. Contatta chi te lo ha condiviso per una versione aggiornata.": "Le fichier lié à ce QR Code a été supprimé. Contactez la personne qui vous l’a partagé pour obtenir une version à jour.",
   },
   de: {
+    "QR Code eliminato": "QR-Code gelöscht",
+    "Questo QR Code non è più attivo": "Dieser QR-Code ist nicht mehr aktiv",
+    "Chi lo ha creato lo ha eliminato. Tra qualche secondo ti portiamo su DenQr.": "Der Ersteller hat ihn gelöscht. In wenigen Sekunden leiten wir dich zu DenQr weiter.",
+    "Vai a DenQr": "Zu DenQr",
     "Aggiungi al calendario": "Zum Kalender hinzufügen",
     "Apri il documento": "Dokument öffnen",
     "Apri il link": "Link öffnen",

@@ -238,3 +238,26 @@ describe('testo della fascia', () => {
     expect(html).toContain('font-size:28px');
   });
 });
+
+describe('chiusura del modulo', async () => {
+  const { moduloChiuso, denqrFormChiusoDocument } = await import('../src/index.js');
+  it('chiuso solo dopo la data scelta', () => {
+    const ora = new Date('2026-11-01T10:00:00Z');
+    expect(moduloChiuso({ closesAt: '' }, ora)).toBe(false);
+    expect(moduloChiuso({ closesAt: '2026-11-01T11:00:00Z' }, ora)).toBe(false);
+    expect(moduloChiuso({ closesAt: '2026-11-01T09:59:00Z' }, ora)).toBe(true);
+    expect(moduloChiuso({ closesAt: 'non-una-data' }, ora)).toBe(false);
+  });
+  it('pagina con il messaggio del proprietario o quello predefinito nella lingua del modulo', () => {
+    const mio = denqrFormChiusoDocument({ ...MODULO, closedTitle: 'Sondaggio chiuso', closedText: 'Grazie a chi ha risposto.' }, {});
+    expect(mio).toContain('Sondaggio chiuso');
+    expect(mio).toContain('Grazie a chi ha risposto.');
+    const en = denqrFormChiusoDocument({ ...MODULO, lang: 'en' }, {});
+    expect(en).toContain('Form closed');
+  });
+  it('la data di chiusura si salva solo se valida', () => {
+    const base = { ...MODULO };
+    expect((parsePayload('denqrform', { ...base, closesAt: '2026-12-31T22:59:00.000Z' }) as DenqrFormData).closesAt).toBe('2026-12-31T22:59:00.000Z');
+    expect((parsePayload('denqrform', { ...base, closesAt: 'domani' }) as DenqrFormData).closesAt).toBe('');
+  });
+});

@@ -3217,5 +3217,11 @@
  "Parti da zero": "Start from scratch",
  "Un modulo vuoto: aggiungi tu le domande, scegli colori e logo. Ci vogliono pochi minuti.": "A blank form: add your own questions, pick colours and logo. It takes just a few minutes.",
  "Crea modulo vuoto": "Create blank form",
- "Scegli un modello o parti da zero": "Pick a template or start from scratch"
+ "Scegli un modello o parti da zero": "Pick a template or start from scratch",
+ "Scadenza del modulo": "Form expiry",
+ "Dal momento scelto il modulo si chiude: chi inquadra il QR vede il tuo messaggio e le nuove risposte non vengono accettate.": "From the chosen moment the form closes: anyone scanning the QR sees your message and new responses are not accepted.",
+ "Si chiude il": "Closes on",
+ "La data è già passata: il modulo ora è chiuso.": "This date has passed: the form is now closed.",
+ "Data e ora del tuo dispositivo.": "Date and time of your device.",
+ "Titolo del messaggio": "Message title"
 }

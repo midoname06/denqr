@@ -40,11 +40,11 @@ export const FORM_LINGUE = { it: 'Italiano', en: 'English', fr: 'Français', de:
 export type FormLang = keyof typeof FORM_LINGUE;
 
 const TESTI = {
-  it: { invia: 'Invia', graziet: 'Grazie!', graziex: 'Abbiamo ricevuto le tue risposte.', obbl: 'Questo campo è obbligatorio.', opz: 'Scegli tra le opzioni proposte.', stelle: 'Scegli da 1 a 5 stelle.', num: 'Scrivi un numero.', email: 'Scrivi un indirizzo email valido.', data: 'Scegli una data.', ora: 'Scegli un orario.', tel: 'Scrivi un numero di telefono valido.', vuoto: 'Compila almeno un campo.', rete: 'Connessione assente. Controlla la rete e riprova.', fallito: 'Invio non riuscito. Riprova tra poco.', creato: 'Creato con', modulo: 'Modulo', super: 'Complimenti, hai superato il quiz!', non: 'Non hai raggiunto il punteggio minimo.', giusta: 'Risposta giusta: ', cercapaese: 'Cerca paese o prefisso' },
-  en: { invia: 'Submit', graziet: 'Thank you!', graziex: 'We received your answers.', obbl: 'This field is required.', opz: 'Choose one of the options.', stelle: 'Choose from 1 to 5 stars.', num: 'Enter a number.', email: 'Enter a valid email address.', data: 'Pick a date.', ora: 'Pick a time.', tel: 'Enter a valid phone number.', vuoto: 'Fill in at least one field.', rete: 'No connection. Check your network and try again.', fallito: 'Could not send. Please try again shortly.', creato: 'Made with', modulo: 'Form', super: 'Congratulations, you passed the quiz!', non: 'You did not reach the minimum score.', giusta: 'Correct answer: ', cercapaese: 'Search country or code' },
-  fr: { invia: 'Envoyer', graziet: 'Merci !', graziex: 'Nous avons bien reçu vos réponses.', obbl: 'Ce champ est obligatoire.', opz: 'Choisissez parmi les options proposées.', stelle: 'Choisissez de 1 à 5 étoiles.', num: 'Saisissez un nombre.', email: 'Saisissez une adresse e-mail valide.', data: 'Choisissez une date.', ora: 'Choisissez une heure.', tel: 'Saisissez un numéro de téléphone valide.', vuoto: 'Remplissez au moins un champ.', rete: 'Pas de connexion. Vérifiez votre réseau et réessayez.', fallito: 'Envoi impossible. Réessayez dans un instant.', creato: 'Créé avec', modulo: 'Formulaire', super: 'Félicitations, vous avez réussi le quiz !', non: 'Vous n’avez pas atteint le score minimum.', giusta: 'Bonne réponse : ', cercapaese: 'Rechercher un pays ou un indicatif' },
-  de: { invia: 'Senden', graziet: 'Danke!', graziex: 'Wir haben Ihre Antworten erhalten.', obbl: 'Dieses Feld ist erforderlich.', opz: 'Wählen Sie eine der Optionen.', stelle: 'Wählen Sie 1 bis 5 Sterne.', num: 'Geben Sie eine Zahl ein.', email: 'Geben Sie eine gültige E-Mail-Adresse ein.', data: 'Wählen Sie ein Datum.', ora: 'Wählen Sie eine Uhrzeit.', tel: 'Geben Sie eine gültige Telefonnummer ein.', vuoto: 'Füllen Sie mindestens ein Feld aus.', rete: 'Keine Verbindung. Prüfen Sie das Netz und versuchen Sie es erneut.', fallito: 'Senden fehlgeschlagen. Bitte gleich nochmal versuchen.', creato: 'Erstellt mit', modulo: 'Formular', super: 'Glückwunsch, Sie haben das Quiz bestanden!', non: 'Die Mindestpunktzahl wurde nicht erreicht.', giusta: 'Richtige Antwort: ', cercapaese: 'Land oder Vorwahl suchen' },
-  es: { invia: 'Enviar', graziet: '¡Gracias!', graziex: 'Hemos recibido tus respuestas.', obbl: 'Este campo es obligatorio.', opz: 'Elige entre las opciones propuestas.', stelle: 'Elige de 1 a 5 estrellas.', num: 'Escribe un número.', email: 'Escribe un correo electrónico válido.', data: 'Elige una fecha.', ora: 'Elige una hora.', tel: 'Escribe un número de teléfono válido.', vuoto: 'Rellena al menos un campo.', rete: 'Sin conexión. Revisa la red e inténtalo de nuevo.', fallito: 'No se pudo enviar. Inténtalo de nuevo en un momento.', creato: 'Creado con', modulo: 'Formulario', super: '¡Enhorabuena, has superado el cuestionario!', non: 'No has alcanzado la puntuación mínima.', giusta: 'Respuesta correcta: ', cercapaese: 'Buscar país o prefijo' },
+  it: { chiusot: 'Modulo chiuso', chiusox: 'Questo modulo non accetta più risposte.', invia: 'Invia', graziet: 'Grazie!', graziex: 'Abbiamo ricevuto le tue risposte.', obbl: 'Questo campo è obbligatorio.', opz: 'Scegli tra le opzioni proposte.', stelle: 'Scegli da 1 a 5 stelle.', num: 'Scrivi un numero.', email: 'Scrivi un indirizzo email valido.', data: 'Scegli una data.', ora: 'Scegli un orario.', tel: 'Scrivi un numero di telefono valido.', vuoto: 'Compila almeno un campo.', rete: 'Connessione assente. Controlla la rete e riprova.', fallito: 'Invio non riuscito. Riprova tra poco.', creato: 'Creato con', modulo: 'Modulo', super: 'Complimenti, hai superato il quiz!', non: 'Non hai raggiunto il punteggio minimo.', giusta: 'Risposta giusta: ', cercapaese: 'Cerca paese o prefisso' },
+  en: { chiusot: 'Form closed', chiusox: 'This form is no longer accepting responses.', invia: 'Submit', graziet: 'Thank you!', graziex: 'We received your answers.', obbl: 'This field is required.', opz: 'Choose one of the options.', stelle: 'Choose from 1 to 5 stars.', num: 'Enter a number.', email: 'Enter a valid email address.', data: 'Pick a date.', ora: 'Pick a time.', tel: 'Enter a valid phone number.', vuoto: 'Fill in at least one field.', rete: 'No connection. Check your network and try again.', fallito: 'Could not send. Please try again shortly.', creato: 'Made with', modulo: 'Form', super: 'Congratulations, you passed the quiz!', non: 'You did not reach the minimum score.', giusta: 'Correct answer: ', cercapaese: 'Search country or code' },
+  fr: { chiusot: 'Formulaire fermé', chiusox: 'Ce formulaire n’accepte plus de réponses.', invia: 'Envoyer', graziet: 'Merci !', graziex: 'Nous avons bien reçu vos réponses.', obbl: 'Ce champ est obligatoire.', opz: 'Choisissez parmi les options proposées.', stelle: 'Choisissez de 1 à 5 étoiles.', num: 'Saisissez un nombre.', email: 'Saisissez une adresse e-mail valide.', data: 'Choisissez une date.', ora: 'Choisissez une heure.', tel: 'Saisissez un numéro de téléphone valide.', vuoto: 'Remplissez au moins un champ.', rete: 'Pas de connexion. Vérifiez votre réseau et réessayez.', fallito: 'Envoi impossible. Réessayez dans un instant.', creato: 'Créé avec', modulo: 'Formulaire', super: 'Félicitations, vous avez réussi le quiz !', non: 'Vous n’avez pas atteint le score minimum.', giusta: 'Bonne réponse : ', cercapaese: 'Rechercher un pays ou un indicatif' },
+  de: { chiusot: 'Formular geschlossen', chiusox: 'Dieses Formular nimmt keine Antworten mehr an.', invia: 'Senden', graziet: 'Danke!', graziex: 'Wir haben Ihre Antworten erhalten.', obbl: 'Dieses Feld ist erforderlich.', opz: 'Wählen Sie eine der Optionen.', stelle: 'Wählen Sie 1 bis 5 Sterne.', num: 'Geben Sie eine Zahl ein.', email: 'Geben Sie eine gültige E-Mail-Adresse ein.', data: 'Wählen Sie ein Datum.', ora: 'Wählen Sie eine Uhrzeit.', tel: 'Geben Sie eine gültige Telefonnummer ein.', vuoto: 'Füllen Sie mindestens ein Feld aus.', rete: 'Keine Verbindung. Prüfen Sie das Netz und versuchen Sie es erneut.', fallito: 'Senden fehlgeschlagen. Bitte gleich nochmal versuchen.', creato: 'Erstellt mit', modulo: 'Formular', super: 'Glückwunsch, Sie haben das Quiz bestanden!', non: 'Die Mindestpunktzahl wurde nicht erreicht.', giusta: 'Richtige Antwort: ', cercapaese: 'Land oder Vorwahl suchen' },
+  es: { chiusot: 'Formulario cerrado', chiusox: 'Este formulario ya no acepta respuestas.', invia: 'Enviar', graziet: '¡Gracias!', graziex: 'Hemos recibido tus respuestas.', obbl: 'Este campo es obligatorio.', opz: 'Elige entre las opciones propuestas.', stelle: 'Elige de 1 a 5 estrellas.', num: 'Escribe un número.', email: 'Escribe un correo electrónico válido.', data: 'Elige una fecha.', ora: 'Elige una hora.', tel: 'Escribe un número de teléfono válido.', vuoto: 'Rellena al menos un campo.', rete: 'Sin conexión. Revisa la red e inténtalo de nuevo.', fallito: 'No se pudo enviar. Inténtalo de nuevo en un momento.', creato: 'Creado con', modulo: 'Formulario', super: '¡Enhorabuena, has superado el cuestionario!', non: 'No has alcanzado la puntuación mínima.', giusta: 'Respuesta correcta: ', cercapaese: 'Buscar país o prefijo' },
 } as const;
 type ChiaveTesto = keyof (typeof TESTI)['it'];
 const tx = (lang: string | undefined, k: ChiaveTesto): string => (TESTI[(lang as FormLang) in TESTI ? (lang as FormLang) : 'it'] ?? TESTI.it)[k];
@@ -88,6 +88,11 @@ export interface DenqrFormData {
   submitLabel?: string;
   thanksTitle?: string;
   thanksText?: string;
+  /** Chiusura automatica (ISO 8601): da quel momento chi inquadra il QR vede la pagina "chiuso". */
+  closesAt?: string;
+  /** Titolo e testo della pagina "chiuso" (vuoti = testi predefiniti nella lingua del modulo). */
+  closedTitle?: string;
+  closedText?: string;
   /** Colore del pulsante, delle scelte e del bordo attivo. */
   accent?: string;
   /** Sfondo della pagina attorno alla scheda. */
@@ -394,6 +399,8 @@ export interface FormRendered {
 }
 
 const STELLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+/** Orologio della pagina "modulo chiuso". */
+const OROLOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>';
 const SPUNTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 function campoHtml(f: FormField, ctx: ContestoCampo = {}): string {
@@ -690,6 +697,31 @@ ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ''}
 }
 
 /** Pagina "grazie" per l'invio senza JavaScript (POST classico). */
+/** Titolo e testo della pagina "chiuso": quelli del proprietario o i predefiniti nella lingua del modulo. */
+export function testiChiusura(d: Pick<DenqrFormData, 'closedTitle' | 'closedText' | 'lang'>): { titolo: string; testo: string } {
+  return { titolo: d.closedTitle?.trim() || tx(d.lang, 'chiusot'), testo: d.closedText?.trim() || tx(d.lang, 'chiusox') };
+}
+
+/** Il modulo ha superato la data di chiusura scelta dal proprietario. */
+export function moduloChiuso(d: Pick<DenqrFormData, 'closesAt'>, ora: Date = new Date()): boolean {
+  if (!d.closesAt) return false;
+  const t = Date.parse(d.closesAt);
+  return Number.isFinite(t) && t <= ora.getTime();
+}
+
+/**
+ * Pagina mostrata quando il modulo è chiuso: stessa intestazione e stessi
+ * colori del modulo, un orologio al posto della spunta e il messaggio scelto
+ * dal proprietario ("Sondaggio chiuso", "Iscrizioni chiuse"…).
+ */
+export function denqrFormChiusoDocument(d: DenqrFormData, opts: Omit<FormRenderOptions, 'actionUrl' | 'esitoHtml'>): string {
+  const { titolo, testo } = testiChiusura(d);
+  return denqrFormGrazieDocument({ ...d, thanksTitle: titolo, thanksText: testo }, opts).replace(
+    `<div class="df-ok">${SPUNTA}</div>`,
+    `<div class="df-ok">${OROLOGIO}</div>`,
+  );
+}
+
 export function denqrFormGrazieDocument(d: DenqrFormData, opts: Omit<FormRenderOptions, 'actionUrl'>): string {
   const r = renderDenqrForm(d, { ...opts, actionUrl: '#' });
   const corpo = r.body

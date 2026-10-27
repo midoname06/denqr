@@ -1,8 +1,8 @@
-import { linguaBrowser, linguaDa } from './lingua.js';
+import { linguaBrowser, linguaDa, type Lingua } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormGrazieDocument, esitoQuizHtml, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -16,6 +16,7 @@ import { immagine } from './pages/hosted/shared.js';
 import {
   expiredPage,
   fileNonDisponibilePage,
+  eliminatoPage,
   notFoundPage,
   notStartedPage,
   passwordPage,
@@ -33,6 +34,18 @@ import {
  *     → redirect 302, oppure pagina di stato
  *     → evento di scansione registrato in modo asincrono (non blocca la risposta)
  */
+
+/**
+ * Lingua della pagina "QR eliminato": quella del modulo o del proprietario se
+ * il QR è ancora nel cestino, altrimenti quella del browser di chi scansiona.
+ */
+async function linguaEliminato(shortCode: string | null, acceptLanguage: string | undefined): Promise<Lingua> {
+  const qr = shortCode ? await loadQrConfig(shortCode).catch(() => null) : null;
+  if (!qr) return linguaBrowser(acceptLanguage);
+  const linguaModulo = qr.type === 'denqrform' ? (qr.payload as { lang?: string } | null)?.lang : undefined;
+  return linguaDa(linguaModulo || qr.ownerLocale);
+}
+
 export async function buildRedirectServer(): Promise<FastifyInstance> {
   const app = Fastify({
     logger: { level: 'info' },
@@ -122,7 +135,8 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     }
 
     if (!outcome) {
-      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
+      const l = await linguaEliminato(shortCode, request.headers['accept-language']);
+      return reply.status(404).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(eliminatoPage(config.APP_URL, l));
     }
 
     /* Pagine di stato nella lingua dell'account di chi ha creato il QR. */
@@ -221,7 +235,8 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const shortCode = /^[a-z0-9-]{3,40}$/.test(slug) ? await shortCodeDaSlug(slug) : null;
     const outcome = shortCode ? await resolveQr(shortCode, {}).catch(() => null) : null;
     if (!shortCode || !outcome) {
-      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
+      const l = await linguaEliminato(shortCode, request.headers['accept-language']);
+      return reply.status(404).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(eliminatoPage(config.APP_URL, l));
     }
     if (outcome.kind !== 'hosted' || outcome.qr.type !== 'denqrpage') {
       return reply.redirect(`${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`, 302);
@@ -250,7 +265,8 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const shortCode = /^[a-z0-9-]{3,40}$/.test(slug) ? await shortCodeDaSlug(slug) : null;
     const outcome = shortCode ? await resolveQr(shortCode, {}).catch(() => null) : null;
     if (!shortCode || !outcome) {
-      return reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
+      const l = await linguaEliminato(shortCode, request.headers['accept-language']);
+      return reply.status(404).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(eliminatoPage(config.APP_URL, l));
     }
     if (outcome.kind !== 'hosted' || outcome.qr.type !== 'denqrform') {
       return reply.redirect(`${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`, 302);
@@ -316,6 +332,13 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const letti = parsePayload('denqrform', qr.payload) as unknown as DenqrFormData;
     /* Messaggi d'errore e "grazie" nella lingua del modulo, o del proprietario per i moduli vecchi. */
     const dati: DenqrFormData = letti.lang ? letti : { ...letti, lang: qr.ownerLocale as DenqrFormData['lang'] };
+    /* Modulo chiuso dal proprietario: chi l'aveva aperto prima della scadenza vede il messaggio di chiusura. */
+    if (moduloChiuso(dati)) {
+      const messaggio = testiChiusura(dati).testo;
+      return json
+        ? reply.status(410).send({ ok: false, messaggio })
+        : reply.status(410).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(denqrFormChiusoDocument(dati, { imageUrl: immagine, firmaHref: config.APP_URL }));
+    }
     const grazie = (esitoQuiz: EsitoQuiz | null = null) =>
       json
         ? reply.send({ ok: true, ...(esitoQuiz && dati.quizShowResult !== false ? { esito: esitoQuiz } : {}) })
