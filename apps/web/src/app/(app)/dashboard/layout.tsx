@@ -233,8 +233,10 @@ function Guscio({ sessione, children }: { sessione: ReturnType<typeof useSession
           variant="primary"
           size="md"
           fullWidth
-          className="mt-6"
-          iconLeft={<Plus size={16} strokeWidth={2.5} />}
+          /* La barra è larga 256px: l'etichetta tradotta ("Nouveau QR Code", "Nuevo código QR") sta su una riga
+             con il corpo 16px; se una lingua è più lunga il pulsante cresce in altezza invece di far uscire il testo. */
+          className="mt-6 h-auto! min-h-11 px-4! py-2.5 text-center text-body! leading-tight text-balance"
+          iconLeft={<Plus size={16} strokeWidth={2.5} className="shrink-0" />}
         >
           {tr("Nuovo QR Code")}
         </ButtonLink>
