@@ -344,7 +344,7 @@ export function DashboardHomePage() {
                       </p>
                     </div>
                     {qr.status === 'active' && qr.typeId === 'denqrform' && motivoChiusura((qr.payload ?? {}) as { closesAt?: string; closed?: boolean }) ? (
-                      <Badge tone={motivoChiusura((qr.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'red' : 'yellow'} className="max-sm:hidden">
+                      <Badge tone={motivoChiusura((qr.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'red' : 'amber'} className="max-sm:hidden">
                         {tr(motivoChiusura((qr.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'Chiuso' : 'Scaduto')}
                       </Badge>
                     ) : (

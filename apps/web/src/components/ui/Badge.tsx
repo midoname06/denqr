@@ -12,6 +12,7 @@ import { cn } from '@/utils/cn';
 export type BadgeTone =
   | 'neutral'
   | 'yellow'
+  | 'amber'
   | 'red'
   | 'green'
   | 'indigo'
@@ -20,6 +21,8 @@ export type BadgeTone =
 const TONES: Record<BadgeTone, string> = {
   neutral: 'bg-canvas text-ink-muted border-line',
   yellow: 'bg-yellow-100 text-yellow-600 border-yellow-100',
+  /* Giallo vero (ambra): `yellow` nel tema è il lime del marchio. Per "scaduto", avvisi. */
+  amber: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
   red: 'bg-red-100 text-red-500 border-red-100',
   green: 'bg-green-100 text-[#15803d] border-green-100',
   indigo: 'bg-indigo-100 text-indigo-500 border-indigo-100',

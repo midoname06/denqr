@@ -60,6 +60,12 @@ import { buildQrPreview } from '@/lib/qrPreview';
 import { cn } from '@/utils/cn';
 import { useT } from '@/i18n/Traduzioni';
 
+/** Stato per i filtri: un modulo oltre la data di chiusura conta come scaduto anche se il QR è ancora "attivo". */
+function statoEffettivo(r: { status: QrStatus; typeId: string; payload?: unknown }): QrStatus {
+  if (r.status === 'active' && r.typeId === 'denqrform' && motivoChiusura((r.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'scadenza') return 'expired';
+  return r.status;
+}
+
 const STATUS_TONE = { active: 'green', paused: 'yellow', expired: 'neutral' } as const;
 
 /**
@@ -132,7 +138,7 @@ export function QrListPage() {
     const q = search.trim().toLowerCase();
     return (tutti ?? []).filter(
       (r) =>
-        (status === 'all' || r.status === status) &&
+        (status === 'all' || statoEffettivo(r) === status) &&
         (typeId === 'all' || r.typeId === typeId) &&
         (folderId === 'all' || r.folderId === folderId) &&
         (!q || r.name.toLowerCase().includes(q) || r.target.toLowerCase().includes(q) || r.shortUrl.toLowerCase().includes(q)),
@@ -495,7 +501,7 @@ export function QrListPage() {
                               {row.mode === 'dynamic' ? tr("Dinamico") : tr("Statico")}
                             </Badge>
                             {row.status === 'active' && row.typeId === 'denqrform' && motivoChiusura((row.payload ?? {}) as { closesAt?: string; closed?: boolean }) ? (
-                              <Badge tone={motivoChiusura((row.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'red' : 'yellow'}>
+                              <Badge tone={motivoChiusura((row.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'red' : 'amber'}>
                                 {tr(motivoChiusura((row.payload ?? {}) as { closesAt?: string; closed?: boolean }) === 'manuale' ? 'Chiuso' : 'Scaduto')}
                               </Badge>
                             ) : (

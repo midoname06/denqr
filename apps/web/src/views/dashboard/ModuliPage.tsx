@@ -476,7 +476,7 @@ function StatoModulo({ status, dati, archiviato }: { status: string; dati: Parti
   if (status === 'expired') return <Badge tone="red">{tr("Scaduto")}</Badge>;
   const motivo = motivoChiusura(dati);
   if (motivo === 'manuale') return <Badge tone="red">{tr("Chiuso")}</Badge>;
-  if (motivo === 'scadenza') return <Badge tone="yellow">{tr("Scaduto")}</Badge>;
+  if (motivo === 'scadenza') return <Badge tone="amber">{tr("Scaduto")}</Badge>;
   return (
     <>
       <Badge tone="green">{tr("Online")}</Badge>
