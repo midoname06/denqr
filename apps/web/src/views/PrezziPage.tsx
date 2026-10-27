@@ -250,7 +250,7 @@ export function PrezziPage() {
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex flex-col items-center justify-center gap-2 text-center">
                       <h3 className={cn('font-display-wise text-[34px] leading-none uppercase', consigliato ? 'text-yellow-500' : 'text-ink')}>
                         {tr(plan.name)}
                       </h3>
