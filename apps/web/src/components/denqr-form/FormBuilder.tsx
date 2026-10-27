@@ -766,7 +766,7 @@ function Scadenza({ dati, set }: { dati: DenqrFormData; set: <K extends keyof De
   const tr = useT();
   const attiva = Boolean(dati.closesAt);
   const predefiniti = testiChiusura({ lang: dati.lang });
-  const titoli = TITOLI_CHIUSURA[(dati.lang ?? 'it') in TITOLI_CHIUSURA ? (dati.lang as FormLang) : 'it'];
+  const titoli = TITOLI_CHIUSURA[dati.lang && dati.lang in TITOLI_CHIUSURA ? dati.lang : 'it'];
   const accendi = (v: boolean) => {
     if (!v) return set('closesAt', '');
     // Proposta: tra una settimana, alle 23:59 del dispositivo.
