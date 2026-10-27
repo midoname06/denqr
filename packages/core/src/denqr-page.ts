@@ -1,4 +1,5 @@
 import { escapeVcard } from './registry/helpers.js';
+import { firmaDenqr, FIRMA_DENQR_CSS } from './firma-denqr.js';
 
 /**
  * DenQr Page: la pagina mobile personale (profilo, pulsanti, social,
@@ -540,9 +541,7 @@ export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): Page
       }</section>`
     : '';
 
-  const firma = opts.firmaHref
-    ? `<a class="dp-firma" href="${esc(opts.firmaHref)}" ${opts.anteprima ? 'tabindex="-1" data-anteprima="1"' : 'rel="noopener"'}><span class="tessera" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="#163300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="#163300" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="#163300"/></svg></span><span>Den<b>Qr</b> Page</span></a>`
-    : '';
+  const firma = firmaDenqr({ href: opts.firmaHref, lang: opts.lang, origine: 'page', anteprima: opts.anteprima });
 
   const vuota = !pulsanti && !social && !contatti;
   const body = `<div class="dp">
@@ -615,10 +614,7 @@ export function renderDenqrPage(d: DenqrPageData, opts: PageRenderOptions): Page
     .dp .dp-salva { margin:6px 4px 4px; display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; border-radius:14px;
       background:${accent}; color:${accentInk}; font-weight:700; font-size:14px; }
     .dp-salva svg { width:18px; height:18px; }
-    .dp-firma { display:flex; align-items:center; justify-content:center; gap:7px; margin-top:30px; font-size:12px; font-weight:700; color:var(--muted); font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif; }
-    .dp-firma .tessera { width:20px; height:20px; border-radius:6px; background:#9FE870; display:inline-flex; align-items:center; justify-content:center; }
-    .dp-firma .tessera svg { width:15px; height:15px; }
-    .dp-firma b { color:${fondoChiaro ? '#163300' : '#9FE870'}; }
+    ${FIRMA_DENQR_CSS}
     @media (min-width: 720px) {
       .dp { margin-top:40px; margin-bottom:40px; border-radius:32px; overflow:hidden; background:${bg};
         box-shadow: 0 1px 2px ${alfa('#000000', 0.04)}, 0 20px 60px ${alfa('#000000', fondoChiaro ? 0.08 : 0.4)}; padding-bottom:32px; }

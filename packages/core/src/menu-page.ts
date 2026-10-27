@@ -1,4 +1,5 @@
 import type { MenuLayout, MenuStyle } from './registry/plugins-hosted.js';
+import { firmaDenqr, FIRMA_DENQR_CSS } from './firma-denqr.js';
 
 /**
  * Menu digitale: lo stesso HTML per la pagina servita da `qr.denqr.com` e
@@ -274,6 +275,11 @@ function contatti(d: MenuPageData, anteprima: boolean): string {
     .join('')}</nav>`;
 }
 
+/** Lingua del badge: quella di chi apre la pagina se il menu la offre, altrimenti la lingua base. */
+function linguaBadge(base: string, lingue: string[], ip?: string): string {
+  return ip && [base, ...lingue].includes(ip) ? ip : base;
+}
+
 export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRendered {
   if (d.style && d.style in MENU_STYLE_INFO) return renderMenuStile(d, d.style as MenuStyle, opts);
   const t = testiMenu(d);
@@ -391,9 +397,7 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
     contenuto = sezioni.map((s, i) => `<section class="blocco">${corpoSezione(s, i)}</section>`).join('');
   }
 
-  const firma = opts.firmaHref
-    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><span class="tessera" aria-hidden="true"><svg class="marchio" viewBox="0 0 100 100"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="#163300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="#163300" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="#163300"/></svg></span><span>Den<b>Qr</b></span></a>`
-    : '';
+  const firma = firmaDenqr({ href: opts.firmaHref, lang: linguaBadge(d.language ?? 'it', lingue, opts.linguaIp), origine: 'menu', anteprima: opts.anteprima });
 
   /* Testi originali + traduzioni, per chiave `data-t`: lo script li scambia
      senza ricaricare. `<` viene scritto come \u003c così il JSON non può
@@ -494,11 +498,7 @@ export function renderMenuPage(d: MenuPageData, opts: MenuRenderOptions): MenuRe
     .gi > div { margin-top:8px; }
     .gi .ds { margin:2px 0 4px; }
     .blocco + .blocco { margin-top:6px; }
-    .firma { display:flex; align-items:center; justify-content:center; gap:6px; margin:30px 0 0; font-size:13px; font-weight:800; letter-spacing:-.01em; color:var(--muted); text-decoration:none; }
-    .firma > span:last-child { color:${fondoChiaro ? '#0E0F0C' : '#FFFFFF'}; }
-    .firma .tessera { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; background:#9FE870; flex:none; }
-    .firma .marchio { width:17px; height:17px; }
-    .firma b { color:${fondoChiaro ? '#163300' : '#9FE870'}; font-weight:800; }
+    ${FIRMA_DENQR_CSS}
   `;
 
   const script = `(function(){var root=document.querySelector('.menu');if(!root)return;function mostra(id){root.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-panel')===id)});window.scrollTo({top:0});}
@@ -680,9 +680,7 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
   if (lingue.length > 0) azioni.splice(Math.min(azioni.length, 3), 0, `<button type="button" data-lang-next>${BARRA.lingua}<span>${esc(t.lingua)}</span></button>`);
   const barra = azioni.length > 1 ? `<nav class="pm-bar" aria-label="${esc(t.azioni)}">${azioni.slice(0, 5).join('')}</nav>` : '';
 
-  const firma = opts.firmaHref
-    ? `<a class="firma" href="${esc(opts.firmaHref)}" rel="noopener" ${opts.anteprima ? 'tabindex="-1" onclick="return false"' : ''}><span class="tessera" aria-hidden="true"><svg class="marchio" viewBox="0 0 100 100"><path d="M15 32V15h17M68 15h17v17M32 85H15V68M85 68v17H68" fill="none" stroke="#163300" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="33" y="33" width="34" height="34" rx="9" fill="none" stroke="#163300" stroke-width="8"/><rect x="47" y="47" width="6" height="6" rx="1.3" fill="#163300"/></svg></span><span>Den<b>Qr</b></span></a>`
-    : '';
+  const firma = firmaDenqr({ href: opts.firmaHref, lang: linguaBadge(d.language ?? 'it', lingue, opts.linguaIp), origine: 'menu', anteprima: opts.anteprima });
 
   const fonti = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">';
   const scuroFondo = !chiaro(P.bg);
@@ -759,11 +757,7 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
     .pm-bar a, .pm-bar button { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; border:0; background:none; color:var(--muted); font:inherit; font-size:10.5px; font-weight:500; text-decoration:none; cursor:pointer; padding:2px 0; }
     .pm-bar svg { width:21px; height:21px; }
     .pm-bar .on { color:var(--acc); }
-    .pm .firma { display:flex; align-items:center; justify-content:center; gap:6px; margin:28px 0 0; font-size:13px; font-weight:800; letter-spacing:-.01em; color:var(--muted); text-decoration:none; }
-    .pm .firma > span:last-child { color:${scuroFondo ? '#FFFFFF' : '#0E0F0C'}; }
-    .pm .firma .tessera { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:6px; background:#9FE870; flex:none; }
-    .pm .firma .marchio { width:17px; height:17px; }
-    .pm .firma b { color:${scuroFondo ? '#9FE870' : '#163300'}; font-weight:800; }
+    ${FIRMA_DENQR_CSS}
     @media (prefers-reduced-motion: reduce) { .pm .panel.on { animation:none; } }
   `;
 

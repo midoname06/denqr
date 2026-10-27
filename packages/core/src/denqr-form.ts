@@ -13,6 +13,7 @@
  */
 
 import { paesiTelefono } from './telefono.js';
+import { firmaDenqr, FIRMA_DENQR_CSS } from './firma-denqr.js';
 
 export const FORM_FIELD_KINDS = [
   'nome',
@@ -601,14 +602,11 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   .df-dettaglio li.ok::before { content:'✓ '; color:#1d6b2f; font-weight:800; } .df-dettaglio li.ko::before { content:'✕ '; color:#B42318; font-weight:800; }
   .df-dettaglio li span { display:block; margin-top:2px; font-size:14px; color:#5e615b; }
   .df-trappola { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-  .df-firma { margin-top:20px; font-size:13px; color:${testoSu(sfondo) === '#FFFFFF' ? 'rgba(255,255,255,.7)' : '#5e615b'}; text-decoration:none; }
-  .df-firma b { font-weight:700; }
+  ${FIRMA_DENQR_CSS}
   @media (max-width:480px) { .df { padding:12px 10px 32px; } .df-testa { padding:26px 20px 24px; } .df-corpo { padding:22px 20px 26px; } .df-testa h1 { font-size:${Math.min(titoloPx, 26)}px; } }
   @media (prefers-reduced-motion:reduce) { .df * { transition:none !important; } }`;
 
-  const firma = opts.firmaHref
-    ? `<a class="df-firma" href="${esc(opts.firmaHref)}" target="_blank" rel="noopener">${esc(tx(d.lang, 'creato'))} <b>DenQr</b></a>`
-    : '';
+  const firma = firmaDenqr({ href: opts.firmaHref, lang: d.lang, origine: 'form', anteprima: opts.anteprima });
 
   const body = `<main class="df"><div class="df-scheda">
   <div id="df-modulo">

@@ -7,4 +7,5 @@ export * from './brand-logos.js';
 export * from './menu-page.js';
 export * from './denqr-page.js';
 export * from './denqr-form.js';
+export * from './firma-denqr.js';
 export * from './telefono.js';
