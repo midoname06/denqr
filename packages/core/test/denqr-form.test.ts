@@ -226,6 +226,12 @@ describe('testo della fascia', () => {
     expect(html).toContain('font-size:36px');
     expect(html).toMatch(/\.df-testa \{[^}]*color:#0E0F0C/);
   });
+  it('colore libero del testo, solo se è un colore valido', () => {
+    const html = denqrFormDocument({ ...MODULO, headerText: '#FDE68A', headerColor: '#163300' }, { actionUrl: '/x' });
+    expect(html).toMatch(/\.df-testa \{[^}]*color:#FDE68A/);
+    const sporco = denqrFormDocument({ ...MODULO, headerText: 'red;}body{display:none', headerColor: '#163300' }, { actionUrl: '/x' });
+    expect(sporco).not.toContain('red;}body');
+  });
   it('di default centrato, medio, automatico', () => {
     const html = denqrFormDocument(MODULO, { actionUrl: '/x' });
     expect(html).toContain('text-align:center');

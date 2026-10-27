@@ -96,6 +96,8 @@ const GRUPPI: { id: string; titolo: string; tipi: FormFieldKind[] }[] = [
 
 const COLORI = ['#163300', '#0E0F0C', '#1F4FD8', '#B4235A', '#C2410C', '#0F766E', '#6D28D9'];
 const SFONDI = ['#E8EBE6', '#FFFFFF', '#F4F1EA', '#EAF2FB', '#FBEFF3', '#163300', '#0E0F0C'];
+/** Testo dell'intestazione: bianco, nero e qualche tinta che si legge su foto e colori. */
+const TESTI_TESTA = ['#FFFFFF', '#0E0F0C', '#9FE870', '#FDE68A', '#163300', '#1F4FD8', '#B4235A'];
 const CHIAVE_BOZZA = 'denqr:modulo:bozza';
 
 const nuovoId = () => `c${Math.random().toString(36).slice(2, 8)}`;
@@ -918,12 +920,22 @@ function CaricaImmagine({ etichetta, valore, onChange, nota }: { etichetta: stri
   );
 }
 
-function Colori({ etichetta, valore, opzioni, onChange }: { etichetta: string; valore: string; opzioni: string[]; onChange: (v: string) => void }) {
+function Colori({ etichetta, valore, opzioni, onChange, auto }: { etichetta: string; valore: string; opzioni: string[]; onChange: (v: string) => void; auto?: boolean }) {
   const tr = useT();
   return (
     <div>
       <p className="mb-1.5 text-label font-semibold text-ink">{tr(etichetta)}</p>
       <div className="flex flex-wrap items-center gap-1.5">
+        {auto && (
+          <button
+            type="button"
+            aria-pressed={valore === 'auto' || !valore}
+            onClick={() => onChange('auto')}
+            className={cn('h-8 rounded-pill px-3 text-label font-semibold ring-1 ring-line transition-colors hover:bg-canvas-soft', (valore === 'auto' || !valore) && 'bg-ink text-white ring-ink hover:bg-ink')}
+          >
+            {tr("Automatico")}
+          </button>
+        )}
         {opzioni.map((c) => (
           <button
             key={c}
@@ -1016,13 +1028,16 @@ function Aspetto({ dati, set }: { dati: DenqrFormData; set: <K extends keyof Den
           opzioni={[['piccolo', 'Piccolo'], ['medio', 'Medio'], ['grande', 'Grande']]}
           onChange={(v) => set('headerSize', v)}
         />
-        <Segmenti
-          etichetta={tr("Colore del testo")}
-          valore={dati.headerText ?? 'auto'}
-          opzioni={[['auto', 'Automatico'], ['chiaro', 'Chiaro'], ['scuro', 'Scuro']]}
-          onChange={(v) => set('headerText', v)}
-        />
       </div>
+      {/* Colore libero del titolo e della descrizione nell'intestazione;
+          "Automatico" lo sceglie in base allo sfondo. */}
+      <Colori
+        etichetta={tr("Colore del testo")}
+        valore={dati.headerText === 'chiaro' ? '#FFFFFF' : dati.headerText === 'scuro' ? '#0E0F0C' : dati.headerText ?? 'auto'}
+        opzioni={TESTI_TESTA}
+        auto
+        onChange={(v) => set('headerText', v)}
+      />
       <Colori etichetta={tr("Pulsante e scelte")} valore={dati.accent ?? ''} opzioni={COLORI} onChange={(v) => set('accent', v)} />
       <Colori etichetta={tr("Sfondo della pagina")} valore={dati.bgColor ?? ''} opzioni={SFONDI} onChange={(v) => set('bgColor', v)} />
       <CaricaImmagine etichetta={tr("Immagine di sfondo")} valore={dati.backdrop ?? ''} onChange={(v) => set('backdrop', v)} nota={tr("Si vede attorno al modulo su tablet e computer.")} />

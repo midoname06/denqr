@@ -101,7 +101,8 @@ export interface DenqrFormData {
   /** Testo della fascia: allineamento, grandezza del titolo, colore (auto = leggibile sul fondo). */
   headerAlign?: 'centro' | 'sinistra';
   headerSize?: 'piccolo' | 'medio' | 'grande';
-  headerText?: 'auto' | 'chiaro' | 'scuro';
+  /** 'auto' sceglie in base allo sfondo; oppure un colore libero '#RRGGBB' ('chiaro'/'scuro' dei moduli vecchi). */
+  headerText?: 'auto' | 'chiaro' | 'scuro' | (string & {});
   /** Immagine di sfondo attorno al modulo, solo su tablet e computer. */
   backdrop?: string;
   /** Lingua dei testi fissi del modulo (default italiano). */
@@ -493,7 +494,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
     : d.headerType === 'sfumato'
       ? `linear-gradient(135deg,${fondoTesta},${alfa(fondoTesta, 0.72)})`
       : fondoTesta;
-  const testoTesta = d.headerText === 'chiaro' ? '#FFFFFF' : d.headerText === 'scuro' ? '#0E0F0C' : immagineTesta ? '#FFFFFF' : testoSu(fondoTesta);
+  const testoTesta = d.headerText === 'chiaro' ? '#FFFFFF' : d.headerText === 'scuro' ? '#0E0F0C' : /^#[0-9a-f]{6}$/i.test(d.headerText ?? '') ? d.headerText! : immagineTesta ? '#FFFFFF' : testoSu(fondoTesta);
   const allinea = d.headerAlign === 'sinistra' ? 'left' : 'center';
   const titoloPx = d.headerSize === 'piccolo' ? 22 : d.headerSize === 'grande' ? 36 : 28;
   const fondale = img(d.backdrop);

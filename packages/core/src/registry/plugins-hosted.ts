@@ -517,7 +517,7 @@ export const denqrFormPlugin: AnyQrTypePlugin = {
     headerImage: z.string().trim().max(500).optional().default(''),
     headerAlign: z.enum(['centro', 'sinistra']).optional().default('centro').catch('centro'),
     headerSize: z.enum(['piccolo', 'medio', 'grande']).optional().default('medio').catch('medio'),
-    headerText: z.enum(['auto', 'chiaro', 'scuro']).optional().default('auto').catch('auto'),
+    headerText: z.union([z.enum(['auto', 'chiaro', 'scuro']), z.string().regex(/^#[0-9a-fA-F]{6}$/)]).optional().default('auto').catch('auto'),
     backdrop: z.string().trim().max(500).optional().default(''),
     lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
     notify: z.boolean().optional().default(false),
