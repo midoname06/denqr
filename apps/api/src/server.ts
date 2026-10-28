@@ -73,6 +73,13 @@ export async function buildServer(): Promise<FastifyInstance> {
 
   registerErrorHandler(app);
 
+  /* L'API non è un sito: senza robots.txt Google provava a indicizzare rotte
+     come /api/v1/oauth/token e le segnava come pagine 404 in Search Console. */
+  app.get('/robots.txt', async (_request, reply) => {
+    reply.type('text/plain; charset=utf-8');
+    return 'User-agent: *\nDisallow: /\n';
+  });
+
   /* --------------------------------------------------------- diagnostica -- */
   app.get('/health', async () => ({
     status: 'ok',
