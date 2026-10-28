@@ -3696,5 +3696,13 @@
  "Eliminato per sempre il {v1}": "Deleted for good on {v1}",
  "I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Dynamic codes stop working while they’re in the bin: anyone scanning them sees \"not found\". You can restore them from the bin within 30 days; after that they’re deleted for good.",
  "I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Printed static codes keep working (the content is inside the code). You can restore them from the bin within 30 days; after that they’re deleted for good.",
- "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "The lab goes to the Bin: the QR stops working and no more ideas arrive. You can restore it from the Bin within 30 days; after that it’s deleted for good, along with its ideas."
+ "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "The lab goes to the Bin: the QR stops working and no more ideas arrive. You can restore it from the Bin within 30 days; after that it’s deleted for good, along with its ideas.",
+ "Lingua della pagina": "Page language",
+ "Etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.": "Labels, buttons, messages and emails to participants. Title, description and categories stay as you write them.",
+ "Mostrare la pagina nella lingua di chi la apre": "Show the page in the visitor’s language",
+ "Italiano, inglese, francese, tedesco o spagnolo, in base al telefono del visitatore. Per le altre lingue vale quella scelta qui sopra.": "Italian, English, French, German or Spanish, based on the visitor’s phone. For other languages, the one chosen above applies.",
+ "Laboratorio non trovato": "Lab not found",
+ "Idee disponibili solo per i DenQr IdeaLab.": "Ideas are only available for DenQr IdeaLab.",
+ "Idea non trovata": "Idea not found",
+ "Solo le idee approvate si possono pubblicare.": "Only approved ideas can be published."
 }

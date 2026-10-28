@@ -1,5 +1,5 @@
 import { linguaDa, traduttore, type Lingua } from '../../lingua.js';
-import { denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
+import { denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, idealabPerVisitatore, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -31,6 +31,8 @@ export interface ContestoOspitato {
   paese?: string | null;
   /** Tipo e peso del file caricato (QR File), letti dal database. */
   file?: InfoFile | null;
+  /** Intestazione Accept-Language di chi guarda: DenQr IdeaLab mostra i testi fissi nella sua lingua. */
+  acceptLanguage?: string | null;
 }
 
 /** `qr.denqr.com/<shortCode>/contatto.vcf` — il file vCard per "Salva contatto". */
@@ -59,7 +61,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
       return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese, qr.ownerLocale) };
 
     case 'idealab':
-      return { html: laboratorioIdee(d as IdeaLabData, ctx.shortCode, ctx.paese) };
+      return { html: laboratorioIdee(idealabPerVisitatore(d as IdeaLabData, ctx.acceptLanguage), ctx.shortCode, ctx.paese) };
 
     case 'multilink':
     case 'linkinbio':

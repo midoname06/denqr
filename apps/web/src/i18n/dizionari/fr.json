@@ -3724,5 +3724,13 @@
  "Eliminato per sempre il {v1}": "Supprimé définitivement le {v1}",
  "I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Les codes dynamiques ne fonctionnent plus tant qu’ils sont dans la corbeille : ceux qui les scannent voient « introuvable ». Vous pouvez les restaurer depuis la corbeille sous 30 jours ; ensuite, ils sont supprimés définitivement.",
  "I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Les codes statiques imprimés continuent de fonctionner (le contenu est dans le code). Vous pouvez les restaurer depuis la corbeille sous 30 jours ; ensuite, ils sont supprimés définitivement.",
- "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "Le laboratoire va dans la Corbeille : le QR ne fonctionne plus et plus aucune idée n’arrive. Vous pouvez le restaurer depuis la Corbeille sous 30 jours ; ensuite, il est supprimé définitivement avec ses idées."
+ "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "Le laboratoire va dans la Corbeille : le QR ne fonctionne plus et plus aucune idée n’arrive. Vous pouvez le restaurer depuis la Corbeille sous 30 jours ; ensuite, il est supprimé définitivement avec ses idées.",
+ "Lingua della pagina": "Langue de la page",
+ "Etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.": "Libellés, boutons, messages et e-mails aux participants. Le titre, la description et les catégories restent tels que vous les écrivez.",
+ "Mostrare la pagina nella lingua di chi la apre": "Afficher la page dans la langue du visiteur",
+ "Italiano, inglese, francese, tedesco o spagnolo, in base al telefono del visitatore. Per le altre lingue vale quella scelta qui sopra.": "Italien, anglais, français, allemand ou espagnol, selon le téléphone du visiteur. Pour les autres langues, c’est celle choisie ci-dessus.",
+ "Laboratorio non trovato": "Laboratoire introuvable",
+ "Idee disponibili solo per i DenQr IdeaLab.": "Les idées ne sont disponibles que pour DenQr IdeaLab.",
+ "Idea non trovata": "Idée introuvable",
+ "Solo le idee approvate si possono pubblicare.": "Seules les idées approuvées peuvent être publiées."
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estrattoIdea, getPlugin, idealabComeModulo, idealabDocument, idealabImpostazioni, parsePayload, validaIdea } from '../src/index.js';
+import { estrattoIdea, getPlugin, idealabComeModulo, idealabDocument, idealabImpostazioni, idealabPerVisitatore, linguaIdeaLab, parsePayload, validaIdea } from '../src/index.js';
 
 describe('DenQr IdeaLab', () => {
   const lab = { title: 'Idee per la mensa', description: 'Cosa cambieresti?' };
@@ -136,5 +136,26 @@ describe('DenQr IdeaLab', () => {
     const lungo = estrattoIdea('parola '.repeat(80), 50);
     expect(lungo.length).toBeLessThanOrEqual(51);
     expect(lungo.endsWith('…')).toBe(true);
+  });
+
+  it('lingua della pagina: quella del browser se è una delle 5, altrimenti quella del laboratorio', () => {
+    const base = { ...lab, lang: 'it' as const };
+    expect(linguaIdeaLab(base, 'de-DE,de;q=0.9,en;q=0.8')).toBe('de');
+    expect(linguaIdeaLab(base, 'ja-JP,ja;q=0.9,es;q=0.5')).toBe('es');
+    expect(linguaIdeaLab(base, 'ja-JP')).toBe('it');
+    expect(linguaIdeaLab(base, null)).toBe('it');
+    expect(linguaIdeaLab({ ...base, autoLang: false }, 'en-US')).toBe('it');
+
+    const html = idealabDocument(idealabPerVisitatore(base, 'fr-FR'), { actionUrl: '/x/idea' });
+    expect(html).toContain('<html lang="fr">');
+    expect(html).toContain('Envoyer l’idée');
+    /* Il testo del proprietario resta com'è. */
+    expect(html).toContain('Idee per la mensa');
+
+    /* Errori di validazione nella stessa lingua della pagina. */
+    const ko = validaIdea(idealabPerVisitatore(base, 'en-GB'), {});
+    const koEn = validaIdea({ ...lab, lang: 'en' }, {});
+    expect(!ko.ok && !koEn.ok && ko.errori.titolo === koEn.errori.titolo).toBe(true);
+    expect(!ko.ok && ko.errori.titolo).not.toBe(!validaIdea(base, {}).ok && (validaIdea(base, {}) as { errori: Record<string, string> }).errori.titolo);
   });
 });

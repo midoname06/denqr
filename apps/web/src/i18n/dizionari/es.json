@@ -3690,5 +3690,13 @@
  "Eliminato per sempre il {v1}": "Se elimina para siempre el {v1}",
  "I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Los códigos dinámicos dejan de funcionar mientras están en la papelera: quien los escanea ve \"no encontrado\". Puedes restaurarlos desde la papelera en un plazo de 30 días; después se eliminan para siempre.",
  "I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Los códigos estáticos impresos siguen funcionando (el contenido está dentro del código). Puedes restaurarlos desde la papelera en un plazo de 30 días; después se eliminan para siempre.",
- "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "El laboratorio va a la Papelera: el QR deja de funcionar y no llegan más ideas. Puedes restaurarlo desde la Papelera en un plazo de 30 días; después se elimina para siempre, con sus ideas."
+ "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "El laboratorio va a la Papelera: el QR deja de funcionar y no llegan más ideas. Puedes restaurarlo desde la Papelera en un plazo de 30 días; después se elimina para siempre, con sus ideas.",
+ "Lingua della pagina": "Idioma de la página",
+ "Etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.": "Etiquetas, botones, mensajes y emails a los participantes. El título, la descripción y las categorías se quedan como los escribes tú.",
+ "Mostrare la pagina nella lingua di chi la apre": "Mostrar la página en el idioma de quien la abre",
+ "Italiano, inglese, francese, tedesco o spagnolo, in base al telefono del visitatore. Per le altre lingue vale quella scelta qui sopra.": "Italiano, inglés, francés, alemán o español, según el teléfono del visitante. Para otros idiomas vale el elegido arriba.",
+ "Laboratorio non trovato": "Laboratorio no encontrado",
+ "Idee disponibili solo per i DenQr IdeaLab.": "Las ideas solo están disponibles para DenQr IdeaLab.",
+ "Idea non trovata": "Idea no encontrada",
+ "Solo le idee approvate si possono pubblicare.": "Solo se pueden publicar las ideas aprobadas."
 }

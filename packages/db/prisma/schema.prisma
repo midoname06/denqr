@@ -615,6 +615,8 @@ model Idea {
   published    Boolean  @default(false)
   /// Voti ricevuti: copia del conteggio di `idea_votes`, aggiornata insieme
   votesCount   Int      @default(0)
+  /// Lingua in cui il partecipante ha visto la pagina: quella delle sue email
+  lang         String?
 
   qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)

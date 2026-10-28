@@ -554,6 +554,7 @@ export const ideaLabPlugin: AnyQrTypePlugin = {
     description: z.string().trim().max(IDEALAB_LIMITI.descrizione).optional().default(''),
     lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
     /* Impostazioni del laboratorio: i laboratori creati prima non le hanno e prendono i default. */
+    autoLang: z.boolean().optional().default(IDEALAB_D.autoLang).catch(IDEALAB_D.autoLang),
     allowAnonymous: z.boolean().optional().default(IDEALAB_D.allowAnonymous).catch(IDEALAB_D.allowAnonymous),
     showEmail: z.boolean().optional().default(IDEALAB_D.showEmail).catch(IDEALAB_D.showEmail),
     showPhone: z.boolean().optional().default(IDEALAB_D.showPhone).catch(IDEALAB_D.showPhone),

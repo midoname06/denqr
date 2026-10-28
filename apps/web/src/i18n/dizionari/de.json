@@ -3723,5 +3723,13 @@
  "Eliminato per sempre il {v1}": "Endgültig gelöscht am {v1}",
  "I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Dynamische Codes funktionieren nicht, solange sie im Papierkorb liegen: Wer sie scannt, sieht „nicht gefunden“. Aus dem Papierkorb können Sie sie innerhalb von 30 Tagen wiederherstellen; danach werden sie endgültig gelöscht.",
  "I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Gedruckte statische Codes funktionieren weiter (der Inhalt steckt im Code). Aus dem Papierkorb können Sie sie innerhalb von 30 Tagen wiederherstellen; danach werden sie endgültig gelöscht.",
- "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "Das Labor kommt in den Papierkorb: Der QR funktioniert nicht mehr und es kommen keine Ideen mehr an. Aus dem Papierkorb können Sie es innerhalb von 30 Tagen wiederherstellen; danach wird es mit seinen Ideen endgültig gelöscht."
+ "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "Das Labor kommt in den Papierkorb: Der QR funktioniert nicht mehr und es kommen keine Ideen mehr an. Aus dem Papierkorb können Sie es innerhalb von 30 Tagen wiederherstellen; danach wird es mit seinen Ideen endgültig gelöscht.",
+ "Lingua della pagina": "Sprache der Seite",
+ "Etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.": "Beschriftungen, Schaltflächen, Meldungen und E-Mails an Teilnehmende. Titel, Beschreibung und Kategorien bleiben so, wie Sie sie schreiben.",
+ "Mostrare la pagina nella lingua di chi la apre": "Seite in der Sprache der Besucher anzeigen",
+ "Italiano, inglese, francese, tedesco o spagnolo, in base al telefono del visitatore. Per le altre lingue vale quella scelta qui sopra.": "Italienisch, Englisch, Französisch, Deutsch oder Spanisch, je nach Telefon der Besucher. Für andere Sprachen gilt die oben gewählte.",
+ "Laboratorio non trovato": "Labor nicht gefunden",
+ "Idee disponibili solo per i DenQr IdeaLab.": "Ideen gibt es nur für DenQr IdeaLab.",
+ "Idea non trovata": "Idee nicht gefunden",
+ "Solo le idee approvate si possono pubblicare.": "Nur freigegebene Ideen können veröffentlicht werden."
 }

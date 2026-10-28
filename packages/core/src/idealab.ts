@@ -29,6 +29,8 @@ export interface IdeaLabData {
   description?: string;
   /** Lingua dei testi fissi della pagina (etichette, pulsante, grazie) e delle email al partecipante. */
   lang?: FormLang;
+  /** Testi fissi nella lingua del browser di chi apre la pagina, se è una delle 5; altrimenti `lang`. */
+  autoLang?: boolean;
   /** Interruttore "Invia idea in forma anonima" sulla pagina. */
   allowAnonymous?: boolean;
   showEmail?: boolean;
@@ -50,6 +52,7 @@ export type IdeaLabImpostazioni = Required<Omit<IdeaLabData, 'title' | 'descript
 
 /** Valori per i laboratori che non li hanno ancora scelti (anche quelli creati prima delle impostazioni). */
 export const IDEALAB_IMPOSTAZIONI_DEFAULT: IdeaLabImpostazioni = {
+  autoLang: true,
   allowAnonymous: true,
   showEmail: true,
   showPhone: false,
@@ -85,6 +88,7 @@ export function idealabImpostazioni(d: Partial<IdeaLabData>): IdeaLabImpostazion
   const D = IDEALAB_IMPOSTAZIONI_DEFAULT;
   const showEmail = b(d.showEmail, D.showEmail);
   return {
+    autoLang: b(d.autoLang, D.autoLang),
     allowAnonymous: b(d.allowAnonymous, D.allowAnonymous),
     showEmail,
     showPhone: b(d.showPhone, D.showPhone),
@@ -137,6 +141,7 @@ interface Testi {
   troppiVoti: string;
   troppeIdee: string;
   chiuso: string;
+  fallito: string;
 }
 
 const TESTI: Record<FormLang, Testi> = {
@@ -172,6 +177,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppiVoti: 'Troppi voti in poco tempo. Riprova più tardi.',
     troppeIdee: 'Hai inviato troppe idee. Riprova tra qualche minuto.',
     chiuso: 'Questo laboratorio non accetta più idee.',
+    fallito: 'Invio non riuscito. Riprova tra poco.',
   },
   en: {
     nome: 'Name (optional)',
@@ -205,6 +211,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppiVoti: 'Too many votes in a short time. Please try again later.',
     troppeIdee: 'You sent too many ideas. Please try again in a few minutes.',
     chiuso: 'This lab is no longer accepting ideas.',
+    fallito: 'Sending failed. Please try again shortly.',
   },
   fr: {
     nome: 'Nom (facultatif)',
@@ -238,6 +245,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppiVoti: 'Trop de votes en peu de temps. Réessayez plus tard.',
     troppeIdee: 'Vous avez envoyé trop d’idées. Réessayez dans quelques minutes.',
     chiuso: 'Ce laboratoire n’accepte plus d’idées.',
+    fallito: 'L’envoi a échoué. Réessayez dans un instant.',
   },
   de: {
     nome: 'Name (optional)',
@@ -271,6 +279,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppiVoti: 'Zu viele Stimmen in kurzer Zeit. Bitte später erneut versuchen.',
     troppeIdee: 'Sie haben zu viele Ideen gesendet. Bitte in ein paar Minuten erneut versuchen.',
     chiuso: 'Dieses Labor nimmt keine Ideen mehr an.',
+    fallito: 'Senden fehlgeschlagen. Bitte gleich noch einmal versuchen.',
   },
   es: {
     nome: 'Nombre (opcional)',
@@ -304,10 +313,29 @@ const TESTI: Record<FormLang, Testi> = {
     troppiVoti: 'Demasiados votos en poco tiempo. Inténtalo más tarde.',
     troppeIdee: 'Has enviado demasiadas ideas. Inténtalo de nuevo en unos minutos.',
     chiuso: 'Este laboratorio ya no acepta ideas.',
+    fallito: 'No se ha podido enviar. Inténtalo de nuevo en un momento.',
   },
 };
 
 const lingua = (lang?: string): FormLang => (lang && lang in TESTI ? (lang as FormLang) : 'it');
+
+/**
+ * La lingua in cui mostrare il laboratorio a chi lo apre: con `autoLang` la
+ * prima delle 5 lingue che il browser chiede (intestazione Accept-Language),
+ * altrimenti, o se il browser non ne chiede nessuna, quella del laboratorio.
+ */
+export function linguaIdeaLab(d: Pick<IdeaLabData, 'lang' | 'autoLang'>, acceptLanguage?: string | null): FormLang {
+  if (idealabImpostazioni(d).autoLang) {
+    for (const parte of (acceptLanguage ?? '').split(',')) {
+      const l = parte.trim().slice(0, 2).toLowerCase();
+      if (l in TESTI) return l as FormLang;
+    }
+  }
+  return lingua(d.lang);
+}
+
+/** Il laboratorio con i testi fissi nella lingua di chi lo apre (vedi `linguaIdeaLab`). */
+export const idealabPerVisitatore = <T extends IdeaLabData>(d: T, acceptLanguage?: string | null): T => ({ ...d, lang: linguaIdeaLab(d, acceptLanguage) });
 
 /** Testi fissi del laboratorio nella sua lingua (anche per i messaggi del server). */
 export const idealabTesti = (lang?: string): Testi => TESTI[lingua(lang)];

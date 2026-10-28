@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowUp, Check, Eye, EyeOff, Globe, Lightbulb, Mail, Pencil, Phone, Plus, Tag, Trash2, X } from 'lucide-react';
-import { IDEALAB_LIMITI, idealabImpostazioni, pulisciCategorie, type IdeaLabData, type IdeaLabImpostazioni } from '@qrv/core';
+import { FORM_LINGUE, IDEALAB_LIMITI, idealabImpostazioni, pulisciCategorie, type FormLang, type IdeaLabData, type IdeaLabImpostazioni } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
@@ -213,8 +213,20 @@ function Gruppo({ titolo, children }: { titolo: string; children: ReactNode }) {
   );
 }
 
-/** Le impostazioni del laboratorio: campi del modulo, categorie, community, email ai partecipanti. */
-function ImpostazioniLaboratorio({ valore, onChange }: { valore: IdeaLabImpostazioni; onChange: (v: IdeaLabImpostazioni) => void }) {
+const linguaValida = (l: unknown): FormLang => (typeof l === 'string' && l in FORM_LINGUE ? (l as FormLang) : 'it');
+
+/** Le impostazioni del laboratorio: lingua, campi del modulo, categorie, community, email ai partecipanti. */
+function ImpostazioniLaboratorio({
+  valore,
+  onChange,
+  lingua,
+  onLingua,
+}: {
+  valore: IdeaLabImpostazioni;
+  onChange: (v: IdeaLabImpostazioni) => void;
+  lingua: FormLang;
+  onLingua: (l: FormLang) => void;
+}) {
   const tr = useT();
   const [nuova, setNuova] = useState('');
   const set = (p: Partial<IdeaLabImpostazioni>) => onChange({ ...valore, ...p });
@@ -225,6 +237,32 @@ function ImpostazioniLaboratorio({ valore, onChange }: { valore: IdeaLabImpostaz
   const piene = valore.categories.length >= IDEALAB_LIMITI.categorie;
   return (
     <div className="mt-5 space-y-4">
+      <Gruppo titolo="Lingua">
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block text-body font-medium text-ink">{tr("Lingua della pagina")}</span>
+            <span className="mt-0.5 block text-label text-ink-subtle">{tr("Etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.")}</span>
+          </span>
+          <select
+            value={lingua}
+            onChange={(e) => onLingua(linguaValida(e.target.value))}
+            className="h-10 shrink-0 rounded-input border border-line-strong bg-surface px-2.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
+          >
+            {(Object.keys(FORM_LINGUE) as FormLang[]).map((l) => (
+              <option key={l} value={l}>
+                {FORM_LINGUE[l]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Toggle
+          label="Mostrare la pagina nella lingua di chi la apre"
+          description="Italiano, inglese, francese, tedesco o spagnolo, in base al telefono del visitatore. Per le altre lingue vale quella scelta qui sopra."
+          checked={valore.autoLang}
+          onChange={(v) => set({ autoLang: v })}
+        />
+      </Gruppo>
+
       <Gruppo titolo="Modulo">
         <Toggle label="Consentire idee anonime" description="Chi invia può nascondere nome, email e telefono: non vengono salvati." checked={valore.allowAnonymous} onChange={(v) => set({ allowAnonymous: v })} />
         <Toggle label="Mostrare campo email" checked={valore.showEmail} onChange={(v) => set({ showEmail: v, requireEmail: v && valore.requireEmail })} />
@@ -301,6 +339,8 @@ function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void
   const [titolo, setTitolo] = useState('');
   const [descrizione, setDescrizione] = useState('');
   const [impostazioni, setImpostazioni] = useState<IdeaLabImpostazioni>(() => idealabImpostazioni({}));
+  /* Di partenza la lingua della dashboard di chi lo crea. */
+  const [linguaPagina, setLinguaPagina] = useState<FormLang>(() => linguaValida(lingua));
   const [occupato, setOccupato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
 
@@ -309,10 +349,9 @@ function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void
     setOccupato(true);
     setErrore(null);
     try {
-      /* La lingua della pagina pubblica è quella della dashboard di chi lo crea. */
       const qr = await generateQr({
         typeId: 'idealab',
-        data: { ...impostazioni, title: titolo.trim(), description: descrizione.trim(), lang: lingua, mode: 'dynamic' },
+        data: { ...impostazioni, title: titolo.trim(), description: descrizione.trim(), lang: linguaPagina, mode: 'dynamic' },
         design: DEFAULT_DESIGN,
         mode: 'dynamic',
         name: titolo.trim(),
@@ -333,7 +372,7 @@ function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void
         }}
       >
         <CampiLaboratorio titolo={titolo} descrizione={descrizione} onTitolo={setTitolo} onDescrizione={setDescrizione} />
-        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} />
+        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} lingua={linguaPagina} onLingua={setLinguaPagina} />
         {errore && <Alert tone="error" className="mt-4">{tr(errore)}</Alert>}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" type="button" onClick={onClose}>{tr("Annulla")}</Button>
@@ -349,6 +388,7 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
   const [titolo, setTitolo] = useState('');
   const [descrizione, setDescrizione] = useState('');
   const [impostazioni, setImpostazioni] = useState<IdeaLabImpostazioni>(() => idealabImpostazioni({}));
+  const [linguaPagina, setLinguaPagina] = useState<FormLang>('it');
   const [occupato, setOccupato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
   useEffect(() => {
@@ -356,6 +396,7 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
     setTitolo(datiDi(qr).title ?? qr.name);
     setDescrizione(datiDi(qr).description ?? '');
     setImpostazioni(idealabImpostazioni(datiDi(qr)));
+    setLinguaPagina(linguaValida(datiDi(qr).lang));
     setErrore(null);
   }, [qr]);
 
@@ -364,8 +405,8 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
     setOccupato(true);
     setErrore(null);
     try {
-      /* Si tiene il resto del payload (la lingua): cambia solo ciò che si vede qui. */
-      const aggiornato = await changeQrDestination(qr.id, { ...datiDi(qr), ...impostazioni, title: titolo.trim(), description: descrizione.trim() });
+      /* Si tiene il resto del payload: cambia solo ciò che si vede qui. */
+      const aggiornato = await changeQrDestination(qr.id, { ...datiDi(qr), ...impostazioni, lang: linguaPagina, title: titolo.trim(), description: descrizione.trim() });
       await renameQrCode(qr.id, titolo.trim());
       onSalvato({ ...aggiornato, name: titolo.trim() });
     } catch (e) {
@@ -384,7 +425,7 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
         }}
       >
         <CampiLaboratorio titolo={titolo} descrizione={descrizione} onTitolo={setTitolo} onDescrizione={setDescrizione} />
-        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} />
+        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} lingua={linguaPagina} onLingua={setLinguaPagina} />
         {errore && <Alert tone="error" className="mt-4">{tr(errore)}</Alert>}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" type="button" onClick={onClose}>{tr("Annulla")}</Button>

@@ -44,6 +44,7 @@ export async function notificaIdee(log: Log) {
           select: {
             title: true,
             status: true,
+            lang: true,
             email: true,
             anonymous: true,
             wantsUpdates: true,
@@ -78,7 +79,9 @@ export async function notificaIdee(log: Log) {
       }
 
       try {
-        const lingua: Lingua = (LINGUE as readonly string[]).includes(dati.lang ?? '') ? (dati.lang as Lingua) : 'it';
+        /* La lingua della pagina che il partecipante ha visto; per le idee più vecchie quella del laboratorio. */
+        const scelta = idea.lang ?? dati.lang ?? '';
+        const lingua: Lingua = (LINGUE as readonly string[]).includes(scelta) ? (scelta as Lingua) : 'it';
         await emails.ideaPartecipante(idea.email, {
           tipo: riga.kind as 'ricevuta' | 'approvata' | 'rifiutata',
           laboratorio: dati.title?.trim() || idea.qrCode.name,

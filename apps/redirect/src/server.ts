@@ -3,7 +3,7 @@ import { linguaBrowser, linguaDa, type Lingua } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, estrattoIdea, idealabComeModulo, idealabImpostazioni, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, estrattoIdea, idealabComeModulo, idealabImpostazioni, idealabPerVisitatore, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordIdea, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -215,7 +215,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         if (outcome.qr.type === 'denqrpage') {
           void recordPageEvent({ qrId: outcome.qr.id, orgId: outcome.qr.orgId, shortCode, ip, userAgent, kind: 'view', source: 'qr' });
         }
-        const esito = renderHosted(outcome.qr, { shortCode, os, paese: geo.country, file: info ?? null });
+        const esito = renderHosted(outcome.qr, { shortCode, os, paese: geo.country, file: info ?? null, acceptLanguage: request.headers['accept-language'] });
         if ('redirect' in esito) return reply.redirect(esito.redirect, 302);
         return reply
           .type('text/html; charset=utf-8')
@@ -403,7 +403,8 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
 
     const qr = await loadQrConfig(shortCode).catch(() => null);
     if (!qr || qr.type !== 'idealab') return errore(404, 'Laboratorio non trovato.');
-    const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
+    /* Testi fissi, errori e "grazie" nella lingua di chi invia (la stessa della pagina che ha visto). */
+    const dati = idealabPerVisitatore(parsePayload('idealab', qr.payload) as unknown as IdeaLabData, request.headers['accept-language']);
     const t = idealabTesti(dati.lang);
     if (qr.status !== 'active') return errore(410, t.chiuso);
 
@@ -440,10 +441,10 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
          non più di qualche volta al giorno per lo stesso indirizzo: il modulo
          è pubblico e non deve diventare un modo per tempestare qualcuno di email. */
       const confermare = idea.wantsUpdates && idealabImpostazioni(dati).confirmEmail && idea.email != null && !(await troppeConferme(idea.email));
-      await recordIdea({ qrId: qr.id, orgId: qr.orgId, source: 'qr', ...idea, confermare });
+      await recordIdea({ qrId: qr.id, orgId: qr.orgId, source: 'qr', ...idea, lang: dati.lang ?? null, confermare });
     } catch (error) {
       request.log.error({ error, shortCode }, 'idea non salvata');
-      return errore(500, 'Invio non riuscito. Riprova tra poco.');
+      return errore(500, t.fallito);
     }
     return grazie();
   });
@@ -490,7 +491,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
     if (!qr || qr.type !== 'idealab' || qr.status !== 'active') return reply.status(404).send({ ok: false });
     const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
-    const t = idealabTesti(dati.lang);
+    const t = idealabTesti(idealabPerVisitatore(dati, request.headers['accept-language']).lang);
     if (!idealabImpostazioni(dati).voting) return reply.status(403).send({ ok: false, messaggio: t.votiChiusi });
 
     const ideaId = String((request.body as Record<string, unknown> | null)?.idea ?? '').slice(0, 40);

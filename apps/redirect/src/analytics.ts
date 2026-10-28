@@ -240,6 +240,8 @@ export interface IdeaInput {
   wantsUpdates: boolean;
   title: string;
   description: string;
+  /** Lingua della pagina che il partecipante ha visto: le sue email partono in questa. */
+  lang: string | null;
   /** Accoda la conferma di ricezione al partecipante (la manda l'API). */
   confermare: boolean;
 }
