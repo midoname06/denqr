@@ -381,6 +381,8 @@ export interface FormRenderOptions {
   paese?: string;
   /** Cartella delle bandiere (`<base>/IT.svg`); senza, i campi telefono restano semplici. */
   flagBase?: string;
+  /** Niente "Creato con DenQr" sotto la scheda (DenQr IdeaLab sui piani che lo consentono). */
+  senzaFirma?: boolean;
   /** Aggiunte di chi riusa il modulo (DenQr IdeaLab): CSS, HTML sotto la scheda e script. */
   extra?: { css?: string; dopoScheda?: string; script?: string };
 }
@@ -608,7 +610,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   @media (max-width:480px) { .df { padding:12px 10px 32px; } .df-testa { padding:26px 20px 24px; } .df-corpo { padding:22px 20px 26px; } .df-testa h1 { font-size:${Math.min(titoloPx, 26)}px; } }
   @media (prefers-reduced-motion:reduce) { .df * { transition:none !important; } }${opts.extra?.css ?? ''}`;
 
-  const firma = firmaDenqr({ href: opts.firmaHref, lang: d.lang, origine: 'form', anteprima: opts.anteprima });
+  const firma = opts.senzaFirma ? '' : firmaDenqr({ href: opts.firmaHref, lang: d.lang, origine: 'form', anteprima: opts.anteprima });
 
   const body = `<main class="df"><div class="df-scheda">
   <div id="df-modulo">

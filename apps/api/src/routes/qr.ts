@@ -14,6 +14,7 @@ import {
   FORM_FIELD_INFO,
   IDEA_STATI,
   idealabImpostazioni,
+  limitiIdeaLab,
   formCampiDaCompilare,
   getPlugin,
   normalizzaSlugPagina,
@@ -450,6 +451,32 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     return { laboratori: tutte.map((r) => ({ qrId: r.qrId, totale: r._count._all, nuove: daVedere.get(r.qrId) ?? 0 })) };
   });
 
+  /* DenQr IdeaLab: cosa consente il piano e quanto se n'è usato (spazi
+     attivi, idee ed email di questo mese). Lo legge la dashboard per i
+     contatori "2 di 3 spazi" e gli inviti all'upgrade; i limiti veri si
+     controllano dove si crea, si salva, si invia e si vota. */
+  app.get('/idealab/plan', async (request) => {
+    const { entitlements, db } = ctx(request);
+    /* Spazi archiviati dal cambio di piano (senza data: non si eliminano da soli). */
+    const archiviatiPerPiano = await db.qrCode.count({ where: { type: 'idealab', status: 'archived', archivedAt: null } });
+    const quota = (k: 'idealab_limit' | 'idealab_ideas_per_month' | 'idealab_emails_per_month') => {
+      const q = entitlements.quota(k);
+      return { usati: q.used, limite: q.limit };
+    };
+    const limiti = limitiIdeaLab(entitlements.features);
+    return {
+      piano: { codice: entitlements.planCode, nome: entitlements.planName },
+      spazi: quota('idealab_limit'),
+      idee: quota('idealab_ideas_per_month'),
+      email: quota('idealab_emails_per_month'),
+      categorie: limiti.categorie,
+      voti: limiti.voti,
+      csv: limiti.csv,
+      senzaMarchio: limiti.senzaMarchio,
+      archiviatiPerPiano,
+    };
+  });
+
   /* Il laboratorio deve essere dell'organizzazione di chi chiede (`context.db`):
      così nessuno legge o cambia le idee di un altro. Con il laboratorio
      arrivano le sue impostazioni (payload della destinazione attiva). */
@@ -523,10 +550,53 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     await prisma.idea.update({ where: { id: idea.id }, data: { status, published } });
 
     const tipo = status === 'approvata' && qr.impostazioni.approvalEmail ? 'approvata' : status === 'rifiutata' && qr.impostazioni.rejectionEmail ? 'rifiutata' : null;
-    if (tipo && idea.status !== status && idea.wantsUpdates && idea.email && !idea.anonymous) {
+    /* Sui piani senza email ai partecipanti (Free) non si accoda nulla; il tetto mensile lo controlla chi le spedisce. */
+    const emailNelPiano = context.entitlements.limit('idealab_emails_per_month') !== 0;
+    if (tipo && emailNelPiano && idea.status !== status && idea.wantsUpdates && idea.email && !idea.anonymous) {
       await prisma.ideaEmail.createMany({ data: [{ ideaId: idea.id, kind: tipo }], skipDuplicates: true });
     }
     return { ok: true, status, published };
+  });
+
+  /* Esportazione delle idee in CSV (piani che la includono). Stesse regole
+     della lista: email e telefono solo a chi gestisce il laboratorio. */
+  app.get('/:id/ideas/export', async (request, reply) => {
+    const context = ctx(request);
+    context.entitlements.assertFeature('idealab_csv_export');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const qr = await laboratorioDellOrg(context, id);
+    const contatti = hasRole(context.role, 'member');
+    const idee = await prisma.idea.findMany({
+      where: { qrId: qr.id },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true, status: true, published: true, title: true, description: true, category: true, name: true, email: true, phone: true, anonymous: true, votesCount: true },
+    });
+    /* Celle tra virgolette; un valore che inizia con = + - @ viene preceduto da ' perché i fogli di calcolo non lo eseguano come formula. */
+    const cella = (v: unknown) => {
+      let t = v == null ? '' : String(v);
+      if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+      return `"${t.replace(/"/g, '""')}"`;
+    };
+    const righe = [
+      ['Data', 'Stato', 'Nella community', 'Titolo', 'Descrizione', 'Categoria', 'Autore', 'Email', 'Telefono', 'Voti'],
+      ...idee.map((i) => [
+        i.createdAt.toISOString(),
+        i.status,
+        i.published && i.status === 'approvata' ? 'sì' : 'no',
+        i.title,
+        i.description,
+        i.category ?? '',
+        i.anonymous ? 'Anonimo' : (i.name ?? ''),
+        contatti ? (i.email ?? '') : '',
+        contatti ? (i.phone ?? '') : '',
+        Math.max(0, i.votesCount),
+      ]),
+    ];
+    const csv = '\uFEFF' + righe.map((r) => r.map(cella).join(';')).join('\r\n');
+    return reply
+      .header('content-type', 'text/csv; charset=utf-8')
+      .header('content-disposition', `attachment; filename="idee-${qr.id}.csv"`)
+      .send(csv);
   });
 
   /* Mostra o toglie un'idea approvata da "Idee della community" (i voti restano). */

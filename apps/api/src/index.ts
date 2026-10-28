@@ -17,6 +17,7 @@ import { avvisaPianiInScadenza } from './services/scadenzaPianoService.js';
 import { notificaRisposteModuli } from './services/notificaModuliService.js';
 import { notificaIdee } from './services/notificaIdeeService.js';
 import { svuotaCestinoScaduto } from './services/cestinoService.js';
+import { allineaIdeaLabAlPiano } from './services/idealabPianoService.js';
 import { avvisaPicchiScansioni, inviaReportSettimanali } from './services/notificheService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
 import { consegnaWebhook, pulisciEventiVecchi } from './services/webhookService.js';
@@ -102,6 +103,10 @@ setInterval(() => void notificaIdee(app.log), 60 * 1000).unref();
 // Cestino: i QR lasciati lì più di 30 giorni si eliminano per sempre. Ogni ora.
 setTimeout(() => void svuotaCestinoScaduto(app.log), 16 * 60 * 1000).unref();
 setInterval(() => void svuotaCestinoScaduto(app.log), 60 * 60 * 1000).unref();
+
+// DenQr IdeaLab: dopo un passaggio a un piano inferiore, archivia gli spazi in più. Ogni ora.
+setTimeout(() => void allineaIdeaLabAlPiano(app.log), 11 * 60 * 1000).unref();
+setInterval(() => void allineaIdeaLabAlPiano(app.log), 60 * 60 * 1000).unref();
 
 // Webhook in uscita: consegne ogni minuto; eventi più vecchi di 30 giorni via una volta al giorno.
 setInterval(() => void consegnaWebhook(app.log), 60 * 1000).unref();

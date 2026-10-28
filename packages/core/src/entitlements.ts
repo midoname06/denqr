@@ -55,6 +55,19 @@ export const planFeaturesSchema = z.object({
   /** Richieste API al mese; `null` = illimitate. Le righe vecchie non l'hanno. */
   api_requests_per_month: z.number().int().nullable().default(0),
   webhooks: z.boolean().default(false),
+  /* DenQr IdeaLab. Senza la chiave valgono i limiti del Free, per prudenza. */
+  /** Laboratori attivi (non archiviati); `null` = illimitati. */
+  idealab_limit: z.number().int().nullable().default(1),
+  /** Idee ricevute al mese da tutti i laboratori dell'account; `null` = illimitate (restano i limiti anti-abuso). */
+  idealab_ideas_per_month: z.number().int().nullable().default(20),
+  /** Categorie per laboratorio; `null` = illimitate. */
+  idealab_categories_limit: z.number().int().nullable().default(3),
+  idealab_voting: z.boolean().default(false),
+  /** Email ai partecipanti al mese; 0 = nessuna, `null` = illimitate. */
+  idealab_emails_per_month: z.number().int().nullable().default(0),
+  idealab_csv_export: z.boolean().default(false),
+  /** Pagina pubblica del laboratorio senza "Creato con DenQr". */
+  idealab_hide_branding: z.boolean().default(false),
 });
 
 export type PlanFeatures = z.infer<typeof planFeaturesSchema>;
@@ -95,6 +108,13 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   team_seats: 'i membri del team',
   storage_bytes: 'lo spazio di archiviazione',
   file_count_limit: 'file caricati',
+  idealab_limit: 'spazi IdeaLab attivi',
+  idealab_ideas_per_month: 'idee al mese',
+  idealab_categories_limit: 'categorie per spazio',
+  idealab_voting: 'le votazioni di IdeaLab',
+  idealab_emails_per_month: 'email ai partecipanti al mese',
+  idealab_csv_export: "l'esportazione CSV delle idee",
+  idealab_hide_branding: 'la pagina senza il marchio DenQr',
 };
 
 export interface QuotaState {
@@ -121,6 +141,10 @@ export class Entitlements {
 
   get planCode(): string {
     return this.snapshot.planCode;
+  }
+
+  get planName(): string {
+    return this.snapshot.planName;
   }
 
   get features(): PlanFeatures {
@@ -204,6 +228,9 @@ export class Entitlements {
         files: this.quota('file_count_limit'),
         team: this.quota('team_seats'),
         api: this.quota('api_requests_per_month'),
+        idealab: this.quota('idealab_limit'),
+        idealab_ideas: this.quota('idealab_ideas_per_month'),
+        idealab_emails: this.quota('idealab_emails_per_month'),
       },
     };
   }

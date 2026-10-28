@@ -8,11 +8,14 @@ import {
   encodeQrContent,
   generateShortCode,
   getPlugin,
+  idealabFuoriPiano,
+  limitiIdeaLab,
   parseDesign,
   parsePayload,
   renderSvg,
   rulesSchema,
   validateDesign,
+  type IdeaLabData,
   type QrDesign,
 } from '@qrv/core';
 import { prisma, type Prisma, emitEvent } from '@qrv/db';
@@ -113,6 +116,10 @@ export async function createQr(context: RequestContext, inputOriginale: CreateQr
     context.entitlements.assertFeature('denqr_form');
     context.entitlements.assertQuota('denqr_form_limit');
   }
+  if (plugin.id === 'idealab') {
+    context.entitlements.assertQuota('idealab_limit');
+    assertIdeaLabNelPiano(context, payload);
+  }
   assertOptionsAllowed(context, input);
 
   const design = parseDesign({ ...DEFAULT_DESIGN, ...(input.design ?? {}) });
@@ -187,6 +194,24 @@ export async function createQr(context: RequestContext, inputOriginale: CreateQr
  * Non sovrascrive: disattiva la riga corrente e ne crea una nuova, così lo
  * storico resta completo e l'audit è verificabile.
  */
+/**
+ * DenQr IdeaLab: le impostazioni del laboratorio devono stare nel piano
+ * (voti, numero di categorie, pagina senza marchio). Controllo sul server:
+ * la dashboard le disattiva già, ma qui passa anche chi usa l'API.
+ */
+function assertIdeaLabNelPiano(context: RequestContext, payload: unknown) {
+  const limiti = limitiIdeaLab(context.entitlements.features);
+  const fuori = idealabFuoriPiano(payload as Partial<IdeaLabData>, limiti);
+  if (!fuori) return;
+  if (fuori.motivo === 'voti') context.entitlements.assertFeature('idealab_voting');
+  if (fuori.motivo === 'marchio') context.entitlements.assertFeature('idealab_hide_branding');
+  throw new AppError(
+    ErrorCode.QUOTA_EXCEEDED,
+    `Il piano ${context.entitlements.planName} consente al massimo ${fuori.limite} categorie per spazio IdeaLab.`,
+    { details: { feature: 'idealab_categories_limit', limit: fuori.limite, planCode: context.entitlements.planCode } },
+  );
+}
+
 export async function changeDestination(
   context: RequestContext,
   qrId: string,
@@ -211,6 +236,7 @@ export async function changeDestination(
   if (qr.type === 'menu') context.entitlements.assertFeature('menu');
   if (qr.type === 'denqrpage') context.entitlements.assertFeature('denqr_page');
   if (qr.type === 'denqrform') context.entitlements.assertFeature('denqr_form');
+  if (qr.type === 'idealab') assertIdeaLabNelPiano(context, parsed);
   const parsedRules = rules ? rulesSchema.parse(rules) : null;
   if (parsedRules && parsedRules.length > 0) {
     context.entitlements.assertFeature('smart_url');
@@ -369,6 +395,7 @@ export async function restoreQr(context: RequestContext, qrId: string) {
     context.entitlements.assertFeature('denqr_page');
     context.entitlements.assertQuota('denqr_page_limit');
   }
+  if (qr.type === 'idealab') context.entitlements.assertQuota('idealab_limit');
 
   await prisma.qrCode.update({
     where: { id: qr.id },
@@ -418,6 +445,7 @@ export async function duplicateQr(context: RequestContext, qrId: string) {
   }
   if (source.type === 'denqrform') context.entitlements.assertQuota('denqr_form_limit');
   if (source.type === 'denqrpage') context.entitlements.assertQuota('denqr_page_limit');
+  if (source.type === 'idealab') context.entitlements.assertQuota('idealab_limit');
 
   const copy = await prisma.qrCode.create({
     data: {

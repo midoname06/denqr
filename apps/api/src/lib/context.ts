@@ -30,6 +30,10 @@ export interface RequestContext {
   oauth?: { clientId: string; appName: string; scopes: string[] };
 }
 
+/** DenQr IdeaLab: idee ricevute ed email ai partecipanti, contate per mese in `usage_counters`. */
+export const METRICA_IDEE = 'idealab_ideas';
+export const METRICA_EMAIL_IDEE = 'idealab_emails';
+
 /** Periodo corrente dei contatori mensili, es. "2026-09". */
 export function periodoCorrente(now = new Date()): string {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
@@ -49,7 +53,7 @@ export function hasRole(role: OrgRole, minimum: OrgRole): boolean {
 
 /** Carica piano e consumi correnti dell'organizzazione. */
 export async function loadEntitlements(orgId: string): Promise<Entitlements> {
-  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount, pagineCount] = await Promise.all([
+  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount, pagineCount, laboratoriCount] = await Promise.all([
     prisma.subscription.findUnique({ where: { orgId }, include: { plan: true } }),
     prisma.usageCounter.findMany({ where: { orgId } }),
     prisma.qrCode.count({
@@ -62,6 +66,8 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
     prisma.qrCode.count({ where: { orgId, type: 'denqrform', status: { not: 'archived' } } }),
     // Idem per le DenQr Page.
     prisma.qrCode.count({ where: { orgId, type: 'denqrpage', status: { not: 'archived' } } }),
+    // E per gli spazi DenQr IdeaLab.
+    prisma.qrCode.count({ where: { orgId, type: 'idealab', status: { not: 'archived' } } }),
   ]);
 
   const plan =
@@ -93,6 +99,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       folder_limit: folderCount,
       denqr_form_limit: moduliCount,
       denqr_page_limit: pagineCount,
+      idealab_limit: laboratoriCount,
       team_seats: memberCount,
       storage_bytes: storage._sum.size ?? 0,
       file_count_limit: storage._count._all,
@@ -103,6 +110,9 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       ),
       api_requests_per_month:
         counters.find((c) => c.metric === 'api_calls' && c.period === periodoCorrente())?.value ?? 0,
+      /* DenQr IdeaLab: contatori del mese (una riga per mese: il mese nuovo riparte da zero, i vecchi restano). */
+      idealab_ideas_per_month: counters.find((c) => c.metric === METRICA_IDEE && c.period === periodoCorrente())?.value ?? 0,
+      idealab_emails_per_month: counters.find((c) => c.metric === METRICA_EMAIL_IDEE && c.period === periodoCorrente())?.value ?? 0,
     },
   });
 }

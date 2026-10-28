@@ -1,5 +1,5 @@
 import { linguaDa, traduttore, type Lingua } from '../../lingua.js';
-import { denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, idealabPerVisitatore, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
+import { LIMITI_IDEALAB_PRUDENTI, denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, idealabEntroIlPiano, idealabPerVisitatore, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -61,7 +61,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
       return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese, qr.ownerLocale) };
 
     case 'idealab':
-      return { html: laboratorioIdee(idealabPerVisitatore(d as IdeaLabData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), ctx.shortCode, ctx.paese) };
+      return { html: laboratorioIdee(idealabEntroIlPiano(idealabPerVisitatore(d as IdeaLabData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), qr.idealab ?? LIMITI_IDEALAB_PRUDENTI), ctx.shortCode, ctx.paese) };
 
     case 'multilink':
     case 'linkinbio':

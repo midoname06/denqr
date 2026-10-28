@@ -146,10 +146,16 @@ export function CestinoPage() {
                       <p className="mt-0.5 text-label text-ink-subtle">
                         {formatNumber(row.scans)}{' '}{tr("scansioni · creato il")}{' '}{formatDate(row.createdAt)}
                       </p>
-                      {row.archivedAt && (
+                      {row.archivedAt ? (
                         <p className="mt-0.5 text-label font-semibold text-red-600">
                           {tr("Eliminato per sempre il {v1}", { v1: formatDate(eliminazioneDalCestino(row.archivedAt).toISOString()) })}
                         </p>
+                      ) : (
+                        row.typeId === 'idealab' && (
+                          <p className="mt-0.5 text-label text-ink-muted">
+                            {tr("Archiviato perché supera gli spazi IdeaLab del tuo piano: non si elimina da solo. Si ripristina quando c’è posto.")}
+                          </p>
+                        )
                       )}
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">

@@ -566,6 +566,7 @@ export const ideaLabPlugin: AnyQrTypePlugin = {
     confirmEmail: z.boolean().optional().default(IDEALAB_D.confirmEmail).catch(IDEALAB_D.confirmEmail),
     approvalEmail: z.boolean().optional().default(IDEALAB_D.approvalEmail).catch(IDEALAB_D.approvalEmail),
     rejectionEmail: z.boolean().optional().default(IDEALAB_D.rejectionEmail).catch(IDEALAB_D.rejectionEmail),
+    hideBranding: z.boolean().optional().default(IDEALAB_D.hideBranding).catch(IDEALAB_D.hideBranding),
   }),
   encodeStatic: null,
   resolveDestination: null,

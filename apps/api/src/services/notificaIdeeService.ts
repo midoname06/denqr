@@ -1,6 +1,7 @@
 import { idealabImpostazioni, parsePayload, type IdeaLabData } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { emails } from '../lib/emails.js';
+import { METRICA_EMAIL_IDEE, loadEntitlements, periodoCorrente } from '../lib/context.js';
 import { LINGUE, type Lingua } from '../lib/lingua.js';
 
 type Log = { info: (m: string) => void; error: (o: unknown, m: string) => void };
@@ -42,6 +43,7 @@ export async function notificaIdee(log: Log) {
         attempts: true,
         idea: {
           select: {
+            orgId: true,
             title: true,
             status: true,
             lang: true,
@@ -58,6 +60,19 @@ export async function notificaIdee(log: Log) {
         },
       },
     });
+
+    /* Email ai partecipanti del mese per organizzazione, con il limite del piano (letto una volta per giro). */
+    const periodo = periodoCorrente();
+    const quote = new Map<string, { limite: number | null; usate: number }>();
+    const quotaDi = async (orgId: string) => {
+      let q = quote.get(orgId);
+      if (!q) {
+        const e = await loadEntitlements(orgId);
+        q = { limite: e.limit('idealab_emails_per_month'), usate: e.used('idealab_emails_per_month') };
+        quote.set(orgId, q);
+      }
+      return q;
+    };
 
     for (const riga of daMandare) {
       const { count } = await prisma.ideaEmail.updateMany({ where: { id: riga.id, status: 'in_coda' }, data: { status: 'invio', attempts: { increment: 1 } } });
@@ -77,6 +92,14 @@ export async function notificaIdee(log: Log) {
         await prisma.ideaEmail.update({ where: { id: riga.id }, data: { status: 'errore', error: 'Non inviata: consenso, email o impostazione non più presenti.' } });
         continue;
       }
+      const quota = await quotaDi(idea.orgId);
+      if (quota.limite !== null && quota.usate >= quota.limite) {
+        await prisma.ideaEmail.update({
+          where: { id: riga.id },
+          data: { status: 'errore', error: quota.limite === 0 ? 'Non inviata: il piano non include le email ai partecipanti.' : 'Non inviata: raggiunto il limite mensile di email del piano.' },
+        });
+        continue;
+      }
 
       try {
         /* La lingua della pagina che il partecipante ha visto; per le idee più vecchie quella del laboratorio. */
@@ -89,6 +112,12 @@ export async function notificaIdee(log: Log) {
           lingua,
         });
         await prisma.ideaEmail.update({ where: { id: riga.id }, data: { status: 'inviata', sentAt: new Date(), error: null } });
+        quota.usate += 1;
+        await prisma.usageCounter.upsert({
+          where: { orgId_metric_period: { orgId: idea.orgId, metric: METRICA_EMAIL_IDEE, period: periodo } },
+          create: { orgId: idea.orgId, metric: METRICA_EMAIL_IDEE, period: periodo, value: 1 },
+          update: { value: { increment: 1 } },
+        });
         log.info(`idealab: email "${riga.kind}" inviata (${riga.id})`);
       } catch (error) {
         const messaggio = (error instanceof Error ? error.message : String(error)).slice(0, 500);

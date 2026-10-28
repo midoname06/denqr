@@ -48,6 +48,20 @@ export interface PlanFeatures {
   api_requests_per_month: number | null;
   /** Webhook in uscita (eventi qr.created, qr.scanned, …). */
   webhooks: boolean;
+  /** DenQr IdeaLab: laboratori attivi (non archiviati); `null` = illimitati. */
+  idealab_limit: number | null;
+  /** Idee ricevute al mese da tutti i laboratori dell'account; `null` = illimitate (con i limiti anti-abuso). */
+  idealab_ideas_per_month: number | null;
+  /** Categorie per laboratorio; `null` = illimitate. */
+  idealab_categories_limit: number | null;
+  /** Votazioni pubbliche in "Idee della community". */
+  idealab_voting: boolean;
+  /** Email ai partecipanti al mese (conferme, approvazioni, rifiuti); 0 = nessuna, `null` = illimitate. */
+  idealab_emails_per_month: number | null;
+  /** Esportazione delle idee in CSV. */
+  idealab_csv_export: boolean;
+  /** Pagina pubblica del laboratorio senza "Creato con DenQr". */
+  idealab_hide_branding: boolean;
 }
 
 export interface PlanSeed {
@@ -109,6 +123,13 @@ export const PLANS: PlanSeed[] = [
       api_rate_limit_per_min: 0,
       api_requests_per_month: 0,
       webhooks: false,
+      idealab_limit: 1,
+      idealab_ideas_per_month: 20,
+      idealab_categories_limit: 3,
+      idealab_voting: false,
+      idealab_emails_per_month: 0,
+      idealab_csv_export: false,
+      idealab_hide_branding: false,
     },
   },
   {
@@ -155,6 +176,13 @@ export const PLANS: PlanSeed[] = [
       api_rate_limit_per_min: 60,
       api_requests_per_month: 500,
       webhooks: true,
+      idealab_limit: 3,
+      idealab_ideas_per_month: 200,
+      idealab_categories_limit: 10,
+      idealab_voting: true,
+      idealab_emails_per_month: 100,
+      idealab_csv_export: false,
+      idealab_hide_branding: false,
     },
   },
   {
@@ -201,6 +229,13 @@ export const PLANS: PlanSeed[] = [
       api_rate_limit_per_min: 120,
       api_requests_per_month: 3000,
       webhooks: true,
+      idealab_limit: 10,
+      idealab_ideas_per_month: null,
+      idealab_categories_limit: null,
+      idealab_voting: true,
+      idealab_emails_per_month: 1000,
+      idealab_csv_export: true,
+      idealab_hide_branding: true,
     },
   },
   {
@@ -247,6 +282,13 @@ export const PLANS: PlanSeed[] = [
       api_rate_limit_per_min: 600,
       api_requests_per_month: null,
       webhooks: true,
+      idealab_limit: null,
+      idealab_ideas_per_month: null,
+      idealab_categories_limit: null,
+      idealab_voting: true,
+      idealab_emails_per_month: 5000,
+      idealab_csv_export: true,
+      idealab_hide_branding: true,
     },
   },
   {
@@ -293,6 +335,13 @@ export const PLANS: PlanSeed[] = [
       api_rate_limit_per_min: 3000,
       api_requests_per_month: null,
       webhooks: true,
+      idealab_limit: null,
+      idealab_ideas_per_month: null,
+      idealab_categories_limit: null,
+      idealab_voting: true,
+      idealab_emails_per_month: null,
+      idealab_csv_export: true,
+      idealab_hide_branding: true,
     },
   },
 ];

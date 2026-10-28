@@ -1,5 +1,5 @@
 import argon2 from 'argon2';
-import { AppError, ErrorCode, hostedUrl, matchRule, resolveDestination, rulesSchema, type Rule } from '@qrv/core';
+import { AppError, ErrorCode, LIMITI_IDEALAB_PRUDENTI, hostedUrl, limitiIdeaLab, matchRule, planFeaturesSchema, resolveDestination, rulesSchema, type IdeaLabLimitiPiano, type Rule } from '@qrv/core';
 import { createCache, QR_INVALIDATE_CHANNEL, qrCacheKey, type Cache } from '@qrv/cache';
 import { ascoltaInvalidazioniPg } from './invalidazioniPg.js';
 import { prisma } from '@qrv/db';
@@ -39,7 +39,20 @@ export interface QrRedirectConfig {
    * escono in questa lingua, la stessa in cui sono scritti i contenuti.
    */
   ownerLocale: string;
+  /** DenQr IdeaLab: cosa consente il piano dell'organizzazione (solo per i QR `idealab`). */
+  idealab?: IdeaLabLimitiPiano;
 }
+
+/* Le sole funzioni di piano che servono a DenQr IdeaLab; le chiavi mancanti prendono i valori del Free. */
+const FUNZIONI_IDEALAB = planFeaturesSchema.pick({
+  idealab_limit: true,
+  idealab_ideas_per_month: true,
+  idealab_categories_limit: true,
+  idealab_voting: true,
+  idealab_emails_per_month: true,
+  idealab_csv_export: true,
+  idealab_hide_branding: true,
+});
 
 /* Scadenza della cache. Le modifiche arrivano subito con gli avvisi
    (Redis, oppure Postgres LISTEN/NOTIFY quando Redis non c'è): questa è solo
@@ -58,12 +71,21 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
       id: true, orgId: true, type: true, status: true, passwordHash: true, startsAt: true, expiresAt: true,
       expiredBehavior: true, expiredRedirectUrl: true, maxScans: true, scanCount: true, utm: true,
       destinations: { where: { isActive: true }, take: 1, select: { payload: true, rules: true } },
-      organization: { select: { subscription: { select: { plan: { select: { code: true } } } }, owner: { select: { locale: true } } } },
+      organization: { select: { subscription: { select: { status: true, plan: { select: { code: true, features: true } } } }, owner: { select: { locale: true } } } },
     },
   });
   if (!qr) return null;
 
   const destination = qr.destinations[0];
+  /* Limiti IdeaLab del piano, come li calcola l'API: abbonamento non attivo o assente = Free. */
+  let idealab: IdeaLabLimitiPiano | undefined;
+  if (qr.type === 'idealab') {
+    const sub = qr.organization.subscription;
+    const attivo = sub && ['active', 'trialing'].includes(sub.status);
+    const features = attivo ? sub.plan.features : (await prisma.plan.findUnique({ where: { code: 'free' }, select: { features: true } }))?.features;
+    const letti = FUNZIONI_IDEALAB.safeParse(features ?? {});
+    idealab = letti.success ? limitiIdeaLab(letti.data) : LIMITI_IDEALAB_PRUDENTI;
+  }
   const rawRules = destination?.rules;
   const rules = rawRules ? rulesSchema.safeParse(rawRules) : null;
 
@@ -85,6 +107,7 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
     utm: (qr.utm as Record<string, string> | null) ?? null,
     planCode: qr.organization.subscription?.plan.code ?? 'free',
     ownerLocale: qr.organization.owner?.locale ?? 'it',
+    ...(idealab ? { idealab } : {}),
   };
 }
 

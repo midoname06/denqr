@@ -38,6 +38,10 @@ const LIMITI: { key: keyof PlanFeatures; label: string; illimitato: boolean; uni
   { key: 'folder_limit', label: 'Cartelle', illimitato: true },
   { key: 'denqr_form_limit', label: 'Moduli DenQr Form', illimitato: true },
   { key: 'denqr_page_limit', label: 'Pagine DenQr Page', illimitato: true },
+  { key: 'idealab_limit', label: 'Spazi IdeaLab attivi', illimitato: true },
+  { key: 'idealab_ideas_per_month', label: 'Idee IdeaLab al mese', illimitato: true },
+  { key: 'idealab_categories_limit', label: 'Categorie per spazio IdeaLab', illimitato: true },
+  { key: 'idealab_emails_per_month', label: 'Email IdeaLab ai partecipanti al mese', illimitato: true },
   { key: 'analytics_retention_days', label: 'Storico statistiche (giorni)', illimitato: false },
   { key: 'storage_bytes', label: 'Spazio file totale (MB)', illimitato: false, unita: 'mb' },
   { key: 'file_upload_max_bytes', label: 'File singolo max (MB)', illimitato: false, unita: 'mb' },
@@ -66,6 +70,9 @@ const FLAG: { key: keyof PlanFeatures; label: string }[] = [
   { key: 'menu', label: 'Menu digitale' },
   { key: 'denqr_page', label: 'DenQr Page' },
   { key: 'denqr_form', label: 'DenQr Form' },
+  { key: 'idealab_voting', label: 'IdeaLab: votazioni' },
+  { key: 'idealab_csv_export', label: 'IdeaLab: esportazione CSV' },
+  { key: 'idealab_hide_branding', label: 'IdeaLab: senza marchio DenQr' },
 ];
 
 const FORMATI = ['png', 'svg', 'pdf', 'eps', 'jpg'];

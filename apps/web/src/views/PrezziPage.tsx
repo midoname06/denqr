@@ -51,6 +51,20 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
   { etichetta: 'MP3 e audio', valore: () => true },
   { etichetta: 'Modifica destinazione', valore: () => true },
   { etichetta: 'Menu digitale per ristoranti', valore: (f) => f.menu === true },
+  {
+    etichetta: 'IdeaLab (raccolta di idee con QR)',
+    valore: (f, _p, tr) => {
+      const spazi = f.idealab_limit;
+      const idee = f.idealab_ideas_per_month;
+      return [
+        spazi == null ? tr('Spazi illimitati') : spazi === 1 ? tr('1 spazio') : tr('{n} spazi', { n: Number(spazi) }),
+        idee == null ? tr('idee illimitate') : tr('{n} idee al mese', { n: Number(idee) }),
+        f.idealab_voting === true ? tr('votazioni') : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    },
+  },
   { etichetta: 'QR personalizzato (logo, colori, cornici)', valore: () => true },
   {
     etichetta: 'Statistiche scansioni',

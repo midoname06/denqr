@@ -528,6 +528,13 @@ export interface PlanFeatures {
   dynamic_qr_retention_days?: number | null;
   bulk_batch_limit: number;
   api_rate_limit_per_min: number;
+  idealab_limit?: number | null;
+  idealab_ideas_per_month?: number | null;
+  idealab_categories_limit?: number | null;
+  idealab_voting?: boolean;
+  idealab_emails_per_month?: number | null;
+  idealab_csv_export?: boolean;
+  idealab_hide_branding?: boolean;
 }
 
 export interface AdminPlanFull {

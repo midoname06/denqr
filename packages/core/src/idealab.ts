@@ -13,6 +13,7 @@
  */
 
 import { denqrFormDocument, validaRisposte, type DenqrFormData, type FormField, type FormLang, type FormRenderOptions } from './denqr-form.js';
+import type { PlanFeatures } from './entitlements.js';
 
 export const IDEALAB_LIMITI = { titolo: 120, descrizione: 1000, ideaTitolo: 150, ideaDescrizione: 3000, nome: 100, email: 200, telefono: 40, categorie: 20, categoria: 40 } as const;
 
@@ -46,6 +47,8 @@ export interface IdeaLabData {
   confirmEmail?: boolean;
   approvalEmail?: boolean;
   rejectionEmail?: boolean;
+  /** Pagina pubblica senza "Creato con DenQr" (vale solo sui piani che lo includono). */
+  hideBranding?: boolean;
 }
 
 export type IdeaLabImpostazioni = Required<Omit<IdeaLabData, 'title' | 'description' | 'lang'>>;
@@ -64,6 +67,7 @@ export const IDEALAB_IMPOSTAZIONI_DEFAULT: IdeaLabImpostazioni = {
   confirmEmail: true,
   approvalEmail: true,
   rejectionEmail: false,
+  hideBranding: false,
 };
 
 /** Categorie pulite: senza spazi in eccesso, senza doppioni né vuote, entro i limiti. */
@@ -100,7 +104,64 @@ export function idealabImpostazioni(d: Partial<IdeaLabData>): IdeaLabImpostazion
     confirmEmail: b(d.confirmEmail, D.confirmEmail),
     approvalEmail: b(d.approvalEmail, D.approvalEmail),
     rejectionEmail: b(d.rejectionEmail, D.rejectionEmail),
+    hideBranding: b(d.hideBranding, D.hideBranding),
   };
+}
+
+/* ------------------------------------------------------- limiti di piano -- */
+
+/** Quello che il piano dell'account consente a DenQr IdeaLab (da `plans.features`). */
+export interface IdeaLabLimitiPiano {
+  /** Laboratori attivi; `null` = illimitati. */
+  spazi: number | null;
+  /** Idee ricevute al mese, per tutto l'account; `null` = illimitate. */
+  ideeMese: number | null;
+  /** Categorie per laboratorio; `null` = illimitate. */
+  categorie: number | null;
+  voti: boolean;
+  /** Email ai partecipanti al mese; 0 = nessuna, `null` = illimitate. */
+  emailMese: number | null;
+  csv: boolean;
+  senzaMarchio: boolean;
+}
+
+/** Quando i limiti del piano non si conoscono (configurazione in cache da prima del deploy): quelli del Free. */
+export const LIMITI_IDEALAB_PRUDENTI: IdeaLabLimitiPiano = { spazi: 1, ideeMese: 20, categorie: 3, voti: false, emailMese: 0, csv: false, senzaMarchio: false };
+
+export function limitiIdeaLab(f: Pick<PlanFeatures, 'idealab_limit' | 'idealab_ideas_per_month' | 'idealab_categories_limit' | 'idealab_voting' | 'idealab_emails_per_month' | 'idealab_csv_export' | 'idealab_hide_branding'>): IdeaLabLimitiPiano {
+  return {
+    spazi: f.idealab_limit,
+    ideeMese: f.idealab_ideas_per_month,
+    categorie: f.idealab_categories_limit,
+    voti: f.idealab_voting,
+    emailMese: f.idealab_emails_per_month,
+    csv: f.idealab_csv_export,
+    senzaMarchio: f.idealab_hide_branding,
+  };
+}
+
+/**
+ * Il laboratorio come lo consente il piano attuale: dopo un cambio a un
+ * piano inferiore le impostazioni salvate restano (si ritrovano tornando su),
+ * ma la pagina pubblica usa solo ciò che il piano include: niente voti,
+ * le prime N categorie, il marchio DenQr.
+ */
+export function idealabEntroIlPiano<T extends IdeaLabData>(d: T, l: IdeaLabLimitiPiano): T {
+  const categorie = pulisciCategorie(d.categories);
+  return {
+    ...d,
+    voting: Boolean(d.voting) && l.voti,
+    categories: l.categorie === null ? categorie : categorie.slice(0, l.categorie),
+    hideBranding: Boolean(d.hideBranding) && l.senzaMarchio,
+  };
+}
+
+/** Cosa del laboratorio supera il piano: per rifiutare un salvataggio con un messaggio chiaro. */
+export function idealabFuoriPiano(d: Partial<IdeaLabData>, l: IdeaLabLimitiPiano): { motivo: 'voti' | 'categorie' | 'marchio'; limite?: number } | null {
+  if (d.voting && !l.voti) return { motivo: 'voti' };
+  if (l.categorie !== null && d.categoriesEnabled && pulisciCategorie(d.categories).length > l.categorie) return { motivo: 'categorie', limite: l.categorie };
+  if (d.hideBranding && !l.senzaMarchio) return { motivo: 'marchio' };
+  return null;
 }
 
 /** Il laboratorio può mandare almeno un'email al partecipante: solo allora ha senso chiedere il consenso. */
@@ -142,6 +203,7 @@ interface Testi {
   troppeIdee: string;
   chiuso: string;
   fallito: string;
+  pieno: string;
 }
 
 const TESTI: Record<FormLang, Testi> = {
@@ -178,6 +240,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppeIdee: 'Hai inviato troppe idee. Riprova tra qualche minuto.',
     chiuso: 'Questo laboratorio non accetta più idee.',
     fallito: 'Invio non riuscito. Riprova tra poco.',
+    pieno: 'Questo laboratorio ha già ricevuto tutte le idee previste per questo mese. Riprova il mese prossimo.',
   },
   en: {
     nome: 'Name (optional)',
@@ -212,6 +275,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppeIdee: 'You sent too many ideas. Please try again in a few minutes.',
     chiuso: 'This lab is no longer accepting ideas.',
     fallito: 'Sending failed. Please try again shortly.',
+    pieno: 'This lab has already received all the ideas planned for this month. Please try again next month.',
   },
   fr: {
     nome: 'Nom (facultatif)',
@@ -246,6 +310,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppeIdee: 'Vous avez envoyé trop d’idées. Réessayez dans quelques minutes.',
     chiuso: 'Ce laboratoire n’accepte plus d’idées.',
     fallito: 'L’envoi a échoué. Réessayez dans un instant.',
+    pieno: 'Ce laboratoire a déjà reçu toutes les idées prévues pour ce mois. Réessayez le mois prochain.',
   },
   de: {
     nome: 'Name (optional)',
@@ -280,6 +345,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppeIdee: 'Sie haben zu viele Ideen gesendet. Bitte in ein paar Minuten erneut versuchen.',
     chiuso: 'Dieses Labor nimmt keine Ideen mehr an.',
     fallito: 'Senden fehlgeschlagen. Bitte gleich noch einmal versuchen.',
+    pieno: 'Dieses Labor hat bereits alle für diesen Monat vorgesehenen Ideen erhalten. Bitte nächsten Monat erneut versuchen.',
   },
   es: {
     nome: 'Nombre (opcional)',
@@ -314,6 +380,7 @@ const TESTI: Record<FormLang, Testi> = {
     troppeIdee: 'Has enviado demasiadas ideas. Inténtalo de nuevo en unos minutos.',
     chiuso: 'Este laboratorio ya no acepta ideas.',
     fallito: 'No se ha podido enviar. Inténtalo de nuevo en un momento.',
+    pieno: 'Este laboratorio ya ha recibido todas las ideas previstas para este mes. Inténtalo de nuevo el mes que viene.',
   },
 };
 
@@ -521,7 +588,7 @@ export function idealabDocument(d: IdeaLabData, opts: IdeaLabRenderOptions): str
       ? `<section class="il-community" id="il-community" hidden aria-labelledby="il-ct"><div class="il-ctesta"><span class="il-cicona">${ICONA_COMMUNITY}</span><h2 id="il-ct">${t.community.replace(/[<>&"]/g, '')}</h2></div><p class="il-csub" id="il-csub"></p><ul class="il-lista" id="il-lista"></ul><p class="il-cerr" id="il-cerr" role="status" hidden></p></section>`
       : '';
   const script = SCRIPT_ANONIMO + (community ? `\n${scriptCommunity(t, opts.communityUrl ?? '#', opts.votoUrl ?? '#', esempio)}` : '');
-  return denqrFormDocument(idealabComeModulo(d), { ...opts, extra: { css: CSS, dopoScheda: community, script } });
+  return denqrFormDocument(idealabComeModulo(d), { ...opts, senzaFirma: opts.senzaFirma ?? Boolean(d.hideBranding), extra: { css: CSS, dopoScheda: community, script } });
 }
 
 /* ---------------------------------------------------------- validazione -- */

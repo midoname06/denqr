@@ -3,7 +3,7 @@ import { linguaBrowser, linguaDa, type Lingua } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, estrattoIdea, idealabComeModulo, idealabImpostazioni, idealabPerVisitatore, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, LIMITI_IDEALAB_PRUDENTI, estrattoIdea, idealabComeModulo, idealabEntroIlPiano, idealabImpostazioni, idealabPerVisitatore, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordIdea, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -406,11 +406,15 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     /* Testi fissi, errori e "grazie" nella lingua di chi invia (la stessa della pagina che ha visto). */
     const ip = clientIp(request);
     const visitatore = { paese: (await lookupGeo(ip)).country, acceptLanguage: request.headers['accept-language'] };
-    const dati = idealabPerVisitatore(parsePayload('idealab', qr.payload) as unknown as IdeaLabData, visitatore);
+    /* Solo ciò che il piano consente (dopo un cambio di piano le impostazioni salvate restano, ma valgono queste). */
+    const limiti = qr.idealab ?? LIMITI_IDEALAB_PRUDENTI;
+    const dati = idealabEntroIlPiano(idealabPerVisitatore(parsePayload('idealab', qr.payload) as unknown as IdeaLabData, visitatore), limiti);
     const t = idealabTesti(dati.lang);
     if (qr.status !== 'active') return errore(410, t.chiuso);
 
     if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, t.troppeIdee);
+    /* Anti-abuso per laboratorio, anche sui piani con idee illimitate: oltre IDEE_ORA_PER_LAB in un'ora da tutti i visitatori si aspetta. */
+    if (troppiInvii(`lab:${qr.id}`, IDEE_ORA_PER_LAB, 60 * 60 * 1000)) return errore(429, t.troppeIdee);
 
     const grazie = () =>
       json
@@ -436,13 +440,28 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       return reply.status(422).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(laboratorioIdee(dati, shortCode));
     }
 
+    /* Idee del mese per tutto l'account: oltre il limite del piano non se ne ricevono altre fino al mese dopo. */
+    const periodo = periodoMese();
+    if (limiti.ideeMese !== null) {
+      const ricevute = await prisma.usageCounter.findUnique({ where: { orgId_metric_period: { orgId: qr.orgId, metric: METRICA_IDEE, period: periodo } }, select: { value: true } });
+      if ((ricevute?.value ?? 0) >= limiti.ideeMese) return errore(429, t.pieno);
+    }
+
     try {
       const { idea } = esito;
-      /* Conferma via email solo con consenso, se il proprietario la vuole, e
-         non più di qualche volta al giorno per lo stesso indirizzo: il modulo
-         è pubblico e non deve diventare un modo per tempestare qualcuno di email. */
-      const confermare = idea.wantsUpdates && idealabImpostazioni(dati).confirmEmail && idea.email != null && !(await troppeConferme(idea.email));
+      /* Conferma via email solo con consenso, se il proprietario la vuole e il
+         piano include le email, e non più di qualche volta al giorno per lo
+         stesso indirizzo: il modulo è pubblico e non deve diventare un modo
+         per tempestare qualcuno di email. */
+      const confermare = limiti.emailMese !== 0 && idea.wantsUpdates && idealabImpostazioni(dati).confirmEmail && idea.email != null && !(await troppeConferme(idea.email));
       await recordIdea({ qrId: qr.id, orgId: qr.orgId, source: 'qr', ...idea, lang: dati.lang ?? null, confermare });
+      await prisma.usageCounter
+        .upsert({
+          where: { orgId_metric_period: { orgId: qr.orgId, metric: METRICA_IDEE, period: periodo } },
+          create: { orgId: qr.orgId, metric: METRICA_IDEE, period: periodo, value: 1 },
+          update: { value: { increment: 1 } },
+        })
+        .catch((error) => request.log.error({ error, shortCode }, 'contatore idee non aggiornato'));
     } catch (error) {
       request.log.error({ error, shortCode }, 'idea non salvata');
       return errore(500, t.fallito);
@@ -456,7 +475,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
   app.get<{ Params: { shortCode: string } }>('/:shortCode/community', async (request, reply) => {
     const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
     if (!qr || qr.type !== 'idealab' || qr.status !== 'active') return reply.status(404).send({ ok: false });
-    const imp = idealabImpostazioni(parsePayload('idealab', qr.payload) as unknown as IdeaLabData);
+    const imp = idealabImpostazioni(idealabEntroIlPiano(parsePayload('idealab', qr.payload) as unknown as IdeaLabData, qr.idealab ?? LIMITI_IDEALAB_PRUDENTI));
     const idee = await prisma.idea.findMany({
       where: { qrId: qr.id, status: 'approvata', published: true },
       orderBy: [{ votesCount: 'desc' }, { createdAt: 'desc' }],
@@ -491,7 +510,8 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
   app.post<{ Params: { shortCode: string } }>('/:shortCode/voto', async (request, reply) => {
     const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
     if (!qr || qr.type !== 'idealab' || qr.status !== 'active') return reply.status(404).send({ ok: false });
-    const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
+    /* Voti solo se il laboratorio li ha attivi e il piano li include. */
+    const dati = idealabEntroIlPiano(parsePayload('idealab', qr.payload) as unknown as IdeaLabData, qr.idealab ?? LIMITI_IDEALAB_PRUDENTI);
     const t = idealabTesti(idealabPerVisitatore(dati, { paese: (await lookupGeo(clientIp(request))).country, acceptLanguage: request.headers['accept-language'] }).lang);
     if (!idealabImpostazioni(dati).voting) return reply.status(403).send({ ok: false, messaggio: t.votiChiusi });
 
@@ -688,6 +708,11 @@ const COOKIE_VOTANTE = 'dq_votante';
 /** Voti per idea dalla stessa rete (un ufficio, una scuola): oltre, serve un'altra rete. */
 const VOTI_PER_RETE = 15;
 const VOTI_AL_MINUTO_PER_IP = 30;
+/** Idee in un'ora per laboratorio, da tutti i visitatori: il tetto anti-abuso dei piani con idee illimitate. */
+const IDEE_ORA_PER_LAB = 300;
+/** Contatore mensile delle idee ricevute, lo stesso che legge l'API (`usage_counters`, periodo "AAAA-MM"). */
+const METRICA_IDEE = 'idealab_ideas';
+const periodoMese = (d = new Date()) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 /** Conferme di ricezione allo stesso indirizzo nelle ultime 24 ore, da qualunque laboratorio. */
 const CONFERME_AL_GIORNO = 5;
 

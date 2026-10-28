@@ -339,6 +339,29 @@ export async function cambiaStatoIdea(id: string, ideaId: string, status: StatoI
   return api<{ published: boolean }>(`/api/v1/qr/${id}/ideas/${ideaId}`, { method: 'PATCH', body: { status } });
 }
 
+/** DenQr IdeaLab: cosa consente il piano e quanto se n'è usato questo mese. */
+export interface PianoIdeaLab {
+  piano: { codice: string; nome: string };
+  spazi: { usati: number; limite: number | null };
+  idee: { usati: number; limite: number | null };
+  email: { usati: number; limite: number | null };
+  categorie: number | null;
+  voti: boolean;
+  csv: boolean;
+  senzaMarchio: boolean;
+  /** Spazi archiviati dopo un passaggio a un piano inferiore (nel Cestino, non si eliminano da soli). */
+  archiviatiPerPiano: number;
+}
+
+export async function pianoIdeaLab(): Promise<PianoIdeaLab> {
+  return api<PianoIdeaLab>('/api/v1/qr/idealab/plan');
+}
+
+/** CSV delle idee di un laboratorio (separatore `;`, si apre in Excel). Solo sui piani che lo includono. */
+export async function scaricaIdeeCsv(id: string): Promise<{ blob: Blob; fileName: string | null }> {
+  return apiBlob(`/api/v1/qr/${id}/ideas/export`);
+}
+
 export async function pubblicaIdea(id: string, ideaId: string, published: boolean): Promise<void> {
   await api(`/api/v1/qr/${id}/ideas/${ideaId}/published`, { method: 'PATCH', body: { published } });
 }

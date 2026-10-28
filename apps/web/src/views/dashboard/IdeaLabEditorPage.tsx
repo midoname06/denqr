@@ -28,6 +28,7 @@ import { DEFAULT_DESIGN, type QrCodeRecord } from '@/types/qr';
 import { cn } from '@/utils/cn';
 import { chiaveContenuto } from '@/utils/chiaveContenuto';
 import { useLingua, useT } from '@/i18n/Traduzioni';
+import { InvitoUpgrade, usePianoIdeaLab } from './idealabPiano';
 
 /**
  * DenQr IdeaLab, creazione e modifica di un laboratorio in una pagina sola:
@@ -86,8 +87,18 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
   const [vista, setVista] = useState<'invio' | 'community'>('invio');
   const [occupato, setOccupato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
+  const { piano } = usePianoIdeaLab();
 
   const set = (p: Partial<IdeaLabImpostazioni>) => setImpostazioni((x) => ({ ...x, ...p }));
+  /* Quello che il piano non include si spegne (dopo un cambio di piano le impostazioni salvate lo avevano acceso). */
+  useEffect(() => {
+    if (!piano) return;
+    setImpostazioni((x) => ({ ...x, voting: x.voting && piano.voti, hideBranding: x.hideBranding && piano.senzaMarchio }));
+  }, [piano]);
+  const spaziFiniti = Boolean(!qr && piano && piano.spazi.limite !== null && piano.spazi.usati >= piano.spazi.limite);
+  const limiteCategorie = piano?.categorie ?? null;
+  const troppeCategorie = limiteCategorie !== null && impostazioni.categoriesEnabled && impostazioni.categories.length > limiteCategorie;
+  const senzaEmail = piano?.email.limite === 0;
   /* Con una lingua fissa l'anteprima la segue; con "Automatica" si sceglie qui sotto il telefono. */
   const scegliLingua = (v: string) => {
     if (v === 'auto') return set({ autoLang: true });
@@ -136,6 +147,14 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
         </p>
       </div>
 
+      {spaziFiniti && piano && (
+        <InvitoUpgrade
+          piano={piano}
+          className="mb-5"
+          testo={tr("Hai già {v1} spazi IdeaLab attivi su {v2} del piano {v3}. Per crearne un altro passa a un piano superiore, oppure sposta nel Cestino uno spazio che non usi più.", { v1: piano.spazi.usati, v2: piano.spazi.limite ?? 0, v3: piano.piano.nome })}
+        />
+      )}
+
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
         <form
           className="min-w-0 space-y-4"
@@ -170,18 +189,34 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             <Toggle label="Rendere obbligatoria l'email" description="Solo per gli invii non anonimi." checked={impostazioni.requireEmail} disabled={!impostazioni.showEmail} onChange={(v) => set({ requireEmail: v })} />
             <Toggle label="Mostrare campo telefono" checked={impostazioni.showPhone} onChange={(v) => set({ showPhone: v })} />
             <Toggle label="Attivare categorie personalizzate" description="Chi invia sceglie una categoria da un menu." checked={impostazioni.categoriesEnabled} onChange={(v) => set({ categoriesEnabled: v })} />
-            {impostazioni.categoriesEnabled && <Categorie valore={impostazioni.categories} onChange={(categories) => set({ categories })} />}
+            {impostazioni.categoriesEnabled && (
+              <Categorie valore={impostazioni.categories} limite={limiteCategorie} nomePiano={piano?.piano.nome} onChange={(categories) => set({ categories })} />
+            )}
           </Passo>
 
           <Passo n={3} titolo="Community e voti" descrizione="Le idee che approvi possono comparire sotto il modulo, in “Idee della community”.">
             <Toggle label="Pubblicare automaticamente le idee" description="Le idee approvate compaiono subito in “Idee della community”. Se è spento, le pubblichi tu una per una." checked={impostazioni.autoPublish} onChange={(v) => set({ autoPublish: v })} />
-            <Toggle label="Attivare votazioni pubbliche" description="I visitatori possono votare le idee della community, una volta per idea." checked={impostazioni.voting} onChange={(v) => set({ voting: v })} />
+            <Toggle
+              label="Attivare votazioni pubbliche"
+              description={piano && !piano.voti ? tr("Le votazioni sono incluse da Starter in su.") : tr("I visitatori possono votare le idee della community, una volta per idea.")}
+              checked={impostazioni.voting}
+              disabled={Boolean(piano && !piano.voti)}
+              onChange={(v) => set({ voting: v })}
+            />
           </Passo>
 
           <Passo n={4} titolo="Email ai partecipanti" descrizione="Partono solo a chi lascia l’email e chiede di ricevere aggiornamenti.">
-            <Toggle label="Inviare email di conferma" checked={impostazioni.confirmEmail} disabled={!impostazioni.showEmail} onChange={(v) => set({ confirmEmail: v })} />
-            <Toggle label="Inviare notifiche di approvazione" checked={impostazioni.approvalEmail} disabled={!impostazioni.showEmail} onChange={(v) => set({ approvalEmail: v })} />
-            <Toggle label="Inviare notifica di rifiuto" description="Un messaggio gentile quando un’idea non viene accolta." checked={impostazioni.rejectionEmail} disabled={!impostazioni.showEmail} onChange={(v) => set({ rejectionEmail: v })} />
+            {senzaEmail ? (
+              <p className="rounded-input bg-canvas-soft px-3 py-2 text-label text-ink-muted">{tr("Le email automatiche ai partecipanti sono incluse da Starter in su. Con il tuo piano le idee arrivano lo stesso, senza email.")}</p>
+            ) : (
+              piano &&
+              piano.email.limite !== null && (
+                <p className="text-label text-ink-muted">{tr("Questo mese: {v1} di {v2} email inviate.", { v1: piano.email.usati, v2: piano.email.limite })}</p>
+              )
+            )}
+            <Toggle label="Inviare email di conferma" checked={impostazioni.confirmEmail} disabled={!impostazioni.showEmail || senzaEmail} onChange={(v) => set({ confirmEmail: v })} />
+            <Toggle label="Inviare notifiche di approvazione" checked={impostazioni.approvalEmail} disabled={!impostazioni.showEmail || senzaEmail} onChange={(v) => set({ approvalEmail: v })} />
+            <Toggle label="Inviare notifica di rifiuto" description="Un messaggio gentile quando un’idea non viene accolta." checked={impostazioni.rejectionEmail} disabled={!impostazioni.showEmail || senzaEmail} onChange={(v) => set({ rejectionEmail: v })} />
           </Passo>
 
           <Passo n={5} titolo="Lingua della pagina" descrizione="Cambiano etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.">
@@ -203,12 +238,27 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             </p>
           </Passo>
 
+          <Passo n={6} titolo="Marchio DenQr" descrizione="In fondo alla pagina pubblica c’è la scritta “Creato con DenQr”.">
+            <Toggle
+              label="Nascondere “Creato con DenQr”"
+              description={piano && !piano.senzaMarchio ? tr("Incluso nel piano Pro.") : tr("La pagina pubblica non mostra il marchio DenQr.")}
+              checked={impostazioni.hideBranding}
+              disabled={Boolean(piano && !piano.senzaMarchio)}
+              onChange={(v) => set({ hideBranding: v })}
+            />
+          </Passo>
+
           <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-2 rounded-t-input border-t border-line bg-canvas/95 px-1 py-3 backdrop-blur">
             {errore && <Alert tone="error" className="w-full">{tr(errore)}</Alert>}
             <ButtonLink to={qr ? `/dashboard/idealab/${qr.id}` : '/dashboard/idealab'} variant="outline" size="md" uppercase={false}>
               {tr("Annulla")}
             </ButtonLink>
-            <Button variant="primary" type="submit" loading={occupato} disabled={!titolo.trim()} iconLeft={qr ? undefined : <QrCode size={16} />}>
+            {troppeCategorie && (
+              <p className="w-full text-right text-label font-semibold text-red-600">
+                {tr("Il piano {v1} consente {v2} categorie: togline qualcuna per salvare.", { v1: piano?.piano.nome ?? '', v2: limiteCategorie ?? 0 })}
+              </p>
+            )}
+            <Button variant="primary" type="submit" loading={occupato} disabled={!titolo.trim() || spaziFiniti || troppeCategorie} iconLeft={qr ? undefined : <QrCode size={16} />}>
               {qr ? tr("Salva modifiche") : tr("Crea e ottieni il QR Code")}
             </Button>
           </div>
@@ -288,10 +338,11 @@ function Passo({ n, titolo, descrizione, children }: { n: number; titolo: string
   );
 }
 
-function Categorie({ valore, onChange }: { valore: string[]; onChange: (v: string[]) => void }) {
+function Categorie({ valore, limite, nomePiano, onChange }: { valore: string[]; limite: number | null; nomePiano?: string; onChange: (v: string[]) => void }) {
   const tr = useT();
   const [nuova, setNuova] = useState('');
-  const piene = valore.length >= IDEALAB_LIMITI.categorie;
+  const massimo = limite === null ? IDEALAB_LIMITI.categorie : Math.min(limite, IDEALAB_LIMITI.categorie);
+  const piene = valore.length >= massimo;
   const aggiungi = () => {
     if (!nuova.trim()) return;
     onChange(pulisciCategorie([...valore, nuova]));
@@ -338,6 +389,11 @@ function Categorie({ valore, onChange }: { valore: string[]; onChange: (v: strin
           {tr("Aggiungi")}
         </Button>
       </div>
+      {limite !== null && (
+        <p className={cn('mt-2 text-label', valore.length > limite ? 'font-semibold text-red-600' : 'text-ink-muted')}>
+          {tr("{v1} di {v2} categorie del piano {v3}", { v1: valore.length, v2: limite, v3: nomePiano ?? '' })}
+        </p>
+      )}
     </div>
   );
 }

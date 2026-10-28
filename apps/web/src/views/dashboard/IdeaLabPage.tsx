@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowUp, Check, Eye, EyeOff, Globe, Lightbulb, Mail, Pencil, Phone, Plus, Tag, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Check, Download, Eye, EyeOff, Globe, Lightbulb, Lock, Mail, Pencil, Phone, Plus, Tag, Trash2, X } from 'lucide-react';
 import type { IdeaLabData } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
@@ -22,6 +22,7 @@ import {
   ideeLaboratorio,
   listQrCodes,
   pubblicaIdea,
+  scaricaIdeeCsv,
   riepilogoLaboratori,
   type Idea,
   type RiepilogoLaboratorio,
@@ -29,7 +30,8 @@ import {
   type TipoEmailIdea,
 } from '@/services/qrCodesService';
 import type { GeneratedQr } from '@/services/qrService';
-import { friendlyError } from '@/lib/api';
+import { friendlyError, saveBlob } from '@/lib/api';
+import { ConsumoPianoIdeaLab, linkUpgrade, usePianoIdeaLab } from './idealabPiano';
 import { buildQrPreview } from '@/lib/qrPreview';
 import { DEFAULT_DESIGN, type QrCodeRecord, type QrDesign } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
@@ -80,6 +82,7 @@ export function IdeaLabListaPage() {
       .catch(() => undefined);
   }, []);
   useEffect(() => carica(), [carica]);
+  const { piano, ricarica: ricaricaPiano } = usePianoIdeaLab();
   /* Vecchio collegamento "?crea=1": porta alla pagina di creazione. */
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('crea') === '1') router.replace('/dashboard/idealab/nuovo');
@@ -98,6 +101,8 @@ export function IdeaLabListaPage() {
           </ButtonLink>
         }
       />
+
+      <ConsumoPianoIdeaLab piano={piano} />
 
       {error && <Alert tone="error" className="mb-4">{tr(error)}</Alert>}
       {avviso && <Alert tone="success" className="mb-4">{tr(avviso)}</Alert>}
@@ -171,6 +176,7 @@ export function IdeaLabListaPage() {
           setElimina(null);
           setAvviso('Laboratorio spostato nel Cestino.');
           carica();
+          ricaricaPiano();
         }}
       />
     </>
@@ -287,6 +293,20 @@ type Filtro = StatoIdea | 'tutte' | 'votate';
 
 function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
   const tr = useT();
+  const { piano } = usePianoIdeaLab();
+  const [esporto, setEsporto] = useState(false);
+  const esportaCsv = async () => {
+    setEsporto(true);
+    setErrore(null);
+    try {
+      const { blob, fileName } = await scaricaIdeeCsv(qrId);
+      saveBlob(blob, fileName ?? 'idee.csv');
+    } catch (e) {
+      setErrore(friendlyError(e, 'Impossibile esportare le idee.'));
+    } finally {
+      setEsporto(false);
+    }
+  };
   const [idee, setIdee] = useState<Idea[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>('tutte');
   const [aperta, setAperta] = useState<Idea | null>(null);
@@ -371,7 +391,19 @@ function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
   return (
     <section aria-labelledby="idee-titolo">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="idee-titolo" className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">{tr("Idee ricevute")}</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="idee-titolo" className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] text-ink">{tr("Idee ricevute")}</h2>
+          {piano &&
+            (piano.csv ? (
+              <Button variant="outline" size="sm" rounded="input" uppercase={false} loading={esporto} disabled={!idee?.length} iconLeft={<Download size={13} />} onClick={() => void esportaCsv()}>
+                {tr("Esporta CSV")}
+              </Button>
+            ) : (
+              <ButtonLink to={linkUpgrade(piano)} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Lock size={13} />} title={tr("L’esportazione CSV è inclusa nel piano Pro.")}>
+                {tr("Esporta CSV · Pro")}
+              </ButtonLink>
+            ))}
+        </div>
         <div role="tablist" aria-label={tr("Filtra per stato")} className="flex max-w-full gap-1 overflow-x-auto rounded-pill border border-line bg-surface p-1">
           {filtri.map((f) => (
             <button
