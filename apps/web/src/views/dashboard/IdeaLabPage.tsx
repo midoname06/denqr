@@ -249,13 +249,25 @@ function ImpostazioniLaboratorio({
         <label className="flex items-center justify-between gap-4">
           <span>
             <span className="block text-body font-medium text-ink">{tr("Lingua della pagina")}</span>
-            <span className="mt-0.5 block text-label text-ink-subtle">{tr("Etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.")}</span>
+            <span className="mt-0.5 block text-label text-ink-subtle">
+              {valore.autoLang
+                ? tr("Automatica: ognuno la legge nella lingua del suo paese (dalla Francia in francese, dalla Germania in tedesco…). Dagli altri paesi, nella lingua del telefono se è una delle 5, altrimenti in inglese.")
+                : tr("Tutti la leggono in questa lingua, da qualunque paese.")}
+            </span>
+            <span className="mt-1 block text-label text-ink-subtle">{tr("Cambiano etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.")}</span>
           </span>
           <select
-            value={lingua}
-            onChange={(e) => onLingua(linguaValida(e.target.value))}
-            className="h-10 shrink-0 rounded-input border border-line-strong bg-surface px-2.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
+            value={valore.autoLang ? 'auto' : lingua}
+            onChange={(e) => {
+              if (e.target.value === 'auto') set({ autoLang: true });
+              else {
+                set({ autoLang: false });
+                onLingua(linguaValida(e.target.value));
+              }
+            }}
+            className="h-10 shrink-0 self-start rounded-input border border-line-strong bg-surface px-2.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
           >
+            <option value="auto">{tr("Automatica")}</option>
             {(Object.keys(FORM_LINGUE) as FormLang[]).map((l) => (
               <option key={l} value={l}>
                 {FORM_LINGUE[l]}
@@ -263,12 +275,6 @@ function ImpostazioniLaboratorio({
             ))}
           </select>
         </label>
-        <Toggle
-          label="Mostrare la pagina nella lingua di chi la apre"
-          description="Italiano, inglese, francese, tedesco o spagnolo, in base al telefono del visitatore. Per le altre lingue vale quella scelta qui sopra."
-          checked={valore.autoLang}
-          onChange={(v) => set({ autoLang: v })}
-        />
       </Gruppo>
 
       <Gruppo titolo="Modulo">

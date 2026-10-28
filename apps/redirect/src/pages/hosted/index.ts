@@ -31,7 +31,7 @@ export interface ContestoOspitato {
   paese?: string | null;
   /** Tipo e peso del file caricato (QR File), letti dal database. */
   file?: InfoFile | null;
-  /** Intestazione Accept-Language di chi guarda: DenQr IdeaLab mostra i testi fissi nella sua lingua. */
+  /** Intestazione Accept-Language di chi guarda: con il paese decide la lingua dei testi fissi di DenQr IdeaLab. */
   acceptLanguage?: string | null;
 }
 
@@ -61,7 +61,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
       return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese, qr.ownerLocale) };
 
     case 'idealab':
-      return { html: laboratorioIdee(idealabPerVisitatore(d as IdeaLabData, ctx.acceptLanguage), ctx.shortCode, ctx.paese) };
+      return { html: laboratorioIdee(idealabPerVisitatore(d as IdeaLabData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), ctx.shortCode, ctx.paese) };
 
     case 'multilink':
     case 'linkinbio':

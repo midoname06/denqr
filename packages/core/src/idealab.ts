@@ -320,22 +320,51 @@ const TESTI: Record<FormLang, Testi> = {
 const lingua = (lang?: string): FormLang => (lang && lang in TESTI ? (lang as FormLang) : 'it');
 
 /**
- * La lingua in cui mostrare il laboratorio a chi lo apre: con `autoLang` la
- * prima delle 5 lingue che il browser chiede (intestazione Accept-Language),
- * altrimenti, o se il browser non ne chiede nessuna, quella del laboratorio.
+ * Lingue dei paesi (ISO), tra le 5 della pagina: la prima è quella di
+ * partenza, le altre valgono se il browser le preferisce (Svizzera, Canada,
+ * Belgio, Lussemburgo).
  */
-export function linguaIdeaLab(d: Pick<IdeaLabData, 'lang' | 'autoLang'>, acceptLanguage?: string | null): FormLang {
+const LINGUE_PAESE: Record<string, FormLang[]> = {
+  IT: ['it'], SM: ['it'], VA: ['it'],
+  CH: ['de', 'fr', 'it'],
+  FR: ['fr'], BE: ['fr', 'de'], LU: ['fr', 'de'], MC: ['fr'], HT: ['fr'],
+  SN: ['fr'], CI: ['fr'], CM: ['fr', 'en'], ML: ['fr'], BF: ['fr'], NE: ['fr'], TG: ['fr'], BJ: ['fr'], GA: ['fr'], CG: ['fr'], CD: ['fr'], MG: ['fr'], TN: ['fr'], MA: ['fr'], DZ: ['fr'],
+  DE: ['de'], AT: ['de'], LI: ['de'],
+  ES: ['es'], MX: ['es'], AR: ['es'], CO: ['es'], CL: ['es'], PE: ['es'], VE: ['es'], EC: ['es'], GT: ['es'], CU: ['es'], BO: ['es'], DO: ['es'], HN: ['es'], PY: ['es'], SV: ['es'], NI: ['es'], CR: ['es'], PA: ['es'], UY: ['es'], PR: ['es', 'en'], GQ: ['es'], AD: ['es', 'fr'],
+  GB: ['en'], IE: ['en'], US: ['en', 'es'], CA: ['en', 'fr'], AU: ['en'], NZ: ['en'], ZA: ['en'], IN: ['en'], NG: ['en'], KE: ['en'], GH: ['en'], SG: ['en'], MT: ['en', 'it'], PH: ['en'], JM: ['en'],
+};
+
+/** Le lingue chieste dal browser (Accept-Language), nell'ordine, tra le 5 della pagina. */
+function lingueBrowser(acceptLanguage?: string | null): FormLang[] {
+  const out: FormLang[] = [];
+  for (const parte of (acceptLanguage ?? '').split(',')) {
+    const l = parte.trim().slice(0, 2).toLowerCase();
+    if (l in TESTI && !out.includes(l as FormLang)) out.push(l as FormLang);
+  }
+  return out;
+}
+
+/**
+ * La lingua in cui mostrare il laboratorio a chi lo apre. Con `autoLang`
+ * (la scelta "Automatica", predefinita) decide il paese del visitatore: chi
+ * apre dalla Francia legge in francese. Nei paesi con più lingue vince quella
+ * del browser, se è tra quelle del paese. Paese sconosciuto o fuori elenco:
+ * la lingua del browser, se è una delle 5, altrimenti l'inglese (la più
+ * capita da chi non parla nessuna delle 5). Con una lingua scelta a mano,
+ * quella e basta.
+ */
+export function linguaIdeaLab(d: Pick<IdeaLabData, 'lang' | 'autoLang'>, visitatore: { paese?: string | null; acceptLanguage?: string | null } = {}): FormLang {
   if (idealabImpostazioni(d).autoLang) {
-    for (const parte of (acceptLanguage ?? '').split(',')) {
-      const l = parte.trim().slice(0, 2).toLowerCase();
-      if (l in TESTI) return l as FormLang;
-    }
+    const browser = lingueBrowser(visitatore.acceptLanguage);
+    const delPaese = LINGUE_PAESE[(visitatore.paese ?? '').toUpperCase()];
+    if (delPaese) return browser.find((l) => delPaese.includes(l)) ?? delPaese[0]!;
+    return browser[0] ?? 'en';
   }
   return lingua(d.lang);
 }
 
 /** Il laboratorio con i testi fissi nella lingua di chi lo apre (vedi `linguaIdeaLab`). */
-export const idealabPerVisitatore = <T extends IdeaLabData>(d: T, acceptLanguage?: string | null): T => ({ ...d, lang: linguaIdeaLab(d, acceptLanguage) });
+export const idealabPerVisitatore = <T extends IdeaLabData>(d: T, visitatore: { paese?: string | null; acceptLanguage?: string | null }): T => ({ ...d, lang: linguaIdeaLab(d, visitatore) });
 
 /** Testi fissi del laboratorio nella sua lingua (anche per i messaggi del server). */
 export const idealabTesti = (lang?: string): Testi => TESTI[lingua(lang)];

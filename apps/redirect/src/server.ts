@@ -404,11 +404,12 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const qr = await loadQrConfig(shortCode).catch(() => null);
     if (!qr || qr.type !== 'idealab') return errore(404, 'Laboratorio non trovato.');
     /* Testi fissi, errori e "grazie" nella lingua di chi invia (la stessa della pagina che ha visto). */
-    const dati = idealabPerVisitatore(parsePayload('idealab', qr.payload) as unknown as IdeaLabData, request.headers['accept-language']);
+    const ip = clientIp(request);
+    const visitatore = { paese: (await lookupGeo(ip)).country, acceptLanguage: request.headers['accept-language'] };
+    const dati = idealabPerVisitatore(parsePayload('idealab', qr.payload) as unknown as IdeaLabData, visitatore);
     const t = idealabTesti(dati.lang);
     if (qr.status !== 'active') return errore(410, t.chiuso);
 
-    const ip = clientIp(request);
     if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, t.troppeIdee);
 
     const grazie = () =>
@@ -491,7 +492,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
     if (!qr || qr.type !== 'idealab' || qr.status !== 'active') return reply.status(404).send({ ok: false });
     const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
-    const t = idealabTesti(idealabPerVisitatore(dati, request.headers['accept-language']).lang);
+    const t = idealabTesti(idealabPerVisitatore(dati, { paese: (await lookupGeo(clientIp(request))).country, acceptLanguage: request.headers['accept-language'] }).lang);
     if (!idealabImpostazioni(dati).voting) return reply.status(403).send({ ok: false, messaggio: t.votiChiusi });
 
     const ideaId = String((request.body as Record<string, unknown> | null)?.idea ?? '').slice(0, 40);

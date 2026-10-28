@@ -138,24 +138,32 @@ describe('DenQr IdeaLab', () => {
     expect(lungo.endsWith('…')).toBe(true);
   });
 
-  it('lingua della pagina: quella del browser se è una delle 5, altrimenti quella del laboratorio', () => {
+  it('lingua automatica: decide il paese del visitatore, poi il browser, poi l’inglese', () => {
     const base = { ...lab, lang: 'it' as const };
-    expect(linguaIdeaLab(base, 'de-DE,de;q=0.9,en;q=0.8')).toBe('de');
-    expect(linguaIdeaLab(base, 'ja-JP,ja;q=0.9,es;q=0.5')).toBe('es');
-    expect(linguaIdeaLab(base, 'ja-JP')).toBe('it');
-    expect(linguaIdeaLab(base, null)).toBe('it');
-    expect(linguaIdeaLab({ ...base, autoLang: false }, 'en-US')).toBe('it');
+    /* Dalla Francia in francese, anche con il telefono in inglese. */
+    expect(linguaIdeaLab(base, { paese: 'FR', acceptLanguage: 'en-US' })).toBe('fr');
+    expect(linguaIdeaLab(base, { paese: 'de' })).toBe('de');
+    expect(linguaIdeaLab(base, { paese: 'MX' })).toBe('es');
+    /* Paesi con più lingue: vince quella del browser se è del paese. */
+    expect(linguaIdeaLab(base, { paese: 'CH', acceptLanguage: 'fr-CH,fr;q=0.9' })).toBe('fr');
+    expect(linguaIdeaLab(base, { paese: 'CH', acceptLanguage: 'en-US' })).toBe('de');
+    expect(linguaIdeaLab(base, { paese: 'CA', acceptLanguage: 'fr-CA' })).toBe('fr');
+    /* Paese fuori elenco o sconosciuto: browser, poi inglese. */
+    expect(linguaIdeaLab(base, { paese: 'JP', acceptLanguage: 'ja-JP,es;q=0.5' })).toBe('es');
+    expect(linguaIdeaLab(base, { paese: 'JP', acceptLanguage: 'ja-JP' })).toBe('en');
+    expect(linguaIdeaLab(base, {})).toBe('en');
+    /* Lingua scelta a mano: quella e basta. */
+    expect(linguaIdeaLab({ ...base, autoLang: false }, { paese: 'FR', acceptLanguage: 'fr-FR' })).toBe('it');
 
-    const html = idealabDocument(idealabPerVisitatore(base, 'fr-FR'), { actionUrl: '/x/idea' });
+    const html = idealabDocument(idealabPerVisitatore(base, { paese: 'FR' }), { actionUrl: '/x/idea' });
     expect(html).toContain('<html lang="fr">');
     expect(html).toContain('Envoyer l’idée');
     /* Il testo del proprietario resta com'è. */
     expect(html).toContain('Idee per la mensa');
 
     /* Errori di validazione nella stessa lingua della pagina. */
-    const ko = validaIdea(idealabPerVisitatore(base, 'en-GB'), {});
+    const ko = validaIdea(idealabPerVisitatore(base, { paese: 'GB' }), {});
     const koEn = validaIdea({ ...lab, lang: 'en' }, {});
     expect(!ko.ok && !koEn.ok && ko.errori.titolo === koEn.errori.titolo).toBe(true);
-    expect(!ko.ok && ko.errori.titolo).not.toBe(!validaIdea(base, {}).ok && (validaIdea(base, {}) as { errori: Record<string, string> }).errori.titolo);
   });
 });

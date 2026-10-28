@@ -3732,5 +3732,9 @@
  "Idee disponibili solo per i DenQr IdeaLab.": "Ideen gibt es nur für DenQr IdeaLab.",
  "Idea non trovata": "Idee nicht gefunden",
  "Solo le idee approvate si possono pubblicare.": "Nur freigegebene Ideen können veröffentlicht werden.",
- "Raccogli idee": "Ideen sammeln"
+ "Raccogli idee": "Ideen sammeln",
+ "Automatica": "Automatisch",
+ "Tutti la leggono in questa lingua, da qualunque paese.": "Alle lesen sie in dieser Sprache, aus jedem Land.",
+ "Cambiano etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.": "Das ändert Beschriftungen, Schaltflächen, Meldungen und E-Mails an Teilnehmende. Titel, Beschreibung und Kategorien bleiben so, wie Sie sie schreiben.",
+ "Automatica: ognuno la legge nella lingua del suo paese (dalla Francia in francese, dalla Germania in tedesco…). Dagli altri paesi, nella lingua del telefono se è una delle 5, altrimenti in inglese.": "Automatisch: Alle lesen sie in der Sprache ihres Landes (aus Frankreich auf Französisch, aus Deutschland auf Deutsch…). Aus anderen Ländern in der Sprache des Telefons, wenn sie eine der 5 ist, sonst auf Englisch."
 }

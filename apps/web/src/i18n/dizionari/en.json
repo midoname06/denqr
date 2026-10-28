@@ -3705,5 +3705,9 @@
  "Idee disponibili solo per i DenQr IdeaLab.": "Ideas are only available for DenQr IdeaLab.",
  "Idea non trovata": "Idea not found",
  "Solo le idee approvate si possono pubblicare.": "Only approved ideas can be published.",
- "Raccogli idee": "Collect ideas"
+ "Raccogli idee": "Collect ideas",
+ "Automatica": "Automatic",
+ "Tutti la leggono in questa lingua, da qualunque paese.": "Everyone reads it in this language, from any country.",
+ "Cambiano etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.": "This changes labels, buttons, messages and emails to participants. Title, description and categories stay as you write them.",
+ "Automatica: ognuno la legge nella lingua del suo paese (dalla Francia in francese, dalla Germania in tedesco…). Dagli altri paesi, nella lingua del telefono se è una delle 5, altrimenti in inglese.": "Automatic: everyone reads it in their country’s language (French from France, German from Germany…). From other countries, in the phone’s language if it’s one of the 5, otherwise in English."
 }
