@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowUp, CheckCircle2, Plus, QrCode, Send, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, CheckCircle2, ExternalLink, Plus, QrCode, Send, Users, X } from 'lucide-react';
 import {
   FORM_LINGUE,
   IDEALAB_LIMITI,
@@ -260,6 +260,9 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
                   ? tr("Idee di esempio: qui compariranno quelle che approvi. Premi Vota per provare.")
                   : tr("Idee di esempio: qui compariranno quelle che approvi. I voti sono spenti (passo 3).")}
             </p>
+            <Button type="button" variant="outline" size="md" uppercase={false} className="mt-3 w-full" iconLeft={<ExternalLink size={15} />} onClick={() => apriAnteprima(anteprima, tr)}>
+              {tr("Apri anteprima")}
+            </Button>
           </Card>
 
           <ComeFunziona impostazioni={impostazioni} lingua={lingua} />
@@ -352,27 +355,9 @@ function AnteprimaLaboratorio({ dati, vista }: { dati: IdeaLabData; vista: 'invi
   const differiti = useDeferredValue(dati);
 
   const srcDoc = useMemo(() => {
-    const d = differiti;
-    const categorie = d.categoriesEnabled ? (d.categories ?? []) : [];
-    const esempio: CommunityAnteprima = {
-      voting: Boolean(d.voting),
-      idee: [
-        { id: 'a', titolo: tr("Più piante negli spazi comuni"), estratto: tr("Un po’ di verde rende l’ambiente più piacevole e l’aria più pulita."), categoria: categorie[0] ?? null, voti: 12, votata: false },
-        { id: 'b', titolo: tr("Una bacheca per le proposte del mese"), estratto: tr("Così tutti vedono cosa è stato scelto e perché."), categoria: categorie[1] ?? categorie[0] ?? null, voti: 7, votata: false },
-        { id: 'c', titolo: tr("Orari più flessibili il venerdì"), estratto: tr("Uscire un po’ prima il venerdì aiuterebbe chi viaggia."), categoria: categorie[2] ?? categorie[0] ?? null, voti: 3, votata: false },
-      ],
-    };
-    const html = idealabDocument(d, {
-      actionUrl: '#',
-      anteprima: true,
-      firmaHref: 'https://denqr.com',
-      flagBase: origine ? `${origine}/flags` : undefined,
-      communityAnteprima: vista === 'community' ? esempio : undefined,
-    });
-    /* Vista community: solo la sezione, senza il modulo sopra. I link non portano fuori dall'anteprima. */
+    /* Vista community: solo la sezione, senza il modulo sopra. */
     const stile = `<style>html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}html,body{scrollbar-width:none}.df{padding-top:44px}${vista === 'community' ? '.df-scheda{display:none}.il-community{margin-top:0}' : ''}</style>`;
-    const blocca = `<script>document.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault()})</script>`;
-    return html.replace('</head>', `${stile}</head>`).replace('</body>', `${blocca}</body>`);
+    return documentoAnteprima(differiti, tr, origine, { community: vista === 'community', stile });
   }, [differiti, vista, origine, tr]);
 
   return (
@@ -385,6 +370,53 @@ function AnteprimaLaboratorio({ dati, vista }: { dati: IdeaLabData; vista: 'invi
       </div>
     </div>
   );
+}
+
+type Traduttore = ReturnType<typeof useT>;
+
+/** Idee d'esempio per l'anteprima della community, con le categorie scelte se ci sono. */
+function esempioCommunity(d: IdeaLabData, tr: Traduttore): CommunityAnteprima {
+  const categorie = d.categoriesEnabled ? (d.categories ?? []) : [];
+  return {
+    voting: Boolean(d.voting),
+    idee: [
+      { id: 'a', titolo: tr("Più piante negli spazi comuni"), estratto: tr("Un po’ di verde rende l’ambiente più piacevole e l’aria più pulita."), categoria: categorie[0] ?? null, voti: 12, votata: false },
+      { id: 'b', titolo: tr("Una bacheca per le proposte del mese"), estratto: tr("Così tutti vedono cosa è stato scelto e perché."), categoria: categorie[1] ?? categorie[0] ?? null, voti: 7, votata: false },
+      { id: 'c', titolo: tr("Orari più flessibili il venerdì"), estratto: tr("Uscire un po’ prima il venerdì aiuterebbe chi viaggia."), categoria: categorie[2] ?? categorie[0] ?? null, voti: 3, votata: false },
+    ],
+  };
+}
+
+/**
+ * La pagina pubblica in anteprima: invio finto (mostra il grazie), idee
+ * d'esempio nella community, link che non portano fuori. `stile` e
+ * `banner` sono aggiunte di chi la mostra (telefono o scheda a tutto schermo).
+ */
+function documentoAnteprima(d: IdeaLabData, tr: Traduttore, origine: string, opts: { community: boolean; stile?: string; banner?: string }): string {
+  const html = idealabDocument(d, {
+    actionUrl: '#',
+    anteprima: true,
+    firmaHref: 'https://denqr.com',
+    flagBase: origine ? `${origine}/flags` : undefined,
+    communityAnteprima: opts.community ? esempioCommunity(d, tr) : undefined,
+  });
+  const blocca = `<script>document.addEventListener('click',function(e){if(e.target.closest('a'))e.preventDefault()})</script>`;
+  return html.replace('</head>', `${opts.stile ?? ''}</head>`).replace('<body>', `<body>${opts.banner ?? ''}`).replace('</body>', `${blocca}</body>`);
+}
+
+/**
+ * "Apri anteprima": la pagina intera (modulo e, sotto, la community
+ * d'esempio) in una scheda nuova, grande come la vedrà chi inquadra il QR.
+ * Una striscia in alto ricorda che è un'anteprima e che non parte nulla.
+ */
+function apriAnteprima(d: IdeaLabData, tr: Traduttore) {
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const banner = `<div style="position:sticky;top:0;z-index:50;display:flex;justify-content:center;gap:8px;padding:10px 16px;background:#0E0F0C;color:#fff;font:600 14px/1.4 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:center">${esc(tr("Anteprima: è la pagina che vede chi inquadra il QR. Qui non parte nulla e le idee della community sono d’esempio."))}</div>`;
+  const html = documentoAnteprima(d, tr, window.location.origin, { community: true, banner });
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  window.open(url, '_blank', 'noopener');
+  /* La scheda ha già caricato il documento: l'indirizzo temporaneo si può liberare dopo un po'. */
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /** I quattro passi di chi partecipa, scritti in base alle impostazioni scelte. */
