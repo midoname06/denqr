@@ -83,7 +83,7 @@ function assertOptionsAllowed(context: RequestContext, input: Partial<CreateQrIn
 
 
 /** Payload compatto del QR negli eventi webhook. */
-function qrPerEvento(qr: { id: string; name: string; type: string; mode: string; status: string; shortCode: string | null }) {
+export function qrPerEvento(qr: { id: string; name: string; type: string; mode: string; status: string; shortCode: string | null }) {
   return { id: qr.id, name: qr.name, type: qr.type, mode: qr.mode, status: qr.status, short_code: qr.shortCode };
 }
 

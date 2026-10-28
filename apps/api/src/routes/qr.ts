@@ -865,6 +865,7 @@ interface SerializableQr {
   startsAt: Date | null;
   expiresAt: Date | null;
   pianoScadeIl?: Date | null;
+  archivedAt?: Date | null;
   maxScans: number | null;
   utm: unknown;
   createdAt: Date;
@@ -900,6 +901,8 @@ function serializeQr(qr: SerializableQr) {
     expiresAt: qr.expiresAt,
     /* Piano Free: data in cui il QR dinamico smette di funzionare (6 mesi). */
     planExpiresAt: qr.pianoScadeIl ?? null,
+    /* Nel cestino: da quando (si elimina per sempre dopo 30 giorni). */
+    archivedAt: qr.archivedAt ?? null,
     maxScans: qr.maxScans,
     utm: qr.utm ?? null,
     createdAt: qr.createdAt,

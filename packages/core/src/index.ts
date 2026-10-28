@@ -10,3 +10,4 @@ export * from './denqr-form.js';
 export * from './idealab.js';
 export * from './firma-denqr.js';
 export * from './telefono.js';
+export * from './cestino.js';

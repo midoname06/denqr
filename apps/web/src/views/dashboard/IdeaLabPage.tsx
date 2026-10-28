@@ -417,7 +417,7 @@ function EliminaLaboratorio({ qr, onClose, onEliminato }: { qr: QrCodeRecord | n
       open={Boolean(qr)}
       onClose={onClose}
       title={tr("Eliminare “{v1}”?", { v1: qr ? titoloDi(qr) : '' })}
-      description={tr("Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo.")}
+      description={tr("Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.")}
       size="sm"
     >
       {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}

@@ -18,12 +18,14 @@ import { buildQrPreview } from '@/lib/qrPreview';
 import type { QrCodeRecord } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
 import { useT } from '@/i18n/Traduzioni';
+import { CESTINO_GIORNI, eliminazioneDalCestino } from '@qrv/core';
 
 /**
  * Cestino: i QR spostati qui dalla lista. Un dinamico nel cestino risponde
  * "non trovato" a chi lo scansiona, ma tiene il suo shortCode: ripristinato,
  * le stampe ricominciano a funzionare. L'eliminazione definitiva è solo qui,
- * a due passi dal pulsante rosso della lista.
+ * a due passi dal pulsante rosso della lista, oppure automatica dopo
+ * CESTINO_GIORNI giorni (cestinoService nell'API).
  */
 export function CestinoPage() {
   const tr = useT();
@@ -84,6 +86,10 @@ export function CestinoPage() {
         }
       />
 
+      <Alert tone="info" className="mb-4">
+        {tr("I QR Code restano nel cestino {v1} giorni: poi vengono eliminati per sempre, in automatico.", { v1: CESTINO_GIORNI })}
+      </Alert>
+
       {error && (
         <Alert tone="error" className="mb-4">
           {tr(error)}
@@ -100,7 +106,7 @@ export function CestinoPage() {
           <EmptyState
             icon={Trash2}
             title={tr("Il cestino è vuoto")}
-            description={tr("Quando sposti un QR Code nel cestino lo trovi qui: puoi ripristinarlo o eliminarlo per sempre.")}
+            description={tr("Quando sposti un QR Code nel cestino lo trovi qui per {v1} giorni: puoi ripristinarlo o eliminarlo per sempre.", { v1: CESTINO_GIORNI })}
             action={
               <ButtonLink to="/dashboard/qr-code" variant="outline" size="md" uppercase={false}>
                 {tr("Vai ai miei QR Code")}
@@ -140,6 +146,11 @@ export function CestinoPage() {
                       <p className="mt-0.5 text-label text-ink-subtle">
                         {formatNumber(row.scans)}{' '}{tr("scansioni · creato il")}{' '}{formatDate(row.createdAt)}
                       </p>
+                      {row.archivedAt && (
+                        <p className="mt-0.5 text-label font-semibold text-red-600">
+                          {tr("Eliminato per sempre il {v1}", { v1: formatDate(eliminazioneDalCestino(row.archivedAt).toISOString()) })}
+                        </p>
+                      )}
                     </div>
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                       <Button

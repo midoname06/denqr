@@ -140,4 +140,6 @@ export interface QrCodeRecord {
   expiresAt?: string | null;
   /** Piano Free: data (ISO) in cui il QR dinamico smette di funzionare, o null. */
   planExpiresAt?: string | null;
+  /** Nel cestino da questa data; si elimina per sempre dopo 30 giorni. */
+  archivedAt?: string | null;
 }

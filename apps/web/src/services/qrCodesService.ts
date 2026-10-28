@@ -43,6 +43,7 @@ interface ApiQrListItem {
   hasPassword?: boolean;
   expiresAt?: string | null;
   planExpiresAt?: string | null;
+  archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -87,6 +88,7 @@ function mapRecord(item: ApiQrListItem): QrCodeRecord {
     hasPassword: item.hasPassword ?? false,
     expiresAt: item.expiresAt ?? null,
     planExpiresAt: item.planExpiresAt ?? null,
+    archivedAt: item.archivedAt ?? null,
   };
 }
 

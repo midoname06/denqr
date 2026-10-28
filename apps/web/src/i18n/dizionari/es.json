@@ -3684,5 +3684,11 @@
  "1 laboratorio": "1 laboratorio",
  "{v1} laboratori": "{v1} laboratorios",
  "1 idea ricevuta": "1 idea recibida",
- "{v1} idee ricevute": "{v1} ideas recibidas"
+ "{v1} idee ricevute": "{v1} ideas recibidas",
+ "I QR Code restano nel cestino {v1} giorni: poi vengono eliminati per sempre, in automatico.": "Los códigos QR se quedan en la papelera {v1} días y después se eliminan para siempre, de forma automática.",
+ "Quando sposti un QR Code nel cestino lo trovi qui per {v1} giorni: puoi ripristinarlo o eliminarlo per sempre.": "Cuando mueves un código QR a la papelera, lo encuentras aquí durante {v1} días: puedes restaurarlo o eliminarlo para siempre.",
+ "Eliminato per sempre il {v1}": "Se elimina para siempre el {v1}",
+ "I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Los códigos dinámicos dejan de funcionar mientras están en la papelera: quien los escanea ve \"no encontrado\". Puedes restaurarlos desde la papelera en un plazo de 30 días; después se eliminan para siempre.",
+ "I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Los códigos estáticos impresos siguen funcionando (el contenido está dentro del código). Puedes restaurarlos desde la papelera en un plazo de 30 días; después se eliminan para siempre.",
+ "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "El laboratorio va a la Papelera: el QR deja de funcionar y no llegan más ideas. Puedes restaurarlo desde la Papelera en un plazo de 30 días; después se elimina para siempre, con sus ideas."
 }

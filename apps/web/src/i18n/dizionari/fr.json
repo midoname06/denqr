@@ -3718,5 +3718,11 @@
  "1 laboratorio": "1 laboratoire",
  "{v1} laboratori": "{v1} laboratoires",
  "1 idea ricevuta": "1 idée reçue",
- "{v1} idee ricevute": "{v1} idées reçues"
+ "{v1} idee ricevute": "{v1} idées reçues",
+ "I QR Code restano nel cestino {v1} giorni: poi vengono eliminati per sempre, in automatico.": "Les QR Codes restent dans la corbeille {v1} jours, puis ils sont supprimés définitivement, automatiquement.",
+ "Quando sposti un QR Code nel cestino lo trovi qui per {v1} giorni: puoi ripristinarlo o eliminarlo per sempre.": "Quand vous mettez un QR Code à la corbeille, vous le retrouvez ici pendant {v1} jours : vous pouvez le restaurer ou le supprimer définitivement.",
+ "Eliminato per sempre il {v1}": "Supprimé définitivement le {v1}",
+ "I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Les codes dynamiques ne fonctionnent plus tant qu’ils sont dans la corbeille : ceux qui les scannent voient « introuvable ». Vous pouvez les restaurer depuis la corbeille sous 30 jours ; ensuite, ils sont supprimés définitivement.",
+ "I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Les codes statiques imprimés continuent de fonctionner (le contenu est dans le code). Vous pouvez les restaurer depuis la corbeille sous 30 jours ; ensuite, ils sont supprimés définitivement.",
+ "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "Le laboratoire va dans la Corbeille : le QR ne fonctionne plus et plus aucune idée n’arrive. Vous pouvez le restaurer depuis la Corbeille sous 30 jours ; ensuite, il est supprimé définitivement avec ses idées."
 }

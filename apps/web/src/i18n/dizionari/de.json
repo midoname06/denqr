@@ -3717,5 +3717,11 @@
  "1 laboratorio": "1 Labor",
  "{v1} laboratori": "{v1} Labore",
  "1 idea ricevuta": "1 Idee erhalten",
- "{v1} idee ricevute": "{v1} Ideen erhalten"
+ "{v1} idee ricevute": "{v1} Ideen erhalten",
+ "I QR Code restano nel cestino {v1} giorni: poi vengono eliminati per sempre, in automatico.": "QR-Codes bleiben {v1} Tage im Papierkorb und werden danach automatisch endgültig gelöscht.",
+ "Quando sposti un QR Code nel cestino lo trovi qui per {v1} giorni: puoi ripristinarlo o eliminarlo per sempre.": "Wenn Sie einen QR-Code in den Papierkorb verschieben, finden Sie ihn hier {v1} Tage lang: Sie können ihn wiederherstellen oder endgültig löschen.",
+ "Eliminato per sempre il {v1}": "Endgültig gelöscht am {v1}",
+ "I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Dynamische Codes funktionieren nicht, solange sie im Papierkorb liegen: Wer sie scannt, sieht „nicht gefunden“. Aus dem Papierkorb können Sie sie innerhalb von 30 Tagen wiederherstellen; danach werden sie endgültig gelöscht.",
+ "I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.": "Gedruckte statische Codes funktionieren weiter (der Inhalt steckt im Code). Aus dem Papierkorb können Sie sie innerhalb von 30 Tagen wiederherstellen; danach werden sie endgültig gelöscht.",
+ "Il laboratorio va nel Cestino: il QR smette di funzionare e non arrivano più idee. Dal Cestino puoi ripristinarlo entro 30 giorni; dopo viene eliminato per sempre, con le sue idee.": "Das Labor kommt in den Papierkorb: Der QR funktioniert nicht mehr und es kommen keine Ideen mehr an. Aus dem Papierkorb können Sie es innerhalb von 30 Tagen wiederherstellen; danach wird es mit seinen Ideen endgültig gelöscht."
 }

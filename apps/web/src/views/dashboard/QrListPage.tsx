@@ -954,8 +954,8 @@ export function QrListPage() {
         title={toDelete && toDelete.length > 1 ? tr("Spostare {v1} QR Code nel cestino?", { v1: toDelete.length }) : tr("Spostare nel cestino?")}
         description={
           toDelete?.some((q) => q.mode === 'dynamic')
-            ? tr("I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli o eliminarli per sempre.")
-            : tr("I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli o eliminarli per sempre.")
+            ? tr("I codici dinamici smettono di funzionare finché restano nel cestino: chi li scansiona vede \"non trovato\". Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.")
+            : tr("I codici statici stampati continuano a funzionare (il contenuto è dentro il codice). Dal cestino puoi ripristinarli entro 30 giorni; dopo vengono eliminati per sempre.")
         }
         footer={
           <>
