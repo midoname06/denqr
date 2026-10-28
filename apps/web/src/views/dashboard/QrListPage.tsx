@@ -34,7 +34,20 @@ import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
 import { Modal } from '@/components/ui/Modal';
 import { Tabs } from '@/components/ui/Tabs';
 import { QrPreview } from '@/components/qr/QrPreview';
-import { QR_TYPES_BY_ID } from '@/mock/qrTypes';
+import { QR_TYPES_BY_ID, hrefBuilderTipo } from '@/mock/qrTypes';
+
+/**
+ * "Nuovo QR Code" con la lista filtrata per tipo (sidebar): porta dritto a
+ * dove quel tipo si crea, non alla scelta del tipo su /genera. IdeaLab, Form
+ * e Page hanno la loro sezione in dashboard; gli altri il builder del tipo.
+ */
+function creaPerTipo(typeId: string): string {
+  if (typeId === 'idealab') return '/dashboard/idealab?crea=1';
+  if (typeId === 'denqrform') return '/dashboard/moduli/nuovo';
+  if (typeId === 'denqrpage') return '/dashboard/pagine/nuova';
+  const tipo = QR_TYPES_BY_ID.get(typeId);
+  return tipo && !tipo.ritirato ? hrefBuilderTipo(tipo.slug) : '/genera';
+}
 import { motivoChiusura } from '@qrv/core';
 import { QR_STATUS_LABEL } from '@/mock/qrCodes';
 import {
@@ -312,7 +325,7 @@ export function QrListPage() {
         }
         actions={
           <ButtonLink
-            to="/genera"
+            to={creaPerTipo(typeId)}
             variant="primary"
             size="md"
             iconLeft={<Plus size={15} strokeWidth={2.5} />}

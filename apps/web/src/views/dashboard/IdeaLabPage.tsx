@@ -88,6 +88,14 @@ export function IdeaLabListaPage() {
       .catch(() => undefined);
   }, []);
   useEffect(() => carica(), [carica]);
+  /* Arrivando da "Nuovo QR Code" (lista filtrata su IdeaLab) si apre subito la creazione. */
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('crea') !== '1') return;
+    setCrea(true);
+    url.searchParams.delete('crea');
+    window.history.replaceState(null, '', url.pathname + url.search);
+  }, []);
 
   const totIdee = [...conti.values()].reduce((a, x) => a + x.totale, 0);
 
@@ -98,7 +106,7 @@ export function IdeaLabListaPage() {
         description="Raccogli idee con un QR Code: chi lo inquadra scrive la sua proposta, tu la leggi qui e decidi se approvarla."
         actions={
           <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setCrea(true)}>
-            {tr("Crea laboratorio")}
+            {tr("Raccogli idee")}
           </Button>
         }
       />
@@ -116,7 +124,7 @@ export function IdeaLabListaPage() {
             icon={Lightbulb}
             title="Nessun laboratorio ancora"
             description="Crea il tuo primo laboratorio: ti diamo subito il link e il QR Code da condividere."
-            action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setCrea(true)}>{tr("Crea laboratorio")}</Button>}
+            action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setCrea(true)}>{tr("Raccogli idee")}</Button>}
             className="py-14"
           />
         </Card>
