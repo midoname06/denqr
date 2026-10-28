@@ -436,10 +436,10 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
-  /* DenQr IdeaLab: quante idee (e quante nuove) per ogni laboratorio dell'organizzazione. */
+  /* DenQr IdeaLab: quante idee (e quante nuove) per ogni laboratorio dell'organizzazione (quelli nel Cestino no, come nell'elenco). */
   app.get('/idealab/summary', async (request) => {
     const context = ctx(request);
-    const lab = await context.db.qrCode.findMany({ where: { type: 'idealab' }, select: { id: true } });
+    const lab = await context.db.qrCode.findMany({ where: { type: 'idealab', status: { not: 'archived' } }, select: { id: true } });
     const ids = lab.map((l) => l.id);
     if (ids.length === 0) return { laboratori: [] };
     const [tutte, nuove] = await Promise.all([

@@ -3680,5 +3680,9 @@
  "in invio": "enviándose",
  "Ha chiesto aggiornamenti via email": "Ha pedido novedades por email",
  "Non ha chiesto aggiornamenti via email": "No ha pedido novedades por email",
- "Pubblicata": "Publicada"
+ "Pubblicata": "Publicada",
+ "1 laboratorio": "1 laboratorio",
+ "{v1} laboratori": "{v1} laboratorios",
+ "1 idea ricevuta": "1 idea recibida",
+ "{v1} idee ricevute": "{v1} ideas recibidas"
 }

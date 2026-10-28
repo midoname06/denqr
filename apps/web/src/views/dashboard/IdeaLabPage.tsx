@@ -123,7 +123,9 @@ export function IdeaLabListaPage() {
       ) : (
         <>
           <p className="mb-4 text-body text-ink-muted">
-            {tr("{v1} laboratori · {v2} idee ricevute", { v1: formatNumber(rows.length), v2: formatNumber(totIdee) })}
+            {rows.length === 1 ? tr("1 laboratorio") : tr("{v1} laboratori", { v1: formatNumber(rows.length) })}
+            {' · '}
+            {totIdee === 1 ? tr("1 idea ricevuta") : tr("{v1} idee ricevute", { v1: formatNumber(totIdee) })}
           </p>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {rows.map((r) => {

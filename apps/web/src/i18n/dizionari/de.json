@@ -3713,5 +3713,9 @@
  "in invio": "wird gesendet",
  "Ha chiesto aggiornamenti via email": "Hat Neuigkeiten per E-Mail angefordert",
  "Non ha chiesto aggiornamenti via email": "Hat keine Neuigkeiten per E-Mail angefordert",
- "Pubblicata": "Veröffentlicht"
+ "Pubblicata": "Veröffentlicht",
+ "1 laboratorio": "1 Labor",
+ "{v1} laboratori": "{v1} Labore",
+ "1 idea ricevuta": "1 Idee erhalten",
+ "{v1} idee ricevute": "{v1} Ideen erhalten"
 }

@@ -3714,5 +3714,9 @@
  "in invio": "en cours d’envoi",
  "Ha chiesto aggiornamenti via email": "A demandé des nouvelles par e-mail",
  "Non ha chiesto aggiornamenti via email": "N’a pas demandé de nouvelles par e-mail",
- "Pubblicata": "Publiée"
+ "Pubblicata": "Publiée",
+ "1 laboratorio": "1 laboratoire",
+ "{v1} laboratori": "{v1} laboratoires",
+ "1 idea ricevuta": "1 idée reçue",
+ "{v1} idee ricevute": "{v1} idées reçues"
 }

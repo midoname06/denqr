@@ -3686,5 +3686,9 @@
  "in invio": "sending",
  "Ha chiesto aggiornamenti via email": "Asked for email updates",
  "Non ha chiesto aggiornamenti via email": "Didn’t ask for email updates",
- "Pubblicata": "Published"
+ "Pubblicata": "Published",
+ "1 laboratorio": "1 lab",
+ "{v1} laboratori": "{v1} labs",
+ "1 idea ricevuta": "1 idea received",
+ "{v1} idee ricevute": "{v1} ideas received"
 }
