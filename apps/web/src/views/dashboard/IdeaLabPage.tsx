@@ -141,7 +141,7 @@ export function IdeaLabListaPage() {
                         <p className="text-label text-ink-muted">{tr("Idee ricevute")}</p>
                         <p className="font-display-wise text-[28px] leading-none tabular-nums text-ink">{formatNumber(c?.totale ?? 0)}</p>
                       </div>
-                      {(c?.nuove ?? 0) > 0 && <Badge tone="indigo" className="mb-0.5">{tr("{v1} nuove", { v1: c!.nuove })}</Badge>}
+                      {(c?.nuove ?? 0) > 0 && <Badge tone="indigo" className="mb-0.5">{c!.nuove === 1 ? tr("1 nuova") : tr("{v1} nuove", { v1: c!.nuove })}</Badge>}
                     </div>
                     <div className="mt-auto flex flex-wrap gap-2 pt-4">
                       <ButtonLink to={`/dashboard/idealab/${r.id}`} variant="dark" size="sm" rounded="input" uppercase={false} iconLeft={<Eye size={13} />}>
