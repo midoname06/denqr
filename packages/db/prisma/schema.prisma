@@ -590,26 +590,80 @@ model FormSubmission {
 
 /// DenQr IdeaLab: le idee lasciate sulla pagina pubblica di un laboratorio (QR di tipo `idealab`).
 model Idea {
-  id          String   @id @default(cuid())
-  qrId        String
-  orgId       String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(cuid())
+  qrId         String
+  orgId        String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
   /// Nome di chi la propone (facoltativo)
-  name        String?
-  title       String
-  description String
+  name         String?
+  title        String
+  description  String
   /// `nuova` | `approvata` | `rifiutata`
-  status      String   @default("nuova")
+  status       String   @default("nuova")
   /// `qr` (inquadrato) | `link`
-  source      String?
+  source       String?
+  /// Contatti facoltativi: mai salvati per le idee anonime.
+  email        String?
+  phone        String?
+  /// Una delle categorie scelte dal proprietario del laboratorio
+  category     String?
+  anonymous    Boolean  @default(false)
+  /// Consenso del partecipante a ricevere aggiornamenti sull'idea via email
+  wantsUpdates Boolean  @default(false)
+  /// Visibile in "Idee della community" (conta solo se approvata)
+  published    Boolean  @default(false)
+  /// Voti ricevuti: copia del conteggio di `idea_votes`, aggiornata insieme
+  votesCount   Int      @default(0)
 
   qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  votes        IdeaVote[]
+  emails       IdeaEmail[]
 
   @@index([qrId, createdAt])
   @@index([orgId, createdAt])
   @@map("ideas")
+}
+
+/// DenQr IdeaLab: un voto a un'idea pubblicata. Chi vota è un visitatore non
+/// registrato, riconosciuto da un cookie casuale (`voterKey`); un voto per
+/// idea e votante. `ipHash` (IP con sale, mai l'IP in chiaro) serve solo a
+/// limitare i voti ripetuti dalla stessa rete.
+model IdeaVote {
+  id        String   @id @default(cuid())
+  ideaId    String
+  qrId      String
+  voterKey  String
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@unique([ideaId, voterKey])
+  @@index([ideaId, ipHash])
+  @@map("idea_votes")
+}
+
+/// DenQr IdeaLab: email al partecipante (ricevuta, approvata, rifiutata).
+/// Una riga per idea e tipo: niente invii doppi; l'esito resta registrato.
+model IdeaEmail {
+  id        String    @id @default(cuid())
+  ideaId    String
+  /// `ricevuta` | `approvata` | `rifiutata`
+  kind      String
+  /// `in_coda` | `invio` | `inviata` | `errore`
+  status    String    @default("in_coda")
+  attempts  Int       @default(0)
+  error     String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@unique([ideaId, kind])
+  @@index([status, createdAt])
+  @@map("idea_emails")
 }
 
 model QrScanDaily {

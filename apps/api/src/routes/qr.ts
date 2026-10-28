@@ -13,6 +13,7 @@ import {
   erroreSlugPagina,
   FORM_FIELD_INFO,
   IDEA_STATI,
+  idealabImpostazioni,
   formCampiDaCompilare,
   getPlugin,
   normalizzaSlugPagina,
@@ -22,10 +23,11 @@ import {
   rispostaComeTesto,
   validateDesign,
   type DenqrFormData,
+  type IdeaLabData,
   type RispostaCampo,
 } from '@qrv/core';
 import { Prisma, prisma, emitEvent } from '@qrv/db';
-import { authenticate, ctx, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
+import { authenticate, ctx, hasRole, requireRole, requireVerified, requireVerifiedEmail } from '../lib/context.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { config } from '../config.js';
 import { aiDisponibile } from '../services/menuAiService.js';
@@ -449,41 +451,93 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
   });
 
   /* Il laboratorio deve essere dell'organizzazione di chi chiede (`context.db`):
-     così nessuno legge o cambia le idee di un altro. */
+     così nessuno legge o cambia le idee di un altro. Con il laboratorio
+     arrivano le sue impostazioni (payload della destinazione attiva). */
   async function laboratorioDellOrg(context: ReturnType<typeof ctx>, id: string) {
-    const qr = await context.db.qrCode.findFirst({ where: { id }, select: { id: true, type: true } });
+    const qr = await context.db.qrCode.findFirst({
+      where: { id },
+      select: { id: true, type: true, destinations: { where: { isActive: true }, orderBy: { priority: 'asc' }, take: 1, select: { payload: true } } },
+    });
     if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'Laboratorio non trovato');
     if (qr.type !== 'idealab') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Idee disponibili solo per i DenQr IdeaLab.');
-    return qr;
+    const impostazioni = idealabImpostazioni((qr.destinations[0]?.payload ?? {}) as Partial<IdeaLabData>);
+    return { id: qr.id, impostazioni };
   }
 
-  /* Le idee di un laboratorio, dalla più recente; `stato` filtra. */
+  /* Le idee di un laboratorio, dalla più recente; `stato` filtra. Email e
+     telefono dei partecipanti solo a chi gestisce il laboratorio (membri e
+     oltre): chi ha accesso in sola lettura vede le idee, non i contatti. */
   app.get('/:id/ideas', async (request) => {
     const context = ctx(request);
     const { id } = z.object({ id: z.string() }).parse(request.params);
     const { stato } = z.object({ stato: z.enum(IDEA_STATI).optional() }).parse(request.query);
     const qr = await laboratorioDellOrg(context, id);
+    const contatti = hasRole(context.role, 'member');
     const [idee, perStato] = await Promise.all([
       prisma.idea.findMany({
         where: { qrId: qr.id, ...(stato ? { status: stato } : {}) },
         orderBy: { createdAt: 'desc' },
         take: 500,
-        select: { id: true, createdAt: true, name: true, title: true, description: true, status: true },
+        select: {
+          id: true,
+          createdAt: true,
+          name: true,
+          email: true,
+          phone: true,
+          category: true,
+          anonymous: true,
+          wantsUpdates: true,
+          title: true,
+          description: true,
+          status: true,
+          published: true,
+          votesCount: true,
+          emails: { select: { kind: true, status: true, sentAt: true } },
+        },
       }),
       prisma.idea.groupBy({ by: ['status'], where: { qrId: qr.id }, _count: { _all: true } }),
     ]);
     const conti = Object.fromEntries(IDEA_STATI.map((s) => [s, perStato.find((r) => r.status === s)?._count._all ?? 0]));
-    return { idee, conti };
+    return {
+      idee: idee.map((i) => ({ ...i, votesCount: Math.max(0, i.votesCount), email: contatti ? i.email : null, phone: contatti ? i.phone : null })),
+      conti,
+    };
   });
 
+  /* Approva, rifiuta o riporta a "nuova". Approvando, l'idea entra in "Idee
+     della community" se il laboratorio pubblica in automatico; uscendo da
+     "approvata" ne esce sempre. Se il partecipante ha dato il consenso, si
+     accoda l'email di approvazione (o di rifiuto, se attiva): una sola per
+     idea e tipo, anche cambiando idea più volte. La manda notificaIdeeService. */
   app.patch('/:id/ideas/:iid', async (request) => {
     const context = requireRole(request, 'member');
     const { id, iid } = z.object({ id: z.string(), iid: z.string() }).parse(request.params);
     const { status } = z.object({ status: z.enum(IDEA_STATI) }).parse(request.body);
     const qr = await laboratorioDellOrg(context, id);
-    const { count } = await prisma.idea.updateMany({ where: { id: iid, qrId: qr.id }, data: { status } });
-    if (!count) throw new AppError(ErrorCode.NOT_FOUND, 'Idea non trovata');
-    return { ok: true, status };
+    const idea = await prisma.idea.findFirst({
+      where: { id: iid, qrId: qr.id },
+      select: { id: true, status: true, published: true, email: true, wantsUpdates: true, anonymous: true },
+    });
+    if (!idea) throw new AppError(ErrorCode.NOT_FOUND, 'Idea non trovata');
+    const published = status === 'approvata' ? (idea.status === 'approvata' ? idea.published : qr.impostazioni.autoPublish) : false;
+    await prisma.idea.update({ where: { id: idea.id }, data: { status, published } });
+
+    const tipo = status === 'approvata' && qr.impostazioni.approvalEmail ? 'approvata' : status === 'rifiutata' && qr.impostazioni.rejectionEmail ? 'rifiutata' : null;
+    if (tipo && idea.status !== status && idea.wantsUpdates && idea.email && !idea.anonymous) {
+      await prisma.ideaEmail.createMany({ data: [{ ideaId: idea.id, kind: tipo }], skipDuplicates: true });
+    }
+    return { ok: true, status, published };
+  });
+
+  /* Mostra o toglie un'idea approvata da "Idee della community" (i voti restano). */
+  app.patch('/:id/ideas/:iid/published', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id, iid } = z.object({ id: z.string(), iid: z.string() }).parse(request.params);
+    const { published } = z.object({ published: z.boolean() }).parse(request.body);
+    const qr = await laboratorioDellOrg(context, id);
+    const { count } = await prisma.idea.updateMany({ where: { id: iid, qrId: qr.id, status: 'approvata' }, data: { published } });
+    if (!count) throw new AppError(ErrorCode.NOT_FOUND, 'Solo le idee approvate si possono pubblicare.');
+    return { ok: true, published };
   });
 
   app.delete('/:id/ideas/:iid', async (request) => {

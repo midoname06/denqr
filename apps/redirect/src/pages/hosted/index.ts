@@ -59,7 +59,7 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
       return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese, qr.ownerLocale) };
 
     case 'idealab':
-      return { html: laboratorioIdee(d as IdeaLabData, ctx.shortCode) };
+      return { html: laboratorioIdee(d as IdeaLabData, ctx.shortCode, ctx.paese) };
 
     case 'multilink':
     case 'linkinbio':
@@ -225,7 +225,16 @@ export function ideaUrl(shortCode: string): string {
   return `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}/idea`;
 }
 
-/** DenQr IdeaLab: la pagina pubblica, costruita da `@qrv/core` come un DenQr Form con tre campi. */
-export function laboratorioIdee(d: IdeaLabData, shortCode: string): string {
-  return idealabDocument(d, { actionUrl: ideaUrl(shortCode), imageUrl: immagine, firmaHref: config.APP_URL });
+/** DenQr IdeaLab: la pagina pubblica, costruita da `@qrv/core` come un DenQr Form, con la sezione "Idee della community". */
+export function laboratorioIdee(d: IdeaLabData, shortCode: string, paese?: string | null): string {
+  const base = `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`;
+  return idealabDocument(d, {
+    actionUrl: ideaUrl(shortCode),
+    communityUrl: `${base}/community`,
+    votoUrl: `${base}/voto`,
+    imageUrl: immagine,
+    firmaHref: config.APP_URL,
+    paese: paese ?? undefined,
+    flagBase: `${config.APP_URL.replace(/\/$/, '')}/flags`,
+  });
 }

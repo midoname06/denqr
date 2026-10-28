@@ -3,7 +3,7 @@ import type { AnyQrTypePlugin } from './types.js';
 import { normalizeUrl } from './helpers.js';
 import { PAGE_BLOCK_KINDS, PAGE_BUTTON_STYLES, PAGE_FONTS, PAGE_SPACINGS, PAGE_TEMPLATES } from '../denqr-page.js';
 import { FORM_FIELD_KINDS, FORM_KINDS_CON_OPZIONI, FORM_LIMITI } from '../denqr-form.js';
-import { IDEALAB_LIMITI } from '../idealab.js';
+import { IDEALAB_IMPOSTAZIONI_DEFAULT as IDEALAB_D, IDEALAB_LIMITI, pulisciCategorie } from '../idealab.js';
 
 /**
  * Tipi che, in modalità dinamica, servono una pagina generata dalla
@@ -553,6 +553,18 @@ export const ideaLabPlugin: AnyQrTypePlugin = {
     title: z.string().trim().min(1, 'Dai un titolo al laboratorio').max(IDEALAB_LIMITI.titolo),
     description: z.string().trim().max(IDEALAB_LIMITI.descrizione).optional().default(''),
     lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
+    /* Impostazioni del laboratorio: i laboratori creati prima non le hanno e prendono i default. */
+    allowAnonymous: z.boolean().optional().default(IDEALAB_D.allowAnonymous).catch(IDEALAB_D.allowAnonymous),
+    showEmail: z.boolean().optional().default(IDEALAB_D.showEmail).catch(IDEALAB_D.showEmail),
+    showPhone: z.boolean().optional().default(IDEALAB_D.showPhone).catch(IDEALAB_D.showPhone),
+    requireEmail: z.boolean().optional().default(IDEALAB_D.requireEmail).catch(IDEALAB_D.requireEmail),
+    categoriesEnabled: z.boolean().optional().default(IDEALAB_D.categoriesEnabled).catch(IDEALAB_D.categoriesEnabled),
+    categories: z.array(z.string()).max(100).optional().default([]).catch([]).transform(pulisciCategorie),
+    voting: z.boolean().optional().default(IDEALAB_D.voting).catch(IDEALAB_D.voting),
+    autoPublish: z.boolean().optional().default(IDEALAB_D.autoPublish).catch(IDEALAB_D.autoPublish),
+    confirmEmail: z.boolean().optional().default(IDEALAB_D.confirmEmail).catch(IDEALAB_D.confirmEmail),
+    approvalEmail: z.boolean().optional().default(IDEALAB_D.approvalEmail).catch(IDEALAB_D.approvalEmail),
+    rejectionEmail: z.boolean().optional().default(IDEALAB_D.rejectionEmail).catch(IDEALAB_D.rejectionEmail),
   }),
   encodeStatic: null,
   resolveDestination: null,

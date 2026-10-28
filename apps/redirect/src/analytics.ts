@@ -233,11 +233,24 @@ export interface IdeaInput {
   orgId: string;
   source: 'qr' | 'link';
   name: string | null;
+  email: string | null;
+  phone: string | null;
+  category: string | null;
+  anonymous: boolean;
+  wantsUpdates: boolean;
   title: string;
   description: string;
+  /** Accoda la conferma di ricezione al partecipante (la manda l'API). */
+  confermare: boolean;
 }
 
-/** DenQr IdeaLab: salva un'idea come "nuova". Come le risposte dei moduli, l'errore risale a chi invia. */
-export async function recordIdea(input: IdeaInput): Promise<void> {
-  await prisma.idea.create({ data: { ...input, status: 'nuova' } });
+/**
+ * DenQr IdeaLab: salva un'idea come "nuova". Come le risposte dei moduli,
+ * l'errore risale a chi invia. La conferma via email si accoda nella stessa
+ * scrittura: una riga per idea e tipo, quindi mai due conferme.
+ */
+export async function recordIdea({ confermare, ...input }: IdeaInput): Promise<void> {
+  await prisma.idea.create({
+    data: { ...input, status: 'nuova', ...(confermare ? { emails: { create: { kind: 'ricevuta' } } } : {}) },
+  });
 }

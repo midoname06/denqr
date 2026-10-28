@@ -40,6 +40,8 @@ interface LayoutOptions {
   hero?: string;
   /** Lingua del destinatario: testi fissi del layout, footer e `<html lang>`. */
   lingua?: Lingua;
+  /** Perché arriva questa email, al posto della frase sull'account DenQr (destinatari senza account). */
+  nota?: string;
 }
 
 /**
@@ -62,7 +64,7 @@ const SOCIAL: { nome: string; url: string; icona: string }[] = [
  * due parti perché i link nella parte scura non sempre mantengono il colore
  * nei client; la parte legale, su fondo chiaro, è sicura ovunque.
  */
-function footer(t: Tr, l: Lingua): string {
+function footer(t: Tr, l: Lingua, nota?: string): string {
   const anno = new Date().getFullYear();
   const social = SOCIAL.length
     ? `<table role="presentation" cellpadding="0" cellspacing="0" align="right"><tr>${SOCIAL.map(
@@ -88,7 +90,7 @@ function footer(t: Tr, l: Lingua): string {
     <tr><td align="center" style="padding:26px 20px 36px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
         <tr><td style="font-family:${TEXT};font-size:12px;line-height:19px;color:${BRAND.muted}">
-          ${t('Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.')}
+          ${nota ?? t('Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.')}
           <br><a href="${urlSito('/risorse', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Centro assistenza')}</a> &nbsp;&middot;&nbsp; <a href="${config.APP_URL}/privacy" style="color:${BRAND.ink};text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="${urlSito('/contatti', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Contatti')}</a>
         </td></tr>
       </table>
@@ -96,7 +98,7 @@ function footer(t: Tr, l: Lingua): string {
   </table>`;
 }
 
-function layout({ title, body, cta, hero, lingua = 'it' }: LayoutOptions): string {
+function layout({ title, body, cta, hero, lingua = 'it', nota }: LayoutOptions): string {
   const t = traduttoreEmail(lingua);
   return `<!doctype html><html lang="${lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
@@ -133,7 +135,7 @@ function layout({ title, body, cta, hero, lingua = 'it' }: LayoutOptions): strin
       </table>
     </td></tr>
   </table>
-  ${footer(t, lingua)}
+  ${footer(t, lingua, nota)}
 </body></html>`;
 }
 
@@ -599,6 +601,40 @@ export const emails = {
         body: p(t('Qualcuno ha compilato il modulo <strong>{modulo}</strong>.', { modulo: esc(input.modulo) })) + `<div style="margin:18px 0 0">${input.risposte.map(blocco).join('')}</div>` + extra,
         cta: { label: t('Apri le risposte'), url: input.url },
       }),
+    });
+  },
+
+  /**
+   * DenQr IdeaLab: email al partecipante che ha lasciato un'idea e ha chiesto
+   * aggiornamenti (notificaIdeeService). Lingua del laboratorio; nessun
+   * pulsante verso DenQr, perché chi la riceve non ha un account.
+   */
+  async ideaPartecipante(to: string, d: { tipo: 'ricevuta' | 'approvata' | 'rifiutata'; laboratorio: string; idea: string; lingua: Lingua }) {
+    const t = traduttoreEmail(d.lingua);
+    const testi = {
+      ricevuta: {
+        oggetto: t('Abbiamo ricevuto la tua idea!'),
+        testo: t('Ciao, grazie per aver condiviso la tua idea. L’abbiamo ricevuta e verrà valutata.'),
+      },
+      approvata: {
+        oggetto: t('La tua idea è stata approvata!'),
+        testo: t('Complimenti! La tua idea è stata approvata. Grazie per aver contribuito.'),
+      },
+      rifiutata: {
+        oggetto: t('Aggiornamento sulla tua idea'),
+        testo: t('Ciao, grazie per aver condiviso la tua idea. Dopo averla valutata, abbiamo deciso di non portarla avanti per ora. Ogni proposta ci aiuta: ti aspettiamo con la prossima.'),
+      },
+    }[d.tipo];
+    const riquadro = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0 0;background:${BRAND.sage};border-radius:16px"><tr><td style="padding:16px 18px">
+        <p style="margin:0;font-size:14px;line-height:20px;color:${BRAND.muted}">${esc(d.laboratorio)}</p>
+        <p style="margin:4px 0 0;font-size:17px;line-height:24px;font-weight:600;color:${BRAND.ink}">${esc(d.idea)}</p>
+      </td></tr></table>`;
+    const nota = t('Ricevi questa email perché hai chiesto aggiornamenti sulla tua idea inviata a “{lab}”. Non riceverai altre email oltre a quelle su questa idea.', { lab: esc(d.laboratorio) });
+    await send({
+      to,
+      subject: testi.oggetto,
+      text: `${testi.testo}\n\n${d.laboratorio}: ${d.idea}`,
+      html: layout({ lingua: d.lingua, title: esc(testi.oggetto), body: p(esc(testi.testo)) + riquadro, nota }),
     });
   },
 

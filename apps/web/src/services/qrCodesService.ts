@@ -294,13 +294,25 @@ export async function generaModuloAi(descrizione: string): Promise<Partial<Denqr
 
 export type StatoIdea = 'nuova' | 'approvata' | 'rifiutata';
 
+export type TipoEmailIdea = 'ricevuta' | 'approvata' | 'rifiutata';
+
 export interface Idea {
   id: string;
   createdAt: string;
   name: string | null;
+  /** Email e telefono: null anche per chi ha l'accesso in sola lettura. */
+  email: string | null;
+  phone: string | null;
+  category: string | null;
+  anonymous: boolean;
+  wantsUpdates: boolean;
   title: string;
   description: string;
   status: StatoIdea;
+  /** In "Idee della community" (solo se approvata). */
+  published: boolean;
+  votesCount: number;
+  emails: { kind: TipoEmailIdea; status: 'in_coda' | 'invio' | 'inviata' | 'errore'; sentAt: string | null }[];
 }
 
 export interface RiepilogoLaboratorio {
@@ -320,8 +332,13 @@ export async function ideeLaboratorio(id: string): Promise<{ idee: Idea[]; conti
   return api(`/api/v1/qr/${id}/ideas`);
 }
 
-export async function cambiaStatoIdea(id: string, ideaId: string, status: StatoIdea): Promise<void> {
-  await api(`/api/v1/qr/${id}/ideas/${ideaId}`, { method: 'PATCH', body: { status } });
+/** Cambia lo stato; risponde se l'idea ora è in "Idee della community". */
+export async function cambiaStatoIdea(id: string, ideaId: string, status: StatoIdea): Promise<{ published: boolean }> {
+  return api<{ published: boolean }>(`/api/v1/qr/${id}/ideas/${ideaId}`, { method: 'PATCH', body: { status } });
+}
+
+export async function pubblicaIdea(id: string, ideaId: string, published: boolean): Promise<void> {
+  await api(`/api/v1/qr/${id}/ideas/${ideaId}/published`, { method: 'PATCH', body: { published } });
 }
 
 export async function eliminaIdea(id: string, ideaId: string): Promise<void> {

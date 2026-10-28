@@ -381,6 +381,8 @@ export interface FormRenderOptions {
   paese?: string;
   /** Cartella delle bandiere (`<base>/IT.svg`); senza, i campi telefono restano semplici. */
   flagBase?: string;
+  /** Aggiunte di chi riusa il modulo (DenQr IdeaLab): CSS, HTML sotto la scheda e script. */
+  extra?: { css?: string; dopoScheda?: string; script?: string };
 }
 
 interface ContestoCampo {
@@ -604,7 +606,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
   .df-trappola { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
   ${FIRMA_DENQR_CSS}
   @media (max-width:480px) { .df { padding:12px 10px 32px; } .df-testa { padding:26px 20px 24px; } .df-corpo { padding:22px 20px 26px; } .df-testa h1 { font-size:${Math.min(titoloPx, 26)}px; } }
-  @media (prefers-reduced-motion:reduce) { .df * { transition:none !important; } }`;
+  @media (prefers-reduced-motion:reduce) { .df * { transition:none !important; } }${opts.extra?.css ?? ''}`;
 
   const firma = firmaDenqr({ href: opts.firmaHref, lang: d.lang, origine: 'form', anteprima: opts.anteprima });
 
@@ -619,7 +621,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
     </form>
   </div>
   <div class="df-grazie" id="df-grazie" hidden><div class="df-ok">${SPUNTA}</div><h2>${esc(grazieTitolo)}</h2><p>${esc(grazieTesto)}</p><div class="df-esito" id="df-esito"${opts.esitoHtml ? '' : ' hidden'}>${opts.esitoHtml ?? ''}</div></div>
-</div>${firma}</main>`;
+</div>${opts.extra?.dopoScheda ?? ''}${firma}</main>`;
 
   /* Invio con fetch e risposta JSON; senza JavaScript il modulo si invia lo
      stesso (POST classico) e il server risponde con la pagina "grazie". */
@@ -676,7 +678,7 @@ fetch(form.action,{method:'POST',headers:{'content-type':'application/json'},bod
     themeColor: sfondo,
     css,
     body,
-    script,
+    script: opts.extra?.script ? `${script}\n${opts.extra.script}` : script,
   };
 }
 

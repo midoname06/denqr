@@ -1,8 +1,9 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { linguaBrowser, linguaDa, type Lingua } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, idealabComeModulo, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, estrattoIdea, idealabComeModulo, idealabImpostazioni, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordIdea, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -389,7 +390,8 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
 
   /* DenQr IdeaLab: invio di un'idea. Stesse regole dell'invio di un modulo
      (JSON o invio classico, campo trappola, 10 invii ogni 10 minuti per
-     indirizzo); l'idea si salva come "nuova". */
+     indirizzo); l'idea si salva come "nuova". Con l'invio anonimo i dati
+     identificativi non arrivano nemmeno al database (li scarta `validaIdea`). */
   app.post<{ Params: { shortCode: string } }>('/:shortCode/idea', async (request, reply) => {
     const shortCode = request.params.shortCode;
     const json = (request.headers['content-type'] ?? '').includes('application/json');
@@ -401,12 +403,13 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
 
     const qr = await loadQrConfig(shortCode).catch(() => null);
     if (!qr || qr.type !== 'idealab') return errore(404, 'Laboratorio non trovato.');
-    if (qr.status !== 'active') return errore(410, 'Questo laboratorio non accetta più idee.');
+    const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
+    const t = idealabTesti(dati.lang);
+    if (qr.status !== 'active') return errore(410, t.chiuso);
 
     const ip = clientIp(request);
-    if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, 'Hai inviato troppe idee. Riprova tra qualche minuto.');
+    if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, t.troppeIdee);
 
-    const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
     const grazie = () =>
       json
         ? reply.send({ ok: true })
@@ -432,12 +435,106 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     }
 
     try {
-      await recordIdea({ qrId: qr.id, orgId: qr.orgId, source: 'qr', ...esito.idea });
+      const { idea } = esito;
+      /* Conferma via email solo con consenso, se il proprietario la vuole, e
+         non più di qualche volta al giorno per lo stesso indirizzo: il modulo
+         è pubblico e non deve diventare un modo per tempestare qualcuno di email. */
+      const confermare = idea.wantsUpdates && idealabImpostazioni(dati).confirmEmail && idea.email != null && !(await troppeConferme(idea.email));
+      await recordIdea({ qrId: qr.id, orgId: qr.orgId, source: 'qr', ...idea, confermare });
     } catch (error) {
       request.log.error({ error, shortCode }, 'idea non salvata');
       return errore(500, 'Invio non riuscito. Riprova tra poco.');
     }
     return grazie();
+  });
+
+  /* DenQr IdeaLab, "Idee della community": le idee approvate e pubblicate,
+     le più votate prima. Niente nomi né contatti: solo titolo, estratto,
+     categoria e voti; `votata` dice se questo visitatore l'ha già votata. */
+  app.get<{ Params: { shortCode: string } }>('/:shortCode/community', async (request, reply) => {
+    const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
+    if (!qr || qr.type !== 'idealab' || qr.status !== 'active') return reply.status(404).send({ ok: false });
+    const imp = idealabImpostazioni(parsePayload('idealab', qr.payload) as unknown as IdeaLabData);
+    const idee = await prisma.idea.findMany({
+      where: { qrId: qr.id, status: 'approvata', published: true },
+      orderBy: [{ votesCount: 'desc' }, { createdAt: 'desc' }],
+      take: 100,
+      select: { id: true, title: true, description: true, category: true, votesCount: true },
+    });
+    const votante = votanteDi(request);
+    const votate =
+      imp.voting && votante && idee.length
+        ? new Set((await prisma.ideaVote.findMany({ where: { voterKey: votante, ideaId: { in: idee.map((i) => i.id) } }, select: { ideaId: true } })).map((v) => v.ideaId))
+        : new Set<string>();
+    return reply.header('cache-control', 'no-store').send({
+      voting: imp.voting,
+      idee: idee.map((i) => ({
+        id: i.id,
+        titolo: i.title,
+        estratto: estrattoIdea(i.description),
+        categoria: imp.categoriesEnabled ? i.category : null,
+        voti: Math.max(0, i.votesCount),
+        votata: votate.has(i.id),
+      })),
+    });
+  });
+
+  /* DenQr IdeaLab: vota un'idea della community, o ritira il voto se c'era
+     già. Chi vota non è registrato: lo riconosce un cookie casuale
+     (HttpOnly, un anno) e il database tiene un solo voto per idea e cookie.
+     Contro chi svuota i cookie per votare ancora: al massimo VOTI_PER_RETE
+     voti per idea dalla stessa rete (IP con sale, mai in chiaro) e un limite
+     di voti al minuto per indirizzo. Sono voti non verificati: limitano
+     l'abuso, non lo rendono impossibile. */
+  app.post<{ Params: { shortCode: string } }>('/:shortCode/voto', async (request, reply) => {
+    const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
+    if (!qr || qr.type !== 'idealab' || qr.status !== 'active') return reply.status(404).send({ ok: false });
+    const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
+    const t = idealabTesti(dati.lang);
+    if (!idealabImpostazioni(dati).voting) return reply.status(403).send({ ok: false, messaggio: t.votiChiusi });
+
+    const ideaId = String((request.body as Record<string, unknown> | null)?.idea ?? '').slice(0, 40);
+    const idea = ideaId
+      ? await prisma.idea.findFirst({ where: { id: ideaId, qrId: qr.id, status: 'approvata', published: true }, select: { id: true } })
+      : null;
+    if (!idea) return reply.status(404).send({ ok: false, messaggio: t.votoNo });
+
+    const ip = clientIp(request);
+    if (troppiInvii(`voto:${qr.id}:${ip}`, VOTI_AL_MINUTO_PER_IP, 60 * 1000)) return reply.status(429).send({ ok: false, messaggio: t.troppiVoti });
+
+    let votante = votanteDi(request);
+    if (!votante) {
+      votante = randomBytes(18).toString('base64url');
+      void reply.header('set-cookie', `${COOKIE_VOTANTE}=${votante}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${config.REDIRECT_URL.startsWith('https:') ? '; Secure' : ''}`);
+    }
+    const conta = async () => Math.max(0, (await prisma.idea.findUnique({ where: { id: idea.id }, select: { votesCount: true } }))?.votesCount ?? 0);
+
+    try {
+      const gia = await prisma.ideaVote.findUnique({ where: { ideaId_voterKey: { ideaId: idea.id, voterKey: votante } }, select: { id: true } });
+      if (gia) {
+        const [, aggiornata] = await prisma.$transaction([
+          prisma.ideaVote.delete({ where: { id: gia.id } }),
+          prisma.idea.update({ where: { id: idea.id }, data: { votesCount: { decrement: 1 } }, select: { votesCount: true } }),
+        ]);
+        return reply.send({ ok: true, votata: false, voti: Math.max(0, aggiornata.votesCount) });
+      }
+      const ipHash = hashRete(ip);
+      if ((await prisma.ideaVote.count({ where: { ideaId: idea.id, ipHash } })) >= VOTI_PER_RETE) {
+        return reply.status(429).send({ ok: false, messaggio: t.troppiVoti });
+      }
+      const [, aggiornata] = await prisma.$transaction([
+        prisma.ideaVote.create({ data: { ideaId: idea.id, qrId: qr.id, voterKey: votante, ipHash } }),
+        prisma.idea.update({ where: { id: idea.id }, data: { votesCount: { increment: 1 } }, select: { votesCount: true } }),
+      ]);
+      return reply.send({ ok: true, votata: true, voti: aggiornata.votesCount });
+    } catch (error) {
+      /* Due clic quasi insieme: il vincolo unico ha già fatto il suo lavoro. */
+      const codice = (error as { code?: string }).code;
+      if (codice === 'P2002') return reply.send({ ok: true, votata: true, voti: await conta() });
+      if (codice === 'P2025') return reply.send({ ok: true, votata: false, voti: await conta() });
+      request.log.error({ error }, 'voto non registrato');
+      return reply.status(500).send({ ok: false, messaggio: t.votoNo });
+    }
   });
 
   app.get('/:shortCode', handler);
@@ -565,14 +662,15 @@ async function infoFile(id: string): Promise<InfoFile | null | undefined> {
   }
 }
 
-/* Limite di invii per modulo e indirizzo: 10 ogni 10 minuti. In memoria:
-   basta contro il riempimento automatico, senza tabelle in più. */
+/* Limite di invii per modulo e indirizzo: 10 ogni 10 minuti (i voti IdeaLab
+   hanno un limite loro). In memoria: basta contro il riempimento automatico,
+   senza tabelle in più. */
 const INVII = new Map<string, number[]>();
 const FINESTRA_INVII_MS = 10 * 60 * 1000;
-function troppiInvii(chiave: string): boolean {
+function troppiInvii(chiave: string, limite = 10, finestraMs = FINESTRA_INVII_MS): boolean {
   const ora = Date.now();
-  const recenti = (INVII.get(chiave) ?? []).filter((t) => ora - t < FINESTRA_INVII_MS);
-  if (recenti.length >= 10) {
+  const recenti = (INVII.get(chiave) ?? []).filter((t) => ora - t < finestraMs);
+  if (recenti.length >= limite) {
     INVII.set(chiave, recenti);
     return true;
   }
@@ -580,4 +678,32 @@ function troppiInvii(chiave: string): boolean {
   INVII.set(chiave, recenti);
   if (INVII.size > 50_000) INVII.clear();
   return false;
+}
+
+/* ------------------------------------------------------- DenQr IdeaLab -- */
+
+const COOKIE_VOTANTE = 'dq_votante';
+/** Voti per idea dalla stessa rete (un ufficio, una scuola): oltre, serve un'altra rete. */
+const VOTI_PER_RETE = 15;
+const VOTI_AL_MINUTO_PER_IP = 30;
+/** Conferme di ricezione allo stesso indirizzo nelle ultime 24 ore, da qualunque laboratorio. */
+const CONFERME_AL_GIORNO = 5;
+
+/** Il votante di questa richiesta (cookie), se c'è e ha la forma giusta. */
+function votanteDi(request: FastifyRequest): string | null {
+  const intestazione = request.headers.cookie ?? '';
+  const m = intestazione.match(new RegExp(`(?:^|;\\s*)${COOKIE_VOTANTE}=([A-Za-z0-9_-]{16,64})(?:;|$)`));
+  return m ? m[1]! : null;
+}
+
+/** Rete di chi vota: IP con il sale del servizio, così nel database non c'è mai l'indirizzo. */
+function hashRete(ip: string): string {
+  return createHash('sha256').update(`${config.ANALYTICS_SALT}:idealab-voto:${ip}`).digest('hex').slice(0, 32);
+}
+
+async function troppeConferme(email: string): Promise<boolean> {
+  const n = await prisma.ideaEmail.count({
+    where: { kind: 'ricevuta', createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) }, idea: { email } },
+  });
+  return n >= CONFERME_AL_GIORNO;
 }

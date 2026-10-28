@@ -1,15 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Eye, Lightbulb, Pencil, Plus, Trash2, X } from 'lucide-react';
-import type { IdeaLabData } from '@qrv/core';
+import { ArrowLeft, ArrowUp, Check, Eye, EyeOff, Globe, Lightbulb, Mail, Pencil, Phone, Plus, Tag, Trash2, X } from 'lucide-react';
+import { IDEALAB_LIMITI, idealabImpostazioni, pulisciCategorie, type IdeaLabData, type IdeaLabImpostazioni } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { Toggle } from '@/components/ui/Toggle';
 import { Input, Textarea } from '@/components/ui/Field';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
@@ -23,11 +24,13 @@ import {
   getQrCode,
   ideeLaboratorio,
   listQrCodes,
+  pubblicaIdea,
   renameQrCode,
   riepilogoLaboratori,
   type Idea,
   type RiepilogoLaboratorio,
   type StatoIdea,
+  type TipoEmailIdea,
 } from '@/services/qrCodesService';
 import { generateQr, type GeneratedQr } from '@/services/qrService';
 import { friendlyError } from '@/lib/api';
@@ -39,9 +42,10 @@ import { useLingua, useT } from '@/i18n/Traduzioni';
 
 /**
  * DenQr IdeaLab: laboratori per raccogliere idee con un QR. Ogni laboratorio
- * è un QR dinamico di tipo `idealab` (titolo e descrizione nel payload): chi
- * lo inquadra apre la pagina pubblica e lascia un'idea, che arriva qui come
- * "nuova" e si approva, si rifiuta o si elimina.
+ * è un QR dinamico di tipo `idealab` (titolo, descrizione e impostazioni nel
+ * payload): chi lo inquadra apre la pagina pubblica e lascia un'idea, che
+ * arriva qui come "nuova" e si approva, si rifiuta o si elimina. Le idee
+ * approvate e pubblicate compaiono in "Idee della community", dove si votano.
  */
 
 const TITOLO_MAX = 120;
@@ -197,12 +201,104 @@ function CampiLaboratorio({ titolo, descrizione, onTitolo, onDescrizione }: { ti
   );
 }
 
+function Gruppo({ titolo, children }: { titolo: string; children: ReactNode }) {
+  const tr = useT();
+  return (
+    <fieldset className="rounded-input border border-line p-4">
+      <legend className="px-1.5 text-label font-semibold tracking-[0.04em] text-ink-muted uppercase">{tr(titolo)}</legend>
+      <div className="space-y-4">{children}</div>
+    </fieldset>
+  );
+}
+
+/** Le impostazioni del laboratorio: campi del modulo, categorie, community, email ai partecipanti. */
+function ImpostazioniLaboratorio({ valore, onChange }: { valore: IdeaLabImpostazioni; onChange: (v: IdeaLabImpostazioni) => void }) {
+  const tr = useT();
+  const [nuova, setNuova] = useState('');
+  const set = (p: Partial<IdeaLabImpostazioni>) => onChange({ ...valore, ...p });
+  const aggiungi = () => {
+    set({ categories: pulisciCategorie([...valore.categories, nuova]) });
+    setNuova('');
+  };
+  const piene = valore.categories.length >= IDEALAB_LIMITI.categorie;
+  return (
+    <div className="mt-5 space-y-4">
+      <Gruppo titolo="Modulo">
+        <Toggle label="Consentire idee anonime" description="Chi invia può nascondere nome, email e telefono: non vengono salvati." checked={valore.allowAnonymous} onChange={(v) => set({ allowAnonymous: v })} />
+        <Toggle label="Mostrare campo email" checked={valore.showEmail} onChange={(v) => set({ showEmail: v, requireEmail: v && valore.requireEmail })} />
+        <Toggle label="Rendere obbligatoria l'email" description="Solo per gli invii non anonimi." checked={valore.requireEmail} disabled={!valore.showEmail} onChange={(v) => set({ requireEmail: v })} />
+        <Toggle label="Mostrare campo telefono" checked={valore.showPhone} onChange={(v) => set({ showPhone: v })} />
+      </Gruppo>
+
+      <Gruppo titolo="Categorie">
+        <Toggle label="Attivare categorie personalizzate" description="Chi invia sceglie una categoria da un menu." checked={valore.categoriesEnabled} onChange={(v) => set({ categoriesEnabled: v })} />
+        {valore.categoriesEnabled && (
+          <div>
+            {valore.categories.length > 0 ? (
+              <ul className="mb-3 flex flex-wrap gap-2">
+                {valore.categories.map((c) => (
+                  <li key={c} className="inline-flex items-center gap-1 rounded-pill border border-line bg-canvas-soft py-1 pr-1 pl-3 text-body text-ink">
+                    {c}
+                    <button
+                      type="button"
+                      aria-label={tr("Rimuovi {v1}", { v1: c })}
+                      onClick={() => set({ categories: valore.categories.filter((x) => x !== c) })}
+                      className="inline-flex size-6 items-center justify-center rounded-pill text-ink-muted hover:bg-surface hover:text-ink"
+                    >
+                      <X size={13} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mb-3 text-label text-ink-muted">{tr("Aggiungi almeno una categoria: senza, il menu non compare.")}</p>
+            )}
+            <div className="flex gap-2">
+              <Input
+                aria-label={tr("Nuova categoria")}
+                containerClassName="flex-1"
+                value={nuova}
+                maxLength={IDEALAB_LIMITI.categoria}
+                placeholder={tr("Es. Spazi comuni")}
+                disabled={piene}
+                onChange={(e) => setNuova(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (nuova.trim()) aggiungi();
+                  }
+                }}
+              />
+              <Button type="button" variant="outline" iconLeft={<Plus size={14} />} disabled={!nuova.trim() || piene} onClick={aggiungi}>
+                {tr("Aggiungi")}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Gruppo>
+
+      <Gruppo titolo="Community">
+        <Toggle label="Pubblicare automaticamente le idee" description="Le idee approvate compaiono subito in “Idee della community”. Se è spento, le pubblichi tu una per una." checked={valore.autoPublish} onChange={(v) => set({ autoPublish: v })} />
+        <Toggle label="Attivare votazioni pubbliche" description="I visitatori possono votare le idee della community, una volta per idea." checked={valore.voting} onChange={(v) => set({ voting: v })} />
+      </Gruppo>
+
+      <Gruppo titolo="Email ai partecipanti">
+        <p className="-mt-1 text-label text-ink-muted">{tr("Partono solo a chi lascia l’email e chiede di ricevere aggiornamenti.")}</p>
+        <Toggle label="Inviare email di conferma" checked={valore.confirmEmail} disabled={!valore.showEmail} onChange={(v) => set({ confirmEmail: v })} />
+        <Toggle label="Inviare notifiche di approvazione" checked={valore.approvalEmail} disabled={!valore.showEmail} onChange={(v) => set({ approvalEmail: v })} />
+        <Toggle label="Inviare notifica di rifiuto" description="Un messaggio gentile quando un’idea non viene accolta." checked={valore.rejectionEmail} disabled={!valore.showEmail} onChange={(v) => set({ rejectionEmail: v })} />
+      </Gruppo>
+    </div>
+  );
+}
+
 function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void }) {
   const tr = useT();
   const lingua = useLingua();
   const router = useRouter();
   const [titolo, setTitolo] = useState('');
   const [descrizione, setDescrizione] = useState('');
+  const [impostazioni, setImpostazioni] = useState<IdeaLabImpostazioni>(() => idealabImpostazioni({}));
   const [occupato, setOccupato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
 
@@ -214,7 +310,7 @@ function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void
       /* La lingua della pagina pubblica è quella della dashboard di chi lo crea. */
       const qr = await generateQr({
         typeId: 'idealab',
-        data: { title: titolo.trim(), description: descrizione.trim(), lang: lingua, mode: 'dynamic' },
+        data: { ...impostazioni, title: titolo.trim(), description: descrizione.trim(), lang: lingua, mode: 'dynamic' },
         design: DEFAULT_DESIGN,
         mode: 'dynamic',
         name: titolo.trim(),
@@ -227,7 +323,7 @@ function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={tr("Crea laboratorio")} description={tr("Ti diamo subito il link pubblico e il QR Code.")} size="sm">
+    <Modal open={open} onClose={onClose} title={tr("Crea laboratorio")} description={tr("Ti diamo subito il link pubblico e il QR Code.")} size="md">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -235,6 +331,7 @@ function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void
         }}
       >
         <CampiLaboratorio titolo={titolo} descrizione={descrizione} onTitolo={setTitolo} onDescrizione={setDescrizione} />
+        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} />
         {errore && <Alert tone="error" className="mt-4">{tr(errore)}</Alert>}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" type="button" onClick={onClose}>{tr("Annulla")}</Button>
@@ -249,12 +346,14 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
   const tr = useT();
   const [titolo, setTitolo] = useState('');
   const [descrizione, setDescrizione] = useState('');
+  const [impostazioni, setImpostazioni] = useState<IdeaLabImpostazioni>(() => idealabImpostazioni({}));
   const [occupato, setOccupato] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
   useEffect(() => {
     if (!qr) return;
     setTitolo(datiDi(qr).title ?? qr.name);
     setDescrizione(datiDi(qr).description ?? '');
+    setImpostazioni(idealabImpostazioni(datiDi(qr)));
     setErrore(null);
   }, [qr]);
 
@@ -264,7 +363,7 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
     setErrore(null);
     try {
       /* Si tiene il resto del payload (la lingua): cambia solo ciò che si vede qui. */
-      const aggiornato = await changeQrDestination(qr.id, { ...datiDi(qr), title: titolo.trim(), description: descrizione.trim() });
+      const aggiornato = await changeQrDestination(qr.id, { ...datiDi(qr), ...impostazioni, title: titolo.trim(), description: descrizione.trim() });
       await renameQrCode(qr.id, titolo.trim());
       onSalvato({ ...aggiornato, name: titolo.trim() });
     } catch (e) {
@@ -275,7 +374,7 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
   };
 
   return (
-    <Modal open={Boolean(qr)} onClose={onClose} title={tr("Modifica laboratorio")} description={tr("Il link e il QR Code restano gli stessi.")} size="sm">
+    <Modal open={Boolean(qr)} onClose={onClose} title={tr("Modifica laboratorio")} description={tr("Il link e il QR Code restano gli stessi.")} size="md">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -283,6 +382,7 @@ function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | nu
         }}
       >
         <CampiLaboratorio titolo={titolo} descrizione={descrizione} onTitolo={setTitolo} onDescrizione={setDescrizione} />
+        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} />
         {errore && <Alert tone="error" className="mt-4">{tr(errore)}</Alert>}
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="outline" type="button" onClick={onClose}>{tr("Annulla")}</Button>
@@ -405,10 +505,12 @@ export function IdeaLabDettaglioPage({ id }: { id: string }) {
 
 /* ---------------------------------------------------------------- idee -- */
 
+type Filtro = StatoIdea | 'tutte' | 'votate';
+
 function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
   const tr = useT();
   const [idee, setIdee] = useState<Idea[] | null>(null);
-  const [filtro, setFiltro] = useState<StatoIdea | 'tutte'>('tutte');
+  const [filtro, setFiltro] = useState<Filtro>('tutte');
   const [aperta, setAperta] = useState<Idea | null>(null);
   const [daEliminare, setDaEliminare] = useState<Idea | null>(null);
   const [occupato, setOccupato] = useState<string | null>(null);
@@ -421,15 +523,34 @@ function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
   }, [qrId]);
 
   const conta = (s: StatoIdea) => (idee ?? []).filter((i) => i.status === s).length;
-  const visibili = (idee ?? []).filter((i) => filtro === 'tutte' || i.status === filtro);
+  /* "Più votate": solo quelle con almeno un voto, dalla più votata. */
+  const votate = (idee ?? []).filter((i) => i.votesCount > 0).sort((a, b) => b.votesCount - a.votesCount || Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const visibili = filtro === 'votate' ? votate : (idee ?? []).filter((i) => filtro === 'tutte' || i.status === filtro);
+
+  const aggiorna = (id: string, p: Partial<Idea>) => {
+    setIdee((l) => (l ?? []).map((i) => (i.id === id ? { ...i, ...p } : i)));
+    setAperta((a) => (a?.id === id ? { ...a, ...p } : a));
+  };
 
   const cambiaStato = async (idea: Idea, status: StatoIdea) => {
     setOccupato(idea.id);
     setErrore(null);
     try {
-      await cambiaStatoIdea(qrId, idea.id, status);
-      setIdee((l) => (l ?? []).map((i) => (i.id === idea.id ? { ...i, status } : i)));
-      setAperta((a) => (a?.id === idea.id ? { ...a, status } : a));
+      const r = await cambiaStatoIdea(qrId, idea.id, status);
+      aggiorna(idea.id, { status, published: r.published });
+    } catch (e) {
+      setErrore(friendlyError(e, 'Impossibile aggiornare l’idea.'));
+    } finally {
+      setOccupato(null);
+    }
+  };
+
+  const pubblica = async (idea: Idea) => {
+    setOccupato(idea.id);
+    setErrore(null);
+    try {
+      await pubblicaIdea(qrId, idea.id, !idea.published);
+      aggiorna(idea.id, { published: !idea.published });
     } catch (e) {
       setErrore(friendlyError(e, 'Impossibile aggiornare l’idea.'));
     } finally {
@@ -452,10 +573,22 @@ function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
     }
   };
 
-  const filtri: { id: StatoIdea | 'tutte'; etichetta: string; n: number }[] = [
+  const filtri: { id: Filtro; etichetta: string; n: number }[] = [
     { id: 'tutte', etichetta: 'Tutte', n: idee?.length ?? 0 },
     ...STATI.map((s) => ({ id: s.id, etichetta: s.id === 'nuova' ? 'Nuove' : s.id === 'approvata' ? 'Approvate' : 'Rifiutate', n: conta(s.id) })),
+    { id: 'votate', etichetta: 'Più votate', n: votate.length },
   ];
+
+  const azioni = (idea: Idea, conLeggi: boolean) => (
+    <AzioniIdea
+      idea={idea}
+      occupato={occupato === idea.id}
+      onLeggi={conLeggi ? () => setAperta(idea) : undefined}
+      onStato={(s) => void cambiaStato(idea, s)}
+      onPubblica={() => void pubblica(idea)}
+      onElimina={() => setDaEliminare(idea)}
+    />
+  );
 
   return (
     <section aria-labelledby="idee-titolo">
@@ -485,7 +618,7 @@ function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
         <Card padding="none">
           <EmptyState
             icon={Lightbulb}
-            title={idee.length === 0 ? 'Nessuna idea ancora' : 'Nessuna idea in questo stato'}
+            title={idee.length === 0 ? 'Nessuna idea ancora' : filtro === 'votate' ? 'Nessuna idea ha ancora voti' : 'Nessuna idea in questo stato'}
             description={idee.length === 0 ? 'Condividi il link o stampa il QR Code: le idee che arrivano compaiono qui.' : undefined}
             className="py-12"
           />
@@ -495,25 +628,11 @@ function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
           {visibili.map((idea) => (
             <li key={idea.id}>
               <Card padding="md">
-                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                  <div className="min-w-0 flex-1 basis-60">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatoBadge stato={idea.status} />
-                      <span className="text-label text-ink-muted">
-                        {idea.name || tr("Anonimo")} · {formatDate(idea.createdAt)}
-                      </span>
-                    </div>
-                    <h3 className="mt-2 text-body-lg font-semibold break-words text-ink">{idea.title}</h3>
-                    <p className="mt-1 line-clamp-3 text-body break-words whitespace-pre-line text-ink-muted">{idea.description}</p>
-                  </div>
-                </div>
-                <AzioniIdea
-                  idea={idea}
-                  occupato={occupato === idea.id}
-                  onLeggi={() => setAperta(idea)}
-                  onStato={(s) => void cambiaStato(idea, s)}
-                  onElimina={() => setDaEliminare(idea)}
-                />
+                <EtichetteIdea idea={idea} />
+                <h3 className="mt-2 text-body-lg font-semibold break-words text-ink">{idea.title}</h3>
+                <p className="mt-1 line-clamp-3 text-body break-words whitespace-pre-line text-ink-muted">{idea.description}</p>
+                <DatiIdea idea={idea} />
+                {azioni(idea, true)}
               </Card>
             </li>
           ))}
@@ -523,12 +642,11 @@ function IdeeDelLaboratorio({ qrId }: { qrId: string }) {
       <Modal open={Boolean(aperta)} onClose={() => setAperta(null)} title={aperta?.title ?? ''} size="md">
         {aperta && (
           <>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatoBadge stato={aperta.status} />
-              <span className="text-label text-ink-muted">{aperta.name || tr("Anonimo")} · {formatDate(aperta.createdAt)}</span>
-            </div>
+            <EtichetteIdea idea={aperta} />
             <p className="mt-4 text-body-lg break-words whitespace-pre-line text-ink">{aperta.description}</p>
-            <AzioniIdea idea={aperta} occupato={occupato === aperta.id} onStato={(s) => void cambiaStato(aperta, s)} onElimina={() => setDaEliminare(aperta)} />
+            <DatiIdea idea={aperta} />
+            <EmailIdea idea={aperta} />
+            {azioni(aperta, false)}
           </>
         )}
       </Modal>
@@ -557,8 +675,83 @@ function StatoBadge({ stato }: { stato: StatoIdea }) {
   return <Badge tone={s.tono}>{tr(s.etichetta)}</Badge>;
 }
 
-/** Leggi (solo nella lista), approva, rifiuta, elimina. Approva e Rifiuta, se già scelti, riportano l'idea a "nuova". */
-function AzioniIdea({ idea, occupato, onLeggi, onStato, onElimina }: { idea: Idea; occupato: boolean; onLeggi?: () => void; onStato: (s: StatoIdea) => void; onElimina: () => void }) {
+/** Stato, "nella community" e categoria. */
+function EtichetteIdea({ idea }: { idea: Idea }) {
+  const tr = useT();
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <StatoBadge stato={idea.status} />
+      {idea.status === 'approvata' && idea.published && (
+        <Badge tone="dark"><Globe size={11} aria-hidden className="mr-1 inline" />{tr("Nella community")}</Badge>
+      )}
+      {idea.category && (
+        <Badge tone="neutral"><Tag size={11} aria-hidden className="mr-1 inline" />{idea.category}</Badge>
+      )}
+    </div>
+  );
+}
+
+/** Chi l'ha mandata (o Anonimo), quando, i voti e i contatti se ci sono. */
+function DatiIdea({ idea }: { idea: Idea }) {
+  const tr = useT();
+  const voce = 'inline-flex min-w-0 items-center gap-1.5';
+  return (
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-label text-ink-muted">
+      <li className={voce}>
+        {idea.anonymous && <EyeOff size={13} aria-hidden />}
+        <span className="font-semibold text-ink">{idea.anonymous || !idea.name ? tr("Anonimo") : idea.name}</span>
+      </li>
+      <li>{formatDate(idea.createdAt)}</li>
+      <li className={voce}>
+        <ArrowUp size={13} aria-hidden />
+        {idea.votesCount === 1 ? tr("1 voto") : tr("{v1} voti", { v1: formatNumber(idea.votesCount) })}
+      </li>
+      {idea.email && (
+        <li className={voce}>
+          <Mail size={13} aria-hidden />
+          <a href={`mailto:${idea.email}`} className="break-all text-ink underline-offset-2 hover:underline">{idea.email}</a>
+        </li>
+      )}
+      {idea.phone && (
+        <li className={voce}>
+          <Phone size={13} aria-hidden />
+          <a href={`tel:${idea.phone.replace(/[^\d+]/g, '')}`} className="text-ink underline-offset-2 hover:underline">{idea.phone}</a>
+        </li>
+      )}
+    </ul>
+  );
+}
+
+const EMAIL_TIPI: Record<TipoEmailIdea, string> = {
+  ricevuta: 'Conferma di ricezione',
+  approvata: 'Notifica di approvazione',
+  rifiutata: 'Notifica di rifiuto',
+};
+
+/** Consenso agli aggiornamenti ed esito delle email mandate al partecipante. */
+function EmailIdea({ idea }: { idea: Idea }) {
+  const tr = useT();
+  if (!idea.email) return null;
+  const esito = (e: Idea['emails'][number]) =>
+    e.status === 'inviata' ? (e.sentAt ? tr("inviata il {v1}", { v1: formatDate(e.sentAt) }) : tr("inviata")) : e.status === 'errore' ? tr("non riuscita") : tr("in invio");
+  return (
+    <div className="mt-4 rounded-input bg-canvas-soft px-4 py-3 text-label text-ink-muted">
+      <p className="font-semibold text-ink">{idea.wantsUpdates ? tr("Ha chiesto aggiornamenti via email") : tr("Non ha chiesto aggiornamenti via email")}</p>
+      {idea.emails.length > 0 && (
+        <ul className="mt-1.5 space-y-0.5">
+          {idea.emails.map((e) => (
+            <li key={e.kind}>
+              {tr(EMAIL_TIPI[e.kind])}: <span className={cn(e.status === 'errore' && 'font-semibold text-red-600')}>{esito(e)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Leggi (solo nella lista), approva, rifiuta, pubblica, elimina. Approva e Rifiuta, se già scelti, riportano l'idea a "nuova". */
+function AzioniIdea({ idea, occupato, onLeggi, onStato, onPubblica, onElimina }: { idea: Idea; occupato: boolean; onLeggi?: () => void; onStato: (s: StatoIdea) => void; onPubblica: () => void; onElimina: () => void }) {
   const tr = useT();
   const approvata = idea.status === 'approvata';
   const rifiutata = idea.status === 'rifiutata';
@@ -593,6 +786,20 @@ function AzioniIdea({ idea, occupato, onLeggi, onStato, onElimina }: { idea: Ide
       >
         {rifiutata ? tr("Rifiutata") : tr("Rifiuta")}
       </Button>
+      {approvata && (
+        <Button
+          variant={idea.published ? 'dark' : 'outline'}
+          size="sm"
+          rounded="input"
+          uppercase={false}
+          disabled={occupato}
+          aria-pressed={idea.published}
+          iconLeft={<Globe size={13} />}
+          onClick={onPubblica}
+        >
+          {idea.published ? tr("Pubblicata") : tr("Pubblica")}
+        </Button>
+      )}
       <Button variant="outline" size="sm" rounded="input" uppercase={false} disabled={occupato} iconLeft={<Trash2 size={13} />} onClick={onElimina}>
         {tr("Elimina")}
       </Button>
