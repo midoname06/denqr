@@ -166,4 +166,15 @@ describe('DenQr IdeaLab', () => {
     const koEn = validaIdea({ ...lab, lang: 'en' }, {});
     expect(!ko.ok && !koEn.ok && ko.errori.titolo === koEn.errori.titolo).toBe(true);
   });
+
+  it('anteprima della community in dashboard: idee d’esempio senza leggere né inviare nulla', () => {
+    const html = idealabDocument({ ...lab, voting: true }, {
+      actionUrl: '#',
+      anteprima: true,
+      communityAnteprima: { voting: true, idee: [{ id: 'a', titolo: 'Idea esempio', estratto: 'Testo', categoria: null, voti: 3, votata: false }] },
+    });
+    expect(html).toContain('Idee della community');
+    expect(html).toContain('"esempio":{"voting":true');
+    expect(html).toContain('Idea esempio');
+  });
 });

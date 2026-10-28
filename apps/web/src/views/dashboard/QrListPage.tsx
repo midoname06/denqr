@@ -42,7 +42,7 @@ import { QR_TYPES_BY_ID, hrefBuilderTipo } from '@/mock/qrTypes';
  * e Page hanno la loro sezione in dashboard; gli altri il builder del tipo.
  */
 function creaPerTipo(typeId: string): string {
-  if (typeId === 'idealab') return '/dashboard/idealab?crea=1';
+  if (typeId === 'idealab') return '/dashboard/idealab/nuovo';
   if (typeId === 'denqrform') return '/dashboard/moduli/nuovo';
   if (typeId === 'denqrpage') return '/dashboard/pagine/nuova';
   const tipo = QR_TYPES_BY_ID.get(typeId);

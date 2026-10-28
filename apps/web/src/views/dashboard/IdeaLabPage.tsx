@@ -1,17 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ArrowUp, Check, Eye, EyeOff, Globe, Lightbulb, Mail, Pencil, Phone, Plus, Tag, Trash2, X } from 'lucide-react';
-import { FORM_LINGUE, IDEALAB_LIMITI, idealabImpostazioni, pulisciCategorie, type FormLang, type IdeaLabData, type IdeaLabImpostazioni } from '@qrv/core';
+import type { IdeaLabData } from '@qrv/core';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { Toggle } from '@/components/ui/Toggle';
-import { Input, Textarea } from '@/components/ui/Field';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
 import { QrPreview } from '@/components/qr/QrPreview';
@@ -19,26 +17,24 @@ import { PaginaOnline, type TestiQrOnline } from '@/components/denqr-page/PageBu
 import {
   archiveQrCode,
   cambiaStatoIdea,
-  changeQrDestination,
   eliminaIdea,
   getQrCode,
   ideeLaboratorio,
   listQrCodes,
   pubblicaIdea,
-  renameQrCode,
   riepilogoLaboratori,
   type Idea,
   type RiepilogoLaboratorio,
   type StatoIdea,
   type TipoEmailIdea,
 } from '@/services/qrCodesService';
-import { generateQr, type GeneratedQr } from '@/services/qrService';
+import type { GeneratedQr } from '@/services/qrService';
 import { friendlyError } from '@/lib/api';
 import { buildQrPreview } from '@/lib/qrPreview';
 import { DEFAULT_DESIGN, type QrCodeRecord, type QrDesign } from '@/types/qr';
 import { formatDate, formatNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
-import { useLingua, useT } from '@/i18n/Traduzioni';
+import { useT } from '@/i18n/Traduzioni';
 
 /**
  * DenQr IdeaLab: laboratori per raccogliere idee con un QR. Ogni laboratorio
@@ -47,9 +43,6 @@ import { useLingua, useT } from '@/i18n/Traduzioni';
  * arriva qui come "nuova" e si approva, si rifiuta o si elimina. Le idee
  * approvate e pubblicate compaiono in "Idee della community", dove si votano.
  */
-
-const TITOLO_MAX = 120;
-const DESCRIZIONE_MAX = 1000;
 
 const STATI: { id: StatoIdea; etichetta: string; tono: BadgeTone }[] = [
   { id: 'nuova', etichetta: 'Nuova', tono: 'indigo' },
@@ -73,8 +66,7 @@ export function IdeaLabListaPage() {
   const tr = useT();
   const [rows, setRows] = useState<QrCodeRecord[] | null>(null);
   const [conti, setConti] = useState<Map<string, RiepilogoLaboratorio>>(new Map());
-  const [crea, setCrea] = useState(false);
-  const [modifica, setModifica] = useState<QrCodeRecord | null>(null);
+  const router = useRouter();
   const [elimina, setElimina] = useState<QrCodeRecord | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [avviso, setAvviso] = useState<string | null>(null);
@@ -88,14 +80,10 @@ export function IdeaLabListaPage() {
       .catch(() => undefined);
   }, []);
   useEffect(() => carica(), [carica]);
-  /* Arrivando da "Nuovo QR Code" (lista filtrata su IdeaLab) si apre subito la creazione. */
+  /* Vecchio collegamento "?crea=1": porta alla pagina di creazione. */
   useEffect(() => {
-    const url = new URL(window.location.href);
-    if (url.searchParams.get('crea') !== '1') return;
-    setCrea(true);
-    url.searchParams.delete('crea');
-    window.history.replaceState(null, '', url.pathname + url.search);
-  }, []);
+    if (new URLSearchParams(window.location.search).get('crea') === '1') router.replace('/dashboard/idealab/nuovo');
+  }, [router]);
 
   const totIdee = [...conti.values()].reduce((a, x) => a + x.totale, 0);
 
@@ -105,9 +93,9 @@ export function IdeaLabListaPage() {
         title="IdeaLab"
         description="Raccogli idee con un QR Code: chi lo inquadra scrive la sua proposta, tu la leggi qui e decidi se approvarla."
         actions={
-          <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setCrea(true)}>
+          <ButtonLink to="/dashboard/idealab/nuovo" variant="primary" size="md" uppercase={false} iconLeft={<Plus size={16} />}>
             {tr("Raccogli idee")}
-          </Button>
+          </ButtonLink>
         }
       />
 
@@ -124,7 +112,7 @@ export function IdeaLabListaPage() {
             icon={Lightbulb}
             title="Nessun laboratorio ancora"
             description="Crea il tuo primo laboratorio: ti diamo subito il link e il QR Code da condividere."
-            action={<Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setCrea(true)}>{tr("Raccogli idee")}</Button>}
+            action={<ButtonLink to="/dashboard/idealab/nuovo" variant="primary" size="md" uppercase={false} iconLeft={<Plus size={16} />}>{tr("Raccogli idee")}</ButtonLink>}
             className="py-14"
           />
         </Card>
@@ -161,9 +149,9 @@ export function IdeaLabListaPage() {
                       <ButtonLink to={`/dashboard/idealab/${r.id}`} variant="dark" size="sm" rounded="input" uppercase={false} iconLeft={<Eye size={13} />}>
                         {tr("Visualizza")}
                       </ButtonLink>
-                      <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={13} />} onClick={() => setModifica(r)}>
+                      <ButtonLink to={`/dashboard/idealab/${r.id}/modifica`} variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Pencil size={13} />}>
                         {tr("Modifica")}
-                      </Button>
+                      </ButtonLink>
                       <Button variant="outline" size="sm" rounded="input" uppercase={false} iconLeft={<Trash2 size={13} />} onClick={() => setElimina(r)}>
                         {tr("Elimina")}
                       </Button>
@@ -176,16 +164,6 @@ export function IdeaLabListaPage() {
         </>
       )}
 
-      <CreaLaboratorio open={crea} onClose={() => setCrea(false)} />
-      <ModificaLaboratorio
-        qr={modifica}
-        onClose={() => setModifica(null)}
-        onSalvato={() => {
-          setModifica(null);
-          setAvviso('Laboratorio aggiornato.');
-          carica();
-        }}
-      />
       <EliminaLaboratorio
         qr={elimina}
         onClose={() => setElimina(null)}
@@ -199,256 +177,8 @@ export function IdeaLabListaPage() {
   );
 }
 
-/* ------------------------------------------------- crea / modifica / elimina -- */
-
-function CampiLaboratorio({ titolo, descrizione, onTitolo, onDescrizione }: { titolo: string; descrizione: string; onTitolo: (v: string) => void; onDescrizione: (v: string) => void }) {
-  const tr = useT();
-  return (
-    <div className="space-y-4">
-      <Input label="Titolo" value={titolo} onChange={(e) => onTitolo(e.target.value)} maxLength={TITOLO_MAX} placeholder={tr("Es. Idee per migliorare l'ufficio")} autoFocus required />
-      <Textarea label="Descrizione" value={descrizione} onChange={(e) => onDescrizione(e.target.value)} maxLength={DESCRIZIONE_MAX} rows={4} placeholder={tr("Spiega su cosa vuoi ricevere idee.")} />
-    </div>
-  );
-}
-
-function Gruppo({ titolo, children }: { titolo: string; children: ReactNode }) {
-  const tr = useT();
-  return (
-    <fieldset className="rounded-input border border-line p-4">
-      <legend className="px-1.5 text-label font-semibold tracking-[0.04em] text-ink-muted uppercase">{tr(titolo)}</legend>
-      <div className="space-y-4">{children}</div>
-    </fieldset>
-  );
-}
-
-const linguaValida = (l: unknown): FormLang => (typeof l === 'string' && l in FORM_LINGUE ? (l as FormLang) : 'it');
-
-/** Le impostazioni del laboratorio: lingua, campi del modulo, categorie, community, email ai partecipanti. */
-function ImpostazioniLaboratorio({
-  valore,
-  onChange,
-  lingua,
-  onLingua,
-}: {
-  valore: IdeaLabImpostazioni;
-  onChange: (v: IdeaLabImpostazioni) => void;
-  lingua: FormLang;
-  onLingua: (l: FormLang) => void;
-}) {
-  const tr = useT();
-  const [nuova, setNuova] = useState('');
-  const set = (p: Partial<IdeaLabImpostazioni>) => onChange({ ...valore, ...p });
-  const aggiungi = () => {
-    set({ categories: pulisciCategorie([...valore.categories, nuova]) });
-    setNuova('');
-  };
-  const piene = valore.categories.length >= IDEALAB_LIMITI.categorie;
-  return (
-    <div className="mt-5 space-y-4">
-      <Gruppo titolo="Lingua">
-        <label className="flex items-center justify-between gap-4">
-          <span>
-            <span className="block text-body font-medium text-ink">{tr("Lingua della pagina")}</span>
-            <span className="mt-0.5 block text-label text-ink-subtle">
-              {valore.autoLang
-                ? tr("Automatica: ognuno la legge nella lingua del suo paese (dalla Francia in francese, dalla Germania in tedesco…). Dagli altri paesi, nella lingua del telefono se è una delle 5, altrimenti in inglese.")
-                : tr("Tutti la leggono in questa lingua, da qualunque paese.")}
-            </span>
-            <span className="mt-1 block text-label text-ink-subtle">{tr("Cambiano etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.")}</span>
-          </span>
-          <select
-            value={valore.autoLang ? 'auto' : lingua}
-            onChange={(e) => {
-              if (e.target.value === 'auto') set({ autoLang: true });
-              else {
-                set({ autoLang: false });
-                onLingua(linguaValida(e.target.value));
-              }
-            }}
-            className="h-10 shrink-0 self-start rounded-input border border-line-strong bg-surface px-2.5 text-body font-semibold text-ink focus:border-ink focus:outline-none"
-          >
-            <option value="auto">{tr("Automatica")}</option>
-            {(Object.keys(FORM_LINGUE) as FormLang[]).map((l) => (
-              <option key={l} value={l}>
-                {FORM_LINGUE[l]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </Gruppo>
-
-      <Gruppo titolo="Modulo">
-        <Toggle label="Consentire idee anonime" description="Chi invia può nascondere nome, email e telefono: non vengono salvati." checked={valore.allowAnonymous} onChange={(v) => set({ allowAnonymous: v })} />
-        <Toggle label="Mostrare campo email" checked={valore.showEmail} onChange={(v) => set({ showEmail: v, requireEmail: v && valore.requireEmail })} />
-        <Toggle label="Rendere obbligatoria l'email" description="Solo per gli invii non anonimi." checked={valore.requireEmail} disabled={!valore.showEmail} onChange={(v) => set({ requireEmail: v })} />
-        <Toggle label="Mostrare campo telefono" checked={valore.showPhone} onChange={(v) => set({ showPhone: v })} />
-      </Gruppo>
-
-      <Gruppo titolo="Categorie">
-        <Toggle label="Attivare categorie personalizzate" description="Chi invia sceglie una categoria da un menu." checked={valore.categoriesEnabled} onChange={(v) => set({ categoriesEnabled: v })} />
-        {valore.categoriesEnabled && (
-          <div>
-            {valore.categories.length > 0 ? (
-              <ul className="mb-3 flex flex-wrap gap-2">
-                {valore.categories.map((c) => (
-                  <li key={c} className="inline-flex items-center gap-1 rounded-pill border border-line bg-canvas-soft py-1 pr-1 pl-3 text-body text-ink">
-                    {c}
-                    <button
-                      type="button"
-                      aria-label={tr("Rimuovi {v1}", { v1: c })}
-                      onClick={() => set({ categories: valore.categories.filter((x) => x !== c) })}
-                      className="inline-flex size-6 items-center justify-center rounded-pill text-ink-muted hover:bg-surface hover:text-ink"
-                    >
-                      <X size={13} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mb-3 text-label text-ink-muted">{tr("Aggiungi almeno una categoria: senza, il menu non compare.")}</p>
-            )}
-            <div className="flex gap-2">
-              <Input
-                aria-label={tr("Nuova categoria")}
-                containerClassName="flex-1"
-                value={nuova}
-                maxLength={IDEALAB_LIMITI.categoria}
-                placeholder={tr("Es. Spazi comuni")}
-                disabled={piene}
-                onChange={(e) => setNuova(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (nuova.trim()) aggiungi();
-                  }
-                }}
-              />
-              <Button type="button" variant="outline" iconLeft={<Plus size={14} />} disabled={!nuova.trim() || piene} onClick={aggiungi}>
-                {tr("Aggiungi")}
-              </Button>
-            </div>
-          </div>
-        )}
-      </Gruppo>
-
-      <Gruppo titolo="Community">
-        <Toggle label="Pubblicare automaticamente le idee" description="Le idee approvate compaiono subito in “Idee della community”. Se è spento, le pubblichi tu una per una." checked={valore.autoPublish} onChange={(v) => set({ autoPublish: v })} />
-        <Toggle label="Attivare votazioni pubbliche" description="I visitatori possono votare le idee della community, una volta per idea." checked={valore.voting} onChange={(v) => set({ voting: v })} />
-      </Gruppo>
-
-      <Gruppo titolo="Email ai partecipanti">
-        <p className="-mt-1 text-label text-ink-muted">{tr("Partono solo a chi lascia l’email e chiede di ricevere aggiornamenti.")}</p>
-        <Toggle label="Inviare email di conferma" checked={valore.confirmEmail} disabled={!valore.showEmail} onChange={(v) => set({ confirmEmail: v })} />
-        <Toggle label="Inviare notifiche di approvazione" checked={valore.approvalEmail} disabled={!valore.showEmail} onChange={(v) => set({ approvalEmail: v })} />
-        <Toggle label="Inviare notifica di rifiuto" description="Un messaggio gentile quando un’idea non viene accolta." checked={valore.rejectionEmail} disabled={!valore.showEmail} onChange={(v) => set({ rejectionEmail: v })} />
-      </Gruppo>
-    </div>
-  );
-}
-
-function CreaLaboratorio({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const tr = useT();
-  const lingua = useLingua();
-  const router = useRouter();
-  const [titolo, setTitolo] = useState('');
-  const [descrizione, setDescrizione] = useState('');
-  const [impostazioni, setImpostazioni] = useState<IdeaLabImpostazioni>(() => idealabImpostazioni({}));
-  /* Di partenza la lingua della dashboard di chi lo crea. */
-  const [linguaPagina, setLinguaPagina] = useState<FormLang>(() => linguaValida(lingua));
-  const [occupato, setOccupato] = useState(false);
-  const [errore, setErrore] = useState<string | null>(null);
-
-  const invia = async () => {
-    if (!titolo.trim()) return;
-    setOccupato(true);
-    setErrore(null);
-    try {
-      const qr = await generateQr({
-        typeId: 'idealab',
-        data: { ...impostazioni, title: titolo.trim(), description: descrizione.trim(), lang: linguaPagina, mode: 'dynamic' },
-        design: DEFAULT_DESIGN,
-        mode: 'dynamic',
-        name: titolo.trim(),
-      });
-      router.push(`/dashboard/idealab/${qr.id}?nuovo=1`);
-    } catch (e) {
-      setErrore(friendlyError(e, 'Impossibile creare il laboratorio.'));
-      setOccupato(false);
-    }
-  };
-
-  return (
-    <Modal open={open} onClose={onClose} title={tr("Crea laboratorio")} description={tr("Ti diamo subito il link pubblico e il QR Code.")} size="md">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void invia();
-        }}
-      >
-        <CampiLaboratorio titolo={titolo} descrizione={descrizione} onTitolo={setTitolo} onDescrizione={setDescrizione} />
-        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} lingua={linguaPagina} onLingua={setLinguaPagina} />
-        {errore && <Alert tone="error" className="mt-4">{tr(errore)}</Alert>}
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="outline" type="button" onClick={onClose}>{tr("Annulla")}</Button>
-          <Button variant="primary" type="submit" loading={occupato} disabled={!titolo.trim()}>{tr("Crea")}</Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
-function ModificaLaboratorio({ qr, onClose, onSalvato }: { qr: QrCodeRecord | null; onClose: () => void; onSalvato: (r: QrCodeRecord) => void }) {
-  const tr = useT();
-  const [titolo, setTitolo] = useState('');
-  const [descrizione, setDescrizione] = useState('');
-  const [impostazioni, setImpostazioni] = useState<IdeaLabImpostazioni>(() => idealabImpostazioni({}));
-  const [linguaPagina, setLinguaPagina] = useState<FormLang>('it');
-  const [occupato, setOccupato] = useState(false);
-  const [errore, setErrore] = useState<string | null>(null);
-  useEffect(() => {
-    if (!qr) return;
-    setTitolo(datiDi(qr).title ?? qr.name);
-    setDescrizione(datiDi(qr).description ?? '');
-    setImpostazioni(idealabImpostazioni(datiDi(qr)));
-    setLinguaPagina(linguaValida(datiDi(qr).lang));
-    setErrore(null);
-  }, [qr]);
-
-  const salva = async () => {
-    if (!qr || !titolo.trim()) return;
-    setOccupato(true);
-    setErrore(null);
-    try {
-      /* Si tiene il resto del payload: cambia solo ciò che si vede qui. */
-      const aggiornato = await changeQrDestination(qr.id, { ...datiDi(qr), ...impostazioni, lang: linguaPagina, title: titolo.trim(), description: descrizione.trim() });
-      await renameQrCode(qr.id, titolo.trim());
-      onSalvato({ ...aggiornato, name: titolo.trim() });
-    } catch (e) {
-      setErrore(friendlyError(e, 'Impossibile salvare il laboratorio.'));
-    } finally {
-      setOccupato(false);
-    }
-  };
-
-  return (
-    <Modal open={Boolean(qr)} onClose={onClose} title={tr("Modifica laboratorio")} description={tr("Il link e il QR Code restano gli stessi.")} size="md">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void salva();
-        }}
-      >
-        <CampiLaboratorio titolo={titolo} descrizione={descrizione} onTitolo={setTitolo} onDescrizione={setDescrizione} />
-        <ImpostazioniLaboratorio valore={impostazioni} onChange={setImpostazioni} lingua={linguaPagina} onLingua={setLinguaPagina} />
-        {errore && <Alert tone="error" className="mt-4">{tr(errore)}</Alert>}
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="outline" type="button" onClick={onClose}>{tr("Annulla")}</Button>
-          <Button variant="primary" type="submit" loading={occupato} disabled={!titolo.trim()}>{tr("Salva")}</Button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
+/* --------------------------------------------------------------- elimina -- */
+/* Creazione e modifica: IdeaLabEditorPage (/dashboard/idealab/nuovo e /<id>/modifica). */
 
 function EliminaLaboratorio({ qr, onClose, onEliminato }: { qr: QrCodeRecord | null; onClose: () => void; onEliminato: () => void }) {
   const tr = useT();
@@ -493,7 +223,6 @@ export function IdeaLabDettaglioPage({ id }: { id: string }) {
   const [errore, setErrore] = useState<string | null>(null);
   const [nuovo, setNuovo] = useState(false);
   const [design, setDesign] = useState<QrDesign>(DEFAULT_DESIGN);
-  const [modifica, setModifica] = useState(false);
   const [elimina, setElimina] = useState(false);
 
   useEffect(() => {
@@ -536,7 +265,7 @@ export function IdeaLabDettaglioPage({ id }: { id: string }) {
           {d.description && <p className="mt-1 max-w-[70ch] text-body whitespace-pre-line text-ink-muted">{d.description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" iconLeft={<Pencil size={14} />} onClick={() => setModifica(true)}>{tr("Modifica")}</Button>
+          <ButtonLink to={`/dashboard/idealab/${qr.id}/modifica`} variant="outline" size="sm" uppercase={false} iconLeft={<Pencil size={14} />}>{tr("Modifica")}</ButtonLink>
           <Button variant="outline" size="sm" iconLeft={<Trash2 size={14} />} onClick={() => setElimina(true)}>{tr("Elimina")}</Button>
         </div>
       </div>
@@ -547,14 +276,6 @@ export function IdeaLabDettaglioPage({ id }: { id: string }) {
 
       <IdeeDelLaboratorio qrId={qr.id} />
 
-      <ModificaLaboratorio
-        qr={modifica ? qr : null}
-        onClose={() => setModifica(false)}
-        onSalvato={(r) => {
-          setModifica(false);
-          setQr((q) => (q ? { ...q, name: r.name, payload: r.payload } : q));
-        }}
-      />
       <EliminaLaboratorio qr={elimina ? qr : null} onClose={() => setElimina(false)} onEliminato={() => router.push('/dashboard/idealab')} />
     </>
   );

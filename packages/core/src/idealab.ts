@@ -475,8 +475,8 @@ if(!on&&c.hasAttribute('data-obbl-prima')){c.setAttribute('data-obbl','1');c.rem
 c.querySelectorAll('input,select,textarea,button').forEach(function(i){i.disabled=on;});});}
 a.addEventListener('change',applica);applica();})();`;
 
-function scriptCommunity(t: Testi, communityUrl: string, votoUrl: string): string {
-  const cfg = { url: communityUrl, voto: votoUrl, t: { vota: t.vota, votata: t.votata, voto1: t.voto1, voti: t.voti, approvata: t.approvata, sub: t.communitySub, subVoti: t.communitySubVoti, no: t.votoNo }, iv: ICONA_VOTO, is: ICONA_SPUNTA };
+function scriptCommunity(t: Testi, communityUrl: string, votoUrl: string, esempio?: CommunityAnteprima): string {
+  const cfg = { url: communityUrl, voto: votoUrl, esempio: esempio ?? null, t: { vota: t.vota, votata: t.votata, voto1: t.voto1, voti: t.voti, approvata: t.approvata, sub: t.communitySub, subVoti: t.communitySubVoti, no: t.votoNo }, iv: ICONA_VOTO, is: ICONA_SPUNTA };
   return `(function(){var C=${JSON.stringify(cfg).replace(/</g, '\\u003c')};
 var sez=document.getElementById('il-community'),lista=document.getElementById('il-lista'),err=document.getElementById('il-cerr'),sub=document.getElementById('il-csub');if(!sez)return;
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
@@ -487,9 +487,12 @@ function errore(m){err.textContent=m||'';err.hidden=!m;}
 function disegna(dati){lista.textContent='';sub.textContent=dati.voting?C.t.subVoti:C.t.sub;
 dati.idee.forEach(function(i,k){var li=el('li','il-idea');li.style.animationDelay=Math.min(k,8)*40+'ms';var meta=el('div','il-meta');var ok=el('span','il-badge il-ok');ok.innerHTML=C.is;ok.appendChild(document.createTextNode(C.t.approvata));meta.appendChild(ok);if(i.categoria)meta.appendChild(el('span','il-badge il-cat',i.categoria));li.appendChild(meta);li.appendChild(el('h3','',i.titolo));if(i.estratto)li.appendChild(el('p','',i.estratto));
 var piede=el('div','il-piede');var v=el('span','il-voti');voti(v,i.voti);piede.appendChild(v);
-if(dati.voting){var b=el('button','il-vota');b.type='button';bottone(b,i.votata);b.addEventListener('click',function(){b.disabled=true;errore('');
+if(dati.voting){var b=el('button','il-vota');b.type='button';bottone(b,i.votata);b.addEventListener('click',function(){
+if(C.esempio){i.votata=!i.votata;i.voti+=i.votata?1:-1;bottone(b,i.votata);voti(v,i.voti);return;}
+b.disabled=true;errore('');
 fetch(C.voto,{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({idea:i.id})}).then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});}).then(function(x){b.disabled=false;if(!x.ok){errore(x.j&&x.j.messaggio||C.t.no);return;}i.votata=!!x.j.votata;i.voti=x.j.voti;bottone(b,i.votata);voti(v,i.voti);}).catch(function(){b.disabled=false;errore(C.t.no);});});piede.appendChild(b);}
 li.appendChild(piede);lista.appendChild(li);});sez.hidden=dati.idee.length===0;}
+if(C.esempio){disegna(C.esempio);return;}
 fetch(C.url,{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.idee)disegna(d);}).catch(function(){});})();`;
 }
 
@@ -499,16 +502,25 @@ export interface IdeaLabRenderOptions extends FormRenderOptions {
   communityUrl?: string;
   /** Dove inviare i voti (POST, JSON). */
   votoUrl?: string;
+  /** Anteprima in dashboard: idee d'esempio al posto di quelle vere; il voto si accende e si spegne senza inviare nulla. */
+  communityAnteprima?: CommunityAnteprima;
+}
+
+/** Le idee della community come le restituisce `GET /<codice>/community` (e l'anteprima in dashboard). */
+export interface CommunityAnteprima {
+  voting: boolean;
+  idee: { id: string; titolo: string; estratto: string; categoria: string | null; voti: number; votata: boolean }[];
 }
 
 /** Documento HTML della pagina pubblica del laboratorio. */
 export function idealabDocument(d: IdeaLabData, opts: IdeaLabRenderOptions): string {
   const t = TESTI[lingua(d.lang)];
+  const esempio = opts.communityAnteprima;
   const community =
-    opts.communityUrl && opts.votoUrl
+    (opts.communityUrl && opts.votoUrl) || esempio
       ? `<section class="il-community" id="il-community" hidden aria-labelledby="il-ct"><div class="il-ctesta"><span class="il-cicona">${ICONA_COMMUNITY}</span><h2 id="il-ct">${t.community.replace(/[<>&"]/g, '')}</h2></div><p class="il-csub" id="il-csub"></p><ul class="il-lista" id="il-lista"></ul><p class="il-cerr" id="il-cerr" role="status" hidden></p></section>`
       : '';
-  const script = SCRIPT_ANONIMO + (community ? `\n${scriptCommunity(t, opts.communityUrl!, opts.votoUrl!)}` : '');
+  const script = SCRIPT_ANONIMO + (community ? `\n${scriptCommunity(t, opts.communityUrl ?? '#', opts.votoUrl ?? '#', esempio)}` : '');
   return denqrFormDocument(idealabComeModulo(d), { ...opts, extra: { css: CSS, dopoScheda: community, script } });
 }
 
