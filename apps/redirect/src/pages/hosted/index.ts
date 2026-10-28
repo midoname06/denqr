@@ -1,5 +1,5 @@
 import { linguaDa, traduttore, type Lingua } from '../../lingua.js';
-import { denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData } from '@qrv/core';
+import { denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -57,6 +57,9 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
 
     case 'denqrform':
       return { html: moduloDenqr(d as DenqrFormData, ctx.shortCode, undefined, ctx.paese, qr.ownerLocale) };
+
+    case 'idealab':
+      return { html: laboratorioIdee(d as IdeaLabData, ctx.shortCode) };
 
     case 'multilink':
     case 'linkinbio':
@@ -215,4 +218,14 @@ export function moduloDenqr(d: DenqrFormData, shortCode: string, url?: string, p
     paese: paese ?? undefined,
     flagBase: `${config.APP_URL.replace(/\/$/, '')}/flags`,
   });
+}
+
+/** Indirizzo a cui la pagina di un DenQr IdeaLab invia le idee. */
+export function ideaUrl(shortCode: string): string {
+  return `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}/idea`;
+}
+
+/** DenQr IdeaLab: la pagina pubblica, costruita da `@qrv/core` come un DenQr Form con tre campi. */
+export function laboratorioIdee(d: IdeaLabData, shortCode: string): string {
+  return idealabDocument(d, { actionUrl: ideaUrl(shortCode), imageUrl: immagine, firmaHref: config.APP_URL });
 }

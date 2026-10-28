@@ -289,3 +289,41 @@ export async function generaModuloAi(descrizione: string): Promise<Partial<Denqr
   const r = await api<{ modulo: Partial<DenqrFormData> }>('/api/v1/qr/forms/ai', { method: 'POST', body: { descrizione } });
   return r.modulo;
 }
+
+/* ---------------------------------------------------------- DenQr IdeaLab -- */
+
+export type StatoIdea = 'nuova' | 'approvata' | 'rifiutata';
+
+export interface Idea {
+  id: string;
+  createdAt: string;
+  name: string | null;
+  title: string;
+  description: string;
+  status: StatoIdea;
+}
+
+export interface RiepilogoLaboratorio {
+  qrId: string;
+  totale: number;
+  nuove: number;
+}
+
+/** Idee totali e nuove per ogni laboratorio dell'organizzazione. */
+export async function riepilogoLaboratori(): Promise<RiepilogoLaboratorio[]> {
+  const r = await api<{ laboratori: RiepilogoLaboratorio[] }>('/api/v1/qr/idealab/summary');
+  return r.laboratori;
+}
+
+/** Le idee di un laboratorio, dalla più recente, con quante ce ne sono per stato. */
+export async function ideeLaboratorio(id: string): Promise<{ idee: Idea[]; conti: Record<StatoIdea, number> }> {
+  return api(`/api/v1/qr/${id}/ideas`);
+}
+
+export async function cambiaStatoIdea(id: string, ideaId: string, status: StatoIdea): Promise<void> {
+  await api(`/api/v1/qr/${id}/ideas/${ideaId}`, { method: 'PATCH', body: { status } });
+}
+
+export async function eliminaIdea(id: string, ideaId: string): Promise<void> {
+  await api(`/api/v1/qr/${id}/ideas/${ideaId}`, { method: 'DELETE' });
+}

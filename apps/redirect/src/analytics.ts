@@ -227,3 +227,17 @@ export async function recordFormSubmission(input: FormSubmissionInput): Promise<
     },
   });
 }
+
+export interface IdeaInput {
+  qrId: string;
+  orgId: string;
+  source: 'qr' | 'link';
+  name: string | null;
+  title: string;
+  description: string;
+}
+
+/** DenQr IdeaLab: salva un'idea come "nuova". Come le risposte dei moduli, l'errore risale a chi invia. */
+export async function recordIdea(input: IdeaInput): Promise<void> {
+  await prisma.idea.create({ data: { ...input, status: 'nuova' } });
+}

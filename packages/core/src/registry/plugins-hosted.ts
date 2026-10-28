@@ -3,6 +3,7 @@ import type { AnyQrTypePlugin } from './types.js';
 import { normalizeUrl } from './helpers.js';
 import { PAGE_BLOCK_KINDS, PAGE_BUTTON_STYLES, PAGE_FONTS, PAGE_SPACINGS, PAGE_TEMPLATES } from '../denqr-page.js';
 import { FORM_FIELD_KINDS, FORM_KINDS_CON_OPZIONI, FORM_LIMITI } from '../denqr-form.js';
+import { IDEALAB_LIMITI } from '../idealab.js';
 
 /**
  * Tipi che, in modalità dinamica, servono una pagina generata dalla
@@ -532,6 +533,26 @@ export const denqrFormPlugin: AnyQrTypePlugin = {
     quizShowCorrect: z.boolean().optional().default(false),
     quizPassText: z.string().trim().max(300).optional().default(''),
     quizFailText: z.string().trim().max(300).optional().default(''),
+  }),
+  encodeStatic: null,
+  resolveDestination: null,
+  hostedPage: true,
+};
+
+/* ---------------------------------------------------------- DenQr IdeaLab -- */
+
+/** Laboratorio di idee: la pagina pubblica raccoglie idee (vedi `idealab.ts`). */
+export const ideaLabPlugin: AnyQrTypePlugin = {
+  id: 'idealab',
+  slug: 'idealab',
+  name: 'DenQr IdeaLab',
+  category: 'business',
+  supportsStatic: false,
+  supportsDynamic: true,
+  schema: z.object({
+    title: z.string().trim().min(1, 'Dai un titolo al laboratorio').max(IDEALAB_LIMITI.titolo),
+    description: z.string().trim().max(IDEALAB_LIMITI.descrizione).optional().default(''),
+    lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
   }),
   encodeStatic: null,
   resolveDestination: null,

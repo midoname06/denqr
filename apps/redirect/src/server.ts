@@ -2,15 +2,15 @@ import { linguaBrowser, linguaDa, type Lingua } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, idealabComeModulo, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
-import { recordFormSubmission, recordPageEvent, recordScan } from './analytics.js';
+import { recordFormSubmission, recordIdea, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
 import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
-import { icsText, moduloDenqr, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
+import { icsText, laboratorioIdee, moduloDenqr, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
 import type { InfoFile } from './pages/hosted/file.js';
 import { immagine } from './pages/hosted/shared.js';
 import {
@@ -385,6 +385,59 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
       return errore(500, 'Invio non riuscito. Riprova tra poco.');
     }
     return grazie(quiz);
+  });
+
+  /* DenQr IdeaLab: invio di un'idea. Stesse regole dell'invio di un modulo
+     (JSON o invio classico, campo trappola, 10 invii ogni 10 minuti per
+     indirizzo); l'idea si salva come "nuova". */
+  app.post<{ Params: { shortCode: string } }>('/:shortCode/idea', async (request, reply) => {
+    const shortCode = request.params.shortCode;
+    const json = (request.headers['content-type'] ?? '').includes('application/json');
+    const corpo = (request.body ?? {}) as Record<string, unknown>;
+    const errore = (status: number, messaggio: string) =>
+      json
+        ? reply.status(status).send({ ok: false, messaggio })
+        : reply.status(status).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
+
+    const qr = await loadQrConfig(shortCode).catch(() => null);
+    if (!qr || qr.type !== 'idealab') return errore(404, 'Laboratorio non trovato.');
+    if (qr.status !== 'active') return errore(410, 'Questo laboratorio non accetta più idee.');
+
+    const ip = clientIp(request);
+    if (troppiInvii(`${qr.id}:${ip}`)) return errore(429, 'Hai inviato troppe idee. Riprova tra qualche minuto.');
+
+    const dati = parsePayload('idealab', qr.payload) as unknown as IdeaLabData;
+    const grazie = () =>
+      json
+        ? reply.send({ ok: true })
+        : reply
+            .type('text/html; charset=utf-8')
+            .header('cache-control', 'no-store')
+            .send(denqrFormGrazieDocument(idealabComeModulo(dati), { imageUrl: immagine, firmaHref: config.APP_URL }));
+
+    if (String(corpo.sito ?? '').trim()) return grazie();
+
+    let input: Record<string, unknown> = {};
+    if (json) {
+      const r = corpo.risposte;
+      input = r && typeof r === 'object' && !Array.isArray(r) ? (r as Record<string, unknown>) : {};
+    } else {
+      for (const [k, v] of Object.entries(corpo)) if (k.startsWith('f_')) input[k.slice(2)] = v;
+    }
+
+    const esito = validaIdea(dati, input);
+    if (!esito.ok) {
+      if (json) return reply.status(422).send({ ok: false, errori: esito.errori });
+      return reply.status(422).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(laboratorioIdee(dati, shortCode));
+    }
+
+    try {
+      await recordIdea({ qrId: qr.id, orgId: qr.orgId, source: 'qr', ...esito.idea });
+    } catch (error) {
+      request.log.error({ error, shortCode }, 'idea non salvata');
+      return errore(500, 'Invio non riuscito. Riprova tra poco.');
+    }
+    return grazie();
   });
 
   app.get('/:shortCode', handler);

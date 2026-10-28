@@ -12,6 +12,7 @@ import {
   IdCard,
   Image,
   Instagram,
+  Lightbulb,
   Link2,
   Linkedin,
   MapPin,
@@ -665,6 +666,26 @@ export const QR_TYPES: QrTypeDefinition[] = [
     dynamic: true,
     fields: [
       { name: 'title', label: 'Titolo', kind: 'text', required: true },
+      SOLO_DINAMICO,
+    ],
+  },
+  {
+    /* DenQr IdeaLab: si crea e si gestisce in /dashboard/idealab. `ritirato`
+       lo tiene fuori dal catalogo dei tipi; la definizione serve alla lista dei QR. */
+    id: 'idealab',
+    slug: 'idealab',
+    ritirato: true,
+    name: 'DenQr IdeaLab',
+    chipLabel: 'IdeaLab',
+    description: 'Un laboratorio per raccogliere idee tramite QR Code',
+    icon: Lightbulb,
+    color: '#9FE870',
+    category: 'business',
+    tag: 'Raccolta idee',
+    dynamic: true,
+    fields: [
+      { name: 'title', label: 'Titolo', kind: 'text', required: true },
+      { name: 'description', label: 'Descrizione', kind: 'textarea' },
       SOLO_DINAMICO,
     ],
   },

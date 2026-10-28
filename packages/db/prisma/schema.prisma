@@ -154,6 +154,7 @@ model Organization {
   scanDaily     QrScanDaily[]
   pageEvents    PageEvent[]
   formSubmissions FormSubmission[]
+  ideas         Idea[]
   apiKeys       ApiKey[]
   webhooks      Webhook[]
   apiEvents     ApiEvent[]
@@ -393,6 +394,7 @@ model QrCode {
   scanDaily    QrScanDaily[]
   pageEvents   PageEvent[]
   formSubmissions FormSubmission[]
+  ideas        Idea[]
 
   @@index([orgId, status, createdAt])
   @@index([orgId, folderId])
@@ -584,6 +586,30 @@ model FormSubmission {
   @@index([orgId, createdAt])
   @@index([notifiedAt])
   @@map("form_submissions")
+}
+
+/// DenQr IdeaLab: le idee lasciate sulla pagina pubblica di un laboratorio (QR di tipo `idealab`).
+model Idea {
+  id          String   @id @default(cuid())
+  qrId        String
+  orgId       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  /// Nome di chi la propone (facoltativo)
+  name        String?
+  title       String
+  description String
+  /// `nuova` | `approvata` | `rifiutata`
+  status      String   @default("nuova")
+  /// `qr` (inquadrato) | `link`
+  source      String?
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, createdAt])
+  @@index([orgId, createdAt])
+  @@map("ideas")
 }
 
 model QrScanDaily {

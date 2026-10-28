@@ -42,6 +42,7 @@ export const TABELLE: { nome: string; leggi: (skip: number) => Promise<unknown[]
   { nome: 'qr_destinations', leggi: (skip) => prisma.qrDestination.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'qr_designs', leggi: (skip) => prisma.qrDesign.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'form_submissions', leggi: (skip) => prisma.formSubmission.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
+  { nome: 'ideas', leggi: (skip) => prisma.idea.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'page_events', leggi: (skip) => prisma.pageEvent.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'qr_scan_daily', leggi: (skip) => prisma.qrScanDaily.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'qr_scan_events', leggi: (skip) => prisma.qrScanEvent.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },

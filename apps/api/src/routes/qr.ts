@@ -12,6 +12,7 @@ import {
   encodeQrContent,
   erroreSlugPagina,
   FORM_FIELD_INFO,
+  IDEA_STATI,
   formCampiDaCompilare,
   getPlugin,
   normalizzaSlugPagina,
@@ -431,6 +432,67 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     return {
       moduli: tutte.map((r) => ({ qrId: r.qrId, totale: r._count._all, nonLette: nuove.get(r.qrId) ?? 0, ultima: r._max.createdAt })),
     };
+  });
+
+  /* DenQr IdeaLab: quante idee (e quante nuove) per ogni laboratorio dell'organizzazione. */
+  app.get('/idealab/summary', async (request) => {
+    const context = ctx(request);
+    const lab = await context.db.qrCode.findMany({ where: { type: 'idealab' }, select: { id: true } });
+    const ids = lab.map((l) => l.id);
+    if (ids.length === 0) return { laboratori: [] };
+    const [tutte, nuove] = await Promise.all([
+      prisma.idea.groupBy({ by: ['qrId'], where: { qrId: { in: ids } }, _count: { _all: true } }),
+      prisma.idea.groupBy({ by: ['qrId'], where: { qrId: { in: ids }, status: 'nuova' }, _count: { _all: true } }),
+    ]);
+    const daVedere = new Map(nuove.map((r) => [r.qrId, r._count._all]));
+    return { laboratori: tutte.map((r) => ({ qrId: r.qrId, totale: r._count._all, nuove: daVedere.get(r.qrId) ?? 0 })) };
+  });
+
+  /* Il laboratorio deve essere dell'organizzazione di chi chiede (`context.db`):
+     così nessuno legge o cambia le idee di un altro. */
+  async function laboratorioDellOrg(context: ReturnType<typeof ctx>, id: string) {
+    const qr = await context.db.qrCode.findFirst({ where: { id }, select: { id: true, type: true } });
+    if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'Laboratorio non trovato');
+    if (qr.type !== 'idealab') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Idee disponibili solo per i DenQr IdeaLab.');
+    return qr;
+  }
+
+  /* Le idee di un laboratorio, dalla più recente; `stato` filtra. */
+  app.get('/:id/ideas', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const { stato } = z.object({ stato: z.enum(IDEA_STATI).optional() }).parse(request.query);
+    const qr = await laboratorioDellOrg(context, id);
+    const [idee, perStato] = await Promise.all([
+      prisma.idea.findMany({
+        where: { qrId: qr.id, ...(stato ? { status: stato } : {}) },
+        orderBy: { createdAt: 'desc' },
+        take: 500,
+        select: { id: true, createdAt: true, name: true, title: true, description: true, status: true },
+      }),
+      prisma.idea.groupBy({ by: ['status'], where: { qrId: qr.id }, _count: { _all: true } }),
+    ]);
+    const conti = Object.fromEntries(IDEA_STATI.map((s) => [s, perStato.find((r) => r.status === s)?._count._all ?? 0]));
+    return { idee, conti };
+  });
+
+  app.patch('/:id/ideas/:iid', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id, iid } = z.object({ id: z.string(), iid: z.string() }).parse(request.params);
+    const { status } = z.object({ status: z.enum(IDEA_STATI) }).parse(request.body);
+    const qr = await laboratorioDellOrg(context, id);
+    const { count } = await prisma.idea.updateMany({ where: { id: iid, qrId: qr.id }, data: { status } });
+    if (!count) throw new AppError(ErrorCode.NOT_FOUND, 'Idea non trovata');
+    return { ok: true, status };
+  });
+
+  app.delete('/:id/ideas/:iid', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id, iid } = z.object({ id: z.string(), iid: z.string() }).parse(request.params);
+    const qr = await laboratorioDellOrg(context, id);
+    const { count } = await prisma.idea.deleteMany({ where: { id: iid, qrId: qr.id } });
+    if (!count) throw new AppError(ErrorCode.NOT_FOUND, 'Idea non trovata');
+    return { ok: true };
   });
 
   /* DenQr Form: risposte del modulo, dalla più recente. */
