@@ -1,8 +1,12 @@
-/** Formattatori condivisi — locale it-IT come nei mockup (24.532 → "24,532"). */
+/** Formattatori condivisi, in formato italiano come le date (24532 → "24.532"). */
 
-/** I mockup usano la virgola come separatore delle migliaia. */
+/**
+ * Punto per le migliaia e virgola per i decimali, anche sotto 10.000
+ * (`toLocaleString('it-IT')` scrive "1000" senza punto): si parte dal
+ * formato inglese e si scambiano i separatori, uguale su server e browser.
+ */
 export function formatNumber(value: number): string {
-  return value.toLocaleString('en-US');
+  return value.toLocaleString('en-US').replace(/[.,]/g, (c) => (c === ',' ? '.' : ','));
 }
 
 export function formatPercent(value: number, decimals = 1): string {
