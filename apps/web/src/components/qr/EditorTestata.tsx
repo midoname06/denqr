@@ -2,7 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { AlignCenter, AlignLeft, AlignRight, ImagePlus, Move, RotateCcw, X } from 'lucide-react';
-import { TESTATA_DEFAULT, TESTATA_LIMITI, type Testata } from '@qrv/core';
+import { LARGHEZZA_BLOCCO, TESTATA_DEFAULT, TESTATA_LIMITI, type Testata } from '@qrv/core';
 import { Button } from '@/components/ui/Button';
 import { Toggle } from '@/components/ui/Toggle';
 import { uploadImmagine } from '@/services/filesService';
@@ -67,6 +67,7 @@ export function EditorTestata({
     const c = tela.current?.getBoundingClientRect();
     const b = blocco.current?.getBoundingClientRect();
     if (!c || !b) return;
+    e.preventDefault(); // niente selezione del testo intorno mentre si trascina
     e.currentTarget.setPointerCapture(e.pointerId);
     trascina.current = { px: e.clientX, py: e.clientY, x: t.x, y: t.y, w: Math.max(1, c.width - 44 - b.width), h: Math.max(1, c.height - 44 - b.height) };
   };
@@ -110,8 +111,8 @@ export function EditorTestata({
             onPointerUp={fine}
             onPointerCancel={fine}
             onKeyDown={tasti}
-            className="relative max-w-full cursor-grab touch-none self-start rounded-[12px] outline-2 outline-offset-4 outline-white/70 hover:outline-dashed focus-visible:outline-dashed active:cursor-grabbing"
-            style={{ left: `${t.x}%`, transform: `translateX(-${t.x}%)` }}
+            className="relative cursor-grab touch-none self-start rounded-[12px] outline-2 outline-offset-4 outline-white/70 hover:outline-dashed focus-visible:outline-dashed active:cursor-grabbing"
+            style={{ left: `${t.x}%`, transform: `translateX(-${t.x}%)`, maxWidth: `${LARGHEZZA_BLOCCO}%` }}
           >
             {t.icona && (
               <span

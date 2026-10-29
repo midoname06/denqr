@@ -37,6 +37,9 @@ export interface Testata {
   icona: boolean;
 }
 
+/** Larghezza massima del blocco del testo: lascia sempre un po' di spazio per spostarlo di lato. */
+export const LARGHEZZA_BLOCCO = 82;
+
 export const TESTATA_DEFAULT: Testata = { sfondo: 'tema', x: 50, y: 50, allinea: 'center', titolo: 28, altezza: 220, icona: true };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -96,7 +99,7 @@ export function cssTestata(t: Testata | undefined, sel: string, icona: string): 
   ${s} { display:flex; flex-direction:column; min-height:${t.altezza}px; padding:22px 22px; text-align:${t.allinea};${fondo ? ` background:${fondo}; border-bottom:0; box-shadow:none;` : ''}${t.testo ? ` color:${t.testo};` : ''} }
   ${s}::before { ${spaziatore} flex:${t.y} 1 0px; }
   ${s}::after { ${spaziatore} flex:${100 - t.y} 1 0px; }
-  ${s} .tt-blocco { position:relative; align-self:flex-start; max-width:100%; left:${t.x}%; transform:translateX(-${t.x}%); }
+  ${s} .tt-blocco { position:relative; align-self:flex-start; max-width:${LARGHEZZA_BLOCCO}%; left:${t.x}%; transform:translateX(-${t.x}%); }
   ${s} .tt-blocco::before { ${t.icona ? `content:""; display:block; width:52px; height:52px; margin:${margineIcona}; border-radius:16px; background:${icona};` : 'content:none;'} }
   ${s} h1 { font-size:min(${t.titolo}px, 9vw); }
   ${s} p { margin-left:${t.allinea === 'left' ? '0' : 'auto'}; margin-right:${t.allinea === 'right' ? '0' : 'auto'}; }`;
