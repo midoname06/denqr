@@ -1,5 +1,5 @@
 import argon2 from 'argon2';
-import { AppError, ErrorCode, LIMITI_IDEALAB_PRUDENTI, hostedUrl, limitiIdeaLab, matchRule, planFeaturesSchema, resolveDestination, rulesSchema, type IdeaLabLimitiPiano, type Rule } from '@qrv/core';
+import { AppError, ErrorCode, LIMITI_IDEALAB_PRUDENTI, LIMITI_QUIZ_PRUDENTI, hostedUrl, limitiIdeaLab, limitiQuiz, matchRule, planFeaturesSchema, resolveDestination, rulesSchema, type IdeaLabLimitiPiano, type QuizLimitiPiano, type Rule } from '@qrv/core';
 import { createCache, QR_INVALIDATE_CHANNEL, qrCacheKey, type Cache } from '@qrv/cache';
 import { ascoltaInvalidazioniPg } from './invalidazioniPg.js';
 import { prisma } from '@qrv/db';
@@ -41,6 +41,8 @@ export interface QrRedirectConfig {
   ownerLocale: string;
   /** DenQr IdeaLab: cosa consente il piano dell'organizzazione (solo per i QR `idealab`). */
   idealab?: IdeaLabLimitiPiano;
+  /** DenQr Quiz: cosa consente il piano dell'organizzazione (solo per i QR `denqrquiz`). */
+  quiz?: QuizLimitiPiano;
 }
 
 /* Le sole funzioni di piano che servono a DenQr IdeaLab; le chiavi mancanti prendono i valori del Free. */
@@ -52,6 +54,13 @@ const FUNZIONI_IDEALAB = planFeaturesSchema.pick({
   idealab_emails_per_month: true,
   idealab_csv_export: true,
   idealab_hide_branding: true,
+});
+const FUNZIONI_QUIZ = planFeaturesSchema.pick({
+  quiz_limit: true,
+  quiz_questions_limit: true,
+  quiz_attempts_per_month: true,
+  quiz_full_stats: true,
+  quiz_hide_branding: true,
 });
 
 /* Scadenza della cache. Le modifiche arrivano subito con gli avvisi
@@ -77,14 +86,20 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
   if (!qr) return null;
 
   const destination = qr.destinations[0];
-  /* Limiti IdeaLab del piano, come li calcola l'API: abbonamento non attivo o assente = Free. */
+  /* Limiti IdeaLab e Quiz del piano, come li calcola l'API: abbonamento non attivo o assente = Free. */
   let idealab: IdeaLabLimitiPiano | undefined;
-  if (qr.type === 'idealab') {
+  let quiz: QuizLimitiPiano | undefined;
+  if (qr.type === 'idealab' || qr.type === 'denqrquiz') {
     const sub = qr.organization.subscription;
     const attivo = sub && ['active', 'trialing'].includes(sub.status);
-    const features = attivo ? sub.plan.features : (await prisma.plan.findUnique({ where: { code: 'free' }, select: { features: true } }))?.features;
-    const letti = FUNZIONI_IDEALAB.safeParse(features ?? {});
-    idealab = letti.success ? limitiIdeaLab(letti.data) : LIMITI_IDEALAB_PRUDENTI;
+    const features = (attivo ? sub.plan.features : (await prisma.plan.findUnique({ where: { code: 'free' }, select: { features: true } }))?.features) ?? {};
+    if (qr.type === 'idealab') {
+      const letti = FUNZIONI_IDEALAB.safeParse(features);
+      idealab = letti.success ? limitiIdeaLab(letti.data) : LIMITI_IDEALAB_PRUDENTI;
+    } else {
+      const letti = FUNZIONI_QUIZ.safeParse(features);
+      quiz = letti.success ? limitiQuiz(letti.data) : LIMITI_QUIZ_PRUDENTI;
+    }
   }
   const rawRules = destination?.rules;
   const rules = rawRules ? rulesSchema.safeParse(rawRules) : null;
@@ -108,6 +123,7 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
     planCode: qr.organization.subscription?.plan.code ?? 'free',
     ownerLocale: qr.organization.owner?.locale ?? 'it',
     ...(idealab ? { idealab } : {}),
+    ...(quiz ? { quiz } : {}),
   };
 }
 

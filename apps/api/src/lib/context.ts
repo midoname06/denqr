@@ -33,6 +33,8 @@ export interface RequestContext {
 /** DenQr IdeaLab: idee ricevute ed email ai partecipanti, contate per mese in `usage_counters`. */
 export const METRICA_IDEE = 'idealab_ideas';
 export const METRICA_EMAIL_IDEE = 'idealab_emails';
+/** DenQr Quiz: partecipazioni concluse, contate per mese (le incrementa il redirect). */
+export const METRICA_QUIZ = 'quiz_attempts';
 
 /** Periodo corrente dei contatori mensili, es. "2026-09". */
 export function periodoCorrente(now = new Date()): string {
@@ -53,7 +55,7 @@ export function hasRole(role: OrgRole, minimum: OrgRole): boolean {
 
 /** Carica piano e consumi correnti dell'organizzazione. */
 export async function loadEntitlements(orgId: string): Promise<Entitlements> {
-  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount, pagineCount, laboratoriCount] = await Promise.all([
+  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount, pagineCount, laboratoriCount, quizCount] = await Promise.all([
     prisma.subscription.findUnique({ where: { orgId }, include: { plan: true } }),
     prisma.usageCounter.findMany({ where: { orgId } }),
     prisma.qrCode.count({
@@ -68,6 +70,8 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
     prisma.qrCode.count({ where: { orgId, type: 'denqrpage', status: { not: 'archived' } } }),
     // E per gli spazi DenQr IdeaLab.
     prisma.qrCode.count({ where: { orgId, type: 'idealab', status: { not: 'archived' } } }),
+    // E per i DenQr Quiz.
+    prisma.qrCode.count({ where: { orgId, type: 'denqrquiz', status: { not: 'archived' } } }),
   ]);
 
   const plan =
@@ -100,6 +104,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       denqr_form_limit: moduliCount,
       denqr_page_limit: pagineCount,
       idealab_limit: laboratoriCount,
+      quiz_limit: quizCount,
       team_seats: memberCount,
       storage_bytes: storage._sum.size ?? 0,
       file_count_limit: storage._count._all,
@@ -113,6 +118,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       /* DenQr IdeaLab: contatori del mese (una riga per mese: il mese nuovo riparte da zero, i vecchi restano). */
       idealab_ideas_per_month: counters.find((c) => c.metric === METRICA_IDEE && c.period === periodoCorrente())?.value ?? 0,
       idealab_emails_per_month: counters.find((c) => c.metric === METRICA_EMAIL_IDEE && c.period === periodoCorrente())?.value ?? 0,
+      quiz_attempts_per_month: counters.find((c) => c.metric === METRICA_QUIZ && c.period === periodoCorrente())?.value ?? 0,
     },
   });
 }

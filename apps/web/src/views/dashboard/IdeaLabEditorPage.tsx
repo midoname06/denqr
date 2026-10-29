@@ -322,7 +322,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
   );
 }
 
-function Passo({ n, titolo, descrizione, children }: { n: number; titolo: string; descrizione?: string; children: ReactNode }) {
+export function Passo({ n, titolo, descrizione, children }: { n: number; titolo: string; descrizione?: string; children: ReactNode }) {
   const tr = useT();
   return (
     <Card padding="md">

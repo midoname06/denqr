@@ -535,6 +535,11 @@ export interface PlanFeatures {
   idealab_emails_per_month?: number | null;
   idealab_csv_export?: boolean;
   idealab_hide_branding?: boolean;
+  quiz_limit?: number | null;
+  quiz_questions_limit?: number | null;
+  quiz_attempts_per_month?: number | null;
+  quiz_full_stats?: boolean;
+  quiz_hide_branding?: boolean;
 }
 
 export interface AdminPlanFull {

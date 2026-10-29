@@ -62,6 +62,16 @@ export interface PlanFeatures {
   idealab_csv_export: boolean;
   /** Pagina pubblica del laboratorio senza "Creato con DenQr". */
   idealab_hide_branding: boolean;
+  /** DenQr Quiz: quiz attivi (non archiviati); `null` = illimitati. */
+  quiz_limit: number | null;
+  /** Domande per quiz; `null` = illimitate. */
+  quiz_questions_limit: number | null;
+  /** Partecipazioni completate al mese, per tutto l'account; `null` = illimitate. */
+  quiz_attempts_per_month: number | null;
+  /** Classifica pubblica e statistiche per domanda. */
+  quiz_full_stats: boolean;
+  /** Pagina del quiz senza "Creato con DenQr". */
+  quiz_hide_branding: boolean;
 }
 
 export interface PlanSeed {
@@ -130,6 +140,11 @@ export const PLANS: PlanSeed[] = [
       idealab_emails_per_month: 0,
       idealab_csv_export: false,
       idealab_hide_branding: false,
+      quiz_limit: 1,
+      quiz_questions_limit: 5,
+      quiz_attempts_per_month: 30,
+      quiz_full_stats: false,
+      quiz_hide_branding: false,
     },
   },
   {
@@ -183,6 +198,11 @@ export const PLANS: PlanSeed[] = [
       idealab_emails_per_month: 100,
       idealab_csv_export: false,
       idealab_hide_branding: false,
+      quiz_limit: 3,
+      quiz_questions_limit: 20,
+      quiz_attempts_per_month: 300,
+      quiz_full_stats: true,
+      quiz_hide_branding: false,
     },
   },
   {
@@ -236,6 +256,11 @@ export const PLANS: PlanSeed[] = [
       idealab_emails_per_month: 1000,
       idealab_csv_export: true,
       idealab_hide_branding: true,
+      quiz_limit: 10,
+      quiz_questions_limit: 100,
+      quiz_attempts_per_month: 3000,
+      quiz_full_stats: true,
+      quiz_hide_branding: true,
     },
   },
   {
@@ -289,6 +314,11 @@ export const PLANS: PlanSeed[] = [
       idealab_emails_per_month: 5000,
       idealab_csv_export: true,
       idealab_hide_branding: true,
+      quiz_limit: null,
+      quiz_questions_limit: null,
+      quiz_attempts_per_month: null,
+      quiz_full_stats: true,
+      quiz_hide_branding: true,
     },
   },
   {
@@ -342,6 +372,11 @@ export const PLANS: PlanSeed[] = [
       idealab_emails_per_month: null,
       idealab_csv_export: true,
       idealab_hide_branding: true,
+      quiz_limit: null,
+      quiz_questions_limit: null,
+      quiz_attempts_per_month: null,
+      quiz_full_stats: true,
+      quiz_hide_branding: true,
     },
   },
 ];

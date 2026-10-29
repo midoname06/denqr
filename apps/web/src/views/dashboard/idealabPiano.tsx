@@ -29,10 +29,10 @@ export function usePianoIdeaLab() {
 const raggiunto = (q: { usati: number; limite: number | null }) => q.limite !== null && q.limite > 0 && q.usati >= q.limite;
 
 /** Dove si cambia piano: dal Free la pagina dei prezzi, dagli altri la fatturazione. */
-export const linkUpgrade = (piano: PianoIdeaLab | null) => (!piano || piano.piano.codice === 'free' ? '/prezzi' : '/dashboard/fatturazione');
+export const linkUpgrade = (piano: { piano: { codice: string } } | null) => (!piano || piano.piano.codice === 'free' ? '/prezzi' : '/dashboard/fatturazione');
 
 /** Invito all'upgrade, con il testo di cosa è stato raggiunto. */
-export function InvitoUpgrade({ piano, testo, className }: { piano: PianoIdeaLab | null; testo: string; className?: string }) {
+export function InvitoUpgrade({ piano, testo, className }: { piano: { piano: { codice: string } } | null; testo: string; className?: string }) {
   const tr = useT();
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-3 rounded-input border border-yellow-500/60 bg-yellow-100/60 px-4 py-3', className)}>
@@ -44,7 +44,7 @@ export function InvitoUpgrade({ piano, testo, className }: { piano: PianoIdeaLab
   );
 }
 
-function Contatore({ etichetta, usati, limite, assente }: { etichetta: string; usati: number; limite: number | null; assente?: string }) {
+export function Contatore({ etichetta, usati, limite, assente }: { etichetta: string; usati: number; limite: number | null; assente?: string }) {
   const tr = useT();
   const pieno = limite !== null && limite > 0 && usati >= limite;
   const percento = limite && limite > 0 ? Math.min(100, Math.round((usati / limite) * 100)) : 0;

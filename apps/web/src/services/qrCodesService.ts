@@ -369,3 +369,47 @@ export async function pubblicaIdea(id: string, ideaId: string, published: boolea
 export async function eliminaIdea(id: string, ideaId: string): Promise<void> {
   await api(`/api/v1/qr/${id}/ideas/${ideaId}`, { method: 'DELETE' });
 }
+
+/* ------------------------------------------------------------ DenQr Quiz -- */
+
+/** Cosa consente il piano ai quiz e quanto se n'è usato questo mese. */
+export interface PianoQuiz {
+  piano: { codice: string; nome: string };
+  quiz: { usati: number; limite: number | null };
+  partecipazioni: { usati: number; limite: number | null };
+  /** Domande per quiz; `null` = illimitate. */
+  domande: number | null;
+  statisticheComplete: boolean;
+  senzaMarchio: boolean;
+  archiviatiPerPiano: number;
+}
+
+export async function pianoQuiz(): Promise<PianoQuiz> {
+  return api<PianoQuiz>('/api/v1/qr/quiz/plan');
+}
+
+export interface RiepilogoQuiz {
+  qrId: string;
+  partecipanti: number;
+  completati: number;
+}
+
+export async function riepilogoQuiz(): Promise<RiepilogoQuiz[]> {
+  const r = await api<{ quiz: RiepilogoQuiz[] }>('/api/v1/qr/quiz/summary');
+  return r.quiz;
+}
+
+export interface RisultatiQuiz {
+  partecipanti: number;
+  completati: number;
+  mediaPunti: number;
+  mediaPercentuale: number;
+  /** Classifica e risposte per domanda: solo sui piani con le statistiche complete. */
+  completi: boolean;
+  classifica?: { pos: number; nome: string | null; punti: number; totale: number; durata: number; quando: string }[];
+  domande?: { id: string; testo: string; opzioni: { testo: string; scelte: number; giusta: boolean }[]; giuste: number; sbagliate: number }[];
+}
+
+export async function risultatiQuiz(id: string): Promise<RisultatiQuiz> {
+  return api<RisultatiQuiz>(`/api/v1/qr/${id}/quiz/results`);
+}

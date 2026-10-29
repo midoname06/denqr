@@ -13,6 +13,7 @@ import {
   Image,
   Instagram,
   Lightbulb,
+  CircleHelp,
   Link2,
   Linkedin,
   MapPin,
@@ -682,6 +683,26 @@ export const QR_TYPES: QrTypeDefinition[] = [
     color: '#9FE870',
     category: 'business',
     tag: 'Raccolta idee',
+    dynamic: true,
+    fields: [
+      { name: 'title', label: 'Titolo', kind: 'text', required: true },
+      { name: 'description', label: 'Descrizione', kind: 'textarea' },
+      SOLO_DINAMICO,
+    ],
+  },
+  {
+    /* DenQr Quiz: si crea e si gestisce in /dashboard/quiz. `ritirato` lo
+       tiene fuori dal catalogo dei tipi; la definizione serve alla lista dei QR. */
+    id: 'denqrquiz',
+    slug: 'denqrquiz',
+    ritirato: true,
+    name: 'DenQr Quiz',
+    chipLabel: 'Quiz',
+    description: 'Un quiz con punteggio e classifica tramite QR Code',
+    icon: CircleHelp,
+    color: '#9FE870',
+    category: 'business',
+    tag: 'Quiz',
     dynamic: true,
     fields: [
       { name: 'title', label: 'Titolo', kind: 'text', required: true },

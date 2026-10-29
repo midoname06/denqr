@@ -3,7 +3,7 @@ import { linguaBrowser, linguaDa, type Lingua } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, LIMITI_IDEALAB_PRUDENTI, estrattoIdea, idealabComeModulo, idealabEntroIlPiano, idealabImpostazioni, idealabPerVisitatore, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, LIMITI_IDEALAB_PRUDENTI, LIMITI_QUIZ_PRUDENTI, QUIZ_LIMITI, correggiQuiz, quizEntroIlPiano, quizPerVisitatore, quizTesti, type QuizData, estrattoIdea, idealabComeModulo, idealabEntroIlPiano, idealabImpostazioni, idealabPerVisitatore, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordIdea, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -559,6 +559,120 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     }
   });
 
+  /* DenQr Quiz, inizio di un tentativo. Il server segna l'ora d'inizio (la
+     durata in classifica non arriva dal browser) e consegna un gettone
+     casuale: senza quel gettone il tentativo non si può concludere, e si
+     conclude una volta sola. Nome ed email sono facoltativi e, in forma
+     anonima, non si salvano. */
+  app.post<{ Params: { shortCode: string } }>('/:shortCode/quiz/inizio', async (request, reply) => {
+    const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
+    if (!qr || qr.type !== 'denqrquiz') return reply.status(404).send({ ok: false });
+    const ip = clientIp(request);
+    const visitatore = { paese: (await lookupGeo(ip)).country, acceptLanguage: request.headers['accept-language'] };
+    const limiti = qr.quiz ?? LIMITI_QUIZ_PRUDENTI;
+    const dati = quizEntroIlPiano(quizPerVisitatore(parsePayload('denqrquiz', qr.payload) as unknown as QuizData, visitatore), limiti);
+    const t = quizTesti(dati.lang);
+    if (qr.status !== 'active' || !dati.pubblicato || dati.domande.length === 0) return reply.status(409).send({ ok: false, messaggio: t.nonPubblicatoTesto });
+    if (troppiInvii(`quiz:${qr.id}:${ip}`, TENTATIVI_QUIZ_PER_IP, FINESTRA_INVII_MS)) return reply.status(429).send({ ok: false, messaggio: t.troppi });
+    if (await quizPieno(qr.orgId, limiti.partecipazioniMese)) return reply.status(429).send({ ok: false, messaggio: t.pieno });
+
+    const corpo = (request.body ?? {}) as Record<string, unknown>;
+    const anonimo = corpo.anonimo === true;
+    const nome = anonimo ? '' : String(corpo.nome ?? '').replace(/\s+/g, ' ').trim().slice(0, QUIZ_LIMITI.nome);
+    const email = anonimo ? '' : String(corpo.email ?? '').trim().toLowerCase().slice(0, QUIZ_LIMITI.email);
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply.status(422).send({ ok: false, messaggio: t.emailSbagliata });
+
+    let partecipante = cookieDi(request, COOKIE_QUIZ);
+    if (!partecipante) {
+      partecipante = randomBytes(18).toString('base64url');
+      void reply.header('set-cookie', `${COOKIE_QUIZ}=${partecipante}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${config.REDIRECT_URL.startsWith('https:') ? '; Secure' : ''}`);
+    }
+    const gettone = randomBytes(24).toString('base64url');
+    try {
+      const tentativo = await prisma.quizAttempt.create({
+        data: {
+          qrId: qr.id,
+          orgId: qr.orgId,
+          name: nome || null,
+          email: email || null,
+          anonymous: anonimo,
+          showInLeaderboard: Boolean(dati.classifica) && corpo.classifica === true,
+          participantKey: partecipante,
+          ipHash: hashRete(ip),
+          tokenHash: hashGettone(gettone),
+          lang: dati.lang ?? null,
+        },
+        select: { id: true },
+      });
+      return reply.header('cache-control', 'no-store').send({ ok: true, tentativo: tentativo.id, gettone });
+    } catch (error) {
+      request.log.error({ error }, 'quiz: tentativo non creato');
+      return reply.status(500).send({ ok: false, messaggio: t.fallito });
+    }
+  });
+
+  /* DenQr Quiz, fine del tentativo: le risposte arrivano qui, il punteggio si
+     calcola qui (le soluzioni non sono mai state nel browser) e solo adesso
+     si restituiscono le risposte giuste. */
+  app.post<{ Params: { shortCode: string } }>('/:shortCode/quiz/fine', async (request, reply) => {
+    const qr = await loadQrConfig(request.params.shortCode).catch(() => null);
+    if (!qr || qr.type !== 'denqrquiz') return reply.status(404).send({ ok: false });
+    const ip = clientIp(request);
+    const limiti = qr.quiz ?? LIMITI_QUIZ_PRUDENTI;
+    const corpo = (request.body ?? {}) as Record<string, unknown>;
+    const id = String(corpo.tentativo ?? '').slice(0, 40);
+    const gettone = String(corpo.gettone ?? '').slice(0, 100);
+    const tentativo = id && gettone ? await prisma.quizAttempt.findFirst({ where: { id, qrId: qr.id, tokenHash: hashGettone(gettone) } }) : null;
+    /* Lingua del tentativo: quella che il partecipante ha visto all'inizio. */
+    const base = parsePayload('denqrquiz', qr.payload) as unknown as QuizData;
+    const dati = quizEntroIlPiano({ ...base, lang: (tentativo?.lang as QuizData['lang']) ?? base.lang }, limiti);
+    const t = quizTesti(dati.lang);
+    if (!tentativo) return reply.status(404).send({ ok: false, messaggio: t.fallito });
+    if (tentativo.completedAt) return reply.status(409).send({ ok: false, messaggio: t.fallito });
+    if (Date.now() - tentativo.createdAt.getTime() > DURATA_MAX_QUIZ_MS) return reply.status(410).send({ ok: false, messaggio: t.scaduto });
+    if (troppiInvii(`quiz-fine:${qr.id}:${ip}`, TENTATIVI_QUIZ_PER_IP, FINESTRA_INVII_MS)) return reply.status(429).send({ ok: false, messaggio: t.troppi });
+    if (await quizPieno(qr.orgId, limiti.partecipazioniMese)) return reply.status(429).send({ ok: false, messaggio: t.pieno });
+
+    const esito = correggiQuiz(dati, corpo.risposte);
+    const fine = new Date();
+    const durata = fine.getTime() - tentativo.createdAt.getTime();
+    /* Un tentativo concluso più in fretta di quanto serva a leggere le domande
+       vale per il punteggio, non per la classifica. */
+    const credibile = durata >= esito.totale * MS_MINIMI_PER_DOMANDA;
+    const { count } = await prisma.quizAttempt.updateMany({
+      where: { id: tentativo.id, completedAt: null },
+      data: {
+        completedAt: fine,
+        durationMs: durata,
+        score: esito.punti,
+        maxScore: esito.totale,
+        answers: esito.dettaglio.map((r) => ({ id: r.id, scelta: r.scelta, corretta: r.corretta, giusta: r.giusta })),
+      },
+    });
+    if (count === 0) return reply.status(409).send({ ok: false, messaggio: t.fallito });
+    await prisma.usageCounter
+      .upsert({
+        where: { orgId_metric_period: { orgId: qr.orgId, metric: METRICA_QUIZ, period: periodoMese() } },
+        create: { orgId: qr.orgId, metric: METRICA_QUIZ, period: periodoMese(), value: 1 },
+        update: { value: { increment: 1 } },
+      })
+      .catch((error) => request.log.error({ error }, 'contatore quiz non aggiornato'));
+
+    let classifica: { voci: VoceClassifica[] } | null = null;
+    if (dati.classifica) {
+      if (tentativo.showInLeaderboard && credibile) await entraInClassifica(tentativo.id).catch((error) => request.log.error({ error }, 'classifica non aggiornata'));
+      classifica = await classificaQuiz(qr.id, tentativo.participantKey).catch(() => null);
+    }
+    return reply.header('cache-control', 'no-store').send({
+      ok: true,
+      punti: esito.punti,
+      totale: esito.totale,
+      percentuale: esito.percentuale,
+      dettaglio: esito.dettaglio.map((r) => ({ testo: r.testo, opzioni: r.opzioni, scelta: r.scelta, corretta: r.corretta, giusta: r.giusta })),
+      classifica,
+    });
+  });
+
   app.get('/:shortCode', handler);
   app.post('/:shortCode', handler); // submit del form password
 
@@ -713,6 +827,91 @@ const IDEE_ORA_PER_LAB = 300;
 /** Contatore mensile delle idee ricevute, lo stesso che legge l'API (`usage_counters`, periodo "AAAA-MM"). */
 const METRICA_IDEE = 'idealab_ideas';
 const periodoMese = (d = new Date()) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+/* ---------------------------------------------------------- DenQr Quiz -- */
+
+const COOKIE_QUIZ = 'dq_quiz';
+/** Tentativi (inizi o conclusioni) ogni 10 minuti dallo stesso indirizzo, per quiz. */
+const TENTATIVI_QUIZ_PER_IP = 20;
+/** Oltre questo tempo un tentativo aperto non si può più concludere. */
+const DURATA_MAX_QUIZ_MS = 3 * 60 * 60 * 1000;
+/** Sotto questo tempo per domanda il tentativo non entra in classifica. */
+const MS_MINIMI_PER_DOMANDA = 1500;
+/** Partecipazioni concluse del mese, per account: lo stesso contatore che legge l'API. */
+const METRICA_QUIZ = 'quiz_attempts';
+
+function cookieDi(request: FastifyRequest, nome: string): string | null {
+  const m = (request.headers.cookie ?? '').match(new RegExp(`(?:^|;\\s*)${nome}=([A-Za-z0-9_-]{16,64})(?:;|$)`));
+  return m ? m[1]! : null;
+}
+
+const hashGettone = (g: string) => createHash('sha256').update(g).digest('hex');
+
+async function quizPieno(orgId: string, limite: number | null): Promise<boolean> {
+  if (limite === null) return false;
+  const r = await prisma.usageCounter.findUnique({ where: { orgId_metric_period: { orgId, metric: METRICA_QUIZ, period: periodoMese() } }, select: { value: true } });
+  return (r?.value ?? 0) >= limite;
+}
+
+/** Ordine della classifica: più punti, poi meno tempo, poi chi ha finito prima. */
+const ORDINE_CLASSIFICA = [{ score: 'desc' as const }, { durationMs: 'asc' as const }, { completedAt: 'asc' as const }];
+
+/**
+ * Un partecipante compare in classifica una volta sola, con il suo
+ * tentativo migliore: si confronta con quello che c'è già per lo stesso
+ * browser o la stessa email, e resta il migliore.
+ */
+async function entraInClassifica(id: string): Promise<void> {
+  const nuovo = await prisma.quizAttempt.findUnique({ where: { id }, select: { qrId: true, participantKey: true, email: true, score: true, durationMs: true } });
+  if (!nuovo || nuovo.score === null || nuovo.durationMs === null) return;
+  const stessi = await prisma.quizAttempt.findMany({
+    where: { qrId: nuovo.qrId, inLeaderboard: true, OR: [{ participantKey: nuovo.participantKey }, ...(nuovo.email ? [{ email: nuovo.email }] : [])] },
+    select: { id: true, score: true, durationMs: true },
+  });
+  const meglio = (a: { score: number | null; durationMs: number | null }, b: { score: number | null; durationMs: number | null }) =>
+    (a.score ?? 0) > (b.score ?? 0) || ((a.score ?? 0) === (b.score ?? 0) && (a.durationMs ?? Infinity) < (b.durationMs ?? Infinity));
+  if (stessi.some((s) => !meglio(nuovo, s))) return;
+  await prisma.$transaction([
+    prisma.quizAttempt.updateMany({ where: { id: { in: stessi.map((s) => s.id) } }, data: { inLeaderboard: false } }),
+    prisma.quizAttempt.update({ where: { id }, data: { inLeaderboard: true } }),
+  ]);
+}
+
+interface VoceClassifica {
+  pos: number;
+  /** Nome scelto dal partecipante; `null` per gli anonimi (la pagina scrive "Anonimo"). Mai l'email. */
+  nome: string | null;
+  punti: number;
+  totale: number;
+  /** Secondi. */
+  durata: number;
+  tu: boolean;
+}
+
+/** Le prime 10 posizioni e, se è più giù, la posizione di chi sta guardando. */
+async function classificaQuiz(qrId: string, partecipante: string): Promise<{ voci: VoceClassifica[] }> {
+  const voce = (r: { name: string | null; anonymous: boolean; score: number | null; maxScore: number | null; durationMs: number | null; participantKey: string }, pos: number): VoceClassifica => ({
+    pos,
+    nome: r.anonymous ? null : r.name,
+    punti: r.score ?? 0,
+    totale: r.maxScore ?? 0,
+    durata: Math.round((r.durationMs ?? 0) / 1000),
+    tu: r.participantKey === partecipante,
+  });
+  const scelta = { name: true, anonymous: true, score: true, maxScore: true, durationMs: true, participantKey: true } as const;
+  const prime = await prisma.quizAttempt.findMany({ where: { qrId, inLeaderboard: true }, orderBy: ORDINE_CLASSIFICA, take: 10, select: scelta });
+  const voci = prime.map((r, i) => voce(r, i + 1));
+  if (!voci.some((v) => v.tu)) {
+    const mio = await prisma.quizAttempt.findFirst({ where: { qrId, inLeaderboard: true, participantKey: partecipante }, select: scelta });
+    if (mio && mio.score !== null && mio.durationMs !== null) {
+      const davanti = await prisma.quizAttempt.count({
+        where: { qrId, inLeaderboard: true, OR: [{ score: { gt: mio.score } }, { score: mio.score, durationMs: { lt: mio.durationMs } }] },
+      });
+      voci.push(voce(mio, davanti + 1));
+    }
+  }
+  return { voci };
+}
+
 /** Conferme di ricezione allo stesso indirizzo nelle ultime 24 ore, da qualunque laboratorio. */
 const CONFERME_AL_GIORNO = 5;
 

@@ -421,13 +421,18 @@ function lingueBrowser(acceptLanguage?: string | null): FormLang[] {
  * quella e basta.
  */
 export function linguaIdeaLab(d: Pick<IdeaLabData, 'lang' | 'autoLang'>, visitatore: { paese?: string | null; acceptLanguage?: string | null } = {}): FormLang {
-  if (idealabImpostazioni(d).autoLang) {
+  return linguaVisitatore(idealabImpostazioni(d).autoLang, d.lang, visitatore);
+}
+
+/** La stessa regola per ogni pagina con la lingua "Automatica" (IdeaLab, DenQr Quiz): `base` se automatica è spenta. */
+export function linguaVisitatore(automatica: boolean, base: string | undefined, visitatore: { paese?: string | null; acceptLanguage?: string | null } = {}): FormLang {
+  if (automatica) {
     const browser = lingueBrowser(visitatore.acceptLanguage);
     const delPaese = LINGUE_PAESE[(visitatore.paese ?? '').toUpperCase()];
     if (delPaese) return browser.find((l) => delPaese.includes(l)) ?? delPaese[0]!;
     return browser[0] ?? 'en';
   }
-  return lingua(d.lang);
+  return lingua(base);
 }
 
 /** Il laboratorio con i testi fissi nella lingua di chi lo apre (vedi `linguaIdeaLab`). */

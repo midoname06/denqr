@@ -155,6 +155,7 @@ model Organization {
   pageEvents    PageEvent[]
   formSubmissions FormSubmission[]
   ideas         Idea[]
+  quizAttempts  QuizAttempt[]
   apiKeys       ApiKey[]
   webhooks      Webhook[]
   apiEvents     ApiEvent[]
@@ -395,6 +396,7 @@ model QrCode {
   pageEvents   PageEvent[]
   formSubmissions FormSubmission[]
   ideas        Idea[]
+  quizAttempts QuizAttempt[]
 
   @@index([orgId, status, createdAt])
   @@index([orgId, folderId])
@@ -1087,4 +1089,44 @@ model StripeEvent {
 
   @@index([createdAt])
   @@map("stripe_events")
+}
+
+/// DenQr Quiz: un tentativo di un visitatore (QR di tipo `denqrquiz`). Si crea
+/// all'inizio (così il tempo lo misura il server) e si chiude una sola volta
+/// con le risposte: punteggio, durata e risposte restano salvati.
+model QuizAttempt {
+  id                String    @id @default(cuid())
+  qrId              String
+  orgId             String
+  /// Inizio del tentativo, misurato dal server
+  createdAt         DateTime  @default(now())
+  completedAt       DateTime?
+  durationMs        Int?
+  /// Facoltativi; mai salvati per i partecipanti anonimi
+  name              String?
+  email             String?
+  anonymous         Boolean   @default(false)
+  /// Il partecipante accetta di comparire in classifica
+  showInLeaderboard Boolean   @default(false)
+  /// Il suo miglior tentativo: l'unico che compare in classifica per lui
+  inLeaderboard     Boolean   @default(false)
+  /// Cookie casuale del browser: riconosce lo stesso partecipante
+  participantKey    String
+  /// IP con sale (mai in chiaro): limiti anti-abuso
+  ipHash            String
+  /// SHA-256 del gettone che il browser deve presentare per concludere
+  tokenHash         String    @unique
+  score             Int?
+  maxScore          Int?
+  /// Risposte corrette: [{ id, scelta, corretta, giusta }]
+  answers           Json?
+  lang              String?
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, completedAt])
+  @@index([qrId, inLeaderboard, score])
+  @@index([qrId, participantKey])
+  @@map("quiz_attempts")
 }

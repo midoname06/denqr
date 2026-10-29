@@ -16,6 +16,7 @@ import { friendlyError } from '@/lib/api';
 import { PUNTI, euro } from '@/lib/piani';
 import { HOME_FAQ } from '@/mock/pageContent';
 import { cn } from '@/utils/cn';
+import { formatNumber } from '@/utils/format';
 import { useT } from '@/i18n/Traduzioni';
 
 type Intervallo = 'month' | 'year';
@@ -60,6 +61,20 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
         spazi == null ? tr('Spazi illimitati') : spazi === 1 ? tr('1 spazio') : tr('{n} spazi', { n: Number(spazi) }),
         idee == null ? tr('idee illimitate') : tr('{n} idee al mese', { n: Number(idee) }),
         f.idealab_voting === true ? tr('votazioni') : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    },
+  },
+  {
+    etichetta: 'DenQr Quiz (quiz con punteggio e classifica)',
+    valore: (f, _p, tr) => {
+      const quiz = f.quiz_limit;
+      const partecipazioni = f.quiz_attempts_per_month;
+      return [
+        quiz == null ? tr('Quiz illimitati') : quiz === 1 ? tr('1 quiz') : tr('{n} quiz', { n: Number(quiz) }),
+        partecipazioni == null ? tr('partecipazioni illimitate') : tr('{n} partecipazioni al mese', { n: formatNumber(Number(partecipazioni)) }),
+        f.quiz_full_stats === true ? tr('classifica') : null,
       ]
         .filter(Boolean)
         .join(' · ');

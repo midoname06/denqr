@@ -13,21 +13,27 @@ type Log = { info: (m: string) => void; error: (o: unknown, m: string) => void }
  * posto (piano superiore, o archiviandone un altro). `archivedAt` resta
  * vuoto apposta: lo svuotamento automatico del Cestino dopo 30 giorni
  * (cestinoService) tocca solo ciò che l'utente ha spostato lì da sé.
- * Gira ogni ora.
+ * Gira ogni ora. Vale anche per i DenQr Quiz (`quiz_limit`).
  */
 export async function allineaIdeaLabAlPiano(log: Log) {
+  await allineaAlPiano(log, 'idealab', 'idealab_limit', 'spazi IdeaLab');
+  /* DenQr Quiz: stessa regola per i quiz attivi oltre il piano. */
+  await allineaAlPiano(log, 'denqrquiz', 'quiz_limit', 'quiz');
+}
+
+async function allineaAlPiano(log: Log, tipo: 'idealab' | 'denqrquiz', limiteChiave: 'idealab_limit' | 'quiz_limit', nome: string) {
   try {
     const perOrg = await prisma.qrCode.groupBy({
       by: ['orgId'],
-      where: { type: 'idealab', status: { not: 'archived' } },
+      where: { type: tipo, status: { not: 'archived' } },
       _count: { _all: true },
     });
     for (const { orgId, _count } of perOrg) {
       try {
-        const limite = (await loadEntitlements(orgId)).limit('idealab_limit');
+        const limite = (await loadEntitlements(orgId)).limit(limiteChiave);
         if (limite === null || _count._all <= limite) continue;
         const inPiu = await prisma.qrCode.findMany({
-          where: { orgId, type: 'idealab', status: { not: 'archived' } },
+          where: { orgId, type: tipo, status: { not: 'archived' } },
           orderBy: { createdAt: 'asc' },
           skip: limite,
         });
@@ -40,16 +46,16 @@ export async function allineaIdeaLabAlPiano(log: Log) {
             action: AuditAction.QR_ARCHIVED,
             targetType: 'qr',
             targetId: qr.id,
-            metadata: { automatico: true, motivo: 'spazi IdeaLab oltre il limite del piano' },
+            metadata: { automatico: true, motivo: `${nome} oltre il limite del piano` },
           });
           void emitEvent({ orgId, type: 'qr.archived', payload: qrPerEvento({ ...qr, status: 'archived' }) }).catch(() => undefined);
         }
-        log.info(`idealab: ${inPiu.length} spazi archiviati per il piano (org ${orgId}, limite ${limite})`);
+        log.info(`${tipo}: ${inPiu.length} archiviati per il piano (org ${orgId}, limite ${limite})`);
       } catch (error) {
-        log.error({ error, orgId }, 'idealab: allineamento al piano non riuscito');
+        log.error({ error, orgId }, `${tipo}: allineamento al piano non riuscito`);
       }
     }
   } catch (error) {
-    log.error({ error }, 'idealab: controllo dei limiti di piano fallito');
+    log.error({ error }, `${tipo}: controllo dei limiti di piano fallito`);
   }
 }

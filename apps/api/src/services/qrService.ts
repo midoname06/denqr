@@ -10,6 +10,8 @@ import {
   getPlugin,
   idealabFuoriPiano,
   limitiIdeaLab,
+  limitiQuiz,
+  quizFuoriPiano,
   parseDesign,
   parsePayload,
   renderSvg,
@@ -17,6 +19,7 @@ import {
   validateDesign,
   type IdeaLabData,
   type QrDesign,
+  type QuizData,
 } from '@qrv/core';
 import { prisma, type Prisma, emitEvent } from '@qrv/db';
 import { config } from '../config.js';
@@ -120,6 +123,10 @@ export async function createQr(context: RequestContext, inputOriginale: CreateQr
     context.entitlements.assertQuota('idealab_limit');
     assertIdeaLabNelPiano(context, payload);
   }
+  if (plugin.id === 'denqrquiz') {
+    context.entitlements.assertQuota('quiz_limit');
+    assertQuizNelPiano(context, payload);
+  }
   assertOptionsAllowed(context, input);
 
   const design = parseDesign({ ...DEFAULT_DESIGN, ...(input.design ?? {}) });
@@ -212,6 +219,19 @@ function assertIdeaLabNelPiano(context: RequestContext, payload: unknown) {
   );
 }
 
+/** DenQr Quiz: numero di domande, classifica e marchio entro il piano (anche per chi passa dall'API). */
+function assertQuizNelPiano(context: RequestContext, payload: unknown) {
+  const fuori = quizFuoriPiano(payload as Partial<QuizData>, limitiQuiz(context.entitlements.features));
+  if (!fuori) return;
+  if (fuori.motivo === 'classifica') context.entitlements.assertFeature('quiz_full_stats');
+  if (fuori.motivo === 'marchio') context.entitlements.assertFeature('quiz_hide_branding');
+  throw new AppError(
+    ErrorCode.QUOTA_EXCEEDED,
+    `Il piano ${context.entitlements.planName} consente al massimo ${fuori.limite} domande per quiz.`,
+    { details: { feature: 'quiz_questions_limit', limit: fuori.limite, planCode: context.entitlements.planCode } },
+  );
+}
+
 export async function changeDestination(
   context: RequestContext,
   qrId: string,
@@ -237,6 +257,7 @@ export async function changeDestination(
   if (qr.type === 'denqrpage') context.entitlements.assertFeature('denqr_page');
   if (qr.type === 'denqrform') context.entitlements.assertFeature('denqr_form');
   if (qr.type === 'idealab') assertIdeaLabNelPiano(context, parsed);
+  if (qr.type === 'denqrquiz') assertQuizNelPiano(context, parsed);
   const parsedRules = rules ? rulesSchema.parse(rules) : null;
   if (parsedRules && parsedRules.length > 0) {
     context.entitlements.assertFeature('smart_url');
@@ -396,6 +417,7 @@ export async function restoreQr(context: RequestContext, qrId: string) {
     context.entitlements.assertQuota('denqr_page_limit');
   }
   if (qr.type === 'idealab') context.entitlements.assertQuota('idealab_limit');
+  if (qr.type === 'denqrquiz') context.entitlements.assertQuota('quiz_limit');
 
   await prisma.qrCode.update({
     where: { id: qr.id },
@@ -446,6 +468,7 @@ export async function duplicateQr(context: RequestContext, qrId: string) {
   if (source.type === 'denqrform') context.entitlements.assertQuota('denqr_form_limit');
   if (source.type === 'denqrpage') context.entitlements.assertQuota('denqr_page_limit');
   if (source.type === 'idealab') context.entitlements.assertQuota('idealab_limit');
+  if (source.type === 'denqrquiz') context.entitlements.assertQuota('quiz_limit');
 
   const copy = await prisma.qrCode.create({
     data: {

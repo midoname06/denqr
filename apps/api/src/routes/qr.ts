@@ -15,6 +15,8 @@ import {
   IDEA_STATI,
   idealabImpostazioni,
   limitiIdeaLab,
+  limitiQuiz,
+  opzioniDomanda,
   formCampiDaCompilare,
   getPlugin,
   normalizzaSlugPagina,
@@ -25,6 +27,7 @@ import {
   validateDesign,
   type DenqrFormData,
   type IdeaLabData,
+  type QuizData,
   type RispostaCampo,
 } from '@qrv/core';
 import { Prisma, prisma, emitEvent } from '@qrv/db';
@@ -474,6 +477,114 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
       csv: limiti.csv,
       senzaMarchio: limiti.senzaMarchio,
       archiviatiPerPiano,
+    };
+  });
+
+  /* ------------------------------------------------------------ DenQr Quiz -- */
+
+  /* Cosa consente il piano ai quiz e quanto se n'è usato questo mese. */
+  app.get('/quiz/plan', async (request) => {
+    const { entitlements, db } = ctx(request);
+    const archiviatiPerPiano = await db.qrCode.count({ where: { type: 'denqrquiz', status: 'archived', archivedAt: null } });
+    const q = (k: 'quiz_limit' | 'quiz_attempts_per_month') => {
+      const x = entitlements.quota(k);
+      return { usati: x.used, limite: x.limit };
+    };
+    const limiti = limitiQuiz(entitlements.features);
+    return {
+      piano: { codice: entitlements.planCode, nome: entitlements.planName },
+      quiz: q('quiz_limit'),
+      partecipazioni: q('quiz_attempts_per_month'),
+      domande: limiti.domande,
+      statisticheComplete: limiti.statisticheComplete,
+      senzaMarchio: limiti.senzaMarchio,
+      archiviatiPerPiano,
+    };
+  });
+
+  /* Partecipanti e quiz conclusi per ogni quiz dell'organizzazione (la lista in dashboard). */
+  app.get('/quiz/summary', async (request) => {
+    const context = ctx(request);
+    const ids = (await context.db.qrCode.findMany({ where: { type: 'denqrquiz' }, select: { id: true } })).map((q) => q.id);
+    if (ids.length === 0) return { quiz: [] };
+    const [tutti, conclusi] = await Promise.all([
+      prisma.quizAttempt.groupBy({ by: ['qrId'], where: { qrId: { in: ids } }, _count: { _all: true } }),
+      prisma.quizAttempt.groupBy({ by: ['qrId'], where: { qrId: { in: ids }, completedAt: { not: null } }, _count: { _all: true } }),
+    ]);
+    const c = new Map(conclusi.map((r) => [r.qrId, r._count._all]));
+    return { quiz: tutti.map((r) => ({ qrId: r.qrId, partecipanti: r._count._all, completati: c.get(r.qrId) ?? 0 })) };
+  });
+
+  /* Risultati di un quiz: numeri sempre; classifica e risposte per domanda
+     sui piani con le statistiche complete. Il quiz deve essere
+     dell'organizzazione di chi chiede (`context.db`). */
+  app.get('/:id/quiz/results', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const qr = await context.db.qrCode.findFirst({
+      where: { id },
+      select: { id: true, type: true, destinations: { where: { isActive: true }, orderBy: { priority: 'asc' }, take: 1, select: { payload: true } } },
+    });
+    if (!qr || qr.type !== 'denqrquiz') throw new AppError(ErrorCode.QR_NOT_FOUND, 'Quiz non trovato');
+    const dati = parsePayload('denqrquiz', qr.destinations[0]?.payload ?? {}) as unknown as QuizData;
+    const completi = context.entitlements.can('quiz_full_stats');
+
+    const [partecipanti, media, completati] = await Promise.all([
+      prisma.quizAttempt.count({ where: { qrId: qr.id } }),
+      prisma.quizAttempt.aggregate({ where: { qrId: qr.id, completedAt: { not: null } }, _avg: { score: true, maxScore: true } }),
+      prisma.quizAttempt.count({ where: { qrId: qr.id, completedAt: { not: null } } }),
+    ]);
+    const mediaPunti = media._avg.score ?? 0;
+    const mediaTotale = media._avg.maxScore ?? 0;
+    const base = { partecipanti, completati, mediaPunti: Math.round(mediaPunti * 10) / 10, mediaPercentuale: mediaTotale ? Math.round((mediaPunti / mediaTotale) * 100) : 0, completi };
+    if (!completi) return base;
+
+    const classifica = await prisma.quizAttempt.findMany({
+      where: { qrId: qr.id, inLeaderboard: true },
+      orderBy: [{ score: 'desc' }, { durationMs: 'asc' }, { completedAt: 'asc' }],
+      take: 50,
+      select: { name: true, anonymous: true, score: true, maxScore: true, durationMs: true, completedAt: true },
+    });
+    /* Risposte per domanda dai tentativi conclusi (gli ultimi 5000). */
+    const tentativi = await prisma.quizAttempt.findMany({
+      where: { qrId: qr.id, completedAt: { not: null } },
+      orderBy: { completedAt: 'desc' },
+      take: 5000,
+      select: { answers: true },
+    });
+    const perDomanda = new Map<string, { scelte: Map<number, number>; giuste: number; sbagliate: number; vuote: number }>();
+    for (const t of tentativi) {
+      for (const r of (Array.isArray(t.answers) ? t.answers : []) as { id?: string; scelta?: number | null; giusta?: boolean }[]) {
+        if (!r?.id) continue;
+        const s = perDomanda.get(r.id) ?? { scelte: new Map(), giuste: 0, sbagliate: 0, vuote: 0 };
+        if (r.scelta === null || r.scelta === undefined) s.vuote++;
+        else s.scelte.set(r.scelta, (s.scelte.get(r.scelta) ?? 0) + 1);
+        if (r.giusta) s.giuste++;
+        else s.sbagliate++;
+        perDomanda.set(r.id, s);
+      }
+    }
+    return {
+      ...base,
+      classifica: classifica.map((r, i) => ({
+        pos: i + 1,
+        nome: r.anonymous ? null : r.name,
+        punti: r.score ?? 0,
+        totale: r.maxScore ?? 0,
+        durata: Math.round((r.durationMs ?? 0) / 1000),
+        quando: r.completedAt,
+      })),
+      domande: dati.domande.map((q) => {
+        const s = perDomanda.get(q.id);
+        const opzioni = opzioniDomanda(q, dati.lang);
+        return {
+          id: q.id,
+          testo: q.testo,
+          opzioni: opzioni.map((testo, k) => ({ testo, scelte: s?.scelte.get(k) ?? 0, giusta: k === q.corretta })),
+          giuste: s?.giuste ?? 0,
+          sbagliate: s?.sbagliate ?? 0,
+        };
+      }),
     };
   });
 

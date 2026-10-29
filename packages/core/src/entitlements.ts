@@ -68,6 +68,17 @@ export const planFeaturesSchema = z.object({
   idealab_csv_export: z.boolean().default(false),
   /** Pagina pubblica del laboratorio senza "Creato con DenQr". */
   idealab_hide_branding: z.boolean().default(false),
+  /* DenQr Quiz. Senza la chiave valgono i limiti del Free, per prudenza. */
+  /** Quiz attivi (non archiviati); `null` = illimitati. */
+  quiz_limit: z.number().int().nullable().default(1),
+  /** Domande per quiz; `null` = illimitate. */
+  quiz_questions_limit: z.number().int().nullable().default(5),
+  /** Partecipazioni completate al mese, per tutto l'account; `null` = illimitate. */
+  quiz_attempts_per_month: z.number().int().nullable().default(30),
+  /** Classifica pubblica e statistiche per domanda. */
+  quiz_full_stats: z.boolean().default(false),
+  /** Pagina del quiz senza "Creato con DenQr". */
+  quiz_hide_branding: z.boolean().default(false),
 });
 
 export type PlanFeatures = z.infer<typeof planFeaturesSchema>;
@@ -115,6 +126,11 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   idealab_emails_per_month: 'email ai partecipanti al mese',
   idealab_csv_export: "l'esportazione CSV delle idee",
   idealab_hide_branding: 'la pagina senza il marchio DenQr',
+  quiz_limit: 'quiz attivi',
+  quiz_questions_limit: 'domande per quiz',
+  quiz_attempts_per_month: 'partecipazioni ai quiz al mese',
+  quiz_full_stats: 'la classifica e le statistiche complete dei quiz',
+  quiz_hide_branding: 'il quiz senza il marchio DenQr',
 };
 
 export interface QuotaState {
@@ -231,6 +247,8 @@ export class Entitlements {
         idealab: this.quota('idealab_limit'),
         idealab_ideas: this.quota('idealab_ideas_per_month'),
         idealab_emails: this.quota('idealab_emails_per_month'),
+        quiz: this.quota('quiz_limit'),
+        quiz_attempts: this.quota('quiz_attempts_per_month'),
       },
     };
   }
