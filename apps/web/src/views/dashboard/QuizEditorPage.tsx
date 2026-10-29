@@ -476,7 +476,7 @@ function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: P
             />
           </Passo>
 
-          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-2 rounded-t-input border-t border-line bg-canvas/95 px-1 py-3 backdrop-blur">
+          <div className="sticky bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom))] z-10 -mx-1 flex lg:bottom-0 flex-wrap items-center justify-end gap-2 rounded-t-input border-t border-line bg-canvas/95 px-1 py-3 backdrop-blur">
             {errore && <Alert tone="error" className="w-full">{tr(errore)}</Alert>}
             <ButtonLink to={qr ? `/dashboard/quiz/${qr.id}` : '/dashboard/quiz'} variant="outline" size="md" uppercase={false}>
               {tr("Annulla")}

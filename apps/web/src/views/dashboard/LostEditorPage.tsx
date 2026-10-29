@@ -160,7 +160,7 @@ function EditorOggetto({ qr }: { qr?: QrCodeRecord }) {
             <Input label="Nome dell’oggetto" value={nome} onChange={(e) => setNome(e.target.value)} maxLength={LOST_LIMITI.nome} placeholder={tr("Es. Chiavi di casa")} autoFocus={!qr} required />
             <div>
               <p className="mb-2 text-label font-semibold text-ink">{tr("Categoria")}</p>
-              <div role="radiogroup" aria-label={tr("Categoria")} className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              <div role="radiogroup" aria-label={tr("Categoria")} className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2">
                 {LOST_CATEGORIE.map((c) => {
                   const Icona = CATEGORIE[c].icona;
                   const scelta = categoria === c;
@@ -278,7 +278,7 @@ function EditorOggetto({ qr }: { qr?: QrCodeRecord }) {
             />
           </Passo>
 
-          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-end gap-2 rounded-t-input border-t border-line bg-canvas/95 px-1 py-3 backdrop-blur">
+          <div className="sticky bottom-[calc(var(--spacing-barra-app)+env(safe-area-inset-bottom))] z-10 -mx-1 flex lg:bottom-0 flex-wrap items-center justify-end gap-2 rounded-t-input border-t border-line bg-canvas/95 px-1 py-3 backdrop-blur">
             {errore && <Alert tone="error" className="w-full">{tr(errore)}</Alert>}
             <ButtonLink to={qr ? `/dashboard/lost/${qr.id}` : '/dashboard/lost'} variant="outline" size="md" uppercase={false}>
               {tr("Annulla")}
