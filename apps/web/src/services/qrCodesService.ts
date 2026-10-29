@@ -404,6 +404,10 @@ export interface RisultatiQuiz {
   completati: number;
   mediaPunti: number;
   mediaPercentuale: number;
+  /** Secondi in media per concludere (assente con un'API di prima). */
+  tempoMedio?: number;
+  /** Partecipanti per fascia di punteggio: <50%, 50-79%, 80-99%, 100%. */
+  fasce?: { bassa: number; media: number; alta: number; piena: number };
   /** Classifica e risposte per domanda: solo sui piani con le statistiche complete. */
   completi: boolean;
   classifica?: { pos: number; nome: string | null; punti: number; totale: number; durata: number; quando: string }[];

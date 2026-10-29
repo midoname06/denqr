@@ -30,6 +30,10 @@ export interface DomandaQuiz {
   corretta: number;
 }
 
+/** Stili grafici della pagina pubblica: `denqr` è quello di sempre, gli altri vengono dai modelli pronti. */
+export const QUIZ_TEMI = ['denqr', 'arcade', 'semaforo', 'lavagna', 'notte', 'pastello', 'ufficio'] as const;
+export type TemaQuiz = (typeof QUIZ_TEMI)[number];
+
 export interface QuizData {
   title: string;
   description?: string;
@@ -43,6 +47,8 @@ export interface QuizData {
   hideBranding?: boolean;
   /** Bozza (false): la pagina pubblica dice che il quiz non è ancora aperto. */
   pubblicato?: boolean;
+  /** Stile grafico della pagina; assente = `denqr`. */
+  tema?: TemaQuiz;
 }
 
 const domandaSchema = z
@@ -80,6 +86,7 @@ export const quizSchema = z.object({
   classifica: z.boolean().optional().default(false).catch(false),
   hideBranding: z.boolean().optional().default(false).catch(false),
   pubblicato: z.boolean().optional().default(false).catch(false),
+  tema: z.enum(QUIZ_TEMI).optional().default('denqr').catch('denqr'),
 });
 
 /* ------------------------------------------------------- limiti di piano -- */
@@ -322,17 +329,171 @@ const ICONA_QUIZ = "<path d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3'/><path d='M12 1
 const svgUri = (path: string, colore: string) =>
   `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${colore}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${path}</svg>`)}")`;
 
+
+/* ---------------------------------------------------------------- temi -- */
+
+/**
+ * Ogni tema è un insieme di variabili CSS più qualche decorazione disegnata
+ * solo con CSS (nessuna immagine esterna): la struttura della pagina resta la
+ * stessa, cambiano colori, forme e carattere dei titoli.
+ */
+interface StileTema {
+  /** Colore della barra del browser sul telefono. */
+  barra: string;
+  /** Colore dell'icona in testata e del suo fondo. */
+  icona: [colore: string, fondo: string];
+  v: Record<string, string>;
+  extra?: string;
+}
+
+const BASE_TEMA: Record<string, string> = {
+  bg: '#E8EBE6',
+  testa: '#163300',
+  'testa-testo': '#fff',
+  pri: '#163300',
+  'pri-testo': '#fff',
+  btn: 'var(--qz-pri)',
+  'btn-testo': 'var(--qz-pri-testo)',
+  acc: '#9FE870',
+  barra: 'var(--qz-acc)',
+  'chip-fondo': 'color-mix(in srgb,var(--qz-acc) 18%,transparent)',
+  'chip-testo': 'var(--qz-acc)',
+  titoli: 'inherit',
+  'titoli-domanda': 'inherit',
+  spaziatura: '-0.02em',
+  maiuscolo: 'none',
+  raggio: '28px',
+  'raggio-scelta': '16px',
+  'raggio-bottone': '999px',
+  'raggio-barra': '999px',
+  bordo: '0',
+  ombra: '0 24px 60px -32px rgba(14,15,12,.35)',
+  'scelta-bordo': '1.5px solid #d9dcd5',
+  'scelta-ombra': 'none',
+  'bottone-bordo': '0',
+  'bottone-ombra': 'none',
+};
+
+const PIXEL = "'Courier New',ui-monospace,SFMono-Regular,Menlo,monospace";
+const GESSO = "'Chalkboard SE','Marker Felt','Comic Sans MS','Segoe Print',cursive";
+
+const TEMI: Record<TemaQuiz, StileTema> = {
+  denqr: { barra: '#E8EBE6', icona: ['#9FE870', 'rgba(255,255,255,.14)'], v: {} },
+  /* Sala giochi anni '80: blu notte a quadretti, bordi neri spessi, ombre piene, scritte a blocchi. */
+  arcade: {
+    barra: '#1B1F4B',
+    icona: ['#FFD23F', 'rgba(14,15,12,.35)'],
+    v: {
+      bg: 'linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/26px 26px,#1B1F4B',
+      testa: '#3B5BFF radial-gradient(#fff 1.4px,transparent 1.6px) 0 0/30px 30px',
+      pri: '#0E0F0C', 'pri-testo': '#FFD23F', btn: '#FFD23F', 'btn-testo': '#0E0F0C', acc: '#FFD23F',
+      barra: 'repeating-linear-gradient(90deg,#FF4D6D 0 14px,transparent 14px 18px)',
+      'chip-fondo': '#0E0F0C', 'chip-testo': '#FFD23F',
+      titoli: PIXEL, 'titoli-domanda': PIXEL, spaziatura: '.04em', maiuscolo: 'uppercase',
+      raggio: '10px', 'raggio-scelta': '6px', 'raggio-bottone': '6px', 'raggio-barra': '0',
+      bordo: '4px solid #0E0F0C', ombra: '10px 10px 0 #0E0F0C',
+      'scelta-bordo': '3px solid #0E0F0C', 'scelta-ombra': '3px 3px 0 #0E0F0C',
+      'bottone-bordo': '3px solid #0E0F0C', 'bottone-ombra': '4px 4px 0 #0E0F0C',
+    },
+    extra: `.qz-testa { border-bottom:4px solid #0E0F0C; } .qz-scelta[aria-pressed="true"] { background:#FFF6CC; } .qz-testa h1 { text-shadow:3px 3px 0 #0E0F0C; } .qz-classifica { box-shadow:8px 8px 0 #0E0F0C; }`,
+  },
+  /* Strada al tramonto: semaforo in testata, strisce pedonali sotto, barra dal rosso al verde. */
+  semaforo: {
+    barra: '#FBE3D3',
+    icona: ['#fff', 'transparent'],
+    v: {
+      bg: 'linear-gradient(180deg,#FBE3D3 0%,#F7D3C4 55%,#E7DAD6 100%)',
+      testa: '#2E2A3B', pri: '#2E2A3B', acc: '#3DD66B',
+      barra: 'linear-gradient(90deg,#FF5A4E,#FFC83D,#3DD66B)',
+      'chip-fondo': 'rgba(61,214,107,.16)', 'chip-testo': '#7BEA9C',
+      raggio: '24px', 'raggio-scelta': '14px',
+    },
+    extra: `.qz-testa { padding-bottom:40px; }
+  .qz-testa::before { width:132px; height:44px; border-radius:22px; background:radial-gradient(circle at 24px 50%,#FF5A4E 11px,transparent 12px),radial-gradient(circle at 66px 50%,#FFC83D 11px,transparent 12px),radial-gradient(circle at 108px 50%,#3DD66B 11px,transparent 12px),#1A1724; box-shadow:inset 0 0 0 3px #46405A; }
+  .qz-testa::after { content:''; position:absolute; left:0; right:0; bottom:0; height:12px; background:repeating-linear-gradient(90deg,#fff 0 22px,#2E2A3B 22px 38px); opacity:.9; }`,
+  },
+  /* Aula: quaderno a quadretti intorno, lavagna verde con la mensola di legno, titoli col gesso. */
+  lavagna: {
+    barra: '#F6F3EA',
+    icona: ['#F7D94C', 'rgba(255,255,255,.1)'],
+    v: {
+      bg: 'linear-gradient(#DCE5F1 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,#DCE5F1 1px,transparent 1px) 0 0/22px 22px,#F6F3EA',
+      testa: 'radial-gradient(ellipse at 22% 28%,rgba(255,255,255,.1),transparent 55%),radial-gradient(ellipse at 80% 75%,rgba(255,255,255,.07),transparent 50%),#2D4B3C',
+      'testa-testo': '#F4F1E6', pri: '#2D4B3C', acc: '#F7D94C',
+      'chip-fondo': 'rgba(247,217,76,.16)', 'chip-testo': '#F7D94C',
+      titoli: GESSO, spaziatura: '0', raggio: '18px', 'raggio-scelta': '12px',
+    },
+    extra: `.qz-testa { border-bottom:12px solid #B07A44; box-shadow:inset 0 -3px 0 rgba(0,0,0,.18); } .qz-testa h1 { font-weight:700; }`,
+  },
+  /* Serata quiz: cielo stellato intorno, testata viola-rosa, dettagli oro. */
+  notte: {
+    barra: '#0E1433',
+    icona: ['#FFD23F', 'rgba(255,255,255,.16)'],
+    v: {
+      bg: 'radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 32% 72%,#fff,transparent),radial-gradient(1.5px 1.5px at 68% 34%,#fff,transparent),radial-gradient(1px 1px at 86% 82%,#fff,transparent),radial-gradient(1.2px 1.2px at 52% 8%,#fff,transparent),radial-gradient(1px 1px at 92% 22%,#fff,transparent),linear-gradient(160deg,#0E1433 0%,#2A1B5E 100%)',
+      testa: 'linear-gradient(135deg,#6D35F2 0%,#C23BD4 55%,#FF4F9A 100%)',
+      pri: '#4B23C9', acc: '#FFC93C',
+      'chip-fondo': 'rgba(255,255,255,.18)', 'chip-testo': '#FFE9A8',
+      ombra: '0 30px 80px -30px rgba(0,0,0,.7)',
+    },
+    extra: `.qz-testa h1 { font-weight:900; }`,
+  },
+  /* Pastello: macchie di colore morbide, angoli molto arrotondati, toni menta e pesca. */
+  pastello: {
+    barra: '#FFF3E4',
+    icona: ['#1F3B2D', 'rgba(31,59,45,.1)'],
+    v: {
+      bg: 'radial-gradient(circle at 8% 12%,#FFD9C7 0 140px,transparent 141px),radial-gradient(circle at 94% 78%,#CDEFE0 0 190px,transparent 191px),radial-gradient(circle at 78% 6%,#FFF0B8 0 80px,transparent 81px),#FFF3E4',
+      testa: '#BFE8D4', 'testa-testo': '#1F3B2D', pri: '#1F3B2D', acc: '#FF9E7A',
+      'chip-fondo': 'rgba(31,59,45,.1)', 'chip-testo': '#1F3B2D',
+      raggio: '34px', 'raggio-scelta': '20px',
+      ombra: '0 24px 60px -34px rgba(31,59,45,.4)',
+    },
+  },
+  /* Ufficio: blu deciso, righe sottili in testata, forme pulite. */
+  ufficio: {
+    barra: '#EEF2F9',
+    icona: ['#fff', 'rgba(255,255,255,.16)'],
+    v: {
+      bg: '#EEF2F9',
+      testa: 'repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 2px,transparent 2px 14px),#1D4ED8',
+      pri: '#1D4ED8', acc: '#60A5FA',
+      'chip-fondo': 'rgba(255,255,255,.16)', 'chip-testo': '#DBEAFE',
+      raggio: '20px', 'raggio-scelta': '12px', 'raggio-bottone': '12px',
+      ombra: '0 24px 60px -36px rgba(29,78,216,.45)',
+    },
+  },
+};
+
+const temaValido = (t?: string): TemaQuiz => ((QUIZ_TEMI as readonly string[]).includes(t ?? '') ? (t as TemaQuiz) : 'denqr');
+
+/** I colori principali di un tema, per disegnarne il campione in dashboard. */
+export function coloriTemaQuiz(tema?: string): { sfondo: string; testa: string; testaTesto: string; accento: string; bottone: string; bottoneTesto: string } {
+  const v = { ...BASE_TEMA, ...TEMI[temaValido(tema)].v };
+  const r = (x: string): string => (x.startsWith('var(--qz-') ? r(v[x.slice(9, -1)] ?? '') : x);
+  return { sfondo: r(v.bg!), testa: r(v.testa!), testaTesto: r(v['testa-testo']!), accento: r(v.acc!), bottone: r(v.btn!), bottoneTesto: r(v['btn-testo']!) };
+}
+
+/** Le variabili e le decorazioni del tema, da mettere dopo il CSS di base. */
+function cssTema(tema?: string): string {
+  const t = TEMI[temaValido(tema)];
+  const v = { ...BASE_TEMA, ...t.v, icona: `${t.icona[1]} ${svgUri(ICONA_QUIZ, t.icona[0])} center/26px no-repeat` };
+  return `:root{${Object.entries(v)
+    .map(([k, x]) => `--qz-${k}:${x};`)
+    .join('')}}${t.extra ?? ''}`;
+}
+
 const CSS = `
   *,*::before,*::after { box-sizing:border-box; }
   html,body { margin:0; min-height:100%; }
-  body { background:#E8EBE6; -webkit-font-smoothing:antialiased; padding-bottom:env(safe-area-inset-bottom); }
+  body { background:var(--qz-bg); background-attachment:fixed; -webkit-font-smoothing:antialiased; padding-bottom:env(safe-area-inset-bottom); }
   .qz { min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px; font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#0E0F0C; }
-  .qz-scheda { width:100%; max-width:640px; background:#fff; border-radius:28px; box-shadow:0 24px 60px -32px rgba(14,15,12,.35); overflow:hidden; animation:qz-su .5s cubic-bezier(.2,.8,.2,1) both; }
-  .qz-testa { padding:32px 28px 30px; background:#163300; color:#fff; text-align:center; }
-  .qz-testa::before { content:''; display:block; width:52px; height:52px; margin:0 auto 14px; border-radius:16px; background:rgba(255,255,255,.14) ${svgUri(ICONA_QUIZ, '#9FE870')} center/26px no-repeat; }
-  .qz-testa h1 { margin:0; font-size:28px; line-height:1.15; font-weight:800; letter-spacing:-0.02em; text-wrap:balance; }
+  .qz-scheda { width:100%; max-width:640px; background:#fff; border-radius:var(--qz-raggio); border:var(--qz-bordo); box-shadow:var(--qz-ombra); overflow:hidden; animation:qz-su .5s cubic-bezier(.2,.8,.2,1) both; }
+  .qz-testa { position:relative; padding:32px 28px 30px; background:var(--qz-testa); color:var(--qz-testa-testo); text-align:center; }
+  .qz-testa::before { content:''; display:block; width:52px; height:52px; margin:0 auto 14px; border-radius:16px; background:var(--qz-icona); }
+  .qz-testa h1 { margin:0; font-family:var(--qz-titoli); font-size:28px; line-height:1.15; font-weight:800; letter-spacing:var(--qz-spaziatura); text-transform:var(--qz-maiuscolo); text-wrap:balance; }
   .qz-testa p { margin:10px auto 0; max-width:46ch; font-size:16px; line-height:1.55; opacity:.88; white-space:pre-line; }
-  .qz-chip { display:inline-block; margin-top:14px; padding:5px 12px; border-radius:999px; background:rgba(159,232,112,.18); color:#9FE870; font-size:13px; font-weight:700; }
+  .qz-chip { display:inline-block; margin-top:14px; padding:5px 12px; border-radius:999px; background:var(--qz-chip-fondo); color:var(--qz-chip-testo); font-size:13px; font-weight:700; }
   .qz-corpo { padding:26px 28px 30px; }
   .qz-vista[hidden] { display:none; }
   .qz-vista { animation:qz-su .35s cubic-bezier(.2,.8,.2,1) both; }
@@ -341,42 +502,42 @@ const CSS = `
   .qz-etichetta { display:block; margin:0 0 8px; font-size:16px; font-weight:600; }
   .qz-aiuto { margin:-4px 0 8px; font-size:14px; color:#5e615b; line-height:1.45; }
   .qz-input { width:100%; min-height:50px; padding:12px 14px; border:1.5px solid #d9dcd5; border-radius:14px; background:#fff; font:inherit; font-size:16px; color:#0E0F0C; transition:border-color .2s, box-shadow .2s; -webkit-appearance:none; appearance:none; }
-  .qz-input:focus { outline:none; border-color:#163300; box-shadow:0 0 0 4px rgba(22,51,0,.15); }
+  .qz-input:focus { outline:none; border-color:var(--qz-pri); box-shadow:0 0 0 4px color-mix(in srgb,var(--qz-pri) 15%,transparent); }
   .qz-errore { margin:8px 0 0; font-size:14px; font-weight:600; color:#B42318; }
   .qz-errore[hidden] { display:none; }
-  .qz-scelta { display:flex; align-items:center; gap:12px; min-height:56px; padding:12px 16px; margin-bottom:10px; border:1.5px solid #d9dcd5; border-radius:16px; cursor:pointer; font-size:16px; line-height:1.35; background:#fff; width:100%; text-align:left; font-family:inherit; color:inherit; transition:border-color .2s, background-color .2s, transform .15s; }
-  .qz-scelta:hover { border-color:rgba(22,51,0,.5); }
+  .qz-scelta { display:flex; align-items:center; gap:12px; min-height:56px; padding:12px 16px; margin-bottom:10px; border:var(--qz-scelta-bordo); border-radius:var(--qz-raggio-scelta); box-shadow:var(--qz-scelta-ombra); cursor:pointer; font-size:16px; line-height:1.35; background:#fff; width:100%; text-align:left; font-family:inherit; color:inherit; transition:border-color .2s, background-color .2s, transform .15s; }
+  .qz-scelta:hover { border-color:color-mix(in srgb,var(--qz-pri) 50%,transparent); }
   .qz-scelta:active { transform:scale(.99); }
-  .qz-scelta[aria-pressed="true"] { border-color:#163300; background:rgba(22,51,0,.07); }
-  .qz-scelta:focus-visible { outline:3px solid rgba(22,51,0,.3); outline-offset:2px; }
-  .qz-lettera { flex:none; display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:10px; background:#f0f1ee; font-weight:800; font-size:14px; transition:background-color .2s, color .2s; }
-  .qz-scelta[aria-pressed="true"] .qz-lettera { background:#163300; color:#9FE870; }
+  .qz-scelta[aria-pressed="true"] { border-color:var(--qz-pri); background:color-mix(in srgb,var(--qz-pri) 8%,#fff); }
+  .qz-scelta:focus-visible { outline:3px solid color-mix(in srgb,var(--qz-pri) 30%,transparent); outline-offset:2px; }
+  .qz-lettera { flex:none; display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:calc(var(--qz-raggio-scelta) * .62); background:#f0f1ee; font-weight:800; font-size:14px; transition:background-color .2s, color .2s; }
+  .qz-scelta[aria-pressed="true"] .qz-lettera { background:var(--qz-pri); color:var(--qz-pri-testo); }
   .qz-interruttore { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:56px; padding:10px 16px; margin-bottom:12px; border-radius:16px; background:#f4f6f2; font-weight:600; cursor:pointer; }
   .qz-interruttore input { position:absolute; opacity:0; width:1px; height:1px; }
   .qz-leva { position:relative; flex:none; width:48px; height:28px; border-radius:999px; background:#cfd3ca; transition:background-color .2s; }
   .qz-leva::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:999px; background:#fff; box-shadow:0 1px 3px rgba(14,15,12,.3); transition:transform .25s cubic-bezier(.2,.8,.2,1); }
-  .qz-interruttore input:checked + .qz-leva { background:#163300; }
+  .qz-interruttore input:checked + .qz-leva { background:var(--qz-pri); }
   .qz-interruttore input:checked + .qz-leva::after { transform:translateX(20px); }
-  .qz-interruttore input:focus-visible + .qz-leva { box-shadow:0 0 0 4px rgba(22,51,0,.2); }
-  .qz-bottone { width:100%; min-height:54px; border:0; border-radius:999px; background:#163300; color:#fff; font:inherit; font-size:17px; font-weight:700; cursor:pointer; transition:transform .15s, opacity .2s; }
+  .qz-interruttore input:focus-visible + .qz-leva { box-shadow:0 0 0 4px color-mix(in srgb,var(--qz-pri) 20%,transparent); }
+  .qz-bottone { width:100%; min-height:54px; border:var(--qz-bottone-bordo); border-radius:var(--qz-raggio-bottone); background:var(--qz-btn); color:var(--qz-btn-testo); box-shadow:var(--qz-bottone-ombra); font:inherit; font-size:17px; font-weight:700; cursor:pointer; transition:transform .15s, opacity .2s; }
   .qz-bottone:hover { opacity:.92; } .qz-bottone:active { transform:scale(.99); }
   .qz-bottone:disabled { opacity:.45; cursor:not-allowed; }
-  .qz-bottone:focus-visible { outline:3px solid rgba(22,51,0,.35); outline-offset:3px; }
+  .qz-bottone:focus-visible { outline:3px solid color-mix(in srgb,var(--qz-pri) 35%,transparent); outline-offset:3px; }
   .qz-piede { display:flex; gap:10px; margin-top:8px; }
   .qz-piede .qz-bottone { flex:1; }
-  .qz-indietro { flex:none; min-height:54px; padding:0 18px; border:1.5px solid #d9dcd5; border-radius:999px; background:#fff; font:inherit; font-size:16px; font-weight:700; color:#0E0F0C; cursor:pointer; }
+  .qz-indietro { flex:none; min-height:54px; padding:0 18px; border:1.5px solid #d9dcd5; border-radius:var(--qz-raggio-bottone); background:#fff; font:inherit; font-size:16px; font-weight:700; color:#0E0F0C; cursor:pointer; }
   .qz-indietro[hidden] { display:none; }
   .qz-avanzamento { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; font-size:14px; font-weight:700; color:#5e615b; }
-  .qz-barra { height:8px; border-radius:999px; background:#f0f1ee; overflow:hidden; margin-bottom:22px; }
-  .qz-barra span { display:block; height:100%; border-radius:999px; background:#9FE870; transition:width .35s cubic-bezier(.2,.8,.2,1); }
-  .qz-domanda { margin:0 0 18px; font-size:21px; line-height:1.35; font-weight:800; letter-spacing:-0.01em; overflow-wrap:anywhere; }
+  .qz-barra { height:8px; border-radius:var(--qz-raggio-barra); background:#f0f1ee; overflow:hidden; margin-bottom:22px; }
+  .qz-barra span { display:block; height:100%; border-radius:var(--qz-raggio-barra); background:var(--qz-barra); transition:width .35s cubic-bezier(.2,.8,.2,1); }
+  .qz-domanda { margin:0 0 18px; font-family:var(--qz-titoli-domanda); font-size:21px; line-height:1.35; font-weight:800; letter-spacing:-0.01em; overflow-wrap:anywhere; }
   .qz-attesa { padding:40px 0; text-align:center; font-weight:600; color:#5e615b; }
   .qz-esito { text-align:center; }
-  .qz-anello { width:132px; height:132px; margin:4px auto 0; border-radius:999px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:conic-gradient(#9FE870 calc(var(--p) * 1%), #f0f1ee 0); animation:qz-pop .6s cubic-bezier(.2,1.4,.4,1) both; }
+  .qz-anello { width:132px; height:132px; margin:4px auto 0; border-radius:999px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:conic-gradient(var(--qz-acc) calc(var(--p) * 1%), #f0f1ee 0); animation:qz-pop .6s cubic-bezier(.2,1.4,.4,1) both; }
   .qz-anello div { width:104px; height:104px; border-radius:999px; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .qz-anello b { font-size:34px; line-height:1; letter-spacing:-0.02em; }
   .qz-anello small { margin-top:4px; font-size:14px; font-weight:700; color:#5e615b; }
-  .qz-esito h2 { margin:18px 0 4px; font-size:24px; font-weight:800; letter-spacing:-0.02em; }
+  .qz-esito h2 { margin:18px 0 4px; font-family:var(--qz-titoli); font-size:24px; font-weight:800; letter-spacing:-0.02em; }
   .qz-esito p { margin:0; color:#3a3d38; }
   .qz-revisione { list-style:none; margin:24px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; text-align:left; }
   .qz-revisione li { padding:14px 16px; border-radius:16px; background:#f4f6f2; animation:qz-su .4s cubic-bezier(.2,.8,.2,1) both; }
@@ -385,15 +546,15 @@ const CSS = `
   .qz-ok .qz-segno { background:#E2F6D5; color:#1d6b2f; } .qz-ko .qz-segno { background:#FDE7E5; color:#B42318; }
   .qz-revisione p { margin:6px 0 0 30px; font-size:14px; color:#5e615b; }
   .qz-revisione p b { color:#0E0F0C; }
-  .qz-classifica { width:100%; max-width:640px; margin-top:20px; background:#fff; border-radius:24px; padding:20px 22px; box-shadow:0 18px 44px -30px rgba(14,15,12,.35); animation:qz-su .5s .1s cubic-bezier(.2,.8,.2,1) both; }
+  .qz-classifica { width:100%; max-width:640px; margin-top:20px; background:#fff; border-radius:var(--qz-raggio); border:var(--qz-bordo); padding:20px 22px; box-shadow:0 18px 44px -30px rgba(14,15,12,.35); animation:qz-su .5s .1s cubic-bezier(.2,.8,.2,1) both; }
   .qz-classifica[hidden] { display:none; }
   .qz-classifica h2 { margin:0 0 12px; font-size:20px; font-weight:800; }
   .qz-classifica ol { list-style:none; margin:0; padding:0; }
   .qz-classifica li { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid #ebece8; font-size:15px; }
   .qz-classifica li:first-child { border-top:0; }
-  .qz-classifica li.qz-tu { background:#E2F6D5; margin:0 -10px; padding:10px; border-radius:12px; border-top-color:transparent; }
+  .qz-classifica li.qz-tu { background:color-mix(in srgb,var(--qz-acc) 30%,#fff); margin:0 -10px; padding:10px; border-radius:12px; border-top-color:transparent; }
   .qz-pos { flex:none; width:28px; height:28px; border-radius:999px; display:flex; align-items:center; justify-content:center; background:#f0f1ee; font-weight:800; font-size:13px; }
-  .qz-classifica li:nth-child(1) .qz-pos { background:#163300; color:#9FE870; }
+  .qz-classifica li:nth-child(1) .qz-pos { background:var(--qz-pri); color:var(--qz-pri-testo); }
   .qz-nome { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
   .qz-num { font-variant-numeric:tabular-nums; color:#5e615b; }
   .qz-num b { color:#0E0F0C; }
@@ -436,8 +597,8 @@ ${d.description?.trim() ? `<meta name="description" content="${esc(d.description
 <meta property="og:title" content="${esc(titolo)}">
 ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ''}
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#E8EBE6">
-<style>${CSS}</style>
+<meta name="theme-color" content="${TEMI[temaValido(d.tema)].barra}">
+<style>${CSS}${cssTema(d.tema)}</style>
 </head>`;
   const testa = `<header class="qz-testa"><h1>${esc(titolo)}</h1>${d.description?.trim() ? `<p>${esc(d.description)}</p>` : ''}${domande.length ? `<span class="qz-chip">${esc(domande.length === 1 ? t.domanda1 : t.domandeN.replace('{n}', String(domande.length)))}</span>` : ''}</header>`;
 

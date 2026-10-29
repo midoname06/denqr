@@ -1,4 +1,4 @@
-import type { DenqrFormData, DenqrPageData, MenuPageData } from '@qrv/core';
+import type { DenqrFormData, DenqrPageData, MenuPageData, QuizData } from '@qrv/core';
 
 /**
  * Le pagine e i moduli d'esempio delle vetrine sono scritti in italiano: qui
@@ -63,5 +63,19 @@ export function menuTradotto(d: MenuPageData, tr: Tr, lingua: string): MenuPageD
       note: t(s.note),
       items: s.items.map((i) => ({ ...i, name: t(i.name) ?? '', description: t(i.description) })),
     })),
+  };
+}
+
+/**
+ * Modelli pronti di DenQr Quiz: titolo, descrizione, domande e risposte
+ * passano dalla lingua dell'area riservata, che diventa la lingua del quiz.
+ * La risposta giusta è un indice, quindi resta valida.
+ */
+export function quizTradotto<T extends Pick<QuizData, 'title' | 'description' | 'domande'>>(d: T, tr: Tr): T {
+  return {
+    ...d,
+    title: tr(d.title),
+    description: d.description ? tr(d.description) : d.description,
+    domande: d.domande.map((q) => ({ ...q, testo: tr(q.testo), opzioni: q.opzioni.map((o) => tr(o)) })),
   };
 }

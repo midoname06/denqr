@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correggiQuiz, getPlugin, limitiQuiz, parsePayload, parsePlanFeatures, quizDocument, quizEntroIlPiano, quizFuoriPiano, quizPubblico, type QuizData } from '../src/index.js';
+import { QUIZ_TEMI, coloriTemaQuiz, correggiQuiz, getPlugin, limitiQuiz, parsePayload, parsePlanFeatures, quizDocument, quizEntroIlPiano, quizFuoriPiano, quizPubblico, type QuizData } from '../src/index.js';
 
 const quiz: QuizData = {
   title: 'Capitali',
@@ -89,5 +89,21 @@ describe('DenQr Quiz', () => {
     const html = quizDocument({ ...quiz, lang: 'en' }, opts);
     expect(html).toContain('Start the quiz');
     expect(quizPubblico({ ...quiz, lang: 'en' })[1]!.opzioni).toEqual(['True', 'False']);
+  });
+
+  it('stili della pagina: lo schema accetta solo quelli noti, la pagina ne usa colori e caratteri', () => {
+    expect(parsePayload('denqrquiz', { ...quiz, tema: 'arcade' }).tema).toBe('arcade');
+    expect(parsePayload('denqrquiz', { ...quiz, tema: 'inventato' }).tema).toBe('denqr');
+    expect(parsePayload('denqrquiz', quiz).tema).toBe('denqr');
+    const arcade = quizDocument({ ...quiz, tema: 'arcade' }, opts);
+    expect(arcade).toContain('--qz-btn:#FFD23F');
+    expect(arcade).toContain('<meta name="theme-color" content="#1B1F4B">');
+    expect(arcade).toContain('"soluzioni":null');
+    for (const t of QUIZ_TEMI) {
+      const c = coloriTemaQuiz(t);
+      expect(Object.values(c).every((x) => x && !x.includes('var('))).toBe(true);
+      expect(quizDocument({ ...quiz, tema: t }, opts)).not.toContain('var(--qz-undefined');
+    }
+    expect(coloriTemaQuiz().bottone).toBe('#163300');
   });
 });

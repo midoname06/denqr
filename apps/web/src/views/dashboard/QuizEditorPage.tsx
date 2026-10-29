@@ -3,13 +3,14 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, CircleHelp, ExternalLink, ListChecks, Plus, QrCode, Send, ToggleLeft, Trash2, Trophy, X } from 'lucide-react';
-import { FORM_LINGUE, QUIZ_LIMITI, quizDocument, type DomandaQuiz, type FormLang, type QuizData } from '@qrv/core';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, CheckCircle2, CircleHelp, ExternalLink, LayoutTemplate, ListChecks, Plus, QrCode, Send, ToggleLeft, Trash2, Trophy, X } from 'lucide-react';
+import { FORM_LINGUE, QUIZ_LIMITI, QUIZ_TEMI, coloriTemaQuiz, quizDocument, type DomandaQuiz, type FormLang, type QuizData, type TemaQuiz } from '@qrv/core';
 import { Card } from '@/components/ui/Card';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Field';
 import { Toggle } from '@/components/ui/Toggle';
 import { Alert } from '@/components/ui/Alert';
+import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { changeQrDestination, getQrCode, renameQrCode } from '@/services/qrCodesService';
 import { generateQr } from '@/services/qrService';
@@ -17,6 +18,8 @@ import { friendlyError } from '@/lib/api';
 import { DEFAULT_DESIGN, type QrCodeRecord } from '@/types/qr';
 import { cn } from '@/utils/cn';
 import { chiaveContenuto } from '@/utils/chiaveContenuto';
+import { quizTradotto } from '@/lib/esempiTradotti';
+import { MODELLI_QUIZ, NOMI_TEMI, modelloQuiz, type ModelloQuiz } from '@/lib/modelliQuiz';
 import { useLingua, useT } from '@/i18n/Traduzioni';
 import { Passo } from './IdeaLabEditorPage';
 import { InvitoUpgrade } from './idealabPiano';
@@ -50,8 +53,180 @@ function problemaDomanda(d: DomandaQuiz, tr: Tr): string | null {
   return null;
 }
 
+/**
+ * Nuovo quiz. Senza `?modello=` mostra prima i modelli pronti (stile e
+ * domande già scritte) e "Parti da zero"; con `?modello=<id>` o
+ * `?modello=vuoto` apre l'editor. Indietro torna alla scelta.
+ */
 export function QuizNuovoPage() {
-  return <EditorQuiz />;
+  const tr = useT();
+  const lingua = useLingua();
+  // undefined = non ancora letto; 'scelta' = modelli; null = quiz vuoto.
+  const [modello, setModello] = useState<ModelloQuiz | null | 'scelta' | undefined>(undefined);
+  useEffect(() => {
+    const leggi = () => {
+      const id = new URLSearchParams(window.location.search).get('modello');
+      setModello(id ? modelloQuiz(id) : 'scelta');
+    };
+    leggi();
+    window.addEventListener('popstate', leggi);
+    return () => window.removeEventListener('popstate', leggi);
+  }, []);
+  const vai = (id: string | null) => {
+    window.history.pushState(null, '', id ? `?modello=${encodeURIComponent(id)}` : window.location.pathname);
+    setModello(id ? modelloQuiz(id) : 'scelta');
+    window.scrollTo({ top: 0 });
+  };
+  if (modello === undefined) return <Skeleton className="h-[640px] w-full" />;
+  if (modello === 'scelta') return <SceltaModelloQuiz onScegli={vai} />;
+  return (
+    <EditorQuiz
+      key={`${modello?.id ?? 'vuoto'}-${lingua}`}
+      modello={modello ? { ...quizTradotto(modello.dati, tr), lang: linguaValida(lingua) } : undefined}
+      onModelli={() => vai(null)}
+    />
+  );
+}
+
+/** La pagina pubblica di un modello, rimpicciolita: si vede lo stile vero, non un disegno. */
+function MiniaturaQuiz({ dati }: { dati: QuizData }) {
+  const tr = useT();
+  const srcDoc = useMemo(() => quizDocument(dati, { inizioUrl: '#', fineUrl: '#', anteprima: true }), [dati]);
+  return (
+    <div className="relative h-[230px] overflow-hidden rounded-[18px]" style={{ background: coloriTemaQuiz(dati.tema).sfondo }}>
+      <iframe
+        title={tr("Anteprima del modello {v1}", { v1: dati.title })}
+        srcDoc={srcDoc}
+        sandbox=""
+        tabIndex={-1}
+        aria-hidden
+        loading="lazy"
+        className="pointer-events-none absolute top-0 left-1/2 block h-[560px] w-[760px] origin-top -translate-x-1/2 scale-[0.42] border-0"
+      />
+    </div>
+  );
+}
+
+/** I modelli pronti, con in testa "Parti da zero". */
+function SceltaModelloQuiz({ onScegli }: { onScegli: (id: string) => void }) {
+  const tr = useT();
+  const lingua = useLingua();
+  const categorie = ['Tutti', ...new Set(MODELLI_QUIZ.map((x) => x.categoria))];
+  const [cat, setCat] = useState('Tutti');
+  const lista = MODELLI_QUIZ.filter((x) => cat === 'Tutti' || x.categoria === cat);
+  const datiDelModello = (x: ModelloQuiz): QuizData => ({ ...quizTradotto(x.dati, tr), lang: linguaValida(lingua), pubblicato: true });
+  return (
+    <>
+      <div className="mb-6">
+        <Link href="/dashboard/quiz" className="inline-flex items-center gap-1.5 text-body font-semibold text-ink-muted hover:text-ink">
+          <ArrowLeft size={14} aria-hidden /> {tr("I miei quiz")}
+        </Link>
+        <h1 className="mt-2 text-display-app text-ink">{tr("Crea un quiz")}</h1>
+        <p className="mt-1 max-w-[62ch] text-body text-ink-muted">
+          {tr("Parti da un modello pronto, con lo stile grafico e cinque domande già scritte, oppure da zero. Dopo puoi cambiare tutto: domande, risposte e stile.")}
+        </p>
+      </div>
+      <div role="tablist" aria-label={tr("Categorie")} className="mb-5 flex flex-wrap gap-2">
+        {categorie.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="tab"
+            aria-selected={cat === c}
+            onClick={() => setCat(c)}
+            className={cn('min-h-10 rounded-pill px-4 text-body font-semibold transition-colors', cat === c ? 'bg-ink text-white' : 'bg-surface text-ink ring-1 ring-line hover:bg-canvas-soft')}
+          >
+            {tr(c)}
+          </button>
+        ))}
+      </div>
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <li>
+          <div className="flex h-full flex-col rounded-card border-2 border-dashed border-line-strong bg-surface p-5">
+            <div className="mb-4 flex h-[230px] items-center justify-center rounded-[18px] bg-canvas-soft">
+              <span className="flex size-14 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep" aria-hidden>
+                <Plus size={26} strokeWidth={2.5} />
+              </span>
+            </div>
+            <Badge tone="neutral" className="self-start">{tr("Da zero")}</Badge>
+            <h2 className="mt-3 text-body-lg font-semibold text-ink">{tr("Parti da zero")}</h2>
+            <p className="mt-1 text-body text-ink-muted">{tr("Un quiz vuoto con lo stile classico DenQr: scrivi tu domande e risposte.")}</p>
+            <div className="mt-auto flex justify-end pt-5">
+              <Button variant="outline" size="sm" uppercase={false} iconRight={<ArrowRight size={14} />} onClick={() => onScegli('vuoto')}>
+                {tr("Crea quiz vuoto")}
+              </Button>
+            </div>
+          </div>
+        </li>
+        {lista.map((x) => {
+          const dati = datiDelModello(x);
+          return (
+            <li key={x.id}>
+              <Card padding="md" className="flex h-full flex-col">
+                <MiniaturaQuiz dati={dati} />
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  <Badge tone="neutral">{tr(x.categoria)}</Badge>
+                  <Badge tone="neutral">{tr("Stile {v1}", { v1: tr(NOMI_TEMI[x.dati.tema ?? 'denqr']) })}</Badge>
+                </div>
+                <h2 className="mt-3 text-body-lg font-semibold text-ink">{dati.title}</h2>
+                <p className="mt-1 text-body text-ink-muted">{tr(x.descrizione)}</p>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5">
+                  <span className="text-label text-ink-muted">{tr("{v1} domande", { v1: dati.domande.length })}</span>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" uppercase={false} iconLeft={<ExternalLink size={13} />} onClick={() => apriAnteprimaQuiz(dati, tr)}>
+                      {tr("Prova")}
+                    </Button>
+                    <Button variant="primary" size="sm" uppercase={false} iconRight={<ArrowRight size={14} />} onClick={() => onScegli(x.id)}>
+                      {tr("Usa questo modello")}
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+/** Campioni degli stili: si sceglie con un tocco e l'anteprima a destra cambia subito. */
+function SceltaTema({ valore, onCambia }: { valore: TemaQuiz; onCambia: (t: TemaQuiz) => void }) {
+  const tr = useT();
+  return (
+    <div role="radiogroup" aria-label={tr("Stile della pagina")} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {QUIZ_TEMI.map((t) => {
+        const c = coloriTemaQuiz(t);
+        const scelto = valore === t;
+        return (
+          <button
+            key={t}
+            type="button"
+            role="radio"
+            aria-checked={scelto}
+            onClick={() => onCambia(t)}
+            className={cn('group rounded-input border-2 p-1.5 text-left transition-colors', scelto ? 'border-ink' : 'border-transparent hover:border-line-strong')}
+          >
+            <span className="relative block h-20 overflow-hidden rounded-[10px]" style={{ background: c.sfondo }} aria-hidden>
+              <span className="absolute inset-x-3 top-2.5 bottom-0 overflow-hidden rounded-t-[8px] bg-white shadow-sm">
+                <span className="flex h-7 items-center justify-center" style={{ background: c.testa }}>
+                  <span className="h-1.5 w-10 rounded-pill opacity-90" style={{ background: c.testaTesto }} />
+                </span>
+                <span className="mx-2 mt-2 block h-1.5 w-3/4 rounded-pill bg-[#E4E6E1]" />
+                <span className="mx-2 mt-2 block h-3.5 rounded-pill" style={{ background: c.bottone }} />
+              </span>
+              {scelto && (
+                <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-pill bg-ink text-white">
+                  <Check size={12} strokeWidth={3} />
+                </span>
+              )}
+            </span>
+            <span className="mt-1.5 block px-0.5 text-label font-semibold text-ink">{tr(NOMI_TEMI[t])}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export function QuizModificaPage({ id }: { id: string }) {
@@ -78,15 +253,16 @@ export function QuizModificaPage({ id }: { id: string }) {
   return <EditorQuiz qr={qr} />;
 }
 
-function EditorQuiz({ qr }: { qr?: QrCodeRecord }) {
+function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: Partial<QuizData>; onModelli?: () => void }) {
   const tr = useT();
   const linguaDashboard = useLingua();
   const router = useRouter();
-  const iniziali = qr ? datiDi(qr) : {};
-  const [titolo, setTitolo] = useState(qr ? (iniziali.title ?? qr.name) : '');
+  const iniziali = qr ? datiDi(qr) : (modello ?? {});
+  const [titolo, setTitolo] = useState(qr ? (iniziali.title ?? qr.name) : (iniziali.title ?? ''));
   const [descrizione, setDescrizione] = useState(iniziali.description ?? '');
   const [domande, setDomande] = useState<DomandaQuiz[]>(() => (iniziali.domande?.length ? iniziali.domande : [nuovaDomanda('multipla')]));
   const [classifica, setClassifica] = useState(Boolean(iniziali.classifica));
+  const [tema, setTema] = useState<TemaQuiz>(iniziali.tema ?? 'denqr');
   const [hideBranding, setHideBranding] = useState(Boolean(iniziali.hideBranding));
   const [autoLang, setAutoLang] = useState(iniziali.autoLang !== false);
   const [lingua, setLingua] = useState<FormLang>(() => linguaValida(qr ? iniziali.lang : linguaDashboard));
@@ -130,6 +306,7 @@ function EditorQuiz({ qr }: { qr?: QrCodeRecord }) {
     classifica,
     hideBranding,
     pubblicato,
+    tema,
   });
 
   const salva = async (pubblicato: boolean) => {
@@ -163,7 +340,14 @@ function EditorQuiz({ qr }: { qr?: QrCodeRecord }) {
         <Link href={qr ? `/dashboard/quiz/${qr.id}` : '/dashboard/quiz'} className="inline-flex items-center gap-1.5 text-body font-semibold text-ink-muted hover:text-ink">
           <ArrowLeft size={14} aria-hidden /> {qr ? tr("Torna al quiz") : tr("I miei quiz")}
         </Link>
-        <h1 className="mt-2 text-display-app text-ink">{qr ? tr("Modifica quiz") : tr("Crea un quiz")}</h1>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-display-app text-ink">{qr ? tr("Modifica quiz") : tr("Crea un quiz")}</h1>
+          {onModelli && (
+            <Button type="button" variant="outline" size="sm" uppercase={false} iconLeft={<LayoutTemplate size={14} />} onClick={onModelli}>
+              {tr("Cambia modello")}
+            </Button>
+          )}
+        </div>
         <p className="mt-1 max-w-[62ch] text-body text-ink-muted">
           {tr("Scrivi le domande e scegli le risposte giuste: chi inquadra il QR risponde una domanda alla volta e alla fine vede il suo punteggio. A destra vedi esattamente cosa vedrà.")}
         </p>
@@ -186,11 +370,15 @@ function EditorQuiz({ qr }: { qr?: QrCodeRecord }) {
           }}
         >
           <Passo n={1} titolo="Di cosa parla il quiz?" descrizione="Titolo e descrizione sono la prima cosa che legge chi inquadra il QR.">
-            <Input label="Titolo" value={titolo} onChange={(e) => setTitolo(e.target.value)} maxLength={TITOLO_MAX} placeholder={tr("Es. Quanto conosci la nostra azienda?")} autoFocus={!qr} required />
+            <Input label="Titolo" value={titolo} onChange={(e) => setTitolo(e.target.value)} maxLength={TITOLO_MAX} placeholder={tr("Es. Quanto conosci la nostra azienda?")} autoFocus={!qr && !modello} required />
             <Textarea label="Descrizione" value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={DESCRIZIONE_MAX} rows={3} placeholder={tr("Due righe per invitare a partecipare.")} />
           </Passo>
 
-          <Passo n={2} titolo="Domande" descrizione="Scelta multipla (da 2 a 4 risposte) o vero/falso. Per ognuna scegli la risposta giusta: chi partecipa la scopre solo alla fine.">
+          <Passo n={2} titolo="Stile della pagina" descrizione="Colori, forme e caratteri della pagina che si apre dal QR. Le domande restano le stesse.">
+            <SceltaTema valore={tema} onCambia={setTema} />
+          </Passo>
+
+          <Passo n={3} titolo="Domande" descrizione="Scelta multipla (da 2 a 4 risposte) o vero/falso. Per ognuna scegli la risposta giusta: chi partecipa la scopre solo alla fine.">
             {domande.length === 0 && <p className="text-label text-ink-muted">{tr("Ancora nessuna domanda: aggiungine una qui sotto.")}</p>}
             <ol className="space-y-3">
               {domande.map((d, i) => (
@@ -230,7 +418,7 @@ function EditorQuiz({ qr }: { qr?: QrCodeRecord }) {
             )}
           </Passo>
 
-          <Passo n={3} titolo="Classifica" descrizione="Alla fine del quiz, chi accetta di comparire vede la sua posizione: prima chi ha più punti, a parità chi è stato più veloce.">
+          <Passo n={4} titolo="Classifica" descrizione="Alla fine del quiz, chi accetta di comparire vede la sua posizione: prima chi ha più punti, a parità chi è stato più veloce.">
             <Toggle
               label="Mostrare la classifica"
               description={piano && !piano.statisticheComplete ? tr("La classifica è inclusa da Starter in su.") : tr("Si vede solo il nome scelto dal partecipante, o “Anonimo”. Mai l’email.")}
@@ -240,7 +428,7 @@ function EditorQuiz({ qr }: { qr?: QrCodeRecord }) {
             />
           </Passo>
 
-          <Passo n={4} titolo="Lingua della pagina" descrizione="Cambiano pulsanti, messaggi e “Vero/Falso”. Titolo, descrizione e domande restano come li scrivi tu.">
+          <Passo n={5} titolo="Lingua della pagina" descrizione="Cambiano pulsanti, messaggi e “Vero/Falso”. Titolo, descrizione e domande restano come li scrivi tu.">
             <select
               aria-label={tr("Lingua della pagina")}
               value={autoLang ? 'auto' : lingua}
@@ -264,7 +452,7 @@ function EditorQuiz({ qr }: { qr?: QrCodeRecord }) {
             </p>
           </Passo>
 
-          <Passo n={5} titolo="Marchio DenQr" descrizione="In fondo alla pagina c’è la scritta “Creato con DenQr”.">
+          <Passo n={6} titolo="Marchio DenQr" descrizione="In fondo alla pagina c’è la scritta “Creato con DenQr”.">
             <Toggle
               label="Nascondere “Creato con DenQr”"
               description={piano && !piano.senzaMarchio ? tr("Incluso nel piano Pro.") : tr("La pagina pubblica non mostra il marchio DenQr.")}

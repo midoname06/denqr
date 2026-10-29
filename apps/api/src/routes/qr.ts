@@ -529,14 +529,33 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
     const dati = parsePayload('denqrquiz', qr.destinations[0]?.payload ?? {}) as unknown as QuizData;
     const completi = context.entitlements.can('quiz_full_stats');
 
-    const [partecipanti, media, completati] = await Promise.all([
+    const [partecipanti, media, completati, ultimi] = await Promise.all([
       prisma.quizAttempt.count({ where: { qrId: qr.id } }),
-      prisma.quizAttempt.aggregate({ where: { qrId: qr.id, completedAt: { not: null } }, _avg: { score: true, maxScore: true } }),
+      prisma.quizAttempt.aggregate({ where: { qrId: qr.id, completedAt: { not: null } }, _avg: { score: true, maxScore: true, durationMs: true } }),
       prisma.quizAttempt.count({ where: { qrId: qr.id, completedAt: { not: null } } }),
+      /* Come sono andati (fasce di punteggio), dai tentativi conclusi più recenti. */
+      prisma.quizAttempt.findMany({ where: { qrId: qr.id, completedAt: { not: null } }, orderBy: { completedAt: 'desc' }, take: 5000, select: { score: true, maxScore: true } }),
     ]);
     const mediaPunti = media._avg.score ?? 0;
     const mediaTotale = media._avg.maxScore ?? 0;
-    const base = { partecipanti, completati, mediaPunti: Math.round(mediaPunti * 10) / 10, mediaPercentuale: mediaTotale ? Math.round((mediaPunti / mediaTotale) * 100) : 0, completi };
+    /* Fasce: meno della metà, metà o più, almeno l'80%, tutto giusto. */
+    const fasce = { bassa: 0, media: 0, alta: 0, piena: 0 };
+    for (const t of ultimi) {
+      const p = t.maxScore ? (t.score ?? 0) / t.maxScore : 0;
+      if (p >= 1) fasce.piena++;
+      else if (p >= 0.8) fasce.alta++;
+      else if (p >= 0.5) fasce.media++;
+      else fasce.bassa++;
+    }
+    const base = {
+      partecipanti,
+      completati,
+      mediaPunti: Math.round(mediaPunti * 10) / 10,
+      mediaPercentuale: mediaTotale ? Math.round((mediaPunti / mediaTotale) * 100) : 0,
+      tempoMedio: Math.round((media._avg.durationMs ?? 0) / 1000),
+      fasce,
+      completi,
+    };
     if (!completi) return base;
 
     const classifica = await prisma.quizAttempt.findMany({
