@@ -111,7 +111,7 @@ export function EditorTestata({
             onPointerUp={fine}
             onPointerCancel={fine}
             onKeyDown={tasti}
-            className="relative cursor-grab touch-none self-start rounded-[12px] outline-2 outline-offset-4 outline-white/70 hover:outline-dashed focus-visible:outline-dashed active:cursor-grabbing"
+            className="relative cursor-grab touch-none self-start rounded-[12px] outline-2 outline-offset-4 outline-dashed outline-white/45 hover:outline-white/90 focus-visible:outline-white/90 active:cursor-grabbing"
             style={{ left: `${t.x}%`, transform: `translateX(-${t.x}%)`, maxWidth: `${LARGHEZZA_BLOCCO}%` }}
           >
             {t.icona && (
