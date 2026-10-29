@@ -3,7 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowUp, CheckCircle2, ExternalLink, Plus, QrCode, Send, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowUp, CheckCircle2, ExternalLink, Lightbulb, Plus, QrCode, Send, Users, X } from 'lucide-react';
 import {
   FORM_LINGUE,
   IDEALAB_LIMITI,
@@ -14,11 +14,13 @@ import {
   type FormLang,
   type IdeaLabData,
   type IdeaLabImpostazioni,
+  type Testata,
 } from '@qrv/core';
 import { Card } from '@/components/ui/Card';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Field';
 import { Toggle } from '@/components/ui/Toggle';
+import { EditorTestata } from '@/components/qr/EditorTestata';
 import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { changeQrDestination, getQrCode, renameQrCode } from '@/services/qrCodesService';
@@ -81,6 +83,8 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
   const [titolo, setTitolo] = useState(qr ? (iniziali.title ?? qr.name) : '');
   const [descrizione, setDescrizione] = useState(iniziali.description ?? '');
   const [impostazioni, setImpostazioni] = useState<IdeaLabImpostazioni>(() => idealabImpostazioni(iniziali));
+  /* Assente = intestazione verde di sempre; `undefined` si salva come chiave tolta (vedi `salva`). */
+  const [testata, setTestata] = useState<Testata | undefined>(iniziali.testata);
   /* Lingua del laboratorio: quella scelta, o (nuovo) quella della dashboard di chi lo crea. */
   const [lingua, setLingua] = useState<FormLang>(() => linguaValida(qr ? iniziali.lang : linguaDashboard));
   const [linguaAnteprima, setLinguaAnteprima] = useState<FormLang>(() => linguaValida(qr && !idealabImpostazioni(iniziali).autoLang ? iniziali.lang : linguaDashboard));
@@ -111,7 +115,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
     if (!titolo.trim()) return;
     setOccupato(true);
     setErrore(null);
-    const dati = { ...impostazioni, title: titolo.trim(), description: descrizione.trim(), lang: lingua };
+    const dati = { ...impostazioni, title: titolo.trim(), description: descrizione.trim(), lang: lingua, testata };
     try {
       if (qr) {
         /* Si tiene il resto del payload: cambia solo ciò che si vede qui. */
@@ -133,6 +137,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
     title: titolo.trim() || tr("Il titolo del tuo laboratorio"),
     description: descrizione.trim(),
     lang: linguaAnteprima,
+    testata,
   };
 
   return (
@@ -183,7 +188,17 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             <Textarea label="Descrizione" value={descrizione} onChange={(e) => setDescrizione(e.target.value)} maxLength={DESCRIZIONE_MAX} rows={3} placeholder={tr("Spiega su cosa vuoi ricevere idee.")} />
           </Passo>
 
-          <Passo n={2} titolo="Cosa chiedi a chi partecipa" descrizione="Titolo e descrizione dell'idea ci sono sempre. Il resto lo decidi tu.">
+          <Passo n={2} titolo="Intestazione" descrizione="Come su un editor grafico: scegli uno sfondo o carica una foto, poi trascina il testo dove vuoi.">
+            <EditorTestata
+              valore={testata}
+              onCambia={setTestata}
+              titolo={titolo.trim() || tr("Il titolo del tuo laboratorio")}
+              descrizione={descrizione.trim()}
+              stile={{ sfondo: '#163300', testo: '#FFFFFF', icona: <Lightbulb size={26} className="text-yellow-500" /> }}
+            />
+          </Passo>
+
+          <Passo n={3} titolo="Cosa chiedi a chi partecipa" descrizione="Titolo e descrizione dell'idea ci sono sempre. Il resto lo decidi tu.">
             <Toggle label="Consentire idee anonime" description="Chi invia può nascondere nome, email e telefono: non vengono salvati." checked={impostazioni.allowAnonymous} onChange={(v) => set({ allowAnonymous: v })} />
             <Toggle label="Mostrare campo email" checked={impostazioni.showEmail} onChange={(v) => set({ showEmail: v, requireEmail: v && impostazioni.requireEmail })} />
             <Toggle label="Rendere obbligatoria l'email" description="Solo per gli invii non anonimi." checked={impostazioni.requireEmail} disabled={!impostazioni.showEmail} onChange={(v) => set({ requireEmail: v })} />
@@ -194,7 +209,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             )}
           </Passo>
 
-          <Passo n={3} titolo="Community e voti" descrizione="Le idee che approvi possono comparire sotto il modulo, in “Idee della community”.">
+          <Passo n={4} titolo="Community e voti" descrizione="Le idee che approvi possono comparire sotto il modulo, in “Idee della community”.">
             <Toggle label="Pubblicare automaticamente le idee" description="Le idee approvate compaiono subito in “Idee della community”. Se è spento, le pubblichi tu una per una." checked={impostazioni.autoPublish} onChange={(v) => set({ autoPublish: v })} />
             <Toggle
               label="Attivare votazioni pubbliche"
@@ -205,7 +220,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             />
           </Passo>
 
-          <Passo n={4} titolo="Email ai partecipanti" descrizione="Partono solo a chi lascia l’email e chiede di ricevere aggiornamenti.">
+          <Passo n={5} titolo="Email ai partecipanti" descrizione="Partono solo a chi lascia l’email e chiede di ricevere aggiornamenti.">
             {senzaEmail ? (
               <p className="rounded-input bg-canvas-soft px-3 py-2 text-label text-ink-muted">{tr("Le email automatiche ai partecipanti sono incluse da Starter in su. Con il tuo piano le idee arrivano lo stesso, senza email.")}</p>
             ) : (
@@ -219,7 +234,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             <Toggle label="Inviare notifica di rifiuto" description="Un messaggio gentile quando un’idea non viene accolta." checked={impostazioni.rejectionEmail} disabled={!impostazioni.showEmail || senzaEmail} onChange={(v) => set({ rejectionEmail: v })} />
           </Passo>
 
-          <Passo n={5} titolo="Lingua della pagina" descrizione="Cambiano etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.">
+          <Passo n={6} titolo="Lingua della pagina" descrizione="Cambiano etichette, pulsanti, messaggi ed email ai partecipanti. Titolo, descrizione e categorie restano come li scrivi tu.">
             <select
               aria-label={tr("Lingua della pagina")}
               value={impostazioni.autoLang ? 'auto' : lingua}
@@ -238,7 +253,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             </p>
           </Passo>
 
-          <Passo n={6} titolo="Marchio DenQr" descrizione="In fondo alla pagina pubblica c’è la scritta “Creato con DenQr”.">
+          <Passo n={7} titolo="Marchio DenQr" descrizione="In fondo alla pagina pubblica c’è la scritta “Creato con DenQr”.">
             <Toggle
               label="Nascondere “Creato con DenQr”"
               description={piano && !piano.senzaMarchio ? tr("Incluso nel piano Pro.") : tr("La pagina pubblica non mostra il marchio DenQr.")}

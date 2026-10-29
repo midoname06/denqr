@@ -4,13 +4,14 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, CheckCircle2, CircleHelp, ExternalLink, LayoutTemplate, ListChecks, Plus, QrCode, Send, ToggleLeft, Trash2, Trophy, X } from 'lucide-react';
-import { FORM_LINGUE, QUIZ_LIMITI, QUIZ_TEMI, coloriTemaQuiz, quizDocument, type DomandaQuiz, type FormLang, type QuizData, type TemaQuiz } from '@qrv/core';
+import { FORM_LINGUE, QUIZ_LIMITI, QUIZ_TEMI, coloriTemaQuiz, quizDocument, type DomandaQuiz, type FormLang, type QuizData, type TemaQuiz, type Testata } from '@qrv/core';
 import { Card } from '@/components/ui/Card';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Field';
 import { Toggle } from '@/components/ui/Toggle';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
+import { EditorTestata } from '@/components/qr/EditorTestata';
 import { Skeleton } from '@/components/ui/EmptyState';
 import { changeQrDestination, getQrCode, renameQrCode } from '@/services/qrCodesService';
 import { generateQr } from '@/services/qrService';
@@ -263,6 +264,7 @@ function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: P
   const [domande, setDomande] = useState<DomandaQuiz[]>(() => (iniziali.domande?.length ? iniziali.domande : [nuovaDomanda('multipla')]));
   const [classifica, setClassifica] = useState(Boolean(iniziali.classifica));
   const [tema, setTema] = useState<TemaQuiz>(iniziali.tema ?? 'denqr');
+  const [testata, setTestata] = useState<Testata | undefined>(iniziali.testata);
   const [hideBranding, setHideBranding] = useState(Boolean(iniziali.hideBranding));
   const [autoLang, setAutoLang] = useState(iniziali.autoLang !== false);
   const [lingua, setLingua] = useState<FormLang>(() => linguaValida(qr ? iniziali.lang : linguaDashboard));
@@ -307,6 +309,7 @@ function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: P
     hideBranding,
     pubblicato,
     tema,
+    testata,
   });
 
   const salva = async (pubblicato: boolean) => {
@@ -378,7 +381,18 @@ function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: P
             <SceltaTema valore={tema} onCambia={setTema} />
           </Passo>
 
-          <Passo n={3} titolo="Domande" descrizione="Scelta multipla (da 2 a 4 risposte) o vero/falso. Per ognuna scegli la risposta giusta: chi partecipa la scopre solo alla fine.">
+          <Passo n={3} titolo="Intestazione" descrizione="Come su un editor grafico: scegli uno sfondo o carica una foto, poi trascina il testo dove vuoi.">
+            <EditorTestata
+              valore={testata}
+              onCambia={setTestata}
+              titolo={titolo.trim() || tr("Il titolo del tuo quiz")}
+              descrizione={descrizione.trim()}
+              stile={{ sfondo: coloriTemaQuiz(tema).testa, testo: coloriTemaQuiz(tema).testaTesto, titoli: coloriTemaQuiz(tema).titoli, icona: <CircleHelp size={26} style={{ color: coloriTemaQuiz(tema).accento }} /> }}
+              sotto={domande.length > 0 && <span className="mt-3.5 inline-block rounded-pill bg-white/20 px-3 py-1 text-[13px] font-bold">{domande.length === 1 ? tr("1 domanda") : tr("{v1} domande", { v1: domande.length })}</span>}
+            />
+          </Passo>
+
+          <Passo n={4} titolo="Domande" descrizione="Scelta multipla (da 2 a 4 risposte) o vero/falso. Per ognuna scegli la risposta giusta: chi partecipa la scopre solo alla fine.">
             {domande.length === 0 && <p className="text-label text-ink-muted">{tr("Ancora nessuna domanda: aggiungine una qui sotto.")}</p>}
             <ol className="space-y-3">
               {domande.map((d, i) => (
@@ -418,7 +432,7 @@ function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: P
             )}
           </Passo>
 
-          <Passo n={4} titolo="Classifica" descrizione="Alla fine del quiz, chi accetta di comparire vede la sua posizione: prima chi ha più punti, a parità chi è stato più veloce.">
+          <Passo n={5} titolo="Classifica" descrizione="Alla fine del quiz, chi accetta di comparire vede la sua posizione: prima chi ha più punti, a parità chi è stato più veloce.">
             <Toggle
               label="Mostrare la classifica"
               description={piano && !piano.statisticheComplete ? tr("La classifica è inclusa da Starter in su.") : tr("Si vede solo il nome scelto dal partecipante, o “Anonimo”. Mai l’email.")}
@@ -428,7 +442,7 @@ function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: P
             />
           </Passo>
 
-          <Passo n={5} titolo="Lingua della pagina" descrizione="Cambiano pulsanti, messaggi e “Vero/Falso”. Titolo, descrizione e domande restano come li scrivi tu.">
+          <Passo n={6} titolo="Lingua della pagina" descrizione="Cambiano pulsanti, messaggi e “Vero/Falso”. Titolo, descrizione e domande restano come li scrivi tu.">
             <select
               aria-label={tr("Lingua della pagina")}
               value={autoLang ? 'auto' : lingua}
@@ -452,7 +466,7 @@ function EditorQuiz({ qr, modello, onModelli }: { qr?: QrCodeRecord; modello?: P
             </p>
           </Passo>
 
-          <Passo n={6} titolo="Marchio DenQr" descrizione="In fondo alla pagina c’è la scritta “Creato con DenQr”.">
+          <Passo n={7} titolo="Marchio DenQr" descrizione="In fondo alla pagina c’è la scritta “Creato con DenQr”.">
             <Toggle
               label="Nascondere “Creato con DenQr”"
               description={piano && !piano.senzaMarchio ? tr("Incluso nel piano Pro.") : tr("La pagina pubblica non mostra il marchio DenQr.")}

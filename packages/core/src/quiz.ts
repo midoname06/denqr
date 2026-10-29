@@ -14,6 +14,7 @@ import type { FormLang } from './denqr-form.js';
 import type { PlanFeatures } from './entitlements.js';
 import { FIRMA_DENQR_CSS, firmaDenqr } from './firma-denqr.js';
 import { linguaVisitatore } from './idealab.js';
+import { cssTestata, testataPulita, testataSchema, type Testata } from './testata.js';
 
 export const QUIZ_LIMITI = { titolo: 120, descrizione: 1000, domande: 200, testoDomanda: 300, opzione: 150, opzioniMin: 2, opzioniMax: 4, nome: 60, email: 200 } as const;
 
@@ -49,6 +50,8 @@ export interface QuizData {
   pubblicato?: boolean;
   /** Stile grafico della pagina; assente = `denqr`. */
   tema?: TemaQuiz;
+  /** Intestazione personalizzata (sfondo, foto, posizione del testo); assente = quella dello stile. */
+  testata?: Testata;
 }
 
 const domandaSchema = z
@@ -87,6 +90,7 @@ export const quizSchema = z.object({
   hideBranding: z.boolean().optional().default(false).catch(false),
   pubblicato: z.boolean().optional().default(false).catch(false),
   tema: z.enum(QUIZ_TEMI).optional().default('denqr').catch('denqr'),
+  testata: testataSchema,
 });
 
 /* ------------------------------------------------------- limiti di piano -- */
@@ -468,10 +472,10 @@ const TEMI: Record<TemaQuiz, StileTema> = {
 const temaValido = (t?: string): TemaQuiz => ((QUIZ_TEMI as readonly string[]).includes(t ?? '') ? (t as TemaQuiz) : 'denqr');
 
 /** I colori principali di un tema, per disegnarne il campione in dashboard. */
-export function coloriTemaQuiz(tema?: string): { sfondo: string; testa: string; testaTesto: string; accento: string; bottone: string; bottoneTesto: string } {
+export function coloriTemaQuiz(tema?: string): { sfondo: string; testa: string; testaTesto: string; accento: string; bottone: string; bottoneTesto: string; titoli: string } {
   const v = { ...BASE_TEMA, ...TEMI[temaValido(tema)].v };
   const r = (x: string): string => (x.startsWith('var(--qz-') ? r(v[x.slice(9, -1)] ?? '') : x);
-  return { sfondo: r(v.bg!), testa: r(v.testa!), testaTesto: r(v['testa-testo']!), accento: r(v.acc!), bottone: r(v.btn!), bottoneTesto: r(v['btn-testo']!) };
+  return { sfondo: r(v.bg!), testa: r(v.testa!), testaTesto: r(v['testa-testo']!), accento: r(v.acc!), bottone: r(v.btn!), bottoneTesto: r(v['btn-testo']!), titoli: r(v.titoli!) };
 }
 
 /** Le variabili e le decorazioni del tema, da mettere dopo il CSS di base. */
@@ -587,6 +591,7 @@ export function quizDocument(d: QuizData, opts: QuizRenderOptions): string {
   const titolo = d.title?.trim() || 'Quiz';
   const firma = d.hideBranding ? '' : firmaDenqr({ href: opts.firmaHref, lang, origine: 'quiz', anteprima: opts.anteprima });
   const domande = quizPubblico({ ...d, lang });
+  const testata = testataPulita(d.testata);
   const head = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -598,9 +603,9 @@ ${d.description?.trim() ? `<meta name="description" content="${esc(d.description
 ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ''}
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="${TEMI[temaValido(d.tema)].barra}">
-<style>${CSS}${cssTema(d.tema)}</style>
+<style>${CSS}${cssTema(d.tema)}${cssTestata(testata, '.qz-testa', 'var(--qz-icona)')}</style>
 </head>`;
-  const testa = `<header class="qz-testa"><h1>${esc(titolo)}</h1>${d.description?.trim() ? `<p>${esc(d.description)}</p>` : ''}${domande.length ? `<span class="qz-chip">${esc(domande.length === 1 ? t.domanda1 : t.domandeN.replace('{n}', String(domande.length)))}</span>` : ''}</header>`;
+  const testa = `<header class="qz-testa${testata ? ' tt' : ''}"><div class="tt-blocco"><h1>${esc(titolo)}</h1>${d.description?.trim() ? `<p>${esc(d.description)}</p>` : ''}${domande.length ? `<span class="qz-chip">${esc(domande.length === 1 ? t.domanda1 : t.domandeN.replace('{n}', String(domande.length)))}</span>` : ''}</div></header>`;
 
   if (d.pubblicato === false && !opts.anteprima) {
     return `${head}<body><main class="qz"><div class="qz-scheda">${testa}<div class="qz-chiuso"><h2>${esc(t.nonPubblicato)}</h2><p>${esc(t.nonPubblicatoTesto)}</p></div></div>${firma}</main></body></html>`;

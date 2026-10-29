@@ -383,8 +383,8 @@ export interface FormRenderOptions {
   flagBase?: string;
   /** Niente "Creato con DenQr" sotto la scheda (DenQr IdeaLab sui piani che lo consentono). */
   senzaFirma?: boolean;
-  /** Aggiunte di chi riusa il modulo (DenQr IdeaLab): CSS, HTML sotto la scheda e script. */
-  extra?: { css?: string; dopoScheda?: string; script?: string };
+  /** Aggiunte di chi riusa il modulo (DenQr IdeaLab): CSS, HTML sotto la scheda, script e classe dell'intestazione. */
+  extra?: { css?: string; dopoScheda?: string; script?: string; classeTesta?: string };
 }
 
 interface ContestoCampo {
@@ -614,7 +614,7 @@ export function renderDenqrForm(d: DenqrFormData, opts: FormRenderOptions): Form
 
   const body = `<main class="df"><div class="df-scheda">
   <div id="df-modulo">
-    <header class="df-testa">${logo ? `<img class="df-logo" src="${esc(logo)}" alt="">` : ''}<h1>${esc(titolo)}</h1>${d.description?.trim() ? `<p>${esc(d.description)}</p>` : ''}</header>
+    <header class="df-testa${opts.extra?.classeTesta ? ` ${esc(opts.extra.classeTesta)}` : ''}"><div class="tt-blocco">${logo ? `<img class="df-logo" src="${esc(logo)}" alt="">` : ''}<h1>${esc(titolo)}</h1>${d.description?.trim() ? `<p>${esc(d.description)}</p>` : ''}</div></header>
     <form class="df-corpo" method="post" action="${esc(opts.actionUrl)}" novalidate>
       ${campi || '<p class="df-aiuto">Aggiungi un campo per iniziare.</p>'}
       <div class="df-trappola" aria-hidden="true"><label>Sito <input type="text" name="sito" tabindex="-1" autocomplete="off"></label></div>

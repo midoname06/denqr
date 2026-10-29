@@ -14,6 +14,7 @@
 
 import { denqrFormDocument, validaRisposte, type DenqrFormData, type FormField, type FormLang, type FormRenderOptions } from './denqr-form.js';
 import type { PlanFeatures } from './entitlements.js';
+import { cssTestata, testataPulita, type Testata } from './testata.js';
 
 export const IDEALAB_LIMITI = { titolo: 120, descrizione: 1000, ideaTitolo: 150, ideaDescrizione: 3000, nome: 100, email: 200, telefono: 40, categorie: 20, categoria: 40 } as const;
 
@@ -49,9 +50,11 @@ export interface IdeaLabData {
   rejectionEmail?: boolean;
   /** Pagina pubblica senza "Creato con DenQr" (vale solo sui piani che lo includono). */
   hideBranding?: boolean;
+  /** Intestazione personalizzata (sfondo, foto, posizione del testo); assente = quella verde di sempre. */
+  testata?: Testata;
 }
 
-export type IdeaLabImpostazioni = Required<Omit<IdeaLabData, 'title' | 'description' | 'lang'>>;
+export type IdeaLabImpostazioni = Required<Omit<IdeaLabData, 'title' | 'description' | 'lang' | 'testata'>>;
 
 /** Valori per i laboratori che non li hanno ancora scelti (anche quelli creati prima delle impostazioni). */
 export const IDEALAB_IMPOSTAZIONI_DEFAULT: IdeaLabImpostazioni = {
@@ -593,7 +596,9 @@ export function idealabDocument(d: IdeaLabData, opts: IdeaLabRenderOptions): str
       ? `<section class="il-community" id="il-community" hidden aria-labelledby="il-ct"><div class="il-ctesta"><span class="il-cicona">${ICONA_COMMUNITY}</span><h2 id="il-ct">${t.community.replace(/[<>&"]/g, '')}</h2></div><p class="il-csub" id="il-csub"></p><ul class="il-lista" id="il-lista"></ul><p class="il-cerr" id="il-cerr" role="status" hidden></p></section>`
       : '';
   const script = SCRIPT_ANONIMO + (community ? `\n${scriptCommunity(t, opts.communityUrl ?? '#', opts.votoUrl ?? '#', esempio)}` : '');
-  return denqrFormDocument(idealabComeModulo(d), { ...opts, senzaFirma: opts.senzaFirma ?? Boolean(d.hideBranding), extra: { css: CSS, dopoScheda: community, script } });
+  const testata = testataPulita(d.testata);
+  const css = CSS + cssTestata(testata, '.df-testa', `rgba(255,255,255,.14) ${svgUri(LAMPADINA, '#9FE870')} center/26px no-repeat`);
+  return denqrFormDocument(idealabComeModulo(d), { ...opts, senzaFirma: opts.senzaFirma ?? Boolean(d.hideBranding), extra: { css, dopoScheda: community, script, classeTesta: testata ? 'tt' : undefined } });
 }
 
 /* ---------------------------------------------------------- validazione -- */

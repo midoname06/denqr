@@ -5,6 +5,7 @@ import { PAGE_BLOCK_KINDS, PAGE_BUTTON_STYLES, PAGE_FONTS, PAGE_SPACINGS, PAGE_T
 import { FORM_FIELD_KINDS, FORM_KINDS_CON_OPZIONI, FORM_LIMITI } from '../denqr-form.js';
 import { IDEALAB_IMPOSTAZIONI_DEFAULT as IDEALAB_D, IDEALAB_LIMITI, pulisciCategorie } from '../idealab.js';
 import { quizSchema } from '../quiz.js';
+import { testataSchema } from '../testata.js';
 
 /**
  * Tipi che, in modalità dinamica, servono una pagina generata dalla
@@ -568,6 +569,7 @@ export const ideaLabPlugin: AnyQrTypePlugin = {
     approvalEmail: z.boolean().optional().default(IDEALAB_D.approvalEmail).catch(IDEALAB_D.approvalEmail),
     rejectionEmail: z.boolean().optional().default(IDEALAB_D.rejectionEmail).catch(IDEALAB_D.rejectionEmail),
     hideBranding: z.boolean().optional().default(IDEALAB_D.hideBranding).catch(IDEALAB_D.hideBranding),
+    testata: testataSchema,
   }),
   encodeStatic: null,
   resolveDestination: null,
