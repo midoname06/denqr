@@ -3,7 +3,7 @@ import { linguaBrowser, linguaDa, type Lingua } from './lingua.js';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
-import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, LIMITI_IDEALAB_PRUDENTI, LIMITI_QUIZ_PRUDENTI, QUIZ_LIMITI, correggiQuiz, quizEntroIlPiano, quizPerVisitatore, quizTesti, type QuizData, estrattoIdea, idealabComeModulo, idealabEntroIlPiano, idealabImpostazioni, idealabPerVisitatore, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
+import { AppError, ErrorCode, PAGE_BLOCK_INFO, PAGE_SOCIAL_INFO, denqrFormChiusoDocument, denqrFormGrazieDocument, esitoQuizHtml, LIMITI_IDEALAB_PRUDENTI, LIMITI_QUIZ_PRUDENTI, QUIZ_LIMITI, correggiQuiz, quizEntroIlPiano, quizPerVisitatore, quizTesti, type QuizData, estrattoIdea, idealabComeModulo, LIMITI_LOST_PRUDENTI, lostChiusoDocument, lostEntroIlPiano, lostPerVisitatore, lostTesti, validaMessaggioLost, type LostData, idealabEntroIlPiano, idealabImpostazioni, idealabPerVisitatore, idealabTesti, validaIdea, moduloChiuso, testiChiusura, parsePayload, validaRisposte, valutaQuiz, type DenqrFormData, type EsitoQuiz, type DenqrPageData, type IdeaLabData, type PageBlockKind, type PageSocial } from '@qrv/core';
 import { prisma } from '@qrv/db';
 import { recordFormSubmission, recordIdea, recordPageEvent, recordScan } from './analytics.js';
 import { config } from './config.js';
@@ -11,7 +11,7 @@ import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
-import { icsText, laboratorioIdee, moduloDenqr, paginaDenqr, renderHosted, vcfText } from './pages/hosted/index.js';
+import { icsText, laboratorioIdee, moduloDenqr, paginaDenqr, paginaOggetto, renderHosted, vcfText } from './pages/hosted/index.js';
 import type { InfoFile } from './pages/hosted/file.js';
 import { immagine } from './pages/hosted/shared.js';
 import {
@@ -469,6 +469,70 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     return grazie();
   });
 
+  /* DenQr Lost: chi ha trovato un oggetto scrive al proprietario. Il
+     messaggio si salva sempre (anche oltre il tetto di email del piano: lì si
+     ferma solo l'email, che manda l'API); chi scrive non riceve mai dati del
+     proprietario. Anti-spam: campo trappola, testo controllato sul server,
+     MESSAGGI_LOST_PER_IP ogni 10 minuti per indirizzo e oggetto (in memoria
+     e sul database, così vale su tutte le istanze), un tetto orario per
+     oggetto e lo stesso testo dalla stessa rete salvato una volta sola. */
+  app.post<{ Params: { shortCode: string } }>('/:shortCode/lost/messaggio', async (request, reply) => {
+    const shortCode = request.params.shortCode;
+    const json = (request.headers['content-type'] ?? '').includes('application/json');
+    const corpo = (request.body ?? {}) as Record<string, unknown>;
+    const ip = clientIp(request);
+    const visitatore = { paese: (await lookupGeo(ip)).country, acceptLanguage: request.headers['accept-language'] };
+
+    const qr = await loadQrConfig(shortCode).catch(() => null);
+    if (!qr || qr.type !== 'denqrlost') {
+      return json ? reply.status(404).send({ ok: false }) : reply.status(404).type('text/html; charset=utf-8').send(notFoundPage(linguaBrowser(request.headers['accept-language'])));
+    }
+    const dati = lostEntroIlPiano(lostPerVisitatore(parsePayload('denqrlost', qr.payload) as unknown as LostData, visitatore), qr.lost ?? LIMITI_LOST_PRUDENTI);
+    const t = lostTesti(dati.lang);
+    const html = (status: number, extra: { inviato?: boolean; errori?: Record<string, string> }) =>
+      reply.status(status).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(paginaOggetto(dati, shortCode, extra));
+    const errore = (status: number, messaggio: string) => (json ? reply.status(status).send({ ok: false, messaggio }) : html(status, { errori: { invio: messaggio } }));
+    const grazie = () => (json ? reply.send({ ok: true }) : html(200, { inviato: true }));
+
+    if (qr.status !== 'active') {
+      return json ? reply.status(410).send({ ok: false, messaggio: t.chiuso }) : reply.status(410).type('text/html; charset=utf-8').send(lostChiusoDocument(dati.lang));
+    }
+    /* Campo trappola compilato: un programma, non una persona. Risposta normale, nulla di salvato. */
+    if (String(corpo.sito ?? '').trim()) return grazie();
+
+    const esito = validaMessaggioLost(corpo, dati.lang);
+    if (!esito.ok) return json ? reply.status(422).send({ ok: false, errori: esito.errori }) : html(422, { errori: esito.errori });
+
+    if (troppiInvii(`lost:${qr.id}:${ip}`, MESSAGGI_LOST_PER_IP) || troppiInvii(`lost:${qr.id}`, MESSAGGI_LOST_ORA, 60 * 60 * 1000)) return errore(429, t.troppi);
+    const ipHash = hashLost(ip);
+    try {
+      const [recentiIp, recentiOggetto, uguale] = await Promise.all([
+        prisma.lostMessage.count({ where: { qrId: qr.id, ipHash, createdAt: { gt: new Date(Date.now() - FINESTRA_INVII_MS) } } }),
+        prisma.lostMessage.count({ where: { qrId: qr.id, createdAt: { gt: new Date(Date.now() - 60 * 60 * 1000) } } }),
+        prisma.lostMessage.findFirst({ where: { qrId: qr.id, ipHash, message: esito.messaggio.testo, createdAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) } }, select: { id: true } }),
+      ]);
+      if (recentiIp >= MESSAGGI_LOST_PER_IP || recentiOggetto >= MESSAGGI_LOST_ORA) return errore(429, t.troppi);
+      if (uguale) return grazie();
+      await prisma.lostMessage.create({
+        data: {
+          qrId: qr.id,
+          orgId: qr.orgId,
+          name: esito.messaggio.nome,
+          email: esito.messaggio.email,
+          message: esito.messaggio.testo,
+          lang: dati.lang ?? null,
+          ipHash,
+          /* Notifiche spente: niente da mandare. Il tetto mensile lo controlla l'API quando spedisce. */
+          notifyStatus: dati.notify === false ? 'spenta' : 'in_coda',
+        },
+      });
+    } catch (error) {
+      request.log.error({ error, shortCode }, 'messaggio DenQr Lost non salvato');
+      return errore(500, t.fallito);
+    }
+    return grazie();
+  });
+
   /* DenQr IdeaLab, "Idee della community": le idee approvate e pubblicate,
      le più votate prima. Niente nomi né contatti: solo titolo, estratto,
      categoria e voti; `votata` dice se questo visitatore l'ha già votata. */
@@ -827,6 +891,18 @@ const IDEE_ORA_PER_LAB = 300;
 /** Contatore mensile delle idee ricevute, lo stesso che legge l'API (`usage_counters`, periodo "AAAA-MM"). */
 const METRICA_IDEE = 'idealab_ideas';
 const periodoMese = (d = new Date()) => `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+/* ---------------------------------------------------------- DenQr Lost -- */
+
+/** Messaggi ogni 10 minuti dallo stesso indirizzo, per oggetto. */
+const MESSAGGI_LOST_PER_IP = 5;
+/** Messaggi in un'ora per oggetto, da tutti i visitatori. */
+const MESSAGGI_LOST_ORA = 60;
+
+/** Rete di chi scrive: IP con il sale del servizio, mai in chiaro. */
+function hashLost(ip: string): string {
+  return createHash('sha256').update(`${config.ANALYTICS_SALT}:lost:${ip}`).digest('hex').slice(0, 32);
+}
+
 /* ---------------------------------------------------------- DenQr Quiz -- */
 
 const COOKIE_QUIZ = 'dq_quiz';

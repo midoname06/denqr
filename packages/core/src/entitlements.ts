@@ -79,6 +79,13 @@ export const planFeaturesSchema = z.object({
   quiz_full_stats: z.boolean().default(false),
   /** Pagina del quiz senza "Creato con DenQr". */
   quiz_hide_branding: z.boolean().default(false),
+  /* DenQr Lost. Senza la chiave valgono i limiti del Free, per prudenza. */
+  /** Oggetti registrati (non archiviati); `null` = illimitati. */
+  lost_limit: z.number().int().nullable().default(1),
+  /** Email al proprietario per i messaggi ricevuti, al mese per tutto l'account; `null` = illimitate. */
+  lost_emails_per_month: z.number().int().nullable().default(5),
+  /** Pagina dell'oggetto senza "Creato con DenQr". */
+  lost_hide_branding: z.boolean().default(false),
 });
 
 export type PlanFeatures = z.infer<typeof planFeaturesSchema>;
@@ -131,6 +138,9 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   quiz_attempts_per_month: 'partecipazioni ai quiz al mese',
   quiz_full_stats: 'la classifica e le statistiche complete dei quiz',
   quiz_hide_branding: 'il quiz senza il marchio DenQr',
+  lost_limit: 'oggetti DenQr Lost',
+  lost_emails_per_month: 'email di notifica DenQr Lost al mese',
+  lost_hide_branding: 'la pagina dell’oggetto senza il marchio DenQr',
 };
 
 export interface QuotaState {
@@ -249,6 +259,8 @@ export class Entitlements {
         idealab_emails: this.quota('idealab_emails_per_month'),
         quiz: this.quota('quiz_limit'),
         quiz_attempts: this.quota('quiz_attempts_per_month'),
+        lost: this.quota('lost_limit'),
+        lost_emails: this.quota('lost_emails_per_month'),
       },
     };
   }

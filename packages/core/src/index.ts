@@ -12,4 +12,5 @@ export * from './firma-denqr.js';
 export * from './telefono.js';
 export * from './cestino.js';
 export * from './quiz.js';
+export * from './lost.js';
 export * from './testata.js';

@@ -45,6 +45,8 @@ const LIMITI: { key: keyof PlanFeatures; label: string; illimitato: boolean; uni
   { key: 'quiz_limit', label: 'Quiz attivi', illimitato: true },
   { key: 'quiz_questions_limit', label: 'Domande per quiz', illimitato: true },
   { key: 'quiz_attempts_per_month', label: 'Partecipazioni ai quiz al mese', illimitato: true },
+  { key: 'lost_limit', label: 'Oggetti DenQr Lost', illimitato: true },
+  { key: 'lost_emails_per_month', label: 'Notifiche email DenQr Lost al mese', illimitato: true },
   { key: 'analytics_retention_days', label: 'Storico statistiche (giorni)', illimitato: false },
   { key: 'storage_bytes', label: 'Spazio file totale (MB)', illimitato: false, unita: 'mb' },
   { key: 'file_upload_max_bytes', label: 'File singolo max (MB)', illimitato: false, unita: 'mb' },
@@ -78,6 +80,7 @@ const FLAG: { key: keyof PlanFeatures; label: string }[] = [
   { key: 'idealab_hide_branding', label: 'IdeaLab: senza marchio DenQr' },
   { key: 'quiz_full_stats', label: 'Quiz: classifica e statistiche complete' },
   { key: 'quiz_hide_branding', label: 'Quiz: senza marchio DenQr' },
+  { key: 'lost_hide_branding', label: 'DenQr Lost: senza marchio DenQr' },
 ];
 
 const FORMATI = ['png', 'svg', 'pdf', 'eps', 'jpg'];

@@ -12,6 +12,8 @@ import {
   limitiIdeaLab,
   limitiQuiz,
   quizFuoriPiano,
+  limitiLost,
+  lostFuoriPiano,
   parseDesign,
   parsePayload,
   renderSvg,
@@ -20,6 +22,7 @@ import {
   type IdeaLabData,
   type QrDesign,
   type QuizData,
+  type LostData,
 } from '@qrv/core';
 import { prisma, type Prisma, emitEvent } from '@qrv/db';
 import { config } from '../config.js';
@@ -127,6 +130,10 @@ export async function createQr(context: RequestContext, inputOriginale: CreateQr
     context.entitlements.assertQuota('quiz_limit');
     assertQuizNelPiano(context, payload);
   }
+  if (plugin.id === 'denqrlost') {
+    context.entitlements.assertQuota('lost_limit');
+    assertLostNelPiano(context, payload);
+  }
   assertOptionsAllowed(context, input);
 
   const design = parseDesign({ ...DEFAULT_DESIGN, ...(input.design ?? {}) });
@@ -232,6 +239,11 @@ function assertQuizNelPiano(context: RequestContext, payload: unknown) {
   );
 }
 
+/** DenQr Lost: marchio nascosto solo sui piani che lo includono (anche per chi passa dall'API). */
+function assertLostNelPiano(context: RequestContext, payload: unknown) {
+  if (lostFuoriPiano(payload as Partial<LostData>, limitiLost(context.entitlements.features))) context.entitlements.assertFeature('lost_hide_branding');
+}
+
 export async function changeDestination(
   context: RequestContext,
   qrId: string,
@@ -258,6 +270,7 @@ export async function changeDestination(
   if (qr.type === 'denqrform') context.entitlements.assertFeature('denqr_form');
   if (qr.type === 'idealab') assertIdeaLabNelPiano(context, parsed);
   if (qr.type === 'denqrquiz') assertQuizNelPiano(context, parsed);
+  if (qr.type === 'denqrlost') assertLostNelPiano(context, parsed);
   const parsedRules = rules ? rulesSchema.parse(rules) : null;
   if (parsedRules && parsedRules.length > 0) {
     context.entitlements.assertFeature('smart_url');
@@ -418,6 +431,7 @@ export async function restoreQr(context: RequestContext, qrId: string) {
   }
   if (qr.type === 'idealab') context.entitlements.assertQuota('idealab_limit');
   if (qr.type === 'denqrquiz') context.entitlements.assertQuota('quiz_limit');
+  if (qr.type === 'denqrlost') context.entitlements.assertQuota('lost_limit');
 
   await prisma.qrCode.update({
     where: { id: qr.id },
@@ -469,6 +483,7 @@ export async function duplicateQr(context: RequestContext, qrId: string) {
   if (source.type === 'denqrpage') context.entitlements.assertQuota('denqr_page_limit');
   if (source.type === 'idealab') context.entitlements.assertQuota('idealab_limit');
   if (source.type === 'denqrquiz') context.entitlements.assertQuota('quiz_limit');
+  if (source.type === 'denqrlost') context.entitlements.assertQuota('lost_limit');
 
   const copy = await prisma.qrCode.create({
     data: {

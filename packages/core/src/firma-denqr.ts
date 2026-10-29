@@ -47,7 +47,7 @@ export const FIRMA_DENQR_CSS = `
  * @param lang   lingua della pagina: sceglie testo e versione del sito.
  * @param origine tipo di pagina, solo per capire da dove arrivano i clic (utm).
  */
-export function firmaDenqr(opts: { href?: string; lang?: string; origine: 'menu' | 'page' | 'form' | 'quiz'; anteprima?: boolean }): string {
+export function firmaDenqr(opts: { href?: string; lang?: string; origine: 'menu' | 'page' | 'form' | 'quiz' | 'lost'; anteprima?: boolean }): string {
   if (!opts.href) return '';
   const lingua = linguaFirma(opts.lang);
   const base = opts.href.replace(/\/+$/, '');

@@ -417,3 +417,63 @@ export interface RisultatiQuiz {
 export async function risultatiQuiz(id: string): Promise<RisultatiQuiz> {
   return api<RisultatiQuiz>(`/api/v1/qr/${id}/quiz/results`);
 }
+
+/* ------------------------------------------------------------ DenQr Lost -- */
+
+/** Cosa consente il piano agli oggetti DenQr Lost e quante email sono partite questo mese. */
+export interface PianoLost {
+  piano: { codice: string; nome: string };
+  oggetti: { usati: number; limite: number | null };
+  email: { usati: number; limite: number | null };
+  senzaMarchio: boolean;
+  /** Oggetti archiviati in automatico dopo un passaggio a un piano inferiore. */
+  archiviatiPerPiano: number;
+}
+
+export async function pianoLost(): Promise<PianoLost> {
+  return api<PianoLost>('/api/v1/qr/lost/plan');
+}
+
+export interface RiepilogoLost {
+  qrId: string;
+  messaggi: number;
+  nonLetti: number;
+  ultimo: string | null;
+}
+
+export async function riepilogoLost(): Promise<RiepilogoLost[]> {
+  const r = await api<{ oggetti: RiepilogoLost[] }>('/api/v1/qr/lost/summary');
+  return r.oggetti;
+}
+
+export interface MessaggioLost {
+  id: string;
+  quando: string;
+  nome: string | null;
+  /** Solo per chi gestisce l'oggetto (membri e oltre). */
+  email: string | null;
+  haEmail: boolean;
+  testo: string;
+  letto: boolean;
+  /** Email al proprietario: in_coda, invio, inviata, limite, spenta, errore. */
+  notifica: string;
+  risposte: { testo: string; at: string }[];
+}
+
+export async function messaggiLost(id: string): Promise<MessaggioLost[]> {
+  const r = await api<{ messaggi: MessaggioLost[] }>(`/api/v1/qr/${id}/lost/messages`);
+  return r.messaggi;
+}
+
+export async function segnaLettiLost(id: string): Promise<void> {
+  await api(`/api/v1/qr/${id}/lost/messages/read`, { method: 'POST', body: {} });
+}
+
+export async function rispondiLost(id: string, messaggio: string, testo: string): Promise<{ testo: string; at: string }[]> {
+  const r = await api<{ risposte: { testo: string; at: string }[] }>(`/api/v1/qr/${id}/lost/messages/${messaggio}/reply`, { method: 'POST', body: { testo } });
+  return r.risposte;
+}
+
+export async function eliminaMessaggioLost(id: string, messaggio: string): Promise<void> {
+  await api(`/api/v1/qr/${id}/lost/messages/${messaggio}`, { method: 'DELETE' });
+}

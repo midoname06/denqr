@@ -14,6 +14,7 @@ import {
   Instagram,
   Lightbulb,
   CircleHelp,
+  KeyRound,
   Link2,
   Linkedin,
   MapPin,
@@ -707,6 +708,26 @@ export const QR_TYPES: QrTypeDefinition[] = [
     fields: [
       { name: 'title', label: 'Titolo', kind: 'text', required: true },
       { name: 'description', label: 'Descrizione', kind: 'textarea' },
+      SOLO_DINAMICO,
+    ],
+  },
+  {
+    /* DenQr Lost: si crea e si gestisce in /dashboard/lost. `ritirato` lo
+       tiene fuori dal catalogo dei tipi; la definizione serve alla lista dei QR. */
+    id: 'denqrlost',
+    slug: 'denqrlost',
+    ritirato: true,
+    name: 'DenQr Lost',
+    chipLabel: 'Lost',
+    description: 'Un QR per ritrovare i tuoi oggetti: chi li trova ti scrive senza vedere i tuoi dati',
+    icon: KeyRound,
+    color: '#9FE870',
+    category: 'business',
+    tag: 'Lost',
+    dynamic: true,
+    fields: [
+      { name: 'nome', label: 'Nome dell’oggetto', kind: 'text', required: true },
+      { name: 'descrizione', label: 'Descrizione', kind: 'textarea' },
       SOLO_DINAMICO,
     ],
   },

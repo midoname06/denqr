@@ -540,6 +540,9 @@ export interface PlanFeatures {
   quiz_attempts_per_month?: number | null;
   quiz_full_stats?: boolean;
   quiz_hide_branding?: boolean;
+  lost_limit?: number | null;
+  lost_emails_per_month?: number | null;
+  lost_hide_branding?: boolean;
 }
 
 export interface AdminPlanFull {

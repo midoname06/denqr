@@ -235,7 +235,8 @@ function SceltaColore({ valore, onCambia, etichetta }: { valore: string; onCambi
   );
 }
 
-function CaricaFoto({ foto, onFoto }: { foto?: string; onFoto: (url: string | undefined) => void }) {
+/** Carica una foto (finisce tra i file dell'account) e ne restituisce l'indirizzo. */
+export function CaricaFoto({ foto, onFoto }: { foto?: string; onFoto: (url: string | undefined) => void }) {
   const tr = useT();
   const ref = useRef<HTMLInputElement>(null);
   const [carico, setCarico] = useState(false);

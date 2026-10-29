@@ -638,6 +638,55 @@ export const emails = {
     });
   },
 
+  /**
+   * DenQr Lost: email al proprietario quando qualcuno scrive dalla pagina
+   * dell'oggetto (notificaLostService). L'email di chi ha scritto non c'è:
+   * si risponde dalla dashboard, così l'indirizzo del proprietario resta
+   * privato.
+   */
+  async lostMessaggio(to: string, d: { oggetto: string; nome: string | null; haEmail: boolean; testo: string; smarrito: boolean; url: string }) {
+    const { l, t } = await perDestinatario(to);
+    const chi = d.nome ? t('{nome} ha trovato <b>{oggetto}</b> e ti ha scritto:', { nome: esc(d.nome), oggetto: esc(d.oggetto) }) : t('Qualcuno ha trovato <b>{oggetto}</b> e ti ha scritto:', { oggetto: esc(d.oggetto) });
+    const riquadro = `<div style="margin:16px 0 0;border-left:3px solid #9FE870;padding:2px 0 2px 14px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:${BRAND.ink}">${esc(d.testo.slice(0, 2000))}</div>`;
+    const risposta = d.haEmail
+      ? t('Ha lasciato la sua email: puoi rispondergli dalla dashboard. La risposta parte da DenQr e il tuo indirizzo resta privato.')
+      : t('Non ha lasciato un’email: il messaggio è nella dashboard.');
+    await send({
+      to,
+      subject: t('Hanno trovato “{oggetto}”: nuovo messaggio', { oggetto: d.oggetto }),
+      text: `${t('Nuovo messaggio per “{oggetto}”:', { oggetto: d.oggetto })}\n\n${d.testo}\n\n${t('Apri i messaggi: {url}', { url: d.url })}`,
+      html: layout({
+        lingua: l,
+        title: t('Nuovo messaggio per il tuo oggetto'),
+        body: p(chi) + riquadro + p(esc(risposta)),
+        cta: { label: d.haEmail ? t('Leggi e rispondi') : t('Apri i messaggi'), url: d.url },
+      }),
+    });
+  },
+
+  /**
+   * DenQr Lost: risposta del proprietario a chi ha trovato l'oggetto. Parte
+   * dall'indirizzo di DenQr, senza `replyTo`: l'email del proprietario non
+   * compare. Per scrivere ancora, chi l'ha trovato usa la pagina dell'oggetto.
+   */
+  async lostRisposta(to: string, d: { oggetto: string; testo: string; link: string; lingua: Lingua }) {
+    const t = traduttoreEmail(d.lingua);
+    const riquadro = `<div style="margin:16px 0 0;border-left:3px solid #9FE870;padding:2px 0 2px 14px;font-size:16px;line-height:1.6;white-space:pre-wrap;color:${BRAND.ink}">${esc(d.testo.slice(0, 2000))}</div>`;
+    const nota = t('Ricevi questa email perché hai scritto al proprietario di “{oggetto}” tramite DenQr. Il suo indirizzo email resta privato: per rispondere usa la pagina dell’oggetto.', { oggetto: esc(d.oggetto) });
+    await send({
+      to,
+      subject: t('Il proprietario di “{oggetto}” ti ha risposto', { oggetto: d.oggetto }),
+      text: `${t('Il proprietario di “{oggetto}” ti ha risposto:', { oggetto: d.oggetto })}\n\n${d.testo}\n\n${t('Per rispondere: {url}', { url: d.link })}`,
+      html: layout({
+        lingua: d.lingua,
+        title: esc(t('Il proprietario ti ha risposto')),
+        body: p(t('Grazie per aver scritto! Il proprietario di <b>{oggetto}</b> ti ha risposto:', { oggetto: esc(d.oggetto) })) + riquadro,
+        cta: { label: t('Rispondi dalla pagina dell’oggetto'), url: d.link },
+        nota,
+      }),
+    });
+  },
+
   /** Impostazioni → Notifiche → "Picchi di scansioni" (notificheService). */
   async scanSpike(to: string, d: { qrId: string; nomeQr: string; oggi: number; media: number }) {
     const { l, t } = await perDestinatario(to);

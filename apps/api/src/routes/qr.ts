@@ -16,6 +16,8 @@ import {
   idealabImpostazioni,
   limitiIdeaLab,
   limitiQuiz,
+  limitiLost,
+  LOST_LIMITI,
   opzioniDomanda,
   formCampiDaCompilare,
   getPlugin,
@@ -28,6 +30,7 @@ import {
   type DenqrFormData,
   type IdeaLabData,
   type QuizData,
+  type LostData,
   type RispostaCampo,
 } from '@qrv/core';
 import { Prisma, prisma, emitEvent } from '@qrv/db';
@@ -35,6 +38,8 @@ import { authenticate, ctx, hasRole, requireRole, requireVerified, requireVerifi
 import { AuditAction, audit } from '../lib/audit.js';
 import { config } from '../config.js';
 import { aiDisponibile } from '../services/menuAiService.js';
+import { emails } from '../lib/emails.js';
+import { LINGUE, type Lingua } from '../lib/lingua.js';
 import { generaModuloConAi } from '../services/formAiService.js';
 import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import {
@@ -48,6 +53,12 @@ import {
   restoreQr,
   updateDesign,
 } from '../services/qrService.js';
+
+/* DenQr Lost: limiti delle risposte protette. */
+const RISPOSTE_PER_MESSAGGIO = 5;
+const RISPOSTE_AL_GIORNO = 30;
+/** Contatore giornaliero delle risposte (periodo "AAAA-MM-GG" in `usage_counters`). */
+const METRICA_RISPOSTE_LOST = 'lost_replies';
 
 const createSchema = z.object({
   name: z.string().trim().min(1, 'Dai un nome al QR Code').max(120),
@@ -605,6 +616,130 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
         };
       }),
     };
+  });
+
+  /* ------------------------------------------------------- DenQr Lost -- */
+
+  /* Consumi del piano per la sezione DenQr Lost. */
+  app.get('/lost/plan', async (request) => {
+    const { entitlements, db } = ctx(request);
+    const archiviatiPerPiano = await db.qrCode.count({ where: { type: 'denqrlost', status: 'archived', archivedAt: null } });
+    const q = (k: 'lost_limit' | 'lost_emails_per_month') => {
+      const x = entitlements.quota(k);
+      return { usati: x.used, limite: x.limit };
+    };
+    return {
+      piano: { codice: entitlements.planCode, nome: entitlements.planName },
+      oggetti: q('lost_limit'),
+      email: q('lost_emails_per_month'),
+      senzaMarchio: limitiLost(entitlements.features).senzaMarchio,
+      archiviatiPerPiano,
+    };
+  });
+
+  /* Messaggi ricevuti e non letti per ogni oggetto dell'organizzazione (la lista in dashboard). */
+  app.get('/lost/summary', async (request) => {
+    const context = ctx(request);
+    const ids = (await context.db.qrCode.findMany({ where: { type: 'denqrlost' }, select: { id: true } })).map((q) => q.id);
+    if (ids.length === 0) return { oggetti: [] };
+    const [tutti, nonLetti] = await Promise.all([
+      prisma.lostMessage.groupBy({ by: ['qrId'], where: { qrId: { in: ids } }, _count: { _all: true }, _max: { createdAt: true } }),
+      prisma.lostMessage.groupBy({ by: ['qrId'], where: { qrId: { in: ids }, readAt: null }, _count: { _all: true } }),
+    ]);
+    const n = new Map(nonLetti.map((r) => [r.qrId, r._count._all]));
+    return { oggetti: tutti.map((r) => ({ qrId: r.qrId, messaggi: r._count._all, nonLetti: n.get(r.qrId) ?? 0, ultimo: r._max.createdAt })) };
+  });
+
+  /* L'oggetto deve essere dell'organizzazione di chi chiede (`context.db`): nessuno legge i messaggi di un altro. */
+  async function oggettoDellOrg(context: ReturnType<typeof ctx>, id: string) {
+    const qr = await context.db.qrCode.findFirst({
+      where: { id },
+      select: { id: true, type: true, name: true, shortCode: true, destinations: { where: { isActive: true }, orderBy: { priority: 'asc' }, take: 1, select: { payload: true } } },
+    });
+    if (!qr) throw new AppError(ErrorCode.QR_NOT_FOUND, 'Oggetto non trovato');
+    if (qr.type !== 'denqrlost') throw new AppError(ErrorCode.VALIDATION_FAILED, 'Messaggi disponibili solo per gli oggetti DenQr Lost.');
+    const dati = (qr.destinations[0]?.payload ?? {}) as Partial<LostData>;
+    return { id: qr.id, nome: dati.nome?.trim() || qr.name, shortCode: qr.shortCode };
+  }
+
+  /* I messaggi di un oggetto, dal più recente. Email di chi scrive solo a chi
+     gestisce l'oggetto (membri e oltre): chi ha accesso in sola lettura legge
+     i messaggi, non i contatti. */
+  app.get('/:id/lost/messages', async (request) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const qr = await oggettoDellOrg(context, id);
+    const contatti = hasRole(context.role, 'member');
+    const messaggi = await prisma.lostMessage.findMany({
+      where: { qrId: qr.id },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+      select: { id: true, createdAt: true, name: true, email: true, message: true, readAt: true, notifyStatus: true, replies: true },
+    });
+    return {
+      messaggi: messaggi.map((m) => ({
+        id: m.id,
+        quando: m.createdAt,
+        nome: m.name,
+        email: contatti ? m.email : null,
+        haEmail: Boolean(m.email),
+        testo: m.message,
+        letto: m.readAt != null,
+        notifica: m.notifyStatus,
+        risposte: Array.isArray(m.replies) ? (m.replies as { testo: string; at: string }[]) : [],
+      })),
+    };
+  });
+
+  /* Segna come letti tutti i messaggi dell'oggetto (aprendo la scheda Messaggi). */
+  app.post('/:id/lost/messages/read', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const qr = await oggettoDellOrg(context, id);
+    const { count } = await prisma.lostMessage.updateMany({ where: { qrId: qr.id, readAt: null }, data: { readAt: new Date() } });
+    return { ok: true, letti: count };
+  });
+
+  /* Risposta protetta: il proprietario scrive qui e DenQr manda l'email a chi
+     ha trovato l'oggetto dal proprio indirizzo, senza quello del proprietario.
+     Al massimo RISPOSTE_PER_MESSAGGIO per messaggio e RISPOSTE_AL_GIORNO al
+     giorno per organizzazione, perché non diventi un modo per mandare email. */
+  app.post('/:id/lost/messages/:mid/reply', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id, mid } = z.object({ id: z.string(), mid: z.string() }).parse(request.params);
+    const { testo } = z.object({ testo: z.string().trim().min(1, 'Scrivi la risposta.').max(LOST_LIMITI.risposta) }).parse(request.body);
+    const qr = await oggettoDellOrg(context, id);
+    const m = await prisma.lostMessage.findFirst({ where: { id: mid, qrId: qr.id }, select: { id: true, email: true, lang: true, replies: true } });
+    if (!m) throw new AppError(ErrorCode.NOT_FOUND, 'Messaggio non trovato');
+    if (!m.email) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Chi ha scritto non ha lasciato un’email: non è possibile rispondere.');
+    const risposte = Array.isArray(m.replies) ? (m.replies as { testo: string; at: string }[]) : [];
+    if (risposte.length >= RISPOSTE_PER_MESSAGGIO) throw new AppError(ErrorCode.QUOTA_EXCEEDED, `Puoi mandare al massimo ${RISPOSTE_PER_MESSAGGIO} risposte allo stesso messaggio.`);
+    const oggi = new Date().toISOString().slice(0, 10);
+    const chiave = { orgId_metric_period: { orgId: context.orgId, metric: METRICA_RISPOSTE_LOST, period: oggi } };
+    const giaOggi = (await prisma.usageCounter.findUnique({ where: chiave, select: { value: true } }))?.value ?? 0;
+    if (giaOggi >= RISPOSTE_AL_GIORNO) throw new AppError(ErrorCode.QUOTA_EXCEEDED, 'Hai mandato molte risposte oggi: riprova domani.');
+    if (!qr.shortCode) throw new AppError(ErrorCode.VALIDATION_FAILED, 'Questo oggetto non ha un link pubblico.');
+
+    const lingua: Lingua = (LINGUE as readonly string[]).includes(m.lang ?? '') ? (m.lang as Lingua) : 'it';
+    try {
+      await emails.lostRisposta(m.email, { oggetto: qr.nome, testo, lingua, link: `${config.REDIRECT_URL.replace(/\/$/, '')}/${qr.shortCode}` });
+    } catch (error) {
+      request.log.error({ error, messaggio: m.id }, 'lost: risposta non inviata');
+      throw new AppError(ErrorCode.INTERNAL, 'Invio della risposta non riuscito. Riprova tra poco.');
+    }
+    const nuove = [...risposte, { testo, at: new Date().toISOString() }];
+    await prisma.lostMessage.update({ where: { id: m.id }, data: { replies: nuove, readAt: new Date() } });
+    await prisma.usageCounter.upsert({ where: chiave, create: { orgId: context.orgId, metric: METRICA_RISPOSTE_LOST, period: oggi, value: 1 }, update: { value: { increment: 1 } } });
+    return { ok: true, risposte: nuove };
+  });
+
+  app.delete('/:id/lost/messages/:mid', async (request) => {
+    const context = requireRole(request, 'member');
+    const { id, mid } = z.object({ id: z.string(), mid: z.string() }).parse(request.params);
+    const qr = await oggettoDellOrg(context, id);
+    const { count } = await prisma.lostMessage.deleteMany({ where: { id: mid, qrId: qr.id } });
+    if (!count) throw new AppError(ErrorCode.NOT_FOUND, 'Messaggio non trovato');
+    return { ok: true };
   });
 
   /* Il laboratorio deve essere dell'organizzazione di chi chiede (`context.db`):

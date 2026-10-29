@@ -156,6 +156,7 @@ model Organization {
   formSubmissions FormSubmission[]
   ideas         Idea[]
   quizAttempts  QuizAttempt[]
+  lostMessages  LostMessage[]
   apiKeys       ApiKey[]
   webhooks      Webhook[]
   apiEvents     ApiEvent[]
@@ -397,6 +398,7 @@ model QrCode {
   formSubmissions FormSubmission[]
   ideas        Idea[]
   quizAttempts QuizAttempt[]
+  lostMessages LostMessage[]
 
   @@index([orgId, status, createdAt])
   @@index([orgId, folderId])
@@ -1129,4 +1131,36 @@ model QuizAttempt {
   @@index([qrId, inLeaderboard, score])
   @@index([qrId, participantKey])
   @@map("quiz_attempts")
+}
+
+/// DenQr Lost: un messaggio di chi ha trovato un oggetto (QR di tipo
+/// `denqrlost`). Chi scrive non vede mai i dati del proprietario; nome ed
+/// email sono facoltativi e li vede solo il proprietario. Conservato 12 mesi.
+model LostMessage {
+  id           String    @id @default(cuid())
+  qrId         String
+  orgId        String
+  createdAt    DateTime  @default(now())
+  /// Facoltativi; li vedono solo i membri dell'organizzazione
+  name         String?
+  email        String?
+  message      String
+  /// Lingua della pagina vista da chi scrive: la risposta del proprietario parte in questa
+  lang         String?
+  /// IP con sale (mai in chiaro): limiti anti-abuso e doppioni
+  ipHash       String
+  readAt       DateTime?
+  /// Email al proprietario: in_coda, invio, inviata, limite (tetto mensile), spenta, errore
+  notifyStatus String    @default("in_coda")
+  notifiedAt   DateTime?
+  /// Risposte protette del proprietario (partono da DenQr): [{ testo, at }]
+  replies      Json      @default("[]")
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, createdAt])
+  @@index([notifyStatus, createdAt])
+  @@index([createdAt])
+  @@map("lost_messages")
 }

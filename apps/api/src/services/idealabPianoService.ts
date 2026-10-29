@@ -19,9 +19,11 @@ export async function allineaIdeaLabAlPiano(log: Log) {
   await allineaAlPiano(log, 'idealab', 'idealab_limit', 'spazi IdeaLab');
   /* DenQr Quiz: stessa regola per i quiz attivi oltre il piano. */
   await allineaAlPiano(log, 'denqrquiz', 'quiz_limit', 'quiz');
+  /* DenQr Lost: stessa regola per gli oggetti oltre il piano. */
+  await allineaAlPiano(log, 'denqrlost', 'lost_limit', 'oggetti DenQr Lost');
 }
 
-async function allineaAlPiano(log: Log, tipo: 'idealab' | 'denqrquiz', limiteChiave: 'idealab_limit' | 'quiz_limit', nome: string) {
+async function allineaAlPiano(log: Log, tipo: 'idealab' | 'denqrquiz' | 'denqrlost', limiteChiave: 'idealab_limit' | 'quiz_limit' | 'lost_limit', nome: string) {
   try {
     const perOrg = await prisma.qrCode.groupBy({
       by: ['orgId'],

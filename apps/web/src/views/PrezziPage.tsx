@@ -80,6 +80,19 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
         .join(' · ');
     },
   },
+  {
+    etichetta: 'DenQr Lost (QR per ritrovare gli oggetti)',
+    valore: (f, _p, tr) => {
+      const oggetti = f.lost_limit;
+      const email = f.lost_emails_per_month;
+      return [
+        oggetti == null ? tr('Oggetti illimitati') : oggetti === 1 ? tr('1 oggetto') : tr('{n} oggetti', { n: Number(oggetti) }),
+        email == null ? tr('notifiche email illimitate') : tr('{n} notifiche email al mese', { n: formatNumber(Number(email)) }),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    },
+  },
   { etichetta: 'QR personalizzato (logo, colori, cornici)', valore: () => true },
   {
     etichetta: 'Statistiche scansioni',

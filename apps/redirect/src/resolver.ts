@@ -1,5 +1,5 @@
 import argon2 from 'argon2';
-import { AppError, ErrorCode, LIMITI_IDEALAB_PRUDENTI, LIMITI_QUIZ_PRUDENTI, hostedUrl, limitiIdeaLab, limitiQuiz, matchRule, planFeaturesSchema, resolveDestination, rulesSchema, type IdeaLabLimitiPiano, type QuizLimitiPiano, type Rule } from '@qrv/core';
+import { AppError, ErrorCode, LIMITI_IDEALAB_PRUDENTI, LIMITI_LOST_PRUDENTI, LIMITI_QUIZ_PRUDENTI, hostedUrl, limitiIdeaLab, limitiLost, limitiQuiz, type LostLimitiPiano, matchRule, planFeaturesSchema, resolveDestination, rulesSchema, type IdeaLabLimitiPiano, type QuizLimitiPiano, type Rule } from '@qrv/core';
 import { createCache, QR_INVALIDATE_CHANNEL, qrCacheKey, type Cache } from '@qrv/cache';
 import { ascoltaInvalidazioniPg } from './invalidazioniPg.js';
 import { prisma } from '@qrv/db';
@@ -43,6 +43,8 @@ export interface QrRedirectConfig {
   idealab?: IdeaLabLimitiPiano;
   /** DenQr Quiz: cosa consente il piano dell'organizzazione (solo per i QR `denqrquiz`). */
   quiz?: QuizLimitiPiano;
+  /** DenQr Lost: cosa consente il piano dell'organizzazione (solo per i QR `denqrlost`). */
+  lost?: LostLimitiPiano;
 }
 
 /* Le sole funzioni di piano che servono a DenQr IdeaLab; le chiavi mancanti prendono i valori del Free. */
@@ -62,6 +64,7 @@ const FUNZIONI_QUIZ = planFeaturesSchema.pick({
   quiz_full_stats: true,
   quiz_hide_branding: true,
 });
+const FUNZIONI_LOST = planFeaturesSchema.pick({ lost_limit: true, lost_emails_per_month: true, lost_hide_branding: true });
 
 /* Scadenza della cache. Le modifiche arrivano subito con gli avvisi
    (Redis, oppure Postgres LISTEN/NOTIFY quando Redis non c'è): questa è solo
@@ -89,16 +92,20 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
   /* Limiti IdeaLab e Quiz del piano, come li calcola l'API: abbonamento non attivo o assente = Free. */
   let idealab: IdeaLabLimitiPiano | undefined;
   let quiz: QuizLimitiPiano | undefined;
-  if (qr.type === 'idealab' || qr.type === 'denqrquiz') {
+  let lost: LostLimitiPiano | undefined;
+  if (qr.type === 'idealab' || qr.type === 'denqrquiz' || qr.type === 'denqrlost') {
     const sub = qr.organization.subscription;
     const attivo = sub && ['active', 'trialing'].includes(sub.status);
     const features = (attivo ? sub.plan.features : (await prisma.plan.findUnique({ where: { code: 'free' }, select: { features: true } }))?.features) ?? {};
     if (qr.type === 'idealab') {
       const letti = FUNZIONI_IDEALAB.safeParse(features);
       idealab = letti.success ? limitiIdeaLab(letti.data) : LIMITI_IDEALAB_PRUDENTI;
-    } else {
+    } else if (qr.type === 'denqrquiz') {
       const letti = FUNZIONI_QUIZ.safeParse(features);
       quiz = letti.success ? limitiQuiz(letti.data) : LIMITI_QUIZ_PRUDENTI;
+    } else {
+      const letti = FUNZIONI_LOST.safeParse(features);
+      lost = letti.success ? limitiLost(letti.data) : LIMITI_LOST_PRUDENTI;
     }
   }
   const rawRules = destination?.rules;
@@ -124,6 +131,7 @@ async function loadFromDb(shortCode: string): Promise<QrRedirectConfig | null> {
     ownerLocale: qr.organization.owner?.locale ?? 'it',
     ...(idealab ? { idealab } : {}),
     ...(quiz ? { quiz } : {}),
+    ...(lost ? { lost } : {}),
   };
 }
 

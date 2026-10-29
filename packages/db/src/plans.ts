@@ -72,6 +72,12 @@ export interface PlanFeatures {
   quiz_full_stats: boolean;
   /** Pagina del quiz senza "Creato con DenQr". */
   quiz_hide_branding: boolean;
+  /** DenQr Lost: oggetti registrati (non archiviati); `null` = illimitati. */
+  lost_limit: number | null;
+  /** Email al proprietario per i messaggi ricevuti, al mese; `null` = illimitate. I messaggi arrivano comunque. */
+  lost_emails_per_month: number | null;
+  /** Pagina dell'oggetto senza "Creato con DenQr". */
+  lost_hide_branding: boolean;
 }
 
 export interface PlanSeed {
@@ -145,6 +151,9 @@ export const PLANS: PlanSeed[] = [
       quiz_attempts_per_month: 30,
       quiz_full_stats: false,
       quiz_hide_branding: false,
+      lost_limit: 1,
+      lost_emails_per_month: 5,
+      lost_hide_branding: false,
     },
   },
   {
@@ -203,6 +212,9 @@ export const PLANS: PlanSeed[] = [
       quiz_attempts_per_month: 300,
       quiz_full_stats: true,
       quiz_hide_branding: false,
+      lost_limit: 5,
+      lost_emails_per_month: 50,
+      lost_hide_branding: false,
     },
   },
   {
@@ -261,6 +273,9 @@ export const PLANS: PlanSeed[] = [
       quiz_attempts_per_month: 3000,
       quiz_full_stats: true,
       quiz_hide_branding: true,
+      lost_limit: 25,
+      lost_emails_per_month: 300,
+      lost_hide_branding: true,
     },
   },
   {
@@ -319,6 +334,9 @@ export const PLANS: PlanSeed[] = [
       quiz_attempts_per_month: null,
       quiz_full_stats: true,
       quiz_hide_branding: true,
+      lost_limit: null,
+      lost_emails_per_month: null,
+      lost_hide_branding: true,
     },
   },
   {
@@ -377,6 +395,9 @@ export const PLANS: PlanSeed[] = [
       quiz_attempts_per_month: null,
       quiz_full_stats: true,
       quiz_hide_branding: true,
+      lost_limit: null,
+      lost_emails_per_month: null,
+      lost_hide_branding: true,
     },
   },
 ];

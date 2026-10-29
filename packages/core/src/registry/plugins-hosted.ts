@@ -5,6 +5,7 @@ import { PAGE_BLOCK_KINDS, PAGE_BUTTON_STYLES, PAGE_FONTS, PAGE_SPACINGS, PAGE_T
 import { FORM_FIELD_KINDS, FORM_KINDS_CON_OPZIONI, FORM_LIMITI } from '../denqr-form.js';
 import { IDEALAB_IMPOSTAZIONI_DEFAULT as IDEALAB_D, IDEALAB_LIMITI, pulisciCategorie } from '../idealab.js';
 import { quizSchema } from '../quiz.js';
+import { lostSchema } from '../lost.js';
 import { testataSchema } from '../testata.js';
 
 /**
@@ -585,6 +586,20 @@ export const quizPlugin: AnyQrTypePlugin = {
   supportsStatic: false,
   supportsDynamic: true,
   schema: quizSchema,
+  encodeStatic: null,
+  resolveDestination: null,
+  hostedPage: true,
+};
+
+/** DenQr Lost: QR per un oggetto; chi lo trova scrive al proprietario senza vederne i dati (vedi `lost.ts`). */
+export const lostPlugin: AnyQrTypePlugin = {
+  id: 'denqrlost',
+  slug: 'denqrlost',
+  name: 'DenQr Lost',
+  category: 'business',
+  supportsStatic: false,
+  supportsDynamic: true,
+  schema: lostSchema,
   encodeStatic: null,
   resolveDestination: null,
   hostedPage: true,

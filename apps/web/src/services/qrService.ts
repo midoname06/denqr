@@ -536,6 +536,11 @@ export async function downloadQr(
   return { ok: true, fileName };
 }
 
+/** SVG del QR (stesso disegno del download), es. per stampare un'etichetta. */
+export function svgDelQr(qr: GeneratedQr): string {
+  return matrixToSvg(qr);
+}
+
 function matrixToSvg(qr: GeneratedQr): string {
   /* Con il logo `parseDesign` alza la correzione a "high": la matrice va
      ricostruita con quel livello, altrimenti i moduli coperti non si recuperano. */

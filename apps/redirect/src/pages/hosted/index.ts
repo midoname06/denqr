@@ -1,5 +1,5 @@
 import { linguaDa, traduttore, type Lingua } from '../../lingua.js';
-import { LIMITI_IDEALAB_PRUDENTI, LIMITI_QUIZ_PRUDENTI, quizDocument, quizEntroIlPiano, quizPerVisitatore, type QuizData, denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, idealabEntroIlPiano, idealabPerVisitatore, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
+import { LIMITI_IDEALAB_PRUDENTI, LIMITI_LOST_PRUDENTI, LIMITI_QUIZ_PRUDENTI, lostDocument, lostEntroIlPiano, lostPerVisitatore, type LostData, quizDocument, quizEntroIlPiano, quizPerVisitatore, type QuizData, denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, idealabEntroIlPiano, idealabPerVisitatore, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
 import { appStorePage } from './appstore.js';
@@ -62,6 +62,9 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
 
     case 'idealab':
       return { html: laboratorioIdee(idealabEntroIlPiano(idealabPerVisitatore(d as IdeaLabData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), qr.idealab ?? LIMITI_IDEALAB_PRUDENTI), ctx.shortCode, ctx.paese) };
+
+    case 'denqrlost':
+      return { html: paginaOggetto(lostEntroIlPiano(lostPerVisitatore(d as LostData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), qr.lost ?? LIMITI_LOST_PRUDENTI), ctx.shortCode) };
 
     case 'denqrquiz':
       return { html: paginaQuiz(quizEntroIlPiano(quizPerVisitatore(d as QuizData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), qr.quiz ?? LIMITI_QUIZ_PRUDENTI), ctx.shortCode) };
@@ -248,4 +251,12 @@ export function laboratorioIdee(d: IdeaLabData, shortCode: string, paese?: strin
 export function paginaQuiz(d: QuizData, shortCode: string): string {
   const base = `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`;
   return quizDocument(d, { inizioUrl: `${base}/quiz/inizio`, fineUrl: `${base}/quiz/fine`, firmaHref: config.APP_URL });
+}
+
+/** DenQr Lost: la pagina pubblica dell'oggetto (mai l'email del proprietario). */
+export function paginaOggetto(d: LostData, shortCode: string, extra: { inviato?: boolean; errori?: Record<string, string> } = {}): string {
+  const base = `${config.REDIRECT_URL.replace(/\/$/, '')}/${encodeURIComponent(shortCode)}`;
+  const sito = config.APP_URL.replace(/\/$/, '');
+  const lingua = d.lang && d.lang !== 'it' ? `/${d.lang}` : '';
+  return lostDocument(d, { inviaUrl: `${base}/lost/messaggio`, firmaHref: config.APP_URL, privacyHref: `${sito}${lingua}/privacy`, ...extra });
 }
