@@ -4103,5 +4103,7 @@
  "Testo dell’intestazione: trascinalo o spostalo con le frecce": "Texte de l’en-tête : faites-le glisser ou déplacez-le avec les flèches",
  "Togli la foto": "Retirer la photo",
  "Torna all’intestazione dello stile": "Revenir à l’en-tête du style",
- "Trascina il testo dove vuoi.": "Faites glisser le texte où vous voulez."
+ "Trascina il testo dove vuoi.": "Faites glisser le texte où vous voulez.",
+ "1 risposta giusta su {v1}": "1 bonne réponse sur {v1}",
+ "nessuno risponde giusto. Forse è poco chiara o la risposta giusta è ambigua.": "personne ne répond juste. Elle est peut-être peu claire ou la bonne réponse est ambiguë."
 }

@@ -473,7 +473,9 @@ function RisultatiDelQuiz({ qrId, totaleDomande }: { qrId: string; totaleDomande
                 <div className="min-w-0 lg:max-w-[220px]">
                   <p className="text-label font-semibold tracking-[0.04em] text-ink-subtle uppercase">{tr("Punteggio medio")}</p>
                   <p className="mt-1 text-body-lg font-bold text-ink">
-                    {tr("{v1} risposte giuste su {v2}", { v1: String(r.mediaPunti).replace('.', ','), v2: totaleDomande })}
+                    {r.mediaPunti === 1
+                      ? tr("1 risposta giusta su {v1}", { v1: totaleDomande })
+                      : tr("{v1} risposte giuste su {v2}", { v1: String(r.mediaPunti).replace('.', ','), v2: totaleDomande })}
                   </p>
                   {giudizio && <p className="mt-1 text-label text-ink-subtle">{tr(giudizio)}</p>}
                 </div>
@@ -512,7 +514,9 @@ function RisultatiDelQuiz({ qrId, totaleDomande }: { qrId: string; totaleDomande
                     <p className="min-w-0 text-body text-ink">
                       <b>{tr("Da rivedere: domanda {v1}", { v1: daRivedere.i + 1 })}</b>
                       {' · '}
-                      {tr("solo il {v1}% risponde giusto. Forse è poco chiara o la risposta giusta è ambigua.", { v1: daRivedere.p })}
+                      {daRivedere.p === 0
+                        ? tr("nessuno risponde giusto. Forse è poco chiara o la risposta giusta è ambigua.")
+                        : tr("solo il {v1}% risponde giusto. Forse è poco chiara o la risposta giusta è ambigua.", { v1: daRivedere.p })}
                     </p>
                   </div>
                 )}

@@ -4075,5 +4075,7 @@
  "Testo dell’intestazione: trascinalo o spostalo con le frecce": "Header text: drag it or move it with the arrow keys",
  "Togli la foto": "Remove the photo",
  "Torna all’intestazione dello stile": "Back to the style’s header",
- "Trascina il testo dove vuoi.": "Drag the text wherever you like."
+ "Trascina il testo dove vuoi.": "Drag the text wherever you like.",
+ "1 risposta giusta su {v1}": "1 correct answer out of {v1}",
+ "nessuno risponde giusto. Forse è poco chiara o la risposta giusta è ambigua.": "nobody answers correctly. It may be unclear, or the right answer may be ambiguous."
 }

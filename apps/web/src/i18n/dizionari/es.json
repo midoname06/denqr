@@ -4069,5 +4069,7 @@
  "Testo dell’intestazione: trascinalo o spostalo con le frecce": "Texto del encabezado: arrástralo o muévelo con las flechas",
  "Togli la foto": "Quitar la foto",
  "Torna all’intestazione dello stile": "Volver al encabezado del estilo",
- "Trascina il testo dove vuoi.": "Arrastra el texto donde quieras."
+ "Trascina il testo dove vuoi.": "Arrastra el texto donde quieras.",
+ "1 risposta giusta su {v1}": "1 respuesta correcta de {v1}",
+ "nessuno risponde giusto. Forse è poco chiara o la risposta giusta è ambigua.": "nadie responde bien. Quizá no está clara o la respuesta correcta es ambigua."
 }

@@ -4102,5 +4102,7 @@
  "Testo dell’intestazione: trascinalo o spostalo con le frecce": "Text des Kopfbereichs: Zieh ihn oder verschieb ihn mit den Pfeiltasten",
  "Togli la foto": "Foto entfernen",
  "Torna all’intestazione dello stile": "Zurück zum Kopfbereich des Stils",
- "Trascina il testo dove vuoi.": "Zieh den Text, wohin du willst."
+ "Trascina il testo dove vuoi.": "Zieh den Text, wohin du willst.",
+ "1 risposta giusta su {v1}": "1 richtige Antwort von {v1}",
+ "nessuno risponde giusto. Forse è poco chiara o la risposta giusta è ambigua.": "niemand antwortet richtig. Vielleicht ist sie unklar oder die richtige Antwort ist mehrdeutig."
 }
