@@ -3939,5 +3939,7 @@
  "{v1} quiz sono stati archiviati perché superano il limite del piano: sono nel Cestino con tutti i risultati e non si eliminano da soli.": "{v1} quiz ont été archivés car ils dépassent la limite de votre forfait : ils sont dans la Corbeille avec tous leurs résultats et ne seront pas supprimés automatiquement.",
  "{v1} risposte giuste in media": "{v1} bonnes réponses en moyenne",
  "{v1} sbagliate": "{v1} fausses",
- "{v1}% di chi ha iniziato": "{v1} % de ceux qui ont commencé"
+ "{v1}% di chi ha iniziato": "{v1} % de ceux qui ont commencé",
+ "1 giusta": "1 juste",
+ "1 sbagliata": "1 fausse"
 }

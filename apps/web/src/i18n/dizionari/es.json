@@ -3905,5 +3905,7 @@
  "{v1} quiz sono stati archiviati perché superano il limite del piano: sono nel Cestino con tutti i risultati e non si eliminano da soli.": "{v1} quiz se han archivado porque superan el límite de tu plan: están en la Papelera con todos sus resultados y no se eliminan solos.",
  "{v1} risposte giuste in media": "{v1} respuestas correctas de media",
  "{v1} sbagliate": "{v1} incorrectas",
- "{v1}% di chi ha iniziato": "{v1} % de quienes empezaron"
+ "{v1}% di chi ha iniziato": "{v1} % de quienes empezaron",
+ "1 giusta": "1 correcta",
+ "1 sbagliata": "1 incorrecta"
 }

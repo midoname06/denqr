@@ -352,7 +352,7 @@ function RisultatiDelQuiz({ qrId }: { qrId: string }) {
                       <li key={q.id}>
                         <p className="text-body font-semibold break-words text-ink">{i + 1}. {q.testo}</p>
                         <p className="mt-0.5 text-label text-ink-muted">
-                          <span className="font-semibold text-green-600">{tr("{v1} giuste", { v1: q.giuste })}</span> · <span className="font-semibold text-red-600">{tr("{v1} sbagliate", { v1: q.sbagliate })}</span>
+                          <span className="font-semibold text-green-600">{q.giuste === 1 ? tr("1 giusta") : tr("{v1} giuste", { v1: q.giuste })}</span> · <span className="font-semibold text-red-600">{q.sbagliate === 1 ? tr("1 sbagliata") : tr("{v1} sbagliate", { v1: q.sbagliate })}</span>
                         </p>
                         <ul className="mt-2 space-y-1.5">
                           {q.opzioni.map((o, k) => {

@@ -154,6 +154,7 @@ interface Testi {
   invio: string;
   risultato: string;
   giusteDi: string;
+  giusta1: string;
   tuaRisposta: string;
   rispostaGiusta: string;
   nessunaRisposta: string;
@@ -181,7 +182,7 @@ const TESTI: Record<FormLang, Testi> = {
     nome: 'Nome (facoltativo)', nomeSegnaposto: 'Come vuoi comparire', email: 'Email (facoltativa)', emailAiuto: 'La vede solo chi ha creato il quiz, non è pubblica.',
     anonimo: 'Partecipa in forma anonima', inClassifica: 'Mostra il mio nome in classifica', inClassificaAnonimo: 'Compari in classifica come “Anonimo”',
     inizia: 'Inizia il quiz', domandaDi: 'Domanda {n} di {t}', vero: 'Vero', falso: 'Falso', indietro: 'Indietro', avanti: 'Avanti', concludi: 'Concludi', invio: 'Calcolo il punteggio…',
-    risultato: 'Il tuo risultato', giusteDi: '{n} risposte giuste su {t}', tuaRisposta: 'La tua risposta', rispostaGiusta: 'Risposta giusta', nessunaRisposta: 'Nessuna risposta',
+    risultato: 'Il tuo risultato', giusteDi: '{n} risposte giuste su {t}', giusta1: '1 risposta giusta su {t}', tuaRisposta: 'La tua risposta', rispostaGiusta: 'Risposta giusta', nessunaRisposta: 'Nessuna risposta',
     classifica: 'Classifica', tu: 'Tu', anonimoNome: 'Anonimo', punti: 'punti', tempo: 'Tempo',
     nonPubblicato: 'Quiz non ancora aperto', nonPubblicatoTesto: 'Chi l’ha creato non l’ha ancora pubblicato. Riprova più tardi.',
     emailSbagliata: 'Scrivi un indirizzo email valido.', rete: 'Connessione assente. Controlla la rete e riprova.', fallito: 'Qualcosa è andato storto. Riprova tra poco.',
@@ -193,7 +194,7 @@ const TESTI: Record<FormLang, Testi> = {
     nome: 'Name (optional)', nomeSegnaposto: 'How you want to appear', email: 'Email (optional)', emailAiuto: 'Only the quiz creator sees it, it’s not public.',
     anonimo: 'Take part anonymously', inClassifica: 'Show my name on the leaderboard', inClassificaAnonimo: 'Appear on the leaderboard as “Anonymous”',
     inizia: 'Start the quiz', domandaDi: 'Question {n} of {t}', vero: 'True', falso: 'False', indietro: 'Back', avanti: 'Next', concludi: 'Finish', invio: 'Calculating your score…',
-    risultato: 'Your result', giusteDi: '{n} correct answers out of {t}', tuaRisposta: 'Your answer', rispostaGiusta: 'Correct answer', nessunaRisposta: 'No answer',
+    risultato: 'Your result', giusteDi: '{n} correct answers out of {t}', giusta1: '1 correct answer out of {t}', tuaRisposta: 'Your answer', rispostaGiusta: 'Correct answer', nessunaRisposta: 'No answer',
     classifica: 'Leaderboard', tu: 'You', anonimoNome: 'Anonymous', punti: 'points', tempo: 'Time',
     nonPubblicato: 'Quiz not open yet', nonPubblicatoTesto: 'The creator hasn’t published it yet. Please try again later.',
     emailSbagliata: 'Enter a valid email address.', rete: 'No connection. Check your network and try again.', fallito: 'Something went wrong. Please try again shortly.',
@@ -205,7 +206,7 @@ const TESTI: Record<FormLang, Testi> = {
     nome: 'Nom (facultatif)', nomeSegnaposto: 'Comment vous voulez apparaître', email: 'E-mail (facultatif)', emailAiuto: 'Seul le créateur du quiz le voit, il n’est pas public.',
     anonimo: 'Participer de façon anonyme', inClassifica: 'Afficher mon nom dans le classement', inClassificaAnonimo: 'Apparaître dans le classement comme « Anonyme »',
     inizia: 'Commencer le quiz', domandaDi: 'Question {n} sur {t}', vero: 'Vrai', falso: 'Faux', indietro: 'Retour', avanti: 'Suivant', concludi: 'Terminer', invio: 'Calcul du score…',
-    risultato: 'Votre résultat', giusteDi: '{n} bonnes réponses sur {t}', tuaRisposta: 'Votre réponse', rispostaGiusta: 'Bonne réponse', nessunaRisposta: 'Aucune réponse',
+    risultato: 'Votre résultat', giusteDi: '{n} bonnes réponses sur {t}', giusta1: '1 bonne réponse sur {t}', tuaRisposta: 'Votre réponse', rispostaGiusta: 'Bonne réponse', nessunaRisposta: 'Aucune réponse',
     classifica: 'Classement', tu: 'Vous', anonimoNome: 'Anonyme', punti: 'points', tempo: 'Temps',
     nonPubblicato: 'Quiz pas encore ouvert', nonPubblicatoTesto: 'Son créateur ne l’a pas encore publié. Réessayez plus tard.',
     emailSbagliata: 'Saisissez une adresse e-mail valide.', rete: 'Pas de connexion. Vérifiez votre réseau et réessayez.', fallito: 'Un problème est survenu. Réessayez dans un instant.',
@@ -217,7 +218,7 @@ const TESTI: Record<FormLang, Testi> = {
     nome: 'Name (optional)', nomeSegnaposto: 'Wie Sie erscheinen möchten', email: 'E-Mail (optional)', emailAiuto: 'Nur die Person, die das Quiz erstellt hat, sieht sie. Sie ist nicht öffentlich.',
     anonimo: 'Anonym teilnehmen', inClassifica: 'Meinen Namen in der Rangliste zeigen', inClassificaAnonimo: 'In der Rangliste als „Anonym“ erscheinen',
     inizia: 'Quiz starten', domandaDi: 'Frage {n} von {t}', vero: 'Wahr', falso: 'Falsch', indietro: 'Zurück', avanti: 'Weiter', concludi: 'Abschließen', invio: 'Punktzahl wird berechnet…',
-    risultato: 'Ihr Ergebnis', giusteDi: '{n} richtige Antworten von {t}', tuaRisposta: 'Ihre Antwort', rispostaGiusta: 'Richtige Antwort', nessunaRisposta: 'Keine Antwort',
+    risultato: 'Ihr Ergebnis', giusteDi: '{n} richtige Antworten von {t}', giusta1: '1 richtige Antwort von {t}', tuaRisposta: 'Ihre Antwort', rispostaGiusta: 'Richtige Antwort', nessunaRisposta: 'Keine Antwort',
     classifica: 'Rangliste', tu: 'Sie', anonimoNome: 'Anonym', punti: 'Punkte', tempo: 'Zeit',
     nonPubblicato: 'Quiz noch nicht geöffnet', nonPubblicatoTesto: 'Es wurde noch nicht veröffentlicht. Bitte später erneut versuchen.',
     emailSbagliata: 'Geben Sie eine gültige E-Mail-Adresse ein.', rete: 'Keine Verbindung. Prüfen Sie Ihr Netzwerk und versuchen Sie es erneut.', fallito: 'Etwas ist schiefgelaufen. Bitte gleich noch einmal versuchen.',
@@ -229,7 +230,7 @@ const TESTI: Record<FormLang, Testi> = {
     nome: 'Nombre (opcional)', nomeSegnaposto: 'Cómo quieres aparecer', email: 'Email (opcional)', emailAiuto: 'Solo lo ve quien ha creado el quiz, no es público.',
     anonimo: 'Participar de forma anónima', inClassifica: 'Mostrar mi nombre en la clasificación', inClassificaAnonimo: 'Aparecer en la clasificación como “Anónimo”',
     inizia: 'Empezar el quiz', domandaDi: 'Pregunta {n} de {t}', vero: 'Verdadero', falso: 'Falso', indietro: 'Atrás', avanti: 'Siguiente', concludi: 'Terminar', invio: 'Calculando la puntuación…',
-    risultato: 'Tu resultado', giusteDi: '{n} respuestas correctas de {t}', tuaRisposta: 'Tu respuesta', rispostaGiusta: 'Respuesta correcta', nessunaRisposta: 'Sin respuesta',
+    risultato: 'Tu resultado', giusteDi: '{n} respuestas correctas de {t}', giusta1: '1 respuesta correcta de {t}', tuaRisposta: 'Tu respuesta', rispostaGiusta: 'Respuesta correcta', nessunaRisposta: 'Sin respuesta',
     classifica: 'Clasificación', tu: 'Tú', anonimoNome: 'Anónimo', punti: 'puntos', tempo: 'Tiempo',
     nonPubblicato: 'Quiz todavía no abierto', nonPubblicatoTesto: 'Quien lo ha creado aún no lo ha publicado. Inténtalo más tarde.',
     emailSbagliata: 'Escribe una dirección de email válida.', rete: 'Sin conexión. Revisa tu red e inténtalo de nuevo.', fallito: 'Algo ha ido mal. Inténtalo de nuevo en un momento.',
@@ -475,7 +476,7 @@ ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ''}
     /* Solo in anteprima (dashboard): servono a mostrare l'esito senza server. */
     soluzioni: opts.anteprima ? d.domande.map((q) => q.corretta) : null,
     t: {
-      domandaDi: t.domandaDi, avanti: t.avanti, concludi: t.concludi, risultato: t.risultato, giusteDi: t.giusteDi, tuaRisposta: t.tuaRisposta, rispostaGiusta: t.rispostaGiusta,
+      domandaDi: t.domandaDi, avanti: t.avanti, concludi: t.concludi, risultato: t.risultato, giusteDi: t.giusteDi, giusta1: t.giusta1, tuaRisposta: t.tuaRisposta, rispostaGiusta: t.rispostaGiusta,
       nessunaRisposta: t.nessunaRisposta, classifica: t.classifica, tu: t.tu, anonimoNome: t.anonimoNome, punti: t.punti, emailSbagliata: t.emailSbagliata, rete: t.rete,
       fallito: t.fallito, ottimo: t.ottimo, bene: t.bene, grazie: t.grazie, inClassifica: t.inClassifica, inClassificaAnonimo: t.inClassificaAnonimo,
     },
@@ -504,7 +505,7 @@ function concludi(){if(C.anteprima){var dett=C.domande.map(function(q,k){var s=r
 mostra('qz-attesa');json(C.fine,{tentativo:tentativo,gettone:gettone,risposte:risposte}).then(function(x){if(!x.ok){mostra('qz-domande');errore('qz-e-fine',x.j&&x.j.messaggio||C.t.fallito);return;}esito(x.j);}).catch(function(){mostra('qz-domande');errore('qz-e-fine',C.t.rete);});}
 function tempo(s){s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function esito(e){var box=$('qz-esito');box.textContent='';var anello=el('div','qz-anello');anello.style.setProperty('--p',e.percentuale);var dentro=el('div');dentro.appendChild(el('b','',e.punti+'/'+e.totale));dentro.appendChild(el('small','',e.percentuale+'%'));anello.appendChild(dentro);box.appendChild(anello);
-box.appendChild(el('h2','',e.percentuale>=80?C.t.ottimo:e.percentuale>=50?C.t.bene:C.t.grazie));box.appendChild(el('p','',C.t.giusteDi.replace('{n}',e.punti).replace('{t}',e.totale)));
+box.appendChild(el('h2','',e.percentuale>=80?C.t.ottimo:e.percentuale>=50?C.t.bene:C.t.grazie));box.appendChild(el('p','',(e.punti===1?C.t.giusta1:C.t.giusteDi).replace('{n}',e.punti).replace('{t}',e.totale)));
 var ul=el('ul','qz-revisione');e.dettaglio.forEach(function(r,k){var li=el('li',r.giusta?'qz-ok':'qz-ko');li.style.animationDelay=Math.min(k,10)*40+'ms';var h=el('h3');h.appendChild(el('span','qz-segno',r.giusta?'✓':'✕'));h.appendChild(el('span','',r.testo));li.appendChild(h);
 var p1=el('p');p1.appendChild(document.createTextNode(C.t.tuaRisposta+': '));p1.appendChild(el('b','',r.scelta===null?C.t.nessunaRisposta:r.opzioni[r.scelta]));li.appendChild(p1);
 if(!r.giusta){var p2=el('p');p2.appendChild(document.createTextNode(C.t.rispostaGiusta+': '));p2.appendChild(el('b','',r.opzioni[r.corretta]));li.appendChild(p2);}ul.appendChild(li);});box.appendChild(ul);

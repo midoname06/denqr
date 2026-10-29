@@ -3911,5 +3911,7 @@
  "{v1} quiz sono stati archiviati perché superano il limite del piano: sono nel Cestino con tutti i risultati e non si eliminano da soli.": "{v1} quizzes were archived because they exceed your plan’s limit: they’re in the Bin with all their results and won’t be deleted automatically.",
  "{v1} risposte giuste in media": "{v1} right answers on average",
  "{v1} sbagliate": "{v1} wrong",
- "{v1}% di chi ha iniziato": "{v1}% of those who started"
+ "{v1}% di chi ha iniziato": "{v1}% of those who started",
+ "1 giusta": "1 right",
+ "1 sbagliata": "1 wrong"
 }

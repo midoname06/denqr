@@ -3938,5 +3938,7 @@
  "{v1} quiz sono stati archiviati perché superano il limite del piano: sono nel Cestino con tutti i risultati e non si eliminano da soli.": "{v1} Quiz wurden archiviert, weil sie das Limit Ihres Tarifs überschreiten: Sie liegen mit allen Ergebnissen im Papierkorb und werden nicht automatisch gelöscht.",
  "{v1} risposte giuste in media": "{v1} richtige Antworten im Schnitt",
  "{v1} sbagliate": "{v1} falsch",
- "{v1}% di chi ha iniziato": "{v1} % derer, die begonnen haben"
+ "{v1}% di chi ha iniziato": "{v1} % derer, die begonnen haben",
+ "1 giusta": "1 richtig",
+ "1 sbagliata": "1 falsch"
 }
