@@ -11,6 +11,7 @@ import { brandingPage } from './pages/branding.js';
 import { lookupGeo } from './geoip.js';
 import { segnalaErrore } from './sentry.js';
 import { cache, loadQrConfig, resolveQr, shortCodeDaSlug, watchInvalidations } from './resolver.js';
+import { paginaVotazione, registraRotteVoto } from './votazioni.js';
 import { icsText, laboratorioIdee, moduloDenqr, paginaDenqr, paginaOggetto, renderHosted, vcfText } from './pages/hosted/index.js';
 import type { InfoFile } from './pages/hosted/file.js';
 import { immagine } from './pages/hosted/shared.js';
@@ -214,6 +215,11 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
         }
         if (outcome.qr.type === 'denqrpage') {
           void recordPageEvent({ qrId: outcome.qr.id, orgId: outcome.qr.orgId, shortCode, ip, userAgent, kind: 'view', source: 'qr' });
+        }
+        /* DenQr Vote: la pagina ha bisogno del cookie del partecipante e di un gettone nuovo (vedi votazioni.ts). */
+        if (outcome.qr.type === 'denqrvote') {
+          const html = await paginaVotazione(request, reply, outcome.qr, shortCode, geo.country);
+          return reply.type('text/html; charset=utf-8').header('cache-control', 'no-store').send(html);
         }
         const esito = renderHosted(outcome.qr, { shortCode, os, paese: geo.country, file: info ?? null, acceptLanguage: request.headers['accept-language'] });
         if ('redirect' in esito) return reply.redirect(esito.redirect, 302);
@@ -737,6 +743,7 @@ export async function buildRedirectServer(): Promise<FastifyInstance> {
     });
   });
 
+  registraRotteVoto(app);
   app.get('/:shortCode', handler);
   app.post('/:shortCode', handler); // submit del form password
 

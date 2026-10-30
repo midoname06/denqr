@@ -1,4 +1,5 @@
 import { linguaDa, traduttore, type Lingua } from '../../lingua.js';
+import { notFoundPage } from '../states.js';
 import { LIMITI_IDEALAB_PRUDENTI, LIMITI_LOST_PRUDENTI, LIMITI_QUIZ_PRUDENTI, lostDocument, lostEntroIlPiano, lostPerVisitatore, type LostData, quizDocument, quizEntroIlPiano, quizPerVisitatore, type QuizData, denqrFormChiusoDocument, denqrFormDocument, denqrPageDocument, idealabDocument, idealabEntroIlPiano, idealabPerVisitatore, moduloChiuso, denqrPageVcard, getPlugin, parsePayload, type DenqrFormData, type DenqrPageData, type IdeaLabData } from '@qrv/core';
 import { config } from '../../config.js';
 import type { QrRedirectConfig } from '../../resolver.js';
@@ -62,6 +63,10 @@ export function renderHosted(qr: QrRedirectConfig, ctx: ContestoOspitato): Esito
 
     case 'idealab':
       return { html: laboratorioIdee(idealabEntroIlPiano(idealabPerVisitatore(d as IdeaLabData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), qr.idealab ?? LIMITI_IDEALAB_PRUDENTI), ctx.shortCode, ctx.paese) };
+
+    case 'denqrvote':
+      /* La pagina vera la serve `paginaVotazione` in server.ts (cookie e gettone): qui si arriva solo per errore. */
+      return { html: notFoundPage(l) };
 
     case 'denqrlost':
       return { html: paginaOggetto(lostEntroIlPiano(lostPerVisitatore(d as LostData, { paese: ctx.paese, acceptLanguage: ctx.acceptLanguage }), qr.lost ?? LIMITI_LOST_PRUDENTI), ctx.shortCode) };

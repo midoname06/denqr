@@ -47,6 +47,9 @@ const LIMITI: { key: keyof PlanFeatures; label: string; illimitato: boolean; uni
   { key: 'quiz_attempts_per_month', label: 'Partecipazioni ai quiz al mese', illimitato: true },
   { key: 'lost_limit', label: 'Oggetti DenQr Lost', illimitato: true },
   { key: 'lost_emails_per_month', label: 'Notifiche email DenQr Lost al mese', illimitato: true },
+  { key: 'vote_limit', label: 'Votazioni DenQr Vote attive', illimitato: true },
+  { key: 'vote_options_limit', label: 'Risposte per votazione', illimitato: true },
+  { key: 'vote_votes_per_month', label: 'Voti DenQr Vote al mese', illimitato: true },
   { key: 'analytics_retention_days', label: 'Storico statistiche (giorni)', illimitato: false },
   { key: 'storage_bytes', label: 'Spazio file totale (MB)', illimitato: false, unita: 'mb' },
   { key: 'file_upload_max_bytes', label: 'File singolo max (MB)', illimitato: false, unita: 'mb' },
@@ -81,6 +84,9 @@ const FLAG: { key: keyof PlanFeatures; label: string }[] = [
   { key: 'quiz_full_stats', label: 'Quiz: classifica e statistiche complete' },
   { key: 'quiz_hide_branding', label: 'Quiz: senza marchio DenQr' },
   { key: 'lost_hide_branding', label: 'DenQr Lost: senza marchio DenQr' },
+  { key: 'vote_fullscreen', label: 'DenQr Vote: schermo intero' },
+  { key: 'vote_csv_export', label: 'DenQr Vote: esportazione CSV' },
+  { key: 'vote_hide_branding', label: 'DenQr Vote: senza marchio DenQr' },
 ];
 
 const FORMATI = ['png', 'svg', 'pdf', 'eps', 'jpg'];

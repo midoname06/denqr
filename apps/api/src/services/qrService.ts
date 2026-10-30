@@ -14,6 +14,10 @@ import {
   quizFuoriPiano,
   limitiLost,
   lostFuoriPiano,
+  limitiVote,
+  voteFuoriPiano,
+  statoVoto,
+  stesseOpzioni,
   parseDesign,
   parsePayload,
   renderSvg,
@@ -23,6 +27,7 @@ import {
   type QrDesign,
   type QuizData,
   type LostData,
+  type VoteData,
 } from '@qrv/core';
 import { prisma, type Prisma, emitEvent } from '@qrv/db';
 import { config } from '../config.js';
@@ -134,6 +139,10 @@ export async function createQr(context: RequestContext, inputOriginale: CreateQr
     context.entitlements.assertQuota('lost_limit');
     assertLostNelPiano(context, payload);
   }
+  if (plugin.id === 'denqrvote') {
+    assertVoteNelPiano(context, payload);
+    if (statoVoto(payload as Partial<VoteData>) === 'attiva') context.entitlements.assertQuota('vote_limit');
+  }
   assertOptionsAllowed(context, input);
 
   const design = parseDesign({ ...DEFAULT_DESIGN, ...(input.design ?? {}) });
@@ -244,6 +253,32 @@ function assertLostNelPiano(context: RequestContext, payload: unknown) {
   if (lostFuoriPiano(payload as Partial<LostData>, limitiLost(context.entitlements.features))) context.entitlements.assertFeature('lost_hide_branding');
 }
 
+/** DenQr Vote: risposte entro il piano e marchio nascosto solo dove è incluso (anche per chi passa dall'API). */
+function assertVoteNelPiano(context: RequestContext, payload: unknown) {
+  const fuori = voteFuoriPiano(payload as Partial<VoteData>, limitiVote(context.entitlements.features));
+  if (!fuori) return;
+  if (fuori.motivo === 'marchio') context.entitlements.assertFeature('vote_hide_branding');
+  throw new AppError(
+    ErrorCode.QUOTA_EXCEEDED,
+    `Il piano ${context.entitlements.planName} consente al massimo ${fuori.limite} risposte per votazione.`,
+    { details: { feature: 'vote_options_limit', limit: fuori.limite, planCode: context.entitlements.planCode } },
+  );
+}
+
+/**
+ * DenQr Vote, al salvataggio: dopo il primo voto le risposte non cambiano
+ * (i risultati diventerebbero incoerenti: si duplica la votazione); avviare
+ * o riprendere una votazione occupa un posto tra le attive del piano.
+ */
+async function assertVotazioneModificabile(context: RequestContext, qrId: string, prima: unknown, dopo: unknown) {
+  const vecchia = (prima ?? {}) as Partial<VoteData>;
+  const nuova = dopo as Partial<VoteData>;
+  if (!stesseOpzioni(vecchia.opzioni, nuova.opzioni) && (await prisma.voteBallot.count({ where: { qrId } })) > 0) {
+    throw new AppError(ErrorCode.VALIDATION_FAILED, 'Le risposte non si possono cambiare dopo il primo voto: duplica la votazione per una nuova sessione.');
+  }
+  if (statoVoto(nuova) === 'attiva' && statoVoto(vecchia) !== 'attiva') context.entitlements.assertQuota('vote_limit');
+}
+
 export async function changeDestination(
   context: RequestContext,
   qrId: string,
@@ -271,6 +306,10 @@ export async function changeDestination(
   if (qr.type === 'idealab') assertIdeaLabNelPiano(context, parsed);
   if (qr.type === 'denqrquiz') assertQuizNelPiano(context, parsed);
   if (qr.type === 'denqrlost') assertLostNelPiano(context, parsed);
+  if (qr.type === 'denqrvote') {
+    assertVoteNelPiano(context, parsed);
+    await assertVotazioneModificabile(context, qr.id, qr.destinations[0]?.payload, parsed);
+  }
   const parsedRules = rules ? rulesSchema.parse(rules) : null;
   if (parsedRules && parsedRules.length > 0) {
     context.entitlements.assertFeature('smart_url');
@@ -432,6 +471,10 @@ export async function restoreQr(context: RequestContext, qrId: string) {
   if (qr.type === 'idealab') context.entitlements.assertQuota('idealab_limit');
   if (qr.type === 'denqrquiz') context.entitlements.assertQuota('quiz_limit');
   if (qr.type === 'denqrlost') context.entitlements.assertQuota('lost_limit');
+  if (qr.type === 'denqrvote') {
+    const attuale = await prisma.qrDestination.findFirst({ where: { qrId: qr.id, isActive: true }, select: { payload: true } });
+    if (statoVoto((attuale?.payload ?? {}) as Partial<VoteData>) === 'attiva') context.entitlements.assertQuota('vote_limit');
+  }
 
   await prisma.qrCode.update({
     where: { id: qr.id },
@@ -499,7 +542,8 @@ export async function duplicateQr(context: RequestContext, qrId: string) {
       destinations: {
         create: {
           orgId: context.orgId,
-          payload: (source.destinations[0]?.payload ?? {}) as Prisma.InputJsonValue,
+          /* DenQr Vote: la copia è una sessione nuova, quindi parte in bozza e senza voti. */
+          payload: (source.type === 'denqrvote' ? { ...((source.destinations[0]?.payload ?? {}) as object), stato: 'bozza' } : (source.destinations[0]?.payload ?? {})) as Prisma.InputJsonValue,
           rules: (source.destinations[0]?.rules ?? undefined) as Prisma.InputJsonValue | undefined,
           isActive: true,
           createdBy: context.userId,

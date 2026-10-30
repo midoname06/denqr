@@ -18,6 +18,9 @@ import {
   limitiQuiz,
   limitiLost,
   LOST_LIMITI,
+  limitiVote,
+  riepilogoVoti,
+  statoVoto,
   opzioniDomanda,
   formCampiDaCompilare,
   getPlugin,
@@ -31,6 +34,7 @@ import {
   type IdeaLabData,
   type QuizData,
   type LostData,
+  type VoteData,
   type RispostaCampo,
 } from '@qrv/core';
 import { Prisma, prisma, emitEvent } from '@qrv/db';
@@ -616,6 +620,86 @@ export async function qrRoutes(app: FastifyInstance): Promise<void> {
         };
       }),
     };
+  });
+
+  /* ------------------------------------------------------- DenQr Vote -- */
+
+  /* Consumi del piano per la sezione DenQr Vote. */
+  app.get('/vote/plan', async (request) => {
+    const { entitlements } = ctx(request);
+    const q = (k: 'vote_limit' | 'vote_votes_per_month') => {
+      const x = entitlements.quota(k);
+      return { usati: x.used, limite: x.limit };
+    };
+    const l = limitiVote(entitlements.features);
+    return {
+      piano: { codice: entitlements.planCode, nome: entitlements.planName },
+      votazioni: q('vote_limit'),
+      voti: q('vote_votes_per_month'),
+      opzioni: l.opzioni,
+      schermoIntero: l.schermoIntero,
+      csv: l.csv,
+      senzaMarchio: l.senzaMarchio,
+    };
+  });
+
+  /* Voti ricevuti per ogni votazione dell'organizzazione (la lista in dashboard). */
+  app.get('/vote/summary', async (request) => {
+    const context = ctx(request);
+    const ids = (await context.db.qrCode.findMany({ where: { type: 'denqrvote' }, select: { id: true } })).map((q) => q.id);
+    if (ids.length === 0) return { votazioni: [] };
+    const righe = await prisma.voteBallot.groupBy({ by: ['qrId'], where: { qrId: { in: ids } }, _count: { _all: true }, _max: { createdAt: true } });
+    return { votazioni: righe.map((r) => ({ qrId: r.qrId, voti: r._count._all, ultimo: r._max.createdAt })) };
+  });
+
+  /* La votazione deve essere dell'organizzazione di chi chiede (`context.db`). */
+  async function votazioneDellOrg(context: ReturnType<typeof ctx>, id: string) {
+    const qr = await context.db.qrCode.findFirst({
+      where: { id },
+      select: { id: true, type: true, name: true, destinations: { where: { isActive: true }, orderBy: { priority: 'asc' }, take: 1, select: { payload: true } } },
+    });
+    if (!qr || qr.type !== 'denqrvote') throw new AppError(ErrorCode.QR_NOT_FOUND, 'Votazione non trovata');
+    return { id: qr.id, name: qr.name, dati: parsePayload('denqrvote', qr.destinations[0]?.payload ?? {}) as unknown as VoteData };
+  }
+
+  /* Risultati dal vivo (la dashboard li chiede ogni 3 secondi): sempre visibili al proprietario. */
+  app.get('/:id/vote/results', async (request, reply) => {
+    const context = ctx(request);
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const v = await votazioneDellOrg(context, id);
+    const [righe, ultimo, ultimiMinuti, verificati] = await Promise.all([
+      prisma.voteBallot.groupBy({ by: ['optionId'], where: { qrId: v.id }, _count: { _all: true } }),
+      prisma.voteBallot.findFirst({ where: { qrId: v.id }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } }),
+      prisma.voteBallot.count({ where: { qrId: v.id, createdAt: { gt: new Date(Date.now() - 5 * 60 * 1000) } } }),
+      prisma.voteBallot.count({ where: { qrId: v.id, verified: true } }),
+    ]);
+    const risultati = riepilogoVoti(v.dati.opzioni, Object.fromEntries(righe.map((r) => [r.optionId, r._count._all])));
+    return reply.header('cache-control', 'no-store').send({ ...risultati, stato: statoVoto(v.dati), ultimoVoto: ultimo?.createdAt ?? null, ultimiCinqueMinuti: ultimiMinuti, verificati });
+  });
+
+  /* Esportazione CSV dei voti (piani che la includono). Nome ed email solo nelle votazioni non anonime e solo a chi gestisce. */
+  app.get('/:id/vote/export.csv', async (request, reply) => {
+    const context = ctx(request);
+    context.entitlements.assertFeature('vote_csv_export');
+    const { id } = z.object({ id: z.string() }).parse(request.params);
+    const v = await votazioneDellOrg(context, id);
+    const contatti = hasRole(context.role, 'member') && v.dati.anonimo === false;
+    const testi = new Map(v.dati.opzioni.map((o) => [o.id, o.testo]));
+    const voti = await prisma.voteBallot.findMany({ where: { qrId: v.id }, orderBy: { createdAt: 'asc' }, select: { createdAt: true, optionId: true, name: true, email: true, verified: true } });
+    const cella = (x: unknown) => {
+      let t = x == null ? '' : String(x);
+      if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+      return `"${t.replace(/"/g, '""')}"`;
+    };
+    const righe = [
+      ['Data', 'Risposta', 'Verificato', ...(contatti ? ['Nome', 'Email'] : [])],
+      ...voti.map((b) => [b.createdAt.toISOString(), testi.get(b.optionId) ?? b.optionId, b.verified ? 'sì' : 'no', ...(contatti ? [b.name ?? '', b.email ?? ''] : [])]),
+    ];
+    const csv = '\uFEFF' + righe.map((r) => r.map(cella).join(';')).join('\r\n');
+    return reply
+      .header('content-type', 'text/csv; charset=utf-8')
+      .header('content-disposition', `attachment; filename="voti-${v.id}.csv"`)
+      .send(csv);
   });
 
   /* ------------------------------------------------------- DenQr Lost -- */

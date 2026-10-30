@@ -93,6 +93,21 @@ const RIGHE: { etichetta: string; valore: (f: Record<string, unknown>, p: ApiPla
         .join(' · ');
     },
   },
+  {
+    etichetta: 'DenQr Vote (votazioni live con risultati in tempo reale)',
+    valore: (f, _p, tr) => {
+      const votazioni = f.vote_limit;
+      const voti = f.vote_votes_per_month;
+      return [
+        votazioni == null ? tr('Votazioni attive illimitate') : votazioni === 1 ? tr('1 votazione attiva') : tr('{n} votazioni attive', { n: Number(votazioni) }),
+        tr('fino a {n} risposte', { n: Number(f.vote_options_limit ?? 15) }),
+        voti == null ? tr('voti illimitati') : tr('{n} voti al mese', { n: formatNumber(Number(voti)) }),
+        f.vote_fullscreen === true ? tr('schermo intero') : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    },
+  },
   { etichetta: 'QR personalizzato (logo, colori, cornici)', valore: () => true },
   {
     etichetta: 'Statistiche scansioni',

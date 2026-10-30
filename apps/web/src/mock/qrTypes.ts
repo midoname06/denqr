@@ -15,6 +15,7 @@ import {
   Lightbulb,
   CircleHelp,
   KeyRound,
+  Vote,
   Link2,
   Linkedin,
   MapPin,
@@ -708,6 +709,26 @@ export const QR_TYPES: QrTypeDefinition[] = [
     fields: [
       { name: 'title', label: 'Titolo', kind: 'text', required: true },
       { name: 'description', label: 'Descrizione', kind: 'textarea' },
+      SOLO_DINAMICO,
+    ],
+  },
+  {
+    /* DenQr Vote: si crea e si gestisce in /dashboard/vote. `ritirato` lo
+       tiene fuori dal catalogo dei tipi; la definizione serve alla lista dei QR. */
+    id: 'denqrvote',
+    slug: 'denqrvote',
+    ritirato: true,
+    name: 'DenQr Vote',
+    chipLabel: 'Vote',
+    description: 'Votazioni live con QR Code e risultati in tempo reale',
+    icon: Vote,
+    color: '#9FE870',
+    category: 'business',
+    tag: 'Vote',
+    dynamic: true,
+    fields: [
+      { name: 'titolo', label: 'Titolo', kind: 'text', required: true },
+      { name: 'domanda', label: 'Domanda', kind: 'text', required: true },
       SOLO_DINAMICO,
     ],
   },

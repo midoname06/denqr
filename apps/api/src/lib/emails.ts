@@ -687,6 +687,27 @@ export const emails = {
     });
   },
 
+  /**
+   * DenQr Vote, partecipante verificato: il codice di 6 cifre per votare
+   * (votazioniService). Nella lingua della pagina vista da chi vota; nessun
+   * pulsante verso DenQr, perché chi la riceve non ha un account.
+   */
+  async codiceVoto(to: string, d: { codice: string; titolo: string; lingua: Lingua }) {
+    const t = traduttoreEmail(d.lingua);
+    const riquadro = `<p style="margin:20px 0 0;padding:18px 0;background:${BRAND.sage};border-radius:16px;text-align:center;font-size:34px;line-height:40px;font-weight:800;letter-spacing:8px;color:${BRAND.ink}">${esc(d.codice)}</p>`;
+    await send({
+      to,
+      subject: t('Il tuo codice per votare: {codice}', { codice: d.codice }),
+      text: t('Il tuo codice per votare a “{titolo}” è {codice}. Vale 30 minuti.', { titolo: d.titolo, codice: d.codice }),
+      html: layout({
+        lingua: d.lingua,
+        title: esc(t('Il tuo codice per votare')),
+        body: p(t('Scrivi questo codice nella pagina della votazione <b>{titolo}</b>. Vale 30 minuti.', { titolo: esc(d.titolo) })) + riquadro,
+        nota: t('Se non hai chiesto tu di votare, ignora questa email: senza il codice nessuno può votare con il tuo indirizzo.'),
+      }),
+    });
+  },
+
   /** Impostazioni → Notifiche → "Picchi di scansioni" (notificheService). */
   async scanSpike(to: string, d: { qrId: string; nomeQr: string; oggi: number; media: number }) {
     const { l, t } = await perDestinatario(to);

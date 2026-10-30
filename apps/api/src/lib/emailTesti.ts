@@ -6,6 +6,11 @@ export type Tr = (testo: string, variabili?: Record<string, string | number>) =>
 
 const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
   en: {
+    "Il tuo codice per votare: {codice}": "Your voting code: {codice}",
+    "Il tuo codice per votare a “{titolo}” è {codice}. Vale 30 minuti.": "Your code to vote in “{titolo}” is {codice}. It’s valid for 30 minutes.",
+    "Il tuo codice per votare": "Your voting code",
+    "Scrivi questo codice nella pagina della votazione <b>{titolo}</b>. Vale 30 minuti.": "Enter this code on the <b>{titolo}</b> voting page. It’s valid for 30 minutes.",
+    "Se non hai chiesto tu di votare, ignora questa email: senza il codice nessuno può votare con il tuo indirizzo.": "If you didn’t ask to vote, ignore this email: without the code nobody can vote with your address.",
     "{nome} ha trovato <b>{oggetto}</b> e ti ha scritto:": "{nome} found <b>{oggetto}</b> and wrote to you:",
     "Qualcuno ha trovato <b>{oggetto}</b> e ti ha scritto:": "Someone found <b>{oggetto}</b> and wrote to you:",
     "Ha lasciato la sua email: puoi rispondergli dalla dashboard. La risposta parte da DenQr e il tuo indirizzo resta privato.": "They left their email: you can reply from your dashboard. The reply is sent by DenQr and your address stays private.",
@@ -194,6 +199,11 @@ const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
     "Apri le statistiche": "Open analytics",
   },
   es: {
+    "Il tuo codice per votare: {codice}": "Tu código para votar: {codice}",
+    "Il tuo codice per votare a “{titolo}” è {codice}. Vale 30 minuti.": "Tu código para votar en «{titolo}» es {codice}. Es válido durante 30 minutos.",
+    "Il tuo codice per votare": "Tu código para votar",
+    "Scrivi questo codice nella pagina della votazione <b>{titolo}</b>. Vale 30 minuti.": "Escribe este código en la página de la votación <b>{titolo}</b>. Es válido durante 30 minutos.",
+    "Se non hai chiesto tu di votare, ignora questa email: senza il codice nessuno può votare con il tuo indirizzo.": "Si no has pedido votar, ignora este email: sin el código nadie puede votar con tu dirección.",
     "{nome} ha trovato <b>{oggetto}</b> e ti ha scritto:": "{nome} ha encontrado <b>{oggetto}</b> y te ha escrito:",
     "Qualcuno ha trovato <b>{oggetto}</b> e ti ha scritto:": "Alguien ha encontrado <b>{oggetto}</b> y te ha escrito:",
     "Ha lasciato la sua email: puoi rispondergli dalla dashboard. La risposta parte da DenQr e il tuo indirizzo resta privato.": "Ha dejado su email: puedes responderle desde el panel. La respuesta sale de DenQr y tu dirección sigue siendo privada.",
@@ -382,6 +392,11 @@ const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
     "Apri le statistiche": "Abrir estadísticas",
   },
   fr: {
+    "Il tuo codice per votare: {codice}": "Votre code pour voter : {codice}",
+    "Il tuo codice per votare a “{titolo}” è {codice}. Vale 30 minuti.": "Votre code pour voter à « {titolo} » est {codice}. Il est valable 30 minutes.",
+    "Il tuo codice per votare": "Votre code pour voter",
+    "Scrivi questo codice nella pagina della votazione <b>{titolo}</b>. Vale 30 minuti.": "Saisissez ce code sur la page du vote <b>{titolo}</b>. Il est valable 30 minutes.",
+    "Se non hai chiesto tu di votare, ignora questa email: senza il codice nessuno può votare con il tuo indirizzo.": "Si vous n’avez pas demandé à voter, ignorez cet e-mail : sans le code, personne ne peut voter avec votre adresse.",
     "{nome} ha trovato <b>{oggetto}</b> e ti ha scritto:": "{nome} a trouvé <b>{oggetto}</b> et vous a écrit :",
     "Qualcuno ha trovato <b>{oggetto}</b> e ti ha scritto:": "Quelqu’un a trouvé <b>{oggetto}</b> et vous a écrit :",
     "Ha lasciato la sua email: puoi rispondergli dalla dashboard. La risposta parte da DenQr e il tuo indirizzo resta privato.": "La personne a laissé son e-mail : vous pouvez lui répondre depuis votre tableau de bord. La réponse part de DenQr et votre adresse reste privée.",
@@ -570,6 +585,11 @@ const TESTI: Record<Exclude<Lingua, 'it'>, Record<string, string>> = {
     "Apri le statistiche": "Ouvrir les statistiques",
   },
   de: {
+    "Il tuo codice per votare: {codice}": "Dein Code zum Abstimmen: {codice}",
+    "Il tuo codice per votare a “{titolo}” è {codice}. Vale 30 minuti.": "Dein Code für die Abstimmung „{titolo}“ lautet {codice}. Er ist 30 Minuten gültig.",
+    "Il tuo codice per votare": "Dein Code zum Abstimmen",
+    "Scrivi questo codice nella pagina della votazione <b>{titolo}</b>. Vale 30 minuti.": "Gib diesen Code auf der Seite der Abstimmung <b>{titolo}</b> ein. Er ist 30 Minuten gültig.",
+    "Se non hai chiesto tu di votare, ignora questa email: senza il codice nessuno può votare con il tuo indirizzo.": "Wenn du nicht abstimmen wolltest, ignoriere diese E-Mail: Ohne den Code kann niemand mit deiner Adresse abstimmen.",
     "{nome} ha trovato <b>{oggetto}</b> e ti ha scritto:": "{nome} hat <b>{oggetto}</b> gefunden und dir geschrieben:",
     "Qualcuno ha trovato <b>{oggetto}</b> e ti ha scritto:": "Jemand hat <b>{oggetto}</b> gefunden und dir geschrieben:",
     "Ha lasciato la sua email: puoi rispondergli dalla dashboard. La risposta parte da DenQr e il tuo indirizzo resta privato.": "Die Person hat ihre E-Mail hinterlassen: Du kannst ihr über dein Dashboard antworten. Die Antwort wird von DenQr gesendet und deine Adresse bleibt privat.",

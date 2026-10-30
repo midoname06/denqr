@@ -17,6 +17,7 @@ import { avvisaPianiInScadenza } from './services/scadenzaPianoService.js';
 import { notificaRisposteModuli } from './services/notificaModuliService.js';
 import { notificaIdee } from './services/notificaIdeeService.js';
 import { notificaMessaggiLost, pulisciMessaggiLost } from './services/notificaLostService.js';
+import { allineaVotazioni, inviaCodiciVoto, pulisciCodiciVoto } from './services/votazioniService.js';
 import { svuotaCestinoScaduto } from './services/cestinoService.js';
 import { allineaIdeaLabAlPiano } from './services/idealabPianoService.js';
 import { avvisaPicchiScansioni, inviaReportSettimanali } from './services/notificheService.js';
@@ -103,6 +104,10 @@ setInterval(() => void notificaIdee(app.log), 60 * 1000).unref();
 /* DenQr Lost: email al proprietario per i messaggi nuovi (ogni minuto) e messaggi eliminati dopo 12 mesi (una volta al giorno). */
 setInterval(() => void notificaMessaggiLost(app.log), 60 * 1000).unref();
 setInterval(() => void pulisciMessaggiLost(app.log), 24 * 60 * 60 * 1000).unref();
+/* DenQr Vote: codici di verifica (ogni 5 secondi: chi vota aspetta), chiusure alla data e limiti del piano (ogni 5 minuti), codici vecchi (ogni giorno). */
+setInterval(() => void inviaCodiciVoto(app.log), 5 * 1000).unref();
+setInterval(() => void allineaVotazioni(app.log), 5 * 60 * 1000).unref();
+setInterval(() => void pulisciCodiciVoto(app.log), 24 * 60 * 60 * 1000).unref();
 
 // Cestino: i QR lasciati lì più di 30 giorni si eliminano per sempre. Ogni ora.
 setTimeout(() => void svuotaCestinoScaduto(app.log), 16 * 60 * 1000).unref();

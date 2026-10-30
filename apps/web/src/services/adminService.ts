@@ -543,6 +543,12 @@ export interface PlanFeatures {
   lost_limit?: number | null;
   lost_emails_per_month?: number | null;
   lost_hide_branding?: boolean;
+  vote_limit?: number | null;
+  vote_options_limit?: number | null;
+  vote_votes_per_month?: number | null;
+  vote_fullscreen?: boolean;
+  vote_csv_export?: boolean;
+  vote_hide_branding?: boolean;
 }
 
 export interface AdminPlanFull {

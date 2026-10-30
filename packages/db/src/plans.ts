@@ -78,6 +78,15 @@ export interface PlanFeatures {
   lost_emails_per_month: number | null;
   /** Pagina dell'oggetto senza "Creato con DenQr". */
   lost_hide_branding: boolean;
+  /** DenQr Vote: votazioni in corso (attive o in pausa); `null` = illimitate. */
+  vote_limit: number | null;
+  /** Risposte possibili per votazione (tetto assoluto 15). */
+  vote_options_limit: number | null;
+  /** Voti ricevuti al mese, per tutto l'account; `null` = illimitati. */
+  vote_votes_per_month: number | null;
+  vote_fullscreen: boolean;
+  vote_csv_export: boolean;
+  vote_hide_branding: boolean;
 }
 
 export interface PlanSeed {
@@ -154,6 +163,12 @@ export const PLANS: PlanSeed[] = [
       lost_limit: 1,
       lost_emails_per_month: 5,
       lost_hide_branding: false,
+      vote_limit: 1,
+      vote_options_limit: 4,
+      vote_votes_per_month: 50,
+      vote_fullscreen: false,
+      vote_csv_export: false,
+      vote_hide_branding: false,
     },
   },
   {
@@ -215,6 +230,12 @@ export const PLANS: PlanSeed[] = [
       lost_limit: 5,
       lost_emails_per_month: 50,
       lost_hide_branding: false,
+      vote_limit: 5,
+      vote_options_limit: 8,
+      vote_votes_per_month: 500,
+      vote_fullscreen: true,
+      vote_csv_export: false,
+      vote_hide_branding: false,
     },
   },
   {
@@ -276,6 +297,12 @@ export const PLANS: PlanSeed[] = [
       lost_limit: 25,
       lost_emails_per_month: 300,
       lost_hide_branding: true,
+      vote_limit: 20,
+      vote_options_limit: 15,
+      vote_votes_per_month: 5000,
+      vote_fullscreen: true,
+      vote_csv_export: true,
+      vote_hide_branding: true,
     },
   },
   {
@@ -337,6 +364,12 @@ export const PLANS: PlanSeed[] = [
       lost_limit: null,
       lost_emails_per_month: null,
       lost_hide_branding: true,
+      vote_limit: null,
+      vote_options_limit: 15,
+      vote_votes_per_month: null,
+      vote_fullscreen: true,
+      vote_csv_export: true,
+      vote_hide_branding: true,
     },
   },
   {
@@ -398,6 +431,12 @@ export const PLANS: PlanSeed[] = [
       lost_limit: null,
       lost_emails_per_month: null,
       lost_hide_branding: true,
+      vote_limit: null,
+      vote_options_limit: 15,
+      vote_votes_per_month: null,
+      vote_fullscreen: true,
+      vote_csv_export: true,
+      vote_hide_branding: true,
     },
   },
 ];

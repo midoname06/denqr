@@ -37,6 +37,8 @@ export const METRICA_EMAIL_IDEE = 'idealab_emails';
 export const METRICA_QUIZ = 'quiz_attempts';
 /** DenQr Lost: email di notifica al proprietario, contate per mese (le incrementa notificaLostService). */
 export const METRICA_EMAIL_LOST = 'lost_emails';
+/** DenQr Vote: voti ricevuti, contati per mese (li incrementa il redirect, in modo atomico). */
+export const METRICA_VOTI = 'vote_votes';
 
 /** Periodo corrente dei contatori mensili, es. "2026-09". */
 export function periodoCorrente(now = new Date()): string {
@@ -57,7 +59,7 @@ export function hasRole(role: OrgRole, minimum: OrgRole): boolean {
 
 /** Carica piano e consumi correnti dell'organizzazione. */
 export async function loadEntitlements(orgId: string): Promise<Entitlements> {
-  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount, pagineCount, laboratoriCount, quizCount, oggettiCount] = await Promise.all([
+  const [subscription, counters, dynamicCount, memberCount, storage, folderCount, moduliCount, pagineCount, laboratoriCount, quizCount, oggettiCount, votazioniAttive] = await Promise.all([
     prisma.subscription.findUnique({ where: { orgId }, include: { plan: true } }),
     prisma.usageCounter.findMany({ where: { orgId } }),
     prisma.qrCode.count({
@@ -76,6 +78,10 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
     prisma.qrCode.count({ where: { orgId, type: 'denqrquiz', status: { not: 'archived' } } }),
     // E per gli oggetti DenQr Lost.
     prisma.qrCode.count({ where: { orgId, type: 'denqrlost', status: { not: 'archived' } } }),
+    // DenQr Vote: contano solo le votazioni attive (bozze, pause e chiuse no).
+    prisma.qrCode.count({
+      where: { orgId, type: 'denqrvote', status: { not: 'archived' }, destinations: { some: { isActive: true, payload: { path: ['stato'], equals: 'attiva' } } } },
+    }),
   ]);
 
   const plan =
@@ -110,6 +116,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       idealab_limit: laboratoriCount,
       quiz_limit: quizCount,
       lost_limit: oggettiCount,
+      vote_limit: votazioniAttive,
       team_seats: memberCount,
       storage_bytes: storage._sum.size ?? 0,
       file_count_limit: storage._count._all,
@@ -125,6 +132,7 @@ export async function loadEntitlements(orgId: string): Promise<Entitlements> {
       idealab_emails_per_month: counters.find((c) => c.metric === METRICA_EMAIL_IDEE && c.period === periodoCorrente())?.value ?? 0,
       quiz_attempts_per_month: counters.find((c) => c.metric === METRICA_QUIZ && c.period === periodoCorrente())?.value ?? 0,
       lost_emails_per_month: counters.find((c) => c.metric === METRICA_EMAIL_LOST && c.period === periodoCorrente())?.value ?? 0,
+      vote_votes_per_month: counters.find((c) => c.metric === METRICA_VOTI && c.period === periodoCorrente())?.value ?? 0,
     },
   });
 }

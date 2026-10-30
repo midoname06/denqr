@@ -6,6 +6,7 @@ import { FORM_FIELD_KINDS, FORM_KINDS_CON_OPZIONI, FORM_LIMITI } from '../denqr-
 import { IDEALAB_IMPOSTAZIONI_DEFAULT as IDEALAB_D, IDEALAB_LIMITI, pulisciCategorie } from '../idealab.js';
 import { quizSchema } from '../quiz.js';
 import { lostSchema } from '../lost.js';
+import { voteSchema } from '../vote.js';
 import { testataSchema } from '../testata.js';
 
 /**
@@ -600,6 +601,20 @@ export const lostPlugin: AnyQrTypePlugin = {
   supportsStatic: false,
   supportsDynamic: true,
   schema: lostSchema,
+  encodeStatic: null,
+  resolveDestination: null,
+  hostedPage: true,
+};
+
+/** DenQr Vote: votazioni live; voti validati e contati dal server (vedi `vote.ts`). */
+export const votePlugin: AnyQrTypePlugin = {
+  id: 'denqrvote',
+  slug: 'denqrvote',
+  name: 'DenQr Vote',
+  category: 'business',
+  supportsStatic: false,
+  supportsDynamic: true,
+  schema: voteSchema,
   encodeStatic: null,
   resolveDestination: null,
   hostedPage: true,

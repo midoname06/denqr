@@ -45,6 +45,7 @@ function creaPerTipo(typeId: string): string {
   if (typeId === 'idealab') return '/dashboard/idealab/nuovo';
   if (typeId === 'denqrquiz') return '/dashboard/quiz/nuovo';
   if (typeId === 'denqrlost') return '/dashboard/lost/nuovo';
+  if (typeId === 'denqrvote') return '/dashboard/vote/nuovo';
   if (typeId === 'denqrform') return '/dashboard/moduli/nuovo';
   if (typeId === 'denqrpage') return '/dashboard/pagine/nuova';
   const tipo = QR_TYPES_BY_ID.get(typeId);

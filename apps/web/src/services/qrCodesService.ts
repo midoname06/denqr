@@ -477,3 +477,51 @@ export async function rispondiLost(id: string, messaggio: string, testo: string)
 export async function eliminaMessaggioLost(id: string, messaggio: string): Promise<void> {
   await api(`/api/v1/qr/${id}/lost/messages/${messaggio}`, { method: 'DELETE' });
 }
+
+/* ------------------------------------------------------------ DenQr Vote -- */
+
+/** Cosa consente il piano alle votazioni e quanti voti sono arrivati questo mese. */
+export interface PianoVote {
+  piano: { codice: string; nome: string };
+  /** Votazioni attive (in corso). */
+  votazioni: { usati: number; limite: number | null };
+  voti: { usati: number; limite: number | null };
+  /** Risposte per votazione. */
+  opzioni: number;
+  schermoIntero: boolean;
+  csv: boolean;
+  senzaMarchio: boolean;
+}
+
+export async function pianoVote(): Promise<PianoVote> {
+  return api<PianoVote>('/api/v1/qr/vote/plan');
+}
+
+export interface RiepilogoVote {
+  qrId: string;
+  voti: number;
+  ultimo: string | null;
+}
+
+export async function riepilogoVote(): Promise<RiepilogoVote[]> {
+  const r = await api<{ votazioni: RiepilogoVote[] }>('/api/v1/qr/vote/summary');
+  return r.votazioni;
+}
+
+export interface RisultatiVote {
+  totale: number;
+  opzioni: { id: string; testo: string; voti: number; percentuale: number }[];
+  inTesta: string[];
+  stato: 'bozza' | 'attiva' | 'pausa' | 'chiusa';
+  ultimoVoto: string | null;
+  ultimiCinqueMinuti: number;
+  verificati: number;
+}
+
+export async function risultatiVote(id: string): Promise<RisultatiVote> {
+  return api<RisultatiVote>(`/api/v1/qr/${id}/vote/results`);
+}
+
+export async function scaricaVotiCsv(id: string): Promise<{ blob: Blob; fileName: string | null }> {
+  return apiBlob(`/api/v1/qr/${id}/vote/export.csv`);
+}

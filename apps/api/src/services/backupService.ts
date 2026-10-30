@@ -47,6 +47,7 @@ export const TABELLE: { nome: string; leggi: (skip: number) => Promise<unknown[]
   { nome: 'idea_emails', leggi: (skip) => prisma.ideaEmail.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'quiz_attempts', leggi: (skip) => prisma.quizAttempt.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'lost_messages', leggi: (skip) => prisma.lostMessage.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
+  { nome: 'vote_ballots', leggi: (skip) => prisma.voteBallot.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'page_events', leggi: (skip) => prisma.pageEvent.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'qr_scan_daily', leggi: (skip) => prisma.qrScanDaily.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
   { nome: 'qr_scan_events', leggi: (skip) => prisma.qrScanEvent.findMany({ skip, take: PAGINA, orderBy: { id: 'asc' } }) },
@@ -79,6 +80,7 @@ export const TABELLE_ESCLUSE: Record<string, string> = {
   oauth_authorization_codes: 'codici monouso di pochi minuti',
   oauth_tokens: 'le app collegate chiedono un nuovo accesso',
   platform_backups: 'è l\'indice dei backup stessi',
+  vote_codes: 'codici di verifica DenQr Vote monouso di 30 minuti, si eliminano dopo un giorno',
 };
 
 /* `JSON.stringify` non sa serializzare i BigInt (es. dimensioni file). */

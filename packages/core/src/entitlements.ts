@@ -86,6 +86,19 @@ export const planFeaturesSchema = z.object({
   lost_emails_per_month: z.number().int().nullable().default(5),
   /** Pagina dell'oggetto senza "Creato con DenQr". */
   lost_hide_branding: z.boolean().default(false),
+  /* DenQr Vote. Senza la chiave valgono i limiti del Free, per prudenza. */
+  /** Votazioni in corso (attive o in pausa); `null` = illimitate. */
+  vote_limit: z.number().int().nullable().default(1),
+  /** Risposte possibili per votazione (al massimo 15 comunque). */
+  vote_options_limit: z.number().int().nullable().default(4),
+  /** Voti ricevuti al mese, per tutto l'account; `null` = illimitati. */
+  vote_votes_per_month: z.number().int().nullable().default(50),
+  /** Risultati a schermo intero per eventi e presentazioni. */
+  vote_fullscreen: z.boolean().default(false),
+  /** Esportazione CSV dei voti. */
+  vote_csv_export: z.boolean().default(false),
+  /** Pagina della votazione senza "Creato con DenQr". */
+  vote_hide_branding: z.boolean().default(false),
 });
 
 export type PlanFeatures = z.infer<typeof planFeaturesSchema>;
@@ -141,6 +154,12 @@ const FEATURE_LABELS: Partial<Record<keyof PlanFeatures, string>> = {
   lost_limit: 'oggetti DenQr Lost',
   lost_emails_per_month: 'email di notifica DenQr Lost al mese',
   lost_hide_branding: 'la pagina dell’oggetto senza il marchio DenQr',
+  vote_limit: 'votazioni attive',
+  vote_options_limit: 'risposte per votazione',
+  vote_votes_per_month: 'voti al mese',
+  vote_fullscreen: 'i risultati a schermo intero',
+  vote_csv_export: "l'esportazione CSV dei voti",
+  vote_hide_branding: 'la votazione senza il marchio DenQr',
 };
 
 export interface QuotaState {
@@ -261,6 +280,8 @@ export class Entitlements {
         quiz_attempts: this.quota('quiz_attempts_per_month'),
         lost: this.quota('lost_limit'),
         lost_emails: this.quota('lost_emails_per_month'),
+        vote: this.quota('vote_limit'),
+        vote_votes: this.quota('vote_votes_per_month'),
       },
     };
   }

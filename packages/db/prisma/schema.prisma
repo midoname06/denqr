@@ -157,6 +157,7 @@ model Organization {
   ideas         Idea[]
   quizAttempts  QuizAttempt[]
   lostMessages  LostMessage[]
+  voteBallots   VoteBallot[]
   apiKeys       ApiKey[]
   webhooks      Webhook[]
   apiEvents     ApiEvent[]
@@ -399,6 +400,8 @@ model QrCode {
   ideas        Idea[]
   quizAttempts QuizAttempt[]
   lostMessages LostMessage[]
+  voteBallots  VoteBallot[]
+  voteCodes    VoteCode[]
 
   @@index([orgId, status, createdAt])
   @@index([orgId, folderId])
@@ -1163,4 +1166,65 @@ model LostMessage {
   @@index([notifyStatus, createdAt])
   @@index([createdAt])
   @@map("lost_messages")
+}
+
+/// DenQr Vote: un voto (QR di tipo `denqrvote`). Una riga per voto: i
+/// risultati sono un conteggio delle righe, così i voti simultanei non si
+/// perdono e nessuno può cambiare un contatore dal browser.
+model VoteBallot {
+  id             String   @id @default(cuid())
+  qrId           String
+  orgId          String
+  createdAt      DateTime @default(now())
+  /// Id della risposta scelta (nel payload della votazione)
+  optionId       String
+  /// Cookie casuale del browser
+  participantKey String
+  /// IP con sale (mai in chiaro): limiti anti-abuso
+  ipHash         String
+  /// SHA-256 del gettone di partecipazione: ogni gettone vale un voto solo
+  tokenHash      String   @unique
+  /// Un voto per partecipante: "qrId:p:cookie" o "qrId:e:hashEmail"; null se si può rivotare
+  uniqueKey      String?  @unique
+  /// Solo nelle votazioni non anonime
+  name           String?
+  /// Solo nelle votazioni verificate e non anonime; per le anonime resta l'hash
+  email          String?
+  emailHash      String?
+  verified       Boolean  @default(false)
+  lang           String?
+
+  qrCode       QrCode       @relation(fields: [qrId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, optionId])
+  @@index([qrId, createdAt])
+  @@index([qrId, ipHash])
+  @@map("vote_ballots")
+}
+
+/// DenQr Vote, partecipante verificato: codice di 6 cifre via email. La
+/// richiesta la accoda il redirect; l'API genera il codice e lo spedisce;
+/// dopo 30 minuti non vale più.
+model VoteCode {
+  id        String    @id @default(cuid())
+  qrId      String
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  email     String
+  emailHash String
+  /// SHA-256 del codice: lo genera l'API quando manda l'email, mai in chiaro nel database
+  codeHash  String?
+  lang      String?
+  /// in_coda, invio, inviata, errore
+  status    String    @default("in_coda")
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  ipHash    String
+
+  qrCode QrCode @relation(fields: [qrId], references: [id], onDelete: Cascade)
+
+  @@index([qrId, emailHash, createdAt])
+  @@index([status, createdAt])
+  @@map("vote_codes")
 }
