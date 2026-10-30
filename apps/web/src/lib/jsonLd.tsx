@@ -167,7 +167,8 @@ export function JsonLd({ dati }: { dati: object | object[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }
 
-type Extra = 'sito' | 'applicazione' | 'domande';
+/** `domande` = le FAQ della home; `{ domande: [...] }` = le FAQ della pagina stessa. */
+type Extra = 'sito' | 'applicazione' | 'domande' | { domande: { question: string; answer: string }[] };
 
 /**
  * Avvolge la vista di una pagina pubblica aggiungendo i suoi dati strutturati:
@@ -188,6 +189,7 @@ export function conSchema(
       if (e === 'sito') dati.push(organizzazione(), sito(lingua));
       if (e === 'applicazione') dati.push(applicazione(lingua, t(def.descrizione ?? '')));
       if (e === 'domande') dati.push(domande(HOME_FAQ.map((f) => ({ question: t(f.question), answer: t(f.answer) }))));
+      if (typeof e === 'object') dati.push(domande(e.domande.map((f) => ({ question: t(f.question), answer: t(f.answer) }))));
     }
     return (
       <>

@@ -26,10 +26,9 @@ const COLUMNS = [
   {
     title: 'Risorse',
     links: [
-      { label: 'Blog', to: '/risorse' },
-      { label: 'Guide', to: '/risorse' },
-      { label: 'FAQ', to: '/risorse' },
-      { label: "Casi d'uso", to: '/risorse' },
+      { label: 'Guide e FAQ', to: '/risorse' },
+      { label: 'Lettore QR Code', to: '/lettore-qr-code' },
+      { label: 'Biglietto da visita digitale', to: '/biglietto-da-visita-digitale' },
     ],
   },
   {

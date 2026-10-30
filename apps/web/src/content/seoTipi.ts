@@ -18,7 +18,7 @@ export const SEO_TIPI: Record<string, { title: string; description: string }> = 
     description: 'Crea un QR Code WiFi con nome rete e password: gli ospiti inquadrano e si collegano senza digitarla. Aggiungi logo e colori e stampalo. Gratis.',
   },
   vcard: {
-    title: 'Biglietto da visita digitale e QR vCard',
+    title: 'QR Code vCard gratis: salva il contatto in rubrica',
     description: 'Nome, telefono, email e azienda in un QR Code: chi lo inquadra salva il contatto in rubrica. Con la vCard dinamica aggiorni i dati dopo la stampa.',
   },
   menu: {

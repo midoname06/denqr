@@ -22,6 +22,7 @@ const L = {
   guidaWifi: { path: '/risorse/qr-code-wifi', testo: 'Guida al QR Code WiFi' },
   guidaMenu: { path: '/risorse/menu-qr-code-ristorante', testo: 'Guida al menu digitale per ristoranti' },
   guidaVcard: { path: '/risorse/qr-code-biglietto-da-visita', testo: 'Guida al biglietto da visita con QR Code' },
+  biglietto: { path: '/biglietto-da-visita-digitale', testo: 'Crea un biglietto da visita da stampare' },
 } satisfies Record<string, Collegamento>;
 
 export const COLLEGAMENTI_TIPI: Record<string, Collegamento[]> = {
@@ -29,6 +30,6 @@ export const COLLEGAMENTI_TIPI: Record<string, Collegamento[]> = {
   wifi: [L.guidaWifi, L.home, L.guidaLogo],
   menu: [L.guidaMenu, L.file, L.guidaDinamico, L.guidaLogo],
   whatsapp: [L.home, L.vcard, L.guidaLogo],
-  vcard: [L.guidaVcard, L.guidaLogo, L.whatsapp, L.guidaDinamico],
+  vcard: [L.biglietto, L.guidaVcard, L.guidaLogo, L.guidaDinamico],
   'sito-web': [L.guidaLogo, L.guidaDinamico, L.prezzi],
 };
