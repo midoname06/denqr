@@ -29,6 +29,7 @@ const COLUMNS = [
       { label: 'Guide e FAQ', to: '/risorse' },
       { label: 'Lettore QR Code', to: '/lettore-qr-code' },
       { label: 'Biglietto da visita digitale', to: '/biglietto-da-visita-digitale' },
+      { label: 'Alternativa a QR Code Monkey', to: '/confronto/qr-code-monkey' },
     ],
   },
   {

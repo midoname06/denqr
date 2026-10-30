@@ -17,6 +17,7 @@ const PAGINE: { path: string; priority: number; changeFrequency: 'weekly' | 'mon
   { path: '/denqr-form', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/lettore-qr-code', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/biglietto-da-visita-digitale', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/confronto/qr-code-monkey', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/risorse', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/sviluppatori', priority: 0.5, changeFrequency: 'monthly' },
   { path: '/chi-siamo', priority: 0.5, changeFrequency: 'yearly' },
