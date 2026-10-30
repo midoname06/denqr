@@ -53,7 +53,7 @@ async function leggiImmagine(file: File): Promise<string | null> {
 type Contenuto =
   | { tipo: 'link'; url: string; host: string; sicuro: boolean }
   | { tipo: 'wifi'; rete: string; password: string; sicurezza: string }
-  | { tipo: 'contatto'; nome: string; telefono: string; email: string; azienda: string }
+  | { tipo: 'contatto'; nome: string; ruolo: string; azienda: string; telefono: string; email: string; sito: string; indirizzo: string }
   | { tipo: 'email'; a: string; oggetto: string }
   | { tipo: 'telefono'; numero: string }
   | { tipo: 'sms'; numero: string; testo: string }
@@ -67,6 +67,8 @@ function campoWifi(testo: string, chiave: string): string {
   return m ? m[1]!.replace(/\\(.)/g, '$1') : '';
 }
 const rigaVcard = (testo: string, chiave: string) => testo.match(new RegExp(`^${chiave}(?:;[^:\\n]*)?:(.*)$`, 'im'))?.[1]?.trim() ?? '';
+/* Valore vCard leggibile: via gli escape (\, \; \n) e i separatori dei campi composti. */
+const valoreVcard = (v: string) => v.split(/(?<!\\);/).map((p) => p.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim()).filter(Boolean).join(', ');
 
 export function interpreta(testo: string): Contenuto {
   const t = testo.trim();
@@ -80,10 +82,24 @@ export function interpreta(testo: string): Contenuto {
   }
   if (/^WIFI:/i.test(t)) return { tipo: 'wifi', rete: campoWifi(t, 'S'), password: campoWifi(t, 'P'), sicurezza: campoWifi(t, 'T') || 'nopass' };
   if (/^BEGIN:VCARD/i.test(t)) {
-    const n = rigaVcard(t, 'N').split(';');
-    return { tipo: 'contatto', nome: rigaVcard(t, 'FN') || [n[1], n[0]].filter(Boolean).join(' '), telefono: rigaVcard(t, 'TEL'), email: rigaVcard(t, 'EMAIL'), azienda: rigaVcard(t, 'ORG').replace(/;/g, ' ') };
+    // Le righe lunghe vanno a capo con uno spazio all'inizio della successiva: si riuniscono.
+    const v = t.replace(/\r?\n[ \t]/g, '');
+    const n = rigaVcard(v, 'N').split(';');
+    return {
+      tipo: 'contatto',
+      nome: valoreVcard(rigaVcard(v, 'FN')) || [n[1], n[0]].filter(Boolean).join(' '),
+      ruolo: valoreVcard(rigaVcard(v, 'TITLE')),
+      azienda: valoreVcard(rigaVcard(v, 'ORG')),
+      telefono: rigaVcard(v, 'TEL'),
+      email: rigaVcard(v, 'EMAIL'),
+      sito: rigaVcard(v, 'URL'),
+      indirizzo: valoreVcard(rigaVcard(v, 'ADR')),
+    };
   }
-  if (/^MECARD:/i.test(t)) return { tipo: 'contatto', nome: (t.match(/N:([^;]*)/i)?.[1] ?? '').replace(',', ' '), telefono: t.match(/TEL:([^;]*)/i)?.[1] ?? '', email: t.match(/EMAIL:([^;]*)/i)?.[1] ?? '', azienda: '' };
+  if (/^MECARD:/i.test(t)) {
+    const campo = (k: string) => t.match(new RegExp(`[:;]${k}:([^;]*)`, 'i'))?.[1] ?? '';
+    return { tipo: 'contatto', nome: campo('N').replace(',', ' '), ruolo: '', azienda: campo('ORG'), telefono: campo('TEL'), email: campo('EMAIL'), sito: campo('URL'), indirizzo: campo('ADR').replace(/,/g, ', ') };
+  }
   if (/^mailto:/i.test(t)) {
     const [a, q] = t.slice(7).split('?');
     return { tipo: 'email', a: decodeURIComponent(a ?? ''), oggetto: new URLSearchParams(q ?? '').get('subject') ?? '' };
@@ -363,9 +379,12 @@ function Risultato({ testo, onAncora }: { testo: string; onAncora: () => void })
         <div className="mt-4">
           <p className="text-[22px] leading-tight font-extrabold break-words text-ink">{c.nome || tr("Contatto")}</p>
           <div className="mt-3 rounded-input bg-canvas-soft/60 px-4">
+            <Riga etichetta="Ruolo" valore={c.ruolo} />
             <Riga etichetta="Azienda" valore={c.azienda} />
             <Riga etichetta="Telefono" valore={c.telefono} />
             <Riga etichetta="Email" valore={c.email} />
+            <Riga etichetta="Sito web" valore={c.sito} />
+            <Riga etichetta="Indirizzo" valore={c.indirizzo} />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {c.telefono && <a href={`tel:${c.telefono}`} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-ink px-5 text-body font-semibold text-white"><Phone size={16} aria-hidden /> {tr("Chiama")}</a>}
