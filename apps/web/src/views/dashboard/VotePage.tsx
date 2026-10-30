@@ -415,7 +415,7 @@ function RisultatiDalVivo({ qr, schermoIntero, csv, piano }: { qr: QrCodeRecord;
             </div>
             <div className="rounded-input bg-canvas-soft px-4 py-3">
               <p className="text-label text-ink-muted">{tr("Risposta più votata")}</p>
-              <p className="mt-1 text-body-lg font-bold break-words text-ink">{testa.length ? testa.map((o) => o.testo).join(' · ') : '—'}</p>
+              <p className="mt-1 text-body-lg font-bold break-words text-ink">{testa.length ? testa.map((o) => o.testo).join(' · ') : r.totale > 0 ? tr("Tutte alla pari") : '—'}</p>
               {testa.length > 1 && <p className="text-label text-ink-muted">{tr("Pari merito")}</p>}
             </div>
             <ul className="space-y-1.5 text-label text-ink-muted">

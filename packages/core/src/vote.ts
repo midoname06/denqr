@@ -153,7 +153,7 @@ export function voteFuoriPiano(d: Partial<VoteData>, l: VoteLimitiPiano): { moti
 export interface RisultatiVotazione {
   totale: number;
   opzioni: { id: string; testo: string; voti: number; percentuale: number }[];
-  /** Id delle risposte più votate (più d'una a pari merito); vuoto senza voti. */
+  /** Id delle risposte più votate (più d'una a pari merito); vuoto senza voti o se sono tutte alla pari. */
   inTesta: string[];
 }
 
@@ -173,7 +173,9 @@ export function riepilogoVoti(opzioni: OpzioneVoto[], conti: Record<string, numb
       }
     });
   const max = Math.max(0, ...righe.map((r) => r.voti));
-  return { totale, opzioni: righe.map((r, i) => ({ ...r, percentuale: intere[i]! })), inTesta: max > 0 ? righe.filter((r) => r.voti === max).map((r) => r.id) : [] };
+  /* Nessuno in testa senza voti, o quando tutte le risposte sono alla pari. */
+  const tuttePari = righe.length > 1 && righe.every((r) => r.voti === max);
+  return { totale, opzioni: righe.map((r, i) => ({ ...r, percentuale: intere[i]! })), inTesta: max > 0 && !tuttePari ? righe.filter((r) => r.voti === max).map((r) => r.id) : [] };
 }
 
 /* ---------------------------------------------------------------- testi -- */

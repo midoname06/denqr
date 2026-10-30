@@ -50,6 +50,8 @@ describe('DenQr Vote', () => {
     expect(r.opzioni.reduce((s, o) => s + o.percentuale, 0)).toBe(100);
     expect(riepilogoVoti(voto.opzioni, { a: 5, b: 2 }).inTesta).toEqual(['a']);
     expect(riepilogoVoti(voto.opzioni, {}).inTesta).toEqual([]);
+    expect(r.inTesta).toEqual([]);
+    expect(riepilogoVoti(voto.opzioni, { a: 2, b: 2 }).inTesta).toEqual(['a', 'b']);
   });
 
   it('valida il voto: risposta esistente, nome se non anonimo, email e codice se verificato', () => {
