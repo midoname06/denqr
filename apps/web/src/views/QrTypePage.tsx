@@ -54,6 +54,8 @@ import { useLingua, useT } from '@/i18n/Traduzioni';
 import { paginaTradotta, percorsoInLingua } from '@/i18n/lingue';
 import Link from '@/components/i18n/Link';
 import { COLLEGAMENTI_TIPI } from '@/content/collegamenti';
+import type { Faq } from '@/content/faqTipi';
+import { Accordion } from '@/components/ui/Accordion';
 
 /**
  * Foto dell'hero per categoria (`mock/qrTypes.ts`): una per `base`, `social`,
@@ -350,7 +352,8 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
  * wrapper server `app/(site)/genera/[slug]/page.tsx`. `notFound()` funziona
  * comunque, perché il render iniziale avviene comunque lato server.
  */
-export function QrTypePage({ slug }: { slug: string }) {
+/** `faq`: domande frequenti del tipo, passate dalla pagina server solo dove esistono (per ora in italiano). */
+export function QrTypePage({ slug, faq }: { slug: string; faq?: Faq[] }) {
   const tr = useT();
   const lingua = useLingua();
   // Vecchi slug (es. "immagine", "pdf") → tipo più generico ("file").
@@ -477,6 +480,14 @@ export function QrTypePage({ slug }: { slug: string }) {
             devices={DEVICES}
             totals={DASHBOARD_TOTALS}
           />
+        </Section>
+      )}
+
+      {/* Domande frequenti del tipo (`content/faqTipi.ts`): arrivano dalla
+          pagina server solo nelle lingue in cui sono scritte, per ora l'italiano. */}
+      {faq && faq.length > 0 && (
+        <Section title={`Domande frequenti sul QR Code ${type.name}`}>
+          <Accordion items={faq} defaultOpen={0} />
         </Section>
       )}
 

@@ -5,8 +5,9 @@ import { getPageContent, sottotitoloHero } from '@/mock/pageContent';
 import { descrizioneBreve, pagina } from '@/lib/seo';
 import { traduttore } from '@/i18n/server';
 import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
-import { JsonLd, briciole, paginaStrumento } from '@/lib/jsonLd';
+import { JsonLd, briciole, domande, paginaStrumento } from '@/lib/jsonLd';
 import { SEO_TIPI } from '@/content/seoTipi';
+import { FAQ_TIPI } from '@/content/faqTipi';
 
 /**
  * Titolo e descrizione di ogni tipo di QR: quelli scritti per Google in
@@ -46,6 +47,8 @@ export default async function Page({
   const path = `/genera/${principale}`;
   const nome = t('Generatore QR Code {tipo} gratis', { tipo: t(tipo?.name ?? '') });
   const seo = SEO_TIPI[principale];
+  // Le FAQ dei tipi esistono solo in italiano: pagina e dati strutturati le hanno solo lì.
+  const faq = lingua === 'it' ? FAQ_TIPI[principale] : undefined;
   return (
     <>
       {tipo && (
@@ -57,10 +60,11 @@ export default async function Page({
               { nome, path },
             ]),
             ...paginaStrumento(lingua, path, nome, seo ? t(seo.description) : t(tipo.description)),
+            ...(faq ? [domande(faq)] : []),
           ]}
         />
       )}
-      <QrTypePage slug={slug} />
+      <QrTypePage slug={slug} faq={faq} />
     </>
   );
 }

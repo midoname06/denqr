@@ -14,7 +14,7 @@ export const SEO_TIPI: Record<string, { title: string; description: string }> = 
     description: 'Trasforma qualsiasi URL in un QR Code con logo e colori. Scegli il QR dinamico per cambiare il link anche dopo la stampa. Gratis, in pochi secondi.',
   },
   wifi: {
-    title: 'Generatore QR Code WiFi gratis',
+    title: 'QR Code WiFi gratis: crea il codice QR della rete',
     description: 'Crea un QR Code WiFi con nome rete e password: gli ospiti inquadrano e si collegano senza digitarla. Aggiungi logo e colori e stampalo. Gratis.',
   },
   vcard: {
@@ -46,7 +46,7 @@ export const SEO_TIPI: Record<string, { title: string; description: string }> = 
     description: 'Crea un QR Code che prepara un SMS con numero e testo già scritti. Utile per concorsi, iscrizioni e richieste di contatto. Con logo e colori.',
   },
   'app-store': {
-    title: 'QR Code App Store e Google Play: un solo codice',
+    title: 'QR Code per app: App Store e Google Play in uno',
     description: 'Un solo QR Code per la tua app su iOS e Android: gli utenti scaricano con una scansione e tu monitori le scansioni dalla dashboard. Con il tuo logo.',
   },
   video: {
