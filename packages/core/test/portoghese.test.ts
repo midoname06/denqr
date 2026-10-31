@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FORM_LINGUE, renderDenqrForm, type DenqrFormData } from '../src/denqr-form.js';
+import { FORM_LINGUE, emailDiEsempio, renderDenqrForm, type DenqrFormData } from '../src/denqr-form.js';
 import { renderDenqrPage, type DenqrPageData } from '../src/denqr-page.js';
 import { linguaVisitatore } from '../src/idealab.js';
 import { lostSchema, lostTesti } from '../src/lost.js';
@@ -25,6 +25,11 @@ describe('pagine ospitate in portoghese', () => {
     expect(linguaVisitatore(true, 'it', { paese: 'PT' })).toBe('pt');
     expect(linguaVisitatore(true, 'it', { acceptLanguage: 'pt-BR,pt;q=0.9' })).toBe('pt');
     expect(linguaVisitatore(false, 'pt')).toBe('pt');
+  });
+
+  it('email di esempio nella lingua della pagina', () => {
+    expect(emailDiEsempio('pt')).toBe('nome@exemplo.com.br');
+    expect(emailDiEsempio('it')).toBe('nome@esempio.it');
   });
 
   it('DenQr Page, modulo e badge in portoghese', () => {

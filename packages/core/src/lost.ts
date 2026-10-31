@@ -10,7 +10,7 @@
  */
 
 import { z } from 'zod';
-import type { FormLang } from './denqr-form.js';
+import { emailDiEsempio, type FormLang } from './denqr-form.js';
 import type { PlanFeatures } from './entitlements.js';
 import { FIRMA_DENQR_CSS, firmaDenqr } from './firma-denqr.js';
 import { linguaVisitatore } from './idealab.js';
@@ -511,7 +511,7 @@ export function lostDocument(d: LostData, opts: LostRenderOptions): string {
       <p>${esc(t.domandaTesto)}</p>
       <div class="lo-campo"><label class="lo-etichetta" for="lo-messaggio">${esc(t.messaggio)} *</label><textarea class="lo-input" id="lo-messaggio" name="messaggio" required maxlength="${LOST_LIMITI.messaggio}" placeholder="${esc(t.messaggioSegnaposto)}" aria-describedby="lo-e-messaggio"${errori.messaggio ? ' aria-invalid="true"' : ''}></textarea>${campoErr('messaggio')}<p class="lo-conta" id="lo-conta" aria-hidden="true">0 / ${LOST_LIMITI.messaggio}</p></div>
       <div class="lo-campo"><label class="lo-etichetta" for="lo-nome">${esc(t.nome)}</label><input class="lo-input" id="lo-nome" name="nome" maxlength="${LOST_LIMITI.mittente}" autocomplete="name" placeholder="${esc(t.nomeSegnaposto)}"></div>
-      <div class="lo-campo"><label class="lo-etichetta" for="lo-email">${esc(t.email)}</label><p class="lo-aiuto">${esc(t.emailAiuto)}</p><input class="lo-input" id="lo-email" name="email" type="email" inputmode="email" maxlength="${LOST_LIMITI.email}" autocomplete="email" placeholder="nome@esempio.it" aria-describedby="lo-e-email"${errori.email ? ' aria-invalid="true"' : ''}>${campoErr('email')}</div>
+      <div class="lo-campo"><label class="lo-etichetta" for="lo-email">${esc(t.email)}</label><p class="lo-aiuto">${esc(t.emailAiuto)}</p><input class="lo-input" id="lo-email" name="email" type="email" inputmode="email" maxlength="${LOST_LIMITI.email}" autocomplete="email" placeholder="${esc(emailDiEsempio(lang))}" aria-describedby="lo-e-email"${errori.email ? ' aria-invalid="true"' : ''}>${campoErr('email')}</div>
       <div class="lo-trappola" aria-hidden="true"><label>Sito <input type="text" name="sito" tabindex="-1" autocomplete="off"></label></div>
       <p class="lo-errore" id="lo-e-invio" role="alert"${errori.invio ? '' : ' hidden'}>${esc(errori.invio ?? '')}</p>
       <button class="lo-bottone" type="submit" id="lo-invia">${svg(ICONA_INVIA)}<span>${esc(t.invia)}</span></button>

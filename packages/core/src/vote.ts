@@ -11,7 +11,7 @@
  */
 
 import { z } from 'zod';
-import type { FormLang } from './denqr-form.js';
+import { emailDiEsempio, type FormLang } from './denqr-form.js';
 import type { PlanFeatures } from './entitlements.js';
 import { FIRMA_DENQR_CSS, firmaDenqr } from './firma-denqr.js';
 import { linguaVisitatore } from './idealab.js';
@@ -458,7 +458,7 @@ export function voteDocument(d: VoteData, opts: VoteRenderOptions): string {
     ${d.anonimo === false ? `<div class="vt-campo"><label class="vt-etichetta" for="vt-nome">${esc(t.nome)}</label><input class="vt-input" id="vt-nome" maxlength="${VOTE_LIMITI.nome}" autocomplete="name" placeholder="${esc(t.nomeSegnaposto)}"><p class="vt-errore" id="vt-e-nome" hidden></p></div>` : ''}
     ${
       d.verificato
-        ? `<div class="vt-campo"><label class="vt-etichetta" for="vt-email">${esc(t.email)}</label><p class="vt-aiuto">${esc(t.emailAiuto)}</p><div class="vt-riga"><input class="vt-input" id="vt-email" type="email" inputmode="email" maxlength="${VOTE_LIMITI.email}" autocomplete="email" placeholder="nome@esempio.it"><button class="vt-secondario" type="button" id="vt-invia-codice">${esc(t.inviaCodice)}</button></div><p class="vt-ok-codice" id="vt-ok-codice" hidden>${esc(t.codiceInviato)}</p><p class="vt-errore" id="vt-e-email" hidden></p></div>
+        ? `<div class="vt-campo"><label class="vt-etichetta" for="vt-email">${esc(t.email)}</label><p class="vt-aiuto">${esc(t.emailAiuto)}</p><div class="vt-riga"><input class="vt-input" id="vt-email" type="email" inputmode="email" maxlength="${VOTE_LIMITI.email}" autocomplete="email" placeholder="${esc(emailDiEsempio(lang))}"><button class="vt-secondario" type="button" id="vt-invia-codice">${esc(t.inviaCodice)}</button></div><p class="vt-ok-codice" id="vt-ok-codice" hidden>${esc(t.codiceInviato)}</p><p class="vt-errore" id="vt-e-email" hidden></p></div>
     <div class="vt-campo"><label class="vt-etichetta" for="vt-codice">${esc(t.codice)}</label><input class="vt-input vt-codice" id="vt-codice" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"><p class="vt-errore" id="vt-e-codice" hidden></p></div>`
         : ''
     }

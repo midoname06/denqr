@@ -195,6 +195,9 @@ export function segnapostoNellaLingua(kind: FormFieldKind, lang: string | undefi
   return SEGNAPOSTI_LINGUA[lang ?? '']?.[kind] ?? null;
 }
 
+/** Email di esempio nella lingua della pagina, per i campi email di Quiz, Vote e Lost. */
+export const emailDiEsempio = (lang: string | undefined): string => segnapostoNellaLingua('email', lang) ?? FORM_FIELD_INFO.email.segnaposto;
+
 export const FORM_FIELD_INFO: Record<FormFieldKind, { nome: string; etichetta: string; segnaposto: string; gruppo: 'contatto' | 'risposta' | 'scelta' | 'layout' }> = {
   nome: { nome: 'Nome e cognome', etichetta: 'Nome e cognome', segnaposto: 'Mario Rossi', gruppo: 'contatto' },
   email: { nome: 'Email', etichetta: 'Email', segnaposto: 'nome@esempio.it', gruppo: 'contatto' },

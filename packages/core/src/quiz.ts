@@ -10,7 +10,7 @@
  */
 
 import { z } from 'zod';
-import type { FormLang } from './denqr-form.js';
+import { emailDiEsempio, type FormLang } from './denqr-form.js';
 import type { PlanFeatures } from './entitlements.js';
 import { FIRMA_DENQR_CSS, firmaDenqr } from './firma-denqr.js';
 import { linguaVisitatore } from './idealab.js';
@@ -628,7 +628,7 @@ ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ''}
   <section class="qz-vista" id="qz-inizio">
     <label class="qz-interruttore"><span>${esc(t.anonimo)}</span><input type="checkbox" id="qz-anonimo"><span class="qz-leva" aria-hidden="true"></span></label>
     <div class="qz-campo" id="qz-c-nome"><label class="qz-etichetta" for="qz-nome">${esc(t.nome)}</label><input class="qz-input" id="qz-nome" maxlength="${QUIZ_LIMITI.nome}" autocomplete="nickname" placeholder="${esc(t.nomeSegnaposto)}"></div>
-    <div class="qz-campo" id="qz-c-email"><label class="qz-etichetta" for="qz-email">${esc(t.email)}</label><p class="qz-aiuto">${esc(t.emailAiuto)}</p><input class="qz-input" id="qz-email" type="email" inputmode="email" maxlength="${QUIZ_LIMITI.email}" autocomplete="email" placeholder="nome@esempio.it"><p class="qz-errore" id="qz-e-email" hidden></p></div>
+    <div class="qz-campo" id="qz-c-email"><label class="qz-etichetta" for="qz-email">${esc(t.email)}</label><p class="qz-aiuto">${esc(t.emailAiuto)}</p><input class="qz-input" id="qz-email" type="email" inputmode="email" maxlength="${QUIZ_LIMITI.email}" autocomplete="email" placeholder="${esc(emailDiEsempio(lang))}"><p class="qz-errore" id="qz-e-email" hidden></p></div>
     ${classifica ? `<label class="qz-interruttore"><span id="qz-t-classifica">${esc(t.inClassifica)}</span><input type="checkbox" id="qz-mostra" checked><span class="qz-leva" aria-hidden="true"></span></label>` : ''}
     <p class="qz-errore" id="qz-e-inizio" role="alert" hidden></p>
     <button class="qz-bottone" type="button" id="qz-via"${domande.length ? '' : ' disabled'}>${esc(t.inizia)}</button>
