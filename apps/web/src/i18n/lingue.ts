@@ -52,25 +52,14 @@ const TRADOTTE = [
   '/verifica-email', '/checkout', '/privacy', '/termini',
 ] as const;
 
-/* Le guide di Risorse (`/risorse/*`) esistono tutte in inglese e spagnolo
-   (oltre all'italiano); in fr e de solo quelle di GUIDE_FR_DE. */
+/* Le guide di Risorse (`/risorse/*`) esistono tutte in ogni lingua. */
 const CON_GUIDE = [...TRADOTTE, '/risorse/*'] as const;
-
-/* In francese e tedesco solo alcune guide (quelle con `fr`/`de` in
-   `content/articoli/dati.ts`; il test sito-seo controlla che coincidano). */
-export const GUIDE_FR_DE = [
-  '/risorse/qr-code-con-logo',
-  '/risorse/qr-code-statico-o-dinamico',
-  '/risorse/come-creare-un-qr-code',
-  '/risorse/whatsapp-web-qr-code',
-  '/risorse/qr-code-rotondo',
-] as const;
 
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
   en: CON_GUIDE,
   es: CON_GUIDE,
-  fr: [...TRADOTTE, ...GUIDE_FR_DE],
-  de: [...TRADOTTE, ...GUIDE_FR_DE],
+  fr: CON_GUIDE,
+  de: CON_GUIDE,
 };
 
 /* Pagine sotto un prefisso tradotto che però esistono solo in italiano:

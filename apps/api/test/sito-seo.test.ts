@@ -108,14 +108,12 @@ describe('pagine dei tipi di QR e FAQ', () => {
 });
 
 describe('guide di Risorse', () => {
-  it('ogni guida esiste in italiano, inglese e spagnolo, con titoli e descrizioni della lunghezza giusta', async () => {
+  it('ogni guida esiste in tutte e cinque le lingue, con titoli e descrizioni della lunghezza giusta', async () => {
     const { DATI_GUIDE } = await import('../../web/src/content/articoli/dati');
     expect(DATI_GUIDE.length).toBeGreaterThan(0);
     for (const g of DATI_GUIDE) {
-      /* it/en/es sempre; fr/de solo se la guida le ha. */
       for (const l of ['it', 'en', 'es', 'fr', 'de'] as const) {
         const t = g.testi[l];
-        if (!t && (l === 'fr' || l === 'de')) continue;
         expect(t, `${g.slug} [${l}]`).toBeTruthy();
         if (!t) continue;
         expect(t.titolo.length, `titolo ${g.slug} [${l}]`).toBeLessThanOrEqual(65);
@@ -126,14 +124,10 @@ describe('guide di Risorse', () => {
     }
   });
 
-  it('tutte le guide sono tradotte in en ed es; in fr e de solo quelle di GUIDE_FR_DE, che hanno davvero fr e de', async () => {
+  it('le guide sono tra le pagine tradotte di tutte le lingue', () => {
     const lingue = LEGGI(join(WEB, 'i18n/lingue.ts'));
     expect(lingue).toMatch(/CON_GUIDE = \[\.\.\.TRADOTTE, '\/risorse\/\*'\]/);
-    expect(lingue).toMatch(/en: CON_GUIDE,\s*es: CON_GUIDE,\s*fr: \[\.\.\.TRADOTTE, \.\.\.GUIDE_FR_DE\],\s*de: \[\.\.\.TRADOTTE, \.\.\.GUIDE_FR_DE\]/);
-    const { GUIDE_FR_DE } = await import('../../web/src/i18n/lingue');
-    const { DATI_GUIDE } = await import('../../web/src/content/articoli/dati');
-    const conFrDe = DATI_GUIDE.filter((g) => g.testi.fr && g.testi.de).map((g) => `/risorse/${g.slug}`).sort();
-    expect([...GUIDE_FR_DE].sort()).toEqual(conFrDe);
+    expect(lingue).toMatch(/en: CON_GUIDE,\s*es: CON_GUIDE,\s*fr: CON_GUIDE,\s*de: CON_GUIDE/);
   });
 });
 

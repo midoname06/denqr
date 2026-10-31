@@ -1,15 +1,12 @@
 import type { ComponentType } from 'react';
 
 /**
- * Lingue delle guide. Ogni guida esiste in italiano, inglese e spagnolo;
- * alcune anche in francese e tedesco (`LINGUE_EXTRA`). Le lingue in cui una
- * guida manca rimandano all'italiano (middleware) e non compaiono negli hreflang.
+ * Lingue delle guide: ogni guida esiste in tutte e cinque.
  */
 export const LINGUE_GUIDE = ['it', 'en', 'es', 'fr', 'de'] as const;
 export type LinguaGuida = (typeof LINGUE_GUIDE)[number];
-type LinguaBase = 'it' | 'en' | 'es';
-/** Un valore per lingua: obbligatorio in it/en/es, facoltativo in fr/de. */
-export type PerLingua<T> = Record<LinguaBase, T> & Partial<Record<'fr' | 'de', T>>;
+/** Un valore per lingua, obbligatorio in tutte e cinque. */
+export type PerLingua<T> = Record<LinguaGuida, T>;
 
 export const eLinguaGuida = (x: string): x is LinguaGuida => (LINGUE_GUIDE as readonly string[]).includes(x);
 

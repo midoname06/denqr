@@ -3,6 +3,8 @@ import { DATI_GUIDE } from './dati';
 import { CorpoIt as MenuIt } from './corpo/menu-qr-code-ristorante.it';
 import { CorpoEn as MenuEn } from './corpo/menu-qr-code-ristorante.en';
 import { CorpoEs as MenuEs } from './corpo/menu-qr-code-ristorante.es';
+import { CorpoFr as MenuFr } from './corpo/menu-qr-code-ristorante.fr';
+import { CorpoDe as MenuDe } from './corpo/menu-qr-code-ristorante.de';
 import { CorpoIt as StaticoIt } from './corpo/qr-code-statico-o-dinamico.it';
 import { CorpoFr as StaticoFr } from './corpo/qr-code-statico-o-dinamico.fr';
 import { CorpoDe as StaticoDe } from './corpo/qr-code-statico-o-dinamico.de';
@@ -11,18 +13,28 @@ import { CorpoEs as StaticoEs } from './corpo/qr-code-statico-o-dinamico.es';
 import { CorpoIt as WifiIt } from './corpo/qr-code-wifi.it';
 import { CorpoEn as WifiEn } from './corpo/qr-code-wifi.en';
 import { CorpoEs as WifiEs } from './corpo/qr-code-wifi.es';
+import { CorpoFr as WifiFr } from './corpo/qr-code-wifi.fr';
+import { CorpoDe as WifiDe } from './corpo/qr-code-wifi.de';
 import { CorpoIt as VcardIt } from './corpo/qr-code-biglietto-da-visita.it';
 import { CorpoEn as VcardEn } from './corpo/qr-code-biglietto-da-visita.en';
 import { CorpoEs as VcardEs } from './corpo/qr-code-biglietto-da-visita.es';
+import { CorpoFr as VcardFr } from './corpo/qr-code-biglietto-da-visita.fr';
+import { CorpoDe as VcardDe } from './corpo/qr-code-biglietto-da-visita.de';
 import { CorpoIt as StampaIt } from './corpo/stampare-qr-code.it';
 import { CorpoEn as StampaEn } from './corpo/stampare-qr-code.en';
 import { CorpoEs as StampaEs } from './corpo/stampare-qr-code.es';
+import { CorpoFr as StampaFr } from './corpo/stampare-qr-code.fr';
+import { CorpoDe as StampaDe } from './corpo/stampare-qr-code.de';
 import { CorpoIt as StatisticheIt } from './corpo/statistiche-qr-code.it';
 import { CorpoEn as StatisticheEn } from './corpo/statistiche-qr-code.en';
 import { CorpoEs as StatisticheEs } from './corpo/statistiche-qr-code.es';
+import { CorpoFr as StatisticheFr } from './corpo/statistiche-qr-code.fr';
+import { CorpoDe as StatisticheDe } from './corpo/statistiche-qr-code.de';
 import { CorpoIt as RecensioniIt } from './corpo/qr-code-recensioni-google.it';
 import { CorpoEn as RecensioniEn } from './corpo/qr-code-recensioni-google.en';
 import { CorpoEs as RecensioniEs } from './corpo/qr-code-recensioni-google.es';
+import { CorpoFr as RecensioniFr } from './corpo/qr-code-recensioni-google.fr';
+import { CorpoDe as RecensioniDe } from './corpo/qr-code-recensioni-google.de';
 import { CorpoIt as LogoIt } from './corpo/qr-code-con-logo.it';
 import { CorpoFr as LogoFr } from './corpo/qr-code-con-logo.fr';
 import { CorpoDe as LogoDe } from './corpo/qr-code-con-logo.de';
@@ -45,21 +57,20 @@ import { CorpoFr as RotondoFr } from './corpo/qr-code-rotondo.fr';
 import { CorpoDe as RotondoDe } from './corpo/qr-code-rotondo.de';
 
 /**
- * Guide di Risorse, dalla più recente. Ogni guida esiste in italiano, inglese
- * e spagnolo: `/risorse/*` è tra le pagine tradotte di en ed es
- * (`i18n/lingue.ts`), mentre fr e de rimandano alla versione italiana.
+ * Guide di Risorse, dalla più recente. Ogni guida esiste in tutte e cinque le
+ * lingue (`/risorse/*` è tra le pagine tradotte, `i18n/lingue.ts`).
  *
- * Per aggiungerne una: dati in `dati.ts` (tre lingue), un file per lingua in
+ * Per aggiungerne una: dati in `dati.ts` (cinque lingue), un file per lingua in
  * `corpo/`, voce qui sotto. Finisce da sola in sitemap ed elenco Guide.
  */
 const CORPI: Record<string, Articolo['corpo']> = {
-  'menu-qr-code-ristorante': { it: MenuIt, en: MenuEn, es: MenuEs },
+  'menu-qr-code-ristorante': { it: MenuIt, en: MenuEn, es: MenuEs, fr: MenuFr, de: MenuDe },
   'qr-code-statico-o-dinamico': { it: StaticoIt, en: StaticoEn, es: StaticoEs, fr: StaticoFr, de: StaticoDe },
-  'qr-code-wifi': { it: WifiIt, en: WifiEn, es: WifiEs },
-  'qr-code-biglietto-da-visita': { it: VcardIt, en: VcardEn, es: VcardEs },
-  'stampare-qr-code': { it: StampaIt, en: StampaEn, es: StampaEs },
-  'statistiche-qr-code': { it: StatisticheIt, en: StatisticheEn, es: StatisticheEs },
-  'qr-code-recensioni-google': { it: RecensioniIt, en: RecensioniEn, es: RecensioniEs },
+  'qr-code-wifi': { it: WifiIt, en: WifiEn, es: WifiEs, fr: WifiFr, de: WifiDe },
+  'qr-code-biglietto-da-visita': { it: VcardIt, en: VcardEn, es: VcardEs, fr: VcardFr, de: VcardDe },
+  'stampare-qr-code': { it: StampaIt, en: StampaEn, es: StampaEs, fr: StampaFr, de: StampaDe },
+  'statistiche-qr-code': { it: StatisticheIt, en: StatisticheEn, es: StatisticheEs, fr: StatisticheFr, de: StatisticheDe },
+  'qr-code-recensioni-google': { it: RecensioniIt, en: RecensioniEn, es: RecensioniEs, fr: RecensioniFr, de: RecensioniDe },
   'qr-code-con-logo': { it: LogoIt, en: LogoEn, es: LogoEs, fr: LogoFr, de: LogoDe },
   'come-creare-un-qr-code': { it: CreareIt, en: CreareEn, es: CreareEs, fr: CreareFr, de: CreareDe },
   'whatsapp-web-qr-code': { it: WhatsappWebIt, en: WhatsappWebEn, es: WhatsappWebEs, fr: WhatsappWebFr, de: WhatsappWebDe },

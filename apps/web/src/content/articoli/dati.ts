@@ -2,12 +2,9 @@ import type { DatiGuida } from './tipi';
 
 /**
  * Dati delle guide di Risorse (titoli, descrizioni, domande, invito finale)
- * in italiano, inglese e spagnolo. Solo dati semplici: li importa anche la
- * pagina Risorse (client). I testi degli articoli sono in `corpo/`.
- * Ogni guida deve esistere in italiano, inglese e spagnolo; `fr` e `de` sono
- * facoltativi (vanno aggiunti anche a GUIDE_FR_DE in `i18n/lingue.ts`).
- * Storico: ogni guida esisteva nelle tre lingue (`/risorse/*` è tra le
- * pagine tradotte di en ed es in `i18n/lingue.ts`).
+ * in it, en, es, fr e de: ogni guida deve esistere in tutte e cinque.
+ * Solo dati semplici: li importa anche la pagina Risorse (client). I testi
+ * degli articoli sono in `corpo/`.
  */
 export const DATI_GUIDE: DatiGuida[] = [
   {
@@ -782,6 +779,72 @@ export const DATI_GUIDE: DatiGuida[] = [
           "label": "Crear el código QR de reseñas",
           "to": "/genera/recensioni"
         }
+      },
+      "fr": {
+        "titolo": "QR code pour avis Google : comment obtenir plus d’avis",
+        "descrizione": "Créer un QR code qui ouvre directement les avis Google de votre établissement, où le placer et comment demander des avis sans enfreindre les règles.",
+        "domande": [
+          {
+            "question": "Où trouver le lien d’avis Google ?",
+            "answer": "Dans votre fiche d’établissement Google, avec le bouton « Demander des avis » : copiez le lien proposé et collez-le dans le générateur."
+          },
+          {
+            "question": "Puis-je offrir une réduction à qui laisse un avis ?",
+            "answer": "Non : les règles de Google interdisent d’offrir des récompenses en échange d’avis, et cela peut entraîner leur suppression."
+          },
+          {
+            "question": "Le client a-t-il besoin d’un compte Google ?",
+            "answer": "Oui, publier un avis demande un compte Google. Presque tous les utilisateurs Android et beaucoup d’utilisateurs iPhone en ont déjà un."
+          },
+          {
+            "question": "Où placer le QR code ?",
+            "answer": "Là où le client vient d’être satisfait : à table après le repas, à la caisse, sur le ticket, dans le colis ou dans les e-mails de remerciement."
+          },
+          {
+            "question": "Puis-je voir combien de personnes scannent le code ?",
+            "answer": "Oui, si le QR code est dynamique : vous voyez les scans dans le temps. Les avis eux-mêmes apparaissent dans votre fiche Google."
+          }
+        ],
+        "cta": {
+          "titolo": "Plus d’avis",
+          "accento": "avec un QR code",
+          "testo": "Collez votre lien d’avis Google et téléchargez un code prêt à imprimer.",
+          "label": "Créer le QR code d’avis",
+          "to": "/genera/recensioni"
+        }
+      },
+      "de": {
+        "titolo": "QR-Code für Google-Bewertungen: so bekommst du mehr",
+        "descrizione": "So erstellst du einen QR-Code, der direkt die Google-Bewertungen deines Geschäfts öffnet, wo du ihn platzierst und wie du regelkonform fragst.",
+        "domande": [
+          {
+            "question": "Wo finde ich den Link für Google-Bewertungen?",
+            "answer": "In deinem Google-Unternehmensprofil, über die Schaltfläche „Nach Rezensionen fragen“: Kopiere den angebotenen Link und füge ihn in den Generator ein."
+          },
+          {
+            "question": "Darf ich einen Rabatt für eine Bewertung anbieten?",
+            "answer": "Nein: Googles Regeln verbieten Gegenleistungen für Bewertungen, und solche Bewertungen können gelöscht werden."
+          },
+          {
+            "question": "Braucht der Kunde ein Google-Konto?",
+            "answer": "Ja, für eine Bewertung ist ein Google-Konto nötig. Fast alle Android-Nutzer und viele iPhone-Nutzer haben bereits eines."
+          },
+          {
+            "question": "Wo platziere ich den QR-Code am besten?",
+            "answer": "Dort, wo der Kunde gerade zufrieden ist: am Tisch nach dem Essen, an der Kasse, auf dem Kassenbon, im Paket oder in Dankes-E-Mails."
+          },
+          {
+            "question": "Sehe ich, wie viele den Code scannen?",
+            "answer": "Ja, wenn der QR-Code dynamisch ist: Du siehst die Scans im Zeitverlauf. Die Bewertungen selbst stehen in deinem Google-Profil."
+          }
+        ],
+        "cta": {
+          "titolo": "Mehr Bewertungen",
+          "accento": "mit einem QR-Code",
+          "testo": "Füge deinen Google-Bewertungslink ein und lade einen druckfertigen Code herunter.",
+          "label": "Bewertungs-QR erstellen",
+          "to": "/genera/recensioni"
+        }
       }
     }
   },
@@ -886,6 +949,72 @@ export const DATI_GUIDE: DatiGuida[] = [
           "accento": "código QR",
           "testo": "Crea un código QR dinámico y mira los escaneos desde el primer día.",
           "label": "Crear un código QR dinámico",
+          "to": "/genera/sito-web"
+        }
+      },
+      "fr": {
+        "titolo": "Comment voir combien de personnes scannent votre QR code",
+        "descrizione": "Mesurer les scans d’un QR code : pourquoi il faut un code dynamique, ce que montrent les statistiques, comment comparer deux emplacements.",
+        "domande": [
+          {
+            "question": "Puis-je voir les scans d’un QR code statique ?",
+            "answer": "Non : un code statique mène directement à la destination et personne ne peut les compter. Il faut un QR code dynamique."
+          },
+          {
+            "question": "Est-ce que je sais qui a scanné mon QR code ?",
+            "answer": "Non. Les statistiques sont anonymes : vous voyez combien de scans, quand, depuis quels pays et villes approximatifs et avec quels appareils, pas qui les a faits."
+          },
+          {
+            "question": "Que sont les scans uniques ?",
+            "answer": "Une estimation du nombre de personnes différentes qui ont scanné le code : quelqu’un qui le scanne plusieurs fois compte une seule fois."
+          },
+          {
+            "question": "Puis-je exporter les données ?",
+            "answer": "Oui, depuis la section Statistiques vous pouvez télécharger un fichier CSV à ouvrir dans un tableur."
+          },
+          {
+            "question": "Combien de temps les statistiques sont-elles conservées ?",
+            "answer": "30 jours avec l’offre Free, 90 avec Starter et un an avec Pro."
+          }
+        ],
+        "cta": {
+          "titolo": "Mesurez votre",
+          "accento": "QR code",
+          "testo": "Créez un QR code dynamique et voyez les scans dès le premier jour.",
+          "label": "Créer un QR code dynamique",
+          "to": "/genera/sito-web"
+        }
+      },
+      "de": {
+        "titolo": "So siehst du, wie viele deinen QR-Code scannen",
+        "descrizione": "QR-Code-Scans messen: warum du einen dynamischen Code brauchst, was die Statistiken zeigen, wie du zwei Standorte vergleichst und die Daten liest.",
+        "domande": [
+          {
+            "question": "Kann ich die Scans eines statischen QR-Codes sehen?",
+            "answer": "Nein: Ein statischer Code führt direkt zum Ziel, niemand kann die Scans zählen. Du brauchst einen dynamischen QR-Code."
+          },
+          {
+            "question": "Erfahre ich, wer meinen QR-Code gescannt hat?",
+            "answer": "Nein. Die Statistiken sind anonym: Du siehst, wie viele Scans, wann, aus welchen ungefähren Ländern und Städten und mit welchen Geräten, nicht wer gescannt hat."
+          },
+          {
+            "question": "Was sind eindeutige Scans?",
+            "answer": "Eine Schätzung, wie viele verschiedene Personen den Code gescannt haben: Wer mehrmals scannt, zählt einmal."
+          },
+          {
+            "question": "Kann ich die Daten exportieren?",
+            "answer": "Ja, im Bereich Statistiken lädst du eine CSV-Datei herunter, die du in einer Tabellenkalkulation öffnest."
+          },
+          {
+            "question": "Wie lange werden die Statistiken gespeichert?",
+            "answer": "30 Tage im Tarif Free, 90 bei Starter und ein Jahr bei Pro."
+          }
+        ],
+        "cta": {
+          "titolo": "Miss deinen",
+          "accento": "QR-Code",
+          "testo": "Erstelle einen dynamischen QR-Code und sieh die Scans ab dem ersten Tag.",
+          "label": "Dynamischen QR-Code erstellen",
           "to": "/genera/sito-web"
         }
       }
@@ -994,6 +1123,72 @@ export const DATI_GUIDE: DatiGuida[] = [
           "label": "Crear tu código QR",
           "to": "/genera"
         }
+      },
+      "fr": {
+        "titolo": "Comment imprimer un QR code qui se scanne toujours",
+        "descrizione": "Les règles pour imprimer un QR code lisible du premier coup : taille selon la distance, contraste, marge, format, matériaux et test avant impression.",
+        "domande": [
+          {
+            "question": "Quelle taille pour un QR code imprimé ?",
+            "answer": "Au moins un dixième de la distance de lecture : 2 cm sur une carte de visite, 3-4 cm sur une table, 8-10 cm sur une affiche."
+          },
+          {
+            "question": "Puis-je imprimer un QR code en couleur ?",
+            "answer": "Oui, à condition que le code soit foncé et le fond clair, avec un fort contraste. Évitez les codes clairs sur fond foncé."
+          },
+          {
+            "question": "Quel format pour l’impression professionnelle ?",
+            "answer": "SVG ou PDF, des formats vectoriels qui restent nets à toutes les tailles. Le PNG convient au web et aux petites impressions."
+          },
+          {
+            "question": "Pourquoi mon QR code imprimé ne se scanne pas ?",
+            "answer": "Les causes les plus fréquentes : trop petit, contraste faible, reflets sur papier brillant, marge blanche absente ou code rogné à la coupe."
+          },
+          {
+            "question": "Comment tester le QR code avant d’imprimer ?",
+            "answer": "Imprimez un exemplaire à la taille réelle et scannez-le avec deux téléphones différents, à la distance et dans la lumière du lieu où il sera."
+          }
+        ],
+        "cta": {
+          "titolo": "Créez un QR code",
+          "accento": "prêt à imprimer",
+          "testo": "Téléchargez votre code en SVG ou PDF et imprimez-le sans mauvaise surprise.",
+          "label": "Créer votre QR code",
+          "to": "/genera"
+        }
+      },
+      "de": {
+        "titolo": "QR-Code drucken, der sich immer scannen lässt",
+        "descrizione": "Die Regeln für einen QR-Code, der beim ersten Mal funktioniert: Größe nach Abstand, Kontrast, Rand, Dateiformat, Material und Test vor dem Druck.",
+        "domande": [
+          {
+            "question": "Wie groß sollte ein gedruckter QR-Code sein?",
+            "answer": "Mindestens ein Zehntel des Scan-Abstands: 2 cm auf einer Visitenkarte, 3-4 cm auf einem Tisch, 8-10 cm auf einem Plakat."
+          },
+          {
+            "question": "Kann ich einen farbigen QR-Code drucken?",
+            "answer": "Ja, solange der Code dunkel und der Hintergrund hell ist, mit starkem Kontrast. Vermeide helle Codes auf dunklem Grund."
+          },
+          {
+            "question": "Welches Format brauche ich für den Profidruck?",
+            "answer": "SVG oder PDF, also Vektorformate, die in jeder Größe scharf bleiben. PNG reicht für Web und kleine Drucke."
+          },
+          {
+            "question": "Warum lässt sich mein gedruckter QR-Code nicht scannen?",
+            "answer": "Die häufigsten Ursachen: zu klein, zu wenig Kontrast, Spiegelungen auf glänzendem Papier, fehlender weißer Rand oder ein angeschnittener Code."
+          },
+          {
+            "question": "Wie teste ich den QR-Code vor dem Druck?",
+            "answer": "Druck ein Exemplar in echter Größe und scanne es mit zwei verschiedenen Handys, aus dem Abstand und im Licht des Ortes, an dem es hängen wird."
+          }
+        ],
+        "cta": {
+          "titolo": "Erstelle einen QR-Code,",
+          "accento": "bereit für den Druck",
+          "testo": "Lade deinen Code als SVG oder PDF herunter und drucke ihn ohne Überraschungen.",
+          "label": "QR-Code erstellen",
+          "to": "/genera"
+        }
       }
     }
   },
@@ -1100,6 +1295,72 @@ export const DATI_GUIDE: DatiGuida[] = [
           "label": "Crear tu vCard",
           "to": "/genera/vcard"
         }
+      },
+      "fr": {
+        "titolo": "QR code sur carte de visite : comment créer une vCard",
+        "descrizione": "Créer un QR code vCard pour votre carte de visite : statique ou dynamique, quelles données y mettre, tailles d’impression et erreurs à éviter.",
+        "domande": [
+          {
+            "question": "Faut-il une application pour enregistrer le contact d’un QR code vCard ?",
+            "answer": "Non. L’iPhone et les téléphones Android le lisent avec l’appareil photo et proposent d’enregistrer le contact dans le carnet d’adresses."
+          },
+          {
+            "question": "Puis-je changer de numéro après avoir imprimé les cartes ?",
+            "answer": "Seulement avec une vCard dynamique, qui ouvre une page profil modifiable. Dans une vCard statique, les données sont écrites dans le motif et ne changent pas."
+          },
+          {
+            "question": "Quelle taille pour le QR code sur une carte de visite ?",
+            "answer": "Au moins 2 × 2 cm, avec une marge blanche autour, un bon contraste et du papier mat. Testez toujours un exemplaire imprimé avant de commander."
+          },
+          {
+            "question": "Qui peut lire les données de la vCard ?",
+            "answer": "Dans une vCard statique, toute personne qui scanne le code. Utilisez donc des coordonnées professionnelles, pas des données personnelles comme votre adresse."
+          },
+          {
+            "question": "Puis-je voir combien de personnes scannent ma carte ?",
+            "answer": "Avec la vCard dynamique, oui : vous voyez les scans dans le temps depuis le tableau de bord. Avec la statique, rien ne peut être compté."
+          }
+        ],
+        "cta": {
+          "titolo": "Créez le",
+          "accento": "QR code de votre carte",
+          "testo": "Remplissez vos coordonnées, téléchargez le code et envoyez-le à l’impression avec votre carte.",
+          "label": "Créer votre vCard",
+          "to": "/genera/vcard"
+        }
+      },
+      "de": {
+        "titolo": "QR-Code auf der Visitenkarte: so erstellst du eine vCard",
+        "descrizione": "So erstellst du einen vCard-QR-Code für deine Visitenkarte: statisch oder dynamisch, welche Daten hinein, Druckgrößen und Fehler, die du vermeidest.",
+        "domande": [
+          {
+            "question": "Brauche ich eine App, um den Kontakt aus einem vCard-QR-Code zu speichern?",
+            "answer": "Nein. iPhones und Android-Handys lesen ihn mit der Kamera und bieten an, den Kontakt im Adressbuch zu speichern."
+          },
+          {
+            "question": "Kann ich meine Nummer nach dem Druck der Karten ändern?",
+            "answer": "Nur mit einer dynamischen vCard, die eine änderbare Profilseite öffnet. Bei einer statischen vCard stehen die Daten im Muster und lassen sich nicht ändern."
+          },
+          {
+            "question": "Wie groß sollte der QR-Code auf der Visitenkarte sein?",
+            "answer": "Mindestens 2 × 2 cm, mit weißem Rand, gutem Kontrast und mattem Papier. Teste vor der Bestellung immer ein gedrucktes Exemplar."
+          },
+          {
+            "question": "Wer kann die Daten in der vCard lesen?",
+            "answer": "Bei einer statischen vCard jeder, der den Code scannt. Verwende daher geschäftliche Kontaktdaten und keine privaten wie deine Wohnadresse."
+          },
+          {
+            "question": "Sehe ich, wie viele meine Karte scannen?",
+            "answer": "Mit der dynamischen vCard ja: Im Dashboard siehst du die Scans im Zeitverlauf. Bei der statischen lässt sich nichts zählen."
+          }
+        ],
+        "cta": {
+          "titolo": "Erstelle den",
+          "accento": "QR-Code für deine Visitenkarte",
+          "testo": "Trag deine Daten ein, lade den Code herunter und schick ihn mit deiner Karte in den Druck.",
+          "label": "vCard erstellen",
+          "to": "/genera/vcard"
+        }
       }
     }
   },
@@ -1204,6 +1465,72 @@ export const DATI_GUIDE: DatiGuida[] = [
           "accento": "código QR de Wi-Fi",
           "testo": "Introduce red y contraseña, descárgalo e imprímelo: lleva pocos minutos.",
           "label": "Crear el código QR de Wi-Fi",
+          "to": "/genera/wifi"
+        }
+      },
+      "fr": {
+        "titolo": "Comment créer un QR code Wi-Fi, avec affichette à imprimer",
+        "descrizione": "Créer un QR code Wi-Fi qui connecte vos invités d’un scan : les bons réglages, une affichette à imprimer, la sécurité et les erreurs à éviter.",
+        "domande": [
+          {
+            "question": "Faut-il une application pour se connecter avec un QR code Wi-Fi ?",
+            "answer": "Non. L’iPhone et la plupart des Android récents le lisent avec l’appareil photo : un message pour rejoindre le réseau apparaît et un geste suffit. Cela ne fonctionne pas sur ordinateur."
+          },
+          {
+            "question": "Puis-je changer le mot de passe sans réimprimer le QR code ?",
+            "answer": "Non : le QR code Wi-Fi est statique, le mot de passe est écrit dans le motif. Si vous le changez, il faut créer un nouveau code et remplacer ceux imprimés."
+          },
+          {
+            "question": "La personne qui scanne voit-elle le mot de passe ?",
+            "answer": "Le téléphone se connecte sans l’afficher, mais le mot de passe est dans le code et quiconque le décode peut le lire. Utilisez un réseau invités séparé du principal."
+          },
+          {
+            "question": "Est-ce que ça marche avec les réseaux masqués ?",
+            "answer": "Oui, il suffit d’indiquer au générateur que le réseau est masqué. Sinon, le téléphone ne le trouve pas."
+          },
+          {
+            "question": "Quelle taille sur une table ?",
+            "answer": "Au moins 4 × 4 cm, avec une marge blanche autour et un bon contraste entre code et fond. Sur les affiches et panneaux suspendus, 8 cm ou plus."
+          }
+        ],
+        "cta": {
+          "titolo": "Créez votre",
+          "accento": "QR code Wi-Fi",
+          "testo": "Saisissez réseau et mot de passe, téléchargez-le et imprimez-le : quelques minutes suffisent.",
+          "label": "Créer le QR code Wi-Fi",
+          "to": "/genera/wifi"
+        }
+      },
+      "de": {
+        "titolo": "WLAN-QR-Code erstellen, mit Schild zum Ausdrucken",
+        "descrizione": "So erstellst du einen WLAN-QR-Code, der Gäste mit einem Scan verbindet: richtige Einstellungen, Schild zum Ausdrucken, Sicherheit und häufige Fehler.",
+        "domande": [
+          {
+            "question": "Brauche ich eine App, um mich per WLAN-QR-Code zu verbinden?",
+            "answer": "Nein. iPhones und die meisten neueren Android-Handys lesen ihn mit der Kamera: Ein Hinweis zum Verbinden erscheint, ein Tipp genügt. Am Computer funktioniert es nicht."
+          },
+          {
+            "question": "Kann ich das Passwort ändern, ohne den QR-Code neu zu drucken?",
+            "answer": "Nein: Der WLAN-QR-Code ist statisch, das Passwort steht im Muster. Änderst du es, musst du einen neuen Code erstellen und die gedruckten ersetzen."
+          },
+          {
+            "question": "Sieht, wer scannt, das Passwort?",
+            "answer": "Das Handy verbindet sich, ohne es anzuzeigen, aber das Passwort steckt im Code und wer ihn dekodiert, kann es lesen. Nutze ein Gästenetz getrennt vom Hauptnetz."
+          },
+          {
+            "question": "Funktioniert es mit versteckten Netzen?",
+            "answer": "Ja, gib im Generator einfach an, dass das Netz versteckt ist. Sonst findet das Handy es nicht."
+          },
+          {
+            "question": "Wie groß sollte er auf einem Tisch sein?",
+            "answer": "Mindestens 4 × 4 cm, mit weißem Rand und gutem Kontrast zwischen Code und Hintergrund. Auf Plakaten und Hängeschildern 8 cm oder mehr."
+          }
+        ],
+        "cta": {
+          "titolo": "Erstelle deinen",
+          "accento": "WLAN-QR-Code",
+          "testo": "Netz und Passwort eingeben, herunterladen und drucken: Das dauert ein paar Minuten.",
+          "label": "WLAN-QR-Code erstellen",
           "to": "/genera/wifi"
         }
       }
@@ -1483,6 +1810,72 @@ export const DATI_GUIDE: DatiGuida[] = [
           "accento": "con código QR",
           "testo": "Parte de la plantilla lista y tendrás el código para imprimir en pocos minutos.",
           "label": "Crear el menú digital",
+          "to": "/genera/menu"
+        }
+      },
+      "fr": {
+        "titolo": "Comment créer un menu QR code pour votre restaurant",
+        "descrizione": "Guide pas à pas pour créer le menu numérique de votre établissement avec un QR code : du menu papier au code prêt à imprimer, en 20 minutes environ.",
+        "domande": [
+          {
+            "question": "Les clients doivent-ils télécharger une application pour voir le menu ?",
+            "answer": "Non. Il suffit d’ouvrir l’appareil photo du téléphone et de viser le QR code : le menu s’ouvre dans le navigateur, sans rien installer."
+          },
+          {
+            "question": "Puis-je changer plats et prix sans réimprimer le QR code ?",
+            "answer": "Oui, si le QR code est dynamique, comme celui du menu DenQr. Vous modifiez le menu depuis votre téléphone ou ordinateur et le code déjà imprimé affiche aussitôt la nouvelle version."
+          },
+          {
+            "question": "Puis-je proposer le menu en plusieurs langues ?",
+            "answer": "Oui. Vous pouvez ajouter des traductions et chacun choisit sa langue, avec le même QR code. Vérifiez toujours le résultat avant de publier."
+          },
+          {
+            "question": "Quelle taille pour le QR code sur la table ?",
+            "answer": "Au moins 4 × 4 cm, avec une marge blanche autour et un bon contraste entre code et fond. Sur les vitrines et affiches, au moins 8 cm."
+          },
+          {
+            "question": "Que devient le QR code si l’offre expire ?",
+            "answer": "Le QR code dynamique est mis en pause, pas supprimé, et redevient actif quand vous réactivez l’offre."
+          }
+        ],
+        "cta": {
+          "titolo": "Créez votre menu",
+          "accento": "avec un QR code",
+          "testo": "Partez du modèle prêt à l’emploi et ayez votre code prêt à imprimer en quelques minutes.",
+          "label": "Créer le menu numérique",
+          "to": "/genera/menu"
+        }
+      },
+      "de": {
+        "titolo": "QR-Code-Speisekarte für dein Restaurant erstellen",
+        "descrizione": "Schritt-für-Schritt-Anleitung zur digitalen Speisekarte mit QR-Code: von der Papierkarte zum druckfertigen Code in etwa 20 Minuten.",
+        "domande": [
+          {
+            "question": "Müssen Gäste eine App laden, um die Karte zu sehen?",
+            "answer": "Nein. Sie öffnen einfach die Handykamera und richten sie auf den QR-Code: Die Karte öffnet sich im Browser, ohne Installation."
+          },
+          {
+            "question": "Kann ich Gerichte und Preise ändern, ohne den QR-Code neu zu drucken?",
+            "answer": "Ja, wenn der QR-Code dynamisch ist, wie bei der Speisekarte von DenQr. Du änderst die Karte am Handy oder Computer, und der gedruckte Code zeigt sofort die neue Version."
+          },
+          {
+            "question": "Kann ich die Karte in mehreren Sprachen anbieten?",
+            "answer": "Ja. Du kannst Übersetzungen hinzufügen, und jeder wählt seine Sprache, mit demselben QR-Code. Prüfe das Ergebnis immer vor dem Veröffentlichen."
+          },
+          {
+            "question": "Wie groß sollte der QR-Code auf dem Tisch sein?",
+            "answer": "Mindestens 4 × 4 cm, mit weißem Rand und gutem Kontrast zwischen Code und Hintergrund. Im Schaufenster und auf Plakaten mindestens 8 cm."
+          },
+          {
+            "question": "Was passiert mit dem QR-Code, wenn der Tarif abläuft?",
+            "answer": "Der dynamische QR-Code wird pausiert, nicht gelöscht, und ist wieder aktiv, sobald du den Tarif reaktivierst."
+          }
+        ],
+        "cta": {
+          "titolo": "Erstelle deine Speisekarte",
+          "accento": "mit QR-Code",
+          "testo": "Starte mit der fertigen Vorlage und hab deinen Code in wenigen Minuten druckfertig.",
+          "label": "Digitale Speisekarte erstellen",
           "to": "/genera/menu"
         }
       }
