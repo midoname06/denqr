@@ -20,6 +20,7 @@ const NOMI = {
   es: { home: 'Inicio', risorse: 'Recursos' },
   fr: { home: 'Accueil', risorse: 'Ressources' },
   de: { home: 'Start', risorse: 'Ressourcen' },
+  pt: { home: 'Início', risorse: 'Recursos' },
 } as const;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {

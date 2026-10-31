@@ -58,16 +58,12 @@ const TRADOTTE = [
 /* Le guide di Risorse (`/risorse/*`) esistono tutte in ogni lingua. */
 const CON_GUIDE = [...TRADOTTE, '/risorse/*'] as const;
 
-/* Portoghese (Brasile), aggiunto a tappe: guide, privacy e termini arrivano
-   dopo e intanto rimandano all'italiano. */
-const PORTOGHESE = TRADOTTE.filter((p) => p !== '/privacy' && p !== '/termini');
-
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
   en: CON_GUIDE,
   es: CON_GUIDE,
   fr: CON_GUIDE,
   de: CON_GUIDE,
-  pt: PORTOGHESE,
+  pt: CON_GUIDE,
 };
 
 export function paginaTradotta(percorso: string, lingua: Lingua): boolean {

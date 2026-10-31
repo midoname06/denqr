@@ -4,6 +4,7 @@ import { PrivacyEn } from '@/content/legal/privacy.en';
 import { PrivacyEs } from '@/content/legal/privacy.es';
 import { PrivacyFr } from '@/content/legal/privacy.fr';
 import { PrivacyDe } from '@/content/legal/privacy.de';
+import { PrivacyPt } from '@/content/legal/privacy.pt';
 import type { Lingua } from '@/i18n/lingue';
 
 const ALTRE_LINGUE = {
@@ -11,12 +12,12 @@ const ALTRE_LINGUE = {
   es: { eyebrow: 'Información', title: 'Política de privacidad', subtitle: 'Última actualización: 20 de octubre de 2026', Corpo: PrivacyEs },
   fr: { eyebrow: 'Information', title: 'Politique de confidentialité', subtitle: 'Dernière mise à jour : 20 octobre 2026', Corpo: PrivacyFr },
   de: { eyebrow: 'Information', title: 'Datenschutzerklärung', subtitle: 'Zuletzt aktualisiert: 20. Oktober 2026', Corpo: PrivacyDe },
+  pt: { eyebrow: 'Aviso', title: 'Política de privacidade', subtitle: 'Última atualização: 20 de outubro de 2026', Corpo: PrivacyPt },
 } as const;
 
 /** Informativa privacy (GDPR, art. 13). Italiano qui sotto; le altre lingue in `content/legal`. */
 export function PrivacyPage({ lingua = 'it' }: { lingua?: Lingua }) {
-  /* Il portoghese non è ancora tradotto: la pagina in pt rimanda all'italiano (non è in PAGINE_TRADOTTE). */
-  const altra = lingua === 'it' || lingua === 'pt' ? null : ALTRE_LINGUE[lingua];
+  const altra = lingua === 'it' ? null : ALTRE_LINGUE[lingua];
   if (altra) {
     const { Corpo, ...testata } = altra;
     return (

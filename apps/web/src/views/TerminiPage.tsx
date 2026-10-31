@@ -3,6 +3,7 @@ import { TerminiEn } from '@/content/legal/termini.en';
 import { TerminiEs } from '@/content/legal/termini.es';
 import { TerminiFr } from '@/content/legal/termini.fr';
 import { TerminiDe } from '@/content/legal/termini.de';
+import { TerminiPt } from '@/content/legal/termini.pt';
 import type { Lingua } from '@/i18n/lingue';
 
 const ALTRE_LINGUE = {
@@ -10,12 +11,12 @@ const ALTRE_LINGUE = {
   es: { eyebrow: 'Condiciones de uso', title: 'Términos del servicio', subtitle: 'Última actualización: 24 de octubre de 2026', Corpo: TerminiEs },
   fr: { eyebrow: 'Conditions d’utilisation', title: 'Conditions d’utilisation', subtitle: 'Dernière mise à jour : 24 octobre 2026', Corpo: TerminiFr },
   de: { eyebrow: 'Nutzungsbedingungen', title: 'Nutzungsbedingungen', subtitle: 'Zuletzt aktualisiert: 24. Oktober 2026', Corpo: TerminiDe },
+  pt: { eyebrow: 'Condições de uso', title: 'Termos de serviço', subtitle: 'Última atualização: 24 de outubro de 2026', Corpo: TerminiPt },
 } as const;
 
 /** Termini e condizioni d'uso del servizio. Italiano qui sotto; le altre lingue in `content/legal`. */
 export function TerminiPage({ lingua = 'it' }: { lingua?: Lingua }) {
-  /* Il portoghese non è ancora tradotto: la pagina in pt rimanda all'italiano (non è in PAGINE_TRADOTTE). */
-  const altra = lingua === 'it' || lingua === 'pt' ? null : ALTRE_LINGUE[lingua];
+  const altra = lingua === 'it' ? null : ALTRE_LINGUE[lingua];
   if (altra) {
     const { Corpo, ...testata } = altra;
     return (

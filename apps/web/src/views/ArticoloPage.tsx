@@ -4,7 +4,7 @@ import { Accordion } from '@/components/ui/Accordion';
 import { CLASSI_TESTO } from '@/components/legal/LegalPage';
 import type { Articolo, LinguaGuida } from '@/content/articoli/tipi';
 
-const LOCALE_DATA: Record<LinguaGuida, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE' };
+const LOCALE_DATA: Record<LinguaGuida, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR' };
 
 const dataLunga = (iso: string, lingua: LinguaGuida) =>
   new Intl.DateTimeFormat(LOCALE_DATA[lingua], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
@@ -17,6 +17,7 @@ const UI: Record<LinguaGuida, { guida: string; home: string; risorse: string; le
   es: { guida: 'Guía', home: 'Inicio', risorse: 'Recursos', lettura: (n) => `${n} min de lectura`, domande: 'Preguntas frecuentes' },
   fr: { guida: 'Guide pratique', home: 'Accueil', risorse: 'Ressources', lettura: (n) => `${n} min de lecture`, domande: 'Questions fréquentes' },
   de: { guida: 'Anleitung', home: 'Start', risorse: 'Ressourcen', lettura: (n) => `${n} Min. Lesezeit`, domande: 'Häufige Fragen' },
+  pt: { guida: 'Guia prático', home: 'Início', risorse: 'Recursos', lettura: (n) => `${n} min de leitura`, domande: 'Perguntas frequentes' },
 };
 
 /**

@@ -108,11 +108,11 @@ describe('pagine dei tipi di QR e FAQ', () => {
 });
 
 describe('guide di Risorse', () => {
-  it('ogni guida esiste in tutte e cinque le lingue, con titoli e descrizioni della lunghezza giusta', async () => {
+  it('ogni guida esiste in tutte e sei le lingue, con titoli e descrizioni della lunghezza giusta', async () => {
     const { DATI_GUIDE } = await import('../../web/src/content/articoli/dati');
     expect(DATI_GUIDE.length).toBeGreaterThan(0);
     for (const g of DATI_GUIDE) {
-      for (const l of ['it', 'en', 'es', 'fr', 'de'] as const) {
+      for (const l of ['it', 'en', 'es', 'fr', 'de', 'pt'] as const) {
         const t = g.testi[l];
         expect(t, `${g.slug} [${l}]`).toBeTruthy();
         if (!t) continue;
@@ -127,7 +127,7 @@ describe('guide di Risorse', () => {
   it('le guide sono tra le pagine tradotte di tutte le lingue', () => {
     const lingue = LEGGI(join(WEB, 'i18n/lingue.ts'));
     expect(lingue).toMatch(/CON_GUIDE = \[\.\.\.TRADOTTE, '\/risorse\/\*'\]/);
-    expect(lingue).toMatch(/en: CON_GUIDE,\s*es: CON_GUIDE,\s*fr: CON_GUIDE,\s*de: CON_GUIDE/);
+    expect(lingue).toMatch(/en: CON_GUIDE,\s*es: CON_GUIDE,\s*fr: CON_GUIDE,\s*de: CON_GUIDE,\s*pt: CON_GUIDE/);
   });
 });
 

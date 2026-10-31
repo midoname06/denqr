@@ -1,11 +1,11 @@
 import type { ComponentType } from 'react';
 
 /**
- * Lingue delle guide: ogni guida esiste in tutte e cinque.
+ * Lingue delle guide: ogni guida esiste in tutte e sei.
  */
-export const LINGUE_GUIDE = ['it', 'en', 'es', 'fr', 'de'] as const;
+export const LINGUE_GUIDE = ['it', 'en', 'es', 'fr', 'de', 'pt'] as const;
 export type LinguaGuida = (typeof LINGUE_GUIDE)[number];
-/** Un valore per lingua, obbligatorio in tutte e cinque. */
+/** Un valore per lingua, obbligatorio in tutte e sei. */
 export type PerLingua<T> = Record<LinguaGuida, T>;
 
 export const eLinguaGuida = (x: string): x is LinguaGuida => (LINGUE_GUIDE as readonly string[]).includes(x);
