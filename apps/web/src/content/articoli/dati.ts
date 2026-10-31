@@ -11,6 +11,312 @@ import type { DatiGuida } from './tipi';
  */
 export const DATI_GUIDE: DatiGuida[] = [
   {
+    "slug": "qr-code-rotondo",
+    "pubblicato": "2026-10-31",
+    "minuti": 3,
+    "testi": {
+      "it": {
+        "titolo": "QR Code rotondo: come crearlo senza perdere leggibilità",
+        "descrizione": "Come fare un QR Code tondo con moduli arrotondati, occhi circolari e cornice a cerchio, quali forme si leggono meglio e le regole per stamparlo.",
+        "domande": [
+          {
+            "question": "Si può fare un QR Code completamente rotondo?",
+            "answer": "No: il codice resta una griglia quadrata, che è ciò che il telefono legge. Si possono arrotondare moduli e angoli e mettere il codice dentro una cornice a cerchio."
+          },
+          {
+            "question": "Un QR Code a puntini si legge?",
+            "answer": "La fotocamera di molti telefoni lo legge, ma alcune app e lettori online fanno fatica con i moduli staccati. Se deve funzionare con chiunque, scegli moduli uniti come Standard o Floreale e occhi tondi."
+          },
+          {
+            "question": "Posso ritagliare il QR Code a cerchio?",
+            "answer": "No: tagliando gli angoli si perdono gli occhi e parte dei dati, e il codice smette di funzionare. Il cerchio va attorno al codice, con un margine libero."
+          },
+          {
+            "question": "Quanto deve essere grande su un adesivo tondo?",
+            "answer": "Il quadrato del codice deve misurare almeno 2 cm di lato, con spazio libero tra il codice e il bordo del cerchio."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea il tuo",
+          "accento": "QR Code rotondo",
+          "testo": "Moduli morbidi, occhi a cerchio e cornice tonda: provalo e scaricalo gratis.",
+          "label": "Crea un QR Code",
+          "to": "/genera"
+        }
+      },
+      "en": {
+        "titolo": "Round QR Code: how to make one that still scans",
+        "descrizione": "How to make a round QR Code with rounded modules, circular eyes and a circle frame, which shapes scan best and the rules for printing it.",
+        "domande": [
+          {
+            "question": "Can a QR Code be completely round?",
+            "answer": "No: the code stays a square grid, which is what the phone reads. You can round off the modules and corners and put the code inside a circle frame."
+          },
+          {
+            "question": "Does a dotted QR Code scan?",
+            "answer": "Many phone cameras read it, but some apps and online readers struggle with separated modules. If it has to work for everyone, choose connected modules like Standard or Floral and round eyes."
+          },
+          {
+            "question": "Can I crop the QR Code into a circle?",
+            "answer": "No: cutting the corners removes the eyes and part of the data, and the code stops working. The circle goes around the code, with a clear margin."
+          },
+          {
+            "question": "How big should it be on a round sticker?",
+            "answer": "The square of the code should be at least 2 cm (0.8 in) per side, with clear space between the code and the edge of the circle."
+          }
+        ],
+        "cta": {
+          "titolo": "Create your",
+          "accento": "round QR Code",
+          "testo": "Soft modules, circle eyes and a round frame: try it and download it for free.",
+          "label": "Create a QR Code",
+          "to": "/genera"
+        }
+      },
+      "es": {
+        "titolo": "Código QR redondo: cómo crearlo sin que deje de leerse",
+        "descrizione": "Cómo hacer un código QR redondo con módulos redondeados, ojos circulares y marco en círculo, qué formas se leen mejor y las reglas para imprimirlo.",
+        "domande": [
+          {
+            "question": "¿Se puede hacer un código QR completamente redondo?",
+            "answer": "No: el código sigue siendo una cuadrícula, que es lo que lee el móvil. Se pueden redondear módulos y esquinas y poner el código dentro de un marco circular."
+          },
+          {
+            "question": "¿Se lee un código QR de puntos?",
+            "answer": "La cámara de muchos móviles lo lee, pero algunas apps y lectores online tienen problemas con los módulos separados. Si tiene que funcionar con cualquiera, elige módulos unidos como Estándar o Floral y ojos redondos."
+          },
+          {
+            "question": "¿Puedo recortar el código QR en círculo?",
+            "answer": "No: al cortar las esquinas se pierden los ojos y parte de los datos, y el código deja de funcionar. El círculo va alrededor del código, con un margen libre."
+          },
+          {
+            "question": "¿Qué tamaño debe tener en una pegatina redonda?",
+            "answer": "El cuadrado del código debe medir al menos 2 cm de lado, con espacio libre entre el código y el borde del círculo."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea tu",
+          "accento": "código QR redondo",
+          "testo": "Módulos suaves, ojos en círculo y marco redondo: pruébalo y descárgalo gratis.",
+          "label": "Crear un código QR",
+          "to": "/genera"
+        }
+      }
+    }
+  },
+  {
+    "slug": "whatsapp-web-qr-code",
+    "pubblicato": "2026-10-31",
+    "minuti": 4,
+    "testi": {
+      "it": {
+        "titolo": "QR Code di WhatsApp Web: come collegare il computer",
+        "descrizione": "Come inquadrare il QR Code di WhatsApp Web da iPhone e Android, cosa fare se non si legge, quanto resta collegato e come evitare la truffa del QR.",
+        "domande": [
+          {
+            "question": "Dove si trova il lettore QR di WhatsApp?",
+            "answer": "In WhatsApp sul telefono: su Android tocca i tre puntini, su iPhone vai in Impostazioni; poi Dispositivi collegati e Collega un dispositivo. Si apre la fotocamera per inquadrare il codice."
+          },
+          {
+            "question": "Perché il QR Code di WhatsApp Web non si legge?",
+            "answer": "Di solito il codice è scaduto (ricarica la pagina), lo schermo riflette o è troppo piccolo (ingrandisci la pagina), oppure l’app va aggiornata. Con 4 dispositivi già collegati bisogna scollegarne uno."
+          },
+          {
+            "question": "Posso usare WhatsApp Web senza inquadrare il QR?",
+            "answer": "Sì: nella schermata del QR c’è l’opzione per collegarsi con il numero di telefono; WhatsApp mostra un codice da inserire sul telefono."
+          },
+          {
+            "question": "Quanto resta collegato WhatsApp Web?",
+            "answer": "Resta collegato anche con il telefono spento, ma bisogna aprire WhatsApp sul telefono principale almeno ogni 14 giorni, altrimenti i dispositivi collegati vengono scollegati."
+          },
+          {
+            "question": "È pericoloso inquadrare un QR di WhatsApp ricevuto da altri?",
+            "answer": "Sì: chi ti manda il QR di WhatsApp Web può leggere tutte le tue chat se lo inquadri. Inquadra solo il codice che vedi sul tuo computer."
+          }
+        ],
+        "cta": {
+          "titolo": "Vuoi che i clienti",
+          "accento": "ti scrivano su WhatsApp?",
+          "testo": "Crea un QR Code che apre una chat con il tuo numero e un messaggio già scritto.",
+          "label": "Crea un QR WhatsApp",
+          "to": "/genera/whatsapp"
+        }
+      },
+      "en": {
+        "titolo": "WhatsApp Web QR Code: how to link your computer",
+        "descrizione": "How to scan the WhatsApp Web QR Code from iPhone and Android, what to do if it won’t scan, how long it stays linked and how to avoid the QR scam.",
+        "domande": [
+          {
+            "question": "Where is the WhatsApp QR scanner?",
+            "answer": "In WhatsApp on your phone: on Android tap the three dots, on iPhone go to Settings; then Linked devices and Link a device. The camera opens to scan the code."
+          },
+          {
+            "question": "Why won’t the WhatsApp Web QR Code scan?",
+            "answer": "Usually the code has expired (reload the page), the screen reflects or the code is too small (zoom in), or the app needs updating. With 4 devices already linked you need to unlink one."
+          },
+          {
+            "question": "Can I use WhatsApp Web without scanning the QR?",
+            "answer": "Yes: the QR screen also offers the option to link with your phone number; WhatsApp shows a code to enter on your phone."
+          },
+          {
+            "question": "How long does WhatsApp Web stay linked?",
+            "answer": "It stays linked even when the phone is off, but you need to open WhatsApp on your main phone at least every 14 days, otherwise linked devices are logged out."
+          },
+          {
+            "question": "Is it dangerous to scan a WhatsApp QR someone sent me?",
+            "answer": "Yes: whoever sends you a WhatsApp Web QR can read all your chats if you scan it. Only scan the code you see on your own computer."
+          }
+        ],
+        "cta": {
+          "titolo": "Want customers",
+          "accento": "to message you on WhatsApp?",
+          "testo": "Create a QR Code that opens a chat with your number and a pre-written message.",
+          "label": "Create a WhatsApp QR",
+          "to": "/genera/whatsapp"
+        }
+      },
+      "es": {
+        "titolo": "Código QR de WhatsApp Web: cómo vincular el ordenador",
+        "descrizione": "Cómo escanear el código QR de WhatsApp Web desde iPhone y Android, qué hacer si no se lee, cuánto sigue vinculado y cómo evitar la estafa del QR.",
+        "domande": [
+          {
+            "question": "¿Dónde está el lector QR de WhatsApp?",
+            "answer": "En WhatsApp en el móvil: en Android toca los tres puntos, en iPhone ve a Ajustes; luego Dispositivos vinculados y Vincular un dispositivo. Se abre la cámara para escanear el código."
+          },
+          {
+            "question": "¿Por qué no se lee el código QR de WhatsApp Web?",
+            "answer": "Normalmente el código ha caducado (recarga la página), la pantalla refleja o el código es muy pequeño (amplía la página), o hay que actualizar la app. Con 4 dispositivos ya vinculados hay que desvincular uno."
+          },
+          {
+            "question": "¿Puedo usar WhatsApp Web sin escanear el QR?",
+            "answer": "Sí: en la pantalla del QR está también la opción de vincular con el número de teléfono; WhatsApp muestra un código que se introduce en el móvil."
+          },
+          {
+            "question": "¿Cuánto tiempo sigue vinculado WhatsApp Web?",
+            "answer": "Sigue vinculado aunque el móvil esté apagado, pero hay que abrir WhatsApp en el móvil principal al menos cada 14 días; si no, los dispositivos vinculados se desconectan."
+          },
+          {
+            "question": "¿Es peligroso escanear un QR de WhatsApp que me han enviado?",
+            "answer": "Sí: quien te envía el QR de WhatsApp Web puede leer todos tus chats si lo escaneas. Escanea solo el código que ves en tu propio ordenador."
+          }
+        ],
+        "cta": {
+          "titolo": "¿Quieres que tus clientes",
+          "accento": "te escriban por WhatsApp?",
+          "testo": "Crea un código QR que abre un chat con tu número y un mensaje ya escrito.",
+          "label": "Crear un QR de WhatsApp",
+          "to": "/genera/whatsapp"
+        }
+      }
+    }
+  },
+  {
+    "slug": "come-creare-un-qr-code",
+    "pubblicato": "2026-10-31",
+    "minuti": 4,
+    "testi": {
+      "it": {
+        "titolo": "Come creare un QR Code: guida passo passo, gratis",
+        "descrizione": "Come creare un QR Code gratis in 6 passi, dal telefono o dal computer: scegliere il tipo, statico o dinamico, personalizzarlo, scaricarlo e provarlo.",
+        "domande": [
+          {
+            "question": "Come si crea un QR Code gratis?",
+            "answer": "Apri un generatore online come quello di DenQr, scegli il tipo, inserisci il link o i dati, personalizza colori e logo e scarica il codice. Il QR statico è gratis e non scade."
+          },
+          {
+            "question": "Posso creare un QR Code dal telefono?",
+            "answer": "Sì: il generatore funziona nel browser di iPhone e Android. Dal computer è più comodo scaricare il file SVG per la stampa."
+          },
+          {
+            "question": "Un QR Code scade?",
+            "answer": "Il QR statico non scade mai, perché contiene il dato stesso. Un QR dinamico resta attivo finché è attivo il servizio che lo gestisce: su DenQr con l’account gratuito per 6 mesi, con Starter e Pro senza scadenza."
+          },
+          {
+            "question": "Che differenza c’è tra QR statico e dinamico?",
+            "answer": "Lo statico contiene il link o il testo e non si può cambiare. Il dinamico contiene un indirizzo breve: puoi cambiare la destinazione dopo la stampa e vedere quante volte viene inquadrato."
+          },
+          {
+            "question": "Quanto grande devo stampare un QR Code?",
+            "answer": "Almeno 2 cm di lato su biglietti e volantini, di più per cartelli letti da lontano, sempre con un bordo libero attorno e scuro su chiaro."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea ora il tuo",
+          "accento": "QR Code gratis",
+          "testo": "Scegli il tipo, personalizzalo con logo e colori e scaricalo in pochi secondi.",
+          "label": "Crea un QR Code",
+          "to": "/genera"
+        }
+      },
+      "en": {
+        "titolo": "How to create a QR Code: free step-by-step guide",
+        "descrizione": "How to create a QR Code for free in 6 steps, on your phone or computer: choose the type, static or dynamic, customise it, download it and test it.",
+        "domande": [
+          {
+            "question": "How do I create a QR Code for free?",
+            "answer": "Open an online generator like DenQr’s, choose the type, enter the link or data, customise colours and logo and download the code. A static QR is free and never expires."
+          },
+          {
+            "question": "Can I create a QR Code on my phone?",
+            "answer": "Yes: the generator works in the browser on iPhone and Android. On a computer it is easier to download the SVG file for printing."
+          },
+          {
+            "question": "Do QR Codes expire?",
+            "answer": "A static QR never expires, because it contains the data itself. A dynamic QR stays active as long as the service managing it does: on DenQr for 6 months with the free account, with no expiry on Starter and Pro."
+          },
+          {
+            "question": "What is the difference between a static and a dynamic QR?",
+            "answer": "A static one contains the link or text and can’t be changed. A dynamic one contains a short address: you can change the destination after printing and see how often it is scanned."
+          },
+          {
+            "question": "How big should I print a QR Code?",
+            "answer": "At least 2 cm (0.8 in) per side on business cards and flyers, bigger for signs read from a distance, always with a clear border and dark on light."
+          }
+        ],
+        "cta": {
+          "titolo": "Create your",
+          "accento": "free QR Code now",
+          "testo": "Choose the type, customise it with logo and colours and download it in seconds.",
+          "label": "Create a QR Code",
+          "to": "/genera"
+        }
+      },
+      "es": {
+        "titolo": "Cómo crear un código QR: guía paso a paso, gratis",
+        "descrizione": "Cómo crear un código QR gratis en 6 pasos, desde el móvil o el ordenador: elegir el tipo, estático o dinámico, personalizarlo, descargarlo y probarlo.",
+        "domande": [
+          {
+            "question": "¿Cómo se crea un código QR gratis?",
+            "answer": "Abre un generador online como el de DenQr, elige el tipo, introduce el enlace o los datos, personaliza colores y logo y descarga el código. El QR estático es gratis y no caduca."
+          },
+          {
+            "question": "¿Puedo crear un código QR desde el móvil?",
+            "answer": "Sí: el generador funciona en el navegador de iPhone y Android. Desde el ordenador es más cómodo descargar el archivo SVG para imprimir."
+          },
+          {
+            "question": "¿Los códigos QR caducan?",
+            "answer": "El QR estático no caduca nunca, porque contiene el dato en sí. Un QR dinámico sigue activo mientras lo esté el servicio que lo gestiona: en DenQr 6 meses con la cuenta gratuita, sin caducidad con Starter y Pro."
+          },
+          {
+            "question": "¿Qué diferencia hay entre QR estático y dinámico?",
+            "answer": "El estático contiene el enlace o el texto y no se puede cambiar. El dinámico contiene una dirección corta: puedes cambiar el destino después de imprimirlo y ver cuántas veces se escanea."
+          },
+          {
+            "question": "¿De qué tamaño debo imprimir un código QR?",
+            "answer": "Al menos 2 cm de lado en tarjetas y folletos, más grande en carteles que se leen de lejos, siempre con un borde libre y oscuro sobre claro."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea ahora tu",
+          "accento": "código QR gratis",
+          "testo": "Elige el tipo, personalízalo con logo y colores y descárgalo en segundos.",
+          "label": "Crear un código QR",
+          "to": "/genera"
+        }
+      }
+    }
+  },
+  {
     "slug": "qr-code-con-logo",
     "pubblicato": "2026-10-23",
     "minuti": 4,

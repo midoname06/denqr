@@ -28,6 +28,15 @@ import { CorpoFr as LogoFr } from './corpo/qr-code-con-logo.fr';
 import { CorpoDe as LogoDe } from './corpo/qr-code-con-logo.de';
 import { CorpoEn as LogoEn } from './corpo/qr-code-con-logo.en';
 import { CorpoEs as LogoEs } from './corpo/qr-code-con-logo.es';
+import { CorpoIt as CreareIt } from './corpo/come-creare-un-qr-code.it';
+import { CorpoEn as CreareEn } from './corpo/come-creare-un-qr-code.en';
+import { CorpoEs as CreareEs } from './corpo/come-creare-un-qr-code.es';
+import { CorpoIt as WhatsappWebIt } from './corpo/whatsapp-web-qr-code.it';
+import { CorpoEn as WhatsappWebEn } from './corpo/whatsapp-web-qr-code.en';
+import { CorpoEs as WhatsappWebEs } from './corpo/whatsapp-web-qr-code.es';
+import { CorpoIt as RotondoIt } from './corpo/qr-code-rotondo.it';
+import { CorpoEn as RotondoEn } from './corpo/qr-code-rotondo.en';
+import { CorpoEs as RotondoEs } from './corpo/qr-code-rotondo.es';
 
 /**
  * Guide di Risorse, dalla più recente. Ogni guida esiste in italiano, inglese
@@ -46,6 +55,9 @@ const CORPI: Record<string, Articolo['corpo']> = {
   'statistiche-qr-code': { it: StatisticheIt, en: StatisticheEn, es: StatisticheEs },
   'qr-code-recensioni-google': { it: RecensioniIt, en: RecensioniEn, es: RecensioniEs },
   'qr-code-con-logo': { it: LogoIt, en: LogoEn, es: LogoEs, fr: LogoFr, de: LogoDe },
+  'come-creare-un-qr-code': { it: CreareIt, en: CreareEn, es: CreareEs },
+  'whatsapp-web-qr-code': { it: WhatsappWebIt, en: WhatsappWebEn, es: WhatsappWebEs },
+  'qr-code-rotondo': { it: RotondoIt, en: RotondoEn, es: RotondoEs },
 };
 
 export const ARTICOLI: Articolo[] = DATI_GUIDE.map((d) => {
