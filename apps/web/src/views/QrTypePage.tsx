@@ -55,6 +55,7 @@ import { paginaTradotta, percorsoInLingua } from '@/i18n/lingue';
 import Link from '@/components/i18n/Link';
 import { COLLEGAMENTI_TIPI } from '@/content/collegamenti';
 import type { Faq } from '@/content/faqTipi';
+import type { PaginaFile } from '@/content/pagineFile';
 import { Accordion } from '@/components/ui/Accordion';
 
 /**
@@ -352,17 +353,26 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
  * wrapper server `app/(site)/genera/[slug]/page.tsx`. `notFound()` funziona
  * comunque, perché il render iniziale avviene comunque lato server.
  */
-/** `faq`: domande frequenti del tipo, passate dalla pagina server solo dove esistono (per ora in italiano). */
-export function QrTypePage({ slug, faq }: { slug: string; faq?: Faq[] }) {
+/**
+ * `faq`: domande frequenti del tipo, passate dalla pagina server solo dove esistono (per ora in italiano).
+ * `variante`: pagina con indirizzo e testi propri sopra il generatore di un altro tipo
+ * (/genera/pdf e /genera/immagine usano quello di File, `content/pagineFile.ts`).
+ */
+export function QrTypePage({ slug, faq, variante }: { slug: string; faq?: Faq[]; variante?: PaginaFile & { slug: string } }) {
   const tr = useT();
   const lingua = useLingua();
   // Vecchi slug (es. "immagine", "pdf") → tipo più generico ("file").
   if (SLUG_ALIASES[slug]) redirect(percorsoInLingua(`/genera/${SLUG_ALIASES[slug]}`, lingua));
 
   const type = getQrType(slug);
-  const content = getPageContent(slug);
+  const base = getPageContent(slug);
 
-  if (!type || !content) notFound();
+  if (!type || !base) notFound();
+
+  const content = variante
+    ? { ...base, heroTitle: variante.heroTitle, heroAccent: variante.heroAccent, heroSubtitle: variante.heroSubtitle, descrizioneTipo: undefined }
+    : base;
+  const nomeQr = variante ? variante.nome : `QR ${tr(type.name)}`;
 
   const hero = HERO_BY_SLUG[slug] ?? HERO_BY_CATEGORY[type.category];
 
@@ -401,19 +411,19 @@ export function QrTypePage({ slug, faq }: { slug: string; faq?: Faq[] }) {
         <PageHero
           breadcrumb={[
             { label: tr('Home'), to: '/' },
-            { label: `QR ${tr(type.name)}` },
+            { label: nomeQr },
           ]}
-          badge={`QR ${tr(type.name)}`}
+          badge={variante ? variante.badge : nomeQr}
           title={tr(content.heroTitle)}
           titleAccent={tr(content.heroAccent)}
           lead={sottotitoloHero(content, tr)}
-          ctaPrimary={{ label: tr("Crea il tuo QR {v}", { v: tr(type.name) }), to: '#builder' }}
+          ctaPrimary={{ label: variante ? `Crea il tuo ${variante.nome}` : tr("Crea il tuo QR {v}", { v: tr(type.name) }), to: '#builder' }}
           photoSrc={hero.src}
           photoW={hero.w}
           photoH={hero.h}
           photoAlt={hero.alt}
           cards={hero.cards}
-          qr={{ payload: `https://denqr.com/genera/${type.slug}`, label: 'Inquadralo con il telefono' }}
+          qr={{ payload: `https://denqr.com/genera/${variante?.slug ?? type.slug}`, label: 'Inquadralo con il telefono' }}
         />
       )}
 
@@ -486,12 +496,12 @@ export function QrTypePage({ slug, faq }: { slug: string; faq?: Faq[] }) {
       {/* Domande frequenti del tipo (`content/faqTipi.ts`): arrivano dalla
           pagina server solo nelle lingue in cui sono scritte, per ora l'italiano. */}
       {faq && faq.length > 0 && (
-        <Section title={`Domande frequenti sul QR Code ${type.name}`}>
+        <Section title={variante ? `Domande frequenti sul ${variante.nome}` : `Domande frequenti sul QR Code ${type.name}`}>
           <Accordion items={faq} defaultOpen={0} />
         </Section>
       )}
 
-      <Approfondisci slug={type.slug} />
+      <Approfondisci slug={type.slug} escludi={variante ? `/genera/${variante.slug}` : undefined} />
 
       <CtaBand
         title={tr(content.ctaTitle)}
@@ -509,10 +519,10 @@ export function QrTypePage({ slug, faq }: { slug: string; faq?: Faq[] }) {
 }
 
 /** "Approfondisci": due-quattro pagine affini, solo quelle che esistono in questa lingua. */
-function Approfondisci({ slug }: { slug: string }) {
+function Approfondisci({ slug, escludi }: { slug: string; escludi?: string }) {
   const tr = useT();
   const lingua = useLingua();
-  const voci = (COLLEGAMENTI_TIPI[slug] ?? []).filter((c) => paginaTradotta(c.path, lingua));
+  const voci = (COLLEGAMENTI_TIPI[slug] ?? []).filter((c) => c.path !== escludi && paginaTradotta(c.path, lingua)).slice(0, 4);
   if (voci.length < 2) return null;
   return (
     <section aria-labelledby="approfondisci" className="container-site pb-12 lg:pb-16">

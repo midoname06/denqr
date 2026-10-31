@@ -23,10 +23,12 @@ const L = {
   guidaMenu: { path: '/risorse/menu-qr-code-ristorante', testo: 'Guida al menu digitale per ristoranti' },
   guidaVcard: { path: '/risorse/qr-code-biglietto-da-visita', testo: 'Guida al biglietto da visita con QR Code' },
   biglietto: { path: '/biglietto-da-visita-digitale', testo: 'Crea un biglietto da visita da stampare' },
+  pdf: { path: '/genera/pdf', testo: 'QR Code per un PDF' },
+  immagine: { path: '/genera/immagine', testo: 'QR Code per una foto' },
 } satisfies Record<string, Collegamento>;
 
 export const COLLEGAMENTI_TIPI: Record<string, Collegamento[]> = {
-  file: [L.guidaDinamico, L.menu, L.prezzi],
+  file: [L.pdf, L.immagine, L.guidaDinamico, L.menu, L.prezzi],
   wifi: [L.guidaWifi, L.home, L.guidaLogo],
   menu: [L.guidaMenu, L.file, L.guidaDinamico, L.guidaLogo],
   whatsapp: [L.home, L.vcard, L.guidaLogo],

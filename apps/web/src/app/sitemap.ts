@@ -18,6 +18,9 @@ const PAGINE: { path: string; priority: number; changeFrequency: 'weekly' | 'mon
   { path: '/lettore-qr-code', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/biglietto-da-visita-digitale', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/esempi-qr-code', priority: 0.7, changeFrequency: 'monthly' },
+  /* Alias con pagina propria in italiano (`content/pagineFile.ts`). */
+  { path: '/genera/pdf', priority: 0.8, changeFrequency: 'monthly' },
+  { path: '/genera/immagine', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/confronto/qr-code-monkey', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/risorse', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/sviluppatori', priority: 0.5, changeFrequency: 'monthly' },

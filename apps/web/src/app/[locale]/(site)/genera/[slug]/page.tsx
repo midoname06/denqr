@@ -8,17 +8,22 @@ import { LINGUA_BASE, eLingua } from '@/i18n/lingue';
 import { JsonLd, briciole, domande, paginaStrumento } from '@/lib/jsonLd';
 import { SEO_TIPI } from '@/content/seoTipi';
 import { FAQ_TIPI } from '@/content/faqTipi';
+import { PAGINE_FILE } from '@/content/pagineFile';
 
 /**
  * Titolo e descrizione di ogni tipo di QR: quelli scritti per Google in
  * `content/seoTipi.ts`; per un tipo nuovo non ancora lì, ricavati dai testi
  * della pagina ("Generatore QR Code WiFi gratis" e il sottotitolo dell'hero).
- * Gli alias (es. /genera/pdf) hanno come canonico la pagina del tipo principale.
+ * Gli alias (es. /genera/pdf) hanno come canonico la pagina del tipo principale,
+ * tranne in italiano dove /genera/pdf e /genera/immagine hanno una pagina
+ * propria sopra il generatore di File (`content/pagineFile.ts`).
  */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
   const lingua = eLingua(locale) ? locale : LINGUA_BASE;
   const t = await traduttore(lingua);
+  const variante = lingua === 'it' ? PAGINE_FILE[slug] : undefined;
+  if (variante) return pagina({ path: `/genera/${slug}`, title: variante.title, description: variante.description, lingua });
   const principale = SLUG_ALIASES[slug] ?? slug;
   const tipo = QR_TYPES_BY_SLUG.get(principale);
   if (!tipo) return {};
@@ -42,6 +47,26 @@ export default async function Page({
   const { slug, locale } = await params;
   const lingua = eLingua(locale) ? locale : LINGUA_BASE;
   const t = await traduttore(lingua);
+  const variante = lingua === 'it' ? PAGINE_FILE[slug] : undefined;
+  if (variante) {
+    const percorso = `/genera/${slug}`;
+    return (
+      <>
+        <JsonLd
+          dati={[
+            briciole(lingua, [
+              { nome: 'Home', path: '/' },
+              { nome: 'Tutti i tipi di QR Code', path: '/genera' },
+              { nome: variante.nome, path: percorso },
+            ]),
+            ...paginaStrumento(lingua, percorso, variante.nome, variante.description),
+            domande(variante.faq),
+          ]}
+        />
+        <QrTypePage slug="file" faq={variante.faq} variante={{ ...variante, slug }} />
+      </>
+    );
+  }
   const principale = SLUG_ALIASES[slug] ?? slug;
   const tipo = QR_TYPES_BY_SLUG.get(principale);
   const path = `/genera/${principale}`;

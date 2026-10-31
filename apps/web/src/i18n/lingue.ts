@@ -67,9 +67,15 @@ export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> =
   de: [...TRADOTTE, ...GUIDE_FR_DE],
 };
 
+/* Pagine sotto un prefisso tradotto che però esistono solo in italiano:
+   /genera/pdf e /genera/immagine (`content/pagineFile.ts`); nelle altre
+   lingue quegli indirizzi rimandano a /genera/file. */
+export const SOLO_ITALIANO = ['/genera/pdf', '/genera/immagine'] as const;
+
 export function paginaTradotta(percorso: string, lingua: Lingua): boolean {
   if (lingua === LINGUA_BASE) return true;
   const p = percorso === '' ? '/' : percorso;
+  if ((SOLO_ITALIANO as readonly string[]).includes(p)) return false;
   return PAGINE_TRADOTTE[lingua].some((x) => (x.endsWith('/*') ? p.startsWith(x.slice(0, -1)) : x === p));
 }
 
