@@ -180,7 +180,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
     const sbagliati = type.fields.filter((f) => erroriFormato[f.name]).map((f) => f.label);
     if (sbagliati.length > 0) {
       setStatus('error');
-      setError(`Controlla il formato di: ${sbagliati.join(', ')}.`);
+      setError(tr('Controlla il formato di: {campi}.', { campi: sbagliati.map((c) => tr(c)).join(', ') }));
       return null;
     }
     setStatus('loading');

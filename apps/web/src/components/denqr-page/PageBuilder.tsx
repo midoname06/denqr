@@ -318,7 +318,7 @@ export function PageBuilder({
       return;
     }
     if (slug && statoSlug.stato === 'occupato') {
-      setErroreSalva(`Il link denqr.com/p/${slug} non è disponibile: scegli un altro nome o lascia il campo vuoto.`);
+      setErroreSalva(tr('Il link denqr.com/p/{slug} non è disponibile: scegli un altro nome o lascia il campo vuoto.', { slug }));
       return;
     }
     /* Il nome di pagina si salva dopo il contenuto: se non va a buon fine la
@@ -330,7 +330,7 @@ export function PageBuilder({
         const r = await impostaSlugPagina(id, voluto);
         setSlugAttivo(r.pageSlug ?? null);
       } catch (e) {
-        setErroreSalva(`La pagina è salvata, ma il link denqr.com/p/${slug} no: ${friendlyError(e, 'riprova.')}`);
+        setErroreSalva(tr('La pagina è salvata, ma il link denqr.com/p/{slug} no: {motivo}', { slug, motivo: tr(friendlyError(e, 'riprova.')) }));
       }
     };
     if (idQr) {

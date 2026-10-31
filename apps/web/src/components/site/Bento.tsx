@@ -79,11 +79,12 @@ function Freccia({ chiara }: { chiara?: boolean }) {
 }
 
 function Foto({ r, className }: { r: Riquadro; className?: string }) {
+  const tr = useT();
   return (
     // eslint-disable-next-line @next/next/no-img-element -- foto statiche ottimizzate a mano (webp)
     <img
       src={r.foto}
-      alt={r.alt ?? ''}
+      alt={r.alt ? tr(r.alt) : ''}
       loading="lazy"
       decoding="async"
       className={cn(

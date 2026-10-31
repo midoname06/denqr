@@ -564,7 +564,7 @@ export function AnalyticsSection() {
                     {TOP_COUNTRIES.slice(0, 4).map((c) => (
                       <li key={c.country} className="flex items-center gap-2.5">
                         <span className="w-16 shrink-0 truncate text-label text-ink-muted">
-                          {c.country}
+                          {tr(c.country)}
                         </span>
                         <span className="h-1.5 flex-1 overflow-hidden rounded-pill bg-line">
                           <span

@@ -15,7 +15,17 @@ export const SITE_URL = 'https://denqr.com';
 export const SITE_NAME = 'DenQr';
 
 /** Banner 1200×627 usato quando una pagina viene condivisa su social e chat. */
-export const OG_IMAGE = { url: '/og/denqr.png', width: 1200, height: 627, alt: 'DenQr, generatore di QR Code' };
+export const OG_IMAGE = { url: '/og/denqr.png', width: 1200, height: 627 };
+
+/** Testo alternativo del banner, nella lingua della pagina. */
+const OG_ALT: Record<Lingua, string> = {
+  it: 'DenQr, generatore di QR Code',
+  en: 'DenQr, QR Code generator',
+  es: 'DenQr, generador de códigos QR',
+  fr: 'DenQr, générateur de QR Code',
+  de: 'DenQr, QR-Code-Generator',
+  pt: 'DenQr, gerador de QR Code',
+};
 
 export function pagina({
   path,
@@ -58,7 +68,7 @@ export function pagina({
       url: indirizzo,
       title: titoloSocial,
       description,
-      images: [OG_IMAGE],
+      images: [{ ...OG_IMAGE, alt: OG_ALT[lingua] }],
     },
     twitter: {
       card: 'summary_large_image',

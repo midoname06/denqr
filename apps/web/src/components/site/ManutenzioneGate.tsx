@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from '@/components/i18n/Link';
 import { usePercorso } from '@/i18n/usePercorso';
+import { useT } from '@/i18n/Traduzioni';
 import { Construction, QrCode } from 'lucide-react';
 import { Logo } from '@/components/site/Logo';
 import { useSession } from '@/hooks/useSession';
@@ -90,6 +91,7 @@ function GateStaff({
 }
 
 function PaginaManutenzione({ messaggio }: { messaggio: string }) {
+  const tr = useT();
   return (
     <main className="flex min-h-screen flex-col bg-navy-900 text-white">
       <div className="px-6 py-6 sm:px-10">
@@ -101,22 +103,22 @@ function PaginaManutenzione({ messaggio }: { messaggio: string }) {
             <Construction size={30} strokeWidth={2.2} aria-hidden />
           </span>
           <h1 className="mt-8 text-[34px] leading-tight font-black tracking-[-0.01em] sm:text-[44px]">
-            Torniamo tra poco
+            {tr('Torniamo tra poco')}
           </h1>
           <p className="mt-4 text-body-lg leading-relaxed text-white/75">{messaggio}</p>
 
           <div className="mt-10 inline-flex items-start gap-3 rounded-card border border-navy-600 bg-navy-800 px-5 py-4 text-left">
             <QrCode size={22} className="mt-0.5 shrink-0 text-yellow-500" aria-hidden />
             <p className="text-body leading-relaxed text-white/85">
-              <strong className="text-white">I tuoi QR Code funzionano regolarmente.</strong> Chi li inquadra
-              arriva a destinazione come sempre: è chiuso solo il sito per creare e gestire i codici.
+              <strong className="text-white">{tr('I tuoi QR Code funzionano regolarmente.')}</strong>{' '}
+              {tr('Chi li inquadra arriva a destinazione come sempre: è chiuso solo il sito per creare e gestire i codici.')}
             </p>
           </div>
 
           <p className="mt-10 text-label text-white/40">
-            Staff DenQr?{' '}
+            {tr('Staff DenQr?')}{' '}
             <Link href="/login" className="underline underline-offset-2 hover:text-white/70">
-              Accedi
+              {tr('Accedi')}
             </Link>
           </p>
         </div>

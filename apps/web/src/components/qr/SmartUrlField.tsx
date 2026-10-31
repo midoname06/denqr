@@ -207,10 +207,10 @@ export function SmartUrlField({
           options={TIPI.map((t) => ({ value: t.value, label: t.label }))}
         />
         <Input
-          label={config?.etichettaDefault ?? tr("URL predefinito")}
+          label={config?.etichettaDefault ? tr(config.etichettaDefault) : tr("URL predefinito")}
           required
           placeholder={tr("https://www.esempio.it")}
-          hint={config?.aiutoDefault ?? tr("La destinazione del QR Code.")}
+          hint={config?.aiutoDefault ? tr(config.aiutoDefault) : tr("La destinazione del QR Code.")}
           value={url}
           onChange={(e) => onChangeUrl(e.target.value)}
         />

@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/EmptyState';
 import { Select } from '@/components/ui/Field';
 import { useSession } from '@/hooks/useSession';
 import { friendlyError } from '@/lib/api';
+import { useT } from '@/i18n/Traduzioni';
 import { approveAuthorization, getAuthorizeInfo, type AuthorizeInfo } from '@/services/developerService';
 
 /**
@@ -26,6 +27,7 @@ export function OauthAuthorizePage() {
 }
 
 function AuthorizeInner() {
+  const tr = useT();
   const router = useRouter();
   const params = useSearchParams();
   const { status, me } = useSession({ redirect: false });
@@ -52,7 +54,7 @@ function AuthorizeInner() {
   useEffect(() => {
     if (status !== 'authenticated') return;
     if (!clientId || !redirectUri) {
-      setErrore('Richiesta incompleta: mancano client_id o redirect_uri.');
+      setErrore(tr('Richiesta incompleta: mancano client_id o redirect_uri.'));
       return;
     }
     getAuthorizeInfo({ client_id: clientId, redirect_uri: redirectUri, scope })
@@ -109,7 +111,7 @@ function AuthorizeInner() {
           <Logo tone="light" />
         </div>
         <div className="rounded-panel border border-line bg-surface p-6 shadow-raised md:p-8">
-          {errore && <Alert tone="error" className="mb-4">{errore}</Alert>}
+          {errore && <Alert tone="error" className="mb-4">{tr(errore)}</Alert>}
 
           {!info ? (
             !errore && (
@@ -122,48 +124,48 @@ function AuthorizeInner() {
           ) : (
             <>
               <h1 className="text-display-card text-ink">
-                <span className="text-yellow-600">{info.app.name}</span> chiede di accedere al tuo account DenQr
+                <span className="text-yellow-600">{info.app.name}</span> {tr('chiede di accedere al tuo account DenQr')}
               </h1>
               {info.app.description && <p className="mt-2 text-body text-ink-muted">{info.app.description}</p>}
-              <p className="mt-1 text-label text-ink-subtle">Dopo l’autorizzazione tornerai su {host}.</p>
+              <p className="mt-1 text-label text-ink-subtle">{tr('Dopo l’autorizzazione tornerai su {host}.', { host })}</p>
 
-              <p className="mt-5 text-label font-bold text-ink">L’app potrà:</p>
+              <p className="mt-5 text-label font-bold text-ink">{tr('L’app potrà:')}</p>
               <ul className="mt-2 space-y-2">
                 {info.scopes.map((s) => (
                   <li key={s.id} className="flex items-start gap-2.5 text-body text-ink">
                     <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-yellow-600" aria-hidden />
-                    {s.descrizione}
+                    {tr(s.descrizione)}
                   </li>
                 ))}
               </ul>
 
               {info.organizzazioni.length === 0 ? (
                 <Alert tone="error" className="mt-5">
-                  Puoi autorizzare solo organizzazioni di cui sei proprietario o amministratore.
+                  {tr('Puoi autorizzare solo organizzazioni di cui sei proprietario o amministratore.')}
                 </Alert>
               ) : (
                 <div className="mt-5">
                   <Select
-                    label="Organizzazione"
+                    label={tr("Organizzazione")}
                     value={orgId}
                     onChange={(e) => setOrgId(e.target.value)}
-                    options={info.organizzazioni.map((o) => ({ value: o.id, label: `${o.name}${o.giaAutorizzata ? ' · già autorizzata' : ''}` }))}
+                    options={info.organizzazioni.map((o) => ({ value: o.id, label: o.giaAutorizzata ? tr('{nome} · già autorizzata', { nome: o.name }) : o.name }))}
                   />
                 </div>
               )}
 
               <div className="mt-6 flex gap-3">
                 <Button variant="outline" size="lg" rounded="input" uppercase={false} className="flex-1" onClick={rifiuta} disabled={busy}>
-                  Rifiuta
+                  {tr('Rifiuta')}
                 </Button>
                 <Button variant="primary" size="lg" rounded="input" uppercase={false} className="flex-1" loading={busy} disabled={!orgId} onClick={() => void approva()}>
-                  Autorizza
+                  {tr('Autorizza')}
                 </Button>
               </div>
 
               <p className="mt-5 flex items-start gap-2 text-label leading-snug text-ink-subtle">
                 <ShieldCheck size={14} className="mt-px shrink-0 text-green-500" aria-hidden />
-                Puoi revocare l’accesso quando vuoi da Dashboard → API &amp; Webhook → App collegate. L’app non vedrà mai la tua password.
+                {tr('Puoi revocare l’accesso quando vuoi da Dashboard → API & Webhook → App collegate. L’app non vedrà mai la tua password.')}
               </p>
             </>
           )}

@@ -203,7 +203,7 @@ export function PortfolioPage() {
                       src={s.foto}
                       width={1200}
                       height={900}
-                      alt={s.alt}
+                      alt={tr(s.alt)}
                       loading="lazy"
                       decoding="async"
                       className={cn('block w-full object-cover', largo ? 'aspect-[4/3] lg:h-full' : 'aspect-[16/10]')}

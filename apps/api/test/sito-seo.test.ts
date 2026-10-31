@@ -144,3 +144,44 @@ describe('voti degli strumenti', () => {
     expect([...STRUMENTI_VALUTABILI].sort()).toEqual([...new Set([...tipi, ...Object.keys(PAGINE_FILE)])].sort());
   });
 });
+
+describe('testi che non passano da tr() letterale', () => {
+  const dizionari = Object.fromEntries(
+    ['en', 'es', 'fr', 'de', 'pt'].map((l) => [l, JSON.parse(LEGGI(join(WEB, `i18n/dizionari/${l}.json`))) as Record<string, string>]),
+  );
+
+  /** Tutti i .ts/.tsx sotto una cartella, tranne dizionari e aree solo staff. */
+  function sorgenti(cartella: string): string[] {
+    return readdirSync(cartella).flatMap((n) => {
+      const p = join(cartella, n);
+      if (/dizionari|node_modules|admin/.test(p)) return [];
+      return statSync(p).isDirectory() ? sorgenti(p) : /\.tsx?$/.test(n) ? [p] : [];
+    });
+  }
+
+  it('ogni testo alternativo delle foto (`alt: \'…\'`, `photoAlt="…"`) ha la traduzione in tutte le lingue', () => {
+    const mancanti: string[] = [];
+    for (const p of sorgenti(WEB)) {
+      const t = LEGGI(p);
+      for (const m of t.matchAll(/\b(?:alt|photoAlt)(?::\s*|=)(?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/g)) {
+        const chiave = (m[1] ?? m[2])!.replace(/\\'/g, "'");
+        if (!/\s/.test(chiave)) continue;
+        for (const [l, d] of Object.entries(dizionari)) if (!(chiave in d)) mancanti.push(`[${l}] ${chiave.slice(0, 70)}`);
+      }
+    }
+    expect(mancanti, 'Aggiungi queste frasi a src/i18n/dizionari/*.json').toEqual([]);
+  });
+
+  it('i messaggi d\'errore di friendlyError e dei servizi di accesso sono tradotti', () => {
+    const mancanti: string[] = [];
+    for (const p of ['lib/api.ts', 'services/authService.ts', 'views/auth/LoginPage.tsx']) {
+      const t = LEGGI(join(WEB, p));
+      for (const m of t.matchAll(/(?:return|=>|:|\(|\bError\()\s*'((?:[^'\\]|\\.){12,})'/g)) {
+        const chiave = m[1]!.replace(/\\'/g, "'");
+        if (!/\s/.test(chiave) || !/[.!]$/.test(chiave)) continue;
+        for (const [l, d] of Object.entries(dizionari)) if (!(chiave in d)) mancanti.push(`${p} [${l}] ${chiave.slice(0, 70)}`);
+      }
+    }
+    expect(mancanti).toEqual([]);
+  });
+});

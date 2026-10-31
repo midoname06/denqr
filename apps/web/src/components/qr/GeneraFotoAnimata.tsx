@@ -167,7 +167,7 @@ export function GeneraFotoAnimata() {
               onClick={vaiAiTipi}
               className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-panel p-6 pb-0 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_26px_50px_-28px_rgba(14,15,12,0.55)] focus-visible:ring-4 focus-visible:ring-ink/40 focus-visible:outline-none sm:p-7 sm:pb-0"
               style={{ backgroundColor: p.fondo, color: p.testoColore }}
-              aria-label={`${p.titolo}: scegli il tipo di QR qui sotto`}
+              aria-label={tr('{titolo}: scegli il tipo di QR qui sotto', { titolo: tr(p.titolo) })}
             >
               <span
                 className="absolute top-5 right-5 flex size-11 items-center justify-center rounded-pill opacity-80 transition-[transform,opacity] duration-300 group-hover:translate-y-0.5 group-hover:opacity-100 sm:top-6 sm:right-6"

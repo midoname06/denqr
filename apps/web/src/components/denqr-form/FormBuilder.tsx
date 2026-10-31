@@ -319,7 +319,7 @@ export function FormBuilder({
       const r = await impostaSlugPagina(id, voluto);
       setSlugAttivo(r.pageSlug ?? null);
     } catch (e) {
-      setErrore(`Il modulo è salvato, ma il link denqr.com/f/${slug} no: ${friendlyError(e, 'riprova.')}`);
+      setErrore(tr('Il modulo è salvato, ma il link denqr.com/f/{slug} no: {motivo}', { slug, motivo: tr(friendlyError(e, 'riprova.')) }));
     }
   };
 
@@ -383,7 +383,7 @@ export function FormBuilder({
       return null;
     }
     if (slug && statoSlug.stato === 'occupato') {
-      setErrore(`Il link denqr.com/f/${slug} non è disponibile: scegli un altro nome nella scheda “Dopo l’invio” o lascia il campo vuoto.`);
+      setErrore(tr('Il link denqr.com/f/{slug} non è disponibile: scegli un altro nome nella scheda “Dopo l’invio” o lascia il campo vuoto.', { slug }));
       return null;
     }
     setStato('loading');
