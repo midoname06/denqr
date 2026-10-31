@@ -20,7 +20,7 @@ import {
 import { authenticate, ctx } from '../lib/context.js';
 import { emails } from '../lib/emails.js';
 import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
-import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
+import { inviaEvento, inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 import { leggiImpostazioni } from '../lib/impostazioni.js';
@@ -157,16 +157,16 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       source: 'registrazione',
       ip: clientIp(request),
       proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
-    });
-
+    },
     // Evento di prodotto per le Automations di Resend (welcome series, "non
     // hai ancora creato un QR"…): vedi la memoria email-lifecycle-strada-b
     // per i nomi degli eventi e come collegarli a una sequenza nel dashboard.
-    inviaEventoSenzaBloccare({
+    // Parte dopo l'iscrizione, quando il contatto ha già il nome.
+    () => inviaEvento({
       evento: 'user.registered',
       email: user.email,
       payload: { nome: user.name, piano: 'free', organizzazione: org.name },
-    });
+    }));
 
     const session = await createSession({
       userId: user.id,

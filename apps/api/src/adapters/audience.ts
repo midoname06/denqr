@@ -74,18 +74,29 @@ export interface ContattoAudience {
  *
  * `POST /contacts` risponde 200 anche se il contatto esiste già e ne aggiorna i
  * campi, quindi è idempotente e si può richiamare senza controllare prima.
+ *
+ * Le proprietà (`piano`, `registrato_il`, `prova_scade_il`) vanno create prima
+ * su Resend (Audience → Properties): se una manca, Resend rifiuta tutta la
+ * richiesta con 422 e si perderebbe anche il nome, che le Automations usano
+ * per il saluto. In quel caso riproviamo senza proprietà.
  */
 export async function sincronizzaContatto(contatto: ContattoAudience): Promise<void> {
   if (!sincronizzazioneAttiva()) return;
 
   const [nome, ...resto] = (contatto.nome ?? '').trim().split(' ');
-  await chiamata('POST', '/contacts', {
+  const corpo = {
     email: contatto.email,
     first_name: nome || undefined,
     last_name: resto.join(' ') || undefined,
     unsubscribed: contatto.disiscritto,
-    properties: contatto.proprieta,
-  });
+  };
+  try {
+    await chiamata('POST', '/contacts', { ...corpo, properties: contatto.proprieta });
+  } catch (errore) {
+    if (!contatto.proprieta || !/properties do not exist/i.test(String(errore))) throw errore;
+    console.error('[audience] proprietà mancanti su Resend, contatto salvato senza:', Object.keys(contatto.proprieta).join(', '));
+    await chiamata('POST', '/contacts', corpo);
+  }
 }
 
 /**

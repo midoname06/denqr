@@ -12,7 +12,7 @@ import {
 import { AuditAction, audit } from '../lib/audit.js';
 import { clientIp } from '../lib/http.js';
 import { iscriviNewsletterSenzaBloccare } from '../lib/newsletter.js';
-import { inviaEventoSenzaBloccare } from '../adapters/audience.js';
+import { inviaEvento, inviaEventoSenzaBloccare } from '../adapters/audience.js';
 import { uniqueSlug } from './auth.js';
 
 /**
@@ -235,21 +235,22 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
 
         // Nuovo account: entra anche nella newsletter, come chi si registra
         // con email e password.
+        const emailNuovo = user.email;
+        const nomeNuovo = user.name;
         iscriviNewsletterSenzaBloccare({
-          email: user.email,
-          nome: user.name,
+          email: emailNuovo,
+          nome: nomeNuovo,
           source: 'google',
           ip: clientIp(request),
           proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
-        });
-
+        },
         // Stesso evento della registrazione classica: fa partire la stessa
-        // welcome series nelle Automations di Resend.
-        inviaEventoSenzaBloccare({
+        // welcome series nelle Automations di Resend, dopo l'iscrizione.
+        () => inviaEvento({
           evento: 'user.registered',
-          email: user.email,
-          payload: { nome: user.name, piano: 'free', origine: 'google' },
-        });
+          email: emailNuovo,
+          payload: { nome: nomeNuovo, piano: 'free', origine: 'google' },
+        }));
       }
     }
 
