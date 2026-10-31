@@ -184,4 +184,14 @@ describe('testi che non passano da tr() letterale', () => {
     }
     expect(mancanti).toEqual([]);
   });
+
+  it('i nomi delle valute del menu sono tradotti', () => {
+    const t = LEGGI(join(RADICE, 'packages/core/src/menu-page.ts'));
+    const mancanti: string[] = [];
+    for (const m of t.matchAll(/code: '[A-Z]{3}', symbol: '[^']+', label: '([^']+)'/g)) {
+      if (m[1] === 'Euro (€)') continue;
+      for (const [l, d] of Object.entries(dizionari)) if (!(m[1]! in d)) mancanti.push(`[${l}] ${m[1]}`);
+    }
+    expect(mancanti).toEqual([]);
+  });
 });

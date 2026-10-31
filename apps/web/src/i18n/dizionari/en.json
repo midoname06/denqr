@@ -5110,5 +5110,17 @@
  "Torniamo tra poco": "We’ll be back soon",
  "I tuoi QR Code funzionano regolarmente.": "Your QR Codes are working normally.",
  "Chi li inquadra arriva a destinazione come sempre: è chiuso solo il sito per creare e gestire i codici.": "Anyone who scans them still reaches the destination as usual: only the site for creating and managing codes is closed.",
- "Staff DenQr?": "DenQr staff?"
+ "Staff DenQr?": "DenQr staff?",
+ "Dollaro USA ($)": "US dollar ($)",
+ "Sterlina (£)": "Pound sterling (£)",
+ "Franco svizzero (CHF)": "Swiss franc (CHF)",
+ "Dirham marocchino (MAD)": "Moroccan dirham (MAD)",
+ "Dirham EAU (AED)": "UAE dirham (AED)",
+ "Lira turca (₺)": "Turkish lira (₺)",
+ "Corona svedese (kr)": "Swedish krona (kr)",
+ "Złoty (zł)": "Polish złoty (zł)",
+ "Real (R$)": "Brazilian real (R$)",
+ "Dollaro canadese (C$)": "Canadian dollar (C$)",
+ "Dollaro australiano (A$)": "Australian dollar (A$)",
+ "Yen (¥)": "Yen (¥)"
 }
