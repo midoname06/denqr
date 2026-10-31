@@ -20,6 +20,7 @@ const TESTI: Record<Lingua, { frase: string; azione: string; chiudi: string }> =
   es: { frase: 'Esta página está disponible en español.', azione: 'Ver en español', chiudi: 'Cerrar' },
   fr: { frase: 'Cette page est disponible en français.', azione: 'Voir en français', chiudi: 'Fermer' },
   de: { frase: 'Diese Seite ist auf Deutsch verfügbar.', azione: 'Auf Deutsch ansehen', chiudi: 'Schließen' },
+  pt: { frase: 'Esta página está disponível em português.', azione: 'Ver em português', chiudi: 'Fechar' },
 };
 
 const CHIAVE = 'denqr-avviso-lingua';

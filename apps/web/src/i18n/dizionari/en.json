@@ -4934,5 +4934,15 @@
  "FOTO QR CODE": "PHOTO QR CODE",
  "Scegli un’immagine": "Choose an image",
  "Inquadra il QR Code dentro il riquadro": "Frame the QR Code inside the box",
- "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Everything happens in your browser: images and video are not sent to any server."
+ "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Everything happens in your browser: images and video are not sent to any server.",
+ "Ti è stato utile questo generatore?": "Was this generator useful?",
+ "Vota da 1 a 5 stelle": "Rate from 1 to 5 stars",
+ "Voto {n} su 5": "Rate {n} out of 5",
+ "Grazie! Il tuo voto: {n} su 5.": "Thank you! Your rating: {n} out of 5.",
+ "Il tuo voto: {n} su 5. Puoi cambiarlo quando vuoi.": "Your rating: {n} out of 5. You can change it any time.",
+ "Tocca le stelle per votare: un voto per persona.": "Tap the stars to rate: one vote per person.",
+ "Media {media} su 5 · {voti} voti": "Average {media} out of 5 · {voti} ratings",
+ "Da questa rete sono già arrivati diversi voti: riprova domani.": "Several ratings have already come from this network: try again tomorrow.",
+ "Il voto non è stato salvato. Riprova tra poco.": "Your rating was not saved. Please try again shortly.",
+ "Vai al contenuto principale": "Skip to main content"
 }

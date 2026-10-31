@@ -9,7 +9,7 @@
  * Dashboard, admin e pagine ospitate (/p, /f) restano fuori: solo italiano.
  */
 
-export const LINGUE = ['it', 'en', 'es', 'fr', 'de'] as const;
+export const LINGUE = ['it', 'en', 'es', 'fr', 'de', 'pt'] as const;
 export type Lingua = (typeof LINGUE)[number];
 export const LINGUA_BASE = 'it' as const;
 
@@ -20,6 +20,7 @@ export const NOMI_LINGUE: Record<Lingua, string> = {
   es: 'Español',
   fr: 'Français',
   de: 'Deutsch',
+  pt: 'Português',
 };
 
 /** Codice per Open Graph (`og:locale`). */
@@ -29,6 +30,7 @@ export const OG_LOCALE: Record<Lingua, string> = {
   es: 'es_ES',
   fr: 'fr_FR',
   de: 'de_DE',
+  pt: 'pt_BR',
 };
 
 export function eLingua(x: string | undefined | null): x is Lingua {
@@ -56,11 +58,16 @@ const TRADOTTE = [
 /* Le guide di Risorse (`/risorse/*`) esistono tutte in ogni lingua. */
 const CON_GUIDE = [...TRADOTTE, '/risorse/*'] as const;
 
+/* Portoghese (Brasile), aggiunto a tappe: guide, privacy e termini arrivano
+   dopo e intanto rimandano all'italiano. */
+const PORTOGHESE = TRADOTTE.filter((p) => p !== '/privacy' && p !== '/termini');
+
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
   en: CON_GUIDE,
   es: CON_GUIDE,
   fr: CON_GUIDE,
   de: CON_GUIDE,
+  pt: PORTOGHESE,
 };
 
 export function paginaTradotta(percorso: string, lingua: Lingua): boolean {

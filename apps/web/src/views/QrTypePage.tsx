@@ -57,6 +57,8 @@ import { COLLEGAMENTI_TIPI } from '@/content/collegamenti';
 import type { Faq } from '@/content/faqTipi';
 import type { PaginaFile } from '@/content/pagineFile';
 import { Accordion } from '@/components/ui/Accordion';
+import { VotaStrumento } from '@/components/qr/VotaStrumento';
+import { eStrumentoValutabile, type RiepilogoValutazione } from '@qrv/core';
 
 /**
  * Foto dell'hero per categoria (`mock/qrTypes.ts`): una per `base`, `social`,
@@ -355,10 +357,11 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
  */
 /**
  * `faq`: domande frequenti del tipo (in italiano; la pagina le traduce).
+ * `valutazione`: media e voti del riquadro "vota questo generatore" (dal server).
  * `variante`: pagina con indirizzo e testi propri sopra il generatore di un altro tipo
  * (/genera/pdf e /genera/immagine usano quello di File, `content/pagineFile.ts`).
  */
-export function QrTypePage({ slug, faq, variante }: { slug: string; faq?: Faq[]; variante?: PaginaFile & { slug: string } }) {
+export function QrTypePage({ slug, faq, variante, valutazione }: { slug: string; faq?: Faq[]; variante?: PaginaFile & { slug: string }; valutazione?: RiepilogoValutazione }) {
   const tr = useT();
   const lingua = useLingua();
   // Vecchi slug (es. "immagine", "pdf") → tipo più generico ("file").
@@ -375,6 +378,8 @@ export function QrTypePage({ slug, faq, variante }: { slug: string; faq?: Faq[];
   const nomeQr = variante ? tr(variante.nome) : `QR ${tr(type.name)}`;
 
   const hero = HERO_BY_SLUG[slug] ?? HERO_BY_CATEGORY[type.category];
+  /* Chiave dei voti: la pagina stessa (/genera/pdf ha voti suoi, non quelli di File). */
+  const strumento = variante?.slug ?? type.slug;
 
   return (
     <>
@@ -500,6 +505,9 @@ export function QrTypePage({ slug, faq, variante }: { slug: string; faq?: Faq[];
           <Accordion items={faq.map((f) => ({ question: tr(f.question), answer: tr(f.answer) }))} defaultOpen={0} />
         </Section>
       )}
+
+      {/* "Vota questo generatore": voti veri, media visibile e nei dati strutturati (`lib/valutazioni.ts`). */}
+      {eStrumentoValutabile(strumento) && <VotaStrumento strumento={strumento} iniziale={valutazione} />}
 
       <Approfondisci slug={type.slug} escludi={variante ? `/genera/${variante.slug}` : undefined} />
 

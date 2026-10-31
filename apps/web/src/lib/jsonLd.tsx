@@ -1,3 +1,4 @@
+import { VOTI_MINIMI_GOOGLE, type RiepilogoValutazione } from '@qrv/core';
 import type { ComponentType } from 'react';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 import { LINGUA_BASE, eLingua, percorsoInLingua, type Lingua } from '@/i18n/lingue';
@@ -103,7 +104,11 @@ export function briciole(lingua: Lingua, voci: { nome: string; path: string }[])
  * che contiene. Solo il prezzo vero del generatore (0 €, i QR statici non
  * richiedono account), niente valutazioni.
  */
-export function paginaStrumento(lingua: Lingua, path: string, nome: string, descrizione: string) {
+/**
+ * `valutazione`: voti veri del riquadro "vota questo generatore"; va nei dati
+ * strutturati solo da VOTI_MINIMI_GOOGLE voti (la pagina la mostra già da meno).
+ */
+export function paginaStrumento(lingua: Lingua, path: string, nome: string, descrizione: string, valutazione?: RiepilogoValutazione) {
   const indirizzo = url(path, lingua);
   return [
     {
@@ -127,6 +132,17 @@ export function paginaStrumento(lingua: Lingua, path: string, nome: string, desc
       inLanguage: lingua,
       offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'EUR' },
       publisher: { '@id': ID_ORGANIZZAZIONE },
+      ...(valutazione && valutazione.voti >= VOTI_MINIMI_GOOGLE
+        ? {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: valutazione.media.toFixed(1),
+              ratingCount: valutazione.voti,
+              bestRating: 5,
+              worstRating: 1,
+            },
+          }
+        : {}),
     },
   ];
 }

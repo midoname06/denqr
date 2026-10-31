@@ -1228,3 +1228,25 @@ model VoteCode {
   @@index([status, createdAt])
   @@map("vote_codes")
 }
+
+/// Voti degli strumenti del sito ("vota questo generatore", da 1 a 5 stelle).
+/// Un voto per browser e per strumento; rivotando si aggiorna. Nessun dato
+/// personale: il browser e la rete sono salvati solo come hash.
+model ToolRating {
+  id        String   @id @default(cuid())
+  /// Slug della pagina /genera/<slug> (vedi STRUMENTI_VALUTABILI in @qrv/core)
+  tool      String
+  /// Da 1 a 5
+  stars     Int
+  /// SHA-256 dell'identificativo casuale del browser
+  voterHash String
+  /// IP con sale (mai in chiaro): limite di votanti per rete
+  ipHash    String
+  lang      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tool, voterHash])
+  @@index([tool, ipHash, createdAt])
+  @@map("tool_ratings")
+}

@@ -9,6 +9,7 @@ import { JsonLd, briciole, domande, paginaStrumento } from '@/lib/jsonLd';
 import { SEO_TIPI } from '@/content/seoTipi';
 import { FAQ_TIPI } from '@/content/faqTipi';
 import { PAGINE_FILE } from '@/content/pagineFile';
+import { valutazioniStrumenti } from '@/lib/valutazioni';
 
 /**
  * Titolo e descrizione di ogni tipo di QR: quelli scritti per Google in
@@ -46,7 +47,7 @@ export default async function Page({
 }) {
   const { slug, locale } = await params;
   const lingua = eLingua(locale) ? locale : LINGUA_BASE;
-  const t = await traduttore(lingua);
+  const [t, valutazioni] = await Promise.all([traduttore(lingua), valutazioniStrumenti()]);
   const variante = PAGINE_FILE[slug];
   if (variante) {
     const percorso = `/genera/${slug}`;
@@ -59,11 +60,11 @@ export default async function Page({
               { nome: t('Tutti i tipi di QR Code'), path: '/genera' },
               { nome: t(variante.nome), path: percorso },
             ]),
-            ...paginaStrumento(lingua, percorso, t(variante.nome), t(variante.description)),
+            ...paginaStrumento(lingua, percorso, t(variante.nome), t(variante.description), valutazioni[slug]),
             domande(variante.faq.map((f) => ({ question: t(f.question), answer: t(f.answer) }))),
           ]}
         />
-        <QrTypePage slug="file" faq={variante.faq} variante={{ ...variante, slug }} />
+        <QrTypePage slug="file" faq={variante.faq} variante={{ ...variante, slug }} valutazione={valutazioni[slug]} />
       </>
     );
   }
@@ -83,12 +84,12 @@ export default async function Page({
               { nome: t('Tutti i tipi di QR Code'), path: '/genera' },
               { nome, path },
             ]),
-            ...paginaStrumento(lingua, path, nome, seo ? t(seo.description) : t(tipo.description)),
+            ...paginaStrumento(lingua, path, nome, seo ? t(seo.description) : t(tipo.description), valutazioni[principale]),
             ...(faq ? [domande(faq.map((f) => ({ question: t(f.question), answer: t(f.answer) })))] : []),
           ]}
         />
       )}
-      <QrTypePage slug={slug} faq={faq} />
+      <QrTypePage slug={slug} faq={faq} valutazione={valutazioni[principale]} />
     </>
   );
 }

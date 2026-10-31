@@ -4962,5 +4962,15 @@
  "FOTO QR CODE": "QR CODE PHOTO",
  "Scegli un’immagine": "Choisir une image",
  "Inquadra il QR Code dentro il riquadro": "Cadrez le QR code dans le cadre",
- "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Tout se passe dans votre navigateur : images et vidéo ne sont envoyées à aucun serveur."
+ "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Tout se passe dans votre navigateur : images et vidéo ne sont envoyées à aucun serveur.",
+ "Ti è stato utile questo generatore?": "Ce générateur vous a-t-il été utile ?",
+ "Vota da 1 a 5 stelle": "Notez de 1 à 5 étoiles",
+ "Voto {n} su 5": "Noter {n} sur 5",
+ "Grazie! Il tuo voto: {n} su 5.": "Merci ! Votre note : {n} sur 5.",
+ "Il tuo voto: {n} su 5. Puoi cambiarlo quando vuoi.": "Votre note : {n} sur 5. Vous pouvez la changer quand vous voulez.",
+ "Tocca le stelle per votare: un voto per persona.": "Touchez les étoiles pour noter : un vote par personne.",
+ "Media {media} su 5 · {voti} voti": "Moyenne {media} sur 5 · {voti} votes",
+ "Da questa rete sono già arrivati diversi voti: riprova domani.": "Plusieurs votes sont déjà arrivés depuis ce réseau : réessayez demain.",
+ "Il voto non è stato salvato. Riprova tra poco.": "Votre vote n’a pas été enregistré. Réessayez dans un instant.",
+ "Vai al contenuto principale": "Aller au contenu principal"
 }

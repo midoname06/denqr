@@ -14,8 +14,10 @@ const ALTRE_LINGUE = {
 
 /** Termini e condizioni d'uso del servizio. Italiano qui sotto; le altre lingue in `content/legal`. */
 export function TerminiPage({ lingua = 'it' }: { lingua?: Lingua }) {
-  if (lingua !== 'it') {
-    const { Corpo, ...testata } = ALTRE_LINGUE[lingua];
+  /* Il portoghese non è ancora tradotto: la pagina in pt rimanda all'italiano (non è in PAGINE_TRADOTTE). */
+  const altra = lingua === 'it' || lingua === 'pt' ? null : ALTRE_LINGUE[lingua];
+  if (altra) {
+    const { Corpo, ...testata } = altra;
     return (
       <LegalPage {...testata} updated="24 ottobre 2026">
         <Corpo />

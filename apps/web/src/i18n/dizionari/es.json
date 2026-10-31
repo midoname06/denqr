@@ -4928,5 +4928,15 @@
  "FOTO QR CODE": "CÓDIGO QR DE FOTO",
  "Scegli un’immagine": "Elige una imagen",
  "Inquadra il QR Code dentro il riquadro": "Encuadra el código QR dentro del recuadro",
- "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Todo ocurre en tu navegador: las imágenes y el vídeo no se envían a ningún servidor."
+ "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Todo ocurre en tu navegador: las imágenes y el vídeo no se envían a ningún servidor.",
+ "Ti è stato utile questo generatore?": "¿Te ha sido útil este generador?",
+ "Vota da 1 a 5 stelle": "Valora de 1 a 5 estrellas",
+ "Voto {n} su 5": "Valorar con {n} de 5",
+ "Grazie! Il tuo voto: {n} su 5.": "¡Gracias! Tu valoración: {n} de 5.",
+ "Il tuo voto: {n} su 5. Puoi cambiarlo quando vuoi.": "Tu valoración: {n} de 5. Puedes cambiarla cuando quieras.",
+ "Tocca le stelle per votare: un voto per persona.": "Toca las estrellas para valorar: un voto por persona.",
+ "Media {media} su 5 · {voti} voti": "Media {media} de 5 · {voti} valoraciones",
+ "Da questa rete sono già arrivati diversi voti: riprova domani.": "Ya han llegado varias valoraciones desde esta red: vuelve a intentarlo mañana.",
+ "Il voto non è stato salvato. Riprova tra poco.": "La valoración no se ha guardado. Inténtalo de nuevo en un momento.",
+ "Vai al contenuto principale": "Saltar al contenido principal"
 }

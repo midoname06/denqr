@@ -5,7 +5,7 @@ import { config } from '../config.js';
  * Lingue dell'account (campo `User.locale`): le stesse del sito pubblico.
  * L'italiano è la lingua di partenza e il ripiego per ogni testo mancante.
  */
-export const LINGUE = ['it', 'en', 'es', 'fr', 'de'] as const;
+export const LINGUE = ['it', 'en', 'es', 'fr', 'de', 'pt'] as const;
 export type Lingua = (typeof LINGUE)[number];
 
 export function eLingua(valore: unknown): valore is Lingua {
@@ -37,6 +37,7 @@ export const LOCALE_DATE: Record<Lingua, string> = {
   es: 'es-ES',
   fr: 'fr-FR',
   de: 'de-DE',
+  pt: 'pt-BR',
 };
 
 /**

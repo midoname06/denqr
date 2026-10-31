@@ -42,7 +42,7 @@ describe('titoli e descrizioni nelle lingue', () => {
     const lingue = LEGGI(join(WEB, 'i18n/lingue.ts'));
     const tradotte = /const TRADOTTE = \[([\s\S]*?)\] as const;/.exec(lingue)![1]!.match(/'([^']+)'/g)!.map((s) => s.replace(/'/g, ''));
     const dizionari = Object.fromEntries(
-      ['en', 'es', 'fr', 'de'].map((l) => [l, JSON.parse(LEGGI(join(WEB, `i18n/dizionari/${l}.json`))) as Record<string, string>]),
+      ['en', 'es', 'fr', 'de', 'pt'].map((l) => [l, JSON.parse(LEGGI(join(WEB, `i18n/dizionari/${l}.json`))) as Record<string, string>]),
     );
 
     const base = join(WEB, 'app/[locale]');
@@ -72,7 +72,7 @@ describe('titoli e descrizioni nelle lingue', () => {
 
 describe('pagine dei tipi di QR e FAQ', () => {
   const dizionari = Object.fromEntries(
-    ['en', 'es', 'fr', 'de'].map((l) => [l, JSON.parse(LEGGI(join(WEB, `i18n/dizionari/${l}.json`))) as Record<string, string>]),
+    ['en', 'es', 'fr', 'de', 'pt'].map((l) => [l, JSON.parse(LEGGI(join(WEB, `i18n/dizionari/${l}.json`))) as Record<string, string>]),
   );
 
   it('ogni tipo attivo ha titolo e descrizione per Google, in tutte le lingue e della lunghezza giusta', async () => {
@@ -131,3 +131,16 @@ describe('guide di Risorse', () => {
   });
 });
 
+
+describe('voti degli strumenti', () => {
+  it('si possono votare tutti i tipi attivi più le pagine PDF e foto, e nient’altro', async () => {
+    const { STRUMENTI_VALUTABILI } = await import('@qrv/core');
+    const { PAGINE_FILE } = await import('../../web/src/content/pagineFile');
+    const tipi = LEGGI(join(WEB, 'mock/qrTypes.ts'))
+      .split(/\n  \{\n/)
+      .filter((b) => !b.includes('ritirato: true'))
+      .map((b) => /slug: '([^']+)'/.exec(b)?.[1])
+      .filter((s): s is string => Boolean(s));
+    expect([...STRUMENTI_VALUTABILI].sort()).toEqual([...new Set([...tipi, ...Object.keys(PAGINE_FILE)])].sort());
+  });
+});

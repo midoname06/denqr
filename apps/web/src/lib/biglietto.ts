@@ -86,6 +86,16 @@ export const ESEMPI_BIGLIETTO: Record<Lingua, DatiBiglietto> = {
     sito: 'www.studio-schneider.de',
     indirizzo: 'Hauptstraße 10, Berlin',
   },
+  pt: {
+    nome: 'Mariana',
+    cognome: 'Souza',
+    ruolo: 'Arquiteta',
+    azienda: 'Estúdio Souza',
+    telefono: '+55 11 91234-5678',
+    email: 'mariana@estudiosouza.com.br',
+    sito: 'www.estudiosouza.com.br',
+    indirizzo: 'Rua das Flores 10, São Paulo',
+  },
 };
 
 export const MODELLI_BIGLIETTO: { id: ModelloBiglietto; nome: string; descrizione: string }[] = [
