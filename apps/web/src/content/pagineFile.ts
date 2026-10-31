@@ -4,9 +4,8 @@ import type { Faq } from '@/content/faqTipi';
  * /genera/pdf e /genera/immagine: varianti italiane della pagina «File»,
  * scritte per «qr code pdf», «foto qr code», «qr code con immagine». Usano
  * lo stesso generatore del tipo File (i tipi pdf e immagine restano
- * ritirati); cambiano titolo, testi dell'hero e domande frequenti. Nelle
- * altre lingue non esistono: lì l'indirizzo rimanda ancora a /genera/file
- * (`SOLO_ITALIANO` in `i18n/lingue.ts`).
+ * ritirati); cambiano titolo, testi dell'hero e domande frequenti. Testi in
+ * italiano, tradotti con i dizionari (`i18n/dizionari`).
  */
 export interface PaginaFile {
   /** Nome nelle briciole e nei dati strutturati. */

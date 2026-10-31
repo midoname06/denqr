@@ -354,7 +354,7 @@ const HERO_BY_SLUG: Partial<Record<string, (typeof HERO_BY_CATEGORY)[QrTypeDefin
  * comunque, perché il render iniziale avviene comunque lato server.
  */
 /**
- * `faq`: domande frequenti del tipo, passate dalla pagina server solo dove esistono (per ora in italiano).
+ * `faq`: domande frequenti del tipo (in italiano; la pagina le traduce).
  * `variante`: pagina con indirizzo e testi propri sopra il generatore di un altro tipo
  * (/genera/pdf e /genera/immagine usano quello di File, `content/pagineFile.ts`).
  */
@@ -372,7 +372,7 @@ export function QrTypePage({ slug, faq, variante }: { slug: string; faq?: Faq[];
   const content = variante
     ? { ...base, heroTitle: variante.heroTitle, heroAccent: variante.heroAccent, heroSubtitle: variante.heroSubtitle, descrizioneTipo: undefined }
     : base;
-  const nomeQr = variante ? variante.nome : `QR ${tr(type.name)}`;
+  const nomeQr = variante ? tr(variante.nome) : `QR ${tr(type.name)}`;
 
   const hero = HERO_BY_SLUG[slug] ?? HERO_BY_CATEGORY[type.category];
 
@@ -413,11 +413,11 @@ export function QrTypePage({ slug, faq, variante }: { slug: string; faq?: Faq[];
             { label: tr('Home'), to: '/' },
             { label: nomeQr },
           ]}
-          badge={variante ? variante.badge : nomeQr}
+          badge={variante ? tr(variante.badge) : nomeQr}
           title={tr(content.heroTitle)}
           titleAccent={tr(content.heroAccent)}
           lead={sottotitoloHero(content, tr)}
-          ctaPrimary={{ label: variante ? `Crea il tuo ${variante.nome}` : tr("Crea il tuo QR {v}", { v: tr(type.name) }), to: '#builder' }}
+          ctaPrimary={{ label: variante ? tr('Crea il tuo {nome}', { nome: tr(variante.nome) }) : tr("Crea il tuo QR {v}", { v: tr(type.name) }), to: '#builder' }}
           photoSrc={hero.src}
           photoW={hero.w}
           photoH={hero.h}
@@ -493,11 +493,11 @@ export function QrTypePage({ slug, faq, variante }: { slug: string; faq?: Faq[];
         </Section>
       )}
 
-      {/* Domande frequenti del tipo (`content/faqTipi.ts`): arrivano dalla
-          pagina server solo nelle lingue in cui sono scritte, per ora l'italiano. */}
+      {/* Domande frequenti del tipo (`content/faqTipi.ts`), scritte in
+          italiano e tradotte con i dizionari come il resto della pagina. */}
       {faq && faq.length > 0 && (
-        <Section title={variante ? `Domande frequenti sul ${variante.nome}` : `Domande frequenti sul QR Code ${type.name}`}>
-          <Accordion items={faq} defaultOpen={0} />
+        <Section title={variante ? tr('Domande frequenti sul {nome}', { nome: tr(variante.nome) }) : tr('Domande frequenti sul QR Code {tipo}', { tipo: tr(type.name) })}>
+          <Accordion items={faq.map((f) => ({ question: tr(f.question), answer: tr(f.answer) }))} defaultOpen={0} />
         </Section>
       )}
 

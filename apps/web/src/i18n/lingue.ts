@@ -49,7 +49,8 @@ export function eLingua(x: string | undefined | null): x is Lingua {
 const TRADOTTE = [
   '/', '/genera', '/genera/*', '/prezzi', '/contatti', '/chi-siamo', '/risorse', '/portfolio',
   '/denqr-page', '/denqr-form', '/login', '/registrati', '/password-dimenticata', '/reimposta-password',
-  '/verifica-email', '/checkout', '/privacy', '/termini',
+  '/verifica-email', '/checkout', '/privacy', '/termini', '/lettore-qr-code', '/biglietto-da-visita-digitale',
+  '/esempi-qr-code', '/confronto/qr-code-monkey',
 ] as const;
 
 /* Le guide di Risorse (`/risorse/*`) esistono tutte in ogni lingua. */
@@ -62,15 +63,9 @@ export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> =
   de: CON_GUIDE,
 };
 
-/* Pagine sotto un prefisso tradotto che però esistono solo in italiano:
-   /genera/pdf e /genera/immagine (`content/pagineFile.ts`); nelle altre
-   lingue quegli indirizzi rimandano a /genera/file. */
-export const SOLO_ITALIANO = ['/genera/pdf', '/genera/immagine'] as const;
-
 export function paginaTradotta(percorso: string, lingua: Lingua): boolean {
   if (lingua === LINGUA_BASE) return true;
   const p = percorso === '' ? '/' : percorso;
-  if ((SOLO_ITALIANO as readonly string[]).includes(p)) return false;
   return PAGINE_TRADOTTE[lingua].some((x) => (x.endsWith('/*') ? p.startsWith(x.slice(0, -1)) : x === p));
 }
 

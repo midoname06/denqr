@@ -8,7 +8,8 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import Link from '@/components/i18n/Link';
 import { DEFAULT_DESIGN } from '@/types/qr';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
+import { percorsoInLingua } from '@/i18n/lingue';
 import { ESEMPI_ATTIVITA, ESEMPI_DESIGN, ESEMPI_DIVERTENTI, FAQ_ESEMPI, type EsempioQr } from '@/content/esempiQr';
 
 /**
@@ -33,12 +34,21 @@ const PASSI = [
   { titolo: 'Personalizza e scarica', testo: 'Colori, forme, logo e cornice; poi scarichi in PNG o SVG e lo provi con il telefono.' },
 ];
 
+/* Il contenuto del QR nella lingua della pagina: i testi passano dal
+   dizionario, le pagine di denqr.com prendono il prefisso della lingua. */
+function contenutoInLingua(contenuto: string, tr: (s: string) => string, lingua: Parameters<typeof percorsoInLingua>[1]) {
+  const sito = 'https://denqr.com';
+  if (contenuto.startsWith(`${sito}/`)) return sito + percorsoInLingua(contenuto.slice(sito.length), lingua);
+  return tr(contenuto);
+}
+
 function Esempio({ e, id }: { e: EsempioQr; id: string }) {
   const tr = useT();
+  const lingua = useLingua();
   return (
     <article className="flex flex-col rounded-card bg-surface p-5 ring-1 ring-line">
       <div className="flex justify-center rounded-input bg-canvas-soft p-4">
-        <QrPreview payload={e.contenuto} design={{ ...DEFAULT_DESIGN, ...e.design }} size={168} showBrackets={false} />
+        <QrPreview payload={contenutoInLingua(e.contenuto, tr, lingua)} design={{ ...DEFAULT_DESIGN, ...e.design }} size={168} showBrackets={false} />
       </div>
       <h3 className="mt-4 text-body-lg font-bold text-ink">{tr(e.titolo)}</h3>
       <p className="mt-1.5 flex-1 text-body text-ink-muted">{tr(e.testo)}</p>
@@ -107,7 +117,7 @@ export function EsempiQrPage() {
             {ESEMPI_DESIGN.map((d) => (
               <article key={d.titolo} className="rounded-card bg-surface p-4 ring-1 ring-line sm:p-5">
                 <div className="flex justify-center rounded-input bg-canvas-soft p-3">
-                  <QrPreview payload="https://denqr.com" design={{ ...DEFAULT_DESIGN, ...d.design }} size={148} showBrackets={false} />
+                  <QrPreview payload="https://denqr.com" design={{ ...DEFAULT_DESIGN, ...d.design, ...(d.design.frameText ? { frameText: tr(d.design.frameText) } : {}) }} size={148} showBrackets={false} />
                 </div>
                 <h3 className="mt-3 text-body font-bold text-ink sm:text-body-lg">{tr(d.titolo)}</h3>
                 <p className="mt-1 text-label text-ink-muted sm:text-body">{tr(d.testo)}</p>

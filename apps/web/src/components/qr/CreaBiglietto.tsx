@@ -139,12 +139,13 @@ export function CreaBiglietto() {
   }, [letta, dati, modello, colore, logo, logoRapporto, abbondanza]);
 
   const vuoto = Object.values(dati).every((v) => !v.trim());
-  const mostrati = vuoto ? DATI_ESEMPIO : dati;
-  const opzioni = { dati: mostrati, modello, colore, logo, logoRapporto };
+  const ruoloEsempio = tr(DATI_ESEMPIO.ruolo);
+  const mostrati = useMemo(() => (vuoto ? { ...DATI_ESEMPIO, ruolo: ruoloEsempio } : dati), [vuoto, dati, ruoloEsempio]);
+  const opzioni = { dati: mostrati, modello, colore, logo, logoRapporto, tr };
   const fronte = useMemo(() => svgBiglietto('fronte', { ...opzioni, id: 'anteprima' }), [mostrati, modello, colore, logo, logoRapporto]); // eslint-disable-line react-hooks/exhaustive-deps
   const retro = useMemo(() => svgBiglietto('retro', { ...opzioni, id: 'anteprima' }), [mostrati, modello, colore, logo, logoRapporto]); // eslint-disable-line react-hooks/exhaustive-deps
   const miniature = useMemo(
-    () => Object.fromEntries(MODELLI_BIGLIETTO.map((m) => [m.id, svgBiglietto('fronte', { dati: mostrati, modello: m.id, colore, logo, logoRapporto, id: `mini-${m.id}` })])),
+    () => Object.fromEntries(MODELLI_BIGLIETTO.map((m) => [m.id, svgBiglietto('fronte', { dati: mostrati, modello: m.id, colore, logo, logoRapporto, tr, id: `mini-${m.id}` })])),
     [mostrati, colore, logo, logoRapporto],
   );
 
@@ -188,7 +189,7 @@ export function CreaBiglietto() {
     }
     setScaricando(lato);
     try {
-      const blob = await pngBiglietto(lato, { dati, modello, colore, logo, logoRapporto, abbondanza });
+      const blob = await pngBiglietto(lato, { dati, modello, colore, logo, logoRapporto, abbondanza, tr });
       salva(blob, `biglietto-${slug(`${dati.nome} ${dati.cognome}`)}-${lato}.png`);
     } catch {
       setErrore('Il file non si è generato. Riprova, oppure prova con un altro browser.');
@@ -210,7 +211,7 @@ export function CreaBiglietto() {
             <Input
               key={c.k}
               label={tr(c.label)}
-              placeholder={c.placeholder}
+              placeholder={tr(c.placeholder)}
               type={c.type ?? 'text'}
               required={c.required}
               value={dati[c.k]}

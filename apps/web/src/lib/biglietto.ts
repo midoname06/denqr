@@ -169,12 +169,15 @@ export function vcardBiglietto(d: DatiBiglietto): string | null {
   }
 }
 
-function qr(contenuto: string | null, x: number, y: number, size: number, colore: string, id: string): string {
+/** Traduce i pochi testi fissi stampati sul biglietto (di base restano in italiano). */
+type Traduci = (testo: string) => string;
+
+function qr(contenuto: string | null, x: number, y: number, size: number, colore: string, id: string, t: Traduci): string {
   if (!contenuto) {
     // Segnaposto finché mancano nome o cognome.
     return `<rect x="${x + 2}" y="${y + 2}" width="${size - 4}" height="${size - 4}" rx="12" fill="#ffffff" stroke="#9aa1ab" stroke-width="3" stroke-dasharray="12 9"/>` +
       testo('QR Code', x + size / 2, y + size / 2 - 4, { size: 24, max: size - 30, colore: '#5b616b', peso: 700, ancora: 'middle' }) +
-      testo('con nome e cognome', x + size / 2, y + size / 2 + 26, { size: 17, max: size - 24, colore: '#5b616b', ancora: 'middle' });
+      testo(t('con nome e cognome'), x + size / 2, y + size / 2 + 26, { size: 17, max: size - 24, colore: '#5b616b', ancora: 'middle' });
   }
   const design = parseDesign({ ...DEFAULT_DESIGN, foreground: colore, background: '#ffffff', margin: 0 });
   /* Correzione bassa: sul biglietto il QR è stampato pulito, senza logo
@@ -184,9 +187,9 @@ function qr(contenuto: string | null, x: number, y: number, size: number, colore
 }
 
 /** Riquadro bianco con il QR dentro (serve sui fondi scuri o colorati). */
-function qrInRiquadro(contenuto: string | null, x: number, y: number, size: number, colore: string, id: string): string {
+function qrInRiquadro(contenuto: string | null, x: number, y: number, size: number, colore: string, id: string, t: Traduci): string {
   const pad = Math.round(size * 0.08);
-  return `<rect x="${x - pad}" y="${y - pad}" width="${size + pad * 2}" height="${size + pad * 2}" rx="${pad * 1.2}" fill="#ffffff"/>` + qr(contenuto, x, y, size, colore, id);
+  return `<rect x="${x - pad}" y="${y - pad}" width="${size + pad * 2}" height="${size + pad * 2}" rx="${pad * 1.2}" fill="#ffffff"/>` + qr(contenuto, x, y, size, colore, id, t);
 }
 
 /** Misure del logo dentro un riquadro massimo, rispettando le sue proporzioni. */
@@ -222,11 +225,14 @@ export interface OpzioniBiglietto {
   abbondanza?: boolean;
   /** Prefisso degli id interni dell'SVG: due biglietti nella stessa pagina non devono pestarsi. */
   id?: string;
+  /** Traduzione dei testi fissi ("Inquadra per salvare il contatto"…) nella lingua della pagina. */
+  tr?: Traduci;
 }
 
 /** SVG di un lato del biglietto. */
 export function svgBiglietto(lato: Lato, o: OpzioniBiglietto): string {
   const d = o.dati;
+  const t: Traduci = o.tr ?? ((x) => x);
   const id = `${o.id ?? 'b'}-${lato}`;
   const nomeCompleto = `${d.nome} ${d.cognome}`.trim();
   const vcard = vcardBiglietto(d);
@@ -249,7 +255,7 @@ export function svgBiglietto(lato: Lato, o: OpzioniBiglietto): string {
         testo(d.ruolo, M + 10, 272, { size: 26, max, colore: accento, peso: 600 }),
         contatti(d, M + 10, 352, max, '#3a3f47', accento),
       );
-      corpo.push(qr(vcard, qrX, H - M - qrSize - 10, qrSize, coloreQr, id));
+      corpo.push(qr(vcard, qrX, H - M - qrSize - 10, qrSize, coloreQr, id, t));
     } else {
       corpo.push(sfondo(accento));
       if (o.logo) corpo.push(logoInTarghetta(o.logo, o.logoRapporto, W / 2, H / 2 - 20, 380, 150, 26).svg);
@@ -270,7 +276,7 @@ export function svgBiglietto(lato: Lato, o: OpzioniBiglietto): string {
         testo(d.ruolo, M, 298, { size: 25, max, colore: '#c9ced6' }),
         contatti(d, M, 372, max, '#e6e9ee', luminanza(accento) < 0.03 ? '#c9ced6' : accento, 42),
       );
-      corpo.push(qrInRiquadro(vcard, qrX, H - M - qrSize - 16, qrSize, SCURO, id));
+      corpo.push(qrInRiquadro(vcard, qrX, H - M - qrSize - 16, qrSize, SCURO, id, t));
     } else {
       corpo.push(sfondo(SCURO), `<rect x="${-B}" y="${H - 22}" width="${W + B * 2}" height="${22 + B}" fill="${luminanza(accento) < 0.03 ? '#3a3f47' : accento}"/>`);
       let ySito = H / 2 + 80;
@@ -299,9 +305,9 @@ export function svgBiglietto(lato: Lato, o: OpzioniBiglietto): string {
     } else {
       const qrSize = 270;
       corpo.push(sfondo('#ffffff'));
-      corpo.push(qr(vcard, (W - qrSize) / 2, 62, qrSize, coloreQr, id));
+      corpo.push(qr(vcard, (W - qrSize) / 2, 62, qrSize, coloreQr, id, t));
       corpo.push(
-        testo('Inquadra per salvare il contatto', W / 2, 395, { size: 23, max: W - M * 2, colore: '#5b616b', ancora: 'middle' }),
+        testo(t('Inquadra per salvare il contatto'), W / 2, 395, { size: 23, max: W - M * 2, colore: '#5b616b', ancora: 'middle' }),
         testo(d.azienda || nomeCompleto, W / 2, 448, { size: 30, max: W - M * 2, colore: accento === '#ffffff' ? SCURO : coloreQr, peso: 700, ancora: 'middle' }),
         `<rect x="${-B}" y="${H - 16}" width="${W + B * 2}" height="${16 + B}" fill="${accento}"/>`,
       );
@@ -333,16 +339,16 @@ export function svgBiglietto(lato: Lato, o: OpzioniBiglietto): string {
     } else {
       const qrSize = 260;
       corpo.push(sfondo('#f5f5f0'));
-      corpo.push(qrInRiquadro(vcard, (W - qrSize) / 2, 82, qrSize, coloreQr, id));
+      corpo.push(qrInRiquadro(vcard, (W - qrSize) / 2, 82, qrSize, coloreQr, id, t));
       corpo.push(
-        testo('Inquadra per salvare il contatto', W / 2, 438, { size: 22, max: W - M * 2, colore: '#5b616b', ancora: 'middle', spaziatura: 0.5 }),
+        testo(t('Inquadra per salvare il contatto'), W / 2, 438, { size: 22, max: W - M * 2, colore: '#5b616b', ancora: 'middle', spaziatura: 0.5 }),
         `<rect x="${W / 2 - 35}" y="466" width="70" height="4" rx="2" fill="${accento}"/>`,
       );
     }
   }
 
   const vista = o.abbondanza ? `${-B} ${-B} ${W + B * 2} ${H + B * 2}` : `0 0 ${W} ${H}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vista}" role="img" aria-label="${lato === 'fronte' ? 'Fronte' : 'Retro'} del biglietto da visita"><defs><clipPath id="${id}-c"><rect x="${-B}" y="${-B}" width="${W + B * 2}" height="${H + B * 2}"/></clipPath></defs><g clip-path="url(#${id}-c)">${corpo.join('')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vista}" role="img" aria-label="${esc(t(lato === 'fronte' ? 'Fronte del biglietto da visita' : 'Retro del biglietto da visita'))}"><defs><clipPath id="${id}-c"><rect x="${-B}" y="${-B}" width="${W + B * 2}" height="${H + B * 2}"/></clipPath></defs><g clip-path="url(#${id}-c)">${corpo.join('')}</g></svg>`;
 }
 
 /** Qualche testo non ci sta ed è stato accorciato con "…" (sul biglietto, non nel QR). */

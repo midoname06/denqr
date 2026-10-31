@@ -14,16 +14,16 @@ import { PAGINE_FILE } from '@/content/pagineFile';
  * Titolo e descrizione di ogni tipo di QR: quelli scritti per Google in
  * `content/seoTipi.ts`; per un tipo nuovo non ancora lì, ricavati dai testi
  * della pagina ("Generatore QR Code WiFi gratis" e il sottotitolo dell'hero).
- * Gli alias (es. /genera/pdf) hanno come canonico la pagina del tipo principale,
- * tranne in italiano dove /genera/pdf e /genera/immagine hanno una pagina
- * propria sopra il generatore di File (`content/pagineFile.ts`).
+ * Gli alias (es. /genera/foto) hanno come canonico la pagina del tipo principale,
+ * tranne /genera/pdf e /genera/immagine, che hanno una pagina propria sopra il
+ * generatore di File (`content/pagineFile.ts`).
  */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
   const lingua = eLingua(locale) ? locale : LINGUA_BASE;
   const t = await traduttore(lingua);
-  const variante = lingua === 'it' ? PAGINE_FILE[slug] : undefined;
-  if (variante) return pagina({ path: `/genera/${slug}`, title: variante.title, description: variante.description, lingua });
+  const variante = PAGINE_FILE[slug];
+  if (variante) return pagina({ path: `/genera/${slug}`, title: t(variante.title), description: t(variante.description), lingua });
   const principale = SLUG_ALIASES[slug] ?? slug;
   const tipo = QR_TYPES_BY_SLUG.get(principale);
   if (!tipo) return {};
@@ -47,7 +47,7 @@ export default async function Page({
   const { slug, locale } = await params;
   const lingua = eLingua(locale) ? locale : LINGUA_BASE;
   const t = await traduttore(lingua);
-  const variante = lingua === 'it' ? PAGINE_FILE[slug] : undefined;
+  const variante = PAGINE_FILE[slug];
   if (variante) {
     const percorso = `/genera/${slug}`;
     return (
@@ -55,12 +55,12 @@ export default async function Page({
         <JsonLd
           dati={[
             briciole(lingua, [
-              { nome: 'Home', path: '/' },
-              { nome: 'Tutti i tipi di QR Code', path: '/genera' },
-              { nome: variante.nome, path: percorso },
+              { nome: t('Home'), path: '/' },
+              { nome: t('Tutti i tipi di QR Code'), path: '/genera' },
+              { nome: t(variante.nome), path: percorso },
             ]),
-            ...paginaStrumento(lingua, percorso, variante.nome, variante.description),
-            domande(variante.faq),
+            ...paginaStrumento(lingua, percorso, t(variante.nome), t(variante.description)),
+            domande(variante.faq.map((f) => ({ question: t(f.question), answer: t(f.answer) }))),
           ]}
         />
         <QrTypePage slug="file" faq={variante.faq} variante={{ ...variante, slug }} />
@@ -72,8 +72,7 @@ export default async function Page({
   const path = `/genera/${principale}`;
   const nome = t('Generatore QR Code {tipo} gratis', { tipo: t(tipo?.name ?? '') });
   const seo = SEO_TIPI[principale];
-  // Le FAQ dei tipi esistono solo in italiano: pagina e dati strutturati le hanno solo lì.
-  const faq = lingua === 'it' ? FAQ_TIPI[principale] : undefined;
+  const faq = FAQ_TIPI[principale];
   return (
     <>
       {tipo && (
@@ -85,7 +84,7 @@ export default async function Page({
               { nome, path },
             ]),
             ...paginaStrumento(lingua, path, nome, seo ? t(seo.description) : t(tipo.description)),
-            ...(faq ? [domande(faq)] : []),
+            ...(faq ? [domande(faq.map((f) => ({ question: t(f.question), answer: t(f.answer) })))] : []),
           ]}
         />
       )}

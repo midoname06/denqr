@@ -2,10 +2,9 @@
  * Domande frequenti di ogni pagina /genera/<tipo>, scritte per le ricerche
  * vere ("codice qr wifi", "qr code per app", "link in qr code"…).
  *
- * Per ora solo in italiano: la pagina le mostra (e le mette nei dati
- * strutturati FAQPage) soltanto nella versione italiana, finché non vengono
- * tradotte. I fatti sui piani vengono da `packages/db/src/plans.ts`: se
- * cambiano lì, vanno aggiornati qui.
+ * Scritte in italiano e tradotte con i dizionari (`i18n/dizionari`): una
+ * domanda nuova va aggiunta anche lì. I fatti sui piani vengono da
+ * `packages/db/src/plans.ts`: se cambiano lì, vanno aggiornati qui.
  */
 export interface Faq {
   question: string;

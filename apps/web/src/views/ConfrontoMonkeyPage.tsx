@@ -46,7 +46,8 @@ function Valore({ v }: { v: Cella }) {
 
 export function ConfrontoMonkeyPage({ prezzi }: { prezzi: { starter: string; pro: string } }) {
   const tr = useT();
-  const cella = (v: Cella): Cella => (typeof v === 'string' ? v.replace('{starter}', prezzi.starter).replace('{pro}', prezzi.pro) : v);
+  /* Prima la traduzione, poi i prezzi: nei dizionari la frase ha ancora `{starter}` e `{pro}`. */
+  const cella = (v: Cella): Cella => (typeof v === 'string' ? tr(v).replace('{starter}', prezzi.starter).replace('{pro}', prezzi.pro) : v);
 
   return (
     <>
@@ -130,7 +131,7 @@ export function ConfrontoMonkeyPage({ prezzi }: { prezzi: { starter: string; pro
         </div>
         <p className="mx-auto mt-4 flex max-w-5xl items-start gap-2 text-label text-ink-muted">
           <Info size={15} className="mt-0.5 shrink-0" aria-hidden />
-          <span>{tr("Informazioni su QRCode Monkey tratte dal suo sito ufficiale il {data}: possono cambiare. QRCode Monkey è un marchio dei rispettivi titolari; DenQr non è affiliato né collegato.", { data: VERIFICATO_IL })}</span>
+          <span>{tr("Informazioni su QRCode Monkey tratte dal suo sito ufficiale il {data}: possono cambiare. QRCode Monkey è un marchio dei rispettivi titolari; DenQr non è affiliato né collegato.", { data: tr(VERIFICATO_IL) })}</span>
         </p>
       </Section>
 
