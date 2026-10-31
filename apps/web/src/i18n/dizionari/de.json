@@ -4958,5 +4958,8 @@
  "CONFRONTO": "VERGLEICH",
  "ESEMPI DA INQUADRARE": "BEISPIELE ZUM SCANNEN",
  "QR CODE PDF": "PDF-QR-CODE",
- "FOTO QR CODE": "FOTO-QR-CODE"
+ "FOTO QR CODE": "FOTO-QR-CODE",
+ "Scegli un’immagine": "Bild auswählen",
+ "Inquadra il QR Code dentro il riquadro": "Richte den QR-Code im Rahmen aus",
+ "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Alles passiert in deinem Browser: Bilder und Video werden an keinen Server gesendet."
 }

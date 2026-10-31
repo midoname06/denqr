@@ -4931,5 +4931,8 @@
  "CONFRONTO": "COMPARISON",
  "ESEMPI DA INQUADRARE": "EXAMPLES TO SCAN",
  "QR CODE PDF": "PDF QR CODE",
- "FOTO QR CODE": "PHOTO QR CODE"
+ "FOTO QR CODE": "PHOTO QR CODE",
+ "Scegli un’immagine": "Choose an image",
+ "Inquadra il QR Code dentro il riquadro": "Frame the QR Code inside the box",
+ "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Everything happens in your browser: images and video are not sent to any server."
 }

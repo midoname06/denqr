@@ -4959,5 +4959,8 @@
  "CONFRONTO": "COMPARATIF",
  "ESEMPI DA INQUADRARE": "EXEMPLES À SCANNER",
  "QR CODE PDF": "QR CODE PDF",
- "FOTO QR CODE": "QR CODE PHOTO"
+ "FOTO QR CODE": "QR CODE PHOTO",
+ "Scegli un’immagine": "Choisir une image",
+ "Inquadra il QR Code dentro il riquadro": "Cadrez le QR code dans le cadre",
+ "Tutto avviene nel tuo browser: immagini e video non vengono inviati a nessun server.": "Tout se passe dans votre navigateur : images et vidéo ne sont envoyées à aucun serveur."
 }
