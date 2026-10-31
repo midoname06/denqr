@@ -31,12 +31,18 @@ import { CorpoEs as LogoEs } from './corpo/qr-code-con-logo.es';
 import { CorpoIt as CreareIt } from './corpo/come-creare-un-qr-code.it';
 import { CorpoEn as CreareEn } from './corpo/come-creare-un-qr-code.en';
 import { CorpoEs as CreareEs } from './corpo/come-creare-un-qr-code.es';
+import { CorpoFr as CreareFr } from './corpo/come-creare-un-qr-code.fr';
+import { CorpoDe as CreareDe } from './corpo/come-creare-un-qr-code.de';
 import { CorpoIt as WhatsappWebIt } from './corpo/whatsapp-web-qr-code.it';
 import { CorpoEn as WhatsappWebEn } from './corpo/whatsapp-web-qr-code.en';
 import { CorpoEs as WhatsappWebEs } from './corpo/whatsapp-web-qr-code.es';
+import { CorpoFr as WhatsappWebFr } from './corpo/whatsapp-web-qr-code.fr';
+import { CorpoDe as WhatsappWebDe } from './corpo/whatsapp-web-qr-code.de';
 import { CorpoIt as RotondoIt } from './corpo/qr-code-rotondo.it';
 import { CorpoEn as RotondoEn } from './corpo/qr-code-rotondo.en';
 import { CorpoEs as RotondoEs } from './corpo/qr-code-rotondo.es';
+import { CorpoFr as RotondoFr } from './corpo/qr-code-rotondo.fr';
+import { CorpoDe as RotondoDe } from './corpo/qr-code-rotondo.de';
 
 /**
  * Guide di Risorse, dalla più recente. Ogni guida esiste in italiano, inglese
@@ -55,9 +61,9 @@ const CORPI: Record<string, Articolo['corpo']> = {
   'statistiche-qr-code': { it: StatisticheIt, en: StatisticheEn, es: StatisticheEs },
   'qr-code-recensioni-google': { it: RecensioniIt, en: RecensioniEn, es: RecensioniEs },
   'qr-code-con-logo': { it: LogoIt, en: LogoEn, es: LogoEs, fr: LogoFr, de: LogoDe },
-  'come-creare-un-qr-code': { it: CreareIt, en: CreareEn, es: CreareEs },
-  'whatsapp-web-qr-code': { it: WhatsappWebIt, en: WhatsappWebEn, es: WhatsappWebEs },
-  'qr-code-rotondo': { it: RotondoIt, en: RotondoEn, es: RotondoEs },
+  'come-creare-un-qr-code': { it: CreareIt, en: CreareEn, es: CreareEs, fr: CreareFr, de: CreareDe },
+  'whatsapp-web-qr-code': { it: WhatsappWebIt, en: WhatsappWebEn, es: WhatsappWebEs, fr: WhatsappWebFr, de: WhatsappWebDe },
+  'qr-code-rotondo': { it: RotondoIt, en: RotondoEn, es: RotondoEs, fr: RotondoFr, de: RotondoDe },
 };
 
 export const ARTICOLI: Articolo[] = DATI_GUIDE.map((d) => {

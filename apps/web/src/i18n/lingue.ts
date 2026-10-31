@@ -58,7 +58,13 @@ const CON_GUIDE = [...TRADOTTE, '/risorse/*'] as const;
 
 /* In francese e tedesco solo alcune guide (quelle con `fr`/`de` in
    `content/articoli/dati.ts`; il test sito-seo controlla che coincidano). */
-export const GUIDE_FR_DE = ['/risorse/qr-code-con-logo', '/risorse/qr-code-statico-o-dinamico'] as const;
+export const GUIDE_FR_DE = [
+  '/risorse/qr-code-con-logo',
+  '/risorse/qr-code-statico-o-dinamico',
+  '/risorse/come-creare-un-qr-code',
+  '/risorse/whatsapp-web-qr-code',
+  '/risorse/qr-code-rotondo',
+] as const;
 
 export const PAGINE_TRADOTTE: Record<Exclude<Lingua, 'it'>, readonly string[]> = {
   en: CON_GUIDE,
