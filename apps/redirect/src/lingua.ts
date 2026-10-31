@@ -8,7 +8,7 @@ import { TESTI } from './testi.js';
  * devono stare nella stessa. Quando il QR non si conosce (codice inesistente)
  * decide il browser di chi inquadra.
  */
-export const LINGUE = ['it', 'en', 'es', 'fr', 'de'] as const;
+export const LINGUE = ['it', 'en', 'es', 'fr', 'de', 'pt'] as const;
 export type Lingua = (typeof LINGUE)[number];
 
 export function linguaDa(x: string | null | undefined): Lingua {
@@ -26,7 +26,7 @@ export function linguaBrowser(acceptLanguage: string | null | undefined): Lingua
 }
 
 /** Codice per `Intl` (date dell'evento). */
-export const LOCALE_INTL: Record<Lingua, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE' };
+export const LOCALE_INTL: Record<Lingua, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', pt: 'pt-BR' };
 
 export type Tr = (testo: string, variabili?: Record<string, string | number>) => string;
 

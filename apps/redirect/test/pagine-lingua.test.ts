@@ -24,6 +24,13 @@ describe('lingua delle pagine pubbliche', () => {
     expect(moduloDenqr(modulo, 'abc1234', undefined, null, 'de')).toContain('Senden');
   });
 
+  it('DenQr Page e modulo in portoghese', () => {
+    const html = paginaDenqr(pagina, 'abc1234', undefined, 'pt');
+    expect(html).toContain('<html lang="pt">');
+    expect(html).toContain('Salvar contato');
+    expect(moduloDenqr(modulo, 'abc1234', undefined, null, 'pt')).toContain('Enviar');
+  });
+
   it('la lingua scelta nel modulo vince su quella del proprietario', () => {
     expect(moduloDenqr({ ...modulo, lang: 'fr' }, 'abc1234', undefined, null, 'de')).toContain('Envoyer');
   });
@@ -36,11 +43,14 @@ describe('lingua delle pagine dei QR', () => {
     expect(expiredPage('es')).toContain('<html lang="es">');
     expect(passwordPage('abc', 'Password non corretta. Riprova.', 'de')).toContain('Falsches Passwort');
     expect(notFoundPage()).toContain('QR&nbsp;Code non trovato');
+    expect(expiredPage('pt')).toContain('Este QR&nbsp;Code venceu');
+    expect(expiredPage('pt')).toContain('<html lang="pt">');
   });
 
   it('lingua del browser per i codici inesistenti', async () => {
     const { linguaBrowser } = await import('../src/lingua.js');
     expect(linguaBrowser('fr-FR,fr;q=0.9,en;q=0.8')).toBe('fr');
+    expect(linguaBrowser('pt-BR,pt;q=0.9')).toBe('pt');
     expect(linguaBrowser('ja-JP,ja;q=0.9')).toBe('it');
   });
 

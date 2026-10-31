@@ -31,7 +31,7 @@ export interface IdeaLabData {
   description?: string;
   /** Lingua dei testi fissi della pagina (etichette, pulsante, grazie) e delle email al partecipante. */
   lang?: FormLang;
-  /** Testi fissi nella lingua del browser di chi apre la pagina, se è una delle 5; altrimenti `lang`. */
+  /** Testi fissi nella lingua del browser di chi apre la pagina, se è una delle 6; altrimenti `lang`. */
   autoLang?: boolean;
   /** Interruttore "Invia idea in forma anonima" sulla pagina. */
   allowAnonymous?: boolean;
@@ -385,12 +385,47 @@ const TESTI: Record<FormLang, Testi> = {
     fallito: 'No se ha podido enviar. Inténtalo de nuevo en un momento.',
     pieno: 'Este laboratorio ya ha recibido todas las ideas previstas para este mes. Inténtalo de nuevo el mes que viene.',
   },
+  pt: {
+    nome: 'Nome (opcional)',
+    email: 'E-mail (opcional)',
+    emailObbl: 'E-mail',
+    emailAiuto: 'Usamos só para enviar novidades sobre esta ideia.',
+    telefono: 'Telefone (opcional)',
+    titolo: 'Título da ideia',
+    titoloSegnaposto: 'Em poucas palavras',
+    categoria: 'Categoria',
+    categoriaSegnaposto: 'Escolha uma categoria',
+    descrizione: 'Descrição da ideia',
+    descrizioneSegnaposto: 'Conte a sua ideia',
+    anonimo: 'Enviar a ideia de forma anônima',
+    anonimoEtichetta: 'Envio anônimo',
+    aggiornamenti: 'Quero receber novidades sobre a minha ideia por e-mail.',
+    aggiornamentiEtichetta: 'Novidades',
+    invia: 'Enviar ideia',
+    graziet: 'Obrigado!',
+    graziex: 'A sua ideia foi enviada.',
+    community: 'Ideias da comunidade',
+    communitySub: 'As ideias aprovadas pelo laboratório.',
+    communitySubVoti: 'As ideias aprovadas pelo laboratório. Vote nas suas favoritas.',
+    approvata: 'Aprovada',
+    vota: 'Votar',
+    votata: 'Votada',
+    voto1: '1 voto',
+    voti: '{n} votos',
+    votoNo: 'Voto não registrado. Tente de novo em instantes.',
+    votiChiusi: 'As votações não estão ativas.',
+    troppiVoti: 'Votos demais em pouco tempo. Tente mais tarde.',
+    troppeIdee: 'Você enviou ideias demais. Tente de novo em alguns minutos.',
+    chiuso: 'Este laboratório não aceita mais ideias.',
+    fallito: 'Não foi possível enviar. Tente de novo em instantes.',
+    pieno: 'Este laboratório já recebeu todas as ideias previstas para este mês. Tente de novo no mês que vem.',
+  },
 };
 
 const lingua = (lang?: string): FormLang => (lang && lang in TESTI ? (lang as FormLang) : 'it');
 
 /**
- * Lingue dei paesi (ISO), tra le 5 della pagina: la prima è quella di
+ * Lingue dei paesi (ISO), tra le 6 della pagina: la prima è quella di
  * partenza, le altre valgono se il browser le preferisce (Svizzera, Canada,
  * Belgio, Lussemburgo).
  */
@@ -401,10 +436,11 @@ const LINGUE_PAESE: Record<string, FormLang[]> = {
   SN: ['fr'], CI: ['fr'], CM: ['fr', 'en'], ML: ['fr'], BF: ['fr'], NE: ['fr'], TG: ['fr'], BJ: ['fr'], GA: ['fr'], CG: ['fr'], CD: ['fr'], MG: ['fr'], TN: ['fr'], MA: ['fr'], DZ: ['fr'],
   DE: ['de'], AT: ['de'], LI: ['de'],
   ES: ['es'], MX: ['es'], AR: ['es'], CO: ['es'], CL: ['es'], PE: ['es'], VE: ['es'], EC: ['es'], GT: ['es'], CU: ['es'], BO: ['es'], DO: ['es'], HN: ['es'], PY: ['es'], SV: ['es'], NI: ['es'], CR: ['es'], PA: ['es'], UY: ['es'], PR: ['es', 'en'], GQ: ['es'], AD: ['es', 'fr'],
+  BR: ['pt'], PT: ['pt'], AO: ['pt'], MZ: ['pt'], CV: ['pt'], GW: ['pt'], ST: ['pt'], TL: ['pt'],
   GB: ['en'], IE: ['en'], US: ['en', 'es'], CA: ['en', 'fr'], AU: ['en'], NZ: ['en'], ZA: ['en'], IN: ['en'], NG: ['en'], KE: ['en'], GH: ['en'], SG: ['en'], MT: ['en', 'it'], PH: ['en'], JM: ['en'],
 };
 
-/** Le lingue chieste dal browser (Accept-Language), nell'ordine, tra le 5 della pagina. */
+/** Le lingue chieste dal browser (Accept-Language), nell'ordine, tra le 6 della pagina. */
 function lingueBrowser(acceptLanguage?: string | null): FormLang[] {
   const out: FormLang[] = [];
   for (const parte of (acceptLanguage ?? '').split(',')) {
@@ -419,8 +455,8 @@ function lingueBrowser(acceptLanguage?: string | null): FormLang[] {
  * (la scelta "Automatica", predefinita) decide il paese del visitatore: chi
  * apre dalla Francia legge in francese. Nei paesi con più lingue vince quella
  * del browser, se è tra quelle del paese. Paese sconosciuto o fuori elenco:
- * la lingua del browser, se è una delle 5, altrimenti l'inglese (la più
- * capita da chi non parla nessuna delle 5). Con una lingua scelta a mano,
+ * la lingua del browser, se è una delle 6, altrimenti l'inglese (la più
+ * capita da chi non parla nessuna delle 6). Con una lingua scelta a mano,
  * quella e basta.
  */
 export function linguaIdeaLab(d: Pick<IdeaLabData, 'lang' | 'autoLang'>, visitatore: { paese?: string | null; acceptLanguage?: string | null } = {}): FormLang {

@@ -78,7 +78,7 @@ export const voteSchema = z.object({
   votoUnico: z.boolean().optional().default(true).catch(true),
   verificato: z.boolean().optional().default(false).catch(false),
   risultati: z.enum(VOTE_RISULTATI).optional().default('dopo_voto').catch('dopo_voto'),
-  lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
+  lang: z.enum(['it', 'en', 'fr', 'de', 'es', 'pt']).optional().default('it').catch('it'),
   autoLang: z.boolean().optional().default(true).catch(true),
   hideBranding: z.boolean().optional().default(false).catch(false),
 });
@@ -280,6 +280,17 @@ const TESTI: Record<FormLang, Testi> = {
     rete: 'Sin conexión. Comprueba tu red e inténtalo de nuevo.', fallito: 'Algo ha ido mal. Inténtalo de nuevo en un momento.',
     troppi: 'Demasiados votos desde esta red en poco tiempo. Vuelve a intentarlo más tarde.', piena: 'Esta votación no acepta nuevos votos este mes.', scaduto: 'La página lleva demasiado tiempo abierta: recárgala y vuelve a votar.', codiceSbagliato: 'Código no válido o caducado. Solicita uno nuevo.', giaVotatoEmail: 'Con este email ya se ha registrado un voto.', troppiCodici: 'Demasiados códigos solicitados. Vuelve a intentarlo en unos minutos.', nonAttiva: 'La votación no acepta votos en este momento.',
   },
+  pt: {
+    conferma: 'Confirmar voto', invio: 'Enviando…', scegli: 'Escolha uma resposta.',
+    nome: 'Seu nome', nomeSegnaposto: 'Nome completo', nomeObbligatorio: 'Digite o seu nome.',
+    email: 'Seu e-mail', emailAiuto: 'Enviamos um código de 6 dígitos para confirmar que é você.', inviaCodice: 'Enviar código', codiceInviato: 'Código enviado: confira o seu e-mail (inclusive o spam).', codice: 'Código recebido por e-mail', codiceObbligatorio: 'Digite o código que você recebeu.', emailSbagliata: 'Digite um e-mail válido.',
+    grazie: 'Obrigado! O seu voto foi registrado.', grazieTesto: 'Você votou:', giaVotato: 'Você já votou', giaVotatoTesto: 'Já foi registrado um voto a partir deste aparelho.',
+    risultati: 'Resultados', voti1: '1 voto', votiN: '{n} votos', inTesta: 'Na frente', dalVivo: 'Atualizam sozinhos', nascosti: 'Os resultados aparecem quando a votação for encerrada.',
+    bozza: 'Votação ainda não aberta', bozzaTesto: 'Quem a criou ainda não a iniciou. Tente de novo mais tarde.', pausa: 'Votação pausada', pausaTesto: 'Agora não é possível votar. Tente de novo em instantes.', chiusa: 'Votação encerrada', chiusaTesto: 'Não são mais aceitos votos.', chiudeIl: 'Encerra em {data}',
+    nota: 'Votação anônima, não certificada: um voto por aparelho, sem cadastro.', notaVerificato: 'Um voto por e-mail verificado. Não é um sistema certificado para eleições oficiais.',
+    rete: 'Sem conexão. Verifique a internet e tente de novo.', fallito: 'Algo deu errado. Tente de novo em instantes.',
+    troppi: 'Votos demais desta rede em pouco tempo. Tente de novo mais tarde.', piena: 'Esta votação não aceita novos votos neste mês.', scaduto: 'A página ficou aberta por tempo demais: recarregue e vote de novo.', codiceSbagliato: 'Código inválido ou expirado. Peça um novo.', giaVotatoEmail: 'Já foi registrado um voto com este e-mail.', troppiCodici: 'Códigos demais solicitados. Tente de novo em alguns minutos.', nonAttiva: 'A votação não aceita votos neste momento.',
+  },
 };
 
 const lingua = (l?: string): FormLang => (l && l in TESTI ? (l as FormLang) : 'it');
@@ -429,7 +440,7 @@ export function voteDocument(d: VoteData, opts: VoteRenderOptions): string {
   const stato = opts.anteprima ? 'attiva' : statoVoto(d);
   const pubblici = risultatiPubblici(d);
   const chiusura = d.chiusura && Date.parse(d.chiusura) > Date.now() ? new Date(d.chiusura) : null;
-  const dataChiusura = chiusura ? chiusura.toLocaleString(lang === 'en' ? 'en-GB' : `${lang}-${lang.toUpperCase()}`, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }) : '';
+  const dataChiusura = chiusura ? chiusura.toLocaleString(lang === 'en' ? 'en-GB' : lang === 'pt' ? 'pt-BR' : `${lang}-${lang.toUpperCase()}`, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' }) : '';
   const testa = `<header class="vt-testa"><h1>${esc(titolo)}</h1>${d.descrizione?.trim() ? `<p>${esc(d.descrizione)}</p>` : ''}${dataChiusura && stato === 'attiva' ? `<span class="vt-chip">${esc(t.chiudeIl.replace('{data}', dataChiusura))}</span>` : ''}</header>`;
 
   const chiusoTesto =

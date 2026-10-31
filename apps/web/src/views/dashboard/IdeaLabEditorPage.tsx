@@ -248,7 +248,7 @@ function EditorLaboratorio({ qr }: { qr?: QrCodeRecord }) {
             </select>
             <p className="text-label text-ink-muted">
               {impostazioni.autoLang
-                ? tr("Automatica: ognuno la legge nella lingua del suo paese (dalla Francia in francese, dalla Germania in tedesco…). Dagli altri paesi, nella lingua del telefono se è una delle 5, altrimenti in inglese.")
+                ? tr("Automatica: ognuno la legge nella lingua del suo paese (dalla Francia in francese, dalla Germania in tedesco…). Dagli altri paesi, nella lingua del telefono se è una delle 6, altrimenti in inglese.")
                 : tr("Tutti la leggono in questa lingua, da qualunque paese.")}
             </p>
           </Passo>

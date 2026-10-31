@@ -76,7 +76,7 @@ const domandaSchema = z
 export const quizSchema = z.object({
   title: z.string().trim().min(1, 'Dai un titolo al quiz').max(QUIZ_LIMITI.titolo),
   description: z.string().trim().max(QUIZ_LIMITI.descrizione).optional().default(''),
-  lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
+  lang: z.enum(['it', 'en', 'fr', 'de', 'es', 'pt']).optional().default('it').catch('it'),
   autoLang: z.boolean().optional().default(true).catch(true),
   domande: z
     .array(domandaSchema)
@@ -247,6 +247,18 @@ const TESTI: Record<FormLang, Testi> = {
     emailSbagliata: 'Escribe una dirección de email válida.', rete: 'Sin conexión. Revisa tu red e inténtalo de nuevo.', fallito: 'Algo ha ido mal. Inténtalo de nuevo en un momento.',
     troppi: 'Demasiados intentos en poco tiempo. Inténtalo en unos minutos.', pieno: 'Este quiz ha alcanzado las participaciones previstas para este mes. Inténtalo el mes que viene.', scaduto: 'El tiempo de este intento ha terminado: vuelve a empezar el quiz.',
     ottimo: '¡Excelente!', bene: '¡Buen resultado!', grazie: '¡Gracias por participar!',
+  },
+  pt: {
+    domandeN: '{n} perguntas', domanda1: '1 pergunta',
+    nome: 'Nome (opcional)', nomeSegnaposto: 'Como você quer aparecer', email: 'E-mail (opcional)', emailAiuto: 'Só quem criou o quiz vê, não é público.',
+    anonimo: 'Participar de forma anônima', inClassifica: 'Mostrar o meu nome no ranking', inClassificaAnonimo: 'Aparecer no ranking como “Anônimo”',
+    inizia: 'Começar o quiz', domandaDi: 'Pergunta {n} de {t}', vero: 'Verdadeiro', falso: 'Falso', indietro: 'Voltar', avanti: 'Próxima', concludi: 'Concluir', invio: 'Calculando a pontuação…',
+    risultato: 'Seu resultado', giusteDi: '{n} respostas certas de {t}', giusta1: '1 resposta certa de {t}', tuaRisposta: 'Sua resposta', rispostaGiusta: 'Resposta certa', nessunaRisposta: 'Sem resposta',
+    classifica: 'Ranking', tu: 'Você', anonimoNome: 'Anônimo', punti: 'pontos', tempo: 'Tempo',
+    nonPubblicato: 'Quiz ainda não aberto', nonPubblicatoTesto: 'Quem o criou ainda não o publicou. Tente mais tarde.',
+    emailSbagliata: 'Digite um e-mail válido.', rete: 'Sem conexão. Verifique a internet e tente de novo.', fallito: 'Algo deu errado. Tente de novo em instantes.',
+    troppi: 'Tentativas demais em pouco tempo. Tente de novo em alguns minutos.', pieno: 'Este quiz atingiu as participações previstas para este mês. Tente no mês que vem.', scaduto: 'O tempo desta tentativa acabou: comece o quiz de novo.',
+    ottimo: 'Excelente!', bene: 'Bom resultado!', grazie: 'Obrigado por participar!',
   },
 };
 

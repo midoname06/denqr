@@ -37,7 +37,7 @@ export type FormFieldKind = (typeof FORM_FIELD_KINDS)[number];
 export const FORM_KINDS_CON_OPZIONI: readonly FormFieldKind[] = ['scelta', 'multipla', 'tendina'];
 
 /** Lingue del modulo: testi fissi (pulsante, errori, ringraziamento, quiz) nella lingua scelta. */
-export const FORM_LINGUE = { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español' } as const;
+export const FORM_LINGUE = { it: 'Italiano', en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español', pt: 'Português' } as const;
 export type FormLang = keyof typeof FORM_LINGUE;
 
 const TESTI = {
@@ -46,10 +46,11 @@ const TESTI = {
   fr: { chiusot: 'Formulaire fermé', chiusox: 'Ce formulaire n’accepte plus de réponses.', invia: 'Envoyer', graziet: 'Merci !', graziex: 'Nous avons bien reçu vos réponses.', obbl: 'Ce champ est obligatoire.', opz: 'Choisissez parmi les options proposées.', stelle: 'Choisissez de 1 à 5 étoiles.', num: 'Saisissez un nombre.', email: 'Saisissez une adresse e-mail valide.', data: 'Choisissez une date.', ora: 'Choisissez une heure.', tel: 'Saisissez un numéro de téléphone valide.', vuoto: 'Remplissez au moins un champ.', rete: 'Pas de connexion. Vérifiez votre réseau et réessayez.', fallito: 'Envoi impossible. Réessayez dans un instant.', creato: 'Créé avec', modulo: 'Formulaire', super: 'Félicitations, vous avez réussi le quiz !', non: 'Vous n’avez pas atteint le score minimum.', giusta: 'Bonne réponse : ', cercapaese: 'Rechercher un pays ou un indicatif' },
   de: { chiusot: 'Formular geschlossen', chiusox: 'Dieses Formular nimmt keine Antworten mehr an.', invia: 'Senden', graziet: 'Danke!', graziex: 'Wir haben Ihre Antworten erhalten.', obbl: 'Dieses Feld ist erforderlich.', opz: 'Wählen Sie eine der Optionen.', stelle: 'Wählen Sie 1 bis 5 Sterne.', num: 'Geben Sie eine Zahl ein.', email: 'Geben Sie eine gültige E-Mail-Adresse ein.', data: 'Wählen Sie ein Datum.', ora: 'Wählen Sie eine Uhrzeit.', tel: 'Geben Sie eine gültige Telefonnummer ein.', vuoto: 'Füllen Sie mindestens ein Feld aus.', rete: 'Keine Verbindung. Prüfen Sie das Netz und versuchen Sie es erneut.', fallito: 'Senden fehlgeschlagen. Bitte gleich nochmal versuchen.', creato: 'Erstellt mit', modulo: 'Formular', super: 'Glückwunsch, Sie haben das Quiz bestanden!', non: 'Die Mindestpunktzahl wurde nicht erreicht.', giusta: 'Richtige Antwort: ', cercapaese: 'Land oder Vorwahl suchen' },
   es: { chiusot: 'Formulario cerrado', chiusox: 'Este formulario ya no acepta respuestas.', invia: 'Enviar', graziet: '¡Gracias!', graziex: 'Hemos recibido tus respuestas.', obbl: 'Este campo es obligatorio.', opz: 'Elige entre las opciones propuestas.', stelle: 'Elige de 1 a 5 estrellas.', num: 'Escribe un número.', email: 'Escribe un correo electrónico válido.', data: 'Elige una fecha.', ora: 'Elige una hora.', tel: 'Escribe un número de teléfono válido.', vuoto: 'Rellena al menos un campo.', rete: 'Sin conexión. Revisa la red e inténtalo de nuevo.', fallito: 'No se pudo enviar. Inténtalo de nuevo en un momento.', creato: 'Creado con', modulo: 'Formulario', super: '¡Enhorabuena, has superado el cuestionario!', non: 'No has alcanzado la puntuación mínima.', giusta: 'Respuesta correcta: ', cercapaese: 'Buscar país o prefijo' },
+  pt: { chiusot: 'Formulário encerrado', chiusox: 'Este formulário não aceita mais respostas.', invia: 'Enviar', graziet: 'Obrigado!', graziex: 'Recebemos as suas respostas.', obbl: 'Este campo é obrigatório.', opz: 'Escolha uma das opções.', stelle: 'Escolha de 1 a 5 estrelas.', num: 'Digite um número.', email: 'Digite um e-mail válido.', data: 'Escolha uma data.', ora: 'Escolha um horário.', tel: 'Digite um número de telefone válido.', vuoto: 'Preencha pelo menos um campo.', rete: 'Sem conexão. Verifique a internet e tente de novo.', fallito: 'Não foi possível enviar. Tente de novo em instantes.', creato: 'Criado com', modulo: 'Formulário', super: 'Parabéns, você passou no quiz!', non: 'Você não atingiu a pontuação mínima.', giusta: 'Resposta certa: ', cercapaese: 'Buscar país ou código' },
 } as const;
 type ChiaveTesto = keyof (typeof TESTI)['it'];
 /** Paese del prefisso telefonico quando non si conosce quello di chi risponde. */
-const PAESE_DELLA_LINGUA: Record<FormLang, string> = { it: 'IT', en: 'GB', fr: 'FR', de: 'DE', es: 'ES' };
+const PAESE_DELLA_LINGUA: Record<FormLang, string> = { it: 'IT', en: 'GB', fr: 'FR', de: 'DE', es: 'ES', pt: 'BR' };
 
 const tx = (lang: string | undefined, k: ChiaveTesto): string => (TESTI[(lang as FormLang) in TESTI ? (lang as FormLang) : 'it'] ?? TESTI.it)[k];
 
@@ -62,6 +63,7 @@ const ETICHETTE: Record<Exclude<FormLang, 'it'>, Record<string, string>> = {
   fr: { nome: 'Nom et prénom', email: 'E-mail', telefono: 'Téléphone', indirizzo: 'Adresse', testo: 'Votre réponse', paragrafo: 'Message', numero: 'Combien ?', data: 'Date', ora: 'Heure', scelta: 'Choisissez une option', multipla: 'Choisissez une ou plusieurs options', tendina: 'Sélectionnez', stelle: 'Comment évaluez-vous votre expérience ?', sezione: 'Nouvelle section' },
   de: { nome: 'Vor- und Nachname', email: 'E-Mail', telefono: 'Telefon', indirizzo: 'Adresse', testo: 'Ihre Antwort', paragrafo: 'Nachricht', numero: 'Wie viele?', data: 'Datum', ora: 'Uhrzeit', scelta: 'Option wählen', multipla: 'Eine oder mehrere Optionen wählen', tendina: 'Auswählen', stelle: 'Wie bewerten Sie Ihre Erfahrung?', sezione: 'Neuer Abschnitt' },
   es: { nome: 'Nombre y apellidos', email: 'Correo electrónico', telefono: 'Teléfono', indirizzo: 'Dirección', testo: 'Tu respuesta', paragrafo: 'Mensaje', numero: '¿Cuántos?', data: 'Fecha', ora: 'Hora', scelta: 'Elige una opción', multipla: 'Elige una o más opciones', tendina: 'Selecciona', stelle: '¿Cómo valoras tu experiencia?', sezione: 'Nueva sección' },
+  pt: { nome: 'Nome completo', email: 'E-mail', telefono: 'Telefone', indirizzo: 'Endereço', testo: 'Sua resposta', paragrafo: 'Mensagem', numero: 'Quantos?', data: 'Data', ora: 'Horário', scelta: 'Escolha uma opção', multipla: 'Escolha uma ou mais opções', tendina: 'Selecione', stelle: 'Como você avalia a sua experiência?', sezione: 'Nova seção' },
 };
 /** Se `label` è l'etichetta predefinita di quel tipo in una lingua qualsiasi, la restituisce nella lingua `a`; altrimenti `null`. */
 export function traduciEtichettaPredefinita(kind: string, label: string, a: FormLang): string | null {
@@ -185,6 +187,7 @@ const SEGNAPOSTI_LINGUA: Partial<Record<string, Partial<Record<FormFieldKind, st
   es: { nome: 'Lucía García', email: 'nombre@ejemplo.es', telefono: '+34 612 34 56 78', indirizzo: 'Calle Mayor 10, Madrid', testo: 'Escribe aquí', paragrafo: 'Escribe aquí', tendina: 'Selecciona…' },
   fr: { nome: 'Camille Martin', email: 'nom@exemple.fr', telefono: '+33 6 12 34 56 78', indirizzo: '10 rue de Rivoli, Paris', testo: 'Écrivez ici', paragrafo: 'Écrivez ici', tendina: 'Sélectionnez…' },
   de: { nome: 'Anna Schmidt', email: 'name@beispiel.de', telefono: '+49 1512 3456789', indirizzo: 'Hauptstraße 10, Berlin', testo: 'Hier schreiben', paragrafo: 'Hier schreiben', tendina: 'Auswählen…' },
+  pt: { nome: 'Mariana Souza', email: 'nome@exemplo.com.br', telefono: '+55 11 91234-5678', indirizzo: 'Av. Paulista, 1000, São Paulo', testo: 'Escreva aqui', paragrafo: 'Escreva aqui', tendina: 'Selecione…' },
 };
 
 /** Segnaposto predefinito di un campo nella lingua del modulo (null = usa quello italiano di FORM_FIELD_INFO). */

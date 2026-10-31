@@ -218,7 +218,7 @@ export function FormBuilder({
 
   /* Cambiando lingua: i testi lasciati ai valori predefiniti (pulsante, ringraziamento, etichette dei campi) passano alla nuova lingua; quelli scritti dall'utente restano. */
   const cambiaLingua = (lang: FormLang) => {
-    const prima = (['it', 'en', 'fr', 'de', 'es'] as FormLang[]).map((l) => formTestiDefault(l));
+    const prima = (Object.keys(FORM_LINGUE) as FormLang[]).map((l) => formTestiDefault(l));
     const predefinito = (v: string | undefined, k: 'invia' | 'graziet' | 'graziex') => !v?.trim() || prima.some((t) => t[k] === v.trim());
     setDati((d) => ({
       ...d,
@@ -748,6 +748,7 @@ const TITOLI_CHIUSURA: Record<FormLang, string[]> = {
   es: ['Formulario cerrado', 'Encuesta cerrada', 'Inscripciones cerradas', 'Código QR caducado'],
   fr: ['Formulaire fermé', 'Sondage terminé', 'Inscriptions closes', 'QR Code expiré'],
   de: ['Formular geschlossen', 'Umfrage beendet', 'Anmeldung geschlossen', 'QR-Code abgelaufen'],
+  pt: ['Formulário encerrado', 'Pesquisa encerrada', 'Inscrições encerradas', 'QR Code vencido'],
 };
 
 /** ISO → valore di `<input type="datetime-local">` nel fuso del dispositivo. */

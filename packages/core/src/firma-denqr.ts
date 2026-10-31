@@ -10,7 +10,7 @@
  * (`/en`, `/fr`…; l'italiano sta alla radice).
  */
 
-const LINGUE = ['it', 'en', 'fr', 'de', 'es'] as const;
+const LINGUE = ['it', 'en', 'fr', 'de', 'es', 'pt'] as const;
 type LinguaFirma = (typeof LINGUE)[number];
 
 const CREATO_CON: Record<LinguaFirma, string> = {
@@ -19,6 +19,7 @@ const CREATO_CON: Record<LinguaFirma, string> = {
   fr: 'Créé avec',
   de: 'Erstellt mit',
   es: 'Creado con',
+  pt: 'Criado com',
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -34,7 +34,7 @@ export interface QrRedirectConfig {
    */
   planCode: string;
   /**
-   * Lingua dell'account del proprietario (`it`, `en`, `es`, `fr`, `de`): le
+   * Lingua dell'account del proprietario (`it`, `en`, `es`, `fr`, `de`, `pt`): le
    * scritte fisse di DenQr Page e DenQr Form ("Salva contatto", "Invia"…)
    * escono in questa lingua, la stessa in cui sono scritti i contenuti.
    */

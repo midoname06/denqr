@@ -393,6 +393,7 @@ const TESTI_PAGINA = {
   es: { tua: 'Tu página', telefono: 'Teléfono', sito: 'Sitio web', indirizzo: 'Dirección', contatti: 'Contactos', salva: 'Guardar contacto' },
   fr: { tua: 'Votre page', telefono: 'Téléphone', sito: 'Site web', indirizzo: 'Adresse', contatti: 'Contacts', salva: 'Enregistrer le contact' },
   de: { tua: 'Deine Seite', telefono: 'Telefon', sito: 'Website', indirizzo: 'Adresse', contatti: 'Kontakte', salva: 'Kontakt speichern' },
+  pt: { tua: 'Sua página', telefono: 'Telefone', sito: 'Site', indirizzo: 'Endereço', contatti: 'Contatos', salva: 'Salvar contato' },
 } as const;
 /** Testi predefiniti dei pulsanti (quando l'utente non ne scrive uno) nelle altre lingue; in italiano restano quelli di PAGE_BLOCK_INFO. */
 const BLOCCHI_PAGINA: Partial<Record<string, Partial<Record<PageBlockKind, string>>>> = {
@@ -417,6 +418,17 @@ const BLOCCHI_PAGINA: Partial<Record<string, Partial<Record<PageBlockKind, strin
     "menu": "Ver la carta",
     "file": "Descarga el archivo",
     "custom": "Mi enlace"
+  },
+  "pt": {
+    "website": "Visite o site",
+    "booking": "Reserve agora",
+    "whatsapp": "Fale comigo no WhatsApp",
+    "call": "Me ligue",
+    "email": "Me mande um e-mail",
+    "location": "Como chegar",
+    "menu": "Ver o cardápio",
+    "file": "Baixe o arquivo",
+    "custom": "Meu link"
   },
   "fr": {
     "website": "Visiter le site",

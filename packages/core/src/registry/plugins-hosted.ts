@@ -528,7 +528,7 @@ export const denqrFormPlugin: AnyQrTypePlugin = {
     headerSize: z.enum(['piccolo', 'medio', 'grande']).optional().default('medio').catch('medio'),
     headerText: z.union([z.enum(['auto', 'chiaro', 'scuro']), z.string().regex(/^#[0-9a-fA-F]{6}$/)]).optional().default('auto').catch('auto'),
     backdrop: z.string().trim().max(500).optional().default(''),
-    lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
+    lang: z.enum(['it', 'en', 'fr', 'de', 'es', 'pt']).optional().default('it').catch('it'),
     notify: z.boolean().optional().default(false),
     notifyTo: z.string().trim().max(200).optional().default('').refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), 'Scrivi un indirizzo email valido per le notifiche'),
     quiz: z.boolean().optional().default(false),
@@ -556,7 +556,7 @@ export const ideaLabPlugin: AnyQrTypePlugin = {
   schema: z.object({
     title: z.string().trim().min(1, 'Dai un titolo al laboratorio').max(IDEALAB_LIMITI.titolo),
     description: z.string().trim().max(IDEALAB_LIMITI.descrizione).optional().default(''),
-    lang: z.enum(['it', 'en', 'fr', 'de', 'es']).optional().default('it').catch('it'),
+    lang: z.enum(['it', 'en', 'fr', 'de', 'es', 'pt']).optional().default('it').catch('it'),
     /* Impostazioni del laboratorio: i laboratori creati prima non le hanno e prendono i default. */
     autoLang: z.boolean().optional().default(IDEALAB_D.autoLang).catch(IDEALAB_D.autoLang),
     allowAnonymous: z.boolean().optional().default(IDEALAB_D.allowAnonymous).catch(IDEALAB_D.allowAnonymous),
