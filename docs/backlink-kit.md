@@ -177,11 +177,11 @@ Google accetta circa 10 richieste al giorno. La sitemap (con tutte le pagine in 
 
 Le 53 pagine `/pt` sono online dal 31 ottobre 2026 e sono nella sitemap, con `lang="pt"`, canonical e hreflang corretti (controllati). Google non le conosce ancora: hanno la precedenza sugli elenchi qui sopra, che riguardano lingue già scoperte.
 
-**Prima di tutto:** Search Console → Sitemap → inviare di nuovo `https://denqr.com/sitemap.xml` (l'ultimo invio è precedente al portoghese).
+**Prima di tutto:** Search Console → Sitemap → inviare di nuovo `https://denqr.com/sitemap.xml` (l'ultimo invio è precedente al portoghese). **Fatto il 31 ottobre 2026: 319 pagine rilevate (erano 266), quindi le 53 `/pt` sono dentro.**
 
 Ordine secondo le ricerche mensili in Brasile (Semrush, database `br`, 31 ottobre 2026). Indirizzi completi, da incollare in "Controllo URL":
 
-**Giorno 1**
+**Giorno 1** (il 31 ottobre la quota giornaliera era già finita con le richieste del mattino: da fare dal 1° novembre, prima degli elenchi en/es/fr/de)
 1. `https://denqr.com/pt` — gerador de qr code (49.500), criar qr code (40.500)
 2. `https://denqr.com/pt/lettore-qr-code` — leitor de qr code (49.500), ler qr code (40.500)
 3. `https://denqr.com/pt/genera` — gerador de qr code, criar qr code

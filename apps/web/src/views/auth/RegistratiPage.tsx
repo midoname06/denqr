@@ -58,10 +58,11 @@ const PHONE_W = 900;
 const PHONE_H = 1263;
 const SCREEN = {
   '--screen-x': '85.6%',
-  '--screen-y': '45.65%',
+  '--screen-y': '45.4%',
   '--screen-w': '13.75%',
-  '--screen-h': '22.7%',
-  '--screen-tilt': '4.5deg',
+  '--screen-h': '21.9%',
+  // Il telefono pende verso sinistra in alto: rotazione antioraria.
+  '--screen-tilt': '-4.4deg',
 } as React.CSSProperties;
 
 const FEATURES = [
@@ -212,13 +213,13 @@ export function RegistratiPage() {
                   transform: 'translate(-50%, -50%) rotate(var(--screen-tilt))',
                 }}
               >
-                <div className="flex items-center gap-[3cqw] pt-[7cqw]">
+                <div className="flex items-center gap-[3cqw] pt-[11cqw]">
                   <LogoTessera size={16} className="h-auto w-[11cqw]" />
                   <span className="text-[9cqw] leading-none font-black tracking-[-0.035em] text-white">
                     {tr("Den")}<span style={{ color: LOGO_COLORI.tessera }}>{tr("Qr")}</span>
                   </span>
                 </div>
-                <div className="mt-[8cqw] w-[76%]">
+                <div className="mt-[7cqw] w-[64%]">
                   <QrPreview
                     payload="https://denqr.com"
                     design={{ ...DEFAULT_DESIGN, frame: 'none' }}
