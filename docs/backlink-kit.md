@@ -172,3 +172,39 @@ Google accetta circa 10 richieste al giorno. La sitemap (con tutte le pagine in 
 1. `/es/lettore-qr-code`, `/fr/lettore-qr-code`, `/de/lettore-qr-code`, `/en/biglietto-da-visita-digitale`, `/es/biglietto-da-visita-digitale`, `/fr/biglietto-da-visita-digitale`, `/de/biglietto-da-visita-digitale`, `/en/genera/pdf`, `/es/genera/pdf`, `/en/genera/immagine`
 2. `/en/confronto/qr-code-monkey`, `/es/confronto/qr-code-monkey`, `/en/esempi-qr-code`, `/es/esempi-qr-code`, `/en/risorse/come-creare-un-qr-code`, `/es/risorse/come-creare-un-qr-code`, `/en/risorse/whatsapp-web-qr-code`, `/es/risorse/whatsapp-web-qr-code`, `/fr/genera/pdf`, `/de/genera/pdf`
 3. Il resto (fr/de di confronto, esempi e guide) si può lasciare alla sitemap.
+
+### Portoghese (Brasile)
+
+Le 53 pagine `/pt` sono online dal 31 ottobre 2026 e sono nella sitemap, con `lang="pt"`, canonical e hreflang corretti (controllati). Google non le conosce ancora: hanno la precedenza sugli elenchi qui sopra, che riguardano lingue già scoperte.
+
+**Prima di tutto:** Search Console → Sitemap → inviare di nuovo `https://denqr.com/sitemap.xml` (l'ultimo invio è precedente al portoghese).
+
+Ordine secondo le ricerche mensili in Brasile (Semrush, database `br`, 31 ottobre 2026). Indirizzi completi, da incollare in "Controllo URL":
+
+**Giorno 1**
+1. `https://denqr.com/pt` — gerador de qr code (49.500), criar qr code (40.500)
+2. `https://denqr.com/pt/lettore-qr-code` — leitor de qr code (49.500), ler qr code (40.500)
+3. `https://denqr.com/pt/genera` — gerador de qr code, criar qr code
+4. `https://denqr.com/pt/risorse/whatsapp-web-qr-code` — whatsapp web qr code (27.100)
+5. `https://denqr.com/pt/genera/wifi` — qr code wifi (8.100)
+6. `https://denqr.com/pt/genera/whatsapp` — qr code whatsapp (8.100)
+7. `https://denqr.com/pt/genera/instagram` — qr code instagram (4.400)
+8. `https://denqr.com/pt/risorse/come-creare-un-qr-code` — como fazer qr code (4.400)
+9. `https://denqr.com/pt/confronto/qr-code-monkey` — qr code monkey (4.400)
+10. `https://denqr.com/pt/biglietto-da-visita-digitale` — cartão de visita digital (3.600)
+
+**Giorno 2**
+1. `https://denqr.com/pt/genera/linkedin` — qr code linkedin (2.400)
+2. `https://denqr.com/pt/genera/immagine` — qr code imagem (1.300)
+3. `https://denqr.com/pt/genera/youtube` — qr code youtube (880)
+4. `https://denqr.com/pt/genera/sito-web` — qr code link (720)
+5. `https://denqr.com/pt/risorse/qr-code-con-logo` — qr code com logo (590)
+6. `https://denqr.com/pt/genera/app-store` — qr code app (590)
+7. `https://denqr.com/pt/risorse/qr-code-statico-o-dinamico` — qr code dinamico (480)
+8. `https://denqr.com/pt/genera/pdf` — qr code pdf (320)
+9. `https://denqr.com/pt/genera/menu` — cardápio qr code (210), cardapio digital qr code (90)
+10. `https://denqr.com/pt/genera/testo` — qr code texto (210)
+
+**Giorno 3 (facoltativo)**: `https://denqr.com/pt/prezzi`, `https://denqr.com/pt/esempi-qr-code`, `https://denqr.com/pt/genera/video` (170), `https://denqr.com/pt/genera/facebook` (170), `https://denqr.com/pt/genera/vcard` (140), `https://denqr.com/pt/risorse/qr-code-rotondo` (140), `https://denqr.com/pt/genera/tiktok` (110), `https://denqr.com/pt/genera/posizione` (qr code localização, 110), `https://denqr.com/pt/risorse/menu-qr-code-ristorante`, `https://denqr.com/pt/risorse/qr-code-wifi`. Il resto si lascia alla sitemap.
+
+**Registro:** segnare qui la data di ogni giorno fatto.
