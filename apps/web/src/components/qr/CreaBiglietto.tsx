@@ -10,11 +10,11 @@ import { Modal } from '@/components/ui/Modal';
 import { Toggle } from '@/components/ui/Toggle';
 import Link from '@/components/i18n/Link';
 import { useSession } from '@/hooks/useSession';
-import { useT } from '@/i18n/Traduzioni';
+import { useLingua, useT } from '@/i18n/Traduzioni';
 import { conRitorno } from '@/lib/ritorno';
 import {
   COLORI_BIGLIETTO,
-  DATI_ESEMPIO,
+  ESEMPI_BIGLIETTO,
   DATI_VUOTI,
   MODELLI_BIGLIETTO,
   pngBiglietto,
@@ -38,15 +38,17 @@ import { cn } from '@/utils/cn';
 
 const BOZZA = 'denqr:biglietto';
 
-const CAMPI: { k: keyof DatiBiglietto; label: string; placeholder: string; type?: string; required?: boolean; half?: boolean }[] = [
-  { k: 'nome', label: 'Nome', placeholder: 'Giulia', required: true, half: true },
-  { k: 'cognome', label: 'Cognome', placeholder: 'Bianchi', required: true, half: true },
-  { k: 'ruolo', label: 'Ruolo o professione', placeholder: 'Architetta', half: true },
-  { k: 'azienda', label: 'Azienda', placeholder: 'Studio Bianchi', half: true },
-  { k: 'telefono', label: 'Telefono', placeholder: '+39 333 123 4567', type: 'tel', half: true },
+/* Il segnaposto viene dall'esempio della lingua (`ESEMPI_BIGLIETTO`), tranne
+   email e sito, che restano generici (passano dal dizionario). */
+const CAMPI: { k: keyof DatiBiglietto; label: string; placeholder?: string; type?: string; required?: boolean; half?: boolean }[] = [
+  { k: 'nome', label: 'Nome', required: true, half: true },
+  { k: 'cognome', label: 'Cognome', required: true, half: true },
+  { k: 'ruolo', label: 'Ruolo o professione', half: true },
+  { k: 'azienda', label: 'Azienda', half: true },
+  { k: 'telefono', label: 'Telefono', type: 'tel', half: true },
   { k: 'email', label: 'Email', placeholder: 'nome@esempio.it', type: 'email', half: true },
   { k: 'sito', label: 'Sito web', placeholder: 'www.esempio.it', type: 'url', half: true },
-  { k: 'indirizzo', label: 'Indirizzo', placeholder: 'Via Roma 10, Milano', half: true },
+  { k: 'indirizzo', label: 'Indirizzo', half: true },
 ];
 
 const emailValida = (s: string) => !s.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
@@ -92,6 +94,7 @@ const slug = (s: string) =>
 
 export function CreaBiglietto() {
   const tr = useT();
+  const lingua = useLingua();
   const pathname = usePathname();
   const { status } = useSession({ redirect: false });
   const [dati, setDati] = useState<DatiBiglietto>(DATI_VUOTI);
@@ -139,8 +142,8 @@ export function CreaBiglietto() {
   }, [letta, dati, modello, colore, logo, logoRapporto, abbondanza]);
 
   const vuoto = Object.values(dati).every((v) => !v.trim());
-  const ruoloEsempio = tr(DATI_ESEMPIO.ruolo);
-  const mostrati = useMemo(() => (vuoto ? { ...DATI_ESEMPIO, ruolo: ruoloEsempio } : dati), [vuoto, dati, ruoloEsempio]);
+  const esempio = ESEMPI_BIGLIETTO[lingua];
+  const mostrati = vuoto ? esempio : dati;
   const opzioni = { dati: mostrati, modello, colore, logo, logoRapporto, tr };
   const fronte = useMemo(() => svgBiglietto('fronte', { ...opzioni, id: 'anteprima' }), [mostrati, modello, colore, logo, logoRapporto]); // eslint-disable-line react-hooks/exhaustive-deps
   const retro = useMemo(() => svgBiglietto('retro', { ...opzioni, id: 'anteprima' }), [mostrati, modello, colore, logo, logoRapporto]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -211,7 +214,7 @@ export function CreaBiglietto() {
             <Input
               key={c.k}
               label={tr(c.label)}
-              placeholder={tr(c.placeholder)}
+              placeholder={c.placeholder ? tr(c.placeholder) : esempio[c.k]}
               type={c.type ?? 'text'}
               required={c.required}
               value={dati[c.k]}

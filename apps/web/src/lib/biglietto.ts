@@ -1,4 +1,5 @@
 import { buildMatrix, encodeQrContent, parseDesign, renderSvg, DEFAULT_DESIGN } from '@qrv/core';
+import type { Lingua } from '@/i18n/lingue';
 
 /**
  * Biglietto da visita con QR Code vCard, disegnato in SVG.
@@ -29,16 +30,62 @@ export interface DatiBiglietto {
 
 export const DATI_VUOTI: DatiBiglietto = { nome: '', cognome: '', ruolo: '', azienda: '', telefono: '', email: '', sito: '', indirizzo: '' };
 
-/** Mostrati finché il modulo è tutto vuoto, così l'anteprima non è un rettangolo bianco. */
-export const DATI_ESEMPIO: DatiBiglietto = {
-  nome: 'Giulia',
-  cognome: 'Bianchi',
-  ruolo: 'Architetta',
-  azienda: 'Studio Bianchi',
-  telefono: '+39 333 123 4567',
-  email: 'giulia@studiobianchi.it',
-  sito: 'www.studiobianchi.it',
-  indirizzo: 'Via Roma 10, Milano',
+/**
+ * Mostrati finché il modulo è tutto vuoto, così l'anteprima non è un
+ * rettangolo bianco; anche come segnaposto dei campi. Uno per lingua, con
+ * nome, telefono e indirizzo del paese (persone e studi inventati).
+ */
+export const ESEMPI_BIGLIETTO: Record<Lingua, DatiBiglietto> = {
+  it: {
+    nome: 'Giulia',
+    cognome: 'Bianchi',
+    ruolo: 'Architetta',
+    azienda: 'Studio Bianchi',
+    telefono: '+39 333 123 4567',
+    email: 'giulia@studiobianchi.it',
+    sito: 'www.studiobianchi.it',
+    indirizzo: 'Via Roma 10, Milano',
+  },
+  en: {
+    nome: 'Emma',
+    cognome: 'Clarke',
+    ruolo: 'Architect',
+    azienda: 'Clarke Studio',
+    telefono: '+44 20 7946 0123',
+    email: 'emma@clarkestudio.co.uk',
+    sito: 'www.clarkestudio.co.uk',
+    indirizzo: '10 High Street, Bristol',
+  },
+  es: {
+    nome: 'Lucía',
+    cognome: 'García',
+    ruolo: 'Arquitecta',
+    azienda: 'Estudio García',
+    telefono: '+34 612 345 678',
+    email: 'lucia@estudiogarcia.es',
+    sito: 'www.estudiogarcia.es',
+    indirizzo: 'Calle Mayor 10, Madrid',
+  },
+  fr: {
+    nome: 'Camille',
+    cognome: 'Martin',
+    ruolo: 'Architecte',
+    azienda: 'Atelier Martin',
+    telefono: '+33 6 12 34 56 78',
+    email: 'camille@ateliermartin.fr',
+    sito: 'www.ateliermartin.fr',
+    indirizzo: '10 rue des Lilas, Lyon',
+  },
+  de: {
+    nome: 'Anna',
+    cognome: 'Schneider',
+    ruolo: 'Architektin',
+    azienda: 'Studio Schneider',
+    telefono: '+49 30 1234 5678',
+    email: 'anna@studio-schneider.de',
+    sito: 'www.studio-schneider.de',
+    indirizzo: 'Hauptstraße 10, Berlin',
+  },
 };
 
 export const MODELLI_BIGLIETTO: { id: ModelloBiglietto; nome: string; descrizione: string }[] = [
