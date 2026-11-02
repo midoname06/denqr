@@ -173,6 +173,8 @@ Google accetta circa 10 richieste al giorno. La sitemap (con tutte le pagine in 
 2. `/en/confronto/qr-code-monkey`, `/es/confronto/qr-code-monkey`, `/en/esempi-qr-code`, `/es/esempi-qr-code`, `/en/risorse/come-creare-un-qr-code`, `/es/risorse/come-creare-un-qr-code`, `/en/risorse/whatsapp-web-qr-code`, `/es/risorse/whatsapp-web-qr-code`, `/fr/genera/pdf`, `/de/genera/pdf`
 3. Il resto (fr/de di confronto, esempi e guide) si può lasciare alla sitemap.
 
+**2 novembre 2026:** controllate le liste 1 e 2 (tranne `/fr/genera/pdf` e `/de/genera/pdf`). Quasi tutte erano già indicizzate. Richieste: `/en/genera/pdf`, `/es/genera/pdf`, `/es/risorse/whatsapp-web-qr-code`, `/en/risorse/whatsapp-web-qr-code`. Alla quinta (`/es/risorse/come-creare-un-qr-code`) "Quota superata": la quota reale è più bassa di 10 al giorno (o conta anche le richieste del giorno prima). **Da fare:** `/es/risorse/come-creare-un-qr-code`, poi controllare `/fr/genera/pdf` e `/de/genera/pdf`, poi il giorno 3 del portoghese.
+
 ### Portoghese (Brasile)
 
 Le 53 pagine `/pt` sono online dal 31 ottobre 2026 e sono nella sitemap, con `lang="pt"`, canonical e hreflang corretti (controllati). Google non le conosce ancora: hanno la precedenza sugli elenchi qui sopra, che riguardano lingue già scoperte.
