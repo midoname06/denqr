@@ -19,6 +19,7 @@ import { notificaIdee } from './services/notificaIdeeService.js';
 import { notificaMessaggiLost, pulisciMessaggiLost } from './services/notificaLostService.js';
 import { allineaVotazioni, inviaCodiciVoto, pulisciCodiciVoto } from './services/votazioniService.js';
 import { svuotaCestinoScaduto } from './services/cestinoService.js';
+import { applicaConservazioneDati } from './services/conservazioneDatiService.js';
 import { allineaIdeaLabAlPiano } from './services/idealabPianoService.js';
 import { avvisaPicchiScansioni, inviaReportSettimanali } from './services/notificheService.js';
 import { inviaCampagnaCoupon } from './services/campagnaCouponService.js';
@@ -112,6 +113,10 @@ setInterval(() => void pulisciCodiciVoto(app.log), 24 * 60 * 60 * 1000).unref();
 // Cestino: i QR lasciati lì più di 30 giorni si eliminano per sempre. Ogni ora.
 setTimeout(() => void svuotaCestinoScaduto(app.log), 16 * 60 * 1000).unref();
 setInterval(() => void svuotaCestinoScaduto(app.log), 60 * 60 * 1000).unref();
+
+// Tempi di conservazione della Privacy Policy (accessi, sessioni, IP del registro, ticket chiusi). Ogni giorno.
+setTimeout(() => void applicaConservazioneDati(app.log), 21 * 60 * 1000).unref();
+setInterval(() => void applicaConservazioneDati(app.log), 24 * 60 * 60 * 1000).unref();
 
 // DenQr IdeaLab: dopo un passaggio a un piano inferiore, archivia gli spazi in più. Ogni ora.
 setTimeout(() => void allineaIdeaLabAlPiano(app.log), 11 * 60 * 1000).unref();

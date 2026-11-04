@@ -1,3 +1,4 @@
+import { prisma } from '@qrv/db';
 import { config } from '../config.js';
 import { linguaDi } from '../lib/lingua.js';
 
@@ -17,6 +18,20 @@ import { linguaDi } from '../lib/lingua.js';
  */
 
 const BASE = 'https://api.resend.com';
+
+/**
+ * Vero solo per chi ha dato il consenso alle email promozionali (casella in
+ * registrazione o "Novità" nelle impostazioni) e non l'ha revocato. Eventi e
+ * proprietà fanno partire le Automations, cioè email di marketing: senza
+ * consenso non devono arrivare a Resend (GDPR, art. 130 Codice privacy).
+ */
+export async function haConsensoNewsletter(email: string): Promise<boolean> {
+  const iscritto = await prisma.newsletterSubscriber.findUnique({
+    where: { email },
+    select: { unsubscribedAt: true },
+  });
+  return Boolean(iscritto && !iscritto.unsubscribedAt);
+}
 
 /** Vero quando la sincronizzazione è configurata e può essere tentata. */
 export function sincronizzazioneAttiva(): boolean {
@@ -82,6 +97,10 @@ export interface ContattoAudience {
  */
 export async function sincronizzaContatto(contatto: ContattoAudience): Promise<void> {
   if (!sincronizzazioneAttiva()) return;
+  /* Aggiornamento di sole proprietà (piano, prova…): `POST /contacts` creerebbe
+     il contatto anche per chi non ha mai dato il consenso. Chi passa
+     `disiscritto` sta invece registrando proprio la scelta, e va sempre. */
+  if (contatto.disiscritto === undefined && !(await haConsensoNewsletter(contatto.email))) return;
 
   const [nome, ...resto] = (contatto.nome ?? '').trim().split(' ');
   const corpo = {
@@ -113,6 +132,7 @@ export async function inviaEvento(input: {
   payload?: Record<string, unknown>;
 }): Promise<void> {
   if (!sincronizzazioneAttiva()) return;
+  if (!(await haConsensoNewsletter(input.email))) return;
   /* `lingua` va in ogni evento: le Automations scelgono con una Condition il
      template della lingua dell'utente (benvenuto, benvenuto-en, …). */
   const lingua = await linguaDi(input.email);

@@ -69,12 +69,14 @@ export async function register(input: {
   password: string;
   /** Lingua del sito da cui ci si registra: email e dashboard in quella lingua. */
   lingua?: string;
+  /** Consenso alle email promozionali (casella non spuntata di default). */
+  newsletter?: boolean;
 }): Promise<AuthResult> {
   const name = `${input.firstName} ${input.lastName}`.trim();
   try {
     const res = await api<{ user: AuthUser }>('/api/v1/auth/register', {
       method: 'POST',
-      body: { name, email: input.email, password: input.password, lingua: input.lingua },
+      body: { name, email: input.email, password: input.password, lingua: input.lingua, newsletter: input.newsletter ?? false },
     });
     return { ok: true, user: res.user };
   } catch (error) {

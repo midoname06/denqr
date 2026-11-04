@@ -48,7 +48,36 @@ export function TerminiDe() {
         verantwortlich.
       </p>
 
-      <h2>5. Tarife, Zahlungen und Verlängerungen</h2>
+      <h2>5. Auftragsverarbeitung für den Kunden</h2>
+      <p>
+        Wenn Sie DenQr nutzen, um Daten anderer Personen zu erheben (Antworten auf DenQr Form, Quiz,
+        Abstimmungen, Ideen in IdeaLab, Nachrichten über DenQr Lost, Kontakte einer vCard,
+        Scan-Statistiken), sind <strong>Sie für diese Daten der Verantwortliche</strong> und DenQr
+        ist Ihr <strong>Auftragsverarbeiter</strong> im Sinne von Art. 28 DSGVO. Dieser Abschnitt
+        bildet den Auftragsverarbeitungsvertrag zwischen Ihnen und uns.
+      </p>
+      <ul>
+        <li><strong>Gegenstand und Dauer:</strong> Speichern, Anzeigen und Übermitteln der mit Ihren QR-Codes erhobenen Daten an Sie, für die gesamte Dauer Ihres Kontos.</li>
+        <li><strong>Daten und betroffene Personen:</strong> die Daten, die Personen auf Ihren Seiten eingeben (zum Beispiel Name, E-Mail, Telefon, Antworten, Stimmen, Nachrichten), und die technischen Scan-Daten, bezogen auf die Besucher Ihrer Seiten.</li>
+        <li><strong>Weisungen:</strong> Wir verarbeiten die Daten nur zur Erbringung des Dienstes und nach Ihren Weisungen, also den Einstellungen, die Sie im Dashboard wählen, sofern das Gesetz nichts anderes verlangt.</li>
+        <li><strong>Vertraulichkeit und Sicherheit:</strong> Wer Zugriff auf die Daten hat, ist zur Vertraulichkeit verpflichtet; wir wenden die in der Datenschutzerklärung beschriebenen Sicherheitsmaßnahmen nach Art. 32 an.</li>
+        <li><strong>Unterauftragsverarbeiter:</strong> Sie erlauben uns, die in der Datenschutzerklärung genannten Anbieter einzusetzen (Hosting, Speicherung, E-Mail-Versand, künstliche Intelligenz). Wir informieren Sie per E-Mail, bevor wir einen neuen hinzufügen, und Sie können aus berechtigten Gründen widersprechen, auch indem Sie Ihr Konto schließen.</li>
+        <li><strong>Übermittlungen:</strong> Die Daten können in den Vereinigten Staaten verarbeitet werden, mit den in der Datenschutzerklärung genannten Garantien (Standardvertragsklauseln oder Data Privacy Framework).</li>
+        <li><strong>Unterstützung:</strong> Wir helfen Ihnen bei der Beantwortung von Anfragen betroffener Personen (Sie können Daten im Dashboard exportieren und löschen) und bei Bedarf bei Datenschutz-Folgenabschätzungen und Konsultationen der Behörde.</li>
+        <li><strong>Datenschutzverletzungen:</strong> Wir informieren Sie unverzüglich, wenn wir eine Verletzung feststellen, die Ihre Daten betrifft.</li>
+        <li><strong>Ende des Dienstes:</strong> Bei Schließung des Kontos werden die Daten wie in der Datenschutzerklärung beschrieben gelöscht; vorher können Sie sie im Dashboard exportieren.</li>
+        <li><strong>Kontrollen:</strong> Auf Anfrage stellen wir Ihnen die Informationen zur Verfügung, die zum Nachweis der Einhaltung dieser Pflichten erforderlich sind.</li>
+      </ul>
+      <p>
+        Sie verpflichten sich Ihrerseits, über eine Rechtsgrundlage für die Erhebung der Daten zu
+        verfügen, die Personen, die Ihre Seiten ausfüllen, zu informieren (mit Ihrer eigenen
+        Datenschutzerklärung) und keine besonderen Kategorien von Daten (Gesundheit, politische
+        Meinungen, Religion und Ähnliches) oder Daten von Kindern ohne die gesetzlich
+        vorgeschriebenen Garantien zu erheben.
+      </p>
+
+
+      <h2>6. Tarife, Zahlungen und Verlängerungen</h2>
       <ul>
         <li>Kostenpflichtige Tarife verlängern sich am Ende des gewählten Zeitraums automatisch, sofern Sie nicht vor der Verlängerung kündigen.</li>
         <li>Zahlungen werden von Stripe abgewickelt; wir speichern Ihre Kartendaten nicht.</li>
@@ -56,7 +85,7 @@ export function TerminiDe() {
         <li>Soweit gesetzlich nichts anderes vorgesehen ist, werden bereits gezahlte Beträge nicht erstattet.</li>
       </ul>
 
-      <h2>6. Dynamische QR-Codes und Kontinuität</h2>
+      <h2>7. Dynamische QR-Codes und Kontinuität</h2>
       <p>
         Dynamische QR-Codes funktionieren, solange Ihr Konto und der Tarif, der sie enthält, aktiv
         sind. Läuft ein Tarif ab, werden dynamische QR-Codes über die Grenzen des kostenlosen
@@ -74,7 +103,7 @@ export function TerminiDe() {
         kostenpflichtigen Tarif.
       </p>
 
-      <h2>7. Verfügbarkeit und Haftungsbeschränkung</h2>
+      <h2>8. Verfügbarkeit und Haftungsbeschränkung</h2>
       <p>
         Wir bemühen uns, den Dienst stets verfügbar zu halten, können aber keine Unterbrechungsfreiheit
         garantieren. Im gesetzlich zulässigen Rahmen haften wir nicht für indirekte Schäden,
@@ -83,20 +112,20 @@ export function TerminiDe() {
         Betrag, den Sie in den vorangegangenen 12 Monaten an DenQr gezahlt haben.
       </p>
 
-      <h2>8. Änderungen des Dienstes und der Bedingungen</h2>
+      <h2>9. Änderungen des Dienstes und der Bedingungen</h2>
       <p>
         Wir können den Dienst und diese Bedingungen ändern. Wesentliche Änderungen teilen wir
         Ihnen mindestens 15 Tage im Voraus per E-Mail mit; wenn Sie den Dienst nach diesem Datum
         weiter nutzen, akzeptieren Sie sie.
       </p>
 
-      <h2>9. Anwendbares Recht und Gerichtsstand</h2>
+      <h2>10. Anwendbares Recht und Gerichtsstand</h2>
       <p>
         Diese Bedingungen unterliegen italienischem Recht. Für Verbraucher bleibt der Gerichtsstand
         ihres Wohnorts unberührt; in allen anderen Fällen sind die Gerichte in Mailand zuständig.
       </p>
 
-      <h2>10. Kontakt</h2>
+      <h2>11. Kontakt</h2>
       <p>
         Bei Fragen zu diesen Bedingungen:{' '}
         <a href="mailto:supporto@denqr.com">supporto@denqr.com</a>. Zu personenbezogenen Daten

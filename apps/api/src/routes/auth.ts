@@ -53,6 +53,8 @@ const registerSchema = z.object({
   organizationName: z.string().trim().min(2).max(80).optional(),
   /** Lingua del sito da cui ci si registra: email e dashboard in quella lingua. */
   lingua: z.enum(LINGUE).optional(),
+  /** Casella "voglio ricevere novità" del modulo: senza, nessuna iscrizione (GDPR). */
+  newsletter: z.boolean().optional().default(false),
 });
 
 const loginSchema = z.object({
@@ -148,25 +150,28 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     });
     inviaEmail(emails.verifyEmail(user.email, user.name, token));
 
-    // Chi si registra entra anche nella newsletter: è così che il sito lo
-    // vuole, senza una scelta separata nel form. Come l'invio email, non deve
-    // mai far fallire la registrazione.
-    iscriviNewsletterSenzaBloccare({
-      email: user.email,
-      nome: user.name,
-      source: 'registrazione',
-      ip: clientIp(request),
-      proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
-    },
-    // Evento di prodotto per le Automations di Resend (welcome series, "non
-    // hai ancora creato un QR"…): vedi la memoria email-lifecycle-strada-b
-    // per i nomi degli eventi e come collegarli a una sequenza nel dashboard.
-    // Parte dopo l'iscrizione, quando il contatto ha già il nome.
-    () => inviaEvento({
-      evento: 'user.registered',
-      email: user.email,
-      payload: { nome: user.name, piano: 'free', organizzazione: org.name },
-    }));
+    // Newsletter e welcome series di Resend solo con la casella spuntata:
+    // senza consenso esplicito niente email promozionali (GDPR, art. 130
+    // Codice privacy). Le email di servizio (conferma, password) partono
+    // comunque, dal mailer dell'app.
+    if (input.newsletter) {
+      iscriviNewsletterSenzaBloccare({
+        email: user.email,
+        nome: user.name,
+        source: 'registrazione',
+        ip: clientIp(request),
+        proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
+      },
+      // Evento di prodotto per le Automations di Resend (welcome series, "non
+      // hai ancora creato un QR"…): vedi la memoria email-lifecycle-strada-b
+      // per i nomi degli eventi e come collegarli a una sequenza nel dashboard.
+      // Parte dopo l'iscrizione, quando il contatto ha già il nome.
+      () => inviaEvento({
+        evento: 'user.registered',
+        email: user.email,
+        payload: { nome: user.name, piano: 'free', organizzazione: org.name },
+      }));
+    }
 
     const session = await createSession({
       userId: user.id,

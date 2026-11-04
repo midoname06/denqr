@@ -37,6 +37,8 @@ const STATE_COOKIE = 'qrv_oauth_state';
 const NEXT_COOKIE = 'qrv_oauth_next';
 /** Lingua del sito da cui parte l'accesso con Google: vale per gli account nuovi. */
 const LINGUA_COOKIE = 'qrv_oauth_lingua';
+/** Consenso alla newsletter dato con la casella della pagina di registrazione. */
+const NEWSLETTER_COOKIE = 'qrv_oauth_newsletter';
 
 /** Solo percorsi interni: mai rimandare l'utente su un sito esterno. */
 function percorsoSicuro(valore: unknown): string | null {
@@ -92,6 +94,16 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
       });
     }
 
+    if ((request.query as { newsletter?: string }).newsletter === '1') {
+      reply.setCookie(NEWSLETTER_COOKIE, '1', {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: isProduction,
+        path: '/api/v1/auth/google',
+        maxAge: 600,
+      });
+    }
+
     // Anti-CSRF: lo stato va in un cookie di 10 minuti e deve tornare
     // identico da Google, altrimenti qualcuno sta forzando il callback.
     const state = generateToken(24);
@@ -120,6 +132,8 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
     const next = percorsoSicuro(request.cookies[NEXT_COOKIE]);
     /* Lingua del sito da cui si è partiti: il ritorno resta in quella (/en/…). */
     const lingua = request.cookies[LINGUA_COOKIE];
+    const consensoNewsletter = request.cookies[NEWSLETTER_COOKIE] === '1';
+    reply.clearCookie(NEWSLETTER_COOKIE, { path: '/api/v1/auth/google' });
     reply.clearCookie(STATE_COOKIE, { path: '/api/v1/auth/google' });
     reply.clearCookie(NEXT_COOKIE, { path: '/api/v1/auth/google' });
     reply.clearCookie(LINGUA_COOKIE, { path: '/api/v1/auth/google' });
@@ -233,24 +247,26 @@ export async function oauthRoutes(app: FastifyInstance): Promise<void> {
           });
         });
 
-        // Nuovo account: entra anche nella newsletter, come chi si registra
-        // con email e password.
-        const emailNuovo = user.email;
-        const nomeNuovo = user.name;
-        iscriviNewsletterSenzaBloccare({
-          email: emailNuovo,
-          nome: nomeNuovo,
-          source: 'google',
-          ip: clientIp(request),
-          proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
-        },
-        // Stesso evento della registrazione classica: fa partire la stessa
-        // welcome series nelle Automations di Resend, dopo l'iscrizione.
-        () => inviaEvento({
-          evento: 'user.registered',
-          email: emailNuovo,
-          payload: { nome: nomeNuovo, piano: 'free', origine: 'google' },
-        }));
+        // Nuovo account: newsletter solo se ha spuntato la casella nella
+        // pagina di registrazione (dal login con Google nessuna iscrizione).
+        if (consensoNewsletter) {
+          const emailNuovo = user.email;
+          const nomeNuovo = user.name;
+          iscriviNewsletterSenzaBloccare({
+            email: emailNuovo,
+            nome: nomeNuovo,
+            source: 'google',
+            ip: clientIp(request),
+            proprieta: { piano: 'free', registrato_il: user.createdAt.toISOString().slice(0, 10) },
+          },
+          // Stesso evento della registrazione classica: fa partire la stessa
+          // welcome series nelle Automations di Resend, dopo l'iscrizione.
+          () => inviaEvento({
+            evento: 'user.registered',
+            email: emailNuovo,
+            payload: { nome: nomeNuovo, piano: 'free', origine: 'google' },
+          }));
+        }
       }
     }
 

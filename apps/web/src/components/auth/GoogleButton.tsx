@@ -20,13 +20,26 @@ function GoogleG() {
  * redirect dell'API verso Google e torna sul callback con la sessione già
  * impostata via cookie.
  */
-export function GoogleButton({ label = 'Continua con Google', next }: { label?: string; next?: string | null }) {
+export function GoogleButton({
+  label = 'Continua con Google',
+  next,
+  newsletter,
+}: {
+  label?: string;
+  next?: string | null;
+  /** Casella "novità" spuntata nella registrazione: l'API iscrive solo con questo. */
+  newsletter?: boolean;
+}) {
   const tr = useT();
   // `next`: dove tornare dopo il giro su Google (l'API lo tiene in un cookie).
   /* La lingua del sito: per gli account nuovi e per chi accede, così la
      dashboard si apre nella lingua da cui si è entrati. */
   const lingua = useLingua();
-  const parametri = new URLSearchParams({ ...(next ? { next } : {}), lingua }).toString();
+  const parametri = new URLSearchParams({
+    ...(next ? { next } : {}),
+    lingua,
+    ...(newsletter ? { newsletter: '1' } : {}),
+  }).toString();
   const href = `${API_URL}/api/v1/auth/google${parametri ? `?${parametri}` : ''}`;
   return (
     <a

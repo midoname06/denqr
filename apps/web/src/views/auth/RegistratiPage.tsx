@@ -126,6 +126,8 @@ export function RegistratiPage() {
     password: '',
   });
   const [accepted, setAccepted] = useState(false);
+  /* Consenso facoltativo alle email promozionali: mai spuntato di default. */
+  const [novita, setNovita] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [passwordFocused, setPasswordFocused] = useState(false);
@@ -241,7 +243,7 @@ export function RegistratiPage() {
           </p>
 
           <div className="mt-6">
-            <GoogleButton label={tr("Continua con Google")} next={dopo} />
+            <GoogleButton label={tr("Continua con Google")} next={dopo} newsletter={novita} />
           </div>
 
           <div className="my-5 flex items-center gap-3">
@@ -260,7 +262,7 @@ export function RegistratiPage() {
               }
               setLoading(true);
               setError(null);
-              const res = await register({ ...form, lingua });
+              const res = await register({ ...form, lingua, newsletter: novita });
               setLoading(false);
               if (res.ok) {
                 segnalaConversione('registrazione');
@@ -352,6 +354,12 @@ export function RegistratiPage() {
                   .
                 </>
               }
+            />
+
+            <Checkbox
+              checked={novita}
+              onChange={setNovita}
+              label={tr("Voglio ricevere via email novità e consigli su DenQr (facoltativo, puoi annullare quando vuoi).")}
             />
 
             {error && <Alert tone="error">{tr(error)}</Alert>}
