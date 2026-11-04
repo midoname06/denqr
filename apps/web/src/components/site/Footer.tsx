@@ -16,6 +16,10 @@ const COLUMNS = [
     title: 'Prodotto',
     links: [
       { label: 'Generatore QR', to: '/genera' },
+      /* Il tipo "PDF" è ritirato (confluito in File), quindi nessuna griglia
+         dei tipi porta a /genera/pdf: senza questo link Google la trovava
+         solo nella sitemap e non la indicizzava in nessuna lingua. */
+      { label: 'QR Code PDF', to: '/genera/pdf' },
       { label: 'DenQr Page', to: '/denqr-page' },
       { label: 'DenQr Form', to: '/denqr-form' },
       { label: 'Funzionalità', to: '/#builder' },
