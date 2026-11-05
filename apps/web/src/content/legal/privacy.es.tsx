@@ -226,9 +226,8 @@ export function PrivacyEs() {
         página de pago (los datos de la tarjeta se introducen directamente en Stripe, nosotros no
         los vemos); Unsplash para las fotos de stock del menú digital (miniaturas cargadas desde su
         CDN); los vídeos de YouTube insertados en una DenQr Page (en modo de privacidad mejorada,
-        youtube-nocookie.com). La tipografía de denqr.com se sirve desde nuestros servidores; las
-        páginas de los códigos QR en qr.denqr.com y algunos emails la cargan desde Google Fonts, que
-        recibe la dirección IP.
+        youtube-nocookie.com). La tipografía se sirve desde nuestros servidores, también en las
+        páginas de los códigos QR y en los emails: no usamos Google Fonts.
       </p>
 
       <h2>9. Usuarios en Brasil y en otros países</h2>

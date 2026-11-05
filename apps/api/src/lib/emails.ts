@@ -103,7 +103,7 @@ function layout({ title, body, cta, hero, lingua = 'it', nota }: LayoutOptions):
   return `<!doctype html><html lang="${lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>@media only screen and (max-width:480px){.titolo{font-size:30px !important;line-height:29px !important}}</style>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600&display=swap" rel="stylesheet"></head>
+<style>@font-face{font-family:'Archivo';font-weight:100 900;font-stretch:62% 125%;src:url(https://denqr.com/fonts/archivo-latin.woff2) format('woff2')}@font-face{font-family:'Inter';font-weight:100 900;src:url(https://denqr.com/fonts/inter-latin.woff2) format('woff2')}</style></head>
 <body style="margin:0;padding:0;background:#ffffff;font-family:${TEXT};color:${BRAND.ink}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">
     <tr><td align="center" style="padding:28px 20px 36px">

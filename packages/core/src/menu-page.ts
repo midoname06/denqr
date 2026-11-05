@@ -683,11 +683,13 @@ function renderMenuStile(d: MenuPageData, stile: MenuStyle, opts: MenuRenderOpti
 
   const firma = firmaDenqr({ href: opts.firmaHref, lang: linguaBadge(d.language ?? 'it', lingue, opts.linguaIp), origine: 'menu', anteprima: opts.anteprima });
 
-  const fonti = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">';
+  /* Niente Google Fonts (l'IP di chi apre il menu andrebbe a Google senza
+     consenso): Inter da denqr.com, titoli nel serif di sistema. */
+  const fonti = "<style>@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(https://denqr.com/fonts/inter-latin.woff2) format('woff2')}</style>";
   const scuroFondo = !chiaro(P.bg);
   const body = `${fonti}<div class="menu pm${barra ? ' con-barra' : ''}${opts.anteprima ? ' anteprima' : ''}" data-lingue="${esc([linguaBase, ...lingue].join(','))}"><div class="pm-main">${top}${copertina}<div class="chips" role="tablist">${chips}</div>${pannelli}${firma}</div>${dettagli.join('')}${barra}</div>${json}`;
 
-  const serif = "'Cormorant Garamond', 'Iowan Old Style', Georgia, serif";
+  const serif = "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif";
   const css = `
     .pm { --acc:${accent}; --ink:${P.ink}; --muted:${P.muted}; --line:${P.line}; --pill-ink:${pillInk};
       color:var(--ink); background:${P.bg}; font-family:Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size:${(14.5 * size).toFixed(2)}px; line-height:1.45;

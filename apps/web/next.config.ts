@@ -21,6 +21,20 @@ const nextConfig: NextConfig = {
   // @qrv/core è un pacchetto workspace non compilato (niente dist/): Next deve
   // trasformarne il sorgente TypeScript come se fosse parte dell'app.
   transpilePackages: ['@qrv/core'],
+  // Font serviti da noi (public/fonts) anche alle pagine dei QR su qr.denqr.com
+  // e alle email: un font da un altro dominio richiede l'intestazione CORS.
+  // Così nessuna pagina li chiede più a Google Fonts (IP dei visitatori a Google).
+  async headers() {
+    return [
+      {
+        source: '/fonts/:file*',
+        headers: [
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
+    ];
+  },
   webpack(config) {
     // @qrv/core usa import relativi in stile NodeNext (es. './errors.js' che
     // punta a errors.ts): webpack di default non li risolve per un pacchetto

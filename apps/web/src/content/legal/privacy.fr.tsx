@@ -230,9 +230,8 @@ export function PrivacyFr() {
         carte) ; Stripe sur la page de paiement (données de carte saisies directement sur Stripe,
         nous ne les voyons pas) ; Unsplash pour les photos d’illustration du menu digital
         (miniatures chargées depuis leur CDN) ; les vidéos YouTube intégrées dans une DenQr Page (en
-        mode de confidentialité renforcée, youtube-nocookie.com). La police de denqr.com est servie
-        par nos serveurs ; les pages des QR codes sur qr.denqr.com et certains emails la chargent
-        depuis Google Fonts, qui reçoit l’adresse IP.
+        mode de confidentialité renforcée, youtube-nocookie.com). La police est servie par nos serveurs, y compris sur les pages
+        des QR codes et dans les emails : nous n’utilisons pas Google Fonts.
       </p>
 
       <h2>9. Utilisateurs au Brésil et dans d’autres pays</h2>

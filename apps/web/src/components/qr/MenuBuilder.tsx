@@ -531,7 +531,7 @@ export function MenuBuilder({
                                 on ? 'border-ink ring-2 ring-yellow-500 ring-offset-1' : 'border-line hover:border-ink')}
                               style={{ background: info.bg }}>
                               <span className="flex gap-1">{info.pallini.map((c) => <span key={c} className="size-4 rounded-pill ring-1 ring-black/15" style={{ background: c }} />)}</span>
-                              <span className="font-serif text-[17px] leading-tight font-semibold" style={{ color: info.ink, fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{tr(info.nome)}</span>
+                              <span className="font-serif text-[17px] leading-tight font-semibold" style={{ color: info.ink, fontFamily: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" }}>{tr(info.nome)}</span>
                             </button>
                           </li>
                         );
@@ -824,7 +824,7 @@ export function MenuBuilder({
               <li key={m.id}>
                 <button type="button" onClick={() => applicaPro(m.id)} className="group block w-full text-center" aria-label={tr("Usa il modello {v}", { v: tr(m.nome) })}>
                   <MiniMenu dati={m.dati} />
-                  <span className="mt-2.5 block text-[17px] leading-tight font-semibold text-ink" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}>{tr(m.nome)}</span>
+                  <span className="mt-2.5 block text-[17px] leading-tight font-semibold text-ink" style={{ fontFamily: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" }}>{tr(m.nome)}</span>
                   <span className="mt-1.5 flex justify-center gap-1.5" aria-hidden>
                     {info.pallini.map((c) => <span key={c} className="size-3.5 rounded-pill ring-1 ring-black/15" style={{ background: c }} />)}
                   </span>

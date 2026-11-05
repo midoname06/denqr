@@ -214,9 +214,8 @@ export function PrivacyEn() {
         the address searched and your IP are sent to the map provider); Stripe on the payment page
         (card details entered directly on Stripe, we never see them); Unsplash for stock photos in
         the digital menu (thumbnails loaded from their CDN); YouTube videos embedded in a DenQr Page
-        (in privacy-enhanced mode, youtube-nocookie.com). The typeface of denqr.com is served from
-        our own servers; QR Code pages on qr.denqr.com and some emails load it from Google Fonts,
-        which receives the IP address.
+        (in privacy-enhanced mode, youtube-nocookie.com). The typeface is served from our own servers, including on QR
+        Code pages and in emails: we do not use Google Fonts.
       </p>
 
       <h2>9. Users in Brazil and other countries</h2>

@@ -248,9 +248,8 @@ export function PrivacyPage({ lingua = 'it' }: { lingua?: Lingua }) {
         Nominatim: indirizzo cercato e IP inviati al fornitore della mappa); Stripe nella pagina di
         pagamento (dati della carta inseriti direttamente su Stripe, noi non li vediamo); Unsplash
         per le foto stock del menu digitale (miniature caricate dal loro CDN); i video di YouTube
-        inseriti in una DenQr Page (in modalità privacy avanzata, youtube-nocookie.com). Il
-        carattere tipografico del sito denqr.com è servito dai nostri server; le pagine dei QR Code
-        su qr.denqr.com e alcune email lo caricano da Google Fonts, che riceve l’indirizzo IP.
+        inseriti in una DenQr Page (in modalità privacy avanzata, youtube-nocookie.com). Il carattere tipografico è servito dai nostri server, anche sulle pagine dei QR Code e nelle email:
+        non usiamo Google Fonts.
       </p>
 
       <h2>9. Utenti in Brasile e in altri Paesi</h2>

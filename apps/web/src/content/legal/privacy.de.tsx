@@ -224,8 +224,8 @@ export function PrivacyDe() {
         Zahlungsseite (Kartendaten werden direkt bei Stripe eingegeben, wir sehen sie nicht);
         Unsplash für Stockfotos in der digitalen Speisekarte (Vorschaubilder aus deren CDN);
         YouTube-Videos in einer DenQr Page (im erweiterten Datenschutzmodus, youtube-nocookie.com).
-        Die Schrift von denqr.com wird von unseren eigenen Servern geliefert; die QR-Code-Seiten auf
-        qr.denqr.com und einige E-Mails laden sie von Google Fonts, das dabei die IP-Adresse erhält.
+        Die Schrift wird von unseren eigenen Servern geliefert, auch auf den QR-Code-Seiten und in
+        E-Mails: Wir verwenden kein Google Fonts.
       </p>
 
       <h2>9. Nutzer in Brasilien und anderen Ländern</h2>

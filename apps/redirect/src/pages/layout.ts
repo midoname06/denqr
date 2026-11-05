@@ -16,10 +16,14 @@ import { traduttore, type Lingua } from '../lingua.js';
 const APP_URL = (process.env.APP_URL ?? 'https://denqr.com').replace(/\/$/, '');
 export const asset = (path: string) => `${APP_URL}/${path.replace(/^\//, '')}`;
 
-/** Archivo condensato dove il browser lo carica; altrimenti Arial Narrow, anch'esso stretto. */
+/**
+ * Archivo condensato e Inter serviti da denqr.com (`apps/web/public/fonts`),
+ * non da Google Fonts: così l'IP di chi apre un QR non arriva a Google senza
+ * consenso. Se il font non si carica resta Arial Narrow, anch'esso stretto.
+ */
 export const FONT_LINK =
-  '<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />' +
-  '<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />';
+  `<style>@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(${asset('fonts/archivo-latin.woff2')}) format('woff2')}` +
+  `@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(${asset('fonts/inter-latin.woff2')}) format('woff2')}</style>`;
 
 /** Variabili e regole comuni alle pagine del redirect. */
 export const BASE_CSS = `
