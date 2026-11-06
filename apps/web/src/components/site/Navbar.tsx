@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from '@/components/i18n/Link';
 import { usePercorso } from '@/i18n/usePercorso';
 import { ricordaPagina } from '@/lib/ritorno';
-import { BookOpen, Briefcase, ChevronDown, CircleUserRound, ClipboardList, House, Menu, Plus, Smartphone, Tag, Users, X } from 'lucide-react';
+import { BookOpen, Briefcase, ChevronDown, CircleUserRound, ClipboardList, House, Menu, Plus, Smartphone, Tag, Users, X, Trophy, Vote, Lightbulb, KeyRound } from 'lucide-react';
 import { AlberoAccount, MenuAccount } from './MenuAccount';
 import { Logo } from './Logo';
 import { NavLink } from './NavLink';
@@ -40,6 +40,10 @@ const NAV_LINKS = [
 const SOLUZIONI = [
   { label: 'DenQr Page', to: '/denqr-page', descrizione: 'La tua pagina su un QR: link, contatti, social', icona: Smartphone },
   { label: 'DenQr Form', to: '/denqr-form', descrizione: 'Moduli, sondaggi e quiz che si compilano da un QR', icona: ClipboardList },
+  { label: 'DenQr Quiz', to: '/denqr-quiz', descrizione: 'Quiz con punteggio e classifica, dal telefono', icona: Trophy },
+  { label: 'DenQr Vote', to: '/denqr-vote', descrizione: 'Votazioni con risultati in diretta', icona: Vote },
+  { label: 'DenQr IdeaLab', to: '/denqr-idealab', descrizione: 'La cassetta delle idee, anche anonima', icona: Lightbulb },
+  { label: 'DenQr Lost', to: '/denqr-lost', descrizione: 'Chi trova il tuo oggetto ti scrive', icona: KeyRound },
 ];
 const GUIDE_RISORSE = [
   { label: 'Risorse e FAQ', to: '/risorse', descrizione: 'Guide, tipi di QR e domande frequenti', icona: BookOpen },

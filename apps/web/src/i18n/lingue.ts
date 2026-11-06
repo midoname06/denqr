@@ -50,7 +50,7 @@ export function eLingua(x: string | undefined | null): x is Lingua {
    le altre lingue ne sono la versione per chi legge. */
 const TRADOTTE = [
   '/', '/genera', '/genera/*', '/prezzi', '/contatti', '/chi-siamo', '/risorse', '/portfolio',
-  '/denqr-page', '/denqr-form', '/login', '/registrati', '/password-dimenticata', '/reimposta-password',
+  '/denqr-page', '/denqr-form', '/denqr-quiz', '/denqr-vote', '/denqr-idealab', '/denqr-lost', '/login', '/registrati', '/password-dimenticata', '/reimposta-password',
   '/verifica-email', '/checkout', '/privacy', '/termini', '/lettore-qr-code', '/biglietto-da-visita-digitale',
   '/esempi-qr-code', '/confronto/qr-code-monkey',
 ] as const;

@@ -66,6 +66,12 @@ import { CorpoEs as RotondoEs } from './corpo/qr-code-rotondo.es';
 import { CorpoFr as RotondoFr } from './corpo/qr-code-rotondo.fr';
 import { CorpoDe as RotondoDe } from './corpo/qr-code-rotondo.de';
 import { CorpoPt as RotondoPt } from './corpo/qr-code-rotondo.pt';
+import { CorpoIt as VideoIt } from './corpo/qr-code-video.it';
+import { CorpoEn as VideoEn } from './corpo/qr-code-video.en';
+import { CorpoEs as VideoEs } from './corpo/qr-code-video.es';
+import { CorpoFr as VideoFr } from './corpo/qr-code-video.fr';
+import { CorpoDe as VideoDe } from './corpo/qr-code-video.de';
+import { CorpoPt as VideoPt } from './corpo/qr-code-video.pt';
 
 /**
  * Guide di Risorse, dalla più recente. Ogni guida esiste in tutte e sei le
@@ -86,6 +92,7 @@ const CORPI: Record<string, Articolo['corpo']> = {
   'come-creare-un-qr-code': { it: CreareIt, en: CreareEn, es: CreareEs, fr: CreareFr, de: CreareDe, pt: CrearePt },
   'whatsapp-web-qr-code': { it: WhatsappWebIt, en: WhatsappWebEn, es: WhatsappWebEs, fr: WhatsappWebFr, de: WhatsappWebDe, pt: WhatsappWebPt },
   'qr-code-rotondo': { it: RotondoIt, en: RotondoEn, es: RotondoEs, fr: RotondoFr, de: RotondoDe, pt: RotondoPt },
+  'qr-code-video': { it: VideoIt, en: VideoEn, es: VideoEs, fr: VideoFr, de: VideoDe, pt: VideoPt },
 };
 
 export const ARTICOLI: Articolo[] = DATI_GUIDE.map((d) => {

@@ -8,6 +8,187 @@ import type { DatiGuida } from './tipi';
  */
 export const DATI_GUIDE: DatiGuida[] = [
   {
+    "slug": "qr-code-video",
+    "pubblicato": "2026-11-06",
+    "minuti": 4,
+    "testi": {
+      "it": {
+        "titolo": "QR Code per video: come farne uno che parte al primo colpo",
+        "descrizione": "Come creare un QR Code che apre un video di YouTube, Vimeo o un file MP4: i passi, dove usarlo, come preparare il video e gli errori da evitare.",
+        "domande": [
+          {
+            "question": "Si può mettere un video dentro un QR Code?",
+            "answer": "No: il QR Code contiene solo un indirizzo breve che apre la pagina del video. Per questo il QR Video è dinamico e puoi cambiare il video anche dopo averlo stampato."
+          },
+          {
+            "question": "Funziona con i video di YouTube?",
+            "answer": "Sì: incolli il link del video e la pagina del QR lo mostra pronto da avviare. Il video deve essere pubblico o non in elenco, non privato."
+          },
+          {
+            "question": "Il video può partire da solo?",
+            "answer": "Sì, se attivi l’avvio automatico. Parte senza audio, perché i telefoni bloccano il suono automatico: chi guarda lo attiva con un tocco."
+          },
+          {
+            "question": "Posso cambiare il video dopo aver stampato il QR?",
+            "answer": "Sì: dalla dashboard sostituisci il link e il codice già stampato apre subito il video nuovo."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea il tuo",
+          "accento": "QR Code per video",
+          "testo": "Incolla il link del video, scegli colori e logo e scarica il codice gratis.",
+          "label": "Crea il QR del video",
+          "to": "/genera/video"
+        }
+      },
+      "en": {
+        "titolo": "Video QR Code: how to make one that plays first time",
+        "descrizione": "How to create a QR Code that opens a YouTube or Vimeo video or an MP4 file: the steps, where to use it, video tips and mistakes to avoid.",
+        "domande": [
+          {
+            "question": "Can you put a video inside a QR Code?",
+            "answer": "No: the QR Code only holds a short address that opens the video page. That’s why the Video QR is dynamic and you can change the video even after printing."
+          },
+          {
+            "question": "Does it work with YouTube videos?",
+            "answer": "Yes: paste the video link and the QR page shows it ready to play. The video must be public or unlisted, not private."
+          },
+          {
+            "question": "Can the video play on its own?",
+            "answer": "Yes, if you turn on autoplay. It starts muted, because phones block automatic sound: viewers turn it on with a tap."
+          },
+          {
+            "question": "Can I change the video after printing the QR?",
+            "answer": "Yes: replace the link from the dashboard and the printed code opens the new video straight away."
+          }
+        ],
+        "cta": {
+          "titolo": "Create your",
+          "accento": "video QR Code",
+          "testo": "Paste the video link, choose colours and logo and download the code for free.",
+          "label": "Create the video QR",
+          "to": "/genera/video"
+        }
+      },
+      "es": {
+        "titolo": "Código QR para vídeo: cómo crear uno que funcione a la primera",
+        "descrizione": "Cómo crear un código QR que abre un vídeo de YouTube, Vimeo o un MP4: los pasos, dónde usarlo, cómo preparar el vídeo y los errores que evitar.",
+        "domande": [
+          {
+            "question": "¿Se puede meter un vídeo dentro de un código QR?",
+            "answer": "No: el código QR solo contiene una dirección corta que abre la página del vídeo. Por eso el QR Vídeo es dinámico y puedes cambiar el vídeo incluso después de imprimirlo."
+          },
+          {
+            "question": "¿Funciona con vídeos de YouTube?",
+            "answer": "Sí: pegas el enlace del vídeo y la página del QR lo muestra listo para reproducir. El vídeo tiene que ser público u oculto, no privado."
+          },
+          {
+            "question": "¿El vídeo puede empezar solo?",
+            "answer": "Sí, si activas la reproducción automática. Empieza sin sonido, porque los móviles bloquean el audio automático: quien lo ve lo activa con un toque."
+          },
+          {
+            "question": "¿Puedo cambiar el vídeo después de imprimir el QR?",
+            "answer": "Sí: desde el panel sustituyes el enlace y el código ya impreso abre enseguida el vídeo nuevo."
+          }
+        ],
+        "cta": {
+          "titolo": "Crea tu",
+          "accento": "código QR para vídeo",
+          "testo": "Pega el enlace del vídeo, elige colores y logotipo y descarga el código gratis.",
+          "label": "Crear el QR del vídeo",
+          "to": "/genera/video"
+        }
+      },
+      "fr": {
+        "titolo": "QR code vidéo : comment en créer un qui marche du premier coup",
+        "descrizione": "Créer un QR code qui ouvre une vidéo YouTube, Vimeo ou un fichier MP4 : les étapes, où l’utiliser, préparer la vidéo et les erreurs à éviter.",
+        "domande": [
+          {
+            "question": "Peut-on mettre une vidéo dans un QR code ?",
+            "answer": "Non : le QR code ne contient qu’une adresse courte qui ouvre la page de la vidéo. C’est pour cela que le QR Vidéo est dynamique et que vous pouvez changer la vidéo même après l’impression."
+          },
+          {
+            "question": "Est-ce que ça marche avec les vidéos YouTube ?",
+            "answer": "Oui : vous collez le lien de la vidéo et la page du QR l’affiche prête à être lancée. La vidéo doit être publique ou non répertoriée, pas privée."
+          },
+          {
+            "question": "La vidéo peut-elle démarrer toute seule ?",
+            "answer": "Oui, si vous activez la lecture automatique. Elle démarre sans le son, car les téléphones bloquent l’audio automatique : on l’active d’un toucher."
+          },
+          {
+            "question": "Puis-je changer la vidéo après avoir imprimé le QR ?",
+            "answer": "Oui : vous remplacez le lien depuis le tableau de bord et le code déjà imprimé ouvre aussitôt la nouvelle vidéo."
+          }
+        ],
+        "cta": {
+          "titolo": "Créez votre",
+          "accento": "QR code vidéo",
+          "testo": "Collez le lien de la vidéo, choisissez couleurs et logo et téléchargez le code gratuitement.",
+          "label": "Créer le QR de la vidéo",
+          "to": "/genera/video"
+        }
+      },
+      "de": {
+        "titolo": "QR-Code für Videos: So startet er beim ersten Scan",
+        "descrizione": "So erstellst du einen QR-Code, der ein Video von YouTube, Vimeo oder eine MP4-Datei öffnet: Schritte, Einsatzideen, Tipps und häufige Fehler.",
+        "domande": [
+          {
+            "question": "Kann man ein Video in einen QR-Code packen?",
+            "answer": "Nein: Der QR-Code enthält nur eine kurze Adresse, die die Seite des Videos öffnet. Deshalb ist der Video-QR dynamisch und du kannst das Video auch nach dem Druck austauschen."
+          },
+          {
+            "question": "Funktioniert das mit YouTube-Videos?",
+            "answer": "Ja: Du fügst den Link zum Video ein und die QR-Seite zeigt es abspielbereit an. Das Video muss öffentlich oder nicht gelistet sein, nicht privat."
+          },
+          {
+            "question": "Kann das Video von selbst starten?",
+            "answer": "Ja, wenn du die automatische Wiedergabe einschaltest. Es startet ohne Ton, weil Handys automatischen Ton blockieren: Man schaltet ihn mit einem Tippen ein."
+          },
+          {
+            "question": "Kann ich das Video nach dem Druck des QR-Codes ändern?",
+            "answer": "Ja: Du ersetzt den Link im Dashboard und der gedruckte Code öffnet sofort das neue Video."
+          }
+        ],
+        "cta": {
+          "titolo": "Erstelle deinen",
+          "accento": "Video-QR-Code",
+          "testo": "Füge den Link zum Video ein, wähle Farben und Logo und lade den Code kostenlos herunter.",
+          "label": "Video-QR erstellen",
+          "to": "/genera/video"
+        }
+      },
+      "pt": {
+        "titolo": "QR Code para vídeo: como criar um que funcione de primeira",
+        "descrizione": "Como criar um QR Code que abre um vídeo do YouTube, do Vimeo ou um MP4: os passos, onde usar, como preparar o vídeo e os erros a evitar.",
+        "domande": [
+          {
+            "question": "Dá para colocar um vídeo dentro de um QR Code?",
+            "answer": "Não: o QR Code contém apenas um endereço curto que abre a página do vídeo. Por isso o QR Vídeo é dinâmico e você pode trocar o vídeo mesmo depois de imprimir."
+          },
+          {
+            "question": "Funciona com vídeos do YouTube?",
+            "answer": "Sim: você cola o link do vídeo e a página do QR o mostra pronto para tocar. O vídeo precisa ser público ou não listado, não privado."
+          },
+          {
+            "question": "O vídeo pode começar sozinho?",
+            "answer": "Sim, se você ativar a reprodução automática. Ele começa sem som, porque os celulares bloqueiam o áudio automático: quem assiste ativa com um toque."
+          },
+          {
+            "question": "Posso trocar o vídeo depois de imprimir o QR?",
+            "answer": "Sim: pelo painel você substitui o link e o código já impresso abre o vídeo novo na hora."
+          }
+        ],
+        "cta": {
+          "titolo": "Crie o seu",
+          "accento": "QR Code para vídeo",
+          "testo": "Cole o link do vídeo, escolha cores e logo e baixe o código grátis.",
+          "label": "Criar o QR do vídeo",
+          "to": "/genera/video"
+        }
+      }
+    }
+  },
+  {
     "slug": "qr-code-rotondo",
     "pubblicato": "2026-10-31",
     "minuti": 3,
