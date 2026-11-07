@@ -9,6 +9,23 @@ export function CorpoDe() {
         Kontrast, Spiegelungen, ein Rand, der beim Schneiden verloren geht. Diese Anleitung sammelt die
         Regeln, die zählen, bevor du hundert Exemplare in die Druckerei schickst.
       </p>
+      <h2>Einen QR-Code in 3 Schritten drucken</h2>
+      <ol>
+        <li>
+          <strong>Erstelle den Code</strong> mit dem <Link href="/genera">QR-Code-Generator</Link>: Wähle den Typ
+          (Website, Speisekarte, WLAN, Visitenkarte …), gib den Inhalt ein und passe Farben und Logo an.
+        </li>
+        <li>
+          <strong>Lade ihn zum Drucken herunter</strong>: als <strong>SVG</strong>, kostenlos und in jeder Größe
+          scharf, oder als <strong>PDF</strong>, bereits auf einer A4-Seite für den Drucker angeordnet (in den
+          kostenpflichtigen Tarifen). Für einen kleinen Druck reicht auch ein großes PNG.
+        </li>
+        <li>
+          <strong>Druck ein Testexemplar</strong> in Originalgröße und scanne es mit zwei Handys, bevor du alle
+          Exemplare druckst.
+        </li>
+      </ol>
+
 
       <h2>1. Die richtige Größe hängt vom Abstand ab</h2>
       <p>
@@ -48,6 +65,13 @@ export function CorpoDe() {
         <li><strong>PNG</strong> für Web, E-Mails oder den Bürodrucker; lade es groß herunter und vergrößere es danach nicht.</li>
         <li>Verwende keinen Screenshot des Codes und komprimiere ihn nicht als JPG: Die Kanten werden unscharf.</li>
       </ul>
+      <p>
+        Ein <strong>Vektor-QR-Code</strong> besteht nicht aus Pixeln, sondern aus Formen: Du kannst ihn vom Etikett
+        bis zur Plakatwand vergrößern, und die Kanten bleiben perfekt. Deshalb verlangen Druckereien dieses
+        Format. Bei DenQr lädst du das SVG kostenlos herunter, auch für statische Codes; das druckfertige PDF gibt
+        es ab dem Starter-Tarif und EPS mit Pro. Bei 300 dpi, der üblichen Druckauflösung, ist ein PNG mit 1024
+        Pixeln etwa 8,7 cm breit und eines mit 2048 Pixeln etwa 17 cm: Darüber werden die Kanten unscharf.
+      </p>
 
       <h2>5. Material und Veredelung</h2>
       <ul>
@@ -56,6 +80,24 @@ export function CorpoDe() {
         <li>Auf gewölbten Flächen (Flaschen, Tassen) halte ihn im Verhältnis zur Wölbung klein, sonst verzerrt er.</li>
         <li>Draußen sonnenbeständige Materialien verwenden: Ein verblasster Code verliert Kontrast.</li>
       </ul>
+      <h2>QR-Codes auf Aufkleber und Etiketten drucken</h2>
+      <p>
+        Aufkleber sind einer der praktischsten Wege, einen QR-Code in die echte Welt zu bringen: ins Schaufenster,
+        an die Kasse, auf ein Produkt oder eine Maschine. Ein paar konkrete Tipps:
+      </p>
+      <ul>
+        <li><strong>Größe:</strong> Der Code sollte mindestens 2 × 2 cm groß sein, ohne den weißen Rand. Bei einem runden Aufkleber muss das Quadrat des Codes vollständig im Kreis liegen.</li>
+        <li><strong>Material:</strong> mattes Vinyl oder mattes Klebepapier; glänzendes Vinyl spiegelt und erschwert das Scannen.</li>
+        <li><strong>Auf Glas:</strong> Wenn der Aufkleber an ein Schaufenster kommt, druck ihn mit deckend weißem Hintergrund: Ein Code auf transparenter Folie lässt sich vor einem dunklen Innenraum nicht scannen.</li>
+        <li><strong>Etikettenbögen:</strong> Lade den Code als SVG oder PDF herunter und setze ihn in die Vorlage deines Etikettenbogens, um viele auf einmal zu drucken.</li>
+        <li><strong>Draußen:</strong> Verwende UV-beständiges, laminiertes Vinyl, damit der Code in der Sonne nicht an Kontrast verliert.</li>
+      </ul>
+      <p>
+        Wenn die Aufkleber lange hängen bleiben, nimm einen{' '}
+        <Link href="/risorse/qr-code-statico-o-dinamico">dynamischen QR-Code</Link>: Ändern sich Website oder Angebot,
+        aktualisierst du das Ziel, ohne etwas abzulösen oder neu zu drucken.
+      </p>
+
 
       <h2>6. Ein Satz, der sagt, was zu tun ist</h2>
       <p>

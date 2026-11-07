@@ -8,6 +8,23 @@ export function CorpoPt() {
         problema é o código, e sim a impressão: pequeno demais, pouco contraste, um reflexo, uma margem comida
         pelo corte. Este guia reúne as regras que importam antes de mandar cem cópias para a gráfica.
       </p>
+      <h2>Imprimir um QR Code em 3 passos</h2>
+      <ol>
+        <li>
+          <strong>Crie o código</strong> no <Link href="/genera">gerador de QR Code</Link>: escolha o tipo (site,
+          cardápio, Wi-Fi, cartão de visita…), escreva o conteúdo e personalize cores e logo.
+        </li>
+        <li>
+          <strong>Baixe para imprimir</strong>: em <strong>SVG</strong>, grátis e nítido em qualquer tamanho, ou em
+          <strong> PDF</strong> já posicionado em uma folha A4 pronta para a impressora (nos planos pagos). Para uma
+          impressão pequena, um PNG grande também serve.
+        </li>
+        <li>
+          <strong>Imprima uma prova</strong> no tamanho real e escaneie com dois celulares antes de imprimir todas
+          as cópias.
+        </li>
+      </ol>
+
 
       <h2>1. O tamanho certo depende da distância</h2>
       <p>
@@ -47,6 +64,13 @@ export function CorpoPt() {
         <li><strong>PNG</strong> para a web, o e-mail ou uma impressão de escritório; baixe em tamanho grande e não amplie depois.</li>
         <li>Não use uma captura de tela do código nem o comprima em JPG: as bordas ficam borradas.</li>
       </ul>
+      <p>
+        Um <strong>QR Code vetorial</strong> não é feito de pixels, mas de formas: você pode ampliá-lo de uma
+        etiqueta até um outdoor e as bordas continuam perfeitas. Por isso é o formato que as gráficas pedem. Na
+        DenQr o SVG é baixado grátis, inclusive para os códigos estáticos; o PDF pronto para imprimir vem com o
+        plano Starter e o EPS com o Pro. A 300 dpi, a resolução padrão de impressão, um PNG de 1024 pixels mede
+        cerca de 8,7 cm e um de 2048 pixels cerca de 17 cm: acima disso as bordas começam a ficar borradas.
+      </p>
 
       <h2>5. Materiais e acabamentos</h2>
       <ul>
@@ -55,6 +79,24 @@ export function CorpoPt() {
         <li>Em superfícies curvas (garrafas, canecas), mantenha o código pequeno em relação à curva, senão ele se deforma.</li>
         <li>Em áreas externas, use materiais resistentes ao sol: um código desbotado perde contraste.</li>
       </ul>
+      <h2>Imprimir QR Code em adesivos e etiquetas</h2>
+      <p>
+        Os adesivos são uma das formas mais práticas de levar um QR Code para o mundo real: na vitrine, no caixa,
+        em um produto ou em um equipamento. Algumas dicas específicas:
+      </p>
+      <ul>
+        <li><strong>Tamanho:</strong> o código deve ter pelo menos 2 × 2 cm, sem contar a margem branca. Em um adesivo redondo, o quadrado do código precisa ficar inteiro dentro do círculo.</li>
+        <li><strong>Material:</strong> vinil fosco ou papel adesivo fosco; o vinil brilhante reflete a luz e atrapalha a leitura.</li>
+        <li><strong>No vidro:</strong> se o adesivo for para a vitrine, imprima com fundo branco opaco: um código em película transparente não é lido com o interior escuro atrás.</li>
+        <li><strong>Folhas de etiquetas:</strong> baixe o código em SVG ou PDF e coloque no modelo da sua folha de etiquetas para imprimir várias de uma vez.</li>
+        <li><strong>Área externa:</strong> use vinil laminado resistente a raios UV para o código não perder contraste no sol.</li>
+      </ul>
+      <p>
+        Se os adesivos vão ficar colados por muito tempo, use um{' '}
+        <Link href="/risorse/qr-code-statico-o-dinamico">QR Code dinâmico</Link>: se o site ou a oferta mudar, você
+        atualiza o destino sem descolar nem reimprimir nada.
+      </p>
+
 
       <h2>6. Uma frase que diga o que fazer</h2>
       <p>

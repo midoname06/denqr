@@ -1398,7 +1398,8 @@ export const DATI_GUIDE: DatiGuida[] = [
   {
     "slug": "stampare-qr-code",
     "pubblicato": "2026-10-23",
-    "minuti": 5,
+    "aggiornato": "2026-11-07",
+    "minuti": 6,
     "testi": {
       "it": {
         "titolo": "Come stampare un QR Code che si legge sempre",
@@ -1423,6 +1424,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Come provo il QR Code prima di stampare?",
             "answer": "Stampa un esemplare alla dimensione reale e leggilo con due telefoni diversi, alla distanza e con la luce del posto in cui starà."
+          },
+          {
+            "question": "Come stampo un QR Code su adesivi?",
+            "answer": "Almeno 2 × 2 cm, su vinile o carta adesiva opaca, con fondo bianco se va su vetro. Scarica il codice in SVG o PDF e mettilo nel modello del foglio di etichette."
           }
         ],
         "cta": {
@@ -1456,6 +1461,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "How do I test the QR Code before printing?",
             "answer": "Print one sample at the real size and scan it with two different phones, at the distance and in the light of the place where it will be."
+          },
+          {
+            "question": "How do I print a QR Code on stickers?",
+            "answer": "At least 2 × 2 cm, on matte vinyl or matte adhesive paper, with a white background if it goes on glass. Download the code as SVG or PDF and place it in your label sheet template."
           }
         ],
         "cta": {
@@ -1467,8 +1476,8 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "es": {
-        "titolo": "Cómo imprimir un código QR que siempre se lea",
-        "descrizione": "Las reglas para imprimir un código QR que se lea a la primera: tamaño según la distancia, contraste, margen, formato del archivo, materiales y prueba.",
+        "titolo": "Imprimir QR: cómo hacerlo para que se lea siempre",
+        "descrizione": "Cómo imprimir un QR que se lea a la primera: los pasos, el tamaño según la distancia, SVG o PDF, pegatinas, materiales y la prueba antes de imprimir.",
         "domande": [
           {
             "question": "¿De qué tamaño debe ser un código QR impreso?",
@@ -1489,6 +1498,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "¿Cómo pruebo el código QR antes de imprimir?",
             "answer": "Imprime un ejemplar al tamaño real y léelo con dos móviles distintos, a la distancia y con la luz del sitio donde estará."
+          },
+          {
+            "question": "¿Cómo imprimo un QR en pegatinas?",
+            "answer": "Al menos 2 × 2 cm, en vinilo o papel adhesivo mate, con fondo blanco si va en un cristal. Descarga el código en SVG o PDF y colócalo en la plantilla de tu hoja de etiquetas."
           }
         ],
         "cta": {
@@ -1522,6 +1535,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Comment tester le QR code avant d’imprimer ?",
             "answer": "Imprimez un exemplaire à la taille réelle et scannez-le avec deux téléphones différents, à la distance et dans la lumière du lieu où il sera."
+          },
+          {
+            "question": "Comment imprimer un QR code sur des autocollants ?",
+            "answer": "Au moins 2 × 2 cm, sur vinyle ou papier adhésif mat, avec un fond blanc s’il va sur une vitre. Téléchargez le code en SVG ou PDF et placez-le dans le modèle de votre planche d’étiquettes."
           }
         ],
         "cta": {
@@ -1555,6 +1572,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Wie teste ich den QR-Code vor dem Druck?",
             "answer": "Druck ein Exemplar in echter Größe und scanne es mit zwei verschiedenen Handys, aus dem Abstand und im Licht des Ortes, an dem es hängen wird."
+          },
+          {
+            "question": "Wie drucke ich einen QR-Code auf Aufkleber?",
+            "answer": "Mindestens 2 × 2 cm, auf mattem Vinyl oder mattem Klebepapier, mit weißem Hintergrund, wenn er auf Glas kommt. Lade den Code als SVG oder PDF herunter und setze ihn in die Vorlage deines Etikettenbogens."
           }
         ],
         "cta": {
@@ -1588,6 +1609,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Como testo o QR Code antes de imprimir?",
             "answer": "Imprima um exemplar no tamanho real e leia com dois celulares diferentes, na distância e com a luz do lugar onde ele vai ficar."
+          },
+          {
+            "question": "Como imprimir um QR Code em adesivos?",
+            "answer": "Pelo menos 2 × 2 cm, em vinil ou papel adesivo fosco, com fundo branco se for no vidro. Baixe o código em SVG ou PDF e coloque no modelo da sua folha de etiquetas."
           }
         ],
         "cta": {
