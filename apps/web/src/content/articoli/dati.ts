@@ -1415,7 +1415,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "Che formato uso per la tipografia?",
-            "answer": "SVG o PDF, che sono vettoriali e restano nitidi a qualsiasi dimensione. Il PNG va bene per il web e per stampe piccole."
+            "answer": "SVG o PDF, che sono vettoriali e restano nitidi a qualsiasi dimensione. Su DenQr l’SVG è gratis, il PDF arriva con il piano Starter. Il PNG va bene per il web e per stampe piccole."
           },
           {
             "question": "Perché il mio QR Code stampato non si legge?",
@@ -1433,7 +1433,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         "cta": {
           "titolo": "Crea un QR Code",
           "accento": "pronto da stampare",
-          "testo": "Scarica il tuo codice in SVG o PDF e stampalo senza sorprese.",
+          "testo": "Scarica il tuo codice in SVG, gratis, e stampalo senza sorprese.",
           "label": "Crea il tuo QR Code",
           "to": "/genera"
         }
@@ -1452,7 +1452,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "Which format should I use for professional printing?",
-            "answer": "SVG or PDF, which are vector formats and stay sharp at any size. PNG is fine for the web and small prints."
+            "answer": "SVG or PDF, which are vector formats and stay sharp at any size. On DenQr SVG is free and PDF comes with the Starter plan. PNG is fine for the web and small prints."
           },
           {
             "question": "Why does my printed QR Code not scan?",
@@ -1470,7 +1470,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         "cta": {
           "titolo": "Create a QR Code",
           "accento": "ready to print",
-          "testo": "Download your code as SVG or PDF and print it without surprises.",
+          "testo": "Download your code as SVG for free and print it without surprises.",
           "label": "Create your QR Code",
           "to": "/genera"
         }
@@ -1489,7 +1489,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "¿Qué formato uso para la imprenta?",
-            "answer": "SVG o PDF, que son vectoriales y se mantienen nítidos a cualquier tamaño. El PNG vale para la web y para impresiones pequeñas."
+            "answer": "SVG o PDF, que son vectoriales y se mantienen nítidos a cualquier tamaño. En DenQr el SVG es gratis y el PDF llega con el plan Starter. El PNG vale para la web y para impresiones pequeñas."
           },
           {
             "question": "¿Por qué no se lee mi código QR impreso?",
@@ -1507,7 +1507,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         "cta": {
           "titolo": "Crea un código QR",
           "accento": "listo para imprimir",
-          "testo": "Descarga tu código en SVG o PDF e imprímelo sin sorpresas.",
+          "testo": "Descarga tu código en SVG, gratis, e imprímelo sin sorpresas.",
           "label": "Crear tu código QR",
           "to": "/genera"
         }
@@ -1526,7 +1526,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "Quel format pour l’impression professionnelle ?",
-            "answer": "SVG ou PDF, des formats vectoriels qui restent nets à toutes les tailles. Le PNG convient au web et aux petites impressions."
+            "answer": "SVG ou PDF, des formats vectoriels qui restent nets à toutes les tailles. Sur DenQr, le SVG est gratuit et le PDF arrive avec le forfait Starter. Le PNG convient au web et aux petites impressions."
           },
           {
             "question": "Pourquoi mon QR code imprimé ne se scanne pas ?",
@@ -1544,7 +1544,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         "cta": {
           "titolo": "Créez un QR code",
           "accento": "prêt à imprimer",
-          "testo": "Téléchargez votre code en SVG ou PDF et imprimez-le sans mauvaise surprise.",
+          "testo": "Téléchargez votre code en SVG, gratuitement, et imprimez-le sans mauvaise surprise.",
           "label": "Créer votre QR code",
           "to": "/genera"
         }
@@ -1563,7 +1563,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "Welches Format brauche ich für den Profidruck?",
-            "answer": "SVG oder PDF, also Vektorformate, die in jeder Größe scharf bleiben. PNG reicht für Web und kleine Drucke."
+            "answer": "SVG oder PDF, also Vektorformate, die in jeder Größe scharf bleiben. Bei DenQr ist SVG kostenlos, PDF gibt es ab dem Starter-Tarif. PNG reicht für Web und kleine Drucke."
           },
           {
             "question": "Warum lässt sich mein gedruckter QR-Code nicht scannen?",
@@ -1581,7 +1581,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         "cta": {
           "titolo": "Erstelle einen QR-Code,",
           "accento": "bereit für den Druck",
-          "testo": "Lade deinen Code als SVG oder PDF herunter und drucke ihn ohne Überraschungen.",
+          "testo": "Lade deinen Code kostenlos als SVG herunter und drucke ihn ohne Überraschungen.",
           "label": "QR-Code erstellen",
           "to": "/genera"
         }
@@ -1600,7 +1600,7 @@ export const DATI_GUIDE: DatiGuida[] = [
           },
           {
             "question": "Qual formato uso para a gráfica?",
-            "answer": "SVG ou PDF, que são vetoriais e continuam nítidos em qualquer tamanho. O PNG serve para a web e para impressões pequenas."
+            "answer": "SVG ou PDF, que são vetoriais e continuam nítidos em qualquer tamanho. Na DenQr o SVG é grátis e o PDF vem com o plano Starter. O PNG serve para a web e para impressões pequenas."
           },
           {
             "question": "Por que o meu QR Code impresso não é lido?",
@@ -1618,7 +1618,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         "cta": {
           "titolo": "Crie um QR Code",
           "accento": "pronto para imprimir",
-          "testo": "Baixe o seu código em SVG ou PDF e imprima sem surpresas.",
+          "testo": "Baixe o seu código em SVG, grátis, e imprima sem surpresas.",
           "label": "Criar o seu QR Code",
           "to": "/genera"
         }
