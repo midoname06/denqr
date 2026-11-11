@@ -67,3 +67,16 @@ export function percorsoNellaLingua(percorso: string, lingua: unknown): string {
   if (primo && eLingua(primo)) return percorso;
   return percorso === '/' ? `/${lingua}` : `/${lingua}${percorso}`;
 }
+
+/**
+ * Qualunque link a denqr.com nella lingua del destinatario (email): le pagine
+ * del sito prendono il prefisso (`/privacy` → `/en/privacy`), la dashboard
+ * `?lingua=en` (così anche il login, se la sessione è scaduta, si apre in
+ * quella lingua). Idempotente; i link ad altri siti restano come sono.
+ */
+export function linkNellaLingua(url: string, lingua: Lingua): string {
+  const base = config.APP_URL.replace(/\/$/, '');
+  if (url !== base && !url.startsWith(`${base}/`) && !url.startsWith(`${base}?`)) return url;
+  const resto = url.slice(base.length) || '/';
+  return `${base}${percorsoNellaLingua(resto.startsWith('/') ? resto : `/${resto}`, lingua)}`;
+}

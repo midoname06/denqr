@@ -366,10 +366,13 @@ TRADUZIONI = {
 
 
 def url_lingua(url: str, lingua: str) -> str:
-    """Link al sito nella lingua del template: /genera → /en/genera; la dashboard no."""
+    """Link al sito nella lingua del template: /genera → /en/genera, /dashboard → /dashboard?lingua=en
+    (stessa regola di `linkNellaLingua` nell'API: anche il login, a sessione scaduta, si apre in quella lingua)."""
     base = "https://denqr.com"
-    if lingua == "it" or not url.startswith(base) or url.startswith(base + "/dashboard"):
+    if lingua == "it" or not url.startswith(base):
         return url
+    if url.startswith(base + "/dashboard"):
+        return f"{url}{'&' if '?' in url else '?'}lingua={lingua}"
     return f"{base}/{lingua}{url[len(base):]}"
 
 

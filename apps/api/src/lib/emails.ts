@@ -1,6 +1,6 @@
 import { config } from '../config.js';
 import { mailer, type MailMessage } from '../adapters/mail.js';
-import { LOCALE_DATE, linguaDi, urlSito, type Lingua } from './lingua.js';
+import { LOCALE_DATE, linguaDi, linkNellaLingua, urlSito, type Lingua } from './lingua.js';
 import { traduttoreEmail, type Tr } from './emailTesti.js';
 
 /**
@@ -76,7 +76,7 @@ function footer(t: Tr, l: Lingua, nota?: string): string {
     <tr><td align="center" style="padding:44px 20px 40px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
         <tr>
-          <td valign="middle"><a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-footer.png')}" width="135" height="40" alt="DenQr" style="display:block;border:0"></a></td>
+          <td valign="middle"><a href="${urlSito('/', l)}" style="text-decoration:none"><img src="${ASSET('logo-footer.png')}" width="135" height="40" alt="DenQr" style="display:block;border:0"></a></td>
           <td valign="middle" align="right" style="font-family:${TEXT};font-size:15px;line-height:22px;font-weight:600;color:#ffffff">${t('Hai una domanda?')}<br><a href="mailto:supporto@denqr.com" style="color:${BRAND.lime};text-decoration:underline">${t('Scrivici')}</a></td>
         </tr>
         <tr>
@@ -91,15 +91,16 @@ function footer(t: Tr, l: Lingua, nota?: string): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
         <tr><td style="font-family:${TEXT};font-size:12px;line-height:19px;color:${BRAND.muted}">
           ${nota ?? t('Hai ricevuto questa email perché esiste un account DenQr collegato a questo indirizzo.')}
-          <br><a href="${urlSito('/risorse', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Centro assistenza')}</a> &nbsp;&middot;&nbsp; <a href="${config.APP_URL}/privacy" style="color:${BRAND.ink};text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="${urlSito('/contatti', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Contatti')}</a>
+          <br><a href="${urlSito('/risorse', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Centro assistenza')}</a> &nbsp;&middot;&nbsp; <a href="${urlSito('/privacy', l)}" style="color:${BRAND.ink};text-decoration:underline">Privacy</a> &nbsp;&middot;&nbsp; <a href="${urlSito('/contatti', l)}" style="color:${BRAND.ink};text-decoration:underline">${t('Contatti')}</a>
         </td></tr>
       </table>
     </td></tr>
   </table>`;
 }
 
-function layout({ title, body, cta, hero, lingua = 'it', nota }: LayoutOptions): string {
+function layout({ title, body, cta: ctaOriginale, hero, lingua = 'it', nota }: LayoutOptions): string {
   const t = traduttoreEmail(lingua);
+  const cta = ctaOriginale && { ...ctaOriginale, url: linkNellaLingua(ctaOriginale.url, lingua) };
   return `<!doctype html><html lang="${lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
 <style>@media only screen and (max-width:480px){.titolo{font-size:30px !important;line-height:29px !important}}</style>
@@ -111,7 +112,7 @@ function layout({ title, body, cta, hero, lingua = 'it', nota }: LayoutOptions):
         <tr><td style="padding:0 0 20px">
           <!-- Logo su tessera bianca: in modalità scura (Gmail, Outlook) lo sfondo
                diventa nero ma l'immagine no, e il "DenQr" scuro sparirebbe. -->
-          <a href="${config.APP_URL}" style="text-decoration:none"><img src="${ASSET('logo-chip.png')}" width="125" height="48" alt="DenQr" style="display:block;border:0"></a>
+          <a href="${urlSito('/', lingua)}" style="text-decoration:none"><img src="${ASSET('logo-chip.png')}" width="125" height="48" alt="DenQr" style="display:block;border:0"></a>
         </td></tr>
         <tr><td>
           ${
@@ -237,7 +238,7 @@ export const emails = {
 
   async welcome(to: string, name: string) {
     const { l, t } = await perDestinatario(to);
-    const url = `${config.APP_URL}/dashboard`;
+    const url = linkNellaLingua(`${config.APP_URL}/dashboard`, l);
     await send({
       to,
       subject: t('Benvenuto in DenQr'),
@@ -283,7 +284,7 @@ export const emails = {
         body: p(
           t('Abbiamo registrato il pagamento di <b>{importo}</b> per il piano <b>{piano}</b>. Trovi la fattura nella sezione Fatturazione.', { importo: amount, piano: planName }),
         ),
-        cta: { label: t('Vai alla fatturazione'), url: `${config.APP_URL}/dashboard/fatturazione` },
+        cta: { label: t('Vai alla fatturazione'), url: linkNellaLingua(`${config.APP_URL}/dashboard/fatturazione`, l) },
       }),
     });
   },
@@ -300,7 +301,7 @@ export const emails = {
         body: p(
           t('Non siamo riusciti ad addebitare il rinnovo del piano <b>{piano}</b>. Aggiorna il metodo di pagamento per evitare la sospensione dei QR dinamici.', { piano: planName }),
         ),
-        cta: { label: t('Aggiorna pagamento'), url: `${config.APP_URL}/dashboard/fatturazione` },
+        cta: { label: t('Aggiorna pagamento'), url: linkNellaLingua(`${config.APP_URL}/dashboard/fatturazione`, l) },
       }),
     });
   },
@@ -460,7 +461,7 @@ export const emails = {
     const { l, t } = await perDestinatario(to);
     const data = dataLunga(input.scadenza, l);
     const durata = durataRegalo(input.giorni, l);
-    const url = `${config.APP_URL}/dashboard`;
+    const url = linkNellaLingua(`${config.APP_URL}/dashboard`, l);
     const v = { nome: esc(input.nome), piano: esc(input.piano), durata, data, daChi: esc(input.daChi) };
     await send({
       to,
@@ -522,7 +523,7 @@ export const emails = {
     const { l, t } = await perDestinatario(to);
     const data = dataLunga(input.scadenza, l);
     const quando = quandoTra(input.giorni, t);
-    const url = `${config.APP_URL}/dashboard/fatturazione`;
+    const url = linkNellaLingua(`${config.APP_URL}/dashboard/fatturazione`, l);
     const v = { nome: esc(input.nome), piano: esc(input.piano), data, quando };
     await send({
       to,
@@ -594,7 +595,7 @@ export const emails = {
     await send({
       to,
       subject: una ? t('Nuova risposta a “{modulo}”', { modulo: input.modulo }) : t('{n} nuove risposte a “{modulo}”', { n: input.totale, modulo: input.modulo }),
-      text: t('{titolo} al modulo “{modulo}”. Aprile qui: {url}', { titolo, modulo: input.modulo, url: input.url }),
+      text: t('{titolo} al modulo “{modulo}”. Aprile qui: {url}', { titolo, modulo: input.modulo, url: linkNellaLingua(input.url, l) }),
       html: layout({
         lingua: l,
         title: titolo,
@@ -654,7 +655,7 @@ export const emails = {
     await send({
       to,
       subject: t('Hanno trovato “{oggetto}”: nuovo messaggio', { oggetto: d.oggetto }),
-      text: `${t('Nuovo messaggio per “{oggetto}”:', { oggetto: d.oggetto })}\n\n${d.testo}\n\n${t('Apri i messaggi: {url}', { url: d.url })}`,
+      text: `${t('Nuovo messaggio per “{oggetto}”:', { oggetto: d.oggetto })}\n\n${d.testo}\n\n${t('Apri i messaggi: {url}', { url: linkNellaLingua(d.url, l) })}`,
       html: layout({
         lingua: l,
         title: t('Nuovo messaggio per il tuo oggetto'),
@@ -711,7 +712,7 @@ export const emails = {
   /** Impostazioni → Notifiche → "Picchi di scansioni" (notificheService). */
   async scanSpike(to: string, d: { qrId: string; nomeQr: string; oggi: number; media: number }) {
     const { l, t } = await perDestinatario(to);
-    const url = `${config.APP_URL}/dashboard/analytics?qr=${encodeURIComponent(d.qrId)}`;
+    const url = linkNellaLingua(`${config.APP_URL}/dashboard/analytics?qr=${encodeURIComponent(d.qrId)}`, l);
     const confronto =
       d.media > 0
         ? t('Di solito ne fa circa <b>{media}</b> al giorno.', { media: d.media })
@@ -774,7 +775,7 @@ export const emails = {
           p(t('Ciao {nome}, ecco come sono andati i tuoi QR Code dal {dal} al {al}.', { nome: esc(d.nome.split(' ')[0] || d.nome), dal: dataLunga(d.dal, l), al: dataLunga(d.al, l) })) +
           blocchi +
           `<p style="margin:20px 0 0;font-size:13px;color:${BRAND.muted}">${t('Puoi disattivare il report in Impostazioni → Notifiche.')}</p>`,
-        cta: { label: t('Apri le statistiche'), url: `${config.APP_URL}/dashboard/analytics` },
+        cta: { label: t('Apri le statistiche'), url: linkNellaLingua(`${config.APP_URL}/dashboard/analytics`, l) },
       }),
     });
   },
@@ -859,7 +860,7 @@ export const emails = {
           `<p style="margin:0 0 12px">${t('Ciao {nome}, abbiamo ricevuto la tua richiesta:', { nome: esc(nome) })}</p>` +
           `<p style="margin:0 0 16px;font-size:15px"><b>${esc(oggetto)}</b></p>` +
           `<p style="margin:0">${t('Ti rispondiamo il prima possibile. Se hai un account DenQr, trovi la conversazione nella sezione Supporto della dashboard.')}</p>`,
-        cta: { label: t('Vai al supporto'), url: `${config.APP_URL}/dashboard/supporto` },
+        cta: { label: t('Vai al supporto'), url: linkNellaLingua(`${config.APP_URL}/dashboard/supporto`, l) },
       }),
     });
   },
@@ -867,7 +868,7 @@ export const emails = {
   /** Al cliente: risposta dello staff a un ticket. */
   async ticketRisposta(to: string, nome: string, numero: number, oggetto: string, testo: string, ticketId: string) {
     const { l, t } = await perDestinatario(to);
-    const url = `${config.APP_URL}/dashboard/supporto/${ticketId}`;
+    const url = linkNellaLingua(`${config.APP_URL}/dashboard/supporto/${ticketId}`, l);
     await send({
       to,
       replyTo: config.CONTACT_TO,

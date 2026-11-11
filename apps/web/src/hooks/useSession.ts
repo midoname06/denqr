@@ -3,7 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getCurrentUser, type MeResponse } from '@/services/meService';
-import { linguaRicordata, percorsoInLingua } from '@/i18n/lingue';
+import { eLingua, linguaRicordata, percorsoInLingua } from '@/i18n/lingue';
+
+/**
+ * Login quando la sessione manca. La lingua è quella del link (`?lingua=en`,
+ * per esempio da un'email), altrimenti quella del sito visitata per ultima;
+ * con `?next=` si torna alla pagina della dashboard che si voleva aprire.
+ */
+function loginPerRitorno(): string {
+  const url = new URL(window.location.href);
+  const richiesta = url.searchParams.get('lingua');
+  url.searchParams.delete('lingua');
+  const lingua = eLingua(richiesta) ? richiesta : linguaRicordata();
+  const pagina = url.pathname + url.search + url.hash;
+  const torna = url.pathname.startsWith('/dashboard') ? pagina : null;
+  const login = percorsoInLingua('/login', lingua);
+  return torna ? `${login}?next=${encodeURIComponent(torna)}` : login;
+}
 
 const PROFILO_AGGIORNATO = 'denqr:profilo-aggiornato';
 
@@ -48,8 +64,7 @@ export function useSession(options: { redirect?: boolean } = {}) {
         } else {
           setMe(null);
           setStatus('unauthenticated');
-          /* Il login nella lingua del sito visitata per ultima. */
-          if (redirect) router.replace(percorsoInLingua('/login', linguaRicordata()));
+          if (redirect) router.replace(loginPerRitorno());
         }
         return res;
       } catch {
