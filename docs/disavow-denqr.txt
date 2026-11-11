@@ -1,0 +1,40 @@
+# Disavow file per denqr.com, da caricare in Google Search Console:
+# https://search.google.com/search-console/disavow-links (proprietà denqr.com)
+# Preparato l'11 novembre 2026 dal rapporto backlink di Semrush: tutti i
+# 32 domini che linkano denqr.com sono spam automatico (fabbriche di link
+# .xyz, finti negozi, siti "fiverr-seo", finte recensioni di servizi SEO
+# che citano denqr.com senza che l'abbiamo mai chiesto). Nessuna azione
+# manuale di Google al momento. Se in futuro arrivano link veri, NON
+# aggiungerli qui: il file sostituisce ogni volta quello precedente.
+domain:rankvance.com
+domain:authoritystack.xyz
+domain:backlinkdock.xyz
+domain:bloggerlinks.xyz
+domain:guestpostmarket.xyz
+domain:hockeyjerseyscheap.us
+domain:juicelinks.xyz
+domain:kaila.biz
+domain:link-pen.com
+domain:linkalchemy.xyz
+domain:linkequity.xyz
+domain:nairmobilya.com
+domain:nike-outletonline.com
+domain:offpagestudio.xyz
+domain:pandorajewelry-officialsites.us
+domain:pmt-ae.com
+domain:postandrank.xyz
+domain:rankandlink.xyz
+domain:rankscalers.xyz
+domain:seoboosthq.xyz
+domain:serplift.xyz
+domain:sponsoredlinks.xyz
+domain:webmaster-philippines.com
+domain:ecopepelu.com
+domain:fiverr-affordable-seo-services.site
+domain:fiverr-cost-effective-seo.site
+domain:fiverr-quality-seo-at-affordable-rates.site
+domain:fiverr-seo-for-business-growth.site
+domain:fiverr-seo-for-small-businesses.site
+domain:seorankoworld.shop
+domain:site-ranking-agency.shop
+domain:vacation-trips.shop

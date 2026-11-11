@@ -13,23 +13,29 @@ Oggi nessun sito linka denqr.com: è il punto più debole rispetto ai concorrent
 
 ## 1. Dati base (uguali ovunque)
 
+Aggiornati l'11 novembre 2026 da `packages/db/src/plans.ts` e `PREZZI_SEO`.
+
 | Campo | Valore |
 |---|---|
 | Nome | DenQr |
 | Sito | https://denqr.com |
+| Pagina prezzi | https://denqr.com/prezzi (EN: https://denqr.com/en/prezzi) |
 | Categoria | QR Code Generator · Marketing · Digital menu |
-| Piattaforma | Web (browser su computer e telefono). Nessuna app da installare. |
-| Lingue | Italiano, inglese, spagnolo, francese, tedesco |
-| Modello di prezzo | Freemium |
+| Piattaforma | Web (browser su computer e telefono), cloud/SaaS. Nessuna app da installare. |
+| Lingue | Italiano, inglese, spagnolo, francese, tedesco, portoghese (Brasile) |
+| Modello di prezzo | Freemium (piano Free per sempre, senza carta di credito) |
 | Prezzi | Free 0 € · Starter 5,99 €/mese (49,90 €/anno) · Pro 9,99 €/mese (99,90 €/anno) |
+| Prezzo di partenza (moduli "Starting price") | 5,99 € al mese |
+| Prova gratuita | No: c'è il piano Free senza scadenza |
+| A chi serve | Ristoranti e bar, negozi e piccole imprese, marketing e agenzie, eventi, scuole e formazione, agenti immobiliari, professionisti |
 | Logo quadrato | `apps/web/public/icon-512.png` (512 × 512) |
 | Immagine di copertina | `apps/web/public/og/denqr.png` (1200 × 627) |
-| Social | Instagram `@denqr_official`, Facebook (pagina DenQr) |
+| Social | Instagram https://www.instagram.com/denqr_official/ · Facebook https://www.facebook.com/profile.php?id=61595676565463 · LinkedIn https://www.linkedin.com/company/denqr/ · YouTube https://www.youtube.com/@denqr_official · X https://x.com/denqr_official |
 | Email di contatto | usare l'indirizzo aziendale di DenQr (non quello personale) |
 
-**Alternative da indicare** (le directory chiedono "a cosa è alternativo"): QR Code Generator (qr-code-generator.com), QRCode Monkey, ME-QR, QRCodeChimp, QR Tiger, Uniqode, Flowcode.
+**Alternative da indicare** (le directory chiedono "a cosa è alternativo"): QR Code Generator (qr-code-generator.com), QRCode Monkey, ME-QR, QRCodeChimp, QR Tiger, Uniqode, Flowcode, Linktree (per DenQr Page), Mentimeter e Kahoot (per Vote e Quiz).
 
-**Tag:** qr code generator, dynamic qr code, qr code with logo, digital menu, vcard, qr code analytics, link in bio, free qr code.
+**Tag:** qr code generator, dynamic qr code, qr code with logo, digital menu, vcard qr code, qr code analytics, link in bio, free qr code, live polls, lost and found qr.
 
 ---
 
@@ -44,16 +50,20 @@ Oggi nessun sito linka denqr.com: è il punto più debole rispetto ai concorrent
 
 - **IT:** Generatore di QR Code con logo e colori. QR statici gratis e senza scadenza, QR dinamici modificabili dopo la stampa, statistiche e menu digitale.
 - **EN:** QR code generator with logo and colors. Free static QR codes that never expire, dynamic QR codes you can edit after printing, scan stats and digital menus.
+- **ES:** Generador de códigos QR con logo y colores. QR estáticos gratis y sin caducidad, QR dinámicos editables tras imprimir, estadísticas y menú digital.
+- **FR:** Générateur de QR codes avec logo et couleurs. QR statiques gratuits sans expiration, QR dynamiques modifiables après impression, statistiques et menu digital.
+- **DE:** QR-Code-Generator mit Logo und Farben. Kostenlose statische QR-Codes ohne Ablauf, dynamische QR-Codes nach dem Druck änderbar, Statistiken und Speisekarte.
+- **PT:** Gerador de QR Code com logo e cores. QR estáticos grátis e sem validade, QR dinâmicos editáveis após a impressão, estatísticas e cardápio digital.
 
-### Descrizione lunga (circa 120 parole)
+### Descrizione lunga (circa 130 parole)
 
 **IT**
 
-DenQr è un generatore di QR Code che funziona nel browser, su computer e telefono. Crei QR per siti web, WiFi, vCard, WhatsApp, PDF, foto, video, social, eventi e molto altro, e li personalizzi con logo, colori, forme e cornici. I QR statici sono gratis, non scadono e non hanno limiti di scansione. I QR dinamici si possono modificare dopo la stampa e mostrano quante volte vengono inquadrati, in quali giorni, da quali dispositivi e città. Nello stesso account ci sono il menu digitale per ristoranti, DenQr Page (pagina personale con tutti i link), moduli, quiz e votazioni. Download in PNG e SVG, PDF con Starter ed EPS con Pro. Disponibile in italiano, inglese, spagnolo, francese e tedesco.
+DenQr è un generatore di QR Code che funziona nel browser, su computer e telefono. Crei QR per siti web, WiFi, vCard, WhatsApp, PDF, foto, video, social, eventi e molto altro, e li personalizzi con logo, colori, forme e cornici. I QR statici sono gratis, non scadono e non hanno limiti di scansione. I QR dinamici si possono modificare dopo la stampa e mostrano quante volte vengono inquadrati, in quali giorni, da quali dispositivi e città. Nello stesso account ci sono il menu digitale per ristoranti, DenQr Page (pagina con tutti i link), i moduli e quattro strumenti che partono da un QR: Quiz, votazioni dal vivo (Vote), un'etichetta per ritrovare gli oggetti smarriti (Lost) e una cassetta delle idee (IdeaLab). Download in PNG e SVG, PDF con Starter ed EPS con Pro. Disponibile in italiano, inglese, spagnolo, francese, tedesco e portoghese.
 
 **EN**
 
-DenQr is a QR code generator that runs in your browser, on desktop and mobile. Create QR codes for websites, Wi-Fi, vCards, WhatsApp, PDFs, photos, videos, social media, events and more, and customize them with your logo, colors, shapes and frames. Static QR codes are free, never expire and have no scan limits. Dynamic QR codes can be edited after printing and show how many times they are scanned, on which days, from which devices and cities. The same account includes a digital menu for restaurants, DenQr Page (a personal page with all your links), forms, quizzes and polls. Download as PNG and SVG, PDF with Starter and EPS with Pro. Available in English, Italian, Spanish, French and German.
+DenQr is a QR code generator that runs in your browser, on desktop and mobile. Create QR codes for websites, Wi-Fi, vCards, WhatsApp, PDFs, photos, videos, social media, events and more, and customize them with your logo, colors, shapes and frames. Static QR codes are free, never expire and have no scan limits. Dynamic QR codes can be edited after printing and show how many times they are scanned, on which days, from which devices and cities. The same account includes a digital menu for restaurants, DenQr Page (a link-in-bio page), forms and four tools that start from a QR code: Quiz, live polls (Vote), a lost-and-found tag for your belongings (Lost) and an idea box (IdeaLab). Download as PNG and SVG, PDF with Starter and EPS with Pro. Available in English, Italian, Spanish, French, German and Portuguese.
 
 ### Funzioni principali (elenco)
 
@@ -65,28 +75,124 @@ DenQr is a QR code generator that runs in your browser, on desktop and mobile. C
 | Logo, colori, sfumature, forme dei moduli e cornici | Logo, colors, gradients, module shapes and frames |
 | 25 tipi: sito, WiFi, vCard, WhatsApp, PDF, foto, video, social | 25 types: website, Wi-Fi, vCard, WhatsApp, PDF, photo, video, social |
 | Menu digitale per ristoranti, anche da foto o PDF del menu | Digital restaurant menu, even from a photo or PDF of your menu |
-| DenQr Page: pagina personale con tutti i link | DenQr Page: a personal page with all your links |
-| Moduli, quiz e votazioni via QR | Forms, quizzes and polls via QR |
-| Dashboard con cartelle | Dashboard with folders |
+| DenQr Page: pagina personale con tutti i link | DenQr Page: a link-in-bio page with all your links |
+| Moduli e quiz via QR, con classifica | Forms and quizzes via QR, with leaderboard |
+| DenQr Vote: votazioni dal vivo, risultati a schermo intero | DenQr Vote: live polls with full-screen results |
+| DenQr Lost: chi trova l'oggetto ti scrive senza vedere i tuoi dati | DenQr Lost: whoever finds your item can message you without seeing your details |
+| DenQr IdeaLab: raccolta di idee e suggerimenti, anche anonimi | DenQr IdeaLab: collect ideas and suggestions, anonymous if you like |
+| Creazione in blocco e dashboard con cartelle | Bulk creation and a dashboard with folders |
 | PNG e SVG; PDF (Starter); EPS (Pro) | PNG and SVG; PDF (Starter); EPS (Pro) |
 
 ### Cosa include ogni piano (per i moduli "Pricing")
 
 | Piano | Prezzo | IT | EN |
 |---|---|---|---|
-| Free | 0 € | QR statici illimitati; 3 QR dinamici attivi 6 mesi, 500 scansioni ciascuno; PNG e SVG | Unlimited static QR codes; 3 dynamic QR codes active for 6 months, 500 scans each; PNG and SVG |
-| Starter | 5,99 €/mese o 49,90 €/anno | 12 QR dinamici senza scadenza, scansioni illimitate, menu digitale, PDF | 12 dynamic QR codes with no expiry, unlimited scans, digital menu, PDF |
-| Pro | 9,99 €/mese o 99,90 €/anno | 100 QR dinamici, Smart URL, password, EPS | 100 dynamic QR codes, Smart URL, password protection, EPS |
+| Free | 0 € | QR statici illimitati; 3 QR dinamici attivi 6 mesi, 500 scansioni ciascuno; 1 quiz, 1 votazione, 1 oggetto Lost, 1 IdeaLab; PNG e SVG | Unlimited static QR codes; 3 dynamic QR codes active for 6 months, 500 scans each; 1 quiz, 1 poll, 1 Lost item, 1 IdeaLab; PNG and SVG |
+| Starter | 5,99 €/mese o 49,90 €/anno | 12 QR dinamici senza scadenza, scansioni illimitate, menu digitale, DenQr Page, moduli, creazione in blocco, PDF | 12 dynamic QR codes with no expiry, unlimited scans, digital menu, DenQr Page, forms, bulk creation, PDF |
+| Pro | 9,99 €/mese o 99,90 €/anno | 100 QR dinamici, Smart URL, password, statistiche per 1 anno, EPS | 100 dynamic QR codes, Smart URL, password protection, 1 year of analytics, EPS |
 
 ### Post di lancio (Product Hunt e simili)
 
 **EN, primo commento del creatore**
 
-Hi everyone! I built DenQr because most QR generators either lock basic features behind a paywall or bury you in options. With DenQr, static QR codes are free forever, with your logo and colors. When you need more, dynamic QR codes let you change the link after printing and see how many people scan them. There's also a digital restaurant menu, a link-in-bio page, and forms, quizzes and polls that start from a QR code. It's available in 5 languages. I'd love your feedback: what would make it more useful for you?
+Hi everyone! I built DenQr because most QR generators either lock basic features behind a paywall or bury you in options. With DenQr, static QR codes are free forever, with your logo and colors. When you need more, dynamic QR codes let you change the link after printing and see how many people scan them. There's also a digital restaurant menu, a link-in-bio page, and quizzes, live polls, an idea box and a lost-and-found tag that all start from a QR code. It's available in 6 languages. I'd love your feedback: what would make it more useful for you?
 
 **IT, per gruppi e community italiane**
 
-Ciao a tutti! Ho creato DenQr, un generatore di QR Code: i QR statici con logo e colori sono gratis e non scadono, quelli dinamici si modificano dopo la stampa e mostrano quante persone li inquadrano. C'è anche il menu digitale per ristoranti e una pagina con tutti i link. Mi piacerebbe sapere cosa ne pensate e cosa aggiungereste.
+Ciao a tutti! Ho creato DenQr, un generatore di QR Code: i QR statici con logo e colori sono gratis e non scadono, quelli dinamici si modificano dopo la stampa e mostrano quante persone li inquadrano. C'è anche il menu digitale per ristoranti, una pagina con tutti i link, e quiz, votazioni dal vivo e una cassetta delle idee che partono da un QR. Mi piacerebbe sapere cosa ne pensate e cosa aggiungereste.
+
+---
+
+## 2b. Testi campo per campo, directory per directory
+
+Quasi tutte le directory sono in inglese: si usano i testi EN qui sotto. Dove un campo non è elencato, prendere il valore dalla sezione 1.
+
+### AlternativeTo
+
+| Campo | Testo |
+|---|---|
+| Application name | DenQr |
+| Website | https://denqr.com |
+| Short description | QR code generator with logo and colors. Free static QR codes that never expire, dynamic QR codes you can edit after printing, scan stats and digital menus. |
+| Description | Descrizione lunga EN (sezione 2) |
+| License / Pricing | Freemium · Proprietary |
+| Platforms | Online / Web-based |
+| Features (tag) | QR Code Generator, Dynamic QR codes, Analytics, Customizable, Link in bio, Digital menu, Multilingual |
+| Alternative to | QRCode Monkey, QR Code Generator, ME-QR, QRCodeChimp, QR Tiger |
+
+### SaaSHub
+
+| Campo | Testo |
+|---|---|
+| Name / URL | DenQr · https://denqr.com |
+| Tagline | QR codes with your logo, editable and trackable |
+| Description | Descrizione lunga EN |
+| Categories | QR Code Generator, Marketing Tools, Restaurant Menu |
+| Alternatives | QRCode Monkey, QR Code Generator, ME-QR, QRCodeChimp, QR Tiger, Uniqode, Flowcode |
+| Pricing | Freemium; paid plans from €5.99/month |
+
+### G2
+
+| Campo | Testo |
+|---|---|
+| Product name | DenQr |
+| Category | QR Code Generator Software (se manca: Mobile Marketing Software) |
+| Product description | Descrizione breve EN, poi nel profilo la descrizione lunga |
+| Pricing | Free €0 · Starter €5.99/month (€49.90/year) · Pro €9.99/month (€99.90/year) |
+| Free version | Yes |
+| Deployment | Cloud, SaaS, Web-based |
+
+### Capterra · GetApp · Software Advice (un solo modulo)
+
+| Campo | Testo |
+|---|---|
+| Product name | DenQr |
+| Product summary (max ~150 caratteri) | QR code generator with logo and colors: free static QR codes, editable dynamic QR codes with scan analytics, digital menus and link-in-bio pages. |
+| Description | Descrizione lunga EN |
+| Target users | Restaurants, small businesses, marketers and agencies, event organizers, schools, real estate agents |
+| Starting price | €5.99 per month |
+| Pricing model | Per month / per year |
+| Free version / Free trial | Yes / No |
+| Deployment | Cloud, SaaS, Web-based · Supported devices: Windows, Mac, iPhone, Android (via browser) |
+| Languages | English, Italian, Spanish, French, German, Portuguese |
+| Features da spuntare | QR code generation, Customizable branding, Analytics/Reporting, Bulk QR code generation, Link management, Mobile access |
+
+### GoodFirms
+
+| Campo | Testo |
+|---|---|
+| Software name / URL | DenQr · https://denqr.com |
+| Category | QR Code Generator Software |
+| Description | Descrizione lunga EN |
+| Pricing | Freemium; Starter €5.99/month, Pro €9.99/month |
+| Features | Elenco EN della sezione 2 (prime 8 righe) |
+
+### SourceForge / Slashdot
+
+| Campo | Testo |
+|---|---|
+| Category | QR Code Generators |
+| Headline | QR codes with your logo, editable and trackable |
+| Description | Descrizione lunga EN |
+| Pricing | Free version available; paid plans from €5.99/month |
+| Audience | Restaurants, small businesses and marketers who need branded, trackable QR codes |
+| Attenzione | non scegliere opzioni "Featured" o pubblicità: sono a pagamento |
+
+### WebCatalog
+
+Basta l'indirizzo https://denqr.com; nome DenQr, categoria Business o Productivity, descrizione breve EN.
+
+### Product Hunt
+
+| Campo | Testo |
+|---|---|
+| Name | DenQr |
+| Tagline (max 60) | QR codes with your logo, editable and trackable |
+| Description (max 260) | Free QR code generator with your logo and colors. Static codes never expire; dynamic ones can be edited after printing and show scan stats. Plus digital menus, a link-in-bio page, quizzes, live polls and more. In 6 languages. |
+| Topics | Productivity, Marketing, Design Tools |
+| Pricing | Free options available |
+| First comment | "Post di lancio" EN qui sopra |
+| Immagini (1270 × 760, 3-5) | 1) editor del QR con logo e colori; 2) statistiche delle scansioni; 3) menu digitale sul telefono; 4) DenQr Page; 5) votazione a schermo intero. Da fare con screenshot veri del sito, niente immagini inventate. |
 
 ---
 
@@ -121,7 +227,7 @@ Per blog e siti che pubblicano classifiche di generatori (meglio se non sono con
 >
 > Hi [Name],
 >
-> I read your article "[title]" and found it really useful. I'm the founder of DenQr (https://denqr.com), a QR code generator where static QR codes with logo and colors are free forever, and dynamic QR codes can be edited after printing with scan statistics. It also includes a digital restaurant menu and a link-in-bio page, in 5 languages.
+> I read your article "[title]" and found it really useful. I'm the founder of DenQr (https://denqr.com), a QR code generator where static QR codes with logo and colors are free forever, and dynamic QR codes can be edited after printing with scan statistics. It also includes a digital restaurant menu and a link-in-bio page, in 6 languages.
 >
 > If you ever update the article, I'd be glad if you considered it. Happy to give you a Pro account to test it.
 >
@@ -134,7 +240,7 @@ Per blog e siti che pubblicano classifiche di generatori (meglio se non sono con
 >
 > Ciao [Nome],
 >
-> ho letto il vostro articolo "[titolo]" e l'ho trovato molto utile. Sono il fondatore di DenQr (https://denqr.com), un generatore di QR Code con cui i QR statici con logo e colori sono gratis per sempre, e quelli dinamici si modificano dopo la stampa e hanno le statistiche. C'è anche il menu digitale per ristoranti e una pagina con tutti i link, in 5 lingue.
+> ho letto il vostro articolo "[titolo]" e l'ho trovato molto utile. Sono il fondatore di DenQr (https://denqr.com), un generatore di QR Code con cui i QR statici con logo e colori sono gratis per sempre, e quelli dinamici si modificano dopo la stampa e hanno le statistiche. C'è anche il menu digitale per ristoranti e una pagina con tutti i link, in 6 lingue.
 >
 > Se un giorno aggiornerete l'articolo, mi farebbe piacere se lo prendeste in considerazione. Posso darvi un account Pro per provarlo.
 >
