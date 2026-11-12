@@ -19,7 +19,7 @@
 @font-face{font-family:"Archivo";src:url("/fonts/archivo-latin.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:"Inter";src:url("/fonts/inter-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
 :root{
-  --forest:#163300;--lime:#9FE870;--leaf:#82C644;--sage:#8A9A78;--mist:#E2F6D5;
+  --forest:#163300;--lime:#9FE870;--leaf:#82C644;--sage:#6E7F5D;--mist:#E2F6D5;
   --stone:#E8EBE6;--paper:#FBFBFB;--card:#FFFFFF;--ink:#0E0F0C;--ink2:#5D605B;--hair:#E1E4DE;--night:#161816;
   --display:"Archivo","Arial Narrow","Inter",sans-serif;
   --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -30,13 +30,18 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
+::selection{background:var(--lime);color:var(--forest)}
+:focus-visible{outline:3px solid var(--forest);outline-offset:3px;border-radius:8px}
+.final :focus-visible,footer :focus-visible,.plan.pro :focus-visible{outline-color:var(--lime)}
+.skip{position:absolute;left:16px;top:-80px;z-index:100;background:var(--forest);color:var(--lime);padding:12px 18px;border-radius:999px;font-weight:650}
+.skip:focus{top:12px}
 p{margin:0;text-wrap:pretty}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
 
 /* Titoli come su denqr.com: Archivo 900 compresso, maiuscolo, interlinea sotto 1 */
 .display{font-family:var(--display);font-weight:900;font-variation-settings:"wdth" 66;text-transform:uppercase;line-height:.86;letter-spacing:-.01em;word-spacing:.06em;margin:0;text-wrap:balance;overflow-wrap:break-word}
-.d-hero{font-size:clamp(3.4rem,1.1rem + 7.4vw,7rem)}
-.d-xl{font-size:clamp(2.9rem,1.2rem + 5.4vw,5.4rem)}
+.d-hero{font-size:clamp(3.25rem,1.2rem + 6.2vw,5.75rem)}
+.d-xl{font-size:clamp(2.6rem,1.2rem + 4.4vw,4.75rem)}
 .d-lg{font-size:clamp(2.2rem,1.2rem + 3vw,3.4rem)}
 .d-md{font-size:clamp(1.7rem,1.3rem + 1.2vw,2.2rem);line-height:.92}
 .sage{color:var(--sage)}
@@ -67,23 +72,24 @@ p{margin:0;text-wrap:pretty}
 
 /* Hero */
 .hero{background:var(--stone);padding:64px 0 120px;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
 .checks{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:12px}
 .checks li{display:flex;gap:12px;align-items:flex-start;font-size:clamp(18px,1.6vw,21px);font-weight:500}
 .tick{width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--forest);display:grid;place-items:center;flex:none;margin-top:2px}
 .tick svg{width:14px;height:14px}
 .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
-.mini{display:flex;gap:22px;flex-wrap:wrap;margin-top:24px;font-size:16px;color:#3A3D38}
+.mini{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:24px;font-size:15px;color:#3A3D38}
 .mini>span{display:flex;align-items:center;gap:8px}
 .mini svg{width:16px;height:16px;color:var(--leaf)}
-.stage{position:relative;height:clamp(520px,54vw,680px)}
+.stage{--pw:clamp(270px,27vw,330px);position:relative;height:clamp(520px,54vw,680px)}
 .phone{position:relative;width:310px;aspect-ratio:1206/2622;border-radius:48px;background:#0E0F0C;padding:9px;flex:none;box-shadow:0 0 0 1.5px #2A2E26,0 60px 90px -50px rgba(14,15,12,.7),0 24px 40px -26px rgba(14,15,12,.45)}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:40px}
-.stage .phone{position:absolute;left:50%;top:6px;width:clamp(270px,27vw,330px);transform:translateX(-50%) rotate(5deg);animation:float 7s ease-in-out infinite}
+.stage .phone{position:absolute;left:50%;top:6px;width:var(--pw);transform:translateX(-50%) rotate(5deg);animation:float 7s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateX(-50%) rotate(5deg) translateY(0)}50%{transform:translateX(-50%) rotate(5deg) translateY(-12px)}}
 .pill{position:absolute;display:flex;align-items:center;gap:9px;background:#fff;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:650;box-shadow:0 14px 30px -18px rgba(14,15,12,.5);animation:bob 8s ease-in-out infinite;white-space:nowrap}
 .pill svg{width:17px;height:17px;color:var(--forest)}
-.pill.p1{left:-2%;top:9%}.pill.p2{right:-4%;top:27%;animation-delay:-3s}.pill.p3{left:-6%;top:58%;animation-delay:-5s}.pill.p4{right:-1%;top:78%;animation-delay:-1.5s}
+.pill.p1,.pill.p3{right:calc(50% + var(--pw)/2 - 26px)}.pill.p2,.pill.p4{left:calc(50% + var(--pw)/2 - 6px)}
+.pill.p1{top:10%}.pill.p2{top:27%;animation-delay:-3s}.pill.p3{top:57%;animation-delay:-5s}.pill.p4{top:74%;animation-delay:-1.5s}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 
 /* Striscia sotto l'hero */
@@ -100,13 +106,17 @@ section{padding:110px 0}
 .panel{position:relative;border-radius:32px;overflow:hidden;background:var(--stone);min-height:600px;display:flex;justify-content:center;align-items:flex-start}
 .panel.sky{background:url("/dshift/sky.jpg") center/cover}
 .panel .phone{margin-top:54px;margin-bottom:-150px;width:300px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:36px}
-.card{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);padding:26px;transition:transform .2s ease,box-shadow .2s ease}
-.card:hover{transform:translateY(-3px);box-shadow:0 26px 44px -34px rgba(14,15,12,.5)}
 .ico{width:50px;height:50px;border-radius:50%;background:var(--mist);color:var(--forest);display:grid;place-items:center;margin-bottom:18px}
 .ico svg{width:23px;height:23px}
-.card h3{font-family:var(--body);font-size:21px;font-weight:700;letter-spacing:-.015em;margin:0 0 6px}
-.card p{color:var(--ink2);font-size:17px}
+.feat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:stretch}
+.feat .panel{min-height:480px;height:100%}
+.feat .panel .phone{margin-bottom:-400px}
+.flist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:1.5px solid var(--ink);align-content:start}
+.flist li{display:flex;gap:16px;align-items:flex-start;padding:30px 28px 30px 0;border-bottom:1px solid var(--hair)}
+.flist li:nth-child(even){padding-left:28px;padding-right:0;border-left:1px solid var(--hair)}
+.flist .ico{flex:none;margin:0}
+.flist h3{font-size:21px;font-weight:700;letter-spacing:-.015em;margin:0 0 6px}
+.flist p{color:var(--ink2);font-size:17px}
 
 .band{background:var(--stone)}
 .head{max-width:900px;margin-bottom:48px}
@@ -127,7 +137,7 @@ section{padding:110px 0}
 .tag{font-size:12px;font-weight:750;padding:5px 9px;border-radius:8px}
 .t-m{background:#FDE9CC;color:#7A4B00}.t-p{background:#D5E6FB;color:#1B4E8C}.t-n{background:#E3D7FA;color:#4A2A93}.t-r{background:#DDE1E6;color:#4A5563}
 .sheet{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.sheet span{aspect-ratio:1;border-radius:8px}
+.sheet span{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:750}
 .pdfs{display:flex;gap:14px;justify-content:center}
 .pdf{width:30%;aspect-ratio:210/297;background:#fff;border:1px solid var(--hair);border-radius:8px;padding:9px;box-shadow:0 14px 22px -18px rgba(14,15,12,.5);display:flex;flex-direction:column;gap:6px}
 .pdf:nth-child(2){transform:translateY(-10px)}
@@ -140,10 +150,11 @@ section{padding:110px 0}
 .rows b{display:block;font-size:21px;font-weight:700;letter-spacing:-.015em}
 .rows div span{display:block;color:var(--ink2);font-size:17px;margin-top:3px}
 
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:980px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.plan.langcard{background:transparent;border:1.5px solid var(--ink)}
 .plan{background:var(--card);border:1px solid var(--hair);border-radius:28px;padding:34px;display:flex;flex-direction:column}
 .plan.pro{background:var(--night);color:#fff;border-color:var(--night);position:relative}
-.plan .badge{position:absolute;top:26px;right:26px;background:var(--lime);color:var(--forest);font-size:13px;font-weight:750;padding:7px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.plan .badge{position:absolute;top:30px;right:30px;background:var(--lime);color:var(--forest);font-size:13px;font-weight:750;padding:7px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
 .plan .per{font-size:16px;color:var(--ink2);margin-top:12px}
 .plan.pro .per{color:#B5B9B0}
 .plan ul{list-style:none;padding:0;margin:26px 0 30px;display:grid;gap:14px;flex:1;align-content:start}
@@ -151,10 +162,10 @@ section{padding:110px 0}
 .plan .btn{width:100%}
 .plan.pro .lime{color:var(--lime)}
 
-.howit{padding-bottom:90px}
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.steps li{background:var(--card);border:1px solid var(--hair);border-radius:28px;padding:30px}
-.num{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--lime);color:var(--forest);font-family:var(--display);font-weight:900;font-variation-settings:"wdth" 66;font-size:32px;margin-bottom:20px}
+.howit{padding-bottom:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.steps li{border-top:1.5px solid var(--ink);padding:18px 24px 0 0}
+.num{display:block;font-family:var(--display);font-weight:900;font-variation-settings:"wdth" 66;font-size:clamp(4rem,2.4rem + 3.6vw,5.75rem);line-height:.9;margin-bottom:14px}
 .steps h3{font-size:23px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px}
 .steps p{color:var(--ink2);font-size:18px}
 .faq{border-top:1.5px solid var(--ink)}
@@ -168,8 +179,9 @@ section{padding:110px 0}
 .faq details p{color:var(--ink2);font-size:18px;padding:0 54px 24px 0;max-width:60ch}
 .fnote{color:#CFE3C0;font-size:16px!important;margin-top:16px!important}
 
+.dock{display:none}
 .langs{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-.langs span{background:#fff;border:1px solid var(--hair);border-radius:999px;padding:9px 16px;font-size:16px;font-weight:600}
+.langs span{background:#fff;border:1px solid var(--hair);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600}
 
 .final{background:var(--forest);color:#fff;border-radius:40px;margin:0 20px;padding:90px 0 0;overflow:hidden;text-align:center}
 .final .display{color:#fff}
@@ -184,22 +196,27 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
 .foot{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}
 .foot p{color:#B5B9B0;max-width:34ch;margin-top:16px;font-size:16px}
 .cols{display:flex;gap:72px;flex-wrap:wrap}
-.cols h4{font-size:16px;font-weight:700;margin:0 0 16px}
+.cols h3{font-size:16px;font-weight:700;margin:0 0 16px}
 .cols a{display:block;padding:6px 0;font-size:16px;color:#C9CCC5}
 .cols a:hover{color:var(--lime)}
 .legal{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:52px;padding-top:24px;border-top:1px solid #2B2E2A;color:#9A9E95;font-size:14px}
-.lset{display:flex;gap:18px;flex-wrap:wrap}
-.lset button{border:0;background:none;font:inherit;color:#9A9E95;cursor:pointer;padding:0}
+.lset{display:flex;gap:4px 6px;flex-wrap:wrap;margin:0 -10px}
+.lset button{border:0;background:none;font:inherit;color:#9A9E95;cursor:pointer;padding:10px}
 .lset button[aria-current="true"]{color:#fff;font-weight:700}
 .lset button:hover{color:var(--lime)}
 
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
-.reveal.in{opacity:1;transform:none}
 
+@media (max-width:1340px){
+  .pill{display:none}
+}
 @media (max-width:1000px){
   .links{display:none}
   .hero{padding-top:44px}
-  .hero .wrap,.two,.bento,.plans,.steps{grid-template-columns:1fr}
+  .hero .wrap,.two,.bento,.plans,.steps,.feat{grid-template-columns:1fr}
+  .feat{gap:32px}
+  .feat .panel{order:2;min-height:520px;height:auto}
+  .feat .panel .phone{margin-bottom:-150px}
+  .steps{gap:28px}
   .two{gap:40px}
   .stage{height:560px;max-width:520px;margin:0 auto;width:100%}
   .strip .box{grid-template-columns:repeat(3,1fr);row-gap:22px}
@@ -213,8 +230,11 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
   .top .wrap{height:66px;gap:12px}
   .brand{font-size:24px}
   .top .btn{display:none}
-  .cards{grid-template-columns:1fr}
-  .pill{display:none}
+  .flist{grid-template-columns:1fr}
+  .flist li:nth-child(even){padding-left:0;border-left:0}
+  .dock{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:999px;background:var(--lime);color:var(--forest);font-weight:650;font-size:18px;box-shadow:0 18px 30px -14px rgba(14,15,12,.55);transform:translateY(160%);transition:transform .35s cubic-bezier(.16,1,.3,1)}
+  .dock svg{width:18px;height:18px}
+  .dock.on{transform:none}
   .stage{height:520px}
   .btn{width:100%}
   .final{margin:0 10px;border-radius:30px;padding-top:64px}
@@ -222,12 +242,12 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
-  .reveal{opacity:1;transform:none}
   html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#top" data-t="skip">Vai al contenuto</a>
 
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><img src="/dshift/icon.png" alt="" width="38" height="38"><span>D<b>shift</b></span></a>
@@ -288,47 +308,46 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
 
 <section id="come" class="howit">
   <div class="wrap">
-    <div class="head reveal">
-      <p class="eyebrow" data-t="hw_eye">Come funziona</p>
+    <div class="head">
       <h2 class="display d-xl"><span data-t="hw_h1">Tre passi.</span> <span class="sage" data-t="hw_h2">E il mese è pronto.</span></h2>
     </div>
     <ol class="steps">
-      <li class="reveal"><span class="num">1</span><h3 data-t="w1t">Scegli i tuoi turni</h3><p data-t="w1d">Mattina, pomeriggio, notte e riposo ci sono già. Cambi orari e colori come vuoi.</p></li>
-      <li class="reveal"><span class="num">2</span><h3 data-t="w2t">Riempi il calendario</h3><p data-t="w2d">Tocchi i giorni uno a uno, oppure applichi la tua rotazione a tutto il mese.</p></li>
-      <li class="reveal"><span class="num">3</span><h3 data-t="w3t">Attiva la sveglia</h3><p data-t="w3d">Scegli quanto prima vuoi svegliarti. Al resto pensa Dshift.</p></li>
+      <li><span class="num">1</span><h3 data-t="w1t">Scegli i tuoi turni</h3><p data-t="w1d">Mattina, pomeriggio, notte e riposo ci sono già. Cambi orari e colori come vuoi.</p></li>
+      <li><span class="num">2</span><h3 data-t="w2t">Riempi il calendario</h3><p data-t="w2d">Tocchi i giorni uno a uno, oppure applichi la tua rotazione a tutto il mese.</p></li>
+      <li><span class="num">3</span><h3 data-t="w3t">Attiva la sveglia</h3><p data-t="w3d">Scegli quanto prima vuoi svegliarti. Al resto pensa Dshift.</p></li>
     </ol>
   </div>
 </section>
 
-<section id="funzioni" style="padding-top:0">
-  <div class="wrap two">
-    <div class="panel sky reveal"><div class="phone"><img data-shot="types" src="/dshift/it/types.jpg" alt="" loading="lazy" width="660" height="1435"></div></div>
-    <div>
-      <p class="eyebrow reveal" data-t="f_eye">Funzioni</p>
-      <h2 class="display d-xl reveal"><span data-t="f_h1">Mattina, pomeriggio, notte.</span> <span class="sage" data-t="f_h2">Un tocco per turno.</span></h2>
-      <p class="lead reveal" style="margin-top:22px" data-t="f_lead">Mattina, pomeriggio, notte, riposo: i tuoi tipi di turno con orari e colori, a un tocco di distanza.</p>
-      <div class="cards">
-        <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg></div><h3 data-t="k1t">Rotazioni</h3><p data-t="k1d">Salvi la tua sequenza una volta e riempi tutto il mese con un tocco.</p></div>
-        <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 3 6m16-2 2 2"/></svg></div><h3 data-t="k2t">Sveglia del turno</h3><p data-t="k2d">Una vera sveglia che segue il calendario: se cambi un turno, si sposta da sola.</p></div>
-        <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></div><h3 data-t="k3t">Widget e Siri</h3><p data-t="k3d">Il turno di oggi sulla schermata Home. Oppure chiedi: «Che turno ho domani?»</p></div>
-        <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6"/></svg></div><h3 data-t="k4t">Condividi i turni</h3><p data-t="k4d">Mandi un mese o un anno con un link. Chi ha Dshift lo aggiunge con un tocco.</p></div>
-      </div>
+<section id="funzioni">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="display d-xl"><span data-t="f_h1">Mattina, pomeriggio, notte.</span> <span class="sage" data-t="f_h2">Un tocco per turno.</span></h2>
+      <p class="lead" style="margin-top:22px" data-t="f_lead">Mattina, pomeriggio, notte, riposo: i tuoi tipi di turno con orari e colori, a un tocco di distanza.</p>
+    </div>
+    <div class="feat">
+      <div class="panel sky"><div class="phone"><img data-shot="types" src="/dshift/it/types.jpg" alt="" loading="lazy" width="660" height="1435"></div></div>
+      <ul class="flist">
+        <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg></span><div><h3 data-t="k1t">Rotazioni</h3><p data-t="k1d">Salvi la tua sequenza una volta e riempi tutto il mese con un tocco.</p></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4 3 6m16-2 2 2"/></svg></span><div><h3 data-t="k2t">Sveglia del turno</h3><p data-t="k2d">Una vera sveglia che segue il calendario: se cambi un turno, si sposta da sola.</p></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg></span><div><h3 data-t="k3t">Widget e Siri</h3><p data-t="k3d">Il turno di oggi sulla schermata Home. Oppure chiedi: «Che turno ho domani?»</p></div></li>
+        <li><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6"/></svg></span><div><h3 data-t="k4t">Condividi i turni</h3><p data-t="k4d">Mandi un mese o un anno con un link. Chi ha Dshift lo aggiunge con un tocco.</p></div></li>
+      </ul>
     </div>
   </div>
 </section>
 
 <section id="strumenti" class="band">
   <div class="wrap">
-    <div class="head reveal">
-      <p class="eyebrow" data-t="t_eye">Strumenti</p>
+    <div class="head">
       <h2 class="display d-xl"><span data-t="t_h1">Dillo a voce. Fotografalo.</span> <span class="sage" data-t="t_h2">Stampalo.</span></h2>
     </div>
     <div class="bento">
-      <div class="tile reveal">
+      <div class="tile">
         <div class="demo"><div class="bars" aria-hidden="true"><div style="height:62%"></div><div style="height:78%"></div><div class="on" style="height:100%"></div><div style="height:70%"></div><div style="height:52%"></div></div></div>
         <div><h3 class="display d-md" data-t="b1t">Riepilogo del mese</h3><p data-t="b1d">Ore totali, ore notturne e guadagno stimato con le tue tariffe e maggiorazioni.</p></div>
       </div>
-      <div class="tile reveal">
+      <div class="tile">
         <div class="demo">
           <div class="say" data-t="say">«Notte venerdì e sabato, riposo domenica»</div>
           <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -336,15 +355,15 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
         </div>
         <div><h3 class="display d-md" data-t="b2t">Parla</h3><p data-t="b2d">Dici o scrivi i turni con parole tue. Dshift li mette nei giorni giusti.</p></div>
       </div>
-      <div class="tile reveal">
+      <div class="tile">
         <div class="demo"><div class="sheet" aria-hidden="true">
-          <span class="t-m"></span><span class="t-m"></span><span class="t-p"></span><span class="t-p"></span><span class="t-n"></span><span class="t-n"></span><span class="t-r"></span>
-          <span class="t-r"></span><span class="t-m"></span><span class="t-m"></span><span class="t-p"></span><span class="t-p"></span><span class="t-n"></span><span class="t-n"></span>
-          <span class="t-r"></span><span class="t-r"></span><span class="t-m"></span><span class="t-m"></span><span class="t-p"></span><span class="t-p"></span><span class="t-n"></span>
+          <span class="t-m" data-let="m"></span><span class="t-m" data-let="m"></span><span class="t-p" data-let="p"></span><span class="t-p" data-let="p"></span><span class="t-n" data-let="n"></span><span class="t-n" data-let="n"></span><span class="t-r" data-let="r"></span>
+          <span class="t-r" data-let="r"></span><span class="t-m" data-let="m"></span><span class="t-m" data-let="m"></span><span class="t-p" data-let="p"></span><span class="t-p" data-let="p"></span><span class="t-n" data-let="n"></span><span class="t-n" data-let="n"></span>
+          <span class="t-r" data-let="r"></span><span class="t-r" data-let="r"></span><span class="t-m" data-let="m"></span><span class="t-m" data-let="m"></span><span class="t-p" data-let="p"></span><span class="t-p" data-let="p"></span><span class="t-n" data-let="n"></span>
         </div></div>
         <div><h3 class="display d-md" data-t="b3t">Importa la turnistica</h3><p data-t="b3d">Fotografi il foglio dei turni, oppure usi un PDF o un testo. Dshift legge la tua riga e riempie il calendario.</p></div>
       </div>
-      <div class="tile reveal">
+      <div class="tile">
         <div class="demo"><div class="pdfs" aria-hidden="true"><div class="pdf"><b></b><u></u></div><div class="pdf p2"><b></b><u></u></div><div class="pdf p3"><b></b><u></u></div></div></div>
         <div><h3 class="display d-md" data-t="b4t">Esporta in PDF</h3><p data-t="b4d">Sei modelli pronti da stampare o inviare, con o senza eventi, nei tuoi colori.</p></div>
       </div>
@@ -355,27 +374,26 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
 <section id="cloud">
   <div class="wrap two">
     <div>
-      <p class="eyebrow reveal">Dshift Cloud</p>
-      <h2 class="display d-xl reveal"><span data-t="cl_h1">Cambi iPhone.</span> <span class="sage" data-t="cl_h2">I turni ti seguono.</span></h2>
+      <p class="eyebrow">Dshift Cloud</p>
+      <h2 class="display d-xl"><span data-t="cl_h1">Cambi iPhone.</span> <span class="sage" data-t="cl_h2">I turni ti seguono.</span></h2>
       <ul class="rows">
-        <li class="reveal"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r1t">Ritrovi tutto su un nuovo iPhone</b><span data-t="r1d">Accedi e i tuoi turni tornano, esattamente come li avevi lasciati.</span></div></li>
-        <li class="reveal"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r2t">Sincronizzazione automatica</b><span data-t="r2d">Le modifiche si salvano quando apri e chiudi l'app. Non devi ricordarti nulla.</span></div></li>
-        <li class="reveal"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r3t">Accedi come preferisci</b><span data-t="r3d">Con Apple, Google o la tua e-mail.</span></div></li>
-        <li class="reveal"><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r4t">Decidi sempre tu</b><span data-t="r4d">Elimini account e copia nel cloud quando vuoi, direttamente dall'app.</span></div></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r1t">Ritrovi tutto su un nuovo iPhone</b><span data-t="r1d">Accedi e i tuoi turni tornano, esattamente come li avevi lasciati.</span></div></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r2t">Sincronizzazione automatica</b><span data-t="r2d">Le modifiche si salvano quando apri e chiudi l'app. Non devi ricordarti nulla.</span></div></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r3t">Accedi come preferisci</b><span data-t="r3d">Con Apple, Google o la tua e-mail.</span></div></li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b data-t="r4t">Decidi sempre tu</b><span data-t="r4d">Elimini account e copia nel cloud quando vuoi, direttamente dall'app.</span></div></li>
       </ul>
     </div>
-    <div class="panel reveal"><div class="phone"><img data-shot="cloud" src="/dshift/it/cloud.jpg" alt="" loading="lazy" width="660" height="1435"></div></div>
+    <div class="panel"><div class="phone"><img data-shot="cloud" src="/dshift/it/cloud.jpg" alt="" loading="lazy" width="660" height="1435"></div></div>
   </div>
 </section>
 
 <section id="pro" class="band">
   <div class="wrap">
-    <div class="head reveal">
-      <p class="eyebrow" data-t="pr_eye">Prezzi</p>
+    <div class="head">
       <h2 class="display d-xl"><span data-t="pr_h1">Gratis per iniziare.</span> <span class="sage" data-t="pr_h2">Pro quando ti serve di più.</span></h2>
     </div>
     <div class="plans">
-      <div class="plan reveal">
+      <div class="plan">
         <p class="eyebrow" style="margin:0 0 10px" data-t="free">Gratis</p>
         <div class="display d-xl">0 €</div>
         <div class="per" data-t="forever">Per sempre</div>
@@ -388,7 +406,7 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
         </ul>
         <a class="btn btn-line" href="https://apps.apple.com/app/id6833674199" data-t="dlfree">Scarica gratis</a>
       </div>
-      <div class="plan pro reveal">
+      <div class="plan pro">
         <span class="badge" data-t="trial">Prova gratuita</span>
         <p class="eyebrow" style="margin:0 0 10px;color:#B5B9B0">Dshift Pro</p>
         <div class="display d-xl lime">Pro</div>
@@ -403,26 +421,25 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
         </ul>
         <a class="btn btn-lime" href="https://apps.apple.com/app/id6833674199"><span data-t="trypro">Inizia la prova gratuita</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
       </div>
-    </div>
-    <div class="reveal" style="margin-top:72px">
-      <h3 class="display d-lg" data-t="l_h">Dshift parla 13 lingue.</h3>
-      <div class="langs"><span>Italiano</span><span>English</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Português</span><span>العربية</span><span>Română</span><span>Українська</span><span>Polski</span><span>Nederlands</span><span>Türkçe</span><span>简体中文</span></div>
+      <div class="plan langcard">
+        <h3 class="display d-lg" data-t="l_h">Dshift parla 13 lingue.</h3>
+        <div class="langs"><span>Italiano</span><span>English</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Português</span><span>العربية</span><span>Română</span><span>Українська</span><span>Polski</span><span>Nederlands</span><span>Türkçe</span><span>简体中文</span></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section id="faq">
   <div class="wrap two" style="align-items:start">
-    <div class="reveal">
-      <p class="eyebrow" data-t="fq_eye">Domande frequenti</p>
+    <div>
       <h2 class="display d-xl" data-t="fq_h">Le risposte, in breve.</h2>
     </div>
     <div class="faq">
-      <details class="reveal"><summary><span data-t="fa1q">Serve un account?</span><i aria-hidden="true"></i></summary><p data-t="fa1a">No. Apri l'app e inizi subito. L'account serve solo se attivi Dshift Cloud.</p></details>
-      <details class="reveal"><summary><span data-t="fa2q">Funziona senza internet?</span><i aria-hidden="true"></i></summary><p data-t="fa2a">Sì. Calendario, sveglie e riepilogo funzionano senza connessione. Internet serve per Dshift Cloud.</p></details>
-      <details class="reveal"><summary><span data-t="fa3q">Quanto costa Dshift Pro? Posso disdire?</span><i aria-hidden="true"></i></summary><p data-t="fa3a">Il prezzo, mensile o annuale, è indicato nell'App Store del tuo paese. Disdici quando vuoi dalle impostazioni del tuo account Apple.</p></details>
-      <details class="reveal"><summary><span data-t="fa4q">C'è per Android?</span><i aria-hidden="true"></i></summary><p data-t="fa4a">Per ora Dshift è solo per iPhone.</p></details>
-      <details class="reveal"><summary><span data-t="fa5q">Dove sono salvati i miei turni?</span><i aria-hidden="true"></i></summary><p data-t="fa5a">Sul tuo iPhone. Una copia arriva sui nostri server solo se attivi Dshift Cloud, e puoi eliminarla quando vuoi.</p></details>
+      <details><summary><span data-t="fa1q">Serve un account?</span><i aria-hidden="true"></i></summary><p data-t="fa1a">No. Apri l'app e inizi subito. L'account serve solo se attivi Dshift Cloud.</p></details>
+      <details><summary><span data-t="fa2q">Funziona senza internet?</span><i aria-hidden="true"></i></summary><p data-t="fa2a">Sì. Calendario, sveglie e riepilogo funzionano senza connessione. Internet serve per Dshift Cloud.</p></details>
+      <details><summary><span data-t="fa3q">Quanto costa Dshift Pro? Posso disdire?</span><i aria-hidden="true"></i></summary><p data-t="fa3a">Il prezzo, mensile o annuale, è indicato nell'App Store del tuo paese. Disdici quando vuoi dalle impostazioni del tuo account Apple.</p></details>
+      <details><summary><span data-t="fa4q">C'è per Android?</span><i aria-hidden="true"></i></summary><p data-t="fa4a">Per ora Dshift è solo per iPhone.</p></details>
+      <details><summary><span data-t="fa5q">Dove sono salvati i miei turni?</span><i aria-hidden="true"></i></summary><p data-t="fa5a">Sul tuo iPhone. Una copia arriva sui nostri server solo se attivi Dshift Cloud, e puoi eliminarla quando vuoi.</p></details>
     </div>
   </div>
 </section>
@@ -430,17 +447,19 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
 <div>
 <section class="final">
   <div class="wrap">
-    <h2 class="display d-xl reveal"><span data-t="fn_h1">Metti in ordine i tuoi turni.</span> <span class="lime" data-t="fn_h2">Da oggi.</span></h2>
-    <p class="reveal" data-t="fn_p">Scarica Dshift e inserisci il tuo primo mese con una rotazione.</p>
-    <div class="cta reveal">
+    <h2 class="display d-xl"><span data-t="fn_h1">Metti in ordine i tuoi turni.</span> <span class="lime" data-t="fn_h2">Da oggi.</span></h2>
+    <p data-t="fn_p">Scarica Dshift e inserisci il tuo primo mese con una rotazione.</p>
+    <div class="cta">
       <a class="btn btn-lime" href="https://apps.apple.com/app/id6833674199"><span data-t="dl">Scarica su App Store</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
-    <p class="fnote reveal" data-t="fn_note">Gratis. Nessuna registrazione.</p>
-    <div class="phone reveal"><img data-shot="reports" src="/dshift/it/reports.jpg" alt="" loading="lazy" width="660" height="1435"></div>
+    <p class="fnote" data-t="fn_note">Gratis. Nessuna registrazione.</p>
+    <div class="phone"><img data-shot="reports" src="/dshift/it/reports.jpg" alt="" loading="lazy" width="660" height="1435"></div>
   </div>
 </section>
 </div>
 </main>
+
+<a class="dock" id="dock" href="https://apps.apple.com/app/id6833674199"><span data-t="dl">Scarica su App Store</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
 
 <footer>
   <div class="wrap">
@@ -450,8 +469,8 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
         <p data-t="ft_p">Il calendario per chi lavora su turni. Un'app di DenQr.</p>
       </div>
       <div class="cols">
-        <div><h4>App</h4><a href="#funzioni" data-t="nav1">Funzioni</a><a href="#strumenti" data-t="nav2">Strumenti</a><a href="#cloud">Dshift Cloud</a><a href="#pro" data-t="nav4">Prezzi</a></div>
-        <div><h4 data-t="ft_help">Supporto</h4><a href="mailto:app.dshift@denqr.com" data-t="ft_write">Scrivici</a><a href="/dshift/privacy.html" data-priv>Privacy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener" data-t="ft_terms">Termini d'uso</a><a href="https://denqr.com">denqr.com</a></div>
+        <div><h3>App</h3><a href="#funzioni" data-t="nav1">Funzioni</a><a href="#strumenti" data-t="nav2">Strumenti</a><a href="#cloud">Dshift Cloud</a><a href="#pro" data-t="nav4">Prezzi</a></div>
+        <div><h3 data-t="ft_help">Supporto</h3><a href="mailto:app.dshift@denqr.com" data-t="ft_write">Scrivici</a><a href="/dshift/privacy.html" data-priv>Privacy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" rel="noopener" data-t="ft_terms">Termini d'uso</a><a href="https://denqr.com">denqr.com</a></div>
       </div>
     </div>
     <div class="legal">
@@ -464,12 +483,14 @@ footer{background:var(--night);color:#fff;margin-top:110px;padding:64px 0 28px}
 <script>
 (function(){
 var T={
-en:{title:"Dshift — The calendar for your shifts",nav1:"Features",nav2:"Tools",nav4:"Pricing",get:"Get the app",eyebrow:"The shift calendar for iPhone",h1:"Always know your next shift.",c1:"Save your rotation once and fill the month with one tap.",c2:"A real alarm before every shift, even in silent mode.",c3:"See your hours and pay for the month.",dl:"Download on the App Store",how:"See the features",m1:"Free to start",m2:"Open the app and start, no sign-up",m3:"Your shifts stay on your iPhone",p1:"A month in one tap",p2:"Shift alarm",p3:"Monthly hours",p4:"Share with a link",s1:"Calendar",s2:"Rotations",s3:"Alarm",s4:"Speak",s5:"Summary",f_eye:"Features",f_h1:"Morning, afternoon, night.",f_h2:"One tap per shift.",f_lead:"Morning, afternoon, night, day off: your shift types with their times and colours, one tap away.",k1t:"Rotations",k1d:"Save your pattern once and fill the whole month with one tap.",k2t:"Shift alarm",k2d:"A real alarm that follows your calendar: change a shift and it moves by itself.",k3t:"Widgets and Siri",k3d:"Today's shift on your Home Screen. Or just ask: “What shift do I have tomorrow?”",k4t:"Share your shifts",k4d:"Send a month or a year with a link. Anyone with Dshift adds it in one tap.",t_eye:"Tools",t_h1:"Say it. Snap it.",t_h2:"Print it.",b1t:"Monthly summary",b1d:"Total hours, night hours and estimated pay with your rates and bonuses.",say:"“Night on Friday and Saturday, off on Sunday”",added:"3 shifts added",b2t:"Speak",b2d:"Say or type your shifts in your own words. Dshift puts them on the right days.",b3t:"Import your roster",b3d:"Take a photo of the roster, or use a PDF or text. Dshift reads your row and fills the calendar.",b4t:"Export to PDF",b4d:"Six ready-to-print templates, with or without events, in your colours.",cl_h1:"New iPhone.",cl_h2:"Your shifts follow you.",r1t:"Everything back on a new iPhone",r1d:"Sign in and your shifts return, exactly as you left them.",r2t:"Automatic sync",r2d:"Changes are saved when you open and close the app. Nothing to remember.",r3t:"Sign in your way",r3d:"With Apple, Google or your e-mail.",r4t:"You stay in control",r4d:"Delete your account and the cloud copy whenever you like, right from the app.",pr_eye:"Pricing",pr_h1:"Free to start.",pr_h2:"Pro when you need more.",free:"Free",forever:"Forever",g1:"Shift calendar with no limits",g2:"Shift alarm, widgets and Siri",g3:"Monthly hours summary",g4:"One rotation",g5:"Speak: 5 phrases to try it",dlfree:"Download free",trial:"Free trial",per:"Monthly or yearly. Price shown in the App Store.",q1:"Everything in Free",q2:"Unlimited rotations",q3:"Speak with no limits",q4:"Import from photo, PDF or text",q5:"PDF export with six templates",q6:"Dshift Cloud sync",trypro:"Start the free trial",l_h:"Dshift speaks 13 languages.",fn_h1:"Put your shifts in order.",fn_h2:"Starting today.",fn_p:"Download Dshift and add your first month with one rotation.",readpriv:"Read the privacy policy",ft_p:"The calendar for people who work shifts. An app by DenQr.",ft_help:"Support",ft_write:"Contact us",ft_terms:"Terms of use",fn_note:"Free. No sign-up.",hw_eye:"How it works",hw_h1:"Three steps.",hw_h2:"Your month is ready.",w1t:"Pick your shifts",w1d:"Morning, afternoon, night and day off are already there. Change times and colours as you like.",w2t:"Fill the calendar",w2d:"Tap the days one by one, or apply your rotation to the whole month.",w3t:"Turn on the alarm",w3d:"Choose how early you want to wake up. Dshift takes care of the rest.",fq_eye:"Frequently asked questions",fq_h:"The short answers.",fa1q:"Do I need an account?",fa1a:"No. Open the app and start right away. You only need an account if you turn on Dshift Cloud.",fa2q:"Does it work offline?",fa2a:"Yes. The calendar, alarms and summary work without a connection. You need the internet for Dshift Cloud.",fa3q:"How much is Dshift Pro? Can I cancel?",fa3a:"The monthly or yearly price is shown in the App Store for your country. Cancel whenever you like from your Apple account settings.",fa4q:"Is there an Android version?",fa4a:"For now Dshift is only for iPhone.",fa5q:"Where are my shifts stored?",fa5a:"On your iPhone. A copy reaches our servers only if you turn on Dshift Cloud, and you can delete it whenever you like."},
-es:{title:"Dshift — El calendario de tus turnos",nav1:"Funciones",nav2:"Herramientas",nav4:"Precios",get:"Descargar la app",eyebrow:"El calendario de turnos para iPhone",h1:"Sabes siempre qué turno tienes.",c1:"Guarda tu rotación una vez y rellena el mes con un toque.",c2:"Una alarma de verdad antes de cada turno, que suena incluso en silencio.",c3:"Consulta las horas y la ganancia del mes.",dl:"Descargar en el App Store",how:"Ver las funciones",m1:"Gratis para empezar",m2:"Abre la app y empieza, sin registrarte",m3:"Tus turnos se quedan en tu iPhone",p1:"El mes con un toque",p2:"Alarma del turno",p3:"Horas del mes",p4:"Comparte con un enlace",s1:"Calendario",s2:"Rotaciones",s3:"Alarma",s4:"Habla",s5:"Resumen",f_eye:"Funciones",f_h1:"Mañana, tarde, noche.",f_h2:"Un toque por turno.",f_lead:"Mañana, tarde, noche, descanso: tus tipos de turno con sus horarios y colores, a un toque.",k1t:"Rotaciones",k1d:"Guarda tu secuencia una vez y rellena todo el mes con un toque.",k2t:"Alarma del turno",k2d:"Una alarma de verdad que sigue tu calendario: si cambias un turno, se mueve sola.",k3t:"Widgets y Siri",k3d:"El turno de hoy en la pantalla de inicio. O pregunta: «¿Qué turno tengo mañana?»",k4t:"Comparte tus turnos",k4d:"Envía un mes o un año con un enlace. Quien tenga Dshift lo añade con un toque.",t_eye:"Herramientas",t_h1:"Dilo en voz alta. Hazle una foto.",t_h2:"Imprímelo.",b1t:"Resumen del mes",b1d:"Horas totales, horas nocturnas y ganancia estimada con tus tarifas y pluses.",say:"«Noche el viernes y el sábado, descanso el domingo»",added:"3 turnos añadidos",b2t:"Habla",b2d:"Di o escribe tus turnos con tus palabras. Dshift los pone en los días correctos.",b3t:"Importa el cuadrante",b3d:"Haz una foto del cuadrante, o usa un PDF o un texto. Dshift lee tu fila y rellena el calendario.",b4t:"Exporta a PDF",b4d:"Seis plantillas listas para imprimir, con o sin eventos, con tus colores.",cl_h1:"Cambias de iPhone.",cl_h2:"Tus turnos te siguen.",r1t:"Lo recuperas todo en un iPhone nuevo",r1d:"Inicia sesión y tus turnos vuelven, tal como los dejaste.",r2t:"Sincronización automática",r2d:"Los cambios se guardan al abrir y cerrar la app. No tienes que acordarte de nada.",r3t:"Inicia sesión como prefieras",r3d:"Con Apple, Google o tu correo.",r4t:"Tú decides siempre",r4d:"Elimina tu cuenta y la copia en la nube cuando quieras, desde la app.",pr_eye:"Precios",pr_h1:"Gratis para empezar.",pr_h2:"Pro cuando necesites más.",free:"Gratis",forever:"Para siempre",g1:"Calendario de turnos sin límites",g2:"Alarma del turno, widgets y Siri",g3:"Resumen de horas del mes",g4:"Una rotación",g5:"Habla: 5 frases de prueba",dlfree:"Descargar gratis",trial:"Prueba gratis",per:"Mensual o anual. Precio indicado en el App Store.",q1:"Todo lo que incluye Gratis",q2:"Rotaciones ilimitadas",q3:"Habla sin límites",q4:"Importa desde foto, PDF o texto",q5:"Exportación a PDF con seis plantillas",q6:"Sincronización Dshift Cloud",trypro:"Empezar la prueba gratis",l_h:"Dshift habla 13 idiomas.",fn_h1:"Pon tus turnos en orden.",fn_h2:"Desde hoy.",fn_p:"Descarga Dshift y añade tu primer mes con una rotación.",readpriv:"Leer la privacidad",ft_p:"El calendario para quien trabaja a turnos. Una app de DenQr.",ft_help:"Soporte",ft_write:"Escríbenos",ft_terms:"Términos de uso",fn_note:"Gratis. Sin registro.",hw_eye:"Cómo funciona",hw_h1:"Tres pasos.",hw_h2:"Y el mes está listo.",w1t:"Elige tus turnos",w1d:"Mañana, tarde, noche y descanso ya están. Cambia horarios y colores como quieras.",w2t:"Rellena el calendario",w2d:"Toca los días uno a uno, o aplica tu rotación a todo el mes.",w3t:"Activa la alarma",w3d:"Elige con cuánta antelación quieres despertarte. Del resto se encarga Dshift.",fq_eye:"Preguntas frecuentes",fq_h:"Las respuestas, en breve.",fa1q:"¿Hace falta una cuenta?",fa1a:"No. Abres la app y empiezas enseguida. La cuenta solo hace falta si activas Dshift Cloud.",fa2q:"¿Funciona sin internet?",fa2a:"Sí. El calendario, las alarmas y el resumen funcionan sin conexión. Internet hace falta para Dshift Cloud.",fa3q:"¿Cuánto cuesta Dshift Pro? ¿Puedo cancelar?",fa3a:"El precio, mensual o anual, aparece en el App Store de tu país. Cancela cuando quieras desde los ajustes de tu cuenta de Apple.",fa4q:"¿Hay versión para Android?",fa4a:"Por ahora Dshift es solo para iPhone.",fa5q:"¿Dónde se guardan mis turnos?",fa5a:"En tu iPhone. Una copia llega a nuestros servidores solo si activas Dshift Cloud, y puedes eliminarla cuando quieras."},
-fr:{title:"Dshift — Le calendrier de vos services",nav1:"Fonctions",nav2:"Outils",nav4:"Tarifs",get:"Télécharger l’app",eyebrow:"Le calendrier des horaires décalés pour iPhone",h1:"Sachez toujours quel service vous avez.",c1:"Enregistrez votre rotation une fois et remplissez le mois d’un geste.",c2:"Un vrai réveil avant chaque service, qui sonne même en mode silencieux.",c3:"Consultez vos heures et votre gain du mois.",dl:"Télécharger dans l’App Store",how:"Voir les fonctions",m1:"Gratuit pour commencer",m2:"Ouvrez l’app et commencez, sans inscription",m3:"Vos services restent sur votre iPhone",p1:"Le mois d’un geste",p2:"Réveil du service",p3:"Heures du mois",p4:"Partage par lien",s1:"Calendrier",s2:"Rotations",s3:"Réveil",s4:"Parler",s5:"Résumé",f_eye:"Fonctions",f_h1:"Matin, après-midi, nuit.",f_h2:"Un geste par service.",f_lead:"Matin, après-midi, nuit, repos : vos types de service avec leurs horaires et leurs couleurs, à portée de doigt.",k1t:"Rotations",k1d:"Enregistrez votre cycle une fois et remplissez tout le mois d’un geste.",k2t:"Réveil du service",k2d:"Un vrai réveil qui suit votre calendrier : si un service change, il se décale tout seul.",k3t:"Widgets et Siri",k3d:"Le service du jour sur l’écran d’accueil. Ou demandez : « Quel service ai-je demain ? »",k4t:"Partagez vos services",k4d:"Envoyez un mois ou une année avec un lien. Toute personne qui a Dshift l’ajoute d’un geste.",t_eye:"Outils",t_h1:"Dites-le. Photographiez-le.",t_h2:"Imprimez-le.",b1t:"Résumé du mois",b1d:"Heures totales, heures de nuit et gain estimé avec vos taux et majorations.",say:"« Nuit vendredi et samedi, repos dimanche »",added:"3 services ajoutés",b2t:"Parler",b2d:"Dites ou écrivez vos services avec vos mots. Dshift les place aux bons jours.",b3t:"Importez le planning",b3d:"Photographiez le planning, ou utilisez un PDF ou un texte. Dshift lit votre ligne et remplit le calendrier.",b4t:"Exportez en PDF",b4d:"Six modèles prêts à imprimer, avec ou sans événements, à vos couleurs.",cl_h1:"Nouvel iPhone.",cl_h2:"Vos services vous suivent.",r1t:"Tout retrouver sur un nouvel iPhone",r1d:"Connectez-vous et vos services reviennent, exactement comme vous les aviez laissés.",r2t:"Synchronisation automatique",r2d:"Les modifications sont enregistrées à l’ouverture et à la fermeture de l’app. Rien à retenir.",r3t:"Connectez-vous à votre façon",r3d:"Avec Apple, Google ou votre e-mail.",r4t:"Vous gardez la main",r4d:"Supprimez votre compte et la copie dans le cloud quand vous voulez, depuis l’app.",pr_eye:"Tarifs",pr_h1:"Gratuit pour commencer.",pr_h2:"Pro quand il vous en faut plus.",free:"Gratuit",forever:"Pour toujours",g1:"Calendrier des services sans limite",g2:"Réveil du service, widgets et Siri",g3:"Résumé des heures du mois",g4:"Une rotation",g5:"Parler : 5 phrases d’essai",dlfree:"Télécharger gratuitement",trial:"Essai gratuit",per:"Mensuel ou annuel. Prix indiqué dans l’App Store.",q1:"Tout ce qui est dans Gratuit",q2:"Rotations illimitées",q3:"Parler sans limite",q4:"Import depuis une photo, un PDF ou un texte",q5:"Export PDF avec six modèles",q6:"Synchronisation Dshift Cloud",trypro:"Commencer l’essai gratuit",l_h:"Dshift parle 13 langues.",fn_h1:"Mettez vos services en ordre.",fn_h2:"Dès aujourd’hui.",fn_p:"Téléchargez Dshift et ajoutez votre premier mois avec une rotation.",readpriv:"Lire la confidentialité",ft_p:"Le calendrier de celles et ceux qui travaillent en horaires décalés. Une app de DenQr.",ft_help:"Assistance",ft_write:"Nous écrire",ft_terms:"Conditions d’utilisation",fn_note:"Gratuit. Sans inscription.",hw_eye:"Comment ça marche",hw_h1:"Trois étapes.",hw_h2:"Et le mois est prêt.",w1t:"Choisissez vos services",w1d:"Matin, après-midi, nuit et repos sont déjà là. Modifiez horaires et couleurs comme vous voulez.",w2t:"Remplissez le calendrier",w2d:"Touchez les jours un par un, ou appliquez votre rotation à tout le mois.",w3t:"Activez le réveil",w3d:"Choisissez combien de temps avant vous voulez être réveillé. Dshift s’occupe du reste.",fq_eye:"Questions fréquentes",fq_h:"Les réponses, en bref.",fa1q:"Faut-il un compte ?",fa1a:"Non. Ouvrez l’app et commencez tout de suite. Le compte n’est nécessaire que si vous activez Dshift Cloud.",fa2q:"Est-ce que ça marche sans internet ?",fa2a:"Oui. Le calendrier, les réveils et le résumé fonctionnent sans connexion. Internet est nécessaire pour Dshift Cloud.",fa3q:"Combien coûte Dshift Pro ? Puis-je résilier ?",fa3a:"Le prix, mensuel ou annuel, est indiqué dans l’App Store de votre pays. Résiliez quand vous voulez depuis les réglages de votre compte Apple.",fa4q:"Existe-t-il une version Android ?",fa4a:"Pour l’instant, Dshift est uniquement sur iPhone.",fa5q:"Où sont enregistrés mes services ?",fa5a:"Sur votre iPhone. Une copie n’arrive sur nos serveurs que si vous activez Dshift Cloud, et vous pouvez la supprimer quand vous voulez."},
-de:{title:"Dshift — Der Kalender für deine Schichten",nav1:"Funktionen",nav2:"Werkzeuge",nav4:"Preise",get:"App laden",eyebrow:"Der Schichtkalender fürs iPhone",h1:"Du weißt immer, welche Schicht du hast.",c1:"Speichere deine Rotation einmal und fülle den Monat mit einem Tipp.",c2:"Ein echter Wecker vor jeder Schicht, der auch im Stummmodus klingelt.",c3:"Sieh deine Stunden und deinen Verdienst im Monat.",dl:"Im App Store laden",how:"Funktionen ansehen",m1:"Kostenlos starten",m2:"App öffnen und loslegen, ohne Registrierung",m3:"Deine Schichten bleiben auf deinem iPhone",p1:"Der Monat mit einem Tipp",p2:"Schichtwecker",p3:"Stunden im Monat",p4:"Per Link teilen",s1:"Kalender",s2:"Rotationen",s3:"Wecker",s4:"Sprechen",s5:"Übersicht",f_eye:"Funktionen",f_h1:"Früh, Spät, Nacht.",f_h2:"Ein Tipp pro Schicht.",f_lead:"Früh, Spät, Nacht, Frei: deine Schichttypen mit Zeiten und Farben, nur einen Tipp entfernt.",k1t:"Rotationen",k1d:"Speichere dein Muster einmal und fülle den ganzen Monat mit einem Tipp.",k2t:"Schichtwecker",k2d:"Ein echter Wecker, der deinem Kalender folgt: Ändert sich eine Schicht, stellt er sich von selbst um.",k3t:"Widgets und Siri",k3d:"Die heutige Schicht auf dem Home-Bildschirm. Oder frag einfach: „Welche Schicht habe ich morgen?“",k4t:"Schichten teilen",k4d:"Sende einen Monat oder ein Jahr per Link. Wer Dshift hat, fügt ihn mit einem Tipp hinzu.",t_eye:"Werkzeuge",t_h1:"Sag es. Fotografier es.",t_h2:"Druck es.",b1t:"Monatsübersicht",b1d:"Gesamtstunden, Nachtstunden und geschätzter Verdienst mit deinen Sätzen und Zuschlägen.",say:"„Nacht am Freitag und Samstag, frei am Sonntag“",added:"3 Schichten hinzugefügt",b2t:"Sprechen",b2d:"Sag oder schreib deine Schichten in deinen Worten. Dshift setzt sie auf die richtigen Tage.",b3t:"Dienstplan importieren",b3d:"Fotografiere den Dienstplan oder nutze ein PDF oder einen Text. Dshift liest deine Zeile und füllt den Kalender.",b4t:"Als PDF exportieren",b4d:"Sechs druckfertige Vorlagen, mit oder ohne Termine, in deinen Farben.",cl_h1:"Neues iPhone.",cl_h2:"Deine Schichten kommen mit.",r1t:"Alles zurück auf dem neuen iPhone",r1d:"Melde dich an und deine Schichten sind wieder da, genau wie du sie verlassen hast.",r2t:"Automatische Synchronisierung",r2d:"Änderungen werden beim Öffnen und Schließen der App gesichert. Du musst an nichts denken.",r3t:"Melde dich an, wie du willst",r3d:"Mit Apple, Google oder deiner E-Mail.",r4t:"Du entscheidest",r4d:"Lösche dein Konto und die Cloud-Kopie jederzeit direkt in der App.",pr_eye:"Preise",pr_h1:"Kostenlos starten.",pr_h2:"Pro, wenn du mehr brauchst.",free:"Kostenlos",forever:"Für immer",g1:"Schichtkalender ohne Limit",g2:"Schichtwecker, Widgets und Siri",g3:"Stundenübersicht des Monats",g4:"Eine Rotation",g5:"Sprechen: 5 Sätze zum Ausprobieren",dlfree:"Kostenlos laden",trial:"Gratis testen",per:"Monatlich oder jährlich. Preis im App Store.",q1:"Alles aus Kostenlos",q2:"Unbegrenzte Rotationen",q3:"Sprechen ohne Limit",q4:"Import aus Foto, PDF oder Text",q5:"PDF-Export mit sechs Vorlagen",q6:"Dshift Cloud-Synchronisierung",trypro:"Kostenlos testen",l_h:"Dshift spricht 13 Sprachen.",fn_h1:"Bring Ordnung in deine Schichten.",fn_h2:"Ab heute.",fn_p:"Lade Dshift und trag deinen ersten Monat mit einer Rotation ein.",readpriv:"Datenschutz lesen",ft_p:"Der Kalender für alle, die in Schichten arbeiten. Eine App von DenQr.",ft_help:"Support",ft_write:"Schreib uns",ft_terms:"Nutzungsbedingungen",fn_note:"Kostenlos. Ohne Registrierung.",hw_eye:"So funktioniert es",hw_h1:"Drei Schritte.",hw_h2:"Und der Monat steht.",w1t:"Wähle deine Schichten",w1d:"Früh, Spät, Nacht und Frei sind schon da. Ändere Zeiten und Farben, wie du willst.",w2t:"Fülle den Kalender",w2d:"Tippe die Tage einzeln an oder wende deine Rotation auf den ganzen Monat an.",w3t:"Stell den Wecker",w3d:"Wähle, wie früh du geweckt werden willst. Den Rest erledigt Dshift.",fq_eye:"Häufige Fragen",fq_h:"Die Antworten, kurz gesagt.",fa1q:"Brauche ich ein Konto?",fa1a:"Nein. Du öffnest die App und legst sofort los. Ein Konto brauchst du nur, wenn du Dshift Cloud aktivierst.",fa2q:"Funktioniert es ohne Internet?",fa2a:"Ja. Kalender, Wecker und Übersicht funktionieren ohne Verbindung. Internet brauchst du für Dshift Cloud.",fa3q:"Was kostet Dshift Pro? Kann ich kündigen?",fa3a:"Der Preis, monatlich oder jährlich, steht im App Store deines Landes. Kündige jederzeit in den Einstellungen deines Apple-Accounts.",fa4q:"Gibt es eine Android-Version?",fa4a:"Im Moment gibt es Dshift nur fürs iPhone.",fa5q:"Wo werden meine Schichten gespeichert?",fa5a:"Auf deinem iPhone. Eine Kopie landet nur dann auf unseren Servern, wenn du Dshift Cloud aktivierst, und du kannst sie jederzeit löschen."}
+en:{title:"Dshift — The calendar for your shifts",skip:"Skip to content",nav1:"Features",nav2:"Tools",nav4:"Pricing",get:"Get the app",eyebrow:"The shift calendar for iPhone",h1:"Always know your next shift.",c1:"Save your rotation once and fill the month with one tap.",c2:"A real alarm before every shift, even in silent mode.",c3:"See your hours and pay for the month.",dl:"Download on the App Store",how:"See the features",m1:"Free to start",m2:"Open the app and start, no sign-up",m3:"Your shifts stay on your iPhone",p1:"A month in one tap",p2:"Shift alarm",p3:"Monthly hours",p4:"Share with a link",s1:"Calendar",s2:"Rotations",s3:"Alarm",s4:"Speak",s5:"Summary",f_eye:"Features",f_h1:"Morning, afternoon, night.",f_h2:"One tap per shift.",f_lead:"Morning, afternoon, night, day off: your shift types with their times and colours, one tap away.",k1t:"Rotations",k1d:"Save your pattern once and fill the whole month with one tap.",k2t:"Shift alarm",k2d:"A real alarm that follows your calendar: change a shift and it moves by itself.",k3t:"Widgets and Siri",k3d:"Today's shift on your Home Screen. Or just ask: “What shift do I have tomorrow?”",k4t:"Share your shifts",k4d:"Send a month or a year with a link. Anyone with Dshift adds it in one tap.",t_eye:"Tools",t_h1:"Say it. Snap it.",t_h2:"Print it.",b1t:"Monthly summary",b1d:"Total hours, night hours and estimated pay with your rates and bonuses.",say:"“Night on Friday and Saturday, off on Sunday”",added:"3 shifts added",b2t:"Speak",b2d:"Say or type your shifts in your own words. Dshift puts them on the right days.",b3t:"Import your roster",b3d:"Take a photo of the roster, or use a PDF or text. Dshift reads your row and fills the calendar.",b4t:"Export to PDF",b4d:"Six ready-to-print templates, with or without events, in your colours.",cl_h1:"New iPhone.",cl_h2:"Your shifts follow you.",r1t:"Everything back on a new iPhone",r1d:"Sign in and your shifts return, exactly as you left them.",r2t:"Automatic sync",r2d:"Changes are saved when you open and close the app. Nothing to remember.",r3t:"Sign in your way",r3d:"With Apple, Google or your e-mail.",r4t:"You stay in control",r4d:"Delete your account and the cloud copy whenever you like, right from the app.",pr_eye:"Pricing",pr_h1:"Free to start.",pr_h2:"Pro when you need more.",free:"Free",forever:"Forever",g1:"Shift calendar with no limits",g2:"Shift alarm, widgets and Siri",g3:"Monthly hours summary",g4:"One rotation",g5:"Speak: 5 phrases to try it",dlfree:"Download free",trial:"Free trial",per:"Monthly or yearly. Price shown in the App Store.",q1:"Everything in Free",q2:"Unlimited rotations",q3:"Speak with no limits",q4:"Import from photo, PDF or text",q5:"PDF export with six templates",q6:"Dshift Cloud sync",trypro:"Start the free trial",l_h:"Dshift speaks 13 languages.",fn_h1:"Put your shifts in order.",fn_h2:"Starting today.",fn_p:"Download Dshift and add your first month with one rotation.",readpriv:"Read the privacy policy",ft_p:"The calendar for people who work shifts. An app by DenQr.",ft_help:"Support",ft_write:"Contact us",ft_terms:"Terms of use",fn_note:"Free. No sign-up.",hw_eye:"How it works",hw_h1:"Three steps.",hw_h2:"Your month is ready.",w1t:"Pick your shifts",w1d:"Morning, afternoon, night and day off are already there. Change times and colours as you like.",w2t:"Fill the calendar",w2d:"Tap the days one by one, or apply your rotation to the whole month.",w3t:"Turn on the alarm",w3d:"Choose how early you want to wake up. Dshift takes care of the rest.",fq_eye:"Frequently asked questions",fq_h:"The short answers.",fa1q:"Do I need an account?",fa1a:"No. Open the app and start right away. You only need an account if you turn on Dshift Cloud.",fa2q:"Does it work offline?",fa2a:"Yes. The calendar, alarms and summary work without a connection. You need the internet for Dshift Cloud.",fa3q:"How much is Dshift Pro? Can I cancel?",fa3a:"The monthly or yearly price is shown in the App Store for your country. Cancel whenever you like from your Apple account settings.",fa4q:"Is there an Android version?",fa4a:"For now Dshift is only for iPhone.",fa5q:"Where are my shifts stored?",fa5a:"On your iPhone. A copy reaches our servers only if you turn on Dshift Cloud, and you can delete it whenever you like."},
+es:{title:"Dshift — El calendario de tus turnos",skip:"Ir al contenido",nav1:"Funciones",nav2:"Herramientas",nav4:"Precios",get:"Descargar la app",eyebrow:"El calendario de turnos para iPhone",h1:"Sabes siempre qué turno tienes.",c1:"Guarda tu rotación una vez y rellena el mes con un toque.",c2:"Una alarma de verdad antes de cada turno, que suena incluso en silencio.",c3:"Consulta las horas y la ganancia del mes.",dl:"Descargar en el App Store",how:"Ver las funciones",m1:"Gratis para empezar",m2:"Abre la app y empieza, sin registrarte",m3:"Tus turnos se quedan en tu iPhone",p1:"El mes con un toque",p2:"Alarma del turno",p3:"Horas del mes",p4:"Comparte con un enlace",s1:"Calendario",s2:"Rotaciones",s3:"Alarma",s4:"Habla",s5:"Resumen",f_eye:"Funciones",f_h1:"Mañana, tarde, noche.",f_h2:"Un toque por turno.",f_lead:"Mañana, tarde, noche, descanso: tus tipos de turno con sus horarios y colores, a un toque.",k1t:"Rotaciones",k1d:"Guarda tu secuencia una vez y rellena todo el mes con un toque.",k2t:"Alarma del turno",k2d:"Una alarma de verdad que sigue tu calendario: si cambias un turno, se mueve sola.",k3t:"Widgets y Siri",k3d:"El turno de hoy en la pantalla de inicio. O pregunta: «¿Qué turno tengo mañana?»",k4t:"Comparte tus turnos",k4d:"Envía un mes o un año con un enlace. Quien tenga Dshift lo añade con un toque.",t_eye:"Herramientas",t_h1:"Dilo en voz alta. Hazle una foto.",t_h2:"Imprímelo.",b1t:"Resumen del mes",b1d:"Horas totales, horas nocturnas y ganancia estimada con tus tarifas y pluses.",say:"«Noche el viernes y el sábado, descanso el domingo»",added:"3 turnos añadidos",b2t:"Habla",b2d:"Di o escribe tus turnos con tus palabras. Dshift los pone en los días correctos.",b3t:"Importa el cuadrante",b3d:"Haz una foto del cuadrante, o usa un PDF o un texto. Dshift lee tu fila y rellena el calendario.",b4t:"Exporta a PDF",b4d:"Seis plantillas listas para imprimir, con o sin eventos, con tus colores.",cl_h1:"Cambias de iPhone.",cl_h2:"Tus turnos te siguen.",r1t:"Lo recuperas todo en un iPhone nuevo",r1d:"Inicia sesión y tus turnos vuelven, tal como los dejaste.",r2t:"Sincronización automática",r2d:"Los cambios se guardan al abrir y cerrar la app. No tienes que acordarte de nada.",r3t:"Inicia sesión como prefieras",r3d:"Con Apple, Google o tu correo.",r4t:"Tú decides siempre",r4d:"Elimina tu cuenta y la copia en la nube cuando quieras, desde la app.",pr_eye:"Precios",pr_h1:"Gratis para empezar.",pr_h2:"Pro cuando necesites más.",free:"Gratis",forever:"Para siempre",g1:"Calendario de turnos sin límites",g2:"Alarma del turno, widgets y Siri",g3:"Resumen de horas del mes",g4:"Una rotación",g5:"Habla: 5 frases de prueba",dlfree:"Descargar gratis",trial:"Prueba gratis",per:"Mensual o anual. Precio indicado en el App Store.",q1:"Todo lo que incluye Gratis",q2:"Rotaciones ilimitadas",q3:"Habla sin límites",q4:"Importa desde foto, PDF o texto",q5:"Exportación a PDF con seis plantillas",q6:"Sincronización Dshift Cloud",trypro:"Empezar la prueba gratis",l_h:"Dshift habla 13 idiomas.",fn_h1:"Pon tus turnos en orden.",fn_h2:"Desde hoy.",fn_p:"Descarga Dshift y añade tu primer mes con una rotación.",readpriv:"Leer la privacidad",ft_p:"El calendario para quien trabaja a turnos. Una app de DenQr.",ft_help:"Soporte",ft_write:"Escríbenos",ft_terms:"Términos de uso",fn_note:"Gratis. Sin registro.",hw_eye:"Cómo funciona",hw_h1:"Tres pasos.",hw_h2:"Y el mes está listo.",w1t:"Elige tus turnos",w1d:"Mañana, tarde, noche y descanso ya están. Cambia horarios y colores como quieras.",w2t:"Rellena el calendario",w2d:"Toca los días uno a uno, o aplica tu rotación a todo el mes.",w3t:"Activa la alarma",w3d:"Elige con cuánta antelación quieres despertarte. Del resto se encarga Dshift.",fq_eye:"Preguntas frecuentes",fq_h:"Las respuestas, en breve.",fa1q:"¿Hace falta una cuenta?",fa1a:"No. Abres la app y empiezas enseguida. La cuenta solo hace falta si activas Dshift Cloud.",fa2q:"¿Funciona sin internet?",fa2a:"Sí. El calendario, las alarmas y el resumen funcionan sin conexión. Internet hace falta para Dshift Cloud.",fa3q:"¿Cuánto cuesta Dshift Pro? ¿Puedo cancelar?",fa3a:"El precio, mensual o anual, aparece en el App Store de tu país. Cancela cuando quieras desde los ajustes de tu cuenta de Apple.",fa4q:"¿Hay versión para Android?",fa4a:"Por ahora Dshift es solo para iPhone.",fa5q:"¿Dónde se guardan mis turnos?",fa5a:"En tu iPhone. Una copia llega a nuestros servidores solo si activas Dshift Cloud, y puedes eliminarla cuando quieras."},
+fr:{title:"Dshift — Le calendrier de vos services",skip:"Aller au contenu",nav1:"Fonctions",nav2:"Outils",nav4:"Tarifs",get:"Télécharger l’app",eyebrow:"Le calendrier des horaires décalés pour iPhone",h1:"Sachez toujours quel service vous avez.",c1:"Enregistrez votre rotation une fois et remplissez le mois d’un geste.",c2:"Un vrai réveil avant chaque service, qui sonne même en mode silencieux.",c3:"Consultez vos heures et votre gain du mois.",dl:"Télécharger dans l’App Store",how:"Voir les fonctions",m1:"Gratuit pour commencer",m2:"Ouvrez l’app et commencez, sans inscription",m3:"Vos services restent sur votre iPhone",p1:"Le mois d’un geste",p2:"Réveil du service",p3:"Heures du mois",p4:"Partage par lien",s1:"Calendrier",s2:"Rotations",s3:"Réveil",s4:"Parler",s5:"Résumé",f_eye:"Fonctions",f_h1:"Matin, après-midi, nuit.",f_h2:"Un geste par service.",f_lead:"Matin, après-midi, nuit, repos : vos types de service avec leurs horaires et leurs couleurs, à portée de doigt.",k1t:"Rotations",k1d:"Enregistrez votre cycle une fois et remplissez tout le mois d’un geste.",k2t:"Réveil du service",k2d:"Un vrai réveil qui suit votre calendrier : si un service change, il se décale tout seul.",k3t:"Widgets et Siri",k3d:"Le service du jour sur l’écran d’accueil. Ou demandez : « Quel service ai-je demain ? »",k4t:"Partagez vos services",k4d:"Envoyez un mois ou une année avec un lien. Toute personne qui a Dshift l’ajoute d’un geste.",t_eye:"Outils",t_h1:"Dites-le. Photographiez-le.",t_h2:"Imprimez-le.",b1t:"Résumé du mois",b1d:"Heures totales, heures de nuit et gain estimé avec vos taux et majorations.",say:"« Nuit vendredi et samedi, repos dimanche »",added:"3 services ajoutés",b2t:"Parler",b2d:"Dites ou écrivez vos services avec vos mots. Dshift les place aux bons jours.",b3t:"Importez le planning",b3d:"Photographiez le planning, ou utilisez un PDF ou un texte. Dshift lit votre ligne et remplit le calendrier.",b4t:"Exportez en PDF",b4d:"Six modèles prêts à imprimer, avec ou sans événements, à vos couleurs.",cl_h1:"Nouvel iPhone.",cl_h2:"Vos services vous suivent.",r1t:"Tout retrouver sur un nouvel iPhone",r1d:"Connectez-vous et vos services reviennent, exactement comme vous les aviez laissés.",r2t:"Synchronisation automatique",r2d:"Les modifications sont enregistrées à l’ouverture et à la fermeture de l’app. Rien à retenir.",r3t:"Connectez-vous à votre façon",r3d:"Avec Apple, Google ou votre e-mail.",r4t:"Vous gardez la main",r4d:"Supprimez votre compte et la copie dans le cloud quand vous voulez, depuis l’app.",pr_eye:"Tarifs",pr_h1:"Gratuit pour commencer.",pr_h2:"Pro quand il vous en faut plus.",free:"Gratuit",forever:"Pour toujours",g1:"Calendrier des services sans limite",g2:"Réveil du service, widgets et Siri",g3:"Résumé des heures du mois",g4:"Une rotation",g5:"Parler : 5 phrases d’essai",dlfree:"Télécharger gratuitement",trial:"Essai gratuit",per:"Mensuel ou annuel. Prix indiqué dans l’App Store.",q1:"Tout ce qui est dans Gratuit",q2:"Rotations illimitées",q3:"Parler sans limite",q4:"Import depuis une photo, un PDF ou un texte",q5:"Export PDF avec six modèles",q6:"Synchronisation Dshift Cloud",trypro:"Commencer l’essai gratuit",l_h:"Dshift parle 13 langues.",fn_h1:"Mettez vos services en ordre.",fn_h2:"Dès aujourd’hui.",fn_p:"Téléchargez Dshift et ajoutez votre premier mois avec une rotation.",readpriv:"Lire la confidentialité",ft_p:"Le calendrier de celles et ceux qui travaillent en horaires décalés. Une app de DenQr.",ft_help:"Assistance",ft_write:"Nous écrire",ft_terms:"Conditions d’utilisation",fn_note:"Gratuit. Sans inscription.",hw_eye:"Comment ça marche",hw_h1:"Trois étapes.",hw_h2:"Et le mois est prêt.",w1t:"Choisissez vos services",w1d:"Matin, après-midi, nuit et repos sont déjà là. Modifiez horaires et couleurs comme vous voulez.",w2t:"Remplissez le calendrier",w2d:"Touchez les jours un par un, ou appliquez votre rotation à tout le mois.",w3t:"Activez le réveil",w3d:"Choisissez combien de temps avant vous voulez être réveillé. Dshift s’occupe du reste.",fq_eye:"Questions fréquentes",fq_h:"Les réponses, en bref.",fa1q:"Faut-il un compte ?",fa1a:"Non. Ouvrez l’app et commencez tout de suite. Le compte n’est nécessaire que si vous activez Dshift Cloud.",fa2q:"Est-ce que ça marche sans internet ?",fa2a:"Oui. Le calendrier, les réveils et le résumé fonctionnent sans connexion. Internet est nécessaire pour Dshift Cloud.",fa3q:"Combien coûte Dshift Pro ? Puis-je résilier ?",fa3a:"Le prix, mensuel ou annuel, est indiqué dans l’App Store de votre pays. Résiliez quand vous voulez depuis les réglages de votre compte Apple.",fa4q:"Existe-t-il une version Android ?",fa4a:"Pour l’instant, Dshift est uniquement sur iPhone.",fa5q:"Où sont enregistrés mes services ?",fa5a:"Sur votre iPhone. Une copie n’arrive sur nos serveurs que si vous activez Dshift Cloud, et vous pouvez la supprimer quand vous voulez."},
+de:{title:"Dshift — Der Kalender für deine Schichten",skip:"Zum Inhalt springen",nav1:"Funktionen",nav2:"Werkzeuge",nav4:"Preise",get:"App laden",eyebrow:"Der Schichtkalender fürs iPhone",h1:"Du weißt immer, welche Schicht du hast.",c1:"Speichere deine Rotation einmal und fülle den Monat mit einem Tipp.",c2:"Ein echter Wecker vor jeder Schicht, der auch im Stummmodus klingelt.",c3:"Sieh deine Stunden und deinen Verdienst im Monat.",dl:"Im App Store laden",how:"Funktionen ansehen",m1:"Kostenlos starten",m2:"App öffnen und loslegen, ohne Registrierung",m3:"Deine Schichten bleiben auf deinem iPhone",p1:"Der Monat mit einem Tipp",p2:"Schichtwecker",p3:"Stunden im Monat",p4:"Per Link teilen",s1:"Kalender",s2:"Rotationen",s3:"Wecker",s4:"Sprechen",s5:"Übersicht",f_eye:"Funktionen",f_h1:"Früh, Spät, Nacht.",f_h2:"Ein Tipp pro Schicht.",f_lead:"Früh, Spät, Nacht, Frei: deine Schichttypen mit Zeiten und Farben, nur einen Tipp entfernt.",k1t:"Rotationen",k1d:"Speichere dein Muster einmal und fülle den ganzen Monat mit einem Tipp.",k2t:"Schichtwecker",k2d:"Ein echter Wecker, der deinem Kalender folgt: Ändert sich eine Schicht, stellt er sich von selbst um.",k3t:"Widgets und Siri",k3d:"Die heutige Schicht auf dem Home-Bildschirm. Oder frag einfach: „Welche Schicht habe ich morgen?“",k4t:"Schichten teilen",k4d:"Sende einen Monat oder ein Jahr per Link. Wer Dshift hat, fügt ihn mit einem Tipp hinzu.",t_eye:"Werkzeuge",t_h1:"Sag es. Fotografier es.",t_h2:"Druck es.",b1t:"Monatsübersicht",b1d:"Gesamtstunden, Nachtstunden und geschätzter Verdienst mit deinen Sätzen und Zuschlägen.",say:"„Nacht am Freitag und Samstag, frei am Sonntag“",added:"3 Schichten hinzugefügt",b2t:"Sprechen",b2d:"Sag oder schreib deine Schichten in deinen Worten. Dshift setzt sie auf die richtigen Tage.",b3t:"Dienstplan importieren",b3d:"Fotografiere den Dienstplan oder nutze ein PDF oder einen Text. Dshift liest deine Zeile und füllt den Kalender.",b4t:"Als PDF exportieren",b4d:"Sechs druckfertige Vorlagen, mit oder ohne Termine, in deinen Farben.",cl_h1:"Neues iPhone.",cl_h2:"Deine Schichten kommen mit.",r1t:"Alles zurück auf dem neuen iPhone",r1d:"Melde dich an und deine Schichten sind wieder da, genau wie du sie verlassen hast.",r2t:"Automatische Synchronisierung",r2d:"Änderungen werden beim Öffnen und Schließen der App gesichert. Du musst an nichts denken.",r3t:"Melde dich an, wie du willst",r3d:"Mit Apple, Google oder deiner E-Mail.",r4t:"Du entscheidest",r4d:"Lösche dein Konto und die Cloud-Kopie jederzeit direkt in der App.",pr_eye:"Preise",pr_h1:"Kostenlos starten.",pr_h2:"Pro, wenn du mehr brauchst.",free:"Kostenlos",forever:"Für immer",g1:"Schichtkalender ohne Limit",g2:"Schichtwecker, Widgets und Siri",g3:"Stundenübersicht des Monats",g4:"Eine Rotation",g5:"Sprechen: 5 Sätze zum Ausprobieren",dlfree:"Kostenlos laden",trial:"Gratis testen",per:"Monatlich oder jährlich. Preis im App Store.",q1:"Alles aus Kostenlos",q2:"Unbegrenzte Rotationen",q3:"Sprechen ohne Limit",q4:"Import aus Foto, PDF oder Text",q5:"PDF-Export mit sechs Vorlagen",q6:"Dshift Cloud-Synchronisierung",trypro:"Kostenlos testen",l_h:"Dshift spricht 13 Sprachen.",fn_h1:"Bring Ordnung in deine Schichten.",fn_h2:"Ab heute.",fn_p:"Lade Dshift und trag deinen ersten Monat mit einer Rotation ein.",readpriv:"Datenschutz lesen",ft_p:"Der Kalender für alle, die in Schichten arbeiten. Eine App von DenQr.",ft_help:"Support",ft_write:"Schreib uns",ft_terms:"Nutzungsbedingungen",fn_note:"Kostenlos. Ohne Registrierung.",hw_eye:"So funktioniert es",hw_h1:"Drei Schritte.",hw_h2:"Und der Monat steht.",w1t:"Wähle deine Schichten",w1d:"Früh, Spät, Nacht und Frei sind schon da. Ändere Zeiten und Farben, wie du willst.",w2t:"Fülle den Kalender",w2d:"Tippe die Tage einzeln an oder wende deine Rotation auf den ganzen Monat an.",w3t:"Stell den Wecker",w3d:"Wähle, wie früh du geweckt werden willst. Den Rest erledigt Dshift.",fq_eye:"Häufige Fragen",fq_h:"Die Antworten, kurz gesagt.",fa1q:"Brauche ich ein Konto?",fa1a:"Nein. Du öffnest die App und legst sofort los. Ein Konto brauchst du nur, wenn du Dshift Cloud aktivierst.",fa2q:"Funktioniert es ohne Internet?",fa2a:"Ja. Kalender, Wecker und Übersicht funktionieren ohne Verbindung. Internet brauchst du für Dshift Cloud.",fa3q:"Was kostet Dshift Pro? Kann ich kündigen?",fa3a:"Der Preis, monatlich oder jährlich, steht im App Store deines Landes. Kündige jederzeit in den Einstellungen deines Apple-Accounts.",fa4q:"Gibt es eine Android-Version?",fa4a:"Im Moment gibt es Dshift nur fürs iPhone.",fa5q:"Wo werden meine Schichten gespeichert?",fa5a:"Auf deinem iPhone. Eine Kopie landet nur dann auf unseren Servern, wenn du Dshift Cloud aktivierst, und du kannst sie jederzeit löschen."}
 };
 var TAGS={it:{n:"NOT",r:"RIP"},en:{n:"NGT",r:"OFF"},es:{n:"NOC",r:"DES"},fr:{n:"NUIT",r:"REP"},de:{n:"NAC",r:"FREI"}};
+var LET={it:{m:"M",p:"P",n:"N",r:"R"},en:{m:"M",p:"A",n:"N",r:"O"},es:{m:"M",p:"T",n:"N",r:"D"},fr:{m:"M",p:"A",n:"N",r:"R"},de:{m:"F",p:"S",n:"N",r:"F"}};
+var ALT={it:{calendar:"Il calendario dei turni in Dshift",types:"I tipi di turno in Dshift",cloud:"La pagina di accesso a Dshift Cloud",reports:"Il riepilogo delle ore in Dshift"},en:{calendar:"The shift calendar in Dshift",types:"Shift types in Dshift",cloud:"The Dshift Cloud sign-in page",reports:"The hours summary in Dshift"},es:{calendar:"El calendario de turnos en Dshift",types:"Los tipos de turno en Dshift",cloud:"La página de acceso a Dshift Cloud",reports:"El resumen de horas en Dshift"},fr:{calendar:"Le calendrier des services dans Dshift",types:"Les types de service dans Dshift",cloud:"La page de connexion à Dshift Cloud",reports:"Le résumé des heures dans Dshift"},de:{calendar:"Der Schichtkalender in Dshift",types:"Schichttypen in Dshift",cloud:"Die Anmeldeseite von Dshift Cloud",reports:"Die Stundenübersicht in Dshift"}};
 var LANGS=["it","en","es","fr","de"];
 var nodes=[].slice.call(document.querySelectorAll("[data-t]"));
 T.it={title:document.title};
@@ -479,7 +500,8 @@ function set(l){
   if(LANGS.indexOf(l)<0)l="en";
   nodes.forEach(function(n){var v=T[l][n.getAttribute("data-t")];if(v!=null)n.innerHTML=v});
   document.documentElement.lang=l;document.title=T[l].title;sel.value=l;
-  [].forEach.call(document.querySelectorAll("[data-shot]"),function(i){i.src="/dshift/"+l+"/"+i.getAttribute("data-shot")+".jpg"});
+  [].forEach.call(document.querySelectorAll("[data-shot]"),function(i){var k=i.getAttribute("data-shot");i.src="/dshift/"+l+"/"+k+".jpg";i.alt=ALT[l][k]});
+  [].forEach.call(document.querySelectorAll("[data-let]"),function(x){x.textContent=LET[l][x.getAttribute("data-let")]});
   [].forEach.call(document.querySelectorAll("[data-tag]"),function(s){s.textContent=TAGS[l][s.getAttribute("data-tag")]});
   [].forEach.call(document.querySelectorAll("[data-priv]"),function(a){a.href="/dshift/privacy.html?lang="+l});
   [].forEach.call(document.querySelectorAll("#lset button"),function(b){b.setAttribute("aria-current",b.getAttribute("data-l")===l)});
@@ -491,10 +513,9 @@ var nav=(navigator.language||"en").slice(0,2).toLowerCase();
 set(q||saved||(LANGS.indexOf(nav)>=0?nav:"en"));
 sel.addEventListener("change",function(){set(sel.value)});
 [].forEach.call(document.querySelectorAll("#lset button"),function(b){b.addEventListener("click",function(){set(b.getAttribute("data-l"));window.scrollTo(0,0)})});
-if("IntersectionObserver" in window){
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1,rootMargin:"0px 0px -40px 0px"});
-  [].forEach.call(document.querySelectorAll(".reveal"),function(el){io.observe(el)});
-}else{[].forEach.call(document.querySelectorAll(".reveal"),function(el){el.classList.add("in")})}
+var dock=document.getElementById("dock"),heroCta=document.querySelector(".hero .cta"),fin=document.querySelector(".final");
+function place(){var a=heroCta.getBoundingClientRect(),b=fin.getBoundingClientRect(),h=window.innerHeight;dock.classList.toggle("on",a.bottom<0&&!(b.top<h&&b.bottom>0))}
+window.addEventListener("scroll",place,{passive:true});window.addEventListener("resize",place);place();
 })();
 </script>
 </body>

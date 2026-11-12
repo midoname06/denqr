@@ -11,11 +11,16 @@
 <style>
 @font-face{font-family:"Archivo";src:url("/fonts/archivo-latin.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 @font-face{font-family:"Inter";src:url("/fonts/inter-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{--forest:#163300;--lime:#9FE870;--leaf:#82C644;--sage:#8A9A78;--mist:#E2F6D5;--stone:#E8EBE6;--paper:#FBFBFB;--ink:#0E0F0C;--ink2:#5D605B;--hair:#E1E4DE;--night:#161816;
+:root{--forest:#163300;--lime:#9FE870;--leaf:#82C644;--sage:#6E7F5D;--mist:#E2F6D5;--stone:#E8EBE6;--paper:#FBFBFB;--ink:#0E0F0C;--ink2:#5D605B;--hair:#E1E4DE;--night:#161816;
   --display:"Archivo","Arial Narrow","Inter",sans-serif;--body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--lime);color:var(--forest)}
+:focus-visible{outline:3px solid var(--forest);outline-offset:3px;border-radius:8px}
+.contact :focus-visible,footer :focus-visible{outline-color:var(--lime)}
+.skip{position:absolute;left:16px;top:-80px;z-index:100;background:var(--forest);color:var(--lime);padding:12px 18px;border-radius:999px;font-weight:650;text-decoration:none}
+.skip:focus{top:12px}
 a{color:var(--forest);text-decoration:underline;text-decoration-color:var(--leaf);text-decoration-thickness:2px;text-underline-offset:3px}
 .display{font-family:var(--display);font-weight:900;font-variation-settings:"wdth" 66;text-transform:uppercase;line-height:.88;letter-spacing:-.01em;word-spacing:.06em;margin:0;text-wrap:balance;overflow-wrap:break-word}
 .top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--hair)}
@@ -27,19 +32,24 @@ a{color:var(--forest);text-decoration:underline;text-decoration-color:var(--leaf
 .sel{appearance:none;-webkit-appearance:none;font:inherit;font-size:15px;font-weight:650;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E0F0C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/14px;border:1.5px solid var(--hair);border-radius:999px;padding:10px 34px 10px 16px;cursor:pointer}
 .back{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--lime);color:var(--forest);font-weight:650;font-size:16px;text-decoration:none;white-space:nowrap}
 .hero{background:var(--stone);padding:72px 32px 64px}
-.hero>div{max-width:860px;margin:0 auto}
+.hero>div{max-width:1100px;margin:0 auto}
 .eyebrow{font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#262824;margin:0 0 16px}
 h1{font-size:clamp(2.5rem,.6rem + 8.2vw,6rem)}
 .hero p.lead{color:#3A3D38;font-size:clamp(20px,2vw,23px);margin:24px 0 0;max-width:50ch}
 .updated{display:inline-block;margin-top:24px;font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--forest);background:#fff;padding:9px 15px;border-radius:999px}
-main{max-width:860px;margin:0 auto;padding:0 32px 90px}
+.layout{max-width:1164px;margin:0 auto;padding:0 32px 90px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:64px;align-items:start}
+main{min-width:0;max-width:70ch}
+.toc{position:sticky;top:108px;padding-top:36px;font-size:15px}
+.toc b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.toc a{display:block;padding:7px 0 7px 14px;border-left:2px solid var(--hair);color:var(--ink2);text-decoration:none;line-height:1.3}
+.toc a:hover{color:var(--ink);border-color:var(--leaf)}
 .summary{background:#fff;border:1px solid var(--hair);border-radius:28px;padding:30px 32px;margin:-34px 0 20px;position:relative;box-shadow:0 30px 60px -48px rgba(14,15,12,.5)}
-.summary h2{margin:0 0 16px;padding:0;border:0;font-size:clamp(1.8rem,1.3rem + 1.4vw,2.4rem)}
+.summary h2{margin:0 0 16px;padding:0;border:0}
 .summary ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .summary li{display:flex;gap:12px;align-items:flex-start}
 .tick{width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--forest);display:grid;place-items:center;flex:none;margin-top:3px}
 .tick svg{width:14px;height:14px}
-h2{font-size:clamp(2rem,1.4rem + 2vw,3rem);margin:56px 0 16px;padding-top:36px;border-top:1.5px solid var(--ink);scroll-margin-top:96px}
+h2{font-size:clamp(1.7rem,1.3rem + 1.2vw,2.3rem);line-height:.95;margin:52px 0 20px;padding-top:30px;border-top:1.5px solid var(--ink);scroll-margin-top:100px}
 p{margin:0 0 16px}
 main ul.dots{margin:0 0 16px;padding-left:24px}
 main ul.dots li{margin:8px 0}
@@ -50,13 +60,15 @@ li::marker{color:var(--leaf)}
 footer{background:var(--night);color:#9A9E95;padding:28px 32px;font-size:14px}
 footer div{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 footer a{color:#C9CCC5;text-decoration:none}
-.lset{display:flex;gap:18px;flex-wrap:wrap}
-.lset button{border:0;background:none;font:inherit;color:#9A9E95;cursor:pointer;padding:0}
+.lset{display:flex;gap:4px 6px;flex-wrap:wrap;margin:-10px}
+.lset button{border:0;background:none;font:inherit;color:#9A9E95;cursor:pointer;padding:10px}
 .lset button[aria-current="true"]{color:#fff;font-weight:700}
-@media (max-width:600px){body{font-size:18px}.top div.in{padding:0 20px;height:66px}.brand{font-size:24px}.back{display:none}.hero{padding:48px 20px 56px}main{padding:0 20px 70px}.summary{padding:24px 22px}}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{display:none}main{max-width:none}}
+@media (max-width:600px){body{font-size:18px}.top div.in{padding:0 20px;height:66px}.brand{font-size:24px}.back{display:none}.hero{padding:48px 20px 56px}.layout{padding:0 20px 70px}.summary{padding:24px 22px}}
 </style>
 </head>
 <body>
+<a class="skip" href="#testo" data-t="skip">Vai al contenuto</a>
 
 <header class="top"><div class="in">
   <a class="brand" href="/Dshift.html" data-home><img src="/dshift/icon.png" alt="" width="38" height="38"><span>D<b>shift</b></span></a>
@@ -69,13 +81,14 @@ footer a{color:#C9CCC5;text-decoration:none}
 </div></header>
 
 <div class="hero"><div>
-  <p class="eyebrow" data-t="eye">Informativa sulla privacy</p>
   <h1 class="display" data-t="h1">Privacy</h1>
   <p class="lead" data-t="lead">Questa pagina spiega quali dati usa l'app Dshift, perché, e cosa puoi fare tu. L'abbiamo scritta in parole semplici.</p>
   <span class="updated" data-t="upd">Ultimo aggiornamento: 12 novembre 2026</span>
 </div></div>
 
-<main>
+<div class="layout">
+<nav class="toc" aria-labelledby="toc-t"><b id="toc-t" data-t="toc">In questa pagina</b><div id="toc"></div></nav>
+<main id="testo">
   <div class="summary">
     <h2 class="display" data-t="s_h">In breve</h2>
     <ul>
@@ -86,15 +99,15 @@ footer a{color:#C9CCC5;text-decoration:none}
     </ul>
   </div>
 
-  <h2 class="display" data-t="a_h">Chi siamo</h2>
+  <h2 class="display" id="s-a" data-t="a_h">Chi siamo</h2>
   <p data-t="a_1">Dshift è un'app di DenQr (denqr.com). DenQr è il titolare del trattamento dei dati descritti in questa pagina. Per qualsiasi domanda sulla privacy scrivi a <a href="mailto:app.dshift@denqr.com">app.dshift@denqr.com</a>.</p>
 
-  <h2 class="display" data-t="b_h">Dati che restano sul tuo iPhone</h2>
+  <h2 class="display" id="s-b" data-t="b_h">Dati che restano sul tuo iPhone</h2>
   <p data-t="b_1">Turni, tipi di turno, rotazioni, eventi, note, tariffe e impostazioni sono salvati sul tuo dispositivo. Se non attivi Dshift Cloud, noi non possiamo vederli e non vengono inviati ai nostri server.</p>
   <p data-t="b_2">Il backup è un file che crei tu e che decidi tu dove salvare o con chi condividere. Lo stesso vale per i PDF e i file di calendario che esporti.</p>
   <p data-t="b_3">Se sul tuo iPhone è attivo il backup di iCloud, Apple può includere i dati dell'app nel backup del dispositivo, secondo le condizioni di Apple.</p>
 
-  <h2 class="display" data-t="c_h">Dshift Cloud (facoltativo)</h2>
+  <h2 class="display" id="s-c" data-t="c_h">Dshift Cloud (facoltativo)</h2>
   <p data-t="c_1">Dshift Cloud è una funzione facoltativa per sincronizzare e ripristinare il calendario. Se la attivi, trattiamo:</p>
   <ul class="dots">
     <li data-t="c_2">il tuo indirizzo e-mail e il tuo nome, per creare e riconoscere il tuo account;</li>
@@ -105,28 +118,28 @@ footer a{color:#C9CCC5;text-decoration:none}
   </ul>
   <p data-t="c_7">Usiamo questi dati solo per fornirti il servizio che hai chiesto (esecuzione di un contratto, art. 6.1.b GDPR). Ogni account può leggere solo il proprio calendario. La connessione è cifrata.</p>
 
-  <h2 class="display" data-t="d_h">E-mail che ti mandiamo</h2>
+  <h2 class="display" id="s-d" data-t="d_h">E-mail che ti mandiamo</h2>
   <p data-t="d_1">Se crei un account con la tua e-mail, ti mandiamo solo messaggi di servizio: la conferma dell'indirizzo e, se lo chiedi, il link per scegliere una nuova password. Non inviamo newsletter né pubblicità.</p>
 
-  <h2 class="display" data-t="e_h">Condivisione dei turni con un link</h2>
+  <h2 class="display" id="s-e" data-t="e_h">Condivisione dei turni con un link</h2>
   <p data-t="e_1">Quando condividi i turni, i dati che hai scelto (mese o anno, ed eventi o note solo se li includi) sono scritti dentro il link stesso. Chi riceve il link può vederli e aggiungerli al proprio calendario, quindi mandalo solo a persone di cui ti fidi. Il link passa da denqr.com solo per aprire l'app: i dati che contiene non vengono letti né salvati dal nostro sito. I link scadono dopo 24 ore.</p>
 
-  <h2 class="display" data-t="f_h">Foto, documenti e voce</h2>
+  <h2 class="display" id="s-f" data-t="f_h">Foto, documenti e voce</h2>
   <p data-t="f_1">Quando importi una turnistica, la foto o il PDF vengono letti sul dispositivo. Dshift salva solo i turni della tua riga, mai i nomi dei colleghi. Dshift chiede l'accesso alle foto solo quando ne scegli una.</p>
   <p data-t="f_2">Quando detti i turni con Parla, la voce viene riconosciuta sul dispositivo quando è possibile; altrimenti è elaborata dal riconoscimento vocale di Apple. Noi non riceviamo né conserviamo registrazioni.</p>
 
-  <h2 class="display" data-t="g_h">Acquisti e servizi di Apple</h2>
+  <h2 class="display" id="s-g" data-t="g_h">Acquisti e servizi di Apple</h2>
   <p data-t="g_1">Abbonamenti e donazioni sono gestiti da Apple tramite l'App Store. Non vediamo mai la tua carta o i tuoi dati di pagamento; l'app sa soltanto se Dshift Pro è attivo.</p>
   <p data-t="g_2">La ricerca dei luoghi negli eventi usa Mappe di Apple. Sveglie e widget funzionano sul dispositivo. Se usi Siri, le richieste vocali sono gestite da Apple.</p>
 
-  <h2 class="display" data-t="h_h">Cosa non facciamo</h2>
+  <h2 class="display" id="s-h" data-t="h_h">Cosa non facciamo</h2>
   <ul class="dots">
     <li data-t="h_1">Non mostriamo pubblicità.</li>
     <li data-t="h_2">Non usiamo strumenti di tracciamento o di analisi nell'app.</li>
     <li data-t="h_3">Non vendiamo né affittiamo i tuoi dati e non li usiamo per creare profili.</li>
   </ul>
 
-  <h2 class="display" data-t="i_h">Chi ci aiuta a fornire il servizio</h2>
+  <h2 class="display" id="s-i" data-t="i_h">Chi ci aiuta a fornire il servizio</h2>
   <p data-t="i_1">Ci affidiamo a pochi fornitori che trattano i dati per nostro conto, solo per quanto serve:</p>
   <ul class="dots">
     <li data-t="i_2"><b>Supabase</b>: database e account di Dshift Cloud.</li>
@@ -136,27 +149,28 @@ footer a{color:#C9CCC5;text-decoration:none}
   </ul>
   <p data-t="i_6">Alcuni di questi fornitori possono trattare i dati fuori dallo Spazio Economico Europeo. In quel caso il trasferimento si basa sulle garanzie previste dal GDPR, come le clausole contrattuali standard della Commissione europea.</p>
 
-  <h2 class="display" data-t="j_h">Questo sito</h2>
+  <h2 class="display" id="s-j" data-t="j_h">Questo sito</h2>
   <p data-t="j_1">Quando visiti questa pagina, il server riceve per ragioni tecniche dati come l'indirizzo IP, la data e l'ora e il tipo di browser. Queste pagine non usano cookie di profilazione; la lingua che scegli viene ricordata solo nel tuo browser.</p>
 
-  <h2 class="display" data-t="k_h">Conservazione e cancellazione</h2>
+  <h2 class="display" id="s-k" data-t="k_h">Conservazione e cancellazione</h2>
   <p data-t="k_1">Conserviamo il tuo account Dshift Cloud e la copia del calendario finché l'account esiste. Puoi eliminare tutto da solo nell'app: <b>Impostazioni → Dshift Cloud → Elimina account</b>. L'account e la copia nel cloud vengono rimossi in modo definitivo; i turni sul tuo iPhone restano lì.</p>
   <p data-t="k_2">Se ti disconnetti soltanto, puoi scegliere se tenere i dati sul dispositivo o rimuoverli. Per cancellare i dati sul dispositivo puoi anche eliminare l'app. Se non riesci a usare l'app, scrivici e cancelliamo noi il tuo account.</p>
 
-  <h2 class="display" data-t="l_h">I tuoi diritti</h2>
+  <h2 class="display" id="s-l" data-t="l_h">I tuoi diritti</h2>
   <p data-t="l_1">In base al GDPR puoi chiederci di accedere ai tuoi dati, correggerli, cancellarli o riceverne una copia, e di limitarne il trattamento o opporti. Scrivi a <a href="mailto:app.dshift@denqr.com">app.dshift@denqr.com</a>: rispondiamo entro un mese. Puoi anche presentare un reclamo all'autorità di controllo del tuo paese; in Italia, il Garante per la protezione dei dati personali.</p>
 
-  <h2 class="display" data-t="m_h">Minori</h2>
+  <h2 class="display" id="s-m" data-t="m_h">Minori</h2>
   <p data-t="m_1">Dshift è pensato per chi lavora. Non è rivolto ai bambini e non raccogliamo consapevolmente i loro dati.</p>
 
-  <h2 class="display" data-t="n_h">Modifiche a questa pagina</h2>
+  <h2 class="display" id="s-n" data-t="n_h">Modifiche a questa pagina</h2>
   <p data-t="n_1">Se cambiamo il modo in cui Dshift usa i dati, aggiorniamo questa pagina e la data in alto. La versione attuale è sempre su <a href="https://denqr.com/dshift/privacy.html">denqr.com/dshift/privacy.html</a>.</p>
 
   <div class="contact">
-    <h2 class="display" data-t="o_h">Domande?</h2>
+    <h2 class="display" id="s-o" data-t="o_h">Domande?</h2>
     <p style="margin:0" data-t="o_1">Scrivici a <a href="mailto:app.dshift@denqr.com">app.dshift@denqr.com</a>. Ti risponde una persona.</p>
   </div>
 </main>
+</div>
 
 <footer><div>
   <span>© 2026 DenQr · <a href="/Dshift.html" data-home>Dshift</a> · <a href="mailto:app.dshift@denqr.com">app.dshift@denqr.com</a></span>
@@ -168,7 +182,7 @@ footer a{color:#C9CCC5;text-decoration:none}
 var M='<a href="mailto:app.dshift@denqr.com">app.dshift@denqr.com</a>';
 var U='<a href="https://denqr.com/dshift/privacy.html">denqr.com/dshift/privacy.html</a>';
 var T={
-en:{title:"Privacy — Dshift",back:"Back to Dshift",eye:"Privacy policy",h1:"Privacy",lead:"This page explains which data the Dshift app uses, why, and what you can do about it. We wrote it in plain words.",upd:"Last updated: 12 November 2026",
+en:{title:"Privacy — Dshift",skip:"Skip to content",toc:"On this page",back:"Back to Dshift",eye:"Privacy policy",h1:"Privacy",lead:"This page explains which data the Dshift app uses, why, and what you can do about it. We wrote it in plain words.",upd:"Last updated: 12 November 2026",
 s_h:"In short",s1:"You can use Dshift without an account. In that case your shifts stay on your iPhone and never reach us.",s2:"If you turn on Dshift Cloud, we store your e-mail, your name and a copy of your calendar, only to sync and restore it.",s3:"No advertising, no tracking, no analytics tools. We do not sell data.",s4:"You can delete your account and the cloud copy at any time, from the app.",
 a_h:"Who we are",a_1:"Dshift is an app by DenQr (denqr.com). DenQr is the data controller for the data described on this page. For any question about privacy, write to "+M+".",
 b_h:"Data that stays on your iPhone",b_1:"Shifts, shift types, rotations, events, notes, rates and settings are saved on your device. If you do not turn on Dshift Cloud, we cannot see them and they are not sent to our servers.",b_2:"The backup is a file that you create and that you decide where to save or with whom to share. The same goes for the PDFs and calendar files you export.",b_3:"If iCloud Backup is on for your iPhone, Apple may include the app's data in your device backup, under Apple's own terms.",
@@ -185,7 +199,7 @@ l_h:"Your rights",l_1:"Under the GDPR you can ask us to access, correct, delete 
 m_h:"Children",m_1:"Dshift is made for people who work. It is not directed at children, and we do not knowingly collect their data.",
 n_h:"Changes to this page",n_1:"If we change how Dshift uses data, we will update this page and the date at the top. The current version is always at "+U+".",
 o_h:"Questions?",o_1:"Write to us at "+M+". A person will answer you."},
-es:{title:"Privacidad — Dshift",back:"Volver a Dshift",eye:"Política de privacidad",h1:"Privacidad",lead:"Esta página explica qué datos usa la app Dshift, por qué, y qué puedes hacer tú. La hemos escrito con palabras sencillas.",upd:"Última actualización: 12 de noviembre de 2026",
+es:{title:"Privacidad — Dshift",skip:"Ir al contenido",toc:"En esta página",back:"Volver a Dshift",eye:"Política de privacidad",h1:"Privacidad",lead:"Esta página explica qué datos usa la app Dshift, por qué, y qué puedes hacer tú. La hemos escrito con palabras sencillas.",upd:"Última actualización: 12 de noviembre de 2026",
 s_h:"En resumen",s1:"Puedes usar Dshift sin cuenta. En ese caso tus turnos se quedan en tu iPhone y nunca llegan a nosotros.",s2:"Si activas Dshift Cloud, guardamos tu correo, tu nombre y una copia del calendario, solo para sincronizarlo y recuperarlo.",s3:"Sin publicidad, sin rastreo, sin herramientas de analítica. No vendemos datos.",s4:"Puedes eliminar la cuenta y la copia en la nube en cualquier momento, desde la app.",
 a_h:"Quiénes somos",a_1:"Dshift es una app de DenQr (denqr.com). DenQr es el responsable del tratamiento de los datos descritos en esta página. Para cualquier duda sobre privacidad, escribe a "+M+".",
 b_h:"Datos que se quedan en tu iPhone",b_1:"Los turnos, tipos de turno, rotaciones, eventos, notas, tarifas y ajustes se guardan en tu dispositivo. Si no activas Dshift Cloud, no podemos verlos y no se envían a nuestros servidores.",b_2:"La copia de seguridad es un archivo que creas tú y que tú decides dónde guardar o con quién compartir. Lo mismo ocurre con los PDF y los archivos de calendario que exportas.",b_3:"Si la copia de iCloud está activa en tu iPhone, Apple puede incluir los datos de la app en la copia del dispositivo, según las condiciones de Apple.",
@@ -202,7 +216,7 @@ l_h:"Tus derechos",l_1:"Según el RGPD puedes pedirnos acceder a tus datos, corr
 m_h:"Menores",m_1:"Dshift está pensado para personas que trabajan. No está dirigido a niños y no recopilamos sus datos de forma consciente.",
 n_h:"Cambios en esta página",n_1:"Si cambiamos la forma en que Dshift usa los datos, actualizaremos esta página y la fecha de arriba. La versión vigente está siempre en "+U+".",
 o_h:"¿Preguntas?",o_1:"Escríbenos a "+M+". Te responde una persona."},
-fr:{title:"Confidentialité — Dshift",back:"Retour à Dshift",eye:"Politique de confidentialité",h1:"Confidentialité",lead:"Cette page explique quelles données l’app Dshift utilise, pourquoi, et ce que vous pouvez faire. Nous l’avons écrite avec des mots simples.",upd:"Dernière mise à jour : 12 novembre 2026",
+fr:{title:"Confidentialité — Dshift",skip:"Aller au contenu",toc:"Sur cette page",back:"Retour à Dshift",eye:"Politique de confidentialité",h1:"Confidentialité",lead:"Cette page explique quelles données l’app Dshift utilise, pourquoi, et ce que vous pouvez faire. Nous l’avons écrite avec des mots simples.",upd:"Dernière mise à jour : 12 novembre 2026",
 s_h:"En bref",s1:"Vous pouvez utiliser Dshift sans compte. Dans ce cas, vos services restent sur votre iPhone et ne nous parviennent jamais.",s2:"Si vous activez Dshift Cloud, nous conservons votre e-mail, votre nom et une copie de votre calendrier, uniquement pour le synchroniser et le restaurer.",s3:"Pas de publicité, pas de suivi, pas d’outil d’analyse. Nous ne vendons pas de données.",s4:"Vous pouvez supprimer votre compte et la copie dans le cloud à tout moment, depuis l’app.",
 a_h:"Qui sommes-nous",a_1:"Dshift est une app de DenQr (denqr.com). DenQr est le responsable du traitement des données décrites sur cette page. Pour toute question sur la confidentialité, écrivez à "+M+".",
 b_h:"Les données qui restent sur votre iPhone",b_1:"Les services, types de service, rotations, événements, notes, taux et réglages sont enregistrés sur votre appareil. Si vous n’activez pas Dshift Cloud, nous ne pouvons pas les voir et ils ne sont pas envoyés à nos serveurs.",b_2:"La sauvegarde est un fichier que vous créez et que vous choisissez d’enregistrer ou de partager où vous voulez. Il en va de même pour les PDF et les fichiers de calendrier que vous exportez.",b_3:"Si la sauvegarde iCloud est activée sur votre iPhone, Apple peut inclure les données de l’app dans la sauvegarde de l’appareil, selon les conditions d’Apple.",
@@ -219,7 +233,7 @@ l_h:"Vos droits",l_1:"Conformément au RGPD, vous pouvez nous demander d’accé
 m_h:"Mineurs",m_1:"Dshift est conçu pour les personnes qui travaillent. Il ne s’adresse pas aux enfants et nous ne collectons pas sciemment leurs données.",
 n_h:"Modifications de cette page",n_1:"Si nous changeons la façon dont Dshift utilise les données, nous mettrons à jour cette page et la date en haut. La version en vigueur se trouve toujours sur "+U+".",
 o_h:"Des questions ?",o_1:"Écrivez-nous à "+M+". Une personne vous répondra."},
-de:{title:"Datenschutz — Dshift",back:"Zurück zu Dshift",eye:"Datenschutzerklärung",h1:"Datenschutz",lead:"Diese Seite erklärt, welche Daten die App Dshift verwendet, warum, und was du tun kannst. Wir haben sie in einfachen Worten geschrieben.",upd:"Zuletzt aktualisiert: 12. November 2026",
+de:{title:"Datenschutz — Dshift",skip:"Zum Inhalt springen",toc:"Auf dieser Seite",back:"Zurück zu Dshift",eye:"Datenschutzerklärung",h1:"Datenschutz",lead:"Diese Seite erklärt, welche Daten die App Dshift verwendet, warum, und was du tun kannst. Wir haben sie in einfachen Worten geschrieben.",upd:"Zuletzt aktualisiert: 12. November 2026",
 s_h:"Kurz gesagt",s1:"Du kannst Dshift ohne Konto nutzen. Dann bleiben deine Schichten auf deinem iPhone und erreichen uns nie.",s2:"Wenn du Dshift Cloud aktivierst, speichern wir deine E-Mail, deinen Namen und eine Kopie deines Kalenders, nur um ihn zu synchronisieren und wiederherzustellen.",s3:"Keine Werbung, kein Tracking, keine Analyse-Tools. Wir verkaufen keine Daten.",s4:"Du kannst dein Konto und die Cloud-Kopie jederzeit in der App löschen.",
 a_h:"Wer wir sind",a_1:"Dshift ist eine App von DenQr (denqr.com). DenQr ist Verantwortlicher für die auf dieser Seite beschriebenen Daten. Bei Fragen zum Datenschutz schreib an "+M+".",
 b_h:"Daten, die auf deinem iPhone bleiben",b_1:"Schichten, Schichttypen, Rotationen, Termine, Notizen, Sätze und Einstellungen werden auf deinem Gerät gespeichert. Wenn du Dshift Cloud nicht aktivierst, können wir sie nicht sehen und sie werden nicht an unsere Server gesendet.",b_2:"Das Backup ist eine Datei, die du erstellst und bei der du entscheidest, wo du sie speicherst oder mit wem du sie teilst. Dasselbe gilt für PDFs und Kalenderdateien, die du exportierst.",b_3:"Wenn auf deinem iPhone das iCloud-Backup aktiv ist, kann Apple die Daten der App nach Apples eigenen Bedingungen in das Geräte-Backup aufnehmen.",
@@ -246,6 +260,7 @@ function set(l){
   if(LANGS.indexOf(l)<0)l="en";
   nodes.forEach(function(n){var v=T[l][n.getAttribute("data-t")];if(v!=null)n.innerHTML=v});
   document.documentElement.lang=l;document.title=T[l].title;sel.value=l;
+  var toc=document.getElementById("toc");toc.innerHTML="";[].forEach.call(document.querySelectorAll("main h2[id]"),function(h){if(h.id==="s-o")return;var a=document.createElement("a");a.href="#"+h.id;a.textContent=h.textContent;toc.appendChild(a)});
   [].forEach.call(document.querySelectorAll("[data-home]"),function(a){a.href="/Dshift.html?lang="+l});
   [].forEach.call(document.querySelectorAll("#lset button"),function(b){b.setAttribute("aria-current",b.getAttribute("data-l")===l)});
   try{localStorage.setItem("dshift-lang",l)}catch(e){}
