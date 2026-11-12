@@ -38,6 +38,7 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   /* Fuori: file statici (con un punto), asset di Next, API, dashboard,
-     admin, OAuth e pagine ospitate /p e /f, che non hanno versioni per lingua. */
-  matcher: ['/((?!_next|api|dashboard|admin|oauth|p/|f/|.*\\..*).*)'],
+     admin, OAuth, pagine ospitate /p e /f e i turni condivisi da Dshift (/dshift),
+     che non hanno versioni per lingua. */
+  matcher: ['/((?!_next|api|dashboard|admin|oauth|dshift/|p/|f/|.*\\..*).*)'],
 };
