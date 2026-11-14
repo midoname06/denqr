@@ -13,7 +13,7 @@ export const DATI_GUIDE: DatiGuida[] = [
     "minuti": 4,
     "testi": {
       "it": {
-        "titolo": "QR Code per video: come farne uno che parte al primo colpo",
+        "titolo": "QR Code per video: come crearne uno che parte subito",
         "descrizione": "Come creare un QR Code che apre un video di YouTube, Vimeo o un file MP4: i passi, dove usarlo, come preparare il video e gli errori da evitare.",
         "domande": [
           {
@@ -71,7 +71,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "es": {
-        "titolo": "Código QR para vídeo: cómo crear uno que funcione a la primera",
+        "titolo": "Código QR para vídeo: cómo crearlo paso a paso",
         "descrizione": "Cómo crear un código QR que abre un vídeo de YouTube, Vimeo o un MP4: los pasos, dónde usarlo, cómo preparar el vídeo y los errores que evitar.",
         "domande": [
           {
@@ -100,7 +100,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "fr": {
-        "titolo": "QR code vidéo : comment en créer un qui marche du premier coup",
+        "titolo": "QR code vidéo : comment le créer pas à pas",
         "descrizione": "Créer un QR code qui ouvre une vidéo YouTube, Vimeo ou un fichier MP4 : les étapes, où l’utiliser, préparer la vidéo et les erreurs à éviter.",
         "domande": [
           {
@@ -158,7 +158,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "pt": {
-        "titolo": "QR Code para vídeo: como criar um que funcione de primeira",
+        "titolo": "QR Code para vídeo: como criar passo a passo",
         "descrizione": "Como criar um QR Code que abre um vídeo do YouTube, do Vimeo ou um MP4: os passos, onde usar, como preparar o vídeo e os erros a evitar.",
         "domande": [
           {
@@ -310,7 +310,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "de": {
-        "titolo": "Runder QR-Code: so erstellst du einen, der sich scannen lässt",
+        "titolo": "Runder QR-Code: so bleibt er gut scannbar",
         "descrizione": "Runder QR-Code mit abgerundeten Modulen, runden Augen und Kreisrahmen: welche Formen sich am besten lesen lassen und was beim Druck zählt.",
         "domande": [
           {
@@ -372,7 +372,7 @@ export const DATI_GUIDE: DatiGuida[] = [
   {
     "slug": "whatsapp-web-qr-code",
     "pubblicato": "2026-10-31",
-    "minuti": 4,
+    "minuti": 5,
     "testi": {
       "it": {
         "titolo": "QR Code di WhatsApp Web: come collegare il computer",
@@ -381,6 +381,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Dove si trova il lettore QR di WhatsApp?",
             "answer": "In WhatsApp sul telefono: su Android tocca i tre puntini, su iPhone vai in Impostazioni; poi Dispositivi collegati e Collega un dispositivo. Si apre la fotocamera per inquadrare il codice."
+          },
+          {
+            "question": "Come faccio a vedere il QR Code di WhatsApp sul PC?",
+            "answer": "Apri web.whatsapp.com nel browser oppure l’app WhatsApp per Windows o Mac: il QR Code compare appena li apri. Se sei già collegato, esci dal menu di WhatsApp Web e il codice ricompare."
           },
           {
             "question": "Perché il QR Code di WhatsApp Web non si legge?",
@@ -416,6 +420,10 @@ export const DATI_GUIDE: DatiGuida[] = [
             "answer": "In WhatsApp on your phone: on Android tap the three dots, on iPhone go to Settings; then Linked devices and Link a device. The camera opens to scan the code."
           },
           {
+            "question": "How do I get the WhatsApp QR Code on my PC?",
+            "answer": "Open web.whatsapp.com in the browser or the WhatsApp app for Windows or Mac: the QR Code appears as soon as you open it. If you are already linked, log out from the WhatsApp Web menu and the code comes back."
+          },
+          {
             "question": "Why won’t the WhatsApp Web QR Code scan?",
             "answer": "Usually the code has expired (reload the page), the screen reflects or the code is too small (zoom in), or the app needs updating. With 4 devices already linked you need to unlink one."
           },
@@ -447,6 +455,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "¿Dónde está el lector QR de WhatsApp?",
             "answer": "En WhatsApp en el móvil: en Android toca los tres puntos, en iPhone ve a Ajustes; luego Dispositivos vinculados y Vincular un dispositivo. Se abre la cámara para escanear el código."
+          },
+          {
+            "question": "¿Cómo veo el código QR de WhatsApp en el PC?",
+            "answer": "Abre web.whatsapp.com en el navegador o la app de WhatsApp para Windows o Mac: el código QR aparece nada más abrirlos. Si ya estás vinculado, cierra sesión desde el menú de WhatsApp Web y el código vuelve a aparecer."
           },
           {
             "question": "¿Por qué no se lee el código QR de WhatsApp Web?",
@@ -482,6 +494,10 @@ export const DATI_GUIDE: DatiGuida[] = [
             "answer": "Dans WhatsApp sur le téléphone : sur Android, touchez les trois points ; sur iPhone, allez dans Réglages ; puis Appareils connectés et Connecter un appareil. L’appareil photo s’ouvre pour scanner le code."
           },
           {
+            "question": "Comment afficher le QR code de WhatsApp sur PC ?",
+            "answer": "Ouvrez web.whatsapp.com dans le navigateur ou l’application WhatsApp pour Windows ou Mac : le QR code s’affiche dès l’ouverture. Si vous êtes déjà connecté, déconnectez-vous depuis le menu de WhatsApp Web et le code réapparaît."
+          },
+          {
             "question": "Pourquoi le QR code de WhatsApp Web ne se lit pas ?",
             "answer": "Le plus souvent, le code a expiré (rechargez la page), l’écran fait des reflets ou le code est trop petit (agrandissez), ou l’application doit être mise à jour. Avec déjà 4 appareils connectés, il faut en déconnecter un."
           },
@@ -513,6 +529,10 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Wo ist der QR-Scanner von WhatsApp?",
             "answer": "In WhatsApp auf dem Handy: unter Android auf die drei Punkte tippen, auf dem iPhone zu Einstellungen gehen; dann Verknüpfte Geräte und Gerät hinzufügen. Die Kamera öffnet sich zum Scannen."
+          },
+          {
+            "question": "Wie bekomme ich den WhatsApp-QR-Code am PC?",
+            "answer": "Öffne web.whatsapp.com im Browser oder die WhatsApp-App für Windows oder Mac: Der QR-Code erscheint sofort. Bist du schon verknüpft, melde dich im Menü von WhatsApp Web ab, dann erscheint der Code wieder."
           },
           {
             "question": "Warum wird der QR-Code von WhatsApp Web nicht gelesen?",
@@ -548,6 +568,10 @@ export const DATI_GUIDE: DatiGuida[] = [
             "answer": "No WhatsApp do celular: no Android toque nos três pontinhos, no iPhone vá em Configurações; depois Dispositivos conectados e Conectar dispositivo. A câmera abre para escanear o código."
           },
           {
+            "question": "Como vejo o QR Code do WhatsApp no PC?",
+            "answer": "Abra web.whatsapp.com no navegador ou o app do WhatsApp para Windows ou Mac: o QR Code aparece assim que você abre. Se já estiver conectado, saia pelo menu do WhatsApp Web e o código aparece de novo."
+          },
+          {
             "question": "Por que o QR Code do WhatsApp Web não é lido?",
             "answer": "Normalmente o código expirou (recarregue a página), a tela reflete ou o código está pequeno demais (amplie a página), ou é preciso atualizar o aplicativo. Com 4 dispositivos já conectados, é preciso desconectar um."
           },
@@ -572,7 +596,8 @@ export const DATI_GUIDE: DatiGuida[] = [
           "to": "/genera/whatsapp"
         }
       }
-    }
+    },
+    "aggiornato": "2026-11-14"
   },
   {
     "slug": "come-creare-un-qr-code",
@@ -712,7 +737,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "de": {
-        "titolo": "QR-Code erstellen: kostenlose Schritt-für-Schritt-Anleitung",
+        "titolo": "QR-Code kostenlos erstellen: die Anleitung",
         "descrizione": "So erstellst du einen QR-Code kostenlos in 6 Schritten, am Handy oder Computer: Typ wählen, statisch oder dynamisch, gestalten, herunterladen und testen.",
         "domande": [
           {
@@ -1836,7 +1861,7 @@ export const DATI_GUIDE: DatiGuida[] = [
     "minuti": 5,
     "testi": {
       "it": {
-        "titolo": "Come creare un QR Code per il Wi-Fi, con il cartello da stampare",
+        "titolo": "QR Code Wi-Fi: come crearlo e stampare il cartello",
         "descrizione": "Come creare un QR Code per il Wi-Fi che collega gli ospiti con un’inquadratura: impostazioni giuste, cartello da stampare, sicurezza ed errori da evitare.",
         "domande": [
           {
@@ -1902,7 +1927,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "es": {
-        "titolo": "Cómo crear un código QR de Wi-Fi y el cartel para imprimir",
+        "titolo": "Código QR Wi-Fi: cómo crearlo y el cartel para imprimir",
         "descrizione": "Cómo crear un código QR de Wi-Fi que conecta a tus invitados con un escaneo: ajustes correctos, cartel para imprimir, seguridad y errores que evitar.",
         "domande": [
           {
@@ -1935,7 +1960,7 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "fr": {
-        "titolo": "Comment créer un QR code Wi-Fi, avec affichette à imprimer",
+        "titolo": "QR code Wi-Fi : le créer et imprimer l’affichette",
         "descrizione": "Créer un QR code Wi-Fi qui connecte vos invités d’un scan : les bons réglages, une affichette à imprimer, la sécurité et les erreurs à éviter.",
         "domande": [
           {

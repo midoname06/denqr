@@ -25,6 +25,17 @@ export function CorpoFr() {
         WhatsApp, sinon il ne se passe rien.
       </p>
 
+      <h2>WhatsApp sur PC : navigateur ou application ?</h2>
+      <p>
+        Sur l’ordinateur, vous pouvez utiliser WhatsApp de deux façons : dans le navigateur, en ouvrant
+        <strong>web.whatsapp.com</strong> sans rien installer, ou avec l’<strong>application WhatsApp pour
+        Windows ou Mac</strong>. Dans les deux cas, le QR code s’affiche dès que vous ouvrez la page ou
+        l’application, et il se connecte de la même façon depuis le téléphone. L’application vous prévient
+        des messages même navigateur fermé ; sur un ordinateur partagé, préférez le navigateur et pensez à
+        vous déconnecter à la fin. Si vous êtes déjà connecté et voulez revoir le QR, déconnectez-vous depuis
+        le menu de WhatsApp Web : le code réapparaît.
+      </p>
+
       <h2>Si le QR code ne se lit pas</h2>
       <ul>
         <li><strong>Le code a expiré :</strong> il se renouvelle tout seul au bout d’un moment ; s’il reste gris, rechargez la page.</li>

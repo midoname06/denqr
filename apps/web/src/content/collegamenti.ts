@@ -26,13 +26,14 @@ const L = {
   pdf: { path: '/genera/pdf', testo: 'QR Code per un PDF' },
   immagine: { path: '/genera/immagine', testo: 'QR Code per una foto' },
   video: { path: '/genera/video', testo: 'QR Code per un video' },
+  guidaWhatsappWeb: { path: '/risorse/whatsapp-web-qr-code', testo: 'Come usare il QR Code di WhatsApp Web' },
 } satisfies Record<string, Collegamento>;
 
 export const COLLEGAMENTI_TIPI: Record<string, Collegamento[]> = {
   file: [L.pdf, L.immagine, L.guidaDinamico, L.menu, L.prezzi],
   wifi: [L.guidaWifi, L.home, L.guidaLogo],
   menu: [L.guidaMenu, L.pdf, L.file, L.guidaDinamico, L.guidaLogo],
-  whatsapp: [L.home, L.vcard, L.video, L.guidaLogo],
+  whatsapp: [L.guidaWhatsappWeb, L.home, L.vcard, L.video, L.guidaLogo],
   vcard: [L.biglietto, L.guidaVcard, L.guidaLogo, L.guidaDinamico],
   'sito-web': [L.guidaDinamico, L.video, L.pdf, L.guidaLogo, L.prezzi],
 };

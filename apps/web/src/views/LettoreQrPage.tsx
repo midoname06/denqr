@@ -5,6 +5,7 @@ import { LettoreQr } from '@/components/qr/LettoreQr';
 import { CtaBand, Section } from '@/components/site/Sections';
 import { Accordion } from '@/components/ui/Accordion';
 import { ButtonLink } from '@/components/ui/Button';
+import Link from '@/components/i18n/Link';
 import { Reveal } from '@/components/ui/Reveal';
 import { useT } from '@/i18n/Traduzioni';
 import { FAQ_LETTORE } from '@/content/lettore';
@@ -106,6 +107,12 @@ export function LettoreQrPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-5 text-body text-ink-muted">
+            {tr("Il QR Code di WhatsApp Web non si legge con la fotocamera: va inquadrato dall’app WhatsApp.")}{' '}
+            <Link href="/risorse/whatsapp-web-qr-code" className="font-semibold text-ink underline underline-offset-2">
+              {tr("Ecco come collegare il computer")}
+            </Link>
+          </p>
         </div>
       </Section>
 

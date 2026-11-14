@@ -25,6 +25,16 @@ export function CorpoIt() {
         WhatsApp, altrimenti non succede nulla.
       </p>
 
+      <h2>WhatsApp sul PC: browser o app?</h2>
+      <p>
+        Sul computer puoi usare WhatsApp in due modi: dal browser, aprendo <strong>web.whatsapp.com</strong>
+        senza installare nulla, oppure con l’<strong>app WhatsApp per Windows o Mac</strong>. In tutti e due i
+        casi il QR Code compare appena apri la pagina o l’app, e si collega nello stesso modo dal telefono.
+        L’app ti avvisa dei messaggi anche a browser chiuso; su un computer condiviso è meglio il browser,
+        ricordandoti di uscire alla fine. Se sei già collegato e vuoi rivedere il QR, esci dal menu di
+        WhatsApp Web: il codice ricompare.
+      </p>
+
       <h2>Se il QR Code non si legge</h2>
       <ul>
         <li><strong>Il codice è scaduto:</strong> dopo un po’ si rinnova da solo; se resta grigio, ricarica la pagina.</li>
