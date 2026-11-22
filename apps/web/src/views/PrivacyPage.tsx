@@ -27,7 +27,7 @@ export function PrivacyPage({ lingua = 'it' }: { lingua?: Lingua }) {
     );
   }
   return (
-    <LegalPage eyebrow="Informativa" title="Privacy Policy" updated="4 novembre 2026">
+    <LegalPage eyebrow="Dati personali" title="Informativa sulla privacy" updated="4 novembre 2026">
       <p>
         Questa informativa descrive come <strong>DenQr</strong> (di seguito «noi») raccoglie e
         tratta i dati personali di chi visita il sito <a href="https://denqr.com">denqr.com</a>,

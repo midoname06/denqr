@@ -27,6 +27,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Intestazioni di sicurezza su tutte le pagine. Le anteprime dentro la
+        // dashboard sono iframe `srcDoc` (nessuna pagina del sito viene incorporata
+        // altrove), quindi SAMEORIGIN non rompe nulla. La fotocamera serve al
+        // lettore QR; microfono e posizione non li usa nessuna pagina.
+        source: '/:path*',
+        headers: [
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' },
+        ],
+      },
+      {
         source: '/fonts/:file*',
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },

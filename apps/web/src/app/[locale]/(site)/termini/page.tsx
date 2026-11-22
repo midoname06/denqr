@@ -1,5 +1,5 @@
 import { metaPagina } from '@/lib/seo';
-import { eLingua, LINGUA_BASE } from '@/i18n/lingue';
+import { conSchema } from '@/lib/jsonLd';
 import { TerminiPage } from '@/views/TerminiPage';
 
 export const generateMetadata = metaPagina({
@@ -8,7 +8,4 @@ export const generateMetadata = metaPagina({
   description: 'Le condizioni d’uso di DenQr: account, piani, pagamenti, contenuti e responsabilità.',
 });
 
-export default async function Pagina({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  return <TerminiPage lingua={eLingua(locale) ? locale : LINGUA_BASE} />;
-}
+export default conSchema(TerminiPage, { path: '/termini', nome: 'Termini di servizio' });

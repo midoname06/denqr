@@ -192,7 +192,7 @@ type Extra = 'sito' | 'applicazione' | 'domande' | { domande: { question: string
  * `locale` della rotta, non gli header, così la pagina resta statica.
  */
 export function conSchema(
-  Vista: ComponentType,
+  Vista: ComponentType<{ lingua?: Lingua }>,
   def: { path: string; nome: string; descrizione?: string; extra?: Extra[] },
 ) {
   return async function PaginaConSchema({ params }: { params: Promise<{ locale: string }> }) {
@@ -210,7 +210,7 @@ export function conSchema(
     return (
       <>
         {dati.length > 0 && <JsonLd dati={dati} />}
-        <Vista />
+        <Vista lingua={lingua} />
       </>
     );
   };
