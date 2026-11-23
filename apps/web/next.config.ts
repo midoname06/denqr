@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
   // Font serviti da noi (public/fonts) anche alle pagine dei QR su qr.denqr.com
   // e alle email: un font da un altro dominio richiede l'intestazione CORS.
   // Così nessuna pagina li chiede più a Google Fonts (IP dei visitatori a Google).
+  // Pagina dell'app SEDU Tracker: HTML statico in public/sedu-app (come /Dshift.html).
+  async rewrites() {
+    return [{ source: '/sedu-app', destination: '/sedu-app/index.html' }];
+  },
   async headers() {
     return [
       {

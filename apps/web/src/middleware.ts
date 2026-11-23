@@ -38,7 +38,7 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   /* Fuori: file statici (con un punto), asset di Next, API, dashboard,
-     admin, OAuth, pagine ospitate /p e /f e i turni condivisi da Dshift (/dshift),
-     che non hanno versioni per lingua. */
-  matcher: ['/((?!_next|api|dashboard|admin|oauth|dshift/|p/|f/|.*\\..*).*)'],
+     admin, OAuth, pagine ospitate /p e /f, i turni condivisi da Dshift (/dshift)
+     e la pagina dell'app SEDU Tracker (/sedu-app), che non hanno versioni per lingua. */
+  matcher: ['/((?!_next|api|dashboard|admin|oauth|dshift/|sedu-app|p/|f/|.*\\..*).*)'],
 };
