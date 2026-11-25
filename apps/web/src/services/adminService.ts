@@ -852,8 +852,25 @@ export interface AdminNotifiche {
     nuovi: number;
     ultimi: { id: string; numero: number; oggetto: string; nome: string; priorita: TicketPriorita; createdAt: string }[];
   } | null;
+  abbonamenti: {
+    nuovi: number;
+    ultimi: {
+      id: string;
+      piano: string;
+      importo: string;
+      annuale: boolean;
+      org: string;
+      email: string;
+      ownerId: string;
+      createdAt: string;
+    }[];
+  } | null;
 }
 
-export function getAdminNotifiche(q: { utentiDal: string; ticketDal: string }): Promise<AdminNotifiche> {
+export function getAdminNotifiche(q: {
+  utentiDal: string;
+  ticketDal: string;
+  abbonamentiDal: string;
+}): Promise<AdminNotifiche> {
   return api('/api/v1/admin/notifiche', { query: q });
 }

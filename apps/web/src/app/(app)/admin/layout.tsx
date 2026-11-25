@@ -139,6 +139,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const contatoreVoce: Record<string, number> = {
     '/admin/utenti': notifiche.nuoviUtenti,
     '/admin/supporto': notifiche.nuoviTicket,
+    '/admin/abbonamenti': notifiche.nuoviAbbonamenti,
   };
 
   /* Sidebar: sezioni richiudibili (quella della pagina corrente si apre da

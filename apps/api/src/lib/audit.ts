@@ -18,6 +18,8 @@ export const AuditAction = {
   FILE_UPLOADED: 'file.uploaded',
   FILE_DELETED: 'file.deleted',
   SUBSCRIPTION_CHANGED: 'subscription.changed',
+  /** Acquisto di un piano a pagamento (non i rinnovi): fa scattare la notifica allo staff. */
+  SUBSCRIPTION_STARTED: 'subscription.started',
   SUBSCRIPTION_GIFTED: 'subscription.gifted',
   SUBSCRIPTION_GIFT_REVOKED: 'subscription.gift_revoked',
   MEMBER_INVITED: 'member.invited',

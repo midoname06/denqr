@@ -5,6 +5,7 @@ import { prisma } from '@qrv/db';
 import { billing, stripeClient } from '../adapters/billing.js';
 import { config, hasStripe } from '../config.js';
 import { emails } from '../lib/emails.js';
+import { AuditAction, audit } from '../lib/audit.js';
 import { applyPlanChange } from '../services/billingService.js';
 import { inviaEventoSenzaBloccare, sincronizzaContatto, sincronizzaInBackground } from '../adapters/audience.js';
 
@@ -191,6 +192,13 @@ async function attivaPiano(
     include: { owner: true },
   });
   if (!org) return;
+
+  await audit({
+    orgId,
+    userId: org.ownerId,
+    action: AuditAction.SUBSCRIPTION_STARTED,
+    metadata: { planCode: plan.code, planName: plan.name, importo, interval: interval ?? null },
+  });
 
   await emails.paymentSucceeded(org.owner.email, plan.name, importo);
   inviaEventoSenzaBloccare({

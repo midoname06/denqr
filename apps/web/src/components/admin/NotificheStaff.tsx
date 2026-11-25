@@ -2,25 +2,35 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, BellRing, LifeBuoy, UserPlus, X } from 'lucide-react';
+import { Bell, BellRing, Gem, LifeBuoy, UserPlus, X } from 'lucide-react';
 import { getAdminNotifiche, type AdminNotifiche } from '@/services/adminService';
 import { cn } from '@/utils/cn';
 
 /**
- * Notifiche del pannello staff: nuovi utenti registrati e nuovi ticket.
+ * Notifiche del pannello staff: nuovi utenti, nuovi ticket e nuovi abbonamenti
+ * a pagamento.
  *
  * L'ultima volta che lo staff li ha "visti" resta nel browser (una data per
  * tipo). Il pannello chiede all'API cosa è arrivato dopo, ogni 30 secondi
- * finché la scheda è aperta in primo piano. Aprire la lista Utenti o
- * Supporto, oppure "Segna come lette", azzera il conteggio.
+ * finché la scheda è aperta in primo piano. Aprire la lista Utenti,
+ * Supporto o Abbonamenti, oppure "Segna come lette", azzera il conteggio.
  */
 
-type Tipo = 'utenti' | 'ticket';
+type Tipo = 'utenti' | 'ticket' | 'abbonamenti';
 
 const CHIAVE: Record<Tipo, string> = {
   utenti: 'admin.notifiche.utenti',
   ticket: 'admin.notifiche.ticket',
+  abbonamenti: 'admin.notifiche.abbonamenti',
 };
+
+/** Lista che, aperta, segna come visto ciascun tipo. */
+const PAGINA: Record<Tipo, string> = {
+  utenti: '/admin/utenti',
+  ticket: '/admin/supporto',
+  abbonamenti: '/admin/abbonamenti',
+};
+const TIPI: Tipo[] = ['utenti', 'ticket', 'abbonamenti'];
 const INTERVALLO_MS = 30_000;
 /** Al primo accesso da un browser si vedono gli arrivi delle ultime 24 ore. */
 const PRIMA_VOLTA_MS = 24 * 60 * 60 * 1000;
@@ -55,6 +65,7 @@ export interface StatoNotifiche {
   dati: AdminNotifiche | null;
   nuoviUtenti: number;
   nuoviTicket: number;
+  nuoviAbbonamenti: number;
   totale: number;
   avvisi: Avviso[];
   chiudiAvviso: (id: string) => void;
@@ -71,7 +82,7 @@ export function useNotificheStaff(pathname: string, attivo: boolean): StatoNotif
 
   const segnaViste = useCallback((tipo?: Tipo) => {
     const ora = new Date().toISOString();
-    const tipi: Tipo[] = tipo ? [tipo] : ['utenti', 'ticket'];
+    const tipi: Tipo[] = tipo ? [tipo] : TIPI;
     for (const t of tipi) scriviVisto(t, ora);
     setDati((d) => {
       if (!d) return d;
@@ -79,6 +90,7 @@ export function useNotificheStaff(pathname: string, attivo: boolean): StatoNotif
         ...d,
         utenti: d.utenti && tipi.includes('utenti') ? { nuovi: 0, ultimi: [] } : d.utenti,
         ticket: d.ticket && tipi.includes('ticket') ? { nuovi: 0, ultimi: [] } : d.ticket,
+        abbonamenti: d.abbonamenti && tipi.includes('abbonamenti') ? { nuovi: 0, ultimi: [] } : d.abbonamenti,
       };
     });
     setAvvisi((a) => a.filter((x) => !tipi.includes(x.tipo)));
@@ -87,21 +99,21 @@ export function useNotificheStaff(pathname: string, attivo: boolean): StatoNotif
   const carica = useCallback(async () => {
     let risposta: AdminNotifiche;
     try {
-      risposta = await getAdminNotifiche({ utentiDal: leggiVisto('utenti'), ticketDal: leggiVisto('ticket') });
+      risposta = await getAdminNotifiche({
+        utentiDal: leggiVisto('utenti'),
+        ticketDal: leggiVisto('ticket'),
+        abbonamentiDal: leggiVisto('abbonamenti'),
+      });
     } catch {
       return; // rete o sessione: si riprova al giro dopo
     }
 
     // Chi sta già guardando la lista non ha bisogno dell'avviso.
-    const suUtenti = percorso.current.startsWith('/admin/utenti');
-    const suTicket = percorso.current.startsWith('/admin/supporto');
-    if (suUtenti && risposta.utenti) {
-      scriviVisto('utenti', risposta.ora);
-      risposta = { ...risposta, utenti: { nuovi: 0, ultimi: [] } };
-    }
-    if (suTicket && risposta.ticket) {
-      scriviVisto('ticket', risposta.ora);
-      risposta = { ...risposta, ticket: { nuovi: 0, ultimi: [] } };
+    for (const t of TIPI) {
+      if (percorso.current.startsWith(PAGINA[t]) && risposta[t]) {
+        scriviVisto(t, risposta.ora);
+        risposta = { ...risposta, [t]: { nuovi: 0, ultimi: [] } };
+      }
     }
 
     const arrivati: Avviso[] = [
@@ -118,6 +130,13 @@ export function useNotificheStaff(pathname: string, attivo: boolean): StatoNotif
         titolo: `Nuovo ticket #${t.numero}`,
         testo: `${t.oggetto} · ${t.nome}`,
         href: `/admin/supporto/${t.id}`,
+      })),
+      ...(risposta.abbonamenti?.ultimi ?? []).map((a) => ({
+        id: `a:${a.id}`,
+        tipo: 'abbonamenti' as const,
+        titolo: `Nuovo abbonamento ${a.piano}`.trim(),
+        testo: [a.importo, a.org || a.email].filter(Boolean).join(' · '),
+        href: `/admin/utenti/${a.ownerId}`,
       })),
     ];
 
@@ -146,7 +165,7 @@ export function useNotificheStaff(pathname: string, attivo: boolean): StatoNotif
     };
     // Un'altra scheda del pannello ha segnato come lette: si riallinea.
     const daAltraScheda = (e: StorageEvent) => {
-      if (e.key === CHIAVE.utenti || e.key === CHIAVE.ticket) void carica();
+      if (e.key && Object.values(CHIAVE).includes(e.key)) void carica();
     };
     document.addEventListener('visibilitychange', alRitorno);
     window.addEventListener('storage', daAltraScheda);
@@ -157,15 +176,15 @@ export function useNotificheStaff(pathname: string, attivo: boolean): StatoNotif
     };
   }, [carica, attivo]);
 
-  // Entrare nella lista Utenti o Supporto le segna come viste.
+  // Entrare nella lista Utenti, Supporto o Abbonamenti le segna come viste.
   useEffect(() => {
-    if (pathname === '/admin/utenti') segnaViste('utenti');
-    if (pathname === '/admin/supporto') segnaViste('ticket');
+    for (const t of TIPI) if (pathname === PAGINA[t]) segnaViste(t);
   }, [pathname, segnaViste]);
 
   const nuoviUtenti = dati?.utenti?.nuovi ?? 0;
   const nuoviTicket = dati?.ticket?.nuovi ?? 0;
-  const totale = nuoviUtenti + nuoviTicket;
+  const nuoviAbbonamenti = dati?.abbonamenti?.nuovi ?? 0;
+  const totale = nuoviUtenti + nuoviTicket + nuoviAbbonamenti;
 
   // Il numero resta visibile anche dal titolo della scheda.
   useEffect(() => {
@@ -182,7 +201,7 @@ export function useNotificheStaff(pathname: string, attivo: boolean): StatoNotif
 
   const chiudiAvviso = useCallback((id: string) => setAvvisi((a) => a.filter((x) => x.id !== id)), []);
 
-  return { dati, nuoviUtenti, nuoviTicket, totale, avvisi, chiudiAvviso, segnaViste };
+  return { dati, nuoviUtenti, nuoviTicket, nuoviAbbonamenti, totale, avvisi, chiudiAvviso, segnaViste };
 }
 
 function avvisaBrowser(nuovi: Avviso[]) {
@@ -255,6 +274,8 @@ export function CampanellaStaff({ stato }: { stato: StatoNotifiche }) {
   const ticket = dati?.ticket?.ultimi ?? [];
   const altriUtenti = (dati?.utenti?.nuovi ?? 0) - utenti.length;
   const altriTicket = (dati?.ticket?.nuovi ?? 0) - ticket.length;
+  const abbonamenti = dati?.abbonamenti?.ultimi ?? [];
+  const altriAbbonamenti = (dati?.abbonamenti?.nuovi ?? 0) - abbonamenti.length;
 
   return (
     <div ref={radice} className="relative">
@@ -292,7 +313,29 @@ export function CampanellaStaff({ stato }: { stato: StatoNotifiche }) {
 
           <div className="max-h-[60vh] overflow-y-auto p-1.5">
             {totale === 0 && (
-              <p className="px-3 py-8 text-center text-body text-ink-muted">Nessun nuovo utente o ticket.</p>
+              <p className="px-3 py-8 text-center text-body text-ink-muted">Nessuna novità da vedere.</p>
+            )}
+
+            {abbonamenti.length > 0 && (
+              <Gruppo
+                titolo="Nuovi abbonamenti"
+                href="/admin/abbonamenti"
+                altri={altriAbbonamenti}
+                onVai={() => setAperta(false)}
+              >
+                {abbonamenti.map((a) => (
+                  <Riga
+                    key={a.id}
+                    href={`/admin/utenti/${a.ownerId}`}
+                    icona={<Gem size={16} strokeWidth={2} />}
+                    tono="lime"
+                    titolo={[a.piano, a.importo, a.annuale ? 'annuale' : ''].filter(Boolean).join(' · ')}
+                    testo={a.org ? `${a.org} · ${a.email}` : a.email}
+                    quando={quando(a.createdAt)}
+                    onVai={() => setAperta(false)}
+                  />
+                ))}
+              </Gruppo>
             )}
 
             {ticket.length > 0 && (
@@ -379,6 +422,7 @@ const TONI = {
   verde: 'bg-green-100 text-green-600',
   blu: 'bg-indigo-100 text-indigo-500',
   rosso: 'bg-red-100 text-red-500',
+  lime: 'bg-yellow-100 text-yellow-600',
 } as const;
 
 function Riga({
@@ -412,6 +456,12 @@ function Riga({
   );
 }
 
+const ICONA_AVVISO: Record<Tipo, { icona: React.ReactNode; tono: string }> = {
+  utenti: { icona: <UserPlus size={17} strokeWidth={2} />, tono: TONI.verde },
+  ticket: { icona: <LifeBuoy size={17} strokeWidth={2} />, tono: TONI.blu },
+  abbonamenti: { icona: <Gem size={17} strokeWidth={2} />, tono: TONI.lime },
+};
+
 /** Avvisi a comparsa in basso a destra quando arriva qualcosa di nuovo. */
 export function AvvisiStaff({ stato }: { stato: StatoNotifiche }) {
   if (stato.avvisi.length === 0) return null;
@@ -422,10 +472,10 @@ export function AvvisiStaff({ stato }: { stato: StatoNotifiche }) {
           <span
             className={cn(
               'flex size-9 shrink-0 items-center justify-center rounded-pill',
-              a.tipo === 'utenti' ? TONI.verde : TONI.blu,
+              ICONA_AVVISO[a.tipo].tono,
             )}
           >
-            {a.tipo === 'utenti' ? <UserPlus size={17} strokeWidth={2} /> : <LifeBuoy size={17} strokeWidth={2} />}
+            {ICONA_AVVISO[a.tipo].icona}
           </span>
           <Link href={a.href} onClick={() => stato.chiudiAvviso(a.id)} className="min-w-0 flex-1">
             <span className="block text-body font-bold text-ink">{a.titolo}</span>

@@ -156,7 +156,11 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
    */
   app.get('/notifiche', async (request) => {
     const q = z
-      .object({ utentiDal: z.coerce.date().optional(), ticketDal: z.coerce.date().optional() })
+      .object({
+        utentiDal: z.coerce.date().optional(),
+        ticketDal: z.coerce.date().optional(),
+        abbonamentiDal: z.coerce.date().optional(),
+      })
       .parse(request.query);
     const { staffRole } = ctx(request);
     const minimo = new Date(Date.now() - 30 * GIORNO);
@@ -186,8 +190,42 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
         ])
       : null;
 
+    const dalAbbonamenti = { action: AuditAction.SUBSCRIPTION_STARTED, createdAt: { gt: dal(q.abbonamentiDal) } };
+    const abbonamenti = puoStaff(staffRole, 'abbonamenti')
+      ? await Promise.all([
+          prisma.auditLog.count({ where: dalAbbonamenti }),
+          prisma.auditLog.findMany({
+            where: dalAbbonamenti,
+            orderBy: { createdAt: 'desc' },
+            take: 5,
+            select: {
+              id: true,
+              metadata: true,
+              createdAt: true,
+              organization: { select: { id: true, name: true, owner: { select: { id: true, email: true } } } },
+            },
+          }),
+        ])
+      : null;
+
     return {
       ora: new Date().toISOString(),
+      abbonamenti: abbonamenti && {
+        nuovi: abbonamenti[0],
+        ultimi: abbonamenti[1].map((a) => {
+          const m = (a.metadata ?? {}) as { planName?: string; importo?: string; interval?: string | null };
+          return {
+            id: a.id,
+            piano: m.planName ?? '',
+            importo: m.importo ?? '',
+            annuale: m.interval === 'year',
+            org: a.organization.name,
+            email: a.organization.owner.email,
+            ownerId: a.organization.owner.id,
+            createdAt: a.createdAt.toISOString(),
+          };
+        }),
+      },
       utenti: utenti && {
         nuovi: utenti[0],
         ultimi: utenti[1].map((u) => ({ ...u, createdAt: u.createdAt.toISOString() })),
