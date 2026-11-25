@@ -4,12 +4,10 @@ import {
   Download,
   FileText,
   Infinity as InfinityIcon,
-  Palette,
   QrCode,
-  RefreshCw,
-  Share2,
-  ShieldCheck,
+  Star,
   Store,
+  Tag,
   User,
   UtensilsCrossed,
   Wallet,
@@ -32,13 +30,6 @@ import type { LucideIcon } from 'lucide-react';
 
 /* ---------------------------------------------------------------- Hero -- */
 
-export interface HomeFloatingCard {
-  icon: LucideIcon;
-  label: string;
-  /** Posizione sulla colonna visual, in percentuale del contenitore. */
-  position: string;
-}
-
 export const HOME_HERO = {
   /* Titolo alla Wise: corto, enorme, maiuscolo (il maiuscolo lo fa il CSS,
      il testo resta in minuscolo per le traduzioni). Dice la cosa che un QR
@@ -59,12 +50,24 @@ export const HOME_HERO = {
   ctaPrimary: { label: 'Crea il tuo QR Code', to: '/genera' },
   ctaSecondary: { label: 'Scopri come funziona', to: '#come-funziona' },
   trust: ['Nessuna carta di credito', 'Pronto in pochi secondi', 'Facile da gestire'],
-  cards: [
-    { icon: Zap, label: 'Crea in pochi secondi', position: 'top-[8%] -left-2 lg:-left-6' },
-    { icon: Palette, label: 'Personalizza il QR', position: 'top-[30%] -right-1 lg:-right-6' },
-    { icon: BarChart3, label: 'Traccia i risultati', position: 'bottom-[26%] -left-3 lg:-left-8' },
-    { icon: Share2, label: 'Condividi ovunque', position: 'bottom-[8%] right-0 lg:-right-4' },
-  ] satisfies HomeFloatingCard[],
+  /* Demo animata attorno al telefono (25 nov 2026): al posto di quattro
+     etichette statiche ("Crea in pochi secondi", "Personalizza"...) si vede
+     il prodotto al lavoro. Il QR sul telefono resta identico mentre la
+     destinazione cambia, e le scansioni salgono. I numeri sono d'esempio e
+     la card lo dice ("Esempio"): non sono metriche vere. */
+  demo: {
+    destinationLabel: 'Destinazione del QR',
+    updated: 'Cambiata senza ristampare',
+    destinations: [
+      { icon: UtensilsCrossed, title: 'Menu di stagione' },
+      { icon: Tag, title: 'Promo del weekend' },
+      { icon: Star, title: 'Lascia una recensione' },
+    ],
+    scansLabel: 'Scansioni oggi',
+    exampleTag: 'Esempio',
+    /** Punto di partenza del contatore d'esempio. */
+    scansStart: 128,
+  },
 };
 
 /* ------------------------------------------------- Menu rapido dei tipi -- */
@@ -125,44 +128,96 @@ export const HOME_CLIENT_LOGOS: { name: string; src: string }[] = [];
 /* ---------------------------------------------------------- Soluzioni -- */
 
 /**
- * "Un QR Code. Infinite possibilità." — chi lo usa (`useCases`, quattro
- * ambiti reali coperti dal catalogo tipi) e cosa ottiene (`bullets`, sei
- * voci in due colonne). I colori dei quattro ambiti riprendono quelli già
- * assegnati ai tipi di QR corrispondenti nel registro (`mock/qrTypes.ts`:
- * vCard `#7C3AED`, Menu `#22C55E`* , Business Page `#0EA5E9`, Evento
- * `#FD292C`) — non è una palette nuova, è la stessa logica "colore
- * proprietario per contenuto" già in uso lì.
- * (* il verde non è nel registro: il tipo Menu usa il giallo di marca, qui
- * useremmo lo stesso giallo dell'icon-tile sotto e sparirebbe — il verde
- * del sistema, già presente per gli stati "attivo/sicuro", è la scelta più
- * vicina che resta dentro la palette esistente.)
+ * "Un QR Code. Infiniti usi." organizzato per settore (25 nov 2026): prima
+ * c'erano quattro icone e sei vantaggi generici ("Personalizzazione
+ * completa", "Sicuro e affidabile") che ripetevano l'hero e le card sotto.
+ * Ora si sceglie il proprio settore e si leggono tre risultati concreti,
+ * i tipi di QR che servono e un pulsante che apre il builder giusto.
+ *
+ * Ogni frase descrive una cosa che il prodotto fa davvero: nessun numero
+ * inventato. Le foto sono quelle delle pagine /genera (Higgsfield, senza
+ * testo), riusate qui.
  */
-export const HOME_SOLUTIONS = {
-  badge: 'Soluzioni per ogni esigenza',
+export interface HomeSettore {
+  id: string;
+  icon: LucideIcon;
+  label: string;
+  title: string;
+  outcomes: string[];
+  /** Slug dei tipi consigliati: uno slug ritirato sparisce da solo. */
+  types: string[];
+  cta: { label: string; slug: string };
+  photo: string;
+  alt: string;
+}
+
+export const HOME_ESIGENZE = {
   titleBefore: 'Un QR Code.',
   titleAccent: 'Infiniti usi.',
-  lead: 'Che tu abbia un ristorante, un negozio, uno studio professionale o un progetto personale, DenQr ti dà gli strumenti per comunicare in modo semplice, veloce ed efficace: dal menu al tavolo al biglietto da visita digitale.',
-  useCases: [
-    { icon: UtensilsCrossed, color: '#22C55E', label: 'Ristoranti', hint: 'Menu digitale' },
-    { icon: Store, color: '#0EA5E9', label: 'Negozi', hint: 'Promuovi il tuo brand' },
-    { icon: User, color: '#7C3AED', label: 'Professionisti', hint: 'Biglietti da visita' },
-    { icon: CalendarDays, color: '#FD292C', label: 'Eventi', hint: 'Info e registrazioni' },
-  ],
-  bullets: [
-    'QR Code dinamici e statici',
-    'Personalizzazione completa',
-    'Statistiche in tempo reale',
-    'Sicuro, affidabile e sempre online',
-    'Nessuna app richiesta per scansionare',
-    'Condivisione e stampa in PNG, SVG o PDF',
-  ],
-  cta: { label: 'Vedi tutti i tipi di QR Code', to: '/genera' },
-  ctaSecondary: { label: 'Scopri come funziona', to: '#come-funziona' },
-  /* Testo sovrapposto in HTML al cartoncino bianco della foto (vedi
-     `solutions-scene.webp` sotto): niente testo nella foto stessa, così la
-     scritta si traduce senza rigenerare lo scatto. */
-  standeeLabel: 'Scansiona il menu',
-  captionMain: 'Un tavolo da ristorante con un QR Code DenQr in piedi accanto a uno smartphone',
+  lead: 'Scegli il tuo settore e guarda cosa cambia in concreto.',
+  typesLabel: 'I QR Code che ti servono',
+  sectors: [
+    {
+      id: 'ristoranti',
+      icon: UtensilsCrossed,
+      label: 'Ristoranti',
+      title: 'Il menu sul tavolo, sempre aggiornato.',
+      outcomes: [
+        'Cambi piatti e prezzi in un minuto, senza ristampare i menu.',
+        'Un QR sul conto porta i clienti alle tue recensioni.',
+        'Il Wi-Fi si collega con una scansione, senza dettare la password.',
+      ],
+      types: ['menu', 'recensioni', 'wifi'],
+      cta: { label: 'Crea il QR del menu', slug: 'menu' },
+      photo: '/page-hero/foto-menu.webp',
+      alt: 'Uno chef sorridente mostra un cartoncino con un QR Code',
+    },
+    {
+      id: 'negozi',
+      icon: Store,
+      label: 'Negozi',
+      title: 'La vetrina che cambia quando vuoi tu.',
+      outcomes: [
+        'Cambi l’offerta in vetrina: il QR stampato resta lo stesso.',
+        'Porti chi passa sul tuo sito, su Instagram o su WhatsApp.',
+        'Vedi quante persone scansionano e in quali giorni.',
+      ],
+      types: ['sito-web', 'coupon', 'whatsapp', 'instagram'],
+      cta: { label: 'Crea il QR del tuo negozio', slug: 'sito-web' },
+      photo: '/page-hero/foto-recensioni.webp',
+      alt: 'Un negoziante con il grembiule e un QR Code nel taschino',
+    },
+    {
+      id: 'professionisti',
+      icon: User,
+      label: 'Professionisti',
+      title: 'Il biglietto da visita che non finisce nel cassetto.',
+      outcomes: [
+        'Chi scansiona salva il tuo contatto in rubrica con un tocco.',
+        'Telefono, email, sito e LinkedIn in un solo QR.',
+        'Cambi numero o ufficio? Aggiorni il QR dinamico, non ristampi.',
+      ],
+      types: ['vcard', 'linkedin', 'email'],
+      cta: { label: 'Crea il tuo biglietto digitale', slug: 'vcard' },
+      photo: '/page-hero/foto-business.webp',
+      alt: 'Un professionista sorridente porge un biglietto da visita con un QR Code',
+    },
+    {
+      id: 'eventi',
+      icon: CalendarDays,
+      label: 'Eventi',
+      title: 'Locandine e inviti che restano attuali.',
+      outcomes: [
+        'Con una scansione data, orari e luogo finiscono nel calendario.',
+        'Il programma in PDF resta aggiornato: cambi il file, non il QR.',
+        'La posizione apre la mappa sul telefono di chi arriva.',
+      ],
+      types: ['evento', 'posizione', 'file'],
+      cta: { label: 'Crea il QR del tuo evento', slug: 'evento' },
+      photo: '/page-hero/foto-evento.webp',
+      alt: 'Una donna a una festa mostra un invito con un QR Code',
+    },
+  ] satisfies HomeSettore[],
 };
 
 /* ------------------------------------------------------------ 3 passi -- */
@@ -205,46 +260,30 @@ export const HOME_ANALYTICS = {
   titleBefore: 'Ogni scansione,',
   titleAccent: 'in chiaro.',
   lead: 'Ogni QR Code dinamico ha la sua pagina di statistiche: scopri quante volte viene scansionato, da dove e con quale dispositivo, e capisci cosa funziona davvero nelle tue campagne.',
+  /* Le tre card "QR dinamici / Personalizzazione / Sicurezza" che stavano
+     sotto questa sezione sono state tolte il 25 nov 2026: ripetevano l'hero
+     e il builder. Quello che dicevano di nuovo (modifica dopo la stampa,
+     password e scadenze) è entrato qui, nell'elenco. */
   features: [
     'Andamento delle scansioni giorno per giorno',
-    'Filtri per periodo e posizione',
-    'Dispositivi e sistemi operativi',
-    'Paesi e città di provenienza',
+    'Dispositivi, paesi e città di provenienza',
+    'Cambi la destinazione senza ristampare il QR',
+    'Password, scadenza e limite di scansioni',
     'Esportazione dei dati',
   ],
   cta: { label: 'Inizia a monitorare', to: '/registrati' },
   /** Etichetta onesta sul mockup: i numeri mostrati sono d'esempio. */
   demoNote: 'Dati dimostrativi',
+  /** Il QR d'esempio aperto nel mockup della dashboard. */
+  mock: {
+    qrName: 'Menu del ristorante',
+    destination: 'Menu di stagione',
+    edit: 'Modifica',
+    status: 'Attivo',
+    kind: 'Dinamico',
+    period: 'Ultimi 30 giorni',
+  },
 };
-
-/* ------------------------------------------------------ Card funzioni -- */
-
-export const HOME_FEATURES = [
-  {
-    icon: RefreshCw,
-    color: '#3D5DF9',
-    title: 'QR Code dinamici',
-    description:
-      'Cambia la destinazione di un QR Code anche dopo averlo stampato. Il codice resta lo stesso, il contenuto lo aggiorni quando vuoi.',
-    link: { label: 'Vedi i piani', to: '/prezzi' },
-  },
-  {
-    icon: Palette,
-    color: '#FD292C',
-    title: 'Personalizzazione',
-    description:
-      'Colori, logo, forma dei moduli, occhi e cornici: costruisci un QR Code che somiglia al tuo marchio, non a tutti gli altri.',
-    link: { label: 'Provalo ora', to: '#builder' },
-  },
-  {
-    icon: ShieldCheck,
-    color: '#22C55E',
-    title: 'Sicurezza e affidabilità',
-    description:
-      'Protezione con password, scadenze e limiti di scansione sui QR dinamici, con i tuoi dati trattati secondo il GDPR.',
-    link: { label: 'Come trattiamo i dati', to: '/privacy' },
-  },
-];
 
 /* ------------------------------------------------- Tutti i tipi di QR -- */
 
@@ -253,6 +292,9 @@ export const HOME_FEATURES = [
  * icona, colore proprietario e descrizione arrivano dal registro
  * (`mock/qrTypes.ts`), come per `HOME_QR_MENU` — un'unica fonte di verità.
  */
+/* La griglia ora ha categorie e ricerca (25 nov 2026): senza filtri mostra
+   questi tipi, i più richiesti; con una categoria o una ricerca mostra
+   tutto il catalogo filtrato. */
 export const HOME_ALL_TYPES_GRID = [
   'sito-web',
   'vcard',

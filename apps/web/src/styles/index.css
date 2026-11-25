@@ -412,6 +412,23 @@
   }
 }
 
+/* Linea di scansione sul QR del telefono nell'hero: scende e risale sul
+   codice. Usata solo sotto `motion-safe:`. */
+@keyframes qrv-scan {
+  0%,
+  100% {
+    top: 4%;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  50% {
+    top: 94%;
+  }
+}
+
 /* Loader dell'anteprima: cinque barre che si accorciano in sequenza.
    Le barre restano visibili anche a movimento ridotto: è il segnale che
    il codice si sta ridisegnando, non una decorazione. */

@@ -1,18 +1,11 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import Link from '@/components/i18n/Link';
-import {
-  ArrowRight,
-  BarChart3,
-  Check,
-  Grid2x2,
-  Palette,
-  Play,
-  Plus,
-  Minus,
-} from 'lucide-react';
+import { ArrowRight, Check, Grid2x2, Pencil, Plus, Search } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Input } from '@/components/ui/Field';
 import { ScorriOrizzontale } from '@/components/ui/ScorriOrizzontale';
 import { TipoCard } from '@/components/site/TipoCard';
 import { IconaTipo } from '@/components/site/IconaTipo';
@@ -20,17 +13,22 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { QrPreview } from '@/components/qr/QrPreview';
 import { DonutChart, LineChart } from '@/components/ui/Chart';
-import { QR_TYPES_BY_SLUG, QR_TYPES_VETRINA, hrefBuilderTipo } from '@/mock/qrTypes';
+import {
+  QR_CATEGORIES,
+  QR_TYPES_BY_SLUG,
+  QR_TYPES_VETRINA,
+  hrefBuilderTipo,
+  hrefTipo,
+} from '@/mock/qrTypes';
 import { DASHBOARD_TOTALS, DEVICES, SCANS_30D, TOP_COUNTRIES } from '@/mock/analytics';
 import {
   HOME_ALL_TYPES,
   HOME_ALL_TYPES_GRID,
   HOME_ANALYTICS,
   HOME_CLIENT_LOGOS,
-  HOME_FEATURES,
+  HOME_ESIGENZE,
   HOME_FINAL_CTA,
   HOME_QR_MENU,
-  HOME_SOLUTIONS,
   HOME_STATS,
   HOME_STEPS,
   HOME_STEPS_SUBTITLE,
@@ -56,25 +54,11 @@ import { useT } from '@/i18n/Traduzioni';
  */
 export function QrTypeMenu() {
   const tr = useT();
-  const [aperto, setAperto] = useState(false);
-  const pannelloId = useId();
 
   const voci = HOME_QR_MENU.map((v) => {
     const tipo = QR_TYPES_BY_SLUG.get(v.slug);
     return tipo ? { tipo, label: v.label ?? tipo.name } : null;
   }).filter((v): v is { tipo: NonNullable<typeof v>['tipo']; label: string } => v !== null);
-
-  /* "E molto altro" apre qui sotto gli altri tipi (quelli che non sono già
-     nella riga), invece di portare via dalla pagina. */
-  const inRiga = new Set(voci.map((v) => v.tipo.slug));
-  const altri = QR_TYPES_VETRINA.filter((t) => !inRiga.has(t.slug));
-
-  useEffect(() => {
-    if (!aperto) return;
-    const chiudi = (e: KeyboardEvent) => e.key === 'Escape' && setAperto(false);
-    window.addEventListener('keydown', chiudi);
-    return () => window.removeEventListener('keydown', chiudi);
-  }, [aperto]);
 
   const voce =
     'group/voce flex h-[112px] flex-col items-center justify-center gap-1.5 rounded-input px-2 text-center transition-colors hover:bg-canvas';
@@ -83,77 +67,34 @@ export function QrTypeMenu() {
     <div className="container-site relative z-10 -mt-6 lg:-mt-10">
       <Card padding="sm" radius="panel" className="relative shadow-raised">
         <ScorriOrizzontale as="ul" indicatore className="no-scrollbar flex gap-1.5 overflow-x-auto">
-            {voci.map(({ tipo, label }) => (
-              <li key={tipo.id} className="min-w-[104px] flex-1">
-                <Link href={hrefBuilderTipo(tipo.slug)} className={voce}>
-                  <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
-                  <span className="text-label leading-tight font-semibold text-ink">
-                    {tr(label)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-
-            <li className="min-w-[104px] flex-1">
-              <button
-                type="button"
-                onClick={() => setAperto((v) => !v)}
-                aria-expanded={aperto}
-                aria-controls={pannelloId}
-                className={cn(voce, 'w-full', aperto && 'bg-canvas')}
-              >
-                {/* Tondo piatto, non 3D: "+" apre gli altri tipi, "−" li richiude.
-                    Stessa misura (56px) delle icone dei tipi accanto. */}
-                <span
-                  aria-hidden
-                  className={cn(
-                    'flex size-14 items-center justify-center rounded-pill transition-[background-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/voce:-translate-y-0.5',
-                    aperto ? 'bg-ink text-yellow-500' : 'bg-yellow-500 text-ink',
-                  )}
-                >
-                  {aperto ? <Minus size={24} strokeWidth={2.6} /> : <Plus size={24} strokeWidth={2.6} />}
-                </span>
+          {voci.map(({ tipo, label }) => (
+            <li key={tipo.id} className="min-w-[104px] flex-1">
+              <Link href={hrefBuilderTipo(tipo.slug)} className={voce}>
+                <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
                 <span className="text-label leading-tight font-semibold text-ink">
-                  {aperto ? tr("Mostra meno") : tr("E molto altro")}
+                  {tr(label)}
                 </span>
-              </button>
+              </Link>
             </li>
-        </ScorriOrizzontale>
+          ))}
 
-        {/* Pannello con gli altri tipi: si apre sotto la riga, nella stessa card. */}
-        <div
-          id={pannelloId}
-          className={cn(
-            'grid transition-[grid-template-rows] duration-300 ease-out',
-            aperto ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-          )}
-        >
-          <div className="overflow-hidden" inert={!aperto}>
-            <div className="mt-2 border-t border-line px-1 pt-4 pb-2">
-              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-6">
-                {altri.map((tipo) => (
-                  <li key={tipo.id}>
-                    <Link href={hrefBuilderTipo(tipo.slug)} className={voce}>
-                      <IconaTipo slug={tipo.slug} fallback={tipo.icon} color={tipo.color} />
-                      <span className="text-label leading-tight font-semibold text-ink">
-                        {tr(tipo.name)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-3 flex justify-center">
-                <Link
-                  href="/genera"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 py-2 text-body font-semibold text-ink transition-colors hover:bg-canvas"
-                >
-                  {tr("Vedi tutti i tipi di QR Code")}
-                  <ArrowRight size={14} strokeWidth={2.4} aria-hidden />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
+          {/* "E molto altro" porta al catalogo con categorie e ricerca più in
+              basso (25 nov 2026). Prima apriva qui tutti i tipi insieme, in
+              un'unica griglia senza ordine. */}
+          <li className="min-w-[104px] flex-1">
+            <a href="#tutti-i-tipi" className={voce}>
+              <span
+                aria-hidden
+                className="flex size-14 items-center justify-center rounded-pill bg-yellow-500 text-ink transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/voce:-translate-y-0.5"
+              >
+                <Plus size={24} strokeWidth={2.6} />
+              </span>
+              <span className="text-label leading-tight font-semibold text-ink">
+                {tr("E molto altro")}
+              </span>
+            </a>
+          </li>
+        </ScorriOrizzontale>
       </Card>
     </div>
   );
@@ -237,148 +178,157 @@ export function SocialProof() {
 
 /* -------------------------------------------------------- Soluzioni -- */
 
-/*
-  Foto della sezione (`/public/home/solutions-foto.webp`, API Higgsfield):
-  una ragazza al tavolo di un ristorante luminoso inquadra con il telefono un
-  cartoncino con il QR. Nessun testo nella foto (il sito sarà multilingue):
-  prima c'era un cartoncino vuoto con logo, QR e "Scansiona il menu" in HTML
-  sovrapposto, che sembrava finto.
-*/
-const SOLUTIONS_IMG_W = 1168;
-const SOLUTIONS_IMG_H = 876;
+/**
+ * "Un QR Code. Infiniti usi." per settore (25 nov 2026). Quattro schede
+ * (Ristoranti, Negozi, Professionisti, Eventi): ognuna mostra tre risultati
+ * concreti, i tipi di QR che servono e un pulsante che apre il builder del
+ * tipo giusto. Prima c'erano sei vantaggi generici uguali per tutti.
+ *
+ * Le foto sono quelle delle pagine /genera (800x1000, 4:5): stanno tutte nel
+ * DOM e si alternano in dissolvenza, così cambiare scheda non fa saltare la
+ * pagina. Solo la prima si carica subito.
+ */
+const FOTO_SETTORE_W = 800;
+const FOTO_SETTORE_H = 1000;
 
 export function SolutionsSection() {
   const tr = useT();
+  const [attivo, setAttivo] = useState(0);
+  const idBase = useId();
+  const settori = HOME_ESIGENZE.sectors;
+  const settore = settori[attivo] ?? settori[0]!;
+  const tipi = settore.types
+    .map((slug) => QR_TYPES_BY_SLUG.get(slug))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
+
+  const vaiA = (i: number) => {
+    const n = (i + settori.length) % settori.length;
+    setAttivo(n);
+    document.getElementById(`${idBase}-tab-${n}`)?.focus();
+  };
+
   return (
     <section id="soluzioni" className="scroll-mt-24 py-12 lg:py-16">
-      <div className="container-site grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-        <Reveal>
+      <div className="container-site">
+        <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-display-section text-ink">
-            {tr(HOME_SOLUTIONS.titleBefore)}{' '}
-            <br />
-            <span className="text-yellow-600">{tr(HOME_SOLUTIONS.titleAccent)}</span>
+            {tr(HOME_ESIGENZE.titleBefore)}{' '}
+            <span className="text-yellow-600">{tr(HOME_ESIGENZE.titleAccent)}</span>
           </h2>
-          <p className="mt-6 max-w-lg text-[17px] leading-[1.55] text-ink-muted">
-            {tr(HOME_SOLUTIONS.lead)}
-          </p>
+          <p className="mt-5 text-[17px] leading-[1.55] text-ink-muted">{tr(HOME_ESIGENZE.lead)}</p>
+        </div>
 
-          {/* Chi lo usa: una sola tinta, il lime pallido del design system. */}
-          <ul className="mt-6 grid grid-cols-4 gap-2">
-            {HOME_SOLUTIONS.useCases.map((u) => (
-              <li key={u.label} className="min-w-0 text-center">
-                <span
-                  className="mx-auto flex size-11 items-center justify-center rounded-card bg-yellow-100 text-ink-deep"
-                  aria-hidden
-                >
-                  <u.icon size={19} strokeWidth={1.9} />
-                </span>
-                <span className="mt-1.5 block text-label leading-tight font-bold break-words hyphens-auto text-ink">
-                  {tr(u.label)}
-                </span>
-                <span className="hidden text-caption leading-tight break-words hyphens-auto text-ink-muted sm:block">
-                  {tr(u.hint)}
-                </span>
-              </li>
-            ))}
-          </ul>
+        {/* Schede dei settori: su telefono scorrono in orizzontale. */}
+        <div
+          role="tablist"
+          aria-label={tr(HOME_ESIGENZE.lead)}
+          className="no-scrollbar mx-auto mt-8 flex max-w-max gap-2 overflow-x-auto px-1 pb-1"
+        >
+          {settori.map((s, i) => {
+            const aperto = i === attivo;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                id={`${idBase}-tab-${i}`}
+                aria-selected={aperto}
+                aria-controls={`${idBase}-panel`}
+                tabIndex={aperto ? 0 : -1}
+                onClick={() => setAttivo(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowRight') { e.preventDefault(); vaiA(i + 1); }
+                  if (e.key === 'ArrowLeft') { e.preventDefault(); vaiA(i - 1); }
+                }}
+                className={cn(
+                  'flex min-h-12 shrink-0 items-center gap-2 rounded-pill border px-4 text-body font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500 focus-visible:ring-offset-2',
+                  aperto ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-surface text-ink hover:border-ink',
+                )}
+              >
+                <s.icon size={17} strokeWidth={2.1} aria-hidden className={aperto ? 'text-yellow-500' : 'text-ink-muted'} />
+                {tr(s.label)}
+              </button>
+            );
+          })}
+        </div>
 
-          <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
-            {HOME_SOLUTIONS.bullets.map((b) => (
-              <li key={b} className="flex items-start gap-3 text-body text-ink">
-                <span
-                  className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-pill bg-green-100 text-green-600"
-                  aria-hidden
-                >
-                  <Check size={12} strokeWidth={3} />
-                </span>
-                {tr(b)}
-              </li>
-            ))}
-          </ul>
+        <div
+          role="tabpanel"
+          id={`${idBase}-panel`}
+          aria-labelledby={`${idBase}-tab-${attivo}`}
+          className="mt-8 grid grid-cols-1 items-center gap-8 overflow-hidden rounded-panel bg-canvas-soft p-5 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:p-12"
+        >
+          <div key={settore.id} className="animate-fade-up">
+            <h3 className="font-display-wise text-[34px] leading-[0.92] text-ink uppercase [overflow-wrap:anywhere] sm:text-[44px]">
+              {tr(settore.title)}
+            </h3>
 
-          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <ul className="mt-6 space-y-3.5">
+              {settore.outcomes.map((o) => (
+                <li key={o} className="flex items-start gap-3 text-body-lg text-ink">
+                  <span
+                    className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-pill bg-yellow-500 text-ink-deep"
+                    aria-hidden
+                  >
+                    <Check size={13} strokeWidth={3.2} />
+                  </span>
+                  {tr(o)}
+                </li>
+              ))}
+            </ul>
+
+            {tipi.length > 0 && (
+              <>
+                <p className="mt-7 text-label font-semibold tracking-[0.04em] text-ink-subtle uppercase">
+                  {tr(HOME_ESIGENZE.typesLabel)}
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {tipi.map((t) => (
+                    <li key={t.id}>
+                      <Link
+                        href={hrefBuilderTipo(t.slug)}
+                        className="flex min-h-11 items-center gap-2 rounded-pill border border-line bg-surface py-1.5 pr-4 pl-1.5 text-body font-semibold text-ink transition-colors hover:border-ink"
+                      >
+                        <IconaTipo slug={t.slug} fallback={t.icon} color={t.color} size={32} />
+                        {tr(t.name)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
             <ButtonLink
-              to={HOME_SOLUTIONS.cta.to}
+              to={hrefBuilderTipo(settore.cta.slug)}
               variant="primary"
               size="md"
+              className="mt-8"
               iconRight={<ArrowRight size={15} strokeWidth={2.5} />}
             >
-              {tr(HOME_SOLUTIONS.cta.label)}
+              {tr(settore.cta.label)}
             </ButtonLink>
-            <Link
-              href={HOME_SOLUTIONS.ctaSecondary.to}
-              className="flex min-h-11 items-center gap-2.5 text-body font-bold text-ink transition-colors hover:text-yellow-600"
-            >
-              <span
-                className="flex size-8 items-center justify-center rounded-pill bg-yellow-100 text-yellow-600"
-                aria-hidden
-              >
-                <Play size={12} strokeWidth={2.5} fill="currentColor" className="ml-0.5" />
-              </span>
-              {tr(HOME_SOLUTIONS.ctaSecondary.label)}
-            </Link>
           </div>
-        </Reveal>
 
-        <Reveal delay={120} className="relative">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -top-5 -right-3 hidden -rotate-12 gap-1.5 sm:flex"
-          >
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="h-6 w-1.5 rounded-pill bg-yellow-500" />
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[400px] overflow-hidden rounded-panel bg-[#b9bdb4]">
+            {settori.map((s, i) => (
+              // eslint-disable-next-line @next/next/no-img-element -- foto statica, dimensioni note
+              <img
+                key={s.id}
+                src={s.photo}
+                width={FOTO_SETTORE_W}
+                height={FOTO_SETTORE_H}
+                alt={i === attivo ? tr(s.alt) : ''}
+                aria-hidden={i !== attivo}
+                loading="lazy"
+                decoding="async"
+                className={cn(
+                  'absolute inset-0 size-full object-cover transition-opacity duration-500 motion-reduce:transition-none',
+                  i === attivo ? 'opacity-100' : 'opacity-0',
+                )}
+              />
             ))}
-          </span>
-
-          <div className="relative w-full">
-            <img
-              src="/home/solutions-foto.webp"
-              width={SOLUTIONS_IMG_W}
-              height={SOLUTIONS_IMG_H}
-              alt={tr(HOME_SOLUTIONS.captionMain)}
-              loading="lazy"
-              decoding="async"
-              className="block w-full rounded-panel border border-line shadow-raised"
-            />
-
           </div>
-
-          {/* Card che raccontano cosa succede dopo la scansione: nessun
-              numero inventato (niente "+320%"), solo cosa fa il prodotto. */}
-          <span className="absolute top-[10%] -left-3 hidden max-w-[190px] items-start gap-2.5 rounded-card border border-line bg-surface/95 p-3 shadow-raised backdrop-blur-sm sm:flex">
-            <span
-              className="flex size-8 shrink-0 items-center justify-center rounded-input bg-yellow-100 text-yellow-600"
-              aria-hidden
-            >
-              <BarChart3 size={15} strokeWidth={2.2} />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-label leading-tight font-bold text-ink">
-                {tr("Più interazioni")}
-              </span>
-              <span className="block text-label leading-snug text-ink-muted">
-                {tr("Ogni scansione registrata in tempo reale")}
-              </span>
-            </span>
-          </span>
-
-          <span className="absolute top-[38%] -right-3 hidden max-w-[168px] items-start gap-2.5 rounded-card border border-line bg-surface/95 p-3 shadow-raised backdrop-blur-sm sm:flex">
-            <span
-              className="flex size-8 shrink-0 items-center justify-center rounded-input bg-yellow-100 text-yellow-600"
-              aria-hidden
-            >
-              <Palette size={15} strokeWidth={2.2} />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-label leading-tight font-bold text-ink">
-                {tr("Personalizza")}
-              </span>
-              <span className="block text-label leading-snug text-ink-muted">
-                {tr("Colori, logo e stile del brand")}
-              </span>
-            </span>
-          </span>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -499,6 +449,18 @@ export function StepsSection() {
             ))}
           </div>
         </div>
+
+        {/* Dopo "come funziona" si prova subito: torna al builder qui sopra. */}
+        <div className="mt-10 text-center">
+          <ButtonLink
+            to="#builder"
+            variant="primary"
+            size="lg"
+            iconRight={<ArrowRight size={16} strokeWidth={2.5} />}
+          >
+            {tr("Crea il tuo QR Code")}
+          </ButtonLink>
+        </div>
       </div>
     </section>
   );
@@ -515,24 +477,63 @@ export function StepsSection() {
 export function AnalyticsSection() {
   const tr = useT();
   return (
-    // Più stretta sotto che sopra: le tre schede che seguono (`FeatureCards`)
-    // sono il seguito dello stesso discorso, "cosa ottieni", non un capitolo nuovo.
-    <section className="pt-12 pb-6 lg:pt-16 lg:pb-8">
+    <section className="py-12 lg:py-16">
       <div className="container-site grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
         <Reveal className="order-2 lg:order-1">
           <Card radius="panel" padding="none" className="overflow-hidden shadow-pop">
-            <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-              <div className="flex items-center gap-1.5" aria-hidden>
+            {/* Barra del browser: indirizzo della dashboard e nota "dati
+                dimostrativi", così il mockup si legge come prodotto vero. */}
+            <div className="flex items-center gap-3 border-b border-line bg-canvas px-4 py-3">
+              <div className="flex shrink-0 items-center gap-1.5" aria-hidden>
                 <span className="size-2.5 rounded-pill bg-red-500/70" />
                 <span className="size-2.5 rounded-pill bg-yellow-500/80" />
                 <span className="size-2.5 rounded-pill bg-green-500/70" />
               </div>
-              <span className="rounded-pill bg-canvas px-2.5 py-1 text-caption font-semibold text-ink-subtle">
+              <span className="min-w-0 flex-1 truncate rounded-pill bg-surface px-3 py-1 text-caption text-ink-subtle">
+                denqr.com/dashboard
+              </span>
+              <span className="shrink-0 rounded-pill bg-yellow-100 px-2.5 py-1 text-caption font-semibold text-ink">
                 {tr(HOME_ANALYTICS.demoNote)}
               </span>
             </div>
 
+            {/* Il QR aperto: nome, stato e destinazione modificabile. È la
+                schermata che si trova davvero in dashboard. */}
+            <div className="flex items-center gap-3.5 border-b border-line px-5 py-4">
+              <span className="shrink-0 rounded-input border border-line bg-white p-1.5">
+                <QrPreview
+                  payload="https://denqr.com"
+                  design={{ ...DEFAULT_DESIGN, frame: 'none' }}
+                  size={44}
+                  showBrackets={false}
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-body font-extrabold text-ink">{tr(HOME_ANALYTICS.mock.qrName)}</span>
+                  <span className="rounded-pill bg-green-100 px-2 py-0.5 text-[11px] leading-none font-bold text-green-600">
+                    {tr(HOME_ANALYTICS.mock.status)}
+                  </span>
+                  <span className="rounded-pill bg-canvas px-2 py-0.5 text-[11px] leading-none font-bold text-ink-muted">
+                    {tr(HOME_ANALYTICS.mock.kind)}
+                  </span>
+                </span>
+                <span className="mt-1 flex items-center gap-1.5 text-label text-ink-muted">
+                  <ArrowRight size={12} strokeWidth={2.4} aria-hidden className="shrink-0" />
+                  <span className="truncate">{tr(HOME_ANALYTICS.mock.destination)}</span>
+                </span>
+              </span>
+              <span
+                className="hidden shrink-0 items-center gap-1.5 rounded-pill border border-line px-3 py-1.5 text-label font-semibold text-ink sm:flex"
+                aria-hidden
+              >
+                <Pencil size={12} strokeWidth={2.4} />
+                {tr(HOME_ANALYTICS.mock.edit)}
+              </span>
+            </div>
+
             <div className="space-y-4 p-5">
+              <p className="text-label font-semibold text-ink-subtle">{tr(HOME_ANALYTICS.mock.period)}</p>
               <ul className="grid grid-cols-3 gap-3">
                 {DASHBOARD_TOTALS.map((t) => (
                   <li key={t.label} className="rounded-card border border-line bg-canvas p-3">
@@ -623,57 +624,6 @@ export function AnalyticsSection() {
   );
 }
 
-/* ------------------------------------------------------ Card funzioni -- */
-
-/** Le tre varianti di card del design system, una per funzione. */
-const FEATURE_TONES = [
-  { card: 'bg-canvas-soft text-ink', icon: 'bg-surface text-ink-deep', body: 'text-ink-muted', link: 'text-ink' },
-  { card: 'bg-yellow-100 text-ink', icon: 'bg-surface text-ink-deep', body: 'text-ink-muted', link: 'text-ink' },
-  { card: 'bg-navy-900 text-yellow-500', icon: 'bg-yellow-500 text-navy-900', body: 'text-white/70', link: 'text-white' },
-] as const;
-
-export function FeatureCards() {
-  const tr = useT();
-  return (
-    <section className="pt-6 pb-12 lg:pt-8 lg:pb-16">
-      <ul className="container-site grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3">
-        {HOME_FEATURES.map((f, i) => {
-          const tono = FEATURE_TONES[i % FEATURE_TONES.length] ?? FEATURE_TONES[0];
-          return (
-            <Reveal as="li" key={f.title} delay={i * 80}>
-              <div className={cn('flex h-full flex-col rounded-panel p-7 lg:p-8', tono.card)}>
-                <span
-                  className={cn('flex size-12 items-center justify-center rounded-pill', tono.icon)}
-                  aria-hidden
-                >
-                  <f.icon size={22} strokeWidth={2} />
-                </span>
-                <h3 className="mt-6 font-display-wise text-[32px] leading-[0.9] uppercase [overflow-wrap:anywhere] sm:text-[38px]">
-                  {tr(f.title)}
-                </h3>
-                <p className={cn('mt-4 flex-1 text-body-lg leading-relaxed', tono.body)}>
-                  {tr(f.description)}
-                </p>
-                <Link
-                  href={f.link.to}
-                  className={cn(
-                    // `py-3 -my-3`: l'area di tocco arriva a 48px senza spostare nulla.
-                    'mt-6 -mb-3 inline-flex items-center gap-1.5 py-3 text-body-lg font-semibold underline-offset-4 hover:underline',
-                    tono.link,
-                  )}
-                >
-                  {tr(f.link.label)}
-                  <ArrowRight size={15} strokeWidth={2.5} aria-hidden />
-                </Link>
-              </div>
-            </Reveal>
-          );
-        })}
-      </ul>
-    </section>
-  );
-}
-
 /* ------------------------------------------------- Tutti i tipi di QR -- */
 
 /** Quanti tipi della griglia si vedono sotto `sm` (telefono). */
@@ -694,6 +644,33 @@ const ALL_TYPES_GRID = HOME_ALL_TYPES_GRID.map((slug) => QR_TYPES_BY_SLUG.get(sl
  */
 export function AllTypesSection() {
   const tr = useT();
+  const [ricerca, setRicerca] = useState('');
+  const [categoria, setCategoria] = useState('all');
+
+  const q = ricerca.trim().toLowerCase();
+  const filtrato = q !== '' || categoria !== 'all';
+  /* La ricerca guarda il nome e la descrizione nella lingua della pagina
+     e anche in italiano, così "menu" trova il menu in ogni lingua. */
+  const tipi = filtrato
+    ? QR_TYPES_VETRINA.filter(
+        (t) =>
+          (categoria === 'all' || t.category === categoria) &&
+          (q === '' ||
+            [t.name, t.description, tr(t.name), tr(t.description)].some((x) =>
+              x.toLowerCase().includes(q),
+            )),
+      )
+    : ALL_TYPES_GRID;
+
+  const categorie = [
+    { id: 'all', label: 'Tutti', n: QR_TYPES_VETRINA.length },
+    ...QR_CATEGORIES.map((c) => ({
+      id: c.id,
+      label: c.label,
+      n: QR_TYPES_VETRINA.filter((t) => t.category === c.id).length,
+    })),
+  ];
+
   return (
     // Più aria sopra che sotto: qui comincia il catalogo, dopo il blocco
     // "cosa ottieni" appena concluso.
@@ -759,14 +736,65 @@ export function AllTypesSection() {
           </p>
         </div>
 
-        <Reveal>
-          <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-5">
-            {ALL_TYPES_GRID.map((t, i) => (
-              // Su telefono sette tipi bastano: la barra in cima li offre già
-              // tutti, e "Vedi tutti" sta sotto. Da `sm` in su la griglia è intera.
-              <li key={t.id} className={i >= TIPI_VISIBILI_SU_TELEFONO ? 'hidden sm:block' : undefined}>
+        {/* Ricerca e categorie (25 nov 2026): prima la griglia era una sola
+            lista lunga. Senza filtri mostra i tipi più richiesti; con una
+            ricerca o una categoria, tutto il catalogo filtrato. */}
+        <div className="mx-auto mt-8 max-w-2xl lg:mt-10">
+          <Input
+            containerClassName="w-full"
+            className="h-14 rounded-pill bg-surface pl-12 text-body-lg"
+            placeholder={tr("Cerca un tipo di QR Code…")}
+            aria-label={tr("Cerca un tipo di QR Code")}
+            value={ricerca}
+            onChange={(e) => setRicerca(e.target.value)}
+            iconLeft={<Search size={18} strokeWidth={2.4} />}
+          />
+        </div>
+
+        <div
+          role="tablist"
+          aria-label={tr("Categoria")}
+          className="no-scrollbar mx-auto mt-4 flex max-w-max gap-2 overflow-x-auto px-1 pb-1"
+        >
+          {categorie.map((c) => {
+            const attiva = c.id === categoria;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={attiva}
+                onClick={() => setCategoria(c.id)}
+                className={cn(
+                  'flex min-h-11 shrink-0 items-center gap-2 rounded-pill border px-4 text-body font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500 focus-visible:ring-offset-2',
+                  attiva ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-surface text-ink hover:border-ink',
+                )}
+              >
+                {tr(c.label)}
+                <span
+                  className={cn(
+                    'min-w-6 rounded-pill px-1.5 py-0.5 text-center text-label font-bold',
+                    attiva ? 'bg-yellow-500 text-ink' : 'bg-canvas-soft text-ink',
+                  )}
+                >
+                  {c.n}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {tipi.length > 0 ? (
+          <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-10 lg:grid-cols-3 lg:gap-5">
+            {tipi.map((t, i) => (
+              // Senza filtri, su telefono sette tipi bastano: "Vedi tutti" sta
+              // sotto. Con un filtro attivo si vede tutto il risultato.
+              <li
+                key={t.id}
+                className={!filtrato && i >= TIPI_VISIBILI_SU_TELEFONO ? 'hidden sm:block' : undefined}
+              >
                 <TipoCard
-                  href={`/genera/${t.slug}`}
+                  href={hrefTipo(t.slug)}
                   icona={`/home/tipi/${t.slug}.webp`}
                   /* In questa griglia il tipo "Sito web" si chiama "Website", uguale in tutte le lingue. */
                   titolo={t.id === 'website' ? 'Website' : tr(t.name)}
@@ -776,16 +804,26 @@ export function AllTypesSection() {
               </li>
             ))}
 
-            <li className="hidden sm:block">
-              <TipoCard
-                href="/genera"
-                icona="/home/tipi/altro.webp"
-                titolo={tr(HOME_ALL_TYPES.more.label)}
-                descrizione={tr(HOME_ALL_TYPES.more.hint)}
-              />
-            </li>
+            {!filtrato && (
+              <li className="hidden sm:block">
+                <TipoCard
+                  href="/genera"
+                  icona="/home/tipi/altro.webp"
+                  titolo={tr(HOME_ALL_TYPES.more.label)}
+                  descrizione={tr(HOME_ALL_TYPES.more.hint)}
+                />
+              </li>
+            )}
           </ul>
-        </Reveal>
+        ) : (
+          <Card className="mt-8">
+            <EmptyState
+              icon={Search}
+              title={tr("Nessun tipo trovato")}
+              description={tr("Prova con un altro termine di ricerca oppure cambia categoria.")}
+            />
+          </Card>
+        )}
 
         <div className="mt-8 text-center lg:mt-10">
           <ButtonLink

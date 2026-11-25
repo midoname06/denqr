@@ -6,7 +6,6 @@ import { HomeHero } from '@/components/home/HomeHero';
 import {
   AllTypesSection,
   AnalyticsSection,
-  FeatureCards,
   FinalCta,
   QrTypeMenu,
   SocialProof,
@@ -90,7 +89,6 @@ export function HomePage() {
       <SolutionsSection />
       <StepsSection />
       <AnalyticsSection />
-      <FeatureCards />
 
       <AllTypesSection />
 

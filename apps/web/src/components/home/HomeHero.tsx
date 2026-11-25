@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowRight, Check, ScanLine } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Check, RefreshCw, ScanLine } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { LOGO_COLORI, LogoTessera } from '@/components/site/Logo';
 import { QrPreview } from '@/components/qr/QrPreview';
@@ -153,7 +154,10 @@ export function HomeHero() {
                     </span>
                   </div>
 
-                  <div className="mt-[7cqw] w-full rounded-[6cqw] bg-white p-[6cqw] shadow-pop">
+                  <div className="relative mt-[7cqw] w-full overflow-hidden rounded-[6cqw] bg-white p-[6cqw] shadow-pop">
+                    {/* Linea di scansione: dice "questo QR si legge" senza
+                        parole. Sotto `motion-safe`, a movimento ridotto non c'è. */}
+                    <span className="pointer-events-none absolute inset-x-[4cqw] top-0 hidden h-[1.4cqw] rounded-pill bg-yellow-500 shadow-[0_0_4cqw_1cqw_rgba(159,232,112,0.7)] motion-safe:block motion-safe:animate-[qrv-scan_3.2s_ease-in-out_infinite]" />
                     <QrPreview
                       payload={HERO_QR_PAYLOAD}
                       design={{ ...DEFAULT_DESIGN, frame: 'none' }}
@@ -185,30 +189,114 @@ export function HomeHero() {
             </div>
           </div>
 
-          {/* Card che galleggiano attorno al telefono. Nascoste sotto `sm`:
-              a quella larghezza il telefono stesso è già stretto, e "Crea in
-              pochi secondi"/"Traccia i risultati" finivano sopra il logo e
-              sopra il pulsante "Scansiona" del mockup — un difetto trovato
-              con /impeccable critique, non una scelta. Gli stessi concetti
-              restano comunque a schermo nei bullet di fiducia qui sopra. */}
-          {HOME_HERO.cards.map((card, i) => (
-            <span
-              key={card.label}
-              className={cn(
-                'absolute hidden items-center gap-2 rounded-card border border-line bg-surface/95 px-3 py-2.5 shadow-raised backdrop-blur-sm sm:flex',
-                'motion-safe:animate-[qrv-float_6s_ease-in-out_infinite]',
-                card.position,
-              )}
-              style={{ animationDelay: `${i * 900}ms` }}
-            >
-              <card.icon size={15} className="shrink-0 text-yellow-600" strokeWidth={2.2} />
-              <span className="text-label font-semibold whitespace-nowrap text-ink">
-                {tr(card.label)}
-              </span>
-            </span>
-          ))}
+          <HeroDemo />
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/** Ogni quanto la demo passa alla destinazione successiva. */
+const DEMO_PASSO_MS = 3200;
+/** Scansioni aggiunte a ogni passo: piccole e irregolari, sembrano vere. */
+const DEMO_INCREMENTI = [3, 1, 2, 4, 2];
+/** Barre del mini grafico (altezze relative), l'ultima cresce con le scansioni. */
+const DEMO_BARRE = [38, 52, 44, 66, 58, 74];
+
+/**
+ * Demo del prodotto attorno al telefono: la destinazione del QR cambia ogni
+ * tre secondi mentre il codice sul telefono resta identico, e il contatore
+ * delle scansioni sale. È la promessa dell'hero ("cambia la destinazione
+ * anche dopo la stampa") mostrata invece che detta.
+ *
+ * Su telefono le due card stanno sotto il telefono, in riga (prima erano
+ * nascoste perché coprivano il mockup); da `sm` galleggiano ai lati.
+ * A movimento ridotto la demo resta ferma sul primo stato.
+ */
+function HeroDemo() {
+  const tr = useT();
+  const { demo } = HOME_HERO;
+  const [passo, setPasso] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setPasso((p) => p + 1), DEMO_PASSO_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const n = demo.destinations.length;
+  const dest = demo.destinations[passo % n]!;
+  const DestIcon = dest.icon;
+  let scansioni = demo.scansStart;
+  for (let i = 0; i < passo; i++) scansioni += DEMO_INCREMENTI[i % DEMO_INCREMENTI.length]!;
+  const ultimaBarra = Math.min(100, 74 + (scansioni - demo.scansStart));
+
+  const card =
+    'rounded-card border border-line bg-surface/95 p-3 shadow-raised backdrop-blur-sm sm:absolute sm:p-3.5';
+
+  return (
+    <div className="relative z-10 -mt-14 grid grid-cols-2 gap-2.5 sm:contents">
+      {/* ------------------------------------------- destinazione che cambia */}
+      <div
+        className={cn(card, 'min-w-0 sm:top-[7%] sm:-left-4 sm:w-[228px] lg:-left-12')}
+        aria-live="off"
+      >
+        <span className="block text-caption font-semibold tracking-[0.04em] text-ink-subtle uppercase">
+          {tr(demo.destinationLabel)}
+        </span>
+        <span key={passo} className="mt-2 flex animate-fade-up items-center gap-2.5">
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-input bg-yellow-100 text-ink-deep"
+            aria-hidden
+          >
+            <DestIcon size={15} strokeWidth={2.2} />
+          </span>
+          <span className="min-w-0 text-body leading-tight font-bold text-ink">
+            {tr(dest.title)}
+          </span>
+        </span>
+        <span
+          className={cn(
+            'mt-2.5 flex items-center gap-1.5 text-caption leading-tight font-semibold text-green-600 transition-opacity duration-300',
+            passo === 0 ? 'opacity-0' : 'opacity-100',
+          )}
+        >
+          <RefreshCw size={12} strokeWidth={2.6} aria-hidden className="shrink-0" />
+          {tr(demo.updated)}
+        </span>
+      </div>
+
+      {/* --------------------------------------------- scansioni che salgono */}
+      <div className={cn(card, 'min-w-0 sm:right-0 sm:bottom-[9%] sm:w-[196px] lg:-right-8')}>
+        <span className="flex items-center justify-between gap-2">
+          <span className="text-caption font-semibold tracking-[0.04em] text-ink-subtle uppercase">
+            {tr(demo.scansLabel)}
+          </span>
+          <span className="rounded-pill bg-canvas px-1.5 py-0.5 text-[11px] leading-none font-semibold text-ink-subtle">
+            {tr(demo.exampleTag)}
+          </span>
+        </span>
+        <span className="mt-1.5 flex items-end justify-between gap-3">
+          <span
+            key={scansioni}
+            className="font-display-wise text-[34px] leading-[0.9] text-ink motion-safe:animate-fade-up"
+          >
+            {scansioni}
+          </span>
+          <span className="flex h-9 items-end gap-[3px]" aria-hidden>
+            {[...DEMO_BARRE, ultimaBarra].map((h, i, arr) => (
+              <span
+                key={i}
+                className={cn(
+                  'w-[5px] rounded-t-[2px] transition-[height] duration-500 ease-out',
+                  i === arr.length - 1 ? 'bg-yellow-500' : 'bg-ink/15',
+                )}
+                style={{ height: `${h}%` }}
+              />
+            ))}
+          </span>
+        </span>
+      </div>
+    </div>
   );
 }
