@@ -40,6 +40,7 @@ import { SessionePersa } from '@/components/dashboard/SessionePersa';
 import { logout } from '@/services/authService';
 import { cn } from '@/utils/cn';
 import { nomeRuolo, puoStaff, type AreaStaff } from '@/lib/staff';
+import { AvvisiStaff, CampanellaStaff, Contatore, useNotificheStaff } from '@/components/admin/NotificheStaff';
 
 type Voce = { to: string; label: string; icon: LucideIcon; area: AreaStaff; end?: boolean };
 type Sezione = { titolo: string; voci: Voce[] };
@@ -134,6 +135,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const { status, me, refresh } = useSession();
+  const notifiche = useNotificheStaff(pathname, status === 'authenticated' && Boolean(me?.user.isAdmin));
+  const contatoreVoce: Record<string, number> = {
+    '/admin/utenti': notifiche.nuoviUtenti,
+    '/admin/supporto': notifiche.nuoviTicket,
+  };
 
   /* Sidebar: sezioni richiudibili (quella della pagina corrente si apre da
      sola) e modalità compatta a sole icone. Entrambe ricordate nel browser. */
@@ -274,8 +280,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         )
                       }
                     >
-                      <item.icon size={17} strokeWidth={1.9} aria-hidden className="shrink-0" />
+                      <span className="relative shrink-0">
+                        <item.icon size={17} strokeWidth={1.9} aria-hidden />
+                        {compatta && (contatoreVoce[item.to] ?? 0) > 0 && (
+                          <span className="absolute -top-1 -right-1 hidden size-2 rounded-pill bg-red-500 lg:block" aria-hidden />
+                        )}
+                      </span>
                       <span className={cn('truncate', compatta && 'lg:hidden')}>{item.label}</span>
+                      <Contatore n={contatoreVoce[item.to] ?? 0} className={cn('ml-auto', compatta && 'lg:hidden')} />
                     </NavLink>
                   </li>
                 ))}
@@ -380,10 +392,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               Staff
             </Badge>
             <span className="ml-auto hidden truncate text-label text-ink-muted sm:block">{me.user.email}</span>
+            <div className="ml-auto sm:ml-0">
+              <CampanellaStaff stato={notifiche} />
+            </div>
           </div>
         </header>
 
         <main className="px-4 py-6 md:px-6 md:py-8">{children}</main>
+        <AvvisiStaff stato={notifiche} />
       </div>
     </div>
   );

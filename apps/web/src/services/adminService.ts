@@ -839,3 +839,21 @@ export function getAdminSettings(): Promise<{ impostazioni: AdminSettings; integ
 export function saveAdminSettings(patch: Partial<{ [K in keyof AdminSettings]: Partial<AdminSettings[K]> }>): Promise<{ impostazioni: AdminSettings }> {
   return api('/api/v1/admin/settings', { method: 'PUT', body: patch });
 }
+
+/* --------------------------------------------------------------- notifiche -- */
+
+export interface AdminNotifiche {
+  ora: string;
+  utenti: {
+    nuovi: number;
+    ultimi: { id: string; name: string; email: string; createdAt: string }[];
+  } | null;
+  ticket: {
+    nuovi: number;
+    ultimi: { id: string; numero: number; oggetto: string; nome: string; priorita: TicketPriorita; createdAt: string }[];
+  } | null;
+}
+
+export function getAdminNotifiche(q: { utentiDal: string; ticketDal: string }): Promise<AdminNotifiche> {
+  return api('/api/v1/admin/notifiche', { query: q });
+}

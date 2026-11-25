@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { AppError, ErrorCode } from '@qrv/core';
 import { prisma } from '@qrv/db';
-import { authenticate, ctx, requireAdmin, requireStaffArea, type AreaStaff } from '../lib/context.js';
+import { authenticate, ctx, puoStaff, requireAdmin, requireStaffArea, type AreaStaff } from '../lib/context.js';
 import { abbonamentiRoutes } from './admin/abbonamenti.js';
 import { pagamentiRoutes } from './admin/pagamenti.js';
 import { pianiRoutes } from './admin/piani.js';
@@ -146,6 +146,57 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
       metadata: { id },
     });
     return { ok: true };
+  });
+
+  /* -------------------------------------------------------------- notifiche -- */
+  /**
+   * Nuovi utenti e nuovi ticket dopo le date indicate (l'ultima volta che lo
+   * staff li ha visti, tenuta nel browser). Ogni parte esce solo se il ruolo
+   * può vedere l'area corrispondente; il pannello lo interroga ogni 30 s.
+   */
+  app.get('/notifiche', async (request) => {
+    const q = z
+      .object({ utentiDal: z.coerce.date().optional(), ticketDal: z.coerce.date().optional() })
+      .parse(request.query);
+    const { staffRole } = ctx(request);
+    const minimo = new Date(Date.now() - 30 * GIORNO);
+    const dal = (d: Date | undefined) => (d && d > minimo ? d : minimo);
+
+    const utenti = puoStaff(staffRole, 'clienti')
+      ? await Promise.all([
+          prisma.user.count({ where: { createdAt: { gt: dal(q.utentiDal) } } }),
+          prisma.user.findMany({
+            where: { createdAt: { gt: dal(q.utentiDal) } },
+            orderBy: { createdAt: 'desc' },
+            take: 5,
+            select: { id: true, name: true, email: true, createdAt: true },
+          }),
+        ])
+      : null;
+
+    const ticket = puoStaff(staffRole, 'supporto')
+      ? await Promise.all([
+          prisma.supportTicket.count({ where: { createdAt: { gt: dal(q.ticketDal) } } }),
+          prisma.supportTicket.findMany({
+            where: { createdAt: { gt: dal(q.ticketDal) } },
+            orderBy: { createdAt: 'desc' },
+            take: 5,
+            select: { id: true, numero: true, oggetto: true, nome: true, priorita: true, createdAt: true },
+          }),
+        ])
+      : null;
+
+    return {
+      ora: new Date().toISOString(),
+      utenti: utenti && {
+        nuovi: utenti[0],
+        ultimi: utenti[1].map((u) => ({ ...u, createdAt: u.createdAt.toISOString() })),
+      },
+      ticket: ticket && {
+        nuovi: ticket[0],
+        ultimi: ticket[1].map((t) => ({ ...t, createdAt: t.createdAt.toISOString() })),
+      },
+    };
   });
 
   /* ------------------------------------------------------------ panoramica -- */
