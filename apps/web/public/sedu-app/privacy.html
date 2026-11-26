@@ -76,7 +76,7 @@ footer a{color:var(--dim);text-decoration:none}
   <main>
     <span class="eyebrow">Informativa sulla privacy</span>
     <h1>SEDU Tracker</h1>
-    <p class="upd">Aggiornata il 23 novembre 2026 · vale per l'app su iPhone e su Android</p>
+    <p class="upd">Aggiornata il 26 novembre 2026 · vale per l'app su iPhone e su Android</p>
     <p class="intro">SEDU Tracker è un'app di uso interno che aiuta chi lavora sulle macchine SEDU a calcolare l'ora di arrivo della produzione e a ricevere un allarme di prossimità. Questa pagina spiega quali dati usa l'app e perché.</p>
 
     <h2 id="titolare">Chi è il titolare</h2>
@@ -86,7 +86,7 @@ footer a{color:var(--dim);text-decoration:none}
     <ul>
       <li><b>Accesso all'app (nome utente e password).</b> Per usare l'app servono un nome utente e una password dati dall'amministratore. Il server conserva il nome utente, il tuo nome, la squadra, la scadenza dell'accesso e la password in forma cifrata (non leggibile da nessuno), insieme a un identificativo tecnico del telefono, perché lo stesso accesso non venga usato su più telefoni.</li>
       <li><b>Calcoli di arrivo e impostazioni</b> (macchina, metri, velocità, distanza di avviso, suono scelto): restano sul tuo telefono.</li>
-      <li><b>Calcoli condivisi con i colleghi</b> (solo se inviti un collega o accetti un invito): macchina, metri, velocità e ora di arrivo vengono inviati al server per il tempo della condivisione (8 ore) e li vedono solo i colleghi della condivisione, nella stessa squadra.</li>
+      <li><b>Calcoli condivisi nel gruppo del turno</b> (solo se inviti un collega o accetti un invito): macchina, metri, velocità, ora di arrivo e nome di chi ha avviato o fermato il calcolo vengono inviati al server e li vedono solo i colleghi del tuo gruppo, nella stessa squadra, fino alla fine del turno (06–14, 14–22, 22–06). Nella lista dei colleghi della squadra si vede anche con chi è già in gruppo ciascuno e quali SEDU sta seguendo in quel momento.</li>
       <li><b>Notifiche push:</b> per avvisarti dei calcoli condivisi, il server conserva il codice di notifica del telefono fornito da Apple (su Android, da Google quando le notifiche push sono attive).</li>
       <li><b>Segnalazioni e controllo fili del pettine:</b> i dati inseriti (macchina, posizione, note, nome di chi segnala) sono salvati sul server e li vedono i colleghi che usano l'app.</li>
       <li><b>Fotocamera:</b> serve solo per "Scansiona display". La foto viene letta direttamente sul telefono per riconoscere i numeri; non viene salvata né inviata.</li>
@@ -106,7 +106,7 @@ footer a{color:var(--dim);text-decoration:none}
     <p>I dati condivisi sono conservati su un database ospitato da Supabase, che agisce per nostro conto. Le notifiche push passano dal servizio di Apple (APNs) e, su Android, da quello di Google (Firebase Cloud Messaging). La comunicazione tra l'app e il server è sempre cifrata (HTTPS).</p>
 
     <h2 id="tempo">Per quanto tempo</h2>
-    <p>I calcoli condivisi si chiudono da soli dopo 8 ore. Le segnalazioni e i dati del pettine restano finché sono utili al lavoro e possono essere cancellati su richiesta. L'accesso resta valido fino alla sua scadenza; quando l'amministratore elimina un utente, vengono cancellati anche i suoi calcoli condivisi e il suo codice di notifica.</p>
+    <p>I calcoli condivisi si chiudono da soli alla fine del turno (1 minuto dopo le 6, le 14 o le 22). Le segnalazioni e i dati del pettine restano finché sono utili al lavoro e possono essere cancellati su richiesta. L'accesso resta valido fino alla sua scadenza; quando l'amministratore elimina un utente, vengono cancellati anche i suoi calcoli condivisi e il suo codice di notifica.</p>
 
     <h2 id="diritti">I tuoi diritti</h2>
     <p>Puoi chiedere in qualsiasi momento di vedere, correggere o cancellare i dati che ti riguardano scrivendo a <a href="mailto:mehdi.wafiq@gmail.com">mehdi.wafiq@gmail.com</a>. Per cancellare tutto dal tuo telefono basta disinstallare l'app. Hai anche il diritto di rivolgerti al Garante per la protezione dei dati personali.</p>
