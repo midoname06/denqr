@@ -1,4 +1,5 @@
 import Link from '@/components/i18n/Link';
+import { RiquadroGuida } from '@/components/site/RiquadroGuida';
 
 export function CorpoIt() {
   return (
@@ -24,6 +25,13 @@ export function CorpoIt() {
         Non si usa la normale fotocamera del telefono: il QR di WhatsApp Web va inquadrato da dentro
         WhatsApp, altrimenti non succede nulla.
       </p>
+
+      <RiquadroGuida
+        slug="whatsapp"
+        titolo="Hai un’attività? Fatti scrivere su WhatsApp"
+        testo="Crea un QR Code che apre la chat con il tuo numero e un messaggio già pronto: da mettere in vetrina, sui biglietti e sui volantini."
+        label="Crea il QR WhatsApp"
+      />
 
       <h2>WhatsApp sul PC: browser o app?</h2>
       <p>

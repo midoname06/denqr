@@ -449,8 +449,8 @@ export const DATI_GUIDE: DatiGuida[] = [
         }
       },
       "es": {
-        "titolo": "Código QR de WhatsApp Web: cómo vincular el ordenador",
-        "descrizione": "Cómo escanear el código QR de WhatsApp Web desde iPhone y Android, qué hacer si no se lee, cuánto sigue vinculado y cómo evitar la estafa del QR.",
+        "titolo": "Abrir WhatsApp Web con código QR en la PC o computadora",
+        "descrizione": "Cómo escanear el código QR de WhatsApp Web en la PC o computadora desde iPhone y Android, qué hacer si no se lee y cómo evitar la estafa del QR.",
         "domande": [
           {
             "question": "¿Dónde está el lector QR de WhatsApp?",

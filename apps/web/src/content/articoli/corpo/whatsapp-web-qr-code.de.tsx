@@ -1,4 +1,5 @@
 import Link from '@/components/i18n/Link';
+import { RiquadroGuida } from '@/components/site/RiquadroGuida';
 
 export function CorpoDe() {
   return (
@@ -24,6 +25,13 @@ export function CorpoDe() {
         Die normale Handykamera hilft hier nicht: Den QR von WhatsApp Web scannst du aus WhatsApp heraus,
         sonst passiert nichts.
       </p>
+
+      <RiquadroGuida
+        slug="whatsapp"
+        titolo="Du hast ein Geschäft? Lass dir von Kunden auf WhatsApp schreiben"
+        testo="Erstelle einen QR-Code, der einen Chat mit deiner Nummer und einer fertigen Nachricht öffnet – für Schaufenster, Visitenkarten und Flyer."
+        label="WhatsApp-QR erstellen"
+      />
 
       <h2>WhatsApp am PC: Browser oder App?</h2>
       <p>

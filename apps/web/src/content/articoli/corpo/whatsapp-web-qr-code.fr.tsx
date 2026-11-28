@@ -1,4 +1,5 @@
 import Link from '@/components/i18n/Link';
+import { RiquadroGuida } from '@/components/site/RiquadroGuida';
 
 export function CorpoFr() {
   return (
@@ -24,6 +25,13 @@ export function CorpoFr() {
         On n’utilise pas l’appareil photo habituel du téléphone : le QR de WhatsApp Web se scanne depuis
         WhatsApp, sinon il ne se passe rien.
       </p>
+
+      <RiquadroGuida
+        slug="whatsapp"
+        titolo="Vous avez une activité ? Faites-vous écrire sur WhatsApp"
+        testo="Créez un QR code qui ouvre une discussion avec votre numéro et un message déjà rédigé, pour la vitrine, les cartes de visite et les flyers."
+        label="Créer un QR WhatsApp"
+      />
 
       <h2>WhatsApp sur PC : navigateur ou application ?</h2>
       <p>

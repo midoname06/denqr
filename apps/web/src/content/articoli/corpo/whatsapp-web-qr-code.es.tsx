@@ -1,18 +1,19 @@
 import Link from '@/components/i18n/Link';
+import { RiquadroGuida } from '@/components/site/RiquadroGuida';
 
 export function CorpoEs() {
   return (
     <>
       <p>
-        Para usar WhatsApp en el ordenador hay que escanear con el móvil el código QR que aparece en
+        Para abrir WhatsApp en la PC, la computadora o el ordenador hay que escanear con el móvil el código QR que aparece en
         WhatsApp Web o en la app de escritorio. Se hace en pocos segundos, pero el menú que hay que abrir no
         está donde uno espera. Estos son los pasos para iPhone y Android, qué hacer si el código no se lee y
         cómo no caer en la estafa del QR de WhatsApp.
       </p>
 
-      <h2>Cómo escanear el código QR de WhatsApp Web</h2>
+      <h2>Cómo abrir WhatsApp Web con el código QR</h2>
       <ol>
-        <li>En el ordenador abre <strong>web.whatsapp.com</strong> en el navegador, o la app de WhatsApp para Windows o Mac: aparece un código QR.</li>
+        <li>En la computadora abre <strong>web.whatsapp.com</strong> en el navegador, o la app de WhatsApp para Windows o Mac: aparece un código QR.</li>
         <li>
           En el móvil abre WhatsApp. En <strong>Android</strong> toca los tres puntos de arriba a la derecha;
           en <strong>iPhone</strong> ve a <strong>Ajustes</strong>.
@@ -24,6 +25,13 @@ export function CorpoEs() {
         No se usa la cámara normal del móvil: el QR de WhatsApp Web hay que escanearlo desde dentro de
         WhatsApp; si no, no pasa nada.
       </p>
+
+      <RiquadroGuida
+        slug="whatsapp"
+        titolo="¿Tienes un negocio? Que tus clientes te escriban por WhatsApp"
+        testo="Crea un código QR que abre un chat con tu número y un mensaje ya escrito, para el escaparate, las tarjetas y los folletos."
+        label="Crear QR de WhatsApp"
+      />
 
       <h2>WhatsApp en el PC: ¿navegador o app?</h2>
       <p>
