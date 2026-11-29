@@ -5373,5 +5373,14 @@
  "Dispositivi, paesi e città di provenienza": "Geräte, Länder und Städte",
  "Cambi la destinazione senza ristampare il QR": "Ziel ändern, ohne den QR neu zu drucken",
  "Password, scadenza e limite di scansioni": "Passwort, Ablaufdatum und Scan-Limit",
- "Ultimi 30 giorni": "Letzte 30 Tage"
+ "Ultimi 30 giorni": "Letzte 30 Tage",
+ "QR Code scaricato": "QR-Code heruntergeladen",
+ "Fatto! Vuoi poterlo cambiare dopo la stampa?": "Fertig! Möchtest du ihn auch nach dem Druck noch ändern können?",
+ "Il QR che hai scaricato è statico: funziona per sempre, ma non si può modificare. Con un account gratuito crei QR dinamici: cambi la destinazione quando vuoi e vedi quante volte vengono scansionati.": "Der QR-Code, den du heruntergeladen hast, ist statisch: Er funktioniert für immer, lässt sich aber nicht ändern. Mit einem kostenlosen Konto erstellst du dynamische QR-Codes: Du änderst das Ziel, wann du willst, und siehst, wie oft sie gescannt werden.",
+ "Per ritrovare domani nella tua dashboard il codice che hai appena creato, insieme a tutti gli altri, serve un account: è gratis e ci vuole un minuto.": "Damit du den eben erstellten Code morgen zusammen mit allen anderen in deinem Dashboard wiederfindest, brauchst du ein Konto: Es ist kostenlos und dauert eine Minute.",
+ "Gli statici mai: funzionano anche senza DenQr. I dinamici sul piano Free restano attivi 6 mesi, con un massimo di 500 scansioni ciascuno; con Starter e Pro non scadono e le scansioni sono illimitate. Un dinamico scaduto non viene cancellato: torna attivo passando a un piano a pagamento, senza ristampare.": "Statische nie: Sie funktionieren sogar ohne DenQr. Im Free-Tarif bleiben dynamische 6 Monate aktiv, mit höchstens 500 Scans pro Code; mit Starter und Pro laufen sie nicht ab und die Scans sind unbegrenzt. Ein abgelaufener dynamischer Code wird nicht gelöscht: Mit einem bezahlten Tarif ist er wieder aktiv, ohne Neudruck.",
+ "No per i QR statici più comuni (link, WiFi, email, evento, posizione, testo, SMS e profili social): li crei e li scarichi subito in PNG o SVG. L’account, gratuito, serve per salvarli, creare QR dinamici e vedere le statistiche.": "Nicht für die gängigsten statischen QR-Codes (Link, WLAN, E-Mail, Termin, Standort, Text, SMS und Social-Media-Profile): Du erstellst sie und lädst sie sofort als PNG oder SVG herunter. Das kostenlose Konto brauchst du, um sie zu speichern, dynamische QR-Codes zu erstellen und Statistiken zu sehen.",
+ "PNG e SVG gratis, PDF ed EPS nei piani": "PNG und SVG kostenlos, PDF und EPS in den Tarifen",
+ "Gratis per iniziare": "Kostenlos starten",
+ "Premi «Scarica QR Code» e scegli il formato: l’anteprima qui accanto è già il file che ottieni.": "Klicke auf „QR-Code herunterladen“ und wähle das Format: Die Vorschau daneben ist genau die Datei, die du bekommst."
 }

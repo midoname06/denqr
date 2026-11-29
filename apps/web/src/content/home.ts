@@ -106,7 +106,7 @@ export const HOME_STATS: {
   hint: string;
 }[] = [
   { icon: QrCode, value: null, label: 'Tipi di QR Code', hint: 'Dal sito web al menu digitale' },
-  { icon: FileText, value: '3', label: 'Formati di download', hint: 'PNG, SVG e PDF' },
+  { icon: FileText, value: '4', label: 'Formati di download', hint: 'PNG e SVG gratis, PDF ed EPS nei piani' },
   { icon: Wallet, value: '0 €', label: 'Per iniziare', hint: 'Nessuna carta richiesta' },
   { icon: InfinityIcon, value: '∞', label: 'Durata dei QR statici', hint: 'Non scadono mai' },
 ];

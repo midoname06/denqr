@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ChevronDown, GripVertical, Plus, Trash2 } from 'lucide-react';
-import { erroreFormato } from '@/lib/validazione';
+import { erroreFormato, normalizzaLink } from '@/lib/validazione';
 import type { QrFieldSchema, QrTypeDefinition } from '@/mock/qrTypes';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { CampoTelefono } from './CampoTelefono';
@@ -534,7 +534,14 @@ function QrField({
           maxLength={field.maxLength}
           value={str}
           onChange={(e) => onChange(field.name, e.target.value)}
-          onBlur={() => setToccato(true)}
+          onBlur={() => {
+            // "www.esempio.it" diventa "https://www.esempio.it" uscendo dal campo.
+            if (field.kind === 'url' && str) {
+              const completo = normalizzaLink(str);
+              if (completo !== str) onChange(field.name, completo);
+            }
+            setToccato(true);
+          }}
         />
       );
   }

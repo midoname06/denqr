@@ -21,6 +21,18 @@ export function linkValido(valore: string): boolean {
   }
 }
 
+/**
+ * Aggiunge `https://` a un indirizzo scritto senza (es. `www.esempio.it`),
+ * come lo scrive quasi chiunque. Tocca solo valori che sembrano un dominio:
+ * niente spazi, almeno un punto e nessuno schema già presente.
+ */
+export function normalizzaLink(valore: string): string {
+  const v = valore.trim();
+  if (!v || /\s/.test(v) || /^[a-z][a-z0-9+.-]*:/i.test(v)) return v;
+  const senzaBarre = v.replace(/^\/\//, '');
+  return /^[^/.]+\.[^/]+/.test(senzaBarre) ? `https://${senzaBarre}` : v;
+}
+
 export function emailValida(valore: string): boolean {
   return EMAIL.test(valore.trim());
 }
@@ -31,7 +43,7 @@ export function emailValida(valore: string): boolean {
  */
 export function erroreFormato(kind: string, valore: unknown): string | undefined {
   if (typeof valore !== 'string' || valore.trim() === '') return undefined;
-  if (kind === 'url' && !linkValido(valore)) {
+  if (kind === 'url' && !linkValido(normalizzaLink(valore))) {
     return 'Inserisci un link valido, che inizi con https:// (es. https://www.esempio.it)';
   }
   if (kind === 'email' && !emailValida(valore)) {

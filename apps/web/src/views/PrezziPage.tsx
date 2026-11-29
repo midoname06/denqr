@@ -327,7 +327,7 @@ export function PrezziPage() {
                         <span className={cn('text-body font-medium', consigliato ? 'text-white/70' : 'text-ink-muted')}>{tr("/mese")}</span>
                       </p>
                       <p className={cn('mt-2 min-h-5 text-body font-semibold', consigliato ? 'text-yellow-500' : 'text-ink-deep')}>
-                        {gratis ? tr("Gratis per sempre") : tr('circa €{v} al giorno', { v: euro(alGiorno) })}
+                        {gratis ? tr("Gratis per iniziare") : tr('circa €{v} al giorno', { v: euro(alGiorno) })}
                       </p>
                       <div className="mt-2 min-h-7">
                         {gratis ? (

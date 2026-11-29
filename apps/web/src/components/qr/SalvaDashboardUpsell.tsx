@@ -33,8 +33,9 @@ export function SalvaDashboardUpsell({
 }: {
   open: boolean;
   onClose: () => void;
-  /** `scarica`: l'ospite ha premuto "Scarica" — senza account il file non si scarica. */
-  motivo?: 'salva' | 'scarica';
+  /** `scarica`: l'ospite ha premuto "Scarica" su un QR che senza account non si scarica.
+      `scaricato`: l'ospite ha appena scaricato uno statico; si propone il dinamico. */
+  motivo?: 'salva' | 'scarica' | 'scaricato';
 }) {
   const tr = useT();
   const pathname = usePathname();
@@ -44,9 +45,10 @@ export function SalvaDashboardUpsell({
     setRitorno(`${pathname}${window.location.search}`);
   }, [pathname, open]);
   const scarica = motivo === 'scarica';
+  const scaricato = motivo === 'scaricato';
 
   return (
-    <Modal open={open} onClose={onClose} title={scarica ? tr("Scarica il tuo QR Code") : tr("Salva nella dashboard")} size="lg" bare>
+    <Modal open={open} onClose={onClose} title={scaricato ? tr("QR Code scaricato") : scarica ? tr("Scarica il tuo QR Code") : tr("Salva nella dashboard")} size="lg" bare>
       <div className="grid grid-cols-1 sm:grid-cols-[1.05fr_0.95fr]">
         <div className="order-2 flex flex-col justify-center p-7 sm:order-1 sm:p-9">
           <p className="text-label font-semibold text-indigo-500">
@@ -54,13 +56,19 @@ export function SalvaDashboardUpsell({
           </p>
 
           <h2 className="mt-3 text-display-card text-ink">
-            {scarica ? tr("Registrati gratis per scaricare il tuo QR Code") : tr("Crea un account per ritrovare i tuoi QR Code")}
+            {scaricato
+              ? tr("Fatto! Vuoi poterlo cambiare dopo la stampa?")
+              : scarica
+                ? tr("Registrati gratis per scaricare il tuo QR Code")
+                : tr("Crea un account per ritrovare i tuoi QR Code")}
           </h2>
 
           <p className="mt-3 text-body leading-relaxed text-ink-muted">
-            {scarica
+            {scaricato
+              ? tr("Il QR che hai scaricato è statico: funziona per sempre, ma non si può modificare. Con un account gratuito crei QR dinamici: cambi la destinazione quando vuoi e vedi quante volte vengono scansionati.")
+              : scarica
               ? tr("Il codice è pronto e resta qui ad aspettarti: crea un account gratuito, ci vuole un minuto, e lo scarichi subito in PNG o SVG.")
-              : tr("Per scaricare il codice che hai appena creato e ritrovarlo domani nella tua dashboard, insieme a tutti gli altri, serve un account: è gratis e ci vuole un minuto.")}
+              : tr("Per ritrovare domani nella tua dashboard il codice che hai appena creato, insieme a tutti gli altri, serve un account: è gratis e ci vuole un minuto.")}
           </p>
 
           <ul className="mt-6 space-y-3">

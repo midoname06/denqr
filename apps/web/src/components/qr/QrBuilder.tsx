@@ -492,7 +492,7 @@ export function QrBuilder({
                 <IntestazionePasso
                   passo={3}
                   titolo={tr("Scarica il tuo QR Code")}
-                  sottotitolo={tr("Scegli il formato: l’anteprima qui accanto è già il file che ottieni.")}
+                  sottotitolo={tr("Premi «Scarica QR Code» e scegli il formato: l’anteprima qui accanto è già il file che ottieni.")}
                 />
 
                 {builder.result?.shortUrl && (
@@ -508,7 +508,7 @@ export function QrBuilder({
                     size="md"
                     rounded="input"
                     iconLeft={<Download size={15} />}
-                    onClick={() => (isGuest ? setScaricaUpsellOpen(true) : setDownloadOpen(true))}
+                    onClick={() => setDownloadOpen(true)}
                   >
                     {tr("Scarica QR Code")}
                   </Button>
@@ -760,7 +760,7 @@ export function QrBuilder({
       </Modal>
 
       <SalvaDashboardUpsell open={salvaUpsellOpen} onClose={() => setSalvaUpsellOpen(false)} />
-      <SalvaDashboardUpsell motivo="scarica" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
+      <SalvaDashboardUpsell motivo="scaricato" open={scaricaUpsellOpen} onClose={() => setScaricaUpsellOpen(false)} />
 
       <DownloadDialog
         open={downloadOpen}
@@ -796,8 +796,13 @@ export function QrBuilder({
           )
         }
         onDownload={async (format, size) => {
-          const ok = await builder.download(format, size, isAuthenticated);
+          /* Lo statico si scarica anche senza account (esportazione locale, PNG
+             e SVG); il dinamico è sempre un QR salvato e passa dal server. */
+          const ok = await builder.download(format, size, isAuthenticated || !chiedeDinamico);
           setDownloadOpen(false);
+          /* Ospite col file in mano: è il momento giusto per spiegare cosa
+             aggiunge un account (QR modificabili e statistiche). */
+          if (ok && !isAuthenticated) window.setTimeout(() => setScaricaUpsellOpen(true), 900);
           /* QR dinamico di un utente registrato: è già nella dashboard, quindi
              dopo il download si va a "I miei QR Code", dove ritrova questo e i
              codici creati prima. Lo statico (e l'ospite) scarica e resta qui. */

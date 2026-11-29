@@ -5,7 +5,7 @@ import type { QrDesign } from '@/types/qr';
 import { DEFAULT_DESIGN } from '@/types/qr';
 import { useT } from '@/i18n/Traduzioni';
 import { friendlyError } from '@/lib/api';
-import { erroreFormato } from '@/lib/validazione';
+import { erroreFormato, normalizzaLink } from '@/lib/validazione';
 import {
   downloadQr,
   generateQr,
@@ -142,9 +142,19 @@ export function useQrBuilder(type: QrTypeDefinition) {
   }, [initialData, type.id, designIniziale]);
 
   /** Anteprima live: si aggiorna a ogni tasto, senza chiamare il service. */
+  /* I link scritti senza https:// ("www.esempio.it") entrano nel QR completi:
+     senza schema molti telefoni li leggerebbero come testo. */
+  const datiPronti = useMemo(() => {
+    const out = { ...data };
+    for (const f of type.fields) {
+      if (f.kind === 'url' && typeof out[f.name] === 'string') out[f.name] = normalizzaLink(out[f.name] as string);
+    }
+    return out;
+  }, [type.fields, data]);
+
   const livePayload = useMemo(
-    () => payloadOf({ typeId: type.id, data }),
-    [type.id, data],
+    () => payloadOf({ typeId: type.id, data: datiPronti }),
+    [type.id, datiPronti],
   );
 
   const missingRequired = useMemo(
@@ -190,7 +200,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
     try {
       const qr = await generateQr({
         typeId: type.id,
-        data,
+        data: datiPronti,
         design,
         mode: (data.mode as 'static' | 'dynamic') ?? 'static',
         name: type.name,
@@ -207,7 +217,7 @@ export function useQrBuilder(type: QrTypeDefinition) {
       setError(friendlyError(err, 'Generazione non riuscita. Riprova tra qualche istante.'));
       return null;
     }
-  }, [missingRequired, erroriFormato, type.fields, type.id, type.name, data, design]);
+  }, [missingRequired, erroriFormato, type.fields, type.id, type.name, data, datiPronti, design]);
 
   /** Salva nella dashboard un QR statico generato in locale. */
   const salva = useCallback(() => generate({ salva: true }), [generate]);

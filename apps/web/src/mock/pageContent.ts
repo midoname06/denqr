@@ -908,8 +908,8 @@ export const HOME_FAQ = [
   { question: 'Che differenza c’è tra QR statico e dinamico?', answer: 'Lo statico ha il contenuto scritto dentro il codice: funziona per sempre, ma non si può più cambiare. Il dinamico punta a un indirizzo DenQr: la destinazione la cambi tu dalla dashboard e in più conta le scansioni.' },
   { question: 'Posso cambiare il link dopo aver stampato il QR?', answer: 'Sì, se il QR è dinamico: cambi la destinazione dalla dashboard e il codice già stampato porta subito al nuovo indirizzo. Niente ristampa.' },
   { question: 'Vedo quante persone scansionano il mio QR?', answer: 'Sì, per i QR dinamici: scansioni giorno per giorno, dispositivo e paese. Non raccogliamo nomi né contatti di chi scansiona.' },
-  { question: 'I QR Code scadono?', answer: 'Gli statici mai: funzionano anche senza DenQr. I dinamici restano attivi finché c’è il tuo account; sul piano Free ognuno arriva fino a 500 scansioni, sui piani a pagamento senza limite.' },
-  { question: 'Serve un account?', answer: 'No per i QR statici: li crei e li scarichi subito. L’account, gratuito, serve per salvarli, creare QR dinamici e vedere le statistiche.' },
+  { question: 'I QR Code scadono?', answer: 'Gli statici mai: funzionano anche senza DenQr. I dinamici sul piano Free restano attivi 6 mesi, con un massimo di 500 scansioni ciascuno; con Starter e Pro non scadono e le scansioni sono illimitate. Un dinamico scaduto non viene cancellato: torna attivo passando a un piano a pagamento, senza ristampare.' },
+  { question: 'Serve un account?', answer: 'No per i QR statici più comuni (link, WiFi, email, evento, posizione, testo, SMS e profili social): li crei e li scarichi subito in PNG o SVG. L’account, gratuito, serve per salvarli, creare QR dinamici e vedere le statistiche.' },
   { question: 'In che formati posso scaricarli?', answer: 'PNG e SVG su tutti i piani. Con Starter si aggiunge il PDF pronto da stampare, con Pro anche l’EPS per tipografie e Illustrator.' },
   /* Da qui in giù: le domande che si cercano su Google prima di creare un QR
      (le prime cinque le usa anche Contatti, quindi le nuove vanno in coda). */

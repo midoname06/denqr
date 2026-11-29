@@ -499,7 +499,7 @@ export async function downloadQr(
   format: DownloadFormat,
   /** Lato in pixel del PNG (i vettoriali lo ignorano). */
   size = 1024,
-  /** Utente con account: un QR statico non salvato si esporta in locale. */
+  /** QR statico non salvato (con o senza account): si esporta in locale. */
   opzioni: { consentiLocale?: boolean } = {},
 ): Promise<{ ok: true; fileName: string }> {
   const fileName = `${slugify(qr.name)}.${format}`;
@@ -513,14 +513,14 @@ export async function downloadQr(
     return { ok: true, fileName: serverName ?? fileName };
   }
 
-  /* Senza account si crea e si vede l'anteprima, ma il file si scarica solo
-     da registrati: la UI apre l'invito prima di arrivare qui, questo è il
-     paracadute se qualcuno chiama il download da un'altra strada. */
+  /* Un QR non salvato si esporta in locale solo se il chiamante lo consente
+     (statico, oppure utente con account): è il paracadute per i tipi che
+     senza account non si possono scaricare. */
   if (!opzioni.consentiLocale) {
     throw new ApiError('UNAUTHENTICATED', 'Registrati gratis per scaricare il tuo QR Code.', 401);
   }
 
-  /* QR statico non salvato di un utente con account: esportazione locale
+  /* QR statico non salvato: esportazione locale
      (PNG/SVG). PDF ed EPS li produce il server, quindi serve prima salvarlo. */
   if (format === 'pdf' || format === 'eps') {
     throw new ApiError('SAVE_REQUIRED', 'Salva il QR Code nella dashboard per scaricarlo in PDF o EPS.', 400);
