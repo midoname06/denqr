@@ -10,6 +10,7 @@ export const PUNTI: Record<string, string[]> = {
     'QR Code statici illimitati',
     '3 QR dinamici, 500 scansioni ciascuno',
     'QR dinamici attivi 6 mesi',
+    'Account attivo 12 mesi',
     'Logo, colori e cornici personalizzati',
     'Fino a 3 file da 5 MB, online 30 giorni',
     'Statistiche di base, 30 giorni',
