@@ -14,7 +14,8 @@ function Endpoint({ metodo, path, testo }: { metodo: string; path: string; testo
   return (
     <li>
       <code className="font-mono text-label font-bold text-ink">
-        {metodo} {path}
+        {metodo} {/* "/" separato: Google prendeva "/qr/:id" per un link e lo segnava 404 */}
+        {path.startsWith('/') ? <>{'/'}{path.slice(1)}</> : path}
       </code>{' '}
       <span className="text-ink-muted">— {testo}</span>
     </li>
@@ -132,7 +133,7 @@ Content-Type: application/json
 
       <h2>4. Webhook</h2>
       <p>
-        Da Dashboard → API &amp; Webhook → Webhook (o via API su <code>/developer/hooks</code>) registri un URL{' '}
+        Da Dashboard → API &amp; Webhook → Webhook (o via API su <code>{'/'}developer/hooks</code>) registri un URL{' '}
         <strong>https pubblico</strong> e scegli gli eventi. Per ognuno ricevi un POST JSON:
       </p>
       <Code>{`POST https://tuoserver.it/denqr

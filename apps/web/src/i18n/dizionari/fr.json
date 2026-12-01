@@ -16,8 +16,6 @@
  ". Disdici quando vuoi dalla sezione Fatturazione: il piano resta attivo fino alla fine del periodo pagato.": ". Résiliez quand vous voulez depuis Facturation : l’offre reste active jusqu’à la fin de la période payée.",
  ". Dopo quella data, per continuare scegli un abbonamento; altrimenti l’account torna al piano Free e i tuoi QR Code restano dove sono.": ". Après cette date, choisissez un abonnement pour continuer ; sinon le compte repasse à l’offre Free et vos QR Codes restent en place.",
  ". Una chiave in sola lettura non può fare POST, PATCH o DELETE.": ". Une clé en lecture seule ne peut pas faire de POST, PATCH ou DELETE.",
- "/anno": "/an",
- "/mese": "/mois",
  "0 = nessuna soglia, si mostra solo il punteggio.": "0 = aucun seuil, seul le score s’affiche.",
  "0 – 6: poco": "0 – 6 : peu",
  "01 Ago": "01 août",

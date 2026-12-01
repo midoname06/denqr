@@ -401,6 +401,14 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "È pericoloso inquadrare un QR di WhatsApp ricevuto da altri?",
             "answer": "Sì: chi ti manda il QR di WhatsApp Web può leggere tutte le tue chat se lo inquadri. Inquadra solo il codice che vedi sul tuo computer."
+          },
+          {
+            "question": "Perché non compare il QR Code su WhatsApp Web?",
+            "answer": "Di solito è colpa di un blocco pubblicità, di un’estensione, di un browser non aggiornato o di una rete che blocca WhatsApp (ufficio, scuola, VPN). Ricarica la pagina, prova in una finestra in incognito o con un altro browser."
+          },
+          {
+            "question": "Come trovo il mio QR Code di WhatsApp per condividere il contatto?",
+            "answer": "Su Android tocca i tre puntini → Impostazioni e l’icona del QR accanto al tuo nome; su iPhone vai in Impostazioni e tocca l’icona del QR. Chi lo inquadra può scriverti senza salvare il tuo numero."
           }
         ],
         "cta": {
@@ -438,6 +446,14 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Is it dangerous to scan a WhatsApp QR someone sent me?",
             "answer": "Yes: whoever sends you a WhatsApp Web QR can read all your chats if you scan it. Only scan the code you see on your own computer."
+          },
+          {
+            "question": "Why isn’t the QR Code showing on WhatsApp Web?",
+            "answer": "It’s usually an ad blocker, a browser extension, an outdated browser or a network that blocks WhatsApp (office, school, VPN). Reload the page, try a private window or another browser."
+          },
+          {
+            "question": "How do I find my own WhatsApp QR Code to share my contact?",
+            "answer": "On Android tap the three dots → Settings and the QR icon next to your name; on iPhone go to Settings and tap the QR icon. Anyone who scans it can message you without saving your number."
           }
         ],
         "cta": {
@@ -475,6 +491,14 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "¿Es peligroso escanear un QR de WhatsApp que me han enviado?",
             "answer": "Sí: quien te envía el QR de WhatsApp Web puede leer todos tus chats si lo escaneas. Escanea solo el código que ves en tu propio ordenador."
+          },
+          {
+            "question": "¿Por qué no aparece el código QR en WhatsApp Web?",
+            "answer": "Suele ser un bloqueador de anuncios, una extensión, un navegador sin actualizar o una red que bloquea WhatsApp (oficina, escuela, VPN). Recarga la página, prueba en una ventana de incógnito o con otro navegador."
+          },
+          {
+            "question": "¿Cómo saco mi código QR de WhatsApp para compartir mi contacto?",
+            "answer": "En Android toca los tres puntos → Ajustes y el icono del QR junto a tu nombre; en iPhone ve a Configuración y toca el icono del QR. Quien lo escanee podrá escribirte sin guardar tu número."
           }
         ],
         "cta": {
@@ -512,6 +536,14 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Est-il dangereux de scanner un QR WhatsApp reçu de quelqu’un ?",
             "answer": "Oui : la personne qui vous envoie un QR de WhatsApp Web peut lire toutes vos discussions si vous le scannez. Scannez seulement le code affiché sur votre propre ordinateur."
+          },
+          {
+            "question": "Pourquoi le QR Code n’apparaît pas sur WhatsApp Web ?",
+            "answer": "C’est souvent un bloqueur de publicités, une extension, un navigateur pas à jour ou un réseau qui bloque WhatsApp (bureau, école, VPN). Rechargez la page, essayez une fenêtre de navigation privée ou un autre navigateur."
+          },
+          {
+            "question": "Comment trouver mon propre QR Code WhatsApp pour partager mon contact ?",
+            "answer": "Sur Android, touchez les trois points → Paramètres puis l’icône QR à côté de votre nom ; sur iPhone, allez dans Réglages et touchez l’icône QR. Qui le scanne peut vous écrire sans enregistrer votre numéro."
           }
         ],
         "cta": {
@@ -549,6 +581,14 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "Ist es gefährlich, einen zugeschickten WhatsApp-QR zu scannen?",
             "answer": "Ja: Wer dir einen QR von WhatsApp Web schickt, kann alle deine Chats lesen, wenn du ihn scannst. Scanne nur den Code auf deinem eigenen Computer."
+          },
+          {
+            "question": "Warum wird bei WhatsApp Web kein QR-Code angezeigt?",
+            "answer": "Meist liegt es an einem Werbeblocker, einer Browser-Erweiterung, einem veralteten Browser oder einem Netzwerk, das WhatsApp sperrt (Büro, Schule, VPN). Seite neu laden, ein privates Fenster oder einen anderen Browser ausprobieren."
+          },
+          {
+            "question": "Wie finde ich meinen eigenen WhatsApp-QR-Code, um meinen Kontakt zu teilen?",
+            "answer": "Unter Android auf die drei Punkte → Einstellungen und auf das QR-Symbol neben deinem Namen tippen; auf dem iPhone unter Einstellungen auf das QR-Symbol tippen. Wer ihn scannt, kann dir schreiben, ohne deine Nummer zu speichern."
           }
         ],
         "cta": {
@@ -586,6 +626,14 @@ export const DATI_GUIDE: DatiGuida[] = [
           {
             "question": "É perigoso escanear um QR do WhatsApp que me enviaram?",
             "answer": "Sim: quem envia o QR do WhatsApp Web pode ler todas as suas conversas se você o escanear. Escaneie só o código que você vê no seu próprio computador."
+          },
+          {
+            "question": "Por que o QR Code não aparece no WhatsApp Web?",
+            "answer": "Geralmente é um bloqueador de anúncios, uma extensão, um navegador desatualizado ou uma rede que bloqueia o WhatsApp (escritório, escola, VPN). Recarregue a página, tente uma janela anônima ou outro navegador."
+          },
+          {
+            "question": "Como encontro meu próprio QR Code do WhatsApp para compartilhar o contato?",
+            "answer": "No Android toque nos três pontos → Configurações e no ícone de QR ao lado do seu nome; no iPhone vá em Configurações e toque no ícone de QR. Quem escanear pode te mandar mensagem sem salvar seu número."
           }
         ],
         "cta": {

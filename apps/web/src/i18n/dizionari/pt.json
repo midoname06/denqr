@@ -16,8 +16,6 @@
  ". Disdici quando vuoi dalla sezione Fatturazione: il piano resta attivo fino alla fine del periodo pagato.": ". Cancele quando quiser na seção Faturamento: o plano continua ativo até o fim do período pago.",
  ". Dopo quella data, per continuare scegli un abbonamento; altrimenti l’account torna al piano Free e i tuoi QR Code restano dove sono.": ". Depois dessa data, para continuar escolha uma assinatura; caso contrário, a conta volta ao plano Free e seus QR Codes continuam onde estão.",
  ". Una chiave in sola lettura non può fare POST, PATCH o DELETE.": ". Uma chave somente leitura não pode fazer POST, PATCH ou DELETE.",
- "/anno": "/ano",
- "/mese": "/mês",
  "0 = nessuna soglia, si mostra solo il punteggio.": "0 = sem limite, mostra-se só a pontuação.",
  "0 – 6: poco": "0 – 6: pouco",
  "01 Ago": "01 ago",

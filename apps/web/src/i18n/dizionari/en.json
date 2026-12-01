@@ -16,8 +16,6 @@
  ". Disdici quando vuoi dalla sezione Fatturazione: il piano resta attivo fino alla fine del periodo pagato.": ". Cancel anytime from Billing: the plan stays active until the end of the paid period.",
  ". Dopo quella data, per continuare scegli un abbonamento; altrimenti l’account torna al piano Free e i tuoi QR Code restano dove sono.": ". After that date, choose a subscription to continue; otherwise the account goes back to Free and your QR Codes stay where they are.",
  ". Una chiave in sola lettura non può fare POST, PATCH o DELETE.": ". A read-only key can’t do POST, PATCH or DELETE.",
- "/anno": "/year",
- "/mese": "/month",
  "0 = nessuna soglia, si mostra solo il punteggio.": "0 = no pass mark, only the score is shown.",
  "0 – 6: poco": "0 – 6: not much",
  "01 Ago": "01 Aug",
